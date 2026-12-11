@@ -5,7 +5,11 @@
   "category": "data",
   "status": "ga",
   "level": 2,
-  "audience": ["data-engineer", "developer", "data-scientist"],
+  "audience": [
+    "data-engineer",
+    "developer",
+    "data-scientist"
+  ],
   "tagline": {
     "en": "Code that reads input datasets and writes output datasets: the building block of code-based pipelines, written in Python, SQL, Java or R.",
     "zh": "读取输入 dataset、写出输出 dataset 的代码：代码式管道的基本单元，可用 Python、SQL、Java 或 R 编写。"
@@ -23,14 +27,38 @@
     "zh": "在 Python 中，你用一个 transform 装饰器修饰函数，声明它的输入和输出（平台概述中提到单节点引擎用 `@transform.using`，Spark 用 `@transform.spark.using`）。然后：\n1. 按路径或引用 **声明** 输入和输出 dataset。\n2. 用 DataFrame（Polars、Pandas、PySpark）或 Spark SQL **编写逻辑**。\n3. 在仓库的 pipeline 中 **注册** 该 transform，让构建系统知道它的存在。\n4. **测试**：在样本数据上预览、编写单元测试，并添加 data expectations，例如关键列出现空值时让构建失败。\n5. 在分支上 **构建**，生成输出的分支版本；作业日志和指标有助于调试。\n6. **选择算力**：中小数据量用单节点引擎，大数据量用 Spark，必要时调整资源。\n7. 当输入越来越大时 **改为增量**：只处理新增或变化的行或文件，而不是全部重算。多数情况下先做批量、之后再切换，因为增量逻辑更复杂。\n8. 合并到 main 后为输出设置 **调度**。\n\n每次构建都会记录哪个代码版本产出了哪个 dataset 事务，这正是 Data Lineage 值得信赖的原因。"
   },
   "features": [
-    { "en": "Python: batch and incremental, single-node (Pandas, Polars, DuckDB) or Spark compute", "zh": "Python：批量与增量，可选单节点（Pandas、Polars、DuckDB）或 Spark 算力" },
-    { "en": "Data expectations defined in code can block builds that violate quality rules", "zh": "在代码中定义的 data expectations 可阻止违反质量规则的构建" },
-    { "en": "Unit tests, shared code libraries and debugging tools for reliable pipelines", "zh": "单元测试、共享代码库和调试工具，保障管道可靠" },
-    { "en": "SQL transforms in Spark SQL (no incremental support); SQL Studio for interactive SQL", "zh": "使用 Spark SQL 的 SQL transform（不支持增量）；交互式 SQL 用 SQL Studio" },
-    { "en": "Java transforms with high- and low-level APIs, batch and incremental", "zh": "Java transform 提供高层和底层 API，支持批量与增量" },
-    { "en": "R transforms on a single node via Code Workspaces RStudio Workbench and the Palantir R SDK", "zh": "R transform 通过 Code Workspaces 的 RStudio Workbench 和 Palantir R SDK 在单节点运行" },
-    { "en": "Python can process media sets, call external systems and use Palantir-provided LLMs", "zh": "Python 可处理 media set、调用外部系统并使用 Palantir 提供的 LLM" },
-    { "en": "Virtual tables and compute pushdown; bring-your-own-container workflows", "zh": "支持 virtual table 与计算下推；支持自带容器（bring your own container）流程" }
+    {
+      "en": "Python: batch and incremental, single-node (Pandas, Polars, DuckDB) or Spark compute",
+      "zh": "Python：批量与增量，可选单节点（Pandas、Polars、DuckDB）或 Spark 算力"
+    },
+    {
+      "en": "Data expectations defined in code can block builds that violate quality rules",
+      "zh": "在代码中定义的 data expectations 可阻止违反质量规则的构建"
+    },
+    {
+      "en": "Unit tests, shared code libraries and debugging tools for reliable pipelines",
+      "zh": "单元测试、共享代码库和调试工具，保障管道可靠"
+    },
+    {
+      "en": "SQL transforms in Spark SQL (no incremental support); SQL Studio for interactive SQL",
+      "zh": "使用 Spark SQL 的 SQL transform（不支持增量）；交互式 SQL 用 SQL Studio"
+    },
+    {
+      "en": "Java transforms with high- and low-level APIs, batch and incremental",
+      "zh": "Java transform 提供高层和底层 API，支持批量与增量"
+    },
+    {
+      "en": "R transforms on a single node via Code Workspaces RStudio Workbench and the Palantir R SDK",
+      "zh": "R transform 通过 Code Workspaces 的 RStudio Workbench 和 Palantir R SDK 在单节点运行"
+    },
+    {
+      "en": "Python can process media sets, call external systems and use Palantir-provided LLMs",
+      "zh": "Python 可处理 media set、调用外部系统并使用 Palantir 提供的 LLM"
+    },
+    {
+      "en": "Virtual tables and compute pushdown; bring-your-own-container workflows",
+      "zh": "支持 virtual table 与计算下推；支持自带容器（bring your own container）流程"
+    }
   ],
   "useWhen": {
     "en": "Write transforms when you need custom algorithms, third-party libraries, unit tests, fine-grained incremental processing, large-scale Spark jobs, or calls to external APIs inside a governed, reviewable pipeline.",
@@ -41,11 +69,41 @@
     "zh": "如果逻辑只是一串分析师也应该看得懂的关联、过滤和类型转换，pipeline-builder 搭建和维护都更快。临时查询用 SQL Studio（Foundry 中的 SQL 见 iceberg-tables）或 contour。如果要从 PDF 中提取文本，先用 document-intelligence，它能为你生成现成的 Python transforms 仓库。"
   },
   "related": [
-    { "id": "code-repositories", "why": { "en": "Where Python, SQL and Java transforms are written, reviewed and versioned.", "zh": "编写、审查和管理 Python、SQL 和 Java transform 版本的地方。" } },
-    { "id": "code-workspaces", "why": { "en": "Hosts RStudio Workbench for R transforms and notebooks for exploration.", "zh": "提供用于 R transform 的 RStudio Workbench 以及用于探索的 notebook。" } },
-    { "id": "data-health", "why": { "en": "Data expectations in code surface as health checks.", "zh": "代码中的 data expectations 会以 health check 的形式呈现。" } },
-    { "id": "iceberg-tables", "why": { "en": "The transforms-tables library reads and writes Iceberg tables from Python.", "zh": "transforms-tables 库可在 Python 中读写 Iceberg 表。" } },
-    { "id": "pipeline-builder", "why": { "en": "The visual alternative for the same transformations.", "zh": "完成同样转换的可视化替代方案。" } }
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "Where Python, SQL and Java transforms are written, reviewed and versioned.",
+        "zh": "编写、审查和管理 Python、SQL 和 Java transform 版本的地方。"
+      }
+    },
+    {
+      "id": "code-workspaces",
+      "why": {
+        "en": "Hosts RStudio Workbench for R transforms and notebooks for exploration.",
+        "zh": "提供用于 R transform 的 RStudio Workbench 以及用于探索的 notebook。"
+      }
+    },
+    {
+      "id": "data-health",
+      "why": {
+        "en": "Data expectations in code surface as health checks.",
+        "zh": "代码中的 data expectations 会以 health check 的形式呈现。"
+      }
+    },
+    {
+      "id": "iceberg-tables",
+      "why": {
+        "en": "The transforms-tables library reads and writes Iceberg tables from Python.",
+        "zh": "transforms-tables 库可在 Python 中读写 Iceberg 表。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "The visual alternative for the same transformations.",
+        "zh": "完成同样转换的可视化替代方案。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -58,7 +116,10 @@
     }
   },
   "example": {
-    "title": { "en": "A logistics firm switches a tracking pipeline to incremental", "zh": "一家物流公司把追踪管道改为增量" },
+    "title": {
+      "en": "A logistics firm switches a tracking pipeline to incremental",
+      "zh": "一家物流公司把追踪管道改为增量"
+    },
     "story": {
       "en": "**Meridian Freight** receives millions of parcel scan events a day. Its first Python transform recomputed the full history every night, and builds crept past three hours. A data engineer rewrites it as an **incremental** transform that only processes new scan files since the last build, and moves a small lookup step to a **single-node Polars** transform because it never needed Spark. She adds a **data expectation** that the parcel ID is never null, so a bad upstream file fails the build instead of silently corrupting delivery ETAs. Builds drop to minutes, and Data Lineage shows exactly which code version produced each day's output.",
       "zh": "**Meridian Freight** 每天收到数百万条包裹扫描事件。它最初的 Python transform 每晚重算全部历史数据，构建时间逐渐超过三小时。一位数据工程师把它改写为 **增量** transform，只处理自上次构建以来新增的扫描文件，并把一个小型查找步骤改成 **单节点 Polars** transform，因为它根本不需要 Spark。她还添加了一条 **data expectation**，规定包裹 ID 不能为空，这样上游的坏文件会让构建失败，而不是悄悄污染预计送达时间。构建时间降到几分钟，Data Lineage 准确显示每天的输出由哪个代码版本产出。"
@@ -69,69 +130,320 @@
     "zh": "Python transform 可以在管道代码中直接使用 Palantir 提供的语言模型，AIP 代码自动补全可帮助在 Code Repositories 中编写 transform。AIP Document Intelligence 会把抽取策略部署为现成的 Python transform。"
   },
   "pitfalls": [
-    { "en": "Expecting incremental SQL transforms. Fix: Foundry does not support incremental SQL; use Python or Java for incremental logic.", "zh": "期望 SQL transform 支持增量。解决办法：Foundry 不支持增量 SQL；增量逻辑请用 Python 或 Java。" },
-    { "en": "Using Spark for small data by habit. Fix: single-node engines (Polars, Pandas, DuckDB) are often faster and cheaper for small and medium datasets.", "zh": "出于习惯对小数据也用 Spark。解决办法：对中小 dataset，单节点引擎（Polars、Pandas、DuckDB）往往更快更省。" },
-    { "en": "Starting incremental from day one without need. Fix: begin with batch, then move to incremental when data volume justifies the extra complexity.", "zh": "没有必要却从第一天就做增量。解决办法：先做批量，等数据量足以证明额外复杂度值得时再改为增量。" }
+    {
+      "en": "Expecting incremental SQL transforms. Fix: Foundry does not support incremental SQL; use Python or Java for incremental logic.",
+      "zh": "期望 SQL transform 支持增量。解决办法：Foundry 不支持增量 SQL；增量逻辑请用 Python 或 Java。"
+    },
+    {
+      "en": "Using Spark for small data by habit. Fix: single-node engines (Polars, Pandas, DuckDB) are often faster and cheaper for small and medium datasets.",
+      "zh": "出于习惯对小数据也用 Spark。解决办法：对中小 dataset，单节点引擎（Polars、Pandas、DuckDB）往往更快更省。"
+    },
+    {
+      "en": "Starting incremental from day one without need. Fix: begin with batch, then move to incremental when data volume justifies the extra complexity.",
+      "zh": "没有必要却从第一天就做增量。解决办法：先做批量，等数据量足以证明额外复杂度值得时再改为增量。"
+    }
   ],
   "diagram": {
-    "title": { "en": "How a transform runs", "zh": "一个 transform 如何运行" },
-    "caption": { "en": "Declared inputs and outputs let the build system run, check and trace your code.", "zh": "声明的输入和输出让构建系统能够运行、检查并追踪你的代码。" },
+    "title": {
+      "en": "How a transform runs",
+      "zh": "一个 transform 如何运行"
+    },
+    "caption": {
+      "en": "Declared inputs and outputs let the build system run, check and trace your code.",
+      "zh": "声明的输入和输出让构建系统能够运行、检查并追踪你的代码。"
+    },
     "nodes": [
-      { "id": "in", "label": { "en": "Input datasets", "zh": "输入 dataset" }, "x": 120, "y": 300, "kind": "data", "note": { "en": "Declared in the decorator.", "zh": "在装饰器中声明。" } },
-      { "id": "code", "label": { "en": "Transform code", "zh": "Transform 代码" }, "x": 340, "y": 300, "kind": "app", "app": "code-repositories", "note": { "en": "Python, SQL, Java (or R in Code Workspaces).", "zh": "Python、SQL、Java（或在 Code Workspaces 中用 R）。" } },
-      { "id": "eng", "label": { "en": "Single-node or Spark", "zh": "单节点或 Spark" }, "x": 340, "y": 470, "kind": "app", "note": { "en": "Choose compute to match data size.", "zh": "按数据规模选择算力。" } },
-      { "id": "exp", "label": { "en": "Data expectations", "zh": "数据期望检查" }, "x": 580, "y": 300, "kind": "decision", "app": "data-health", "note": { "en": "Fail the build if quality rules break.", "zh": "质量规则被违反时让构建失败。" } },
-      { "id": "out", "label": { "en": "Output dataset", "zh": "输出 dataset" }, "x": 820, "y": 300, "kind": "data", "app": "data-lineage", "note": { "en": "New transaction, traced to the code version.", "zh": "生成新事务，并追溯到代码版本。" } }
+      {
+        "id": "in",
+        "label": {
+          "en": "Input datasets",
+          "zh": "输入 dataset"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data",
+        "note": {
+          "en": "Declared in the decorator.",
+          "zh": "在装饰器中声明。"
+        }
+      },
+      {
+        "id": "code",
+        "label": {
+          "en": "Transform code",
+          "zh": "Transform 代码"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "app",
+        "app": "code-repositories",
+        "note": {
+          "en": "Python, SQL, Java (or R in Code Workspaces).",
+          "zh": "Python、SQL、Java（或在 Code Workspaces 中用 R）。"
+        }
+      },
+      {
+        "id": "eng",
+        "label": {
+          "en": "Single-node or Spark",
+          "zh": "单节点或 Spark"
+        },
+        "x": 340,
+        "y": 470,
+        "kind": "app",
+        "note": {
+          "en": "Choose compute to match data size.",
+          "zh": "按数据规模选择算力。"
+        }
+      },
+      {
+        "id": "exp",
+        "label": {
+          "en": "Data expectations",
+          "zh": "数据期望检查"
+        },
+        "x": 580,
+        "y": 300,
+        "kind": "decision",
+        "app": "data-health",
+        "note": {
+          "en": "Fail the build if quality rules break.",
+          "zh": "质量规则被违反时让构建失败。"
+        }
+      },
+      {
+        "id": "out",
+        "label": {
+          "en": "Output dataset",
+          "zh": "输出 dataset"
+        },
+        "x": 820,
+        "y": 300,
+        "kind": "data",
+        "app": "data-lineage",
+        "note": {
+          "en": "New transaction, traced to the code version.",
+          "zh": "生成新事务，并追溯到代码版本。"
+        }
+      }
     ],
     "edges": [
-      { "from": "in", "to": "code" },
-      { "from": "code", "to": "eng", "label": { "en": "runs on", "zh": "运行于" }, "dashed": true },
-      { "from": "code", "to": "exp" },
-      { "from": "exp", "to": "out", "label": { "en": "pass", "zh": "通过" } }
+      {
+        "from": "in",
+        "to": "code"
+      },
+      {
+        "from": "code",
+        "to": "eng",
+        "label": {
+          "en": "runs on",
+          "zh": "运行于"
+        },
+        "dashed": true
+      },
+      {
+        "from": "code",
+        "to": "exp"
+      },
+      {
+        "from": "exp",
+        "to": "out",
+        "label": {
+          "en": "pass",
+          "zh": "通过"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["in", "code"], "text": { "en": "The transform declares exactly which datasets it reads and writes.", "zh": "Transform 明确声明它读取和写入哪些 dataset。" } },
-      { "nodes": ["eng"], "text": { "en": "It runs on a single-node engine or Spark, depending on your choice.", "zh": "根据你的选择，它运行在单节点引擎或 Spark 上。" } },
-      { "nodes": ["exp"], "text": { "en": "Data expectations can stop bad data before it is published.", "zh": "数据期望检查可以在坏数据发布前将其拦下。" } },
-      { "nodes": ["out"], "text": { "en": "The output gets a new transaction, linked in lineage to the exact code.", "zh": "输出获得一个新事务，并在血缘中关联到确切的代码。" } }
+      {
+        "nodes": [
+          "in",
+          "code"
+        ],
+        "text": {
+          "en": "The transform declares exactly which datasets it reads and writes.",
+          "zh": "Transform 明确声明它读取和写入哪些 dataset。"
+        }
+      },
+      {
+        "nodes": [
+          "eng"
+        ],
+        "text": {
+          "en": "It runs on a single-node engine or Spark, depending on your choice.",
+          "zh": "根据你的选择，它运行在单节点引擎或 Spark 上。"
+        }
+      },
+      {
+        "nodes": [
+          "exp"
+        ],
+        "text": {
+          "en": "Data expectations can stop bad data before it is published.",
+          "zh": "数据期望检查可以在坏数据发布前将其拦下。"
+        }
+      },
+      {
+        "nodes": [
+          "out"
+        ],
+        "text": {
+          "en": "The output gets a new transaction, linked in lineage to the exact code.",
+          "zh": "输出获得一个新事务，并在血缘中关联到确切的代码。"
+        }
+      }
     ]
   },
+  "images": [
+    {
+      "src": "foundry/transforms-python/historical.png",
+      "caption": {
+        "en": "An incremental transform appends each new snapshot with a date column, building a historical dataset over time.",
+        "zh": "增量转换把每次新快照加上日期列后追加到输出，逐步形成历史数据集。"
+      }
+    },
+    {
+      "src": "foundry/code-repositories/code-repos-transforms.png",
+      "caption": {
+        "en": "A Python transform open in Code Repositories: the code that reads input datasets and writes an output dataset.",
+        "zh": "在 Code Repositories 中打开的 Python transform：读取输入数据集并写出输出数据集的代码。"
+      }
+    },
+    {
+      "src": "foundry/code-repositories/create-transforms-template-page.png",
+      "caption": {
+        "en": "Creating a new transforms repository from a language template (Python, Java or SQL).",
+        "zh": "从语言模板（Python、Java 或 SQL）创建新的 transforms 代码库。"
+      }
+    },
+    {
+      "src": "foundry/vs-code/vscode-transforms-preview.png",
+      "caption": {
+        "en": "Previewing a transform output in VS Code before building it, so you can check the logic on sample rows.",
+        "zh": "在构建之前于 VS Code 中预览 transform 的输出，用样例行检查逻辑。"
+      }
+    }
+  ],
   "cards": [
-    { "id": "transforms-c1", "front": { "en": "Which transform language is the most full-featured in Foundry?", "zh": "Foundry 中功能最全的 transform 语言是哪种？" }, "back": { "en": "Python: batch and incremental, libraries, data expectations, single-node or Spark compute.", "zh": "Python：支持批量和增量、库、数据期望，以及单节点或 Spark 算力。" } },
-    { "id": "transforms-c2", "front": { "en": "Do SQL transforms support incremental processing?", "zh": "SQL transform 支持增量处理吗？" }, "back": { "en": "No. Foundry does not support incremental transforms in SQL; use Python or Java.", "zh": "不支持。Foundry 不支持 SQL 增量 transform；请使用 Python 或 Java。" } },
-    { "id": "transforms-c3", "front": { "en": "How do R transforms differ from the others?", "zh": "R transform 与其他语言有何不同？" }, "back": { "en": "They are written in Code Workspaces RStudio Workbench, run on a single node and do not use Spark.", "zh": "它们在 Code Workspaces 的 RStudio Workbench 中编写，在单节点运行，不使用 Spark。" } }
+    {
+      "id": "transforms-c1",
+      "front": {
+        "en": "Which transform language is the most full-featured in Foundry?",
+        "zh": "Foundry 中功能最全的 transform 语言是哪种？"
+      },
+      "back": {
+        "en": "Python: batch and incremental, libraries, data expectations, single-node or Spark compute.",
+        "zh": "Python：支持批量和增量、库、数据期望，以及单节点或 Spark 算力。"
+      }
+    },
+    {
+      "id": "transforms-c2",
+      "front": {
+        "en": "Do SQL transforms support incremental processing?",
+        "zh": "SQL transform 支持增量处理吗？"
+      },
+      "back": {
+        "en": "No. Foundry does not support incremental transforms in SQL; use Python or Java.",
+        "zh": "不支持。Foundry 不支持 SQL 增量 transform；请使用 Python 或 Java。"
+      }
+    },
+    {
+      "id": "transforms-c3",
+      "front": {
+        "en": "How do R transforms differ from the others?",
+        "zh": "R transform 与其他语言有何不同？"
+      },
+      "back": {
+        "en": "They are written in Code Workspaces RStudio Workbench, run on a single node and do not use Spark.",
+        "zh": "它们在 Code Workspaces 的 RStudio Workbench 中编写，在单节点运行，不使用 Spark。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A pipeline's input grows by millions of rows daily and nightly full rebuilds are too slow. What should the engineer consider?", "zh": "某管道的输入每天增加数百万行，夜间全量重建太慢。工程师应考虑什么？" },
+      "q": {
+        "en": "A pipeline's input grows by millions of rows daily and nightly full rebuilds are too slow. What should the engineer consider?",
+        "zh": "某管道的输入每天增加数百万行，夜间全量重建太慢。工程师应考虑什么？"
+      },
       "options": [
-        { "en": "Rewriting it as a SQL transform", "zh": "改写成 SQL transform" },
-        { "en": "Moving it into Preparation", "zh": "迁移到 Preparation" },
-        { "en": "An incremental Python transform that processes only new data", "zh": "改为只处理新数据的增量 Python transform" },
-        { "en": "Adding more health checks to the output", "zh": "给输出添加更多 health check" }
+        {
+          "en": "Rewriting it as a SQL transform",
+          "zh": "改写成 SQL transform"
+        },
+        {
+          "en": "Moving it into Preparation",
+          "zh": "迁移到 Preparation"
+        },
+        {
+          "en": "An incremental Python transform that processes only new data",
+          "zh": "改为只处理新数据的增量 Python transform"
+        },
+        {
+          "en": "Adding more health checks to the output",
+          "zh": "给输出添加更多 health check"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Incremental transforms process only changed rows or files. SQL transforms cannot be incremental, Preparation is being deprecated, and health checks monitor but do not speed up builds.", "zh": "增量 transform 只处理变化的行或文件。SQL transform 不能做增量，Preparation 正在被弃用，health check 只负责监控，不会让构建变快。" }
+      "why": {
+        "en": "Incremental transforms process only changed rows or files. SQL transforms cannot be incremental, Preparation is being deprecated, and health checks monitor but do not speed up builds.",
+        "zh": "增量 transform 只处理变化的行或文件。SQL transform 不能做增量，Preparation 正在被弃用，health check 只负责监控，不会让构建变快。"
+      }
     },
     {
-      "q": { "en": "Where do you write an R transform in Foundry?", "zh": "在 Foundry 中，你在哪里编写 R transform？" },
+      "q": {
+        "en": "Where do you write an R transform in Foundry?",
+        "zh": "在 Foundry 中，你在哪里编写 R transform？"
+      },
       "options": [
-        { "en": "In a Pipeline Builder custom board", "zh": "在 Pipeline Builder 的自定义节点中" },
-        { "en": "In Code Workspaces using RStudio Workbench", "zh": "在 Code Workspaces 中使用 RStudio Workbench" },
-        { "en": "In a Functions repository in Code Repositories", "zh": "在 Code Repositories 的 Functions 仓库中" },
-        { "en": "In Contour's expression editor", "zh": "在 Contour 的表达式编辑器中" }
+        {
+          "en": "In a Pipeline Builder custom board",
+          "zh": "在 Pipeline Builder 的自定义节点中"
+        },
+        {
+          "en": "In Code Workspaces using RStudio Workbench",
+          "zh": "在 Code Workspaces 中使用 RStudio Workbench"
+        },
+        {
+          "en": "In a Functions repository in Code Repositories",
+          "zh": "在 Code Repositories 的 Functions 仓库中"
+        },
+        {
+          "en": "In Contour's expression editor",
+          "zh": "在 Contour 的表达式编辑器中"
+        }
       ],
       "answer": 1,
-      "why": { "en": "R transforms are authored in the Code Workspace RStudio Workbench and run on a single node using the Palantir R SDK. Functions repositories use TypeScript or Python.", "zh": "R transform 在 Code Workspace 的 RStudio Workbench 中编写，借助 Palantir R SDK 在单节点上运行。Functions 仓库使用 TypeScript 或 Python。" }
+      "why": {
+        "en": "R transforms are authored in the Code Workspace RStudio Workbench and run on a single node using the Palantir R SDK. Functions repositories use TypeScript or Python.",
+        "zh": "R transform 在 Code Workspace 的 RStudio Workbench 中编写，借助 Palantir R SDK 在单节点上运行。Functions 仓库使用 TypeScript 或 Python。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/transforms-python/overview/",
   "sources": [
-    { "title": "Python transforms", "url": "https://www.palantir.com/docs/foundry/transforms-python/overview/" },
-    { "title": "Python transforms with Spark", "url": "https://www.palantir.com/docs/foundry/transforms-python-spark/overview/" },
-    { "title": "SQL transforms", "url": "https://www.palantir.com/docs/foundry/transforms-sql/overview/" },
-    { "title": "Java transforms", "url": "https://www.palantir.com/docs/foundry/transforms-java/overview/" },
-    { "title": "R transforms", "url": "https://www.palantir.com/docs/foundry/transforms-r/overview/" },
-    { "title": "Building pipelines", "url": "https://www.palantir.com/docs/foundry/building-pipelines/overview/" }
+    {
+      "title": "Python transforms",
+      "url": "https://www.palantir.com/docs/foundry/transforms-python/overview/"
+    },
+    {
+      "title": "Python transforms with Spark",
+      "url": "https://www.palantir.com/docs/foundry/transforms-python-spark/overview/"
+    },
+    {
+      "title": "SQL transforms",
+      "url": "https://www.palantir.com/docs/foundry/transforms-sql/overview/"
+    },
+    {
+      "title": "Java transforms",
+      "url": "https://www.palantir.com/docs/foundry/transforms-java/overview/"
+    },
+    {
+      "title": "R transforms",
+      "url": "https://www.palantir.com/docs/foundry/transforms-r/overview/"
+    },
+    {
+      "title": "Building pipelines",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/overview/"
+    }
   ]
 }

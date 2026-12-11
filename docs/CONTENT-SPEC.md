@@ -51,7 +51,7 @@ One file per app, holding one app object (not an array). The master list of ids,
 }
 ```
 
-Counts per app: 4-8 features, 1-6 related (ids from app-index), 2-4 pitfalls, 0-3 images, 2-3 cards, 2 checks. `level`: 1 = everyone should know, 2 = builders, 3 = specialists. `audience` values: `business`, `analyst`, `data-engineer`, `data-scientist`, `app-builder`, `developer`, `admin`. Knowledge-check distractors must be plausible (real Palantir apps misapplied), answer positions spread across 0-3.
+Counts per app: 4-8 features, 1-6 related (ids from app-index), 2-4 pitfalls, 3-5 images (fewer only when the docs have none), 2-3 cards, 2 checks. `level`: 1 = everyone should know, 2 = builders, 3 = specialists. `audience` values: `business`, `analyst`, `data-engineer`, `data-scientist`, `app-builder`, `developer`, `admin`. Knowledge-check distractors must be plausible (real Palantir apps misapplied), answer positions spread across 0-3.
 
 ## 2. Palantir 101 lessons: `content/lessons/p01.json` … `p12.json`
 
