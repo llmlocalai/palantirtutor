@@ -1,0 +1,136 @@
+{
+  "id": "global-branching",
+  "name": "Global Branching",
+  "zh": "Global Branching（全局分支）",
+  "category": "data",
+  "status": "ga",
+  "level": 2,
+  "audience": ["data-engineer", "app-builder", "developer"],
+  "tagline": {
+    "en": "One branch across many Palantir apps: change a pipeline, its datasets, the Ontology and apps together, test end to end without touching production, then merge with a click.",
+    "zh": "一个分支贯穿多个 Palantir 应用：一起修改管道、dataset、Ontology 和应用，在不触碰生产环境的前提下端到端测试，然后一键合并。"
+  },
+  "analogy": {
+    "en": "Imagine renovating a house while the family keeps living in it. Global Branching gives you a full parallel copy of the house where you can rewire the electrics, move the plumbing and redesign the kitchen together, and actually test that the lights come on when the taps run. When every inspector has signed off, the renovated version replaces the original in one move. The analogy breaks down in a useful way: unlike a real renovation, you can rehearse living in the new house (running actions) without any of it spilling into the real one, and each room keeps its own inspector, because every resource follows its own approval policy.",
+    "zh": "想象一边翻修房子，一家人一边照常住在里面。Global Branching 给你一座完整的平行副本房子，你可以在里面同时改电线、挪水管、重新设计厨房，并真正测试开水龙头时灯是否还亮。当每位检查员都签字认可后，翻修后的版本一次性替换原房子。这个比喻在一个有益的地方失效：与真实的翻修不同，你可以在新房子里预演生活（运行 action），而不会有任何影响波及真正的房子；而且每个房间都有自己的检查员，因为每个资源都遵循自己的审批策略。"
+  },
+  "what": {
+    "en": "**Global Branching** (previously called Foundry Branching) lets you develop and test end-to-end workflows in the Palantir platform that would otherwise be too disruptive to run against a live production environment.\n\nIt provides a unified experience to:\n- **Modify many applications on a single branch**, across supported resource types such as Pipeline Builder pipelines, datasets, Ontology Manager definitions, Python transforms and TypeScript v1 repositories.\n- **Test end to end** without disrupting production, including running **actions on the branch** without writing edits back to `main`.\n- **Review** changes under each resource's own approval policies.\n- **Merge** approved changes into `main` with a single click.\n\nA global branch must be based on `main`. In Code Repositories you choose between a repository-scoped branch and a global branch. Data engineers, app builders and developers use it whenever a change crosses application boundaries, for example a schema change in a pipeline that requires an object type change and a Workshop update. Pilot, Palantir's AI app builder, also uses Global Branching to promote Ontology changes to production.",
+    "zh": "**Global Branching**（以前称为 Foundry Branching）让你可以在 Palantir 平台中开发和测试端到端工作流，而这些工作流如果直接在线上生产环境中运行会造成太大干扰。\n\n它提供统一的体验，可以：\n- **在同一个分支上修改多个应用**，覆盖受支持的资源类型，例如 Pipeline Builder 管道、dataset、Ontology Manager 中的定义、Python transform 以及 TypeScript v1 仓库。\n- **端到端测试**而不干扰生产，包括 **在分支上运行 action**，且不会把编辑写回 `main`。\n- 按每个资源自身的审批策略 **审查** 改动。\n- 一键把已批准的改动 **合并** 到 `main`。\n\n全局分支必须基于 `main`。在 Code Repositories 中，你可以选择仅作用于仓库的分支或全局分支。只要改动跨越了应用边界，数据工程师、应用构建者和开发者就会用到它，例如管道中的一次结构变更需要连带修改 object type 并更新 Workshop。Palantir 的 AI 应用构建工具 Pilot 也使用 Global Branching 把 Ontology 改动推向生产。"
+  },
+  "how": {
+    "en": "A typical Global Branching workflow, based on the documented example:\n1. **Create a global branch** from `main` in the Branching application (or choose a global branch when branching a supported repository).\n2. **Change the pipeline**: in Pipeline Builder, on the branch, change logic and the schema of the output dataset that backs an object type.\n3. **Build on the branch** so the branch version of the dataset reflects the new logic, while production data stays as it is.\n4. **Update the Ontology**: open Ontology Manager on the same branch, see the new schema, and modify the object type definition to match.\n5. **Update apps and test**: adjust dependent resources that support branching and run actions on the branch to rehearse real workflows, without writing back to `main`.\n6. **Request review**: each changed resource follows its own approval policy, so owners of the pipeline and the Ontology can approve their parts.\n7. **Merge** everything into `main` with one click once approved.\n\nGlobal Branching is about isolated development within one environment. **Release management** handles promoting versions across separate environments such as development, test and production. They are complementary: build a large feature on a global branch, merge it into the development environment, then use release management to deploy to test and production.",
+    "zh": "基于文档中的示例，典型的 Global Branching 工作流如下：\n1. 在 Branching 应用中从 `main` **创建全局分支**（或在受支持的仓库中创建分支时选择全局分支）。\n2. **修改管道**：在分支上的 Pipeline Builder 中，修改逻辑以及支撑某个 object type 的输出 dataset 的结构。\n3. **在分支上构建**，让该 dataset 的分支版本反映新逻辑，而生产数据保持不变。\n4. **更新 Ontology**：在同一分支上打开 Ontology Manager，查看新结构，并相应修改 object type 定义。\n5. **更新应用并测试**：调整支持分支的相关资源，并在分支上运行 action 来演练真实工作流，而不写回 `main`。\n6. **申请审查**：每个被修改的资源都遵循自己的审批策略，因此管道和 Ontology 的负责人可以分别批准各自的部分。\n7. 获批后一键把全部改动 **合并** 到 `main`。\n\nGlobal Branching 关注的是在同一个环境内的隔离开发。**发布管理（release management）** 则负责在开发、测试、生产等不同环境之间推送版本。两者互为补充：先在全局分支上开发一个大型功能，合并到开发环境，再用发布管理部署到测试和生产环境。"
+  },
+  "features": [
+    { "en": "One branch spans multiple applications and supported resource types", "zh": "一个分支跨越多个应用和受支持的资源类型" },
+    { "en": "End-to-end testing without disrupting production on main", "zh": "端到端测试，不干扰 main 上的生产环境" },
+    { "en": "Run actions on a branch without writing edits back to main", "zh": "在分支上运行 action，不会把编辑写回 main" },
+    { "en": "Reviews governed by each resource's own approval policies", "zh": "审查遵循每个资源自身的审批策略" },
+    { "en": "Single-click merge of all approved changes into main", "zh": "一键把所有已批准的改动合并到 main" },
+    { "en": "Supported in Python transforms and TypeScript v1 repositories, Pipeline Builder and Ontology Manager", "zh": "Python transforms 与 TypeScript v1 仓库、Pipeline Builder 和 Ontology Manager 均支持" },
+    { "en": "Complements release management across environments", "zh": "与跨环境的发布管理互为补充" }
+  ],
+  "useWhen": {
+    "en": "Use Global Branching whenever a change spans more than one application, such as a dataset schema change that ripples into object types, actions and Workshop apps, or when you must rehearse operational actions safely before going live.",
+    "zh": "只要改动跨越不止一个应用，就使用 Global Branching，例如 dataset 的结构变更会波及 object type、action 和 Workshop 应用；或者在上线前必须安全地演练业务操作时。"
+  },
+  "notWhen": {
+    "en": "For a change contained in one repository, an ordinary repository branch in code-repositories is enough. For promoting resources between separate environments (dev, test, prod), use release management in foundry-devops. Check that every resource you need is a supported type before relying on a global branch.",
+    "zh": "如果改动只局限在一个仓库内，在 code-repositories 中使用普通的仓库分支就够了。如果要在不同环境（开发、测试、生产）之间推送资源，请使用 foundry-devops 中的发布管理。依赖全局分支之前，请确认你需要的每种资源都属于受支持的类型。"
+  },
+  "related": [
+    { "id": "foundry-devops", "why": { "en": "Release management promotes changes across environments; complementary to branching.", "zh": "发布管理在不同环境间推送改动，与分支互为补充。" } },
+    { "id": "pipeline-builder", "why": { "en": "Pipeline logic and output schemas can change on a global branch.", "zh": "管道逻辑和输出结构可以在全局分支上修改。" } },
+    { "id": "ontology-manager", "why": { "en": "Object type changes are made on the same branch as the pipeline.", "zh": "Object type 的改动与管道在同一个分支上完成。" } },
+    { "id": "code-repositories", "why": { "en": "Python transforms and TypeScript v1 repos can join a global branch.", "zh": "Python transforms 和 TypeScript v1 仓库可以加入全局分支。" } },
+    { "id": "approvals", "why": { "en": "Reviews follow each resource's approval policies before merging.", "zh": "合并前的审查遵循各资源的审批策略。" } },
+    { "id": "pilot", "why": { "en": "Pilot uses Global Branching to promote Ontology changes to production.", "zh": "Pilot 使用 Global Branching 把 Ontology 改动推向生产。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Databricks branches code with **Git folders**, isolates environments with **Databricks Asset Bundles** targets or separate catalogs and workspaces, and can copy tables with Delta clones. There is no single branch that spans pipelines, table schemas, a semantic model and apps at once; Global Branching provides that across Foundry applications, with a one-click merge.",
+      "zh": "Databricks 用 **Git folders** 管理代码分支，用 **Databricks Asset Bundles** 的 target 或独立的 catalog 与 workspace 隔离环境，并可用 Delta clone 复制表。它没有一个能同时覆盖管道、表结构、语义模型和应用的单一分支；Global Branching 在 Foundry 各应用之间提供了这种能力，并支持一键合并。"
+    },
+    "others": {
+      "en": "Related ideas include **Snowflake** zero-copy cloning for test environments, **lakeFS** or **Project Nessie** for Git-like data branching, dbt development schemas, and **Microsoft Fabric** Git integration with deployment pipelines. Each covers one layer (data or code); Global Branching coordinates data, logic, Ontology and applications on the same branch.",
+      "zh": "相关的思路包括用于测试环境的 **Snowflake** 零拷贝克隆、提供类 Git 数据分支的 **lakeFS** 或 **Project Nessie**、dbt 的开发 schema，以及 **Microsoft Fabric** 的 Git 集成与部署流水线。它们各自只覆盖一层（数据或代码）；Global Branching 则在同一个分支上协调数据、逻辑、Ontology 和应用。"
+    }
+  },
+  "example": {
+    "title": { "en": "A city transit agency reworks its incident model safely", "zh": "一家城市公交机构安全地重构事件模型" },
+    "story": {
+      "en": "**Metro Valley Transit** dispatchers log service incidents in a Workshop app backed by an Incident object type. Leadership wants incidents split by cause, which means a new column in the Pipeline Builder output, a new property on the object type, and a new filter and action in the app. A data engineer creates a **global branch**, changes the pipeline and builds it on the branch, then opens **Ontology Manager on the same branch** to add the property. An app builder updates the Workshop module and runs the **Report incident action on the branch**, so test incidents never reach production. The pipeline owner and Ontology owner each approve their parts, and the whole change merges to `main` in one click.",
+      "zh": "**Metro Valley Transit** 的调度员在一个由 Incident object type 支撑的 Workshop 应用中记录服务事件。领导层希望按原因拆分事件，这意味着要在 Pipeline Builder 输出中新增一列、在 object type 上新增一个属性，并在应用中新增一个筛选器和一个 action。一位数据工程师创建了 **全局分支**，修改管道并在分支上构建，然后 **在同一分支上打开 Ontology Manager** 添加属性。一位应用构建者更新了 Workshop 模块，并 **在分支上运行 Report incident action**，测试事件因此永远不会进入生产。管道负责人和 Ontology 负责人分别批准了各自的部分，整个改动一键合并到 `main`。"
+    }
+  },
+  "pitfalls": [
+    { "en": "Confusing Global Branching with release management. Fix: branching isolates development in one environment; release management promotes across environments. Use both.", "zh": "混淆 Global Branching 与发布管理。解决办法：分支在同一环境内隔离开发；发布管理在不同环境之间推送。两者结合使用。" },
+    { "en": "Assuming every resource type can be branched. Fix: check the supported integrations list before planning the change.", "zh": "以为所有资源类型都能分支。解决办法：规划改动前先查看受支持的集成列表。" },
+    { "en": "Creating a global branch from another branch. Fix: global branches must be based on main.", "zh": "从其他分支创建全局分支。解决办法：全局分支必须基于 main。" }
+  ],
+  "diagram": {
+    "title": { "en": "One branch across apps", "zh": "跨应用的同一个分支" },
+    "caption": { "en": "Pipeline, Ontology and app change together on a branch, then merge to main.", "zh": "管道、Ontology 和应用在同一分支上一起修改，再合并到 main。" },
+    "nodes": [
+      { "id": "br", "label": { "en": "Global branch (from main)", "zh": "全局分支（基于 main）" }, "x": 120, "y": 300, "kind": "app", "app": "global-branching", "note": { "en": "One branch spanning several applications.", "zh": "一个跨越多个应用的分支。" } },
+      { "id": "pb", "label": { "en": "Pipeline Builder change", "zh": "Pipeline Builder 改动" }, "x": 380, "y": 160, "kind": "app", "app": "pipeline-builder", "note": { "en": "New logic and output schema, built on the branch.", "zh": "新逻辑和输出结构，在分支上构建。" } },
+      { "id": "om", "label": { "en": "Ontology Manager change", "zh": "Ontology Manager 改动" }, "x": 380, "y": 300, "kind": "app", "app": "ontology-manager", "note": { "en": "Object type updated to match the schema.", "zh": "Object type 随结构更新。" } },
+      { "id": "act", "label": { "en": "Test actions on branch", "zh": "在分支上测试 action" }, "x": 380, "y": 440, "kind": "user", "note": { "en": "No edits written back to main.", "zh": "不会把编辑写回 main。" } },
+      { "id": "rev", "label": { "en": "Approvals per resource", "zh": "按资源审批" }, "x": 640, "y": 300, "kind": "decision", "app": "approvals", "note": { "en": "Each resource's own approval policy.", "zh": "各资源自身的审批策略。" } },
+      { "id": "main", "label": { "en": "Merge to main", "zh": "合并到 main" }, "x": 880, "y": 300, "kind": "data", "note": { "en": "Single-click merge of all changes.", "zh": "一键合并全部改动。" } }
+    ],
+    "edges": [
+      { "from": "br", "to": "pb" },
+      { "from": "br", "to": "om" },
+      { "from": "br", "to": "act" },
+      { "from": "pb", "to": "rev" },
+      { "from": "om", "to": "rev" },
+      { "from": "act", "to": "rev", "dashed": true },
+      { "from": "rev", "to": "main", "label": { "en": "approved", "zh": "已批准" } }
+    ],
+    "steps": [
+      { "nodes": ["br"], "text": { "en": "Create one global branch from main.", "zh": "从 main 创建一个全局分支。" } },
+      { "nodes": ["pb", "om"], "text": { "en": "Change the pipeline and the Ontology together on that branch.", "zh": "在该分支上同时修改管道和 Ontology。" } },
+      { "nodes": ["act"], "text": { "en": "Rehearse real actions on the branch without touching production.", "zh": "在分支上演练真实 action，而不触碰生产环境。" } },
+      { "nodes": ["rev", "main"], "text": { "en": "Owners approve their parts, then everything merges in one click.", "zh": "各负责人批准自己的部分，然后一键合并全部内容。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/global-branching/homepage.png", "caption": { "en": "The Branching application overview page.", "zh": "Branching 应用的概览页面。" } }
+  ],
+  "cards": [
+    { "id": "global-branching-c1", "front": { "en": "Global Branching vs release management?", "zh": "Global Branching 与发布管理有何区别？" }, "back": { "en": "Branching isolates development and testing within an environment; release management promotes versions across environments. They are complementary.", "zh": "分支在同一环境内隔离开发和测试；发布管理在不同环境之间推送版本。两者互为补充。" } },
+    { "id": "global-branching-c2", "front": { "en": "Can actions run on a global branch?", "zh": "Action 能在全局分支上运行吗？" }, "back": { "en": "Yes, without writing edits back to the main branch.", "zh": "能，而且不会把编辑写回 main 分支。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A change adds a column to a pipeline output and a matching property to the object type it backs. How should it be developed safely?", "zh": "某项改动要在管道输出中新增一列，并在其支撑的 object type 上新增对应属性。应如何安全地开发？" },
+      "options": [
+        { "en": "Edit both directly on main during a quiet period", "zh": "在空闲时段直接在 main 上修改两者" },
+        { "en": "On one global branch spanning Pipeline Builder and Ontology Manager", "zh": "在一个跨越 Pipeline Builder 和 Ontology Manager 的全局分支上" },
+        { "en": "In a Preparation session, then copy the result", "zh": "在 Preparation 会话中完成，再复制结果" },
+        { "en": "By exporting the dataset to an external system first", "zh": "先把 dataset 导出到外部系统" }
+      ],
+      "answer": 1,
+      "why": { "en": "Global Branching lets you change the pipeline and object type together on one branch, test end to end and merge once approved. Editing main risks production.", "zh": "Global Branching 让你在同一个分支上一起修改管道和 object type，端到端测试并在获批后合并。直接修改 main 会给生产环境带来风险。" }
+    },
+    {
+      "q": { "en": "A finished feature must move from the development environment to test and production. Which capability handles that?", "zh": "一个已完成的功能需要从开发环境推送到测试和生产环境。哪种能力负责这件事？" },
+      "options": [
+        { "en": "Data Lineage snapshots", "zh": "Data Lineage 快照" },
+        { "en": "A second global branch", "zh": "再建一个全局分支" },
+        { "en": "Linter recommendations", "zh": "Linter 建议" },
+        { "en": "Release management", "zh": "发布管理" }
+      ],
+      "answer": 3,
+      "why": { "en": "Release management manages versions across distinct environments; Global Branching isolates development within one. The docs describe using them together.", "zh": "发布管理负责在不同环境之间管理版本；Global Branching 则在同一环境内隔离开发。文档描述了两者如何配合使用。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/global-branching/overview/",
+  "sources": [
+    { "title": "Global Branching overview", "url": "https://www.palantir.com/docs/foundry/global-branching/overview/" },
+    { "title": "Release management overview", "url": "https://www.palantir.com/docs/foundry/devops-release-management/overview/" },
+    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+  ]
+}

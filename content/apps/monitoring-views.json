@@ -1,0 +1,141 @@
+{
+  "id": "monitoring-views",
+  "name": "Monitoring views and observability",
+  "zh": "Monitoring views（监控视图）与可观测性",
+  "category": "delivery",
+  "status": "ga",
+  "level": 2,
+  "audience": ["data-engineer", "app-builder", "admin", "developer"],
+  "tagline": {
+    "en": "Watch whole projects of datasets, schedules, object types, functions, actions, agents and more with scope-based monitoring rules in Data Health, route alerts to email, Slack or PagerDuty, then debug with Workflow Lineage, logs and traces.",
+    "zh": "在 Data Health 中用基于范围的监控规则，整体监控整个项目中的数据集、调度、对象类型、函数、Action、智能体等资源，把告警发送到邮件、Slack 或 PagerDuty，再借助 Workflow Lineage、日志和追踪进行排查。"
+  },
+  "analogy": {
+    "en": "A monitoring view is like a building's smoke-detector system with a central panel. Instead of hanging one detector in one room (a single health check), you declare \"cover every room on floors 3 to 5\" (a project scope), and new rooms are covered automatically as they are built. Alarms ring at low, medium or high levels to the people subscribed, and you can silence a known false alarm for a while (snooze). The analogy stops working because detectors only watch metrics you chose; they do not inspect what is inside the room, which is the job of detailed health checks.",
+    "zh": "监控视图就像大楼里带中央控制面板的烟雾报警系统。你不再是在某个房间挂一个探测器（单个健康检查），而是声明“覆盖 3 到 5 层的所有房间”（项目范围），新建的房间会被自动纳入覆盖。警报按低、中、高三级通知订阅的人，已知的误报还可以暂时静音（snooze）。这个类比的局限在于：探测器只监视你选定的指标，不会检查房间里装了什么；那是详细健康检查的工作。"
+  },
+  "what": {
+    "en": "**Monitoring views** are collections of **monitoring rules** and **health checks**, managed in the **Data Health** application. They let you monitor Foundry resources **at scale** and replace the older *check groups*, which Palantir recommends upgrading.\n\nSupported resource types include **datasets**, **streaming datasets**, **schedules**, **object types**, **link types**, **functions**, **action types**, **automations**, **agents**, **live deployments**, **time series syncs** and **geotemporal observations**. Depending on the type, scopes can be a **single** resource or dynamic: **Folder**, **Project**, **Workflow Lineage**, **Workshop** or **OSDK application**. A dynamic scope keeps up automatically as resources are added or removed.\n\nMonitoring views sit inside Foundry's wider **observability** toolkit:\n\n- **Monitor**: Data Health (monitoring views plus detailed health checks), and metrics such as success/failure counts and P95 duration for functions, actions and AIP Logic over 30 days.\n- **Debug**: Workflow Lineage with seven days of run history, log search, and logs for transforms, compute modules and functions.\n- **Trace**: trace views across functions, actions and LLM calls.\n- **Analyze**: export logs, metrics and traces to a streaming dataset (where available).\n\nUsers are data engineers, app builders and platform owners responsible for keeping workflows healthy.",
+    "zh": "**监控视图（Monitoring views）**是**监控规则**和**健康检查**的集合，在 **Data Health** 应用中管理。它们让你可以**大规模**监控 Foundry 资源，并取代较旧的 *check groups*（Palantir 建议升级）。\n\n支持的资源类型包括**数据集**、**流式数据集**、**调度**、**对象类型**、**链接类型**、**函数**、**Action 类型**、**自动化（automation）**、**智能体**、**实时部署（live deployment）**、**时间序列同步**和**地理时空观测**。根据资源类型不同，范围可以是**单个**资源，也可以是动态范围：**Folder**、**Project**、**Workflow Lineage**、**Workshop** 或 **OSDK application**。动态范围会随着资源的增减自动更新。\n\n监控视图是 Foundry 更广泛的**可观测性**工具集的一部分：\n\n- **监控**：Data Health（监控视图加详细健康检查），以及函数、Action 和 AIP Logic 在 30 天内的成功/失败次数和 P95 耗时等指标。\n- **调试**：Workflow Lineage 提供七天的运行历史、日志搜索，以及 transforms、compute modules 和函数的日志。\n- **追踪**：跨函数、Action 和 LLM 调用的追踪视图（trace view）。\n- **分析**：把日志、指标和追踪导出到流式数据集（视环境是否提供）。\n\n使用者是负责保持工作流健康的数据工程师、应用构建者和平台负责人。"
+  },
+  "how": {
+    "en": "Key concepts: **monitoring rule** (resource type + scope + monitors), **static vs dynamic scope**, **monitor thresholds** with **low/medium/high** severity, **subscriptions**, and **snoozing**.\n\n1. **Create** a view: in Data Health, open the **Monitoring View** tab and select **New monitoring view**. Views are filesystem resources, so save them in a project that subscribers can access.\n2. **Add monitoring rules** on **Manage monitors**: pick a resource type, then a scope (static single resource or dynamic folder/project/Workflow Lineage/Workshop/OSDK application). Project scope for ontology resources requires project-based ontology permissions.\n3. **Configure monitors** on emitted metrics. Foundry suggests defaults; adjust thresholds and severity. For composite rules joined by `AND`, set thresholds per condition; the rule fires at the lowest severity all conditions reach.\n4. **Add existing health checks** for detailed content and schema validation.\n5. **Subscribe** users and groups on **Manage subscriptions**, by severity. Alerts arrive by email and Foundry notifications; integrate PagerDuty, Slack or any REST endpoint via webhook. Viewer permission on the resources and the view is required.\n6. **Troubleshoot** on the **Troubleshoot alerts** tab: filter, group by project, open the alert debug page, jump to Data Lineage or Workflow Lineage run history (pre-filtered for function and action rules), and **snooze** an alert or a whole rule with a reason.\n7. **Check coverage**: colour a Workflow Lineage graph by **Monitoring status** to find nodes with *No monitors configured*.",
+    "zh": "核心概念：**监控规则**（资源类型 + 范围 + 监控项）、**静态与动态范围**、带 **低/中/高** 严重级别的**监控阈值**、**订阅**以及**暂停告警（snooze）**。\n\n1. **创建**视图：在 Data Health 中打开 **Monitoring View** 标签页，选择 **New monitoring view**。视图是文件系统资源，因此要保存在订阅者能访问的项目中。\n2. 在 **Manage monitors** 中**添加监控规则**：先选择资源类型，再选择范围（静态的单个资源，或动态的 folder/project/Workflow Lineage/Workshop/OSDK application）。对本体资源使用项目范围，需要本体已迁移到基于项目的权限。\n3. 针对资源发出的指标**配置监控项**。Foundry 会给出建议默认值；你可以调整阈值和严重级别。对于用 `AND` 连接的复合规则，要为每个条件分别设置阈值；规则会以所有条件都达到的最低严重级别触发。\n4. **添加已有的健康检查**，用于详细的内容和结构校验。\n5. 在 **Manage subscriptions** 中按严重级别**订阅**用户和用户组。告警通过邮件和 Foundry 通知送达；还可通过 webhook 集成 PagerDuty、Slack 或任意 REST 端点。需要对资源和视图都拥有 Viewer 权限。\n6. 在 **Troubleshoot alerts** 标签页**排查**：筛选、按项目分组、打开告警调试页，跳转到 Data Lineage 或 Workflow Lineage 的运行历史（函数和 Action 规则会自动预先筛选），并可填写原因来**暂停**单条告警或整条规则。\n7. **检查覆盖情况**：把 Workflow Lineage 图按 **Monitoring status** 着色，找出显示 *No monitors configured* 的节点。"
+  },
+  "features": [
+    { "en": "Scope-based rules: single resource or dynamic Folder, Project, Workflow Lineage, Workshop, OSDK application", "zh": "基于范围的规则：单个资源，或动态的 Folder、Project、Workflow Lineage、Workshop、OSDK application" },
+    { "en": "Covers datasets, streams, schedules, object and link types, functions, actions, automations, agents and more", "zh": "覆盖数据集、流、调度、对象和链接类型、函数、Action、自动化、智能体等" },
+    { "en": "Low, medium and high severity thresholds with suggested defaults", "zh": "低、中、高严重级别阈值，并提供建议默认值" },
+    { "en": "Alerts via email and Foundry notifications, plus PagerDuty, Slack and webhooks", "zh": "通过邮件和 Foundry 通知告警，并支持 PagerDuty、Slack 和 webhook" },
+    { "en": "Troubleshoot alerts tab with alert debug page and jump to lineage run history", "zh": "Troubleshoot alerts 标签页，提供告警调试页并可跳转到血缘运行历史" },
+    { "en": "Snooze individual alerts or whole monitor rules with a recorded reason", "zh": "暂停单条告警或整条监控规则，并记录原因" },
+    { "en": "Monitoring status colouring in Workflow Lineage to spot coverage gaps", "zh": "在 Workflow Lineage 中按监控状态着色，发现覆盖空白" },
+    { "en": "One-click upgrade from legacy check groups", "zh": "一键从旧版 check groups 升级" }
+  ],
+  "useWhen": {
+    "en": "Use monitoring views when you own a workflow or a whole project and want to know, before users complain, that builds are late, functions are failing or slow, actions error out, streams lag or agents misbehave, without configuring each resource by hand.",
+    "zh": "当你负责一个工作流或整个项目，希望在用户投诉之前就知道构建延迟、函数失败或变慢、Action 出错、流延迟或智能体异常，而又不想逐个资源手工配置时，就使用监控视图。"
+  },
+  "notWhen": {
+    "en": "For detailed content or schema validation of a dataset (row counts, null checks, schema changes), use health checks in data-health. To investigate a specific failure in depth, go to workflow-builder (Workflow Lineage) and aip-observability for run history, logs and traces. For data provenance questions, use data-lineage. Monitoring views tell you something is wrong; these tools help explain why.",
+    "zh": "如需对数据集进行详细的内容或结构校验（行数、空值检查、结构变化），请使用 data-health 中的健康检查。要深入调查某一次具体故障，请前往 workflow-builder（Workflow Lineage）和 aip-observability 查看运行历史、日志和追踪。数据来源问题请使用 data-lineage。监控视图告诉你出了问题；这些工具帮你解释原因。"
+  },
+  "related": [
+    { "id": "data-health", "why": { "en": "The app that hosts monitoring views and detailed health checks.", "zh": "承载监控视图和详细健康检查的应用。" } },
+    { "id": "aip-observability", "why": { "en": "Run history, traces, logs and metrics for functions, actions and agents.", "zh": "函数、Action 和智能体的运行历史、追踪、日志和指标。" } },
+    { "id": "workflow-builder", "why": { "en": "Workflow Lineage shows monitoring status and run history.", "zh": "Workflow Lineage 显示监控状态和运行历史。" } },
+    { "id": "data-lineage", "why": { "en": "Alerts on datasets, schedules and object types open here.", "zh": "数据集、调度和对象类型的告警会在这里打开。" } },
+    { "id": "automate", "why": { "en": "Automations are a monitorable resource type.", "zh": "自动化是可被监控的资源类型之一。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest are Lakehouse Monitoring (data quality and drift monitors on tables), Databricks SQL alerts, and job notifications for failures and duration. Those are configured mostly per table, query or job. Monitoring views apply rules to whole scopes (a project, a Workflow Lineage graph, a Workshop app) across many resource types, including ontology objects, functions, actions and agents, with central subscriptions and snoozing.",
+      "zh": "最接近的是 Lakehouse Monitoring（针对表的数据质量和漂移监控）、Databricks SQL 告警，以及针对作业失败和耗时的通知。这些大多按表、查询或作业逐个配置。监控视图则把规则应用到整个范围（一个项目、一张 Workflow Lineage 图、一个 Workshop 应用），覆盖多种资源类型，包括本体对象、函数、Action 和智能体，并提供集中订阅和暂停告警功能。"
+    },
+    "others": {
+      "en": "Similar in spirit to Datadog or Azure Monitor alert rules scoped to resource groups, AWS CloudWatch alarms, or data observability tools such as Monte Carlo. The difference is that the scopes and metrics are Foundry-native (projects, ontology types, Workshop apps) and alerts link straight to lineage and run history.",
+      "zh": "理念上类似于按资源组设置范围的 Datadog 或 Azure Monitor 告警规则、AWS CloudWatch 告警，或 Monte Carlo 等数据可观测性工具。区别在于范围和指标都是 Foundry 原生的（项目、本体类型、Workshop 应用），告警还能直接跳转到血缘和运行历史。"
+    }
+  },
+  "example": {
+    "title": { "en": "Skyway Airlines guards its crew-scheduling app", "zh": "Skyway Airlines 守护机组排班应用" },
+    "story": {
+      "en": "**Skyway Airlines** runs crew scheduling on a Workshop app backed by functions, actions and a nightly roster pipeline. After a silent failure left a morning roster stale, the platform lead creates a monitoring view. One rule watches every dataset and schedule in the crew project; another uses the **Workshop** scope to watch all functions and actions the app uses, alerting on failure counts and P95 duration.\n\nHigh-severity alerts go to PagerDuty, medium ones to a Slack channel. Two weeks later, the `Swap shift` action starts failing after a property change; the on-call engineer opens the alert, jumps to Workflow Lineage run history pre-filtered to failures, and fixes it before the morning bank of flights. During a planned upstream outage, she snoozes the schedule rule with a note.",
+      "zh": "**Skyway Airlines** 用一个由函数、Action 和夜间排班管道支撑的 Workshop 应用进行机组排班。一次无声的故障导致早上的排班表过期后，平台负责人创建了一个监控视图。一条规则监控机组项目中的所有数据集和调度；另一条规则使用 **Workshop** 范围，监控该应用用到的所有函数和 Action，按失败次数和 P95 耗时告警。\n\n高严重级别告警发往 PagerDuty，中级别发往一个 Slack 频道。两周后，`Swap shift` Action 在一次属性变更后开始失败；值班工程师打开告警，跳转到已预先筛选出失败记录的 Workflow Lineage 运行历史，并在早班航班集中起飞之前修复了问题。在一次计划内的上游停机期间，她给调度规则设置了暂停并附上说明。"
+    }
+  },
+  "aip": {
+    "en": "Agents and AIP Logic are covered: there are agent monitoring rules, AIP Logic nodes take the monitoring status of their backing function, and trace views follow requests across functions, actions and LLM calls.",
+    "zh": "智能体和 AIP Logic 也在覆盖范围内：有专门的智能体监控规则，AIP Logic 节点会沿用其底层函数的监控状态，追踪视图还能跟踪跨函数、Action 和 LLM 调用的请求。"
+  },
+  "pitfalls": [
+    { "en": "Saving a monitoring view in a project subscribers cannot access. Views are filesystem resources; subscribers need Viewer on the view and the resources to get alerts.", "zh": "把监控视图保存在订阅者无法访问的项目中。视图是文件系统资源；订阅者需要对视图和资源都拥有 Viewer 权限才能收到告警。" },
+    { "en": "Reading a green Workflow Lineage graph as fully healthy. A new rule counts as healthy until it first computes, you only see alerts in views you can access, and nodes may show No monitors configured.", "zh": "把全绿的 Workflow Lineage 图理解为完全健康。新规则在首次计算之前会被视为健康，你只能看到自己有权访问的视图中的告警，而且有些节点可能显示 No monitors configured。" },
+    { "en": "Expecting monitoring rules to validate data content. Use health checks for content and schema validation, and add them to the view.", "zh": "期望监控规则校验数据内容。内容和结构校验应使用健康检查，并把它们加入视图。" },
+    { "en": "Trying project scope on ontology resources before migrating the ontology to project-based permissions.", "zh": "在本体尚未迁移到基于项目的权限之前，就尝试对本体资源使用项目范围。" }
+  ],
+  "diagram": {
+    "title": { "en": "From monitoring rule to fix", "zh": "从监控规则到修复" },
+    "caption": { "en": "Rules watch scopes, alerts reach subscribers, and lineage tools help find the cause.", "zh": "规则监视范围，告警送达订阅者，血缘工具帮助定位原因。" },
+    "nodes": [
+      { "id": "res", "label": { "en": "Project resources", "zh": "项目资源" }, "x": 140, "y": 300, "kind": "data", "app": "projects-resources" },
+      { "id": "mv", "label": { "en": "Monitoring view (Data Health)", "zh": "监控视图（Data Health）" }, "x": 400, "y": 300, "kind": "app", "app": "monitoring-views" },
+      { "id": "sev", "label": { "en": "Threshold breached?", "zh": "超过阈值？" }, "x": 400, "y": 470, "kind": "decision" },
+      { "id": "alert", "label": { "en": "Email, Slack, PagerDuty", "zh": "邮件、Slack、PagerDuty" }, "x": 660, "y": 470, "kind": "external" },
+      { "id": "eng", "label": { "en": "On-call engineer", "zh": "值班工程师" }, "x": 660, "y": 300, "kind": "user" },
+      { "id": "wl", "label": { "en": "Workflow Lineage run history", "zh": "Workflow Lineage 运行历史" }, "x": 660, "y": 130, "kind": "app", "app": "aip-observability" }
+    ],
+    "edges": [
+      { "from": "res", "to": "mv", "label": { "en": "metrics", "zh": "指标" } },
+      { "from": "mv", "to": "sev", "label": { "en": "evaluate", "zh": "评估" } },
+      { "from": "sev", "to": "alert", "label": { "en": "alert by severity", "zh": "按严重级别告警" } },
+      { "from": "alert", "to": "eng", "label": { "en": "notify", "zh": "通知" } },
+      { "from": "eng", "to": "wl", "label": { "en": "investigate", "zh": "调查" } }
+    ],
+    "steps": [
+      { "nodes": ["res", "mv"], "text": { "en": "A monitoring rule watches every resource in a scope, such as a project.", "zh": "监控规则监视某个范围（如一个项目）内的所有资源。" } },
+      { "nodes": ["sev"], "text": { "en": "Monitors compare metrics with low, medium and high thresholds.", "zh": "监控项把指标与低、中、高阈值进行比较。" } },
+      { "nodes": ["alert", "eng"], "text": { "en": "Subscribed people are notified by email, Foundry notifications, Slack or PagerDuty.", "zh": "订阅者通过邮件、Foundry 通知、Slack 或 PagerDuty 收到通知。" } },
+      { "nodes": ["wl"], "text": { "en": "From the alert, jump to lineage and run history to find and fix the cause.", "zh": "从告警跳转到血缘和运行历史，找到并修复原因。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/monitoring-views/data-health-add-monitoring-rule.png", "caption": { "en": "Adding a monitoring rule with dynamic scope options in Data Health.", "zh": "在 Data Health 中添加带动态范围选项的监控规则。" } },
+    { "src": "foundry/monitoring-views/troubleshoot-alerts.png", "caption": { "en": "The Troubleshoot alerts tab.", "zh": "Troubleshoot alerts 标签页。" } },
+    { "src": "foundry/monitoring-views/workflow-lineage-monitoring-status.png", "caption": { "en": "A Workflow Lineage graph coloured by monitoring status.", "zh": "按监控状态着色的 Workflow Lineage 图。" } }
+  ],
+  "cards": [
+    { "id": "monitoring-views-c1", "front": { "en": "Static vs dynamic scope in a monitoring rule?", "zh": "监控规则中的静态范围与动态范围有何区别？" }, "back": { "en": "Static: one specific resource. Dynamic (Folder, Project, Workflow Lineage, Workshop, OSDK application): coverage updates automatically as resources are added or removed.", "zh": "静态：一个特定资源。动态（Folder、Project、Workflow Lineage、Workshop、OSDK application）：随资源增减自动更新覆盖范围。" } },
+    { "id": "monitoring-views-c2", "front": { "en": "Monitoring views vs health checks?", "zh": "监控视图与健康检查有何区别？" }, "back": { "en": "Monitoring views apply metric rules at scale across many resources; health checks do detailed content and schema validation on individual resources. A view can contain both.", "zh": "监控视图在大量资源上大规模应用指标规则；健康检查对单个资源做详细的内容和结构校验。一个视图可以同时包含两者。" } },
+    { "id": "monitoring-views-c3", "front": { "en": "Which permission do you need to receive alerts?", "zh": "接收告警需要什么权限？" }, "back": { "en": "Viewer on the monitored resources and on the monitoring view.", "zh": "对被监控的资源和监控视图都拥有 Viewer 权限。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A team wants every new function added to their Workshop app to be monitored automatically for failures. What should they configure?", "zh": "某团队希望他们的 Workshop 应用中新增的每个函数都能被自动监控失败情况。应该如何配置？" },
+      "options": [
+        { "en": "A health check on each function's backing dataset", "zh": "为每个函数的底层数据集设置健康检查" },
+        { "en": "A function monitoring rule with the dynamic Workshop scope in a monitoring view", "zh": "在监控视图中设置使用动态 Workshop 范围的函数监控规则" },
+        { "en": "A Global Branch for each function", "zh": "为每个函数建立一个 Global Branch" },
+        { "en": "A Marketplace release channel", "zh": "一个 Marketplace 发布渠道" }
+      ],
+      "answer": 1,
+      "why": { "en": "Function rules support the Workshop scope, which updates automatically as resources change. Health checks target datasets, and branching and release channels are delivery tools.", "zh": "函数规则支持 Workshop 范围，它会随资源变化自动更新。健康检查针对数据集，分支和发布渠道则是交付工具。" }
+    },
+    {
+      "q": { "en": "During a planned upstream outage, a team wants to silence all alerts from one rule across every target. What is the right move?", "zh": "在一次计划内的上游停机期间，团队希望让某条规则在所有目标上的告警都静默。正确的做法是什么？" },
+      "options": [
+        { "en": "Delete the monitoring view and recreate it later", "zh": "删除监控视图，之后再重建" },
+        { "en": "Remove all subscribers from the view", "zh": "把所有订阅者从视图中移除" },
+        { "en": "Snooze the monitor rule from Manage monitors, with a reason", "zh": "在 Manage monitors 中暂停该监控规则，并填写原因" },
+        { "en": "Lower the severity of every alert to low", "zh": "把所有告警的严重级别降为低" }
+      ],
+      "answer": 2,
+      "why": { "en": "Rule-level snooze silences alerts across all targets in the rule's scope in one action and records who, when and why. Deleting views or removing subscribers loses configuration, and lowering severity still alerts.", "zh": "规则级暂停只需一次操作，就能让该规则范围内所有目标的告警静默，并记录是谁、何时以及为何暂停。删除视图或移除订阅者会丢失配置，降低严重级别仍然会告警。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/monitoring-views/overview/",
+  "sources": [
+    { "title": "Monitoring views overview", "url": "https://www.palantir.com/docs/foundry/monitoring-views/overview/" },
+    { "title": "Observability overview", "url": "https://www.palantir.com/docs/foundry/observability/overview/" }
+  ]
+}

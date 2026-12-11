@@ -1,0 +1,132 @@
+{
+  "id": "cipher",
+  "name": "Cipher",
+  "zh": "Cipher（加密与混淆）",
+  "category": "security",
+  "status": "ga",
+  "level": 3,
+  "audience": ["admin", "data-engineer", "analyst"],
+  "tagline": {
+    "en": "A service for obfuscating data with encryption, decryption and hashing, managed through Channels (algorithms and keys) and Licenses (who may apply which operation, where).",
+    "zh": "一项通过加密、解密和哈希来混淆数据的服务，通过 Channel（算法与密钥）和 License（谁可以在何处执行哪种操作）进行管理。"
+  },
+  "analogy": {
+    "en": "Think of Cipher as a coat check. Analysts hand in the real names and get back numbered tickets; they can do all their work with the tickets, and two tickets with the same number always mean the same coat. Only a few people hold a permit to swap a ticket back for the real coat, and every swap is controlled. The analogy breaks in one respect: with hashing, there is no counter where you can get the coat back at all.",
+    "zh": "可以把 Cipher 想象成衣帽寄存处。分析师交出真实姓名，换回一张张编号牌；他们可以用这些编号牌完成所有工作，而且相同编号的牌永远对应同一件外套。只有少数人持有许可证，可以用编号牌换回真正的外套，而且每一次兑换都受到控制。这个比喻在一点上不成立：如果用的是哈希，就根本没有可以取回外套的柜台。"
+  },
+  "what": {
+    "en": "Cipher is a service that lets users **obfuscate data using cryptographic operations**: encryption, decryption or hashing. Foundry already encrypts all data at the storage and network levels; Cipher adds **an extra layer inside workflows**, so that sensitive values such as national IDs, emails or account numbers can be replaced by ciphertext or hashes while analysis continues.\n\nTwo core concepts:\n- **Cipher Channels** reliably manage the cryptographic **algorithms and keys**.\n- **Cipher Licenses** control **permissions** and let users apply cryptographic operations in workflows, for example bulk-encrypting columns of a dataset, or decrypting individual values in **Object Explorer**.\n\nThese concepts are designed so that people who do not code, or who lack specialist cryptography knowledge, can deploy privacy-enhancing tools in legible and reliable ways. The docs also cover visual obfuscation, ciphertext in functions and actions, and packaging Cipher resources with Marketplace.\n\nUsers are governance and privacy teams (who set up Channels and Licenses), data engineers (who apply encryption or hashing in pipelines) and a small set of authorized operational users (who decrypt a specific value when they have a legitimate need). The docs present obfuscating identifiers that a workflow does not need as a **data minimization** best practice.",
+    "zh": "Cipher 是一项让用户**通过密码学操作混淆数据**的服务：加密、解密或哈希。Foundry 本身已在存储和网络层面对所有数据进行加密；Cipher 则在**工作流内部再加一层保护**，让身份证号、邮箱或账号等敏感值被替换为密文或哈希值，同时分析工作照常进行。\n\n两个核心概念：\n- **Cipher Channel**：可靠地管理密码学**算法和密钥**。\n- **Cipher License**：控制**权限**，让用户能够在工作流中执行密码学操作，例如批量加密数据集中的列，或在 **Object Explorer** 中解密单个值。\n\n这些概念的设计初衷，是让不写代码或不具备专业密码学知识的人，也能以清晰、可靠的方式部署隐私增强工具。文档还涵盖了视觉混淆（visual obfuscation）、函数和 Action 中的密文处理，以及通过 Marketplace 打包 Cipher 资源。\n\n使用者包括：治理和隐私团队（负责设置 Channel 和 License）、数据工程师（在管道中执行加密或哈希），以及少数获得授权的业务用户（在有正当需要时解密某个具体值）。文档将“对工作流不需要的标识符进行混淆”作为一项**数据最小化**最佳实践。"
+  },
+  "how": {
+    "en": "1. **Decide the goal** with privacy and legal teams: does anyone ever need the original value back? If yes, use **encryption**; if no, prefer **hashing**, which still lets you join and count on the same value without revealing it.\n2. **Create a Channel**: it holds the algorithm and key material, managed by Cipher rather than pasted into code.\n3. **Issue Licenses**: each License defines who can perform which operation with that Channel, for example an encrypt license for the pipeline, a decrypt license for a small investigations group.\n4. **Apply operations in workflows**: bulk-encrypt or hash columns of a dataset in a pipeline, so downstream datasets and the Ontology only hold obfuscated values.\n5. **Analyze on obfuscated data**: analysts join, group and count on ciphertext or hashes without seeing raw identifiers.\n6. **Decrypt narrowly**: an authorized user decrypts an individual value, for example in Object Explorer, only when there is a legitimate need; other workflows can also handle ciphertext in functions and actions.\n7. **Combine with other controls**: pair Cipher with Markings, Checkpoints (justify a decryption) and audit logs for a defense-in-depth design.",
+    "zh": "1. 与隐私和法务团队一起**确定目标**：是否有人需要取回原始值？如果需要，用**加密**；如果不需要，优先用**哈希**——它仍然允许你基于同一个值进行关联和计数，而不会暴露原值。\n2. **创建 Channel**：其中保存算法和密钥材料，由 Cipher 统一管理，而不是粘贴在代码里。\n3. **签发 License**：每个 License 规定谁可以用该 Channel 执行哪种操作，例如给管道签发加密许可，给一个小型调查组签发解密许可。\n4. **在工作流中执行操作**：在管道中对数据集的列进行批量加密或哈希，使下游数据集和 Ontology 只保存混淆后的值。\n5. **基于混淆数据进行分析**：分析师在密文或哈希值上进行关联、分组和计数，而看不到原始标识符。\n6. **严格限定解密**：只有在有正当需要时，获授权的用户才解密某个具体值（例如在 Object Explorer 中）；其他工作流也可以在函数和 Action 中处理密文。\n7. **与其他控制手段结合**：把 Cipher 与 Marking、Checkpoints（为解密说明理由）和审计日志结合起来，形成纵深防御设计。"
+  },
+  "features": [
+    { "en": "Encryption, decryption and hashing operations on data in workflows", "zh": "在工作流中对数据执行加密、解密和哈希操作" },
+    { "en": "Channels that manage cryptographic algorithms and keys", "zh": "Channel：管理密码学算法和密钥" },
+    { "en": "Licenses that control who may apply which operation", "zh": "License：控制谁可以执行哪种操作" },
+    { "en": "Bulk-encrypt dataset columns; decrypt individual values in Object Explorer", "zh": "批量加密数据集列；在 Object Explorer 中解密单个值" },
+    { "en": "Visual obfuscation and ciphertext handling in functions and actions", "zh": "视觉混淆，以及在函数和 Action 中处理密文" },
+    { "en": "Designed for non-coders to deploy privacy-enhancing tools reliably", "zh": "专为非程序员可靠部署隐私增强工具而设计" }
+  ],
+  "useWhen": {
+    "en": "Use Cipher when a workflow needs to link or count records by an identifier but most users should never see its real value, or when a few people must occasionally reveal a specific value under control.",
+    "zh": "当某个工作流需要按标识符关联或统计记录，但大多数用户永远不应看到其真实值，或者少数人需要在受控条件下偶尔查看某个具体值时，使用 Cipher。"
+  },
+  "notWhen": {
+    "en": "If certain users should simply not see a dataset, column or object at all, use **markings**, restricted views or **object-permissioning** instead of encrypting. To find which datasets contain sensitive values in the first place, run **sensitive-data-scanner**. To delete data on a schedule, use **data-lifetime**. Do not use Cipher as a replacement for the platform's built-in encryption at rest and in transit, which is always on.",
+    "zh": "如果某些用户根本就不应看到某个数据集、列或对象，请使用 **markings**、受限视图（restricted views）或 **object-permissioning**，而不是加密。要先找出哪些数据集包含敏感值，请运行 **sensitive-data-scanner**。要按计划删除数据，请用 **data-lifetime**。不要把 Cipher 当作平台内置的静态和传输加密的替代品——后者始终开启。"
+  },
+  "related": [
+    { "id": "sensitive-data-scanner", "why": { "en": "Find sensitive columns first, then obfuscate them with Cipher.", "zh": "先找出敏感列，再用 Cipher 对其进行混淆。" } },
+    { "id": "markings", "why": { "en": "Mandatory access controls complement obfuscation.", "zh": "强制访问控制与混淆相辅相成。" } },
+    { "id": "object-explorer", "why": { "en": "Authorized users can decrypt individual values there.", "zh": "获授权的用户可以在其中解密单个值。" } },
+    { "id": "checkpoints", "why": { "en": "Ask for a justification around sensitive interactions such as revealing data.", "zh": "在揭示数据等敏感操作前后要求说明理由。" } },
+    { "id": "pipeline-builder", "why": { "en": "Pipelines are where columns are typically encrypted or hashed in bulk.", "zh": "通常在管道中对列进行批量加密或哈希。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Databricks offers SQL functions such as aes_encrypt, aes_decrypt and sha2, and **Unity Catalog column masks** that hide values at query time based on the user. Key management is up to you (often a cloud KMS or secrets). Cipher packages algorithm and key management into Channels and permissioned Licenses, including point-and-click decryption of a single value for authorized users.",
+      "zh": "Databricks 提供 aes_encrypt、aes_decrypt 和 sha2 等 SQL 函数，以及根据用户在查询时隐藏数值的 **Unity Catalog column masks**。密钥管理需要你自行负责（通常借助云 KMS 或 secrets）。Cipher 则把算法和密钥管理打包成 Channel 和带权限的 License，还支持获授权用户以点选方式解密单个值。"
+    },
+    "others": {
+      "en": "Comparable to **Snowflake** masking policies and external tokenization, **Immuta** masking and tokenization, Protegrity or Voltage tokenization, and cloud KMS-based field encryption. Masking hides values at read time; Cipher changes the stored values (ciphertext or hash) and controls who can reverse them.",
+      "zh": "可类比 **Snowflake** 的 masking policies 和外部令牌化（tokenization）、**Immuta** 的脱敏与令牌化、Protegrity 或 Voltage 的令牌化，以及基于云 KMS 的字段级加密。脱敏（masking）是在读取时隐藏数值；Cipher 改变的是存储的值本身（密文或哈希），并控制谁能将其还原。"
+    }
+  },
+  "example": {
+    "title": { "en": "Orchard Lane Retail analyzes loyalty data without emails", "zh": "Orchard Lane Retail 在看不到邮箱的情况下分析会员数据" },
+    "story": {
+      "en": "**Orchard Lane Retail** wants marketing analysts to study loyalty-member behavior across online and store purchases, which are linked by email address. The privacy team creates a **Cipher Channel** and gives the ingestion pipeline a License to **hash** emails and **encrypt** phone numbers. Every downstream dataset and the Customer object now holds only hashes and ciphertext.\n\nAnalysts join online and store purchases on the hashed email and build segments in Contour without ever seeing a real address. When a customer calls about a fraud alert, a small customer-protection team holding a **decrypt License** reveals that one customer's phone number in Object Explorer, after a checkpoint asks for the case number.",
+      "zh": "**Orchard Lane Retail** 希望营销分析师研究会员在线上和门店的购买行为，而这两类购买是通过邮箱地址关联起来的。隐私团队创建了一个 **Cipher Channel**，并给数据接入管道签发 License，用于对邮箱做**哈希**、对电话号码做**加密**。现在，所有下游数据集和 Customer 对象中只保存哈希值和密文。\n\n分析师用哈希后的邮箱关联线上和门店购买记录，在 Contour 中构建客户分群，自始至终看不到任何真实邮箱。当某位客户因欺诈警报打来电话时，持有**解密 License** 的小型客户保护团队会在 Object Explorer 中解密这位客户的电话号码——在此之前，一个检查点会要求他们填写案件编号。"
+    }
+  },
+  "pitfalls": [
+    { "en": "Encrypting when nobody will ever need the original. Fix: prefer hashing for pure linkage; it cannot be reversed.", "zh": "在没人需要原值的情况下仍使用加密。解决办法：纯粹用于关联时优先使用哈希，它无法被还原。" },
+    { "en": "Handing out decrypt Licenses broadly. Fix: keep decrypt permissions to a small, justified group and combine with checkpoints and audit review.", "zh": "大范围分发解密 License。解决办法：只把解密权限授予一个有正当理由的小组，并结合检查点和审计审查。" },
+    { "en": "Using Cipher where an access control is enough. Fix: if users should not see a column at all, use Markings or restricted views.", "zh": "在访问控制就足够的场景下使用 Cipher。解决办法：如果用户根本不应看到某一列，请使用 Marking 或受限视图。" }
+  ],
+  "diagram": {
+    "title": { "en": "Cipher in a pipeline", "zh": "管道中的 Cipher" },
+    "caption": { "en": "Identifiers are obfuscated early; only licensed users can reveal individual values.", "zh": "标识符在早期就被混淆；只有持有许可的用户才能揭示单个值。" },
+    "nodes": [
+      { "id": "raw", "label": { "en": "Raw data with emails", "zh": "含邮箱的原始数据" }, "x": 140, "y": 300, "kind": "data" },
+      { "id": "chan", "label": { "en": "Channel + Licenses", "zh": "Channel + License" }, "x": 400, "y": 120, "kind": "app", "app": "cipher" },
+      { "id": "pipe", "label": { "en": "Pipeline: hash / encrypt", "zh": "管道：哈希 / 加密" }, "x": 400, "y": 300, "kind": "app", "app": "pipeline-builder" },
+      { "id": "obf", "label": { "en": "Obfuscated datasets", "zh": "混淆后的数据集" }, "x": 660, "y": 300, "kind": "data" },
+      { "id": "ana", "label": { "en": "Analysts join on hashes", "zh": "分析师基于哈希关联" }, "x": 880, "y": 200, "kind": "user" },
+      { "id": "dec", "label": { "en": "Licensed decrypt (one value)", "zh": "持证解密（单个值）" }, "x": 880, "y": 420, "kind": "decision", "app": "object-explorer" }
+    ],
+    "edges": [
+      { "from": "raw", "to": "pipe" },
+      { "from": "chan", "to": "pipe", "label": { "en": "keys and permission", "zh": "密钥与权限" }, "dashed": true },
+      { "from": "pipe", "to": "obf" },
+      { "from": "obf", "to": "ana" },
+      { "from": "obf", "to": "dec", "label": { "en": "rare, justified", "zh": "少量、有理由" } }
+    ],
+    "steps": [
+      { "nodes": ["chan"], "text": { "en": "Privacy team creates a Channel and issues Licenses.", "zh": "隐私团队创建 Channel 并签发 License。" } },
+      { "nodes": ["raw", "pipe"], "text": { "en": "The pipeline hashes or encrypts identifier columns.", "zh": "管道对标识符列进行哈希或加密。" } },
+      { "nodes": ["obf", "ana"], "text": { "en": "Analysts work on obfuscated values, still able to join and count.", "zh": "分析师基于混淆后的值工作，仍可关联和计数。" } },
+      { "nodes": ["dec"], "text": { "en": "Only licensed users reveal a single value when needed.", "zh": "只有持证用户在需要时才揭示单个值。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/cipher/decryption_request.gif", "caption": { "en": "Workflow of a decryption request with Cipher.", "zh": "使用 Cipher 发起解密请求的流程。" } }
+  ],
+  "cards": [
+    { "id": "cipher-c1", "front": { "en": "Cipher Channel vs Cipher License?", "zh": "Cipher Channel 与 Cipher License 有何区别？" }, "back": { "en": "A Channel manages the algorithm and keys; a License controls who can apply which operation with it.", "zh": "Channel 管理算法和密钥；License 控制谁可以用它执行哪种操作。" } },
+    { "id": "cipher-c2", "front": { "en": "Hash or encrypt?", "zh": "哈希还是加密？" }, "back": { "en": "Encrypt if someone must recover the original value; hash if you only need consistent linkage without reversal.", "zh": "如果有人需要还原原始值，就加密；如果只需要一致的关联而无需还原，就哈希。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "Foundry already encrypts data at rest and in transit. What does Cipher add?", "zh": "Foundry 已经对静态和传输中的数据进行了加密。Cipher 还增加了什么？" },
+      "options": [
+        { "en": "It replaces storage encryption with stronger algorithms", "zh": "用更强的算法替换存储加密" },
+        { "en": "It scans datasets to discover sensitive values", "zh": "扫描数据集以发现敏感值" },
+        { "en": "An extra layer inside workflows, obfuscating specific values with permissioned encryption, decryption or hashing", "zh": "在工作流内部增加一层保护，用带权限控制的加密、解密或哈希来混淆特定值" },
+        { "en": "It deletes sensitive columns after a retention period", "zh": "在保留期结束后删除敏感列" }
+      ],
+      "answer": 2,
+      "why": { "en": "Cipher sits on top of platform encryption, letting users obfuscate values in operational workflows. Discovery is Sensitive Data Scanner; deletion is Data Lifetime.", "zh": "Cipher 位于平台加密之上，让用户在运营工作流中混淆数值。发现敏感数据是 Sensitive Data Scanner 的职责；删除数据是 Data Lifetime 的职责。" }
+    },
+    {
+      "q": { "en": "Analysts must count repeat customers across two systems by national ID, but nobody should ever see or recover the real ID. What is the best approach?", "zh": "分析师需要通过身份证号统计两个系统中的回头客，但任何人都不应看到或还原真实的身份证号。最好的做法是什么？" },
+      "options": [
+        { "en": "Encrypt the ID and give every analyst a decrypt License", "zh": "加密身份证号，并给每位分析师签发解密 License" },
+        { "en": "Put the ID in a Notepad document with frozen content", "zh": "把身份证号放进内容已冻结的 Notepad 文档" },
+        { "en": "Use a Checkpoint so analysts justify each view of the ID", "zh": "使用检查点，让分析师每次查看身份证号时都说明理由" },
+        { "en": "Hash the ID with Cipher so records can still be linked", "zh": "用 Cipher 对身份证号做哈希，使记录仍可关联" }
+      ],
+      "answer": 3,
+      "why": { "en": "Hashing gives a consistent value for linkage that cannot be reversed. Broad decrypt Licenses defeat the purpose, and a checkpoint still exposes the raw value.", "zh": "哈希能为关联提供一致且不可还原的值。大范围分发解密 License 违背了初衷，而检查点仍然会暴露原始值。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/cipher/overview/",
+  "sources": [
+    { "title": "Cipher overview", "url": "https://www.palantir.com/docs/foundry/cipher/overview/" },
+    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" },
+    { "title": "Security and governance overview", "url": "https://www.palantir.com/docs/foundry/security/overview/" }
+  ]
+}

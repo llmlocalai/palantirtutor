@@ -1,0 +1,322 @@
+{
+  "id": "p10",
+  "order": 10,
+  "title": { "en": "Security, governance, DevOps and Apollo", "zh": "安全、治理、DevOps 与 Apollo" },
+  "summary": {
+    "en": "Palantir was built for organizations that handle their most sensitive data, so security is not an add-on. This lesson explains the access model (organizations, markings and classification controls that travel with data; roles and granular policies granted on resources), the governance tools (Checkpoints, Approvals, Cipher, Sensitive Data Scanner, Data Lifetime, audit logging), administration in Control Panel, and how finished work is packaged with Foundry DevOps, shared through Marketplace and delivered to cloud, on-premises, classified and edge environments by Apollo.",
+    "zh": "Palantir 是为处理最敏感数据的组织而打造的，所以安全不是附加功能。本课讲解访问模型（随数据流转的组织、标记和分级控制；在资源上授予的角色和细粒度策略），治理工具（Checkpoints、Approvals、Cipher、Sensitive Data Scanner、Data Lifetime、审计日志），Control Panel 中的管理，以及完成的工作如何用 Foundry DevOps 打包、通过 Marketplace 分享，并由 Apollo 交付到云、本地、涉密和边缘环境。"
+  },
+  "minutes": 35,
+  "objectives": [
+    { "en": "Distinguish mandatory controls (organizations, markings, classification) from discretionary controls (roles, restricted views, object and property policies).", "zh": "区分强制性控制（组织、标记、分级）与自主性控制（角色、受限视图、对象和属性策略）。" },
+    { "en": "Explain what Checkpoints, Approvals, Cipher, Sensitive Data Scanner and Data Lifetime each do.", "zh": "说明 Checkpoints、Approvals、Cipher、Sensitive Data Scanner 和 Data Lifetime 各自的作用。" },
+    { "en": "Describe the role of Control Panel and audit logging in platform administration.", "zh": "描述 Control Panel 和审计日志在平台管理中的作用。" },
+    { "en": "Explain how Foundry DevOps products, release channels and Marketplace move work between environments and teams.", "zh": "说明 Foundry DevOps 产品、发布渠道和 Marketplace 如何在环境和团队之间传递工作成果。" },
+    { "en": "Describe Apollo's role as mission control for continuous software delivery across many environments.", "zh": "描述 Apollo 作为跨多种环境持续交付软件的「任务控制中心」的角色。" }
+  ],
+  "sections": [
+    {
+      "id": "s-model",
+      "heading": { "en": "The access model: mandatory and discretionary controls", "zh": "访问模型：强制性控制与自主性控制" },
+      "body": {
+        "en": "**Analogy:** a secure office building. Your **organization** badge gets you into your company's floors only. Some rooms carry a **red sticker** (a marking such as PII or Export Controlled); you need special clearance for that sticker in addition to your badge, and anything photocopied from a red-sticker room carries the sticker too. Inside the rooms you can enter, the **room owner** decides whether you may only look, may edit, or may manage the room (roles). Some filing cabinets show you only certain drawers (row and column policies).\n\nThe docs describe exactly this combination:\n\n- **Mandatory controls** travel with each unit of data through derivation, using provenance and lineage: **markings**, **Classification-based Access Controls (CBAC)** and **organizations**. If a dataset marked PII feeds a join, the output is still marked PII unless someone authorized removes it. A user needs the marking (and the organization) to see the data at all.\n- **Discretionary controls** are granted on individual resources: resource-level **roles** (Owner, Editor, Viewer, Discoverer) and granular row and column filtering via **restricted views**, **object security policies** and **property security policies**. Important nuance: discretionary row and column controls filter what a user can read; they **do not extend to downstream outputs or exports**.\n\nOther building blocks:\n\n- **Projects** organize data and code and are the main unit for granting access to a team working on a scope of work.\n- **Organizations** enforce strict silos: users of one organization cannot access another's resources unless sharing is explicitly configured.\n- **Groups** come from the platform or from external identity providers.\n- The platform overview describes authorization that can blend **role-, marking- and purpose-driven** paradigms. Purpose shows up concretely as projects scoped to a use case and as Checkpoints that ask users to justify sensitive actions.\n\nEnterprise basics are included for every customer: encryption in transit and at rest, single sign-on and multi-factor authentication, mandatory and discretionary authorization, and security audit logging. The docs explicitly reject pay-walling these core controls.",
+        "zh": "**比喻：** 一栋安保严格的办公楼。你的**组织**工牌只能让你进入自己公司所在的楼层。有些房间贴着**红色贴纸**（一种标记，例如 PII 或出口管制）；除了工牌，你还需要这张贴纸对应的特别许可，而且从红色贴纸房间里复印出来的任何东西也会带上这张贴纸。在你能进入的房间里，由**房间负责人**决定你只能看、可以编辑，还是可以管理这个房间（角色）。有些文件柜只给你看某几个抽屉（行和列策略）。\n\n文档描述的正是这样的组合：\n\n- **强制性控制**借助来源和血缘，随每一份数据贯穿整个派生过程：**标记（markings）**、**基于分级的访问控制（CBAC）**和**组织（organizations）**。如果一个标记为 PII 的数据集参与了 join，输出依然带有 PII 标记，除非有权限的人移除它。用户必须拥有该标记（以及组织成员身份）才能看到这些数据。\n- **自主性控制**授予在单个资源上：资源级**角色**（Owner、Editor、Viewer、Discoverer），以及通过**受限视图（restricted views）**、**对象安全策略**和**属性安全策略**实现的细粒度行列过滤。一个重要细节：自主性的行列控制过滤的是用户能读到的内容，**不会延伸到下游输出或导出**。\n\n其他基本组成：\n\n- **项目（Projects）**用来组织数据和代码，是向负责某一工作范围的团队授予访问权限的主要单元。\n- **组织**强制实施严格隔离：一个组织的用户不能访问另一个组织的资源，除非明确配置了共享。\n- **用户组**来自平台本身或外部身份提供商。\n- 平台概述中提到，授权可以融合**基于角色、基于标记和基于目的**的多种模式。「目的」在实践中具体体现为：按用例划定范围的项目，以及要求用户为敏感操作说明理由的 Checkpoints。\n\n企业级基础能力对每个客户都包含在内：传输中和静态数据加密、单点登录和多因素认证、强制性与自主性授权，以及安全审计日志。文档明确表示不会把这些核心控制设为付费功能。"
+      }
+    },
+    {
+      "id": "s-governance",
+      "heading": { "en": "Governance tools: Checkpoints, Approvals, Cipher, scanning and retention", "zh": "治理工具：Checkpoints、Approvals、Cipher、扫描与保留" },
+      "body": {
+        "en": "Access control answers 'can this person see it?'. Governance answers 'should they, why, and for how long?'. Five tools help.\n\n**Checkpoints** (analogy: the sign-in sheet at a pharmacy's controlled-drugs cabinet). A checkpoint interrupts a potentially sensitive interaction, such as exporting data, and asks the user for a **justification**. The answer becomes a **checkpoint record** with timestamp, user, justification, type and associated data, reviewable by administrators in real time. Checkpoints is integrated into 60+ interactions and can be scoped to organizations or spaces.\n\n**Approvals** (analogy: a purchase-order sign-off). When a user lacks permission to make a change, they file a **request** made of one or more **tasks**; each task is routed to eligible reviewers (for example, a Project Owner for project access, a marking manager for marking access, an Ontology owner for an ontology proposal). Only when **all tasks are approved** is the request **invoked** and the change applied. Completed requests remain as an audit trail, and required checkpoints must be completed before invocation.\n\n**Cipher** (analogy: a locksmith service with a key register). Beyond platform encryption, Cipher lets users **encrypt, decrypt or hash** values in workflows, managed through **Channels** (algorithms and keys) and **Licenses** (who may apply which operation). For example, bulk-encrypt an ID column and allow only a small team to decrypt individual values in Object Explorer.\n\n**Sensitive Data Scanner** (analogy: a metal detector at the door). Governance users define patterns of sensitive data and the automated action to take when found, then run one-time or scheduled scans across datasets. It may need enabling in Control Panel.\n\n**Data Lifetime** (analogy: a shredding schedule that also shreds the photocopies). It sets **lineage-aware retention policies** that delete transactions in a dataset **and in downstream datasets**, supporting regulatory deletion requirements.\n\nThe docs pair each tool with a privacy best practice: require purpose justification where the reason matters, keep humans accountable for consequential changes, obfuscate identifiers a workflow does not need, discover sensitive data early, and define retention deliberately.",
+        "zh": "访问控制回答「这个人能不能看到？」。治理回答「他们应不应该看、为什么看、能保留多久？」。有五个工具可以帮忙。\n\n**Checkpoints**（比喻：药房管制药品柜旁的登记表）。一个检查点会打断一次可能敏感的操作，例如导出数据，并要求用户给出**理由**。答复会成为一条**检查点记录**，包含时间戳、用户、理由、类型和相关数据，管理员可以实时审阅。Checkpoints 已集成到 60 多种操作中，可以按组织或空间设置范围。\n\n**Approvals**（比喻：采购订单的签批）。当用户没有权限做某项变更时，他们提交一个由一个或多个**任务（tasks）**组成的**请求（request）**；每个任务被路由给有资格的审核人（例如项目访问由 Project Owner 审核，标记访问由标记管理员审核，Ontology 提案由 Ontology 所有者审核）。只有当**所有任务都被批准**，请求才会被**执行（invoked）**，变更才会生效。已完成的请求会保留下来作为审计记录；如果配置了必需的检查点，必须先完成检查点才能执行。\n\n**Cipher**（比喻：带钥匙登记簿的锁匠服务）。在平台本身的加密之上，Cipher 让用户在工作流中对值进行**加密、解密或哈希**，通过 **Channels**（算法和密钥）和 **Licenses**（谁可以执行哪种操作）来管理。例如，批量加密一个 ID 列，只允许一个小团队在 Object Explorer 中解密单个值。\n\n**Sensitive Data Scanner**（比喻：门口的金属探测器）。治理用户定义敏感数据的模式，以及发现时要自动执行的动作，然后对数据集运行一次性或定期扫描。它可能需要在 Control Panel 中启用。\n\n**Data Lifetime**（比喻：一份连复印件也一起销毁的碎纸计划）。它设置**感知血缘的保留策略**，删除数据集**以及下游数据集**中的事务，以满足法规的删除要求。\n\n文档为每个工具都配了一条隐私最佳实践：在理由重要的地方要求说明目的；让人对重大变更负责；对工作流不需要的标识符进行混淆；尽早发现敏感数据；有意识地定义保留期限。"
+      }
+    },
+    {
+      "id": "s-admin",
+      "heading": { "en": "Control Panel, audit and resource management", "zh": "Control Panel、审计与资源管理" },
+      "body": {
+        "en": "**Analogy:** Control Panel is the building management office. It issues badges, decides which floors exist, sets the rules for every room, tracks the electricity bill per tenant and posts announcements in the lobby.\n\nThe docs describe **Control Panel** as Palantir's centralized interface for administering the platform, bringing together security, resource management, use case lifecycle and audit capabilities. Key areas:\n\n- **Enrollments and organizations.** An enrollment is one or several organizations managed by platform administrators. Administrative functions can map to existing governance such as Active Directory groups.\n- **Authentication.** Access is managed through registered identity providers using **SAML 2.0**, with metadata attributes mapped to platform user attributes that drive security controls. More identity providers can be added as partners join.\n- **Application access.** Admins enable or disable applications per organization, for example Sensitive Data Scanner or compute modules.\n- **AIP settings.** Admins enable AIP features and LLM model families, including whether experimental models are allowed (lesson 8).\n- **Resource management.** Usage metrics tie compute and storage to accounts, projects and resources, and resource allocation can set limits on consumption.\n- **Platform experience.** Configurable workspaces curate applications for specific user types, plus branding and landing pages; **platform announcements** reach targeted groups.\n- **Upgrade Assistant** tells teams what must change when something is deprecated, such as an LLM or a legacy library.\n\n**Audit.** Robust **security audit logging** is part of the standard offering, for detecting and investigating potential abuse. Combined with Approvals history, checkpoint records and Action history on Ontology objects, auditors can reconstruct who did what, when and why. Logs can also be exported for analysis.\n\nTwo habits keep administration healthy. First, **map roles to groups, not individuals**, so joiners and leavers are handled in the identity provider. Second, **review usage regularly** so a runaway pipeline or an expensive model does not surprise the budget owner.",
+        "zh": "**比喻：** Control Panel 就是大楼的物业管理处。它发放工牌、决定有哪些楼层、为每个房间制定规则、按租户统计电费，并在大堂张贴公告。\n\n文档把 **Control Panel** 描述为 Palantir 用于管理平台的集中式界面，把安全、资源管理、用例生命周期和审计能力整合在一起。主要内容包括：\n\n- **环境与组织。** 一个环境（enrollment）由平台管理员管理的一个或多个组织组成。管理职能可以映射到现有的治理体系，例如 Active Directory 用户组。\n- **身份认证。** 通过已注册的身份提供商使用 **SAML 2.0** 管理访问，把元数据属性映射为平台用户属性，进而驱动安全控制。随着合作伙伴加入，可以添加更多身份提供商。\n- **应用访问。** 管理员按组织启用或禁用应用，例如 Sensitive Data Scanner 或 compute modules。\n- **AIP 设置。** 管理员启用 AIP 功能和 LLM 模型系列，包括是否允许实验性模型（第 8 课）。\n- **资源管理。** 用量指标把计算和存储关联到账户、项目和资源，资源分配还可以对消耗设置上限。\n- **平台体验。** 可配置的工作区为特定用户类型精选应用，并可设置品牌和首页；**平台公告**可以发送给指定的用户组。\n- **Upgrade Assistant** 在某些东西被弃用时（例如某个 LLM 或旧的库）告诉团队需要做哪些修改。\n\n**审计。** 完善的**安全审计日志**是标准产品的一部分，用于发现和调查潜在的滥用。结合 Approvals 历史、检查点记录以及 Ontology 对象上的 Action 历史，审计人员可以还原谁在什么时候、出于什么原因做了什么。日志也可以导出进行分析。\n\n两个习惯能让管理保持健康。第一，**把角色映射到用户组，而不是个人**，这样人员入职和离职都在身份提供商中处理。第二，**定期审查用量**，避免一条失控的管道或一个昂贵的模型让预算负责人措手不及。"
+      }
+    },
+    {
+      "id": "s-devops",
+      "heading": { "en": "Foundry DevOps and Marketplace: packaging work as products", "zh": "Foundry DevOps 与 Marketplace：把工作成果打包成产品" },
+      "body": {
+        "en": "**Analogy:** a franchise kit. A restaurant that perfects its menu, kitchen layout and training does not rebuild it by hand in every new city. It packages a franchise kit, ships new versions of the menu to all branches, and lets each branch plug in its local suppliers.\n\n**Foundry DevOps** lets you package any combination of Foundry resources (Ontology types, pipelines, applications, AI models, data connections, even end-to-end use cases) as a **product**. Key features from the docs:\n\n- **Flexible packaging** of resources into a product.\n- **Automated version and dependency management**, so modular components stay in sync as products grow.\n- **Release channels**, so a new version only reaches qualifying installations (for example, test before production).\n- Management of a **fleet of installations**.\n\nTypical uses:\n\n1. **Release management** across development, test and production installations with maintenance windows.\n2. **Building ecosystems**: install the same product for each subsidiary, department or customer, each with its own input data.\n3. **Product distribution** to other teams or the wider Foundry community through Marketplace.\n4. **Bootstrapping** a new use case from a proven starting point.\n\n**Marketplace** is the storefront for installing published products. It provides **guided installation** (including recommendations for products that can satisfy a product's inputs) and **automatic upgrades** governed by **maintenance windows** and **release channels**. Model Catalog and learning courses also use Marketplace to deliver templates.\n\nHow this differs from Git alone: Git versions code. DevOps products version the **whole working use case**, including Ontology definitions and apps, and map its **inputs** to each installer's own data. That is what makes it possible to run one budget-execution product across ten commands, each seeing only its own data.\n\n**Compared with what you know:** Databricks Asset Bundles package jobs, pipelines and notebooks for deployment; Power BI deployment pipelines move content from development to test to production. Foundry DevOps covers a broader unit, the full use case, and adds a storefront.",
+        "zh": "**比喻：** 一套特许经营工具包。一家把菜单、厨房布局和培训都打磨好的餐厅，不会在每座新城市手工重建一遍。它会打包一套特许经营工具包，把新版菜单推送到所有分店，并让每家分店接入本地供应商。\n\n**Foundry DevOps** 让你把任意组合的 Foundry 资源（Ontology 类型、管道、应用、AI 模型、数据连接，甚至端到端用例）打包成一个**产品（product）**。文档中的主要特性：\n\n- 把资源**灵活打包**成产品。\n- **自动化的版本和依赖管理**，让模块化组件在产品扩展时保持同步。\n- **发布渠道（release channels）**，让新版本只到达符合条件的安装（例如先测试再生产）。\n- 管理一个**安装集群（fleet of installations）**。\n\n典型用途：\n\n1. 在开发、测试和生产安装之间进行**发布管理**，并设置维护窗口。\n2. **构建生态**：为每个子公司、部门或客户安装同一个产品，各自使用自己的输入数据。\n3. 通过 Marketplace 向其他团队或更广泛的 Foundry 社区**分发产品**。\n4. 从一个经过验证的起点**快速启动**新用例。\n\n**Marketplace** 是安装已发布产品的店面。它提供**引导式安装**（包括推荐能满足产品输入要求的其他产品），以及受**维护窗口**和**发布渠道**控制的**自动升级**。Model Catalog 和学习课程也通过 Marketplace 提供模板。\n\n这与单纯使用 Git 的区别：Git 管理代码版本。DevOps 产品管理的是**整个可运行的用例**的版本，包括 Ontology 定义和应用，并把它的**输入**映射到每个安装方自己的数据。正因如此，才能让一个预算执行产品在十个司令部运行，而每个司令部只看到自己的数据。\n\n**和你熟悉的工具相比：** Databricks Asset Bundles 打包作业、管道和 notebook 用于部署；Power BI 部署管道把内容从开发推到测试再到生产。Foundry DevOps 覆盖的单元更大，是完整的用例，而且还多了一个店面。"
+      }
+    },
+    {
+      "id": "s-apollo",
+      "heading": { "en": "Apollo: continuous delivery to cloud, on-prem, classified and edge", "zh": "Apollo：向云、本地、涉密和边缘环境持续交付" },
+      "body": {
+        "en": "**Analogy:** an air traffic control tower for software. Hundreds of services (planes) must land safely in many airports (environments) with different rules: a public cloud region, a customer data center, a classified network, a laptop on a ship. The tower knows each airport's constraints, sequences landings, holds a flight if the weather is bad, and can recall a plane that should not land.\n\nPalantir describes **Apollo** as its **mission control for autonomous software deployment**. Together with Foundry and AIP it forms the platform stack, with Apollo as the software delivery layer underneath. It is the reason Palantir can run the same products in commercial clouds, customer-managed and on-premises installations, government and classified networks, and edge devices, and keep them updated continuously instead of through rare, risky big-bang upgrades. Air-gapped environments are an important case: software still has to be updated safely when there is no direct internet connection.\n\nThe concepts in the Apollo documentation map neatly onto the analogy:\n\n- **Environments**: the places software runs, each connected to and managed by Apollo.\n- **Products, releases and versions**: what gets delivered.\n- **Release channels and promotion**: a release moves through channels (for example, from early testing to stable) only when it has proven itself.\n- **Plans and constraints**: Apollo plans upgrades automatically but respects constraints such as maintenance windows or dependencies between products.\n- **Change management**: change requests and **required approvers** for environments that demand human sign-off.\n- **Recalling releases**: pulling back a bad release across the fleet.\n- **Teams and authorization**: who owns and may change what.\n\n**Why a newcomer should care:** you will rarely operate Apollo directly, but it explains why Foundry looks and behaves the same in very different deployments, why features arrive continuously, why **Upgrade Assistant** exists, and why highly regulated customers can adopt new capabilities such as AIP without a multi-year upgrade project. In the platform docs' AI mesh picture, Apollo is the delivery layer at the bottom, with Foundry and AIP above it.",
+        "zh": "**比喻：** 软件界的空中交通管制塔台。成百上千个服务（飞机）必须安全降落在规则各不相同的许多机场（环境）：公有云区域、客户数据中心、涉密网络、一艘船上的笔记本电脑。塔台了解每个机场的限制，安排降落顺序，天气不好时让航班等待，还能召回不该降落的飞机。\n\nPalantir 把 **Apollo** 描述为其**自主软件部署的任务控制中心**。它与 Foundry 和 AIP 一起构成平台栈，Apollo 是位于底层的软件交付层。正是因为 Apollo，Palantir 才能在商业云、客户自管和本地部署、政府与涉密网络以及边缘设备上运行同样的产品，并持续更新，而不是依靠罕见且高风险的「大爆炸式」升级。物理隔离（air-gapped）环境是一个重要场景：即使没有直接的互联网连接，软件也必须能被安全地更新。\n\nApollo 文档中的概念与这个比喻一一对应：\n\n- **环境（Environments）**：软件运行的地方，每个都连接到 Apollo 并由其管理。\n- **产品、发布与版本**：要交付的内容。\n- **发布渠道与晋级**：一个发布只有在证明自己之后，才会在渠道之间晋级（例如从早期测试到稳定）。\n- **计划与约束（Plans and constraints）**：Apollo 自动规划升级，但会遵守维护窗口或产品之间依赖关系等约束。\n- **变更管理**：对于要求人工签字的环境，提供变更请求和**必需审批人**。\n- **召回发布**：在整个集群范围内撤回一个有问题的发布。\n- **团队与授权**：谁拥有什么、谁可以改什么。\n\n**新手为什么要关心：** 你很少会直接操作 Apollo，但它解释了为什么 Foundry 在差异巨大的部署中看起来和用起来都一样，为什么新功能持续上线，为什么会有 **Upgrade Assistant**，以及为什么受到严格监管的客户也能采用 AIP 等新能力，而不必启动一个长达数年的升级项目。在平台文档的 AI mesh 示意图中，Apollo 是最底层的交付层，上面是 Foundry 和 AIP。"
+      }
+    },
+    {
+      "id": "s-compare",
+      "heading": { "en": "How this compares, and a governance checklist", "zh": "横向比较与治理清单" },
+      "body": {
+        "en": "**Databricks.** Unity Catalog provides centralized governance for tables, files, models and functions: grants, row filters and column masks, attribute-based tags, lineage and audit logs. It is strong and widely adopted. The key conceptual difference is propagation: in Palantir, **markings travel automatically** to every derived dataset through lineage, whereas in most catalog-based systems you design policies so that derived tables are protected, often with tags and inheritance rules you maintain.\n\n**Microsoft.** Microsoft Purview offers sensitivity labels, data loss prevention and data cataloguing across Microsoft 365 and Fabric; Entra ID provides identity. Organizations deep in Microsoft often use Purview labels as the enterprise standard and map them to Palantir markings at ingestion.\n\n**Snowflake.** Role-based access control, masking and row access policies, tags and access history are core features of the data cloud.\n\n**ServiceNow and Jira** handle change approvals for IT. Palantir Approvals covers approvals for platform changes such as access and ontology proposals, and Apollo change management covers software changes in sensitive environments.\n\n**A practical governance checklist for a new use case:**\n\n1. Identify sensitive fields early with **Sensitive Data Scanner** and apply **markings** at the source, so protection propagates.\n2. Give each pipeline stage and workflow its own **Project**, with roles granted to **groups**.\n3. Use **restricted views** or **object and property security policies** where different users should see different rows or columns, remembering these filter reads only.\n4. Put **Checkpoints** on exports and other sensitive interactions; route access changes through **Approvals**.\n5. **Obfuscate** identifiers the workflow does not need with Cipher.\n6. Set **Data Lifetime** retention to match policy.\n7. Make sure Actions have proper **permissions** so humans and AI agents can only change what they should.\n8. Package the finished use case with **Foundry DevOps** and promote it through release channels instead of rebuilding by hand.\n\n**Analogy:** governance is the building code. Nobody admires the fire doors, but they are why the building can safely hold a crowd.",
+        "zh": "**Databricks。** Unity Catalog 为表、文件、模型和函数提供集中治理：授权、行过滤和列掩码、基于属性的标签、血缘和审计日志。它功能强大，应用广泛。关键的概念差异在于传播方式：在 Palantir 中，**标记会通过血缘自动传递**到每一个派生数据集；而在大多数基于目录的系统中，你需要自己设计策略来保护派生表，通常依靠你自行维护的标签和继承规则。\n\n**Microsoft。** Microsoft Purview 在 Microsoft 365 和 Fabric 中提供敏感度标签、数据防泄漏和数据目录；Entra ID 提供身份。深度使用 Microsoft 的组织常把 Purview 标签作为企业标准，并在数据接入时映射为 Palantir 标记。\n\n**Snowflake。** 基于角色的访问控制、掩码和行访问策略、标签以及访问历史都是这个数据云的核心功能。\n\n**ServiceNow 和 Jira** 负责 IT 的变更审批。Palantir Approvals 覆盖平台变更的审批，例如访问权限和 Ontology 提案；Apollo 的变更管理则覆盖敏感环境中的软件变更。\n\n**新用例的实用治理清单：**\n\n1. 尽早用 **Sensitive Data Scanner** 识别敏感字段，并在源头打上**标记**，让保护自动传播。\n2. 为每个管道阶段和工作流建立独立的**项目**，把角色授予**用户组**。\n3. 当不同用户应看到不同的行或列时，使用**受限视图**或**对象和属性安全策略**，并记住它们只过滤读取。\n4. 在导出和其他敏感操作上设置 **Checkpoints**；访问权限变更走 **Approvals**。\n5. 用 Cipher 对工作流不需要的标识符进行**混淆**。\n6. 按照政策设置 **Data Lifetime** 保留期限。\n7. 确保 Action 有恰当的**权限**，让人和 AI 智能体都只能改变他们应该改变的东西。\n8. 用 **Foundry DevOps** 打包完成的用例，并通过发布渠道晋级，而不是手工重建。\n\n**比喻：** 治理就是建筑规范。没人会欣赏防火门，但正是因为有它们，这栋楼才能安全地容纳一大群人。"
+      }
+    }
+  ],
+  "keyPoints": [
+    { "en": "Mandatory controls (organizations, markings, CBAC) travel with data through lineage; discretionary controls (roles, row and column policies) are granted on resources.", "zh": "强制性控制（组织、标记、CBAC）通过血缘随数据传递；自主性控制（角色、行列策略）授予在资源上。" },
+    { "en": "Row and column policies filter what a user reads but do not protect downstream outputs or exports.", "zh": "行列策略过滤用户读取的内容，但不保护下游输出或导出。" },
+    { "en": "Checkpoints capture justifications; Approvals route requests whose tasks must all be approved before invocation.", "zh": "Checkpoints 记录理由；Approvals 路由请求，请求中的所有任务都获批后才会执行。" },
+    { "en": "Cipher encrypts, decrypts or hashes values via Channels and Licenses; Sensitive Data Scanner finds sensitive patterns.", "zh": "Cipher 通过 Channels 和 Licenses 对值进行加密、解密或哈希；Sensitive Data Scanner 用于发现敏感数据模式。" },
+    { "en": "Data Lifetime applies lineage-aware retention that also deletes downstream copies.", "zh": "Data Lifetime 实施感知血缘的保留策略，下游副本也会一并删除。" },
+    { "en": "Control Panel centralizes organizations, authentication, application access, AIP settings and resource management.", "zh": "Control Panel 集中管理组织、身份认证、应用访问、AIP 设置和资源管理。" },
+    { "en": "Foundry DevOps packages whole use cases as products with versions, dependencies and release channels; Marketplace installs them.", "zh": "Foundry DevOps 把完整用例打包成带版本、依赖和发布渠道的产品；Marketplace 负责安装。" },
+    { "en": "Apollo is mission control for continuous delivery across cloud, on-premises, classified and edge environments.", "zh": "Apollo 是跨云、本地、涉密和边缘环境进行持续交付的任务控制中心。" }
+  ],
+  "traps": [
+    { "en": "Trap: protecting PII only with a restricted view. Fix: restricted views filter reads; apply a marking so derived datasets stay protected.", "zh": "误区：只用受限视图保护 PII。纠正：受限视图只过滤读取；应打上标记，让派生数据集也保持受保护。" },
+    { "en": "Trap: granting roles to individual users. Fix: grant to groups mapped from the identity provider so joiners and leavers are automatic.", "zh": "误区：把角色授予个人用户。纠正：授予从身份提供商映射过来的用户组，让入职和离职自动处理。" },
+    { "en": "Trap: deleting a source dataset and assuming copies are gone. Fix: use Data Lifetime for lineage-aware deletion of downstream data.", "zh": "误区：删除源数据集就以为副本都没了。纠正：使用 Data Lifetime 进行感知血缘的下游删除。" },
+    { "en": "Trap: rebuilding a working use case by hand for each department. Fix: package it with Foundry DevOps and install it with each department's own inputs.", "zh": "误区：为每个部门手工重建一个已经可用的用例。纠正：用 Foundry DevOps 打包，再为每个部门用其自己的输入安装。" },
+    { "en": "Trap: thinking Apollo is something business users must learn. Fix: it is the delivery layer underneath; users experience it as continuous, safe updates.", "zh": "误区：以为业务用户必须学会 Apollo。纠正：它是底层的交付层；用户感受到的是持续、安全的更新。" }
+  ],
+  "comparisons": [
+    {
+      "title": { "en": "Palantir governance tools at a glance", "zh": "Palantir 治理工具一览" },
+      "columns": [
+        { "en": "Tool", "zh": "工具" },
+        { "en": "Question it answers", "zh": "回答的问题" },
+        { "en": "Example", "zh": "例子" }
+      ],
+      "rows": [
+        { "cells": [ { "en": "Markings and organizations", "zh": "标记与组织" }, { "en": "Who may ever see this data, wherever it flows?", "zh": "无论数据流到哪里，谁才可能看到它？" }, { "en": "PII marking follows a join into a new dataset", "zh": "PII 标记随着 join 进入新数据集" } ] },
+        { "cells": [ { "en": "Roles and granular policies", "zh": "角色与细粒度策略" }, { "en": "What may this person do with this resource, and which rows or columns?", "zh": "这个人能对这个资源做什么，能看哪些行或列？" }, { "en": "Regional managers see only their region's rows", "zh": "区域经理只能看到本区域的行" } ] },
+        { "cells": [ { "en": "Checkpoints", "zh": "Checkpoints" }, { "en": "Why is this sensitive action being taken?", "zh": "为什么要执行这个敏感操作？" }, { "en": "Justification required before export", "zh": "导出前必须填写理由" } ] },
+        { "cells": [ { "en": "Approvals", "zh": "Approvals" }, { "en": "Has the right person signed off on this change?", "zh": "这项变更是否已由合适的人签批？" }, { "en": "Project Owner approves an access request", "zh": "Project Owner 批准访问请求" } ] },
+        { "cells": [ { "en": "Cipher", "zh": "Cipher" }, { "en": "Does this workflow need the real identifier?", "zh": "这个工作流需要真实标识符吗？" }, { "en": "Hashed patient IDs, decrypt on demand", "zh": "哈希后的病人 ID，按需解密" } ] },
+        { "cells": [ { "en": "Sensitive Data Scanner", "zh": "Sensitive Data Scanner" }, { "en": "Where is sensitive data hiding?", "zh": "敏感数据藏在哪里？" }, { "en": "Scheduled scan finds card numbers in free text", "zh": "定期扫描在自由文本中发现卡号" } ] },
+        { "cells": [ { "en": "Data Lifetime", "zh": "Data Lifetime" }, { "en": "How long may we keep it, including copies?", "zh": "包括副本在内，我们能保留多久？" }, { "en": "Delete records older than the retention period downstream", "zh": "在下游删除超过保留期的记录" } ] }
+      ]
+    },
+    {
+      "title": { "en": "Governance and delivery: Palantir vs others", "zh": "治理与交付：Palantir 与其他平台" },
+      "columns": [
+        { "en": "Need", "zh": "需求" },
+        { "en": "Palantir", "zh": "Palantir" },
+        { "en": "Databricks", "zh": "Databricks" },
+        { "en": "Microsoft", "zh": "Microsoft" }
+      ],
+      "rows": [
+        { "cells": [ { "en": "Central access governance", "zh": "集中访问治理" }, { "en": "Markings, organizations, roles, policies", "zh": "标记、组织、角色、策略" }, { "en": "Unity Catalog grants, row filters, column masks, tags", "zh": "Unity Catalog 授权、行过滤、列掩码、标签" }, { "en": "Entra ID, Purview labels, Fabric permissions", "zh": "Entra ID、Purview 标签、Fabric 权限" } ] },
+        { "cells": [ { "en": "Protection on derived data", "zh": "派生数据的保护" }, { "en": "Markings propagate through lineage automatically", "zh": "标记通过血缘自动传播" }, { "en": "Policies and tags you design for derived tables", "zh": "需要为派生表设计策略和标签" }, { "en": "Sensitivity labels with inheritance in supported items", "zh": "在支持的项目中，敏感度标签可继承" } ] },
+        { "cells": [ { "en": "Packaging and promotion", "zh": "打包与晋级" }, { "en": "Foundry DevOps products, release channels, Marketplace", "zh": "Foundry DevOps 产品、发布渠道、Marketplace" }, { "en": "Databricks Asset Bundles with CI/CD", "zh": "Databricks Asset Bundles 配合 CI/CD" }, { "en": "Fabric and Power BI deployment pipelines", "zh": "Fabric 和 Power BI 部署管道" } ] },
+        { "cells": [ { "en": "Where it runs", "zh": "运行位置" }, { "en": "Cloud, on-prem, classified, edge via Apollo", "zh": "通过 Apollo 运行于云、本地、涉密、边缘" }, { "en": "Major public clouds", "zh": "主流公有云" }, { "en": "Azure, including government clouds", "zh": "Azure，包括政府云" } ] }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": { "en": "How protection travels with data", "zh": "保护如何随数据流转" },
+    "caption": { "en": "Markings set at the source propagate through pipelines to objects and apps; discretionary policies filter what each user reads; governance tools add justification and approval.", "zh": "在源头设置的标记会通过管道传播到对象和应用；自主性策略过滤每个用户能读取的内容；治理工具再加上理由说明和审批。" },
+    "nodes": [
+      { "id": "src", "label": { "en": "Source data scanned", "zh": "源数据经过扫描" }, "x": 140, "y": 300, "kind": "data", "app": "sensitive-data-scanner" },
+      { "id": "mark", "label": { "en": "Marking applied (PII)", "zh": "打上标记（PII）" }, "x": 360, "y": 300, "kind": "decision", "app": "markings" },
+      { "id": "pipe", "label": { "en": "Derived datasets", "zh": "派生数据集" }, "x": 580, "y": 300, "kind": "data", "app": "pipeline-builder", "note": { "en": "The marking propagates automatically through lineage.", "zh": "标记会通过血缘自动传播。" } },
+      { "id": "obj", "label": { "en": "Objects with policies", "zh": "带策略的对象" }, "x": 800, "y": 300, "kind": "app", "app": "object-permissioning" },
+      { "id": "user", "label": { "en": "User in Workshop", "zh": "Workshop 中的用户" }, "x": 800, "y": 460, "kind": "user", "app": "workshop" },
+      { "id": "cp", "label": { "en": "Checkpoint on export", "zh": "导出时的检查点" }, "x": 580, "y": 460, "kind": "app", "app": "checkpoints" },
+      { "id": "appr", "label": { "en": "Approvals for access", "zh": "访问审批" }, "x": 580, "y": 140, "kind": "app", "app": "approvals" },
+      { "id": "life", "label": { "en": "Data Lifetime retention", "zh": "Data Lifetime 保留策略" }, "x": 360, "y": 140, "kind": "app", "app": "data-lifetime" }
+    ],
+    "edges": [
+      { "from": "src", "to": "mark" },
+      { "from": "mark", "to": "pipe", "label": { "en": "travels", "zh": "随行" } },
+      { "from": "pipe", "to": "obj" },
+      { "from": "obj", "to": "user", "label": { "en": "filtered read", "zh": "过滤后读取" } },
+      { "from": "user", "to": "cp", "label": { "en": "export?", "zh": "导出？" } },
+      { "from": "appr", "to": "obj", "label": { "en": "grant marking", "zh": "授予标记" }, "dashed": true },
+      { "from": "life", "to": "pipe", "label": { "en": "delete downstream", "zh": "删除下游" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["src", "mark"], "text": { "en": "Scan incoming data and apply a marking at the source.", "zh": "扫描接入的数据，并在源头打上标记。" } },
+      { "nodes": ["pipe"], "text": { "en": "The marking travels with every derived dataset through lineage.", "zh": "标记通过血缘随每一个派生数据集一起流转。" } },
+      { "nodes": ["obj", "user"], "text": { "en": "Object and property policies decide which rows and columns each user reads.", "zh": "对象和属性策略决定每个用户能读取哪些行和列。" } },
+      { "nodes": ["appr", "cp"], "text": { "en": "Access is granted through Approvals; sensitive interactions such as export require a justification.", "zh": "访问权限通过 Approvals 授予；导出等敏感操作需要填写理由。" } },
+      { "nodes": ["life"], "text": { "en": "Retention policies delete data and its downstream copies on schedule.", "zh": "保留策略按计划删除数据及其下游副本。" } }
+    ]
+  },
+  "maps": [
+    {
+      "title": { "en": "From built use case to many environments", "zh": "从构建完成的用例到多个环境" },
+      "caption": { "en": "Foundry DevOps packages the use case; release channels gate versions; Marketplace installs; Apollo keeps the platform itself updated everywhere.", "zh": "Foundry DevOps 打包用例；发布渠道控制版本；Marketplace 负责安装；Apollo 让平台本身在各处保持更新。" },
+      "nodes": [
+        { "id": "build", "label": { "en": "Working use case", "zh": "可运行的用例" }, "x": 140, "y": 300, "kind": "app", "app": "workshop" },
+        { "id": "prod", "label": { "en": "Foundry DevOps product", "zh": "Foundry DevOps 产品" }, "x": 360, "y": 300, "kind": "app", "app": "foundry-devops" },
+        { "id": "chan", "label": { "en": "Release channel", "zh": "发布渠道" }, "x": 580, "y": 300, "kind": "decision" },
+        { "id": "mkt", "label": { "en": "Marketplace install", "zh": "Marketplace 安装" }, "x": 800, "y": 200, "kind": "app", "app": "marketplace" },
+        { "id": "inst", "label": { "en": "Installs per department", "zh": "各部门的安装" }, "x": 800, "y": 400, "kind": "user" },
+        { "id": "apollo", "label": { "en": "Apollo delivers platform", "zh": "Apollo 交付平台" }, "x": 360, "y": 480, "kind": "app", "app": "apollo" }
+      ],
+      "edges": [
+        { "from": "build", "to": "prod", "label": { "en": "package", "zh": "打包" } },
+        { "from": "prod", "to": "chan", "label": { "en": "new version", "zh": "新版本" } },
+        { "from": "chan", "to": "mkt" },
+        { "from": "mkt", "to": "inst", "label": { "en": "own inputs", "zh": "各自输入" } },
+        { "from": "apollo", "to": "build", "label": { "en": "keeps platform current", "zh": "保持平台最新" }, "dashed": true }
+      ],
+      "steps": [
+        { "nodes": ["build", "prod"], "text": { "en": "Package the Ontology, pipelines, apps and models of a working use case as a product.", "zh": "把一个可运行用例的 Ontology、管道、应用和模型打包成产品。" } },
+        { "nodes": ["chan"], "text": { "en": "Tag new versions to release channels so they reach test installations before production.", "zh": "把新版本标记到发布渠道，让它们先到达测试安装，再到生产。" } },
+        { "nodes": ["mkt", "inst"], "text": { "en": "Each department installs from Marketplace, mapping inputs to its own data, with automatic upgrades in maintenance windows.", "zh": "各部门从 Marketplace 安装，把输入映射到自己的数据，并在维护窗口中自动升级。" } },
+        { "nodes": ["apollo"], "text": { "en": "Underneath, Apollo keeps the platform software itself updated in every environment.", "zh": "在底层，Apollo 让平台软件本身在每个环境中保持更新。" } }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": { "en": "Meridian Defense Logistics Agency: one product, many commands", "zh": "Meridian 国防后勤局：一个产品，多个司令部" },
+    "context": {
+      "en": "Meridian Defense Logistics Agency (fictional) built a spare-parts readiness use case for one regional command. Five more commands want it. Some data includes personnel identifiers, one command operates on a classified network, and the inspector general requires a record of who exported what and why.",
+      "zh": "Meridian 国防后勤局（虚构）为一个区域司令部构建了备件战备用例。另外五个司令部也想要。部分数据包含人员标识符，其中一个司令部运行在涉密网络上，监察长还要求记录谁导出了什么、为什么导出。"
+    },
+    "walkthrough": [
+      { "en": "The governance lead runs Sensitive Data Scanner on incoming maintenance logs and finds service numbers in a free-text field; the team applies a PERSONNEL marking at the source dataset.", "zh": "治理负责人对新接入的维修日志运行 Sensitive Data Scanner，在一个自由文本字段中发现了军人编号；团队在源数据集上打上 PERSONNEL 标记。" },
+      { "en": "Because markings propagate, every derived dataset and the Technician objects inherit the marking. Only users granted it through Approvals can see those fields.", "zh": "由于标记会传播，所有派生数据集和 Technician 对象都继承了这个标记。只有通过 Approvals 获得该标记的用户才能看到这些字段。" },
+      { "en": "Service numbers are hashed with Cipher for the readiness dashboards; a small personnel team holds a License to decrypt individual values when needed.", "zh": "在战备仪表板中，军人编号用 Cipher 进行哈希；一个小型人事团队持有 License，必要时可以解密单个值。" },
+      { "en": "Each command gets its own organization and Projects. Object security policies ensure planners see only their command's parts and depots.", "zh": "每个司令部都有自己的组织和项目。对象安全策略确保计划员只能看到本司令部的零件和仓库。" },
+      { "en": "Exports from the Workshop app trigger a Checkpoint asking for a justification; the inspector general reviews checkpoint records monthly.", "zh": "从 Workshop 应用导出时会触发一个 Checkpoint，要求填写理由；监察长每月审阅检查点记录。" },
+      { "en": "The team packages the Ontology, pipelines, Workshop app and AIP Logic function as a Foundry DevOps product. Commands install it from Marketplace with their own inputs; new versions go to a test channel first.", "zh": "团队把 Ontology、管道、Workshop 应用和 AIP Logic 函数打包成一个 Foundry DevOps 产品。各司令部用自己的输入从 Marketplace 安装；新版本先发布到测试渠道。" },
+      { "en": "On the classified network, the platform is kept current by Apollo under the environment's change-management rules, so the command receives the same product versions without a separate upgrade project.", "zh": "在涉密网络上，平台由 Apollo 按照该环境的变更管理规则保持更新，因此这个司令部无需单独的升级项目，就能获得同样的产品版本。" }
+    ]
+  },
+  "flashcards": [
+    { "id": "p10-c1", "front": { "en": "Which controls are mandatory in Palantir?", "zh": "Palantir 中哪些控制是强制性的？" }, "back": { "en": "Markings, Classification-based Access Controls and organizations; they travel with data through lineage.", "zh": "标记、基于分级的访问控制和组织；它们通过血缘随数据传递。" } },
+    { "id": "p10-c2", "front": { "en": "Name the four resource roles.", "zh": "说出四种资源角色。" }, "back": { "en": "Owner, Editor, Viewer and Discoverer.", "zh": "Owner、Editor、Viewer 和 Discoverer。" } },
+    { "id": "p10-c3", "front": { "en": "Do restricted views protect downstream outputs?", "zh": "受限视图会保护下游输出吗？" }, "back": { "en": "No. Row and column policies filter reads only; use markings for protection that propagates.", "zh": "不会。行列策略只过滤读取；需要可传播的保护时应使用标记。" } },
+    { "id": "p10-c4", "front": { "en": "What does a checkpoint record contain?", "zh": "检查点记录包含什么？" }, "back": { "en": "Timestamp, user, justification, checkpoint type and the associated data such as resources, objects and markings.", "zh": "时间戳、用户、理由、检查点类型，以及资源、对象、标记等相关数据。" } },
+    { "id": "p10-c5", "front": { "en": "When is an Approvals request invoked?", "zh": "Approvals 请求什么时候被执行？" }, "back": { "en": "Only when all of its tasks are approved by eligible reviewers (and required checkpoints are complete).", "zh": "只有当其所有任务都被有资格的审核人批准（并且必需的检查点已完成）时。" } },
+    { "id": "p10-c6", "front": { "en": "Cipher Channels vs Licenses?", "zh": "Cipher 的 Channels 和 Licenses 有什么区别？" }, "back": { "en": "Channels manage algorithms and keys; Licenses control who may apply which cryptographic operation in which workflow.", "zh": "Channels 管理算法和密钥；Licenses 控制谁可以在哪个工作流中执行哪种加密操作。" } },
+    { "id": "p10-c7", "front": { "en": "What makes Data Lifetime 'lineage-aware'?", "zh": "Data Lifetime 为什么是「感知血缘」的？" }, "back": { "en": "Its retention policies delete transactions in a dataset and in downstream datasets derived from it.", "zh": "它的保留策略会删除数据集中的事务，以及由其派生的下游数据集中的事务。" } },
+    { "id": "p10-c8", "front": { "en": "What is Control Panel?", "zh": "什么是 Control Panel？" }, "back": { "en": "The centralized admin interface for organizations, authentication, application access, AIP settings, resource management and more.", "zh": "集中式管理界面，用于管理组织、身份认证、应用访问、AIP 设置、资源管理等。" } },
+    { "id": "p10-c9", "front": { "en": "What is a Foundry DevOps product?", "zh": "什么是 Foundry DevOps 产品？" }, "back": { "en": "A versioned package of Foundry resources (ontology, pipelines, apps, models) with dependencies, released via channels to a fleet of installations.", "zh": "一个带版本的 Foundry 资源包（Ontology、管道、应用、模型），带有依赖关系，通过发布渠道发布到一组安装中。" } },
+    { "id": "p10-c10", "front": { "en": "What does Marketplace add?", "zh": "Marketplace 增加了什么？" }, "back": { "en": "A storefront with guided installation and automatic upgrades governed by maintenance windows and release channels.", "zh": "一个店面，提供引导式安装，以及受维护窗口和发布渠道控制的自动升级。" } },
+    { "id": "p10-c11", "front": { "en": "What is Apollo?", "zh": "什么是 Apollo？" }, "back": { "en": "Palantir's mission control for autonomous software deployment, delivering continuously to cloud, on-prem, classified and edge environments.", "zh": "Palantir 的自主软件部署任务控制中心，持续向云、本地、涉密和边缘环境交付软件。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A PII dataset is joined with sales data and the result is shared widely. How do you make sure the PII stays protected in the result?", "zh": "一个 PII 数据集与销售数据 join 后，结果被广泛共享。如何确保结果中的 PII 依然受保护？" },
+      "options": [
+        { "en": "Apply a marking to the PII source so it propagates to derived datasets", "zh": "在 PII 源数据上打标记，让它传播到派生数据集" },
+        { "en": "Create a restricted view on the source only", "zh": "只在源数据上创建一个受限视图" },
+        { "en": "Give everyone the Viewer role on the result", "zh": "给所有人授予结果数据的 Viewer 角色" },
+        { "en": "Add a description warning users", "zh": "添加一段描述提醒用户" }
+      ],
+      "answer": 0,
+      "why": { "en": "Markings are mandatory controls that travel through lineage to derived data. Restricted views filter reads but do not extend to downstream outputs.", "zh": "标记是强制性控制，会通过血缘传递到派生数据。受限视图只过滤读取，不会延伸到下游输出。" }
+    },
+    {
+      "q": { "en": "Compliance wants every export of case data to record who exported it and why. Which tool?", "zh": "合规部门希望每次导出案件数据时，都记录是谁导出的以及原因。用哪个工具？" },
+      "options": [
+        { "en": "Data Lifetime", "zh": "Data Lifetime" },
+        { "en": "Cipher", "zh": "Cipher" },
+        { "en": "Checkpoints", "zh": "Checkpoints" },
+        { "en": "Marketplace", "zh": "Marketplace" }
+      ],
+      "answer": 2,
+      "why": { "en": "Checkpoints prompt for a justification at sensitive interactions and store reviewable checkpoint records.", "zh": "Checkpoints 会在敏感操作时提示填写理由，并保存可供审阅的检查点记录。" }
+    },
+    {
+      "q": { "en": "Regulation requires deleting customer records older than seven years, including any copies in derived datasets. What fits?", "zh": "法规要求删除超过七年的客户记录，包括派生数据集中的所有副本。什么合适？" },
+      "options": [
+        { "en": "Sensitive Data Scanner", "zh": "Sensitive Data Scanner" },
+        { "en": "Approvals", "zh": "Approvals" },
+        { "en": "A Contour filter", "zh": "Contour 中的一个过滤器" },
+        { "en": "Data Lifetime retention policies", "zh": "Data Lifetime 保留策略" }
+      ],
+      "answer": 3,
+      "why": { "en": "Data Lifetime sets lineage-aware retention that deletes transactions in the dataset and downstream datasets.", "zh": "Data Lifetime 设置感知血缘的保留策略，删除数据集及其下游数据集中的事务。" }
+    },
+    {
+      "q": { "en": "Six regional offices need the same proven workflow, each with its own data, and future improvements should reach all of them safely. What is the right approach?", "zh": "六个区域办公室需要同一个经过验证的工作流，各自使用自己的数据，未来的改进还要安全地推送到所有办公室。正确的做法是什么？" },
+      "options": [
+        { "en": "Copy the resources by hand into six projects", "zh": "手工把资源复制到六个项目中" },
+        { "en": "Package it as a Foundry DevOps product and install it from Marketplace with release channels", "zh": "把它打包成 Foundry DevOps 产品，通过 Marketplace 并配合发布渠道安装" },
+        { "en": "Ask Apollo administrators to fork the platform", "zh": "请 Apollo 管理员分叉整个平台" },
+        { "en": "Share one Workshop app and let everyone see all data", "zh": "共享一个 Workshop 应用，让所有人看到全部数据" }
+      ],
+      "answer": 1,
+      "why": { "en": "DevOps products package resources with versioning, dependencies and input mapping; Marketplace installs them with automatic upgrades through release channels.", "zh": "DevOps 产品把资源连同版本、依赖和输入映射一起打包；Marketplace 安装它们，并通过发布渠道自动升级。" }
+    },
+    {
+      "q": { "en": "Why can a customer on an air-gapped classified network run the same Palantir products as a commercial cloud customer?", "zh": "为什么一个运行在物理隔离涉密网络上的客户，可以和商业云客户运行同样的 Palantir 产品？" },
+      "options": [
+        { "en": "Because Marketplace emails installers to each site", "zh": "因为 Marketplace 会把安装包通过邮件发给每个站点" },
+        { "en": "Because AIP Assist upgrades the software", "zh": "因为 AIP Assist 会升级软件" },
+        { "en": "Because Apollo manages continuous delivery across environments with plans, constraints and release channels", "zh": "因为 Apollo 通过计划、约束和发布渠道管理跨环境的持续交付" },
+        { "en": "Because Control Panel compiles the software locally", "zh": "因为 Control Panel 在本地编译软件" }
+      ],
+      "answer": 2,
+      "why": { "en": "Apollo is the software delivery layer: mission control for autonomous deployment across many environments, respecting each environment's constraints and change management.", "zh": "Apollo 是软件交付层：跨多种环境进行自主部署的任务控制中心，并遵守每个环境的约束和变更管理。" }
+    }
+  ],
+  "match": [
+    { "term": { "en": "Marking", "zh": "标记（Marking）" }, "def": { "en": "Mandatory control that propagates to derived data", "zh": "会传播到派生数据的强制性控制" } },
+    { "term": { "en": "Organization", "zh": "组织（Organization）" }, "def": { "en": "Strict silo between groups of users and resources", "zh": "用户组和资源之间的严格隔离" } },
+    { "term": { "en": "Restricted view", "zh": "受限视图（Restricted view）" }, "def": { "en": "Row-level filter on what a user can read", "zh": "对用户可读内容的行级过滤" } },
+    { "term": { "en": "Checkpoints", "zh": "Checkpoints" }, "def": { "en": "Justification prompts with reviewable records", "zh": "带可审阅记录的理由提示" } },
+    { "term": { "en": "Approvals", "zh": "Approvals" }, "def": { "en": "Requests whose tasks must all be approved before changes apply", "zh": "所有任务都获批后变更才生效的请求" } },
+    { "term": { "en": "Cipher", "zh": "Cipher" }, "def": { "en": "Encrypt, decrypt or hash values via Channels and Licenses", "zh": "通过 Channels 和 Licenses 加密、解密或哈希值" } },
+    { "term": { "en": "Foundry DevOps", "zh": "Foundry DevOps" }, "def": { "en": "Package resources as versioned products with release channels", "zh": "把资源打包成带发布渠道的版本化产品" } },
+    { "term": { "en": "Apollo", "zh": "Apollo" }, "def": { "en": "Mission control for continuous software delivery across environments", "zh": "跨环境持续交付软件的任务控制中心" } }
+  ],
+  "podcast": [
+    { "speaker": "A", "en": "Security is the topic that makes my eyes glaze over. Can you make it interesting?", "zh": "安全这个话题总让我犯困。你能讲得有意思一点吗？" },
+    { "speaker": "B", "en": "Let's try a building. Your organization badge gets you onto your company's floors. Some rooms have a red sticker, like PII. You need clearance for that sticker too.", "zh": "我们用一栋楼来比喻。你的组织工牌能让你进入公司所在的楼层。有些房间贴着红色贴纸，比如 PII。你还需要那张贴纸对应的许可。" },
+    { "speaker": "A", "en": "So the sticker is a marking.", "zh": "所以贴纸就是标记。" },
+    { "speaker": "B", "en": "Yes. And here's the clever part. If you photocopy something from a red sticker room, the copy gets the sticker too. In Palantir, markings travel through lineage to every derived dataset.", "zh": "对。巧妙的地方在于：如果你从红色贴纸房间复印了东西，复印件也会带上贴纸。在 Palantir 里，标记会通过血缘传递到每一个派生数据集。" },
+    { "speaker": "A", "en": "What about the normal permissions, like editor and viewer?", "zh": "那普通权限呢，比如编辑者和查看者？" },
+    { "speaker": "B", "en": "Those are discretionary. Owner, Editor, Viewer, Discoverer, granted on resources. Plus row and column filters like restricted views and object security policies.", "zh": "那些是自主性控制。Owner、Editor、Viewer、Discoverer，授予在资源上。另外还有行列过滤，比如受限视图和对象安全策略。" },
+    { "speaker": "A", "en": "Is there a catch with those filters?", "zh": "这些过滤器有什么需要注意的吗？" },
+    { "speaker": "B", "en": "A big one. They filter what you read, but they don't follow the data downstream. If you need protection that travels, use a marking.", "zh": "有个大坑。它们过滤的是你读到的内容，但不会跟着数据流向下游。如果你需要随数据流转的保护，就用标记。" },
+    { "speaker": "A", "en": "Got it. Now what are all these governance apps? Checkpoints, Approvals, Cipher...", "zh": "明白了。那这些治理应用都是干什么的？Checkpoints、Approvals、Cipher……" },
+    { "speaker": "B", "en": "Checkpoints is the sign-in sheet at a controlled cabinet. Before a sensitive action like export, it asks why, and saves your answer for reviewers.", "zh": "Checkpoints 就像管制柜旁边的登记表。在导出这类敏感操作之前，它会问你为什么，并把你的回答保存下来给审核人看。" },
+    { "speaker": "A", "en": "And Approvals?", "zh": "那 Approvals 呢？" },
+    { "speaker": "B", "en": "A purchase order sign-off. You request access or an ontology change, the right reviewers approve each task, and only when everything is approved does the change actually happen.", "zh": "就像采购单签批。你申请访问权限或 Ontology 变更，合适的审核人逐项批准任务，只有全部批准后，变更才会真正生效。" },
+    { "speaker": "A", "en": "Cipher sounds like spy stuff.", "zh": "Cipher 听起来像间谍用的东西。" },
+    { "speaker": "B", "en": "It's practical. Encrypt or hash an ID column so dashboards never show real identifiers, and give a small team a license to decrypt one value when they really need it.", "zh": "其实很实用。把一列 ID 加密或哈希，让仪表板永远不显示真实标识符，再给一个小团队发放许可证，让他们在真正需要时解密某一个值。" },
+    { "speaker": "A", "en": "And finding sensitive data in the first place?", "zh": "那一开始怎么发现敏感数据呢？" },
+    { "speaker": "B", "en": "Sensitive Data Scanner, the metal detector at the door. You define patterns and it scans datasets once or on a schedule.", "zh": "用 Sensitive Data Scanner，就像门口的金属探测器。你定义模式，它就一次性或定期扫描数据集。" },
+    { "speaker": "A", "en": "What if the law says delete after seven years?", "zh": "如果法律规定七年后必须删除呢？" },
+    { "speaker": "B", "en": "Data Lifetime. Retention that's lineage aware, so it deletes the copies downstream too. Like a shredding schedule that also shreds the photocopies.", "zh": "用 Data Lifetime。它的保留策略感知血缘，所以会把下游的副本也一起删掉。就像一份连复印件也一起粉碎的碎纸计划。" },
+    { "speaker": "A", "en": "Who runs all of this?", "zh": "这些都由谁来管？" },
+    { "speaker": "B", "en": "Admins, in Control Panel. Organizations, identity providers through SAML, which apps are enabled, AIP settings, resource usage and limits.", "zh": "管理员在 Control Panel 里管。组织、通过 SAML 接入的身份提供商、启用哪些应用、AIP 设置、资源用量和上限。" },
+    { "speaker": "A", "en": "And auditing?", "zh": "那审计呢？" },
+    { "speaker": "B", "en": "Security audit logging is included for everyone. Put that together with approval history, checkpoint records and Action history, and you can reconstruct who did what and why.", "zh": "安全审计日志对所有客户都包含在内。把它和审批历史、检查点记录以及 Action 历史放在一起，你就能还原谁做了什么、为什么做。" },
+    { "speaker": "A", "en": "Switching gears. Once my use case works, how do I give it to other departments?", "zh": "换个话题。我的用例跑通之后，怎么给其他部门用？" },
+    { "speaker": "B", "en": "Foundry DevOps. Think franchise kit. You package the ontology, pipelines, apps and models as a product, with versions and dependencies.", "zh": "用 Foundry DevOps。把它想成特许经营工具包。你把 Ontology、管道、应用和模型打包成一个产品，带版本和依赖关系。" },
+    { "speaker": "A", "en": "And each department plugs in its own data?", "zh": "然后每个部门接入自己的数据？" },
+    { "speaker": "B", "en": "Exactly. They install from Marketplace and map the inputs to their data. New versions go out through release channels, test first, then production, with maintenance windows.", "zh": "没错。他们从 Marketplace 安装，把输入映射到自己的数据。新版本通过发布渠道推出，先测试再生产，还有维护窗口。" },
+    { "speaker": "A", "en": "Last piece. Apollo. I keep hearing the name.", "zh": "最后一块：Apollo。我老听到这个名字。" },
+    { "speaker": "B", "en": "Apollo is air traffic control for software. Palantir calls it mission control for autonomous deployment. It lands updates safely in public clouds, customer data centers, classified networks, even edge devices.", "zh": "Apollo 是软件界的空中交通管制。Palantir 称它为自主部署的任务控制中心。它把更新安全地降落到公有云、客户数据中心、涉密网络，甚至边缘设备上。" },
+    { "speaker": "A", "en": "Even air-gapped networks?", "zh": "连物理隔离的网络也行？" },
+    { "speaker": "B", "en": "That's one of the important cases. It respects each environment's constraints, maintenance windows and required approvers, and it can recall a bad release.", "zh": "那正是重要场景之一。它会遵守每个环境的约束、维护窗口和必需审批人，还能召回有问题的发布。" },
+    { "speaker": "A", "en": "Do business users ever touch Apollo?", "zh": "业务用户会接触 Apollo 吗？" },
+    { "speaker": "B", "en": "Rarely. They just notice the platform stays current and behaves the same everywhere. That's Apollo doing its job quietly.", "zh": "很少。他们只会注意到平台一直保持最新，而且在哪里都表现一致。那就是 Apollo 在默默干活。" },
+    { "speaker": "A", "en": "So stickers that follow copies, sign-in sheets, sign-offs, a franchise kit and a control tower.", "zh": "所以是跟着复印件走的贴纸、登记表、签批单、特许经营工具包和一座控制塔。" },
+    { "speaker": "B", "en": "And together they're why the most cautious organizations can actually use the platform.", "zh": "正是这些合在一起，才让最谨慎的组织也能真正用上这个平台。" }
+  ],
+  "apps": ["markings", "object-permissioning", "projects-resources", "checkpoints", "approvals", "cipher", "sensitive-data-scanner", "data-lifetime", "audit-explorer", "control-panel", "resource-management", "upgrade-assistant", "foundry-devops", "marketplace", "apollo"],
+  "sources": [
+    { "title": "Security and governance", "url": "https://www.palantir.com/docs/foundry/security/overview/" },
+    { "title": "Checkpoints", "url": "https://www.palantir.com/docs/foundry/checkpoints/overview/" },
+    { "title": "Approvals", "url": "https://www.palantir.com/docs/foundry/approvals/overview/" },
+    { "title": "Cipher", "url": "https://www.palantir.com/docs/foundry/cipher/overview/" },
+    { "title": "Sensitive Data Scanner", "url": "https://www.palantir.com/docs/foundry/sensitive-data-scanner/overview/" },
+    { "title": "Data Lifetime", "url": "https://www.palantir.com/docs/foundry/data-lifetime/overview/" },
+    { "title": "Management and enablement (Control Panel)", "url": "https://www.palantir.com/docs/foundry/administration/overview/" },
+    { "title": "Product delivery", "url": "https://www.palantir.com/docs/foundry/devops/overview/" },
+    { "title": "Foundry DevOps", "url": "https://www.palantir.com/docs/foundry/foundry-devops/overview/" },
+    { "title": "Marketplace", "url": "https://www.palantir.com/docs/foundry/marketplace/overview/" },
+    { "title": "Apollo documentation", "url": "https://www.palantir.com/docs/apollo/" },
+    { "title": "Platform overview", "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/" }
+  ]
+}

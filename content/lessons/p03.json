@@ -1,0 +1,1538 @@
+{
+  "id": "p03",
+  "order": 3,
+  "title": {
+    "en": "Platform architecture and your first tour",
+    "zh": "平台架构与第一次导览"
+  },
+  "summary": {
+    "en": "See how the platform is layered (data, Ontology, applications, AI, with governance around everything), learn the sidebar and Compass, understand Projects, roles and markings, branches, builds, schedules and compute, and take a guided tour from one object down to its raw data.",
+    "zh": "了解平台如何分层(数据、Ontology、应用、AI，外加覆盖一切的治理)，熟悉侧边栏和 Compass，理解项目、角色和标记、分支、构建、调度和计算，并完成一次从一个对象追溯到原始数据的导览。"
+  },
+  "minutes": 30,
+  "objectives": [
+    {
+      "en": "Draw the five-part stack and place each app category on it.",
+      "zh": "画出五部分的分层结构，并把每个应用类别放到对应位置。"
+    },
+    {
+      "en": "Use the sidebar, Quicksearch, favorites and AIP Assist to navigate.",
+      "zh": "使用侧边栏、Quicksearch、收藏夹和 AIP Assist 进行导航。"
+    },
+    {
+      "en": "Explain resources, folders, Projects and the recommended Project structure.",
+      "zh": "解释资源、文件夹、项目以及推荐的项目结构。"
+    },
+    {
+      "en": "Distinguish mandatory controls (Organizations, markings) from discretionary roles and policies.",
+      "zh": "区分强制性控制(组织、标记)与自主性角色和策略。"
+    },
+    {
+      "en": "Explain branching, Global Branching and how they differ from release management.",
+      "zh": "解释分支、Global Branching，以及它们与发布管理的区别。"
+    },
+    {
+      "en": "Describe builds, transactions, schedules, compute engines and cost tracking.",
+      "zh": "描述构建、事务、调度、计算引擎和成本追踪。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-stack",
+      "heading": {
+        "en": "How the layers stack",
+        "zh": "平台的分层结构"
+      },
+      "body": {
+        "en": "Before clicking around, get the shape of the building in your head. Palantir's docs describe data living in two places, the **data layer** and the **object layer** (the Ontology), with applications consuming both. Add AI on top and governance around the outside, and you get a five-part picture:\n\n1. **Data layer.** Raw and clean **datasets** (plus streams, media sets and virtual tables pointing at external platforms). Data arrives through **Data Connection** and is shaped by **pipelines** (Pipeline Builder, Code Repositories). Every dataset keeps **lineage**: which inputs and which logic produced it.\n2. **Ontology layer.** Clean datasets are mapped into **objects, links and actions**, with **functions** for logic. This is the business-friendly model everyone shares.\n3. **Application layer.** People use the Ontology through **Workshop** apps, **Object Views**, **Object Explorer**, analytics tools such as **Quiver** and **Contour**, and custom **OSDK** applications.\n4. **AI layer.** **AIP** brings LLMs and agents to the same objects and actions, through AIP Logic, Agent Studio, AIP Assist and more.\n5. **Cross-cutting services.** **Security and governance** (Organizations, roles, markings, audit), **delivery** (branching, release management, Apollo underneath) and **administration** (Control Panel, Resource Management) apply to every layer.\n\n**Where each app category sits:**\n\n| Layer | App categories in this tutor |\n|---|---|\n| Data | Data connectivity and integration; Models and machine learning (models also bind to the Ontology) |\n| Ontology | Ontology building |\n| Applications | Application and workflow building; Analytics |\n| AI | AIP |\n| Across all | Developer toolchain; Product delivery; Security and governance; Management and enablement |\n\n**Analogy: a department store.** The loading dock and stock rooms are the data layer: goods arrive, are unpacked, checked and labeled. The shop floor layout with named departments and price tags is the Ontology: the same products, organized for customers. The checkout counters, catalogs and personal shoppers are applications. The smart assistant that knows the whole inventory and can place orders for you is AIP. Security guards, opening hours and accounting cover the whole building. Where it breaks: in a store, goods move physically from dock to floor; in Palantir, the Ontology is a governed view over data that stays in its datasets, with edits layered on top.\n\n**Compared with Databricks:** Databricks has a strong data layer (Delta, Unity Catalog, Spark, Lakeflow) and growing app and AI layers (Databricks Apps, Mosaic AI). Palantir's distinctive middle layer is the Ontology, which both apps and AI use as their shared contract.",
+        "zh": "在四处点击之前，先在脑中建立这座\"大楼\"的结构。Palantir 文档说，数据存在于两个地方：**数据层 (data layer)** 和 **对象层 (object layer)**(即 Ontology)，应用同时使用这两层。再在上面加上 AI，在外围加上治理，就得到一张五部分的图：\n\n1. **数据层。** 原始和干净的**数据集**(以及数据流、媒体集和指向外部平台的虚拟表)。数据通过 **Data Connection** 进入，由**管道**(Pipeline Builder、Code Repositories)加工。每个数据集都保留**血缘 (lineage)**：由哪些输入、哪些逻辑产生。\n2. **本体层。** 干净的数据集被映射为**对象、链接和行动**，并用**函数**承载逻辑。这是大家共享的、对业务友好的模型。\n3. **应用层。** 人们通过 **Workshop** 应用、**Object Views**、**Object Explorer**、**Quiver** 和 **Contour** 等分析工具，以及定制的 **OSDK** 应用来使用 Ontology。\n4. **AI 层。** **AIP** 通过 AIP Logic、Agent Studio、AIP Assist 等，把大模型和智能体带到同样的对象和行动上。\n5. **横切服务。** **安全与治理**(组织、角色、标记、审计)、**交付**(分支、发布管理，底层是 Apollo)和**管理**(Control Panel、Resource Management)作用于每一层。\n\n**每个应用类别所在的位置：**\n\n| 层 | 本教程中的应用类别 |\n|---|---|\n| 数据 | 数据连接与集成；模型与机器学习(模型也会绑定到 Ontology) |\n| 本体 | 本体构建 |\n| 应用 | 应用与工作流构建；分析 |\n| AI | AIP |\n| 贯穿各层 | 开发者工具链；产品交付；安全与治理；管理与赋能 |\n\n**类比：百货商店。** 卸货区和库房是数据层：货物到达、拆箱、检查并贴标签。按部门命名、标好价签的卖场布局是 Ontology：同样的商品，为顾客重新组织。收银台、商品目录和导购是应用。了解全部库存、能替你下单的智能助手是 AIP。保安、营业时间和财务覆盖整栋楼。类比的局限：商店里货物会从卸货区实际搬到卖场；在 Palantir 中，Ontology 是对数据的受治理视图，数据仍留在数据集中，编辑叠加在其上。\n\n**与 Databricks 对比：** Databricks 拥有强大的数据层(Delta、Unity Catalog、Spark、Lakeflow)，应用层和 AI 层也在不断增强(Databricks Apps、Mosaic AI)。Palantir 与众不同的是中间的 Ontology 层，应用和 AI 都把它当作共同的契约。"
+      }
+    },
+    {
+      "id": "s-sidebar",
+      "heading": {
+        "en": "Your first screen: the workspace sidebar",
+        "zh": "第一个界面：工作区侧边栏"
+      },
+      "body": {
+        "en": "Palantir's orientation guide calls the **workspace navigation sidebar** \"your constant companion in the platform\". Open or collapse it with **Ctrl+O** on Windows (Cmd+O on macOS). It has five groups:\n\n1. **Home, Search, Notifications, What's New.** Home is your organization's landing page (often customized by admins for different user groups). **Search** (also called Quicksearch, **Ctrl+J**) has a jump-to mode for fast navigation to apps, objects and datasets, and a full results mode with filters for discovery. Notifications collect access requests, build failures, mentions and more, by default also sent by email. What's New shows release notes.\n2. **Recent, Files, Applications.** Recent lists the last 20 resources you touched. **Files** opens the Projects landing page, powered by **Compass**. **Applications** is the portal listing every platform app and promoted custom apps.\n3. **Favorited applications.** Star the apps you use often.\n4. **Favorited files.** Star resources and even individual objects (from Object Explorer) for one-click access.\n5. **AIP Assist, Support, Account, Other workspaces.** **AIP Assist** (**Ctrl+U**) is the LLM-powered help assistant; it is context-aware about which app you are in but, per the docs, does not have access to the data you are working with. **Support** links to docs, training, examples, issue reporting and the status page. **Account** shows your user ID, groups and settings (including language). **Other workspaces** leads to **Control Panel** for admins and **Carbon** workspaces that builders curate for specific user groups.\n\n**A good first ten minutes:**\n\n1. Press Ctrl+J and search for a dataset or object type your team mentioned.\n2. Open **Applications** and star Pipeline Builder, Ontology Manager, Workshop and Object Explorer (or whatever your role needs).\n3. Open **Files** and find your personal folder and one shared Project.\n4. Ask AIP Assist, \"Where should I start as a new analyst?\" and follow its tutorial suggestions.\n5. Check **Account** to see which groups you belong to; that explains what you can see.\n\n**Analogy:** the sidebar is the lobby directory, elevator and help desk of the building. You never work in the lobby, but every trip starts there.\n\n**Where it differs from other tools:** in Microsoft 365 you jump between separate apps with separate search; in Palantir, search spans apps, datasets and objects in one place, and your favorites can include individual business objects, not just files.",
+        "zh": "Palantir 的入门导航指南把**工作区导航侧边栏**称为\"你在平台中的固定伙伴\"。在 Windows 上用 **Ctrl+O**(macOS 上用 Cmd+O)打开或收起它。它有五组内容：\n\n1. **首页 (Home)、搜索 (Search)、通知 (Notifications)、新功能 (What's New)。** 首页是你所在组织的落地页(管理员经常为不同用户群体定制)。**搜索**(也称 Quicksearch，**Ctrl+J**)有快速跳转模式，可直达应用、对象和数据集；还有完整结果模式，带筛选条件，便于发现内容。通知汇集访问申请、构建失败、提及等，默认同时发送邮件。新功能页面展示发布说明。\n2. **最近 (Recent)、文件 (Files)、应用 (Applications)。** 最近列出你最近操作过的 20 个资源。**文件**打开由 **Compass** 驱动的项目首页。**应用**是列出所有平台应用和推广的定制应用的门户。\n3. **收藏的应用。** 给常用应用加星标。\n4. **收藏的文件。** 给资源甚至单个对象(从 Object Explorer 中)加星标，一键直达。\n5. **AIP Assist、支持 (Support)、账户 (Account)、其他工作区。** **AIP Assist**(**Ctrl+U**)是基于大模型的帮助助手；它能感知你当前所在的应用，但文档指出它无法访问你正在处理的数据。**支持**链接到文档、培训、示例、问题报告和状态页。**账户**显示你的用户 ID、用户组和设置(包括语言)。**其他工作区**通往管理员使用的 **Control Panel**，以及构建者为特定用户群体策划的 **Carbon** 工作区。\n\n**一个好的头十分钟：**\n\n1. 按 Ctrl+J，搜索团队提到过的某个数据集或对象类型。\n2. 打开**应用**，给 Pipeline Builder、Ontology Manager、Workshop 和 Object Explorer(或你的角色需要的应用)加星标。\n3. 打开**文件**，找到你的个人文件夹和一个共享项目。\n4. 问 AIP Assist：\"作为新分析师，我应该从哪里开始？\"并按它推荐的教程操作。\n5. 查看**账户**，了解你属于哪些用户组；这解释了你能看到哪些内容。\n\n**类比：** 侧边栏就是大楼的大堂指示牌、电梯和服务台。你从不在大堂里工作，但每一次行程都从那里开始。\n\n**与其他工具的不同：** 在 Microsoft 365 中，你在各个独立应用之间切换，每个应用有各自的搜索；在 Palantir 中，搜索在一个地方覆盖应用、数据集和对象，收藏夹里甚至可以放单个业务对象，而不只是文件。"
+      }
+    },
+    {
+      "id": "s-compass",
+      "heading": {
+        "en": "Projects, folders and resources (Compass)",
+        "zh": "项目、文件夹与资源(Compass)"
+      },
+      "body": {
+        "en": "**Compass** is the filesystem of the platform. Three words matter:\n\n- **Resource**: anything you create, such as a dataset, a code repository, a Pipeline Builder pipeline, a Contour analysis, a Workshop module or a Notepad document. Palantir says \"resource\" instead of \"file\" because some resources (a dataset, a repository) contain files inside them. Every resource has a unique **RID** (resource identifier), shared metadata (who updated it and when), permissions, comments and favorites.\n- **Folder**: a way to organize resources inside a Project.\n- **Project**: a collaborative space and, crucially, the **primary security boundary**. Each Project has users or groups with **Owner**, **Editor** or **Viewer** roles (plus **Discoverer**, which lets people see that something exists without opening it). Projects also show activity, usage metrics, documentation and data health.\n\nThe Files page has tabs for **Portfolios** (groupings of related Projects), **Projects**, **Your files** (your personal space; new resources land there by default if you do not choose a location) and **Shared with you**. Inside a Project you will see Files, Autosaved, **References** (resources from other Projects that flow in), Trash and a Sensitive Data Scanner view.\n\n**Why Projects matter so much:** permissions, cost tracking and ownership all hang off Projects. Palantir's recommended structure for pipelines uses separate Projects per stage:\n\n1. **Datasource Projects**: one per source system; land raw data and produce clean, 1:1 datasets.\n2. **Transform Projects**: join and enrich clean data into canonical, reusable datasets.\n3. **Ontology Projects**: produce the datasets that back object types; the canonical truth for consumers.\n4. **Workflow (use case) Projects**: apps, analyses and reports that consume the Ontology.\n\nThe docs compare a good Project to a good microservice: a clear purpose, clear outputs used downstream, and an owning team small enough to coordinate. A common folder convention inside a Datasource Project is /raw, /clean, /analysis, /scratchpad and /documentation.\n\n**Analogy:** Projects are the locked rooms of an office building, each with its own key list. Folders are the filing cabinets inside a room. Resources are the documents and machines. References are photocopies you were allowed to bring in from another room, but the original's lock still applies.\n\n**Compared with SharePoint or Google Drive:** similar folder-and-sharing feel, but resources carry lineage and mandatory markings, so copying data into a new Project does not escape its original restrictions.",
+        "zh": "**Compass** 是平台的文件系统。有三个词最重要：\n\n- **资源 (resource)**：你创建的任何东西，例如数据集、代码仓库、Pipeline Builder 管道、Contour 分析、Workshop 模块或 Notepad 文档。Palantir 用\"资源\"而不是\"文件\"，因为有些资源(数据集、仓库)内部本身就包含文件。每个资源都有唯一的 **RID**(资源标识符)、共享的元数据(谁在何时更新)、权限、评论和收藏。\n- **文件夹 (folder)**：在项目内组织资源的方式。\n- **项目 (Project)**：一个协作空间，更关键的是，它是**首要的安全边界**。每个项目都有被授予 **Owner(所有者)**、**Editor(编辑者)** 或 **Viewer(查看者)** 角色的用户或用户组(还有 **Discoverer(发现者)**，能看到某物存在但不能打开)。项目还会显示活动记录、用量指标、文档和数据健康状况。\n\n文件页面有几个标签：**Portfolios(项目组合，即相关项目的分组)**、**Projects(项目)**、**Your files(你的文件，个人空间；如果不指定位置，新资源默认存放在这里)** 和 **Shared with you(与你共享)**。在项目内部，你会看到文件、自动保存、**References(引用，即从其他项目流入的资源)**、回收站，以及敏感数据扫描视图。\n\n**为什么项目如此重要：** 权限、成本追踪和归属都挂在项目上。Palantir 为数据管道推荐的结构是每个阶段使用独立的项目：\n\n1. **数据源项目 (Datasource Project)**：每个源系统一个；落地原始数据，产出干净的、与源表一一对应的数据集。\n2. **转换项目 (Transform Project)**：把干净数据连接、丰富成规范的、可复用的数据集。\n3. **本体项目 (Ontology Project)**：产出支撑对象类型的数据集，是消费方的规范事实来源。\n4. **工作流(用例)项目 (Workflow Project)**：消费 Ontology 的应用、分析和报告。\n\n文档把一个好项目比作一个好的微服务：目标明确，有清晰的、供下游使用的输出，归属团队小到能够有效协作。数据源项目内常见的文件夹约定是 /raw、/clean、/analysis、/scratchpad 和 /documentation。\n\n**类比：** 项目是写字楼里一间间上锁的房间，每间都有自己的钥匙名单。文件夹是房间里的文件柜。资源是文件和设备。引用则是你被允许从另一个房间带进来的复印件，但原件上的锁依然有效。\n\n**与 SharePoint 或 Google Drive 对比：** 文件夹加共享的感觉相似，但资源带有血缘和强制性标记，所以把数据复制到新项目里并不能摆脱它原有的限制。"
+      }
+    },
+    {
+      "id": "s-security",
+      "heading": {
+        "en": "Security: Organizations, roles and markings",
+        "zh": "安全：组织、角色与标记"
+      },
+      "body": {
+        "en": "Palantir's security model combines **mandatory** controls and **discretionary** controls. The difference is how they travel.\n\n**Mandatory controls travel with the data.** They propagate through derivation via lineage: if a dataset is restricted, everything computed from it inherits the restriction.\n\n- **Organizations** create strict silos between groups of users and resources. A user must be in the right Organization to access a Project at all.\n- **Markings** protect especially sensitive data such as PII, PHI or financially sensitive information. Users need explicit permission for the marking, in addition to Organization membership, to discover or access marked data. If you join a PII-marked dataset into a new table, the new table is marked too.\n- **Classification-based access controls** serve government settings with formal classification levels.\n\n**Discretionary controls are granted on resources.**\n\n- **Roles** on Projects and resources: Owner, Editor, Viewer, Discoverer.\n- **Granular policies** filter rows or columns, for example through **restricted views** on datasets or **object security policies** in the Ontology, so two users opening the same object type can see different objects or properties based on their attributes.\n- **Ontology roles** govern who can view or edit object types, link types and action types, separately from who can see the data in objects.\n\nOn top sit authentication (single sign-on and multi-factor authentication), encryption in transit and at rest, and **audit logging**. Palantir explicitly says it does not paywall core controls like audit logs, SSO and MFA.\n\n**Analogy:** a hospital. Your **Organization** is which hospital you work for; you cannot walk into another hospital's records room. **Roles** are your badge level for each department. **Markings** are like the special psychiatric or HIV record flags: even inside your department, you need extra clearance, and any photocopy of such a record carries the same flag. Audit logs are the CCTV.\n\n**Practical tips for newcomers:**\n\n- If you cannot see something, it is usually a role or marking question, not a bug. Use **Request access** on the Project.\n- Never try to \"work around\" a marking by exporting and re-uploading data; lineage and policy are designed to prevent that, and audit logs record attempts.\n- When building, remove or mask PII early, ideally in the Datasource Project, so downstream users need fewer markings.\n\n**Compared with Databricks Unity Catalog:** Unity Catalog grants privileges on catalogs, schemas and tables and supports row filters and column masks. Palantir's distinctive piece is that markings propagate automatically along lineage into derived data and into the Ontology.",
+        "zh": "Palantir 的安全模型结合了**强制性 (mandatory)** 控制和**自主性 (discretionary)** 控制。两者的区别在于如何传递。\n\n**强制性控制随数据传递。** 它们通过血缘随着数据衍生而传播：如果一个数据集受限，由它计算出的所有内容都会继承这一限制。\n\n- **组织 (Organization)** 在不同用户群体和资源之间建立严格的隔离。用户必须属于正确的组织，才能访问某个项目。\n- **标记 (Marking)** 保护特别敏感的数据，例如个人身份信息 (PII)、受保护健康信息 (PHI) 或财务敏感信息。除了组织成员身份，用户还需要该标记的明确权限，才能发现或访问被标记的数据。如果你把带 PII 标记的数据集连接到一张新表中，新表也会被标记。\n- **基于密级的访问控制 (Classification-based access controls)** 服务于有正式密级制度的政府场景。\n\n**自主性控制授予在资源上。**\n\n- 项目和资源上的**角色**：Owner、Editor、Viewer、Discoverer。\n- **细粒度策略**过滤行或列，例如数据集上的**受限视图 (restricted views)** 或 Ontology 中的**对象安全策略 (object security policies)**，这样两位用户打开同一个对象类型时，会根据各自属性看到不同的对象或属性。\n- **Ontology 角色**管理谁能查看或编辑对象类型、链接类型和行动类型，这与谁能看到对象中的数据是分开的。\n\n在此之上还有身份认证(单点登录和多因素认证)、传输与静态加密，以及**审计日志**。Palantir 明确表示，不会把审计日志、SSO 和 MFA 这类核心控制设为付费功能。\n\n**类比：** 一家医院。你的**组织**就是你在哪家医院工作；你不能走进另一家医院的病案室。**角色**是你在各科室的工牌等级。**标记**就像精神科或 HIV 病历上的特殊标志：即使在本科室，也需要额外授权，而且这类病历的任何复印件都带着同样的标志。审计日志就是监控摄像头。\n\n**给新人的实用建议：**\n\n- 如果你看不到某样东西，通常是角色或标记的问题，而不是 bug。在项目上使用 **Request access(申请访问)**。\n- 永远不要试图通过导出再上传数据来\"绕过\"标记；血缘和策略就是为防止这种行为而设计的，审计日志也会记录这类尝试。\n- 构建时尽早移除或脱敏 PII，最好在数据源项目中完成，这样下游用户需要的标记更少。\n\n**与 Databricks Unity Catalog 对比：** Unity Catalog 在目录、模式和表上授予权限，并支持行过滤和列掩码。Palantir 的独特之处在于，标记会沿着血缘自动传播到派生数据和 Ontology 中。"
+      }
+    },
+    {
+      "id": "s-branches",
+      "heading": {
+        "en": "Branches: changing things without breaking production",
+        "zh": "分支：修改而不破坏生产"
+      },
+      "body": {
+        "en": "Operational apps have real users, so you cannot experiment on them live. Palantir brings **Git-style branching** to data, pipelines, the Ontology and apps.\n\n**Where you meet branches:**\n\n- **Code Repositories** use Git: create a branch, commit, open a **pull request**, get a review, merge to the main branch. Builds on a branch write to branch versions of datasets, so production datasets are untouched.\n- **Pipeline Builder** lets you work on a branch (or draft) of a pipeline, preview results and then merge.\n- **Datasets** themselves have branches. Dataset Preview even lets you create a branch from a historical transaction.\n- **Ontology Manager** has a branch selector in its top bar for Ontology changes.\n- **Global Branching** (previously Foundry Branching) lets you make changes across multiple applications on a **single branch**: for example, change a pipeline's output schema, update the object type that it backs, and adjust the Workshop app that uses it, then test the whole workflow end to end, including running actions on the branch without writing edits back to main. Changes are reviewed according to each resource's approval policies and merged with one click.\n\n**Branching vs release management:** the docs are clear that these are complementary. **Global Branching** is for developing and testing a change in isolation. **Release management** is for promoting versions of resources across separate environments (for example development, test and production). Large features might be built on a global branch, merged into a development environment, then released to test and production.\n\n**Analogy:** a rehearsal stage next to the main theatre. Actors (pipelines, objects, apps) can rehearse a new scene with the same props, while the evening show (production) runs undisturbed. Only when the director approves does the new scene move to the main stage.\n\n**Habits to build early:**\n\n1. Never develop directly on main for anything users depend on.\n2. Name branches after the change (\"add-delay-risk-score\"), not after yourself.\n3. Use previews and checks on the branch before asking for review.\n4. Keep branches short-lived; long-lived branches drift from main and become painful to merge.\n\n**Compared with Databricks:** Databricks supports Git folders for notebooks and code and Delta time travel for tables, but cross-cutting branching that spans data, semantic model and application together is a Palantir-specific capability.",
+        "zh": "运营应用有真实用户，所以你不能直接在线上做实验。Palantir 把 **Git 式分支**带到了数据、管道、Ontology 和应用中。\n\n**你会在哪些地方遇到分支：**\n\n- **Code Repositories** 使用 Git：创建分支、提交、发起 **pull request**、经过评审后合并到主分支。分支上的构建写入数据集的分支版本，生产数据集不受影响。\n- **Pipeline Builder** 允许你在管道的分支(或草稿)上工作，预览结果后再合并。\n- **数据集**本身也有分支。Dataset Preview 甚至可以从某个历史事务创建分支。\n- **Ontology Manager** 的顶部栏有分支选择器，用于 Ontology 变更。\n- **Global Branching(全局分支，原名 Foundry Branching)** 让你在**同一个分支**上跨多个应用进行修改：例如修改某个管道的输出模式，更新它所支撑的对象类型，再调整使用该对象的 Workshop 应用，然后端到端测试整个工作流，甚至可以在分支上执行行动而不把编辑写回 main。变更按照每个资源的审批策略进行评审，然后一键合并。\n\n**分支与发布管理：** 文档明确指出两者是互补的。**Global Branching** 用于隔离地开发和测试一个变更。**发布管理 (release management)** 用于在不同环境(例如开发、测试和生产)之间推进资源版本。大型功能可以在全局分支上构建，合并进开发环境，再发布到测试和生产环境。\n\n**类比：** 主剧场旁边的排练舞台。演员(管道、对象、应用)可以用同样的道具排练新的一幕，而晚上的正式演出(生产环境)照常进行。只有导演批准后，新的一幕才会搬上主舞台。\n\n**尽早养成的习惯：**\n\n1. 凡是用户依赖的东西，绝不直接在 main 上开发。\n2. 以变更内容命名分支(\"add-delay-risk-score\")，而不是用你的名字。\n3. 在请求评审之前，先在分支上使用预览和检查。\n4. 保持分支短命；长期存在的分支会与 main 渐行渐远，合并时非常痛苦。\n\n**与 Databricks 对比：** Databricks 支持 notebook 和代码的 Git 文件夹，以及表的 Delta 时间旅行，但同时横跨数据、语义模型和应用的分支是 Palantir 特有的能力。"
+      }
+    },
+    {
+      "id": "s-builds",
+      "heading": {
+        "en": "Builds, schedules and compute",
+        "zh": "构建、调度与计算"
+      },
+      "body": {
+        "en": "Datasets in Palantir do not update by magic. They are produced by **builds**.\n\n**Builds and jobs.** A **build** runs the logic that produces one or more output datasets from their inputs: a Python transform, a SQL transform or a Pipeline Builder pipeline. Each build consists of jobs; you can watch their progress, logs and resulting schema in the **History** tab of Dataset Preview. Palantir describes this as a compute-agnostic **build system for data**, with lineage and security integrated, so every output knows exactly which inputs and which version of the code produced it.\n\n**Transactions.** Each successful build or sync writes a **transaction** to a dataset. Transactions are how datasets keep history: you can look back at earlier versions and, as mentioned, branch from them. Lesson 4 covers transaction types (snapshot, append, update, delete) in detail.\n\n**Schedules.** A **schedule** decides when builds run, so data flows regularly without anyone clicking. Schedules can run at set times or be triggered when upstream data updates, and you see them in Dataset Preview's information panel and in **Data Lineage**, where you can also attach health checks to a schedule. Setting up schedules is one of the four initial steps the docs recommend for any new pipeline.\n\n**Compute.** Behind the scenes, Palantir runs an autoscaling, Kubernetes-based compute mesh with multiple engines:\n\n- **Spark** for large distributed batch work.\n- **Flink** for streaming.\n- Single-node engines such as **DataFusion**, **Polars** and **DuckDB** for fast, smaller jobs (Pipeline Builder's faster pipelines use DataFusion).\n- **Compute Modules** to bring your own containerized runtime.\n- **External pipelines** that push compute down to Databricks or Snowflake when the data lives there.\n\n**Cost visibility.** Every resource that consumes compute or storage lives in a Project, and usage accrues to that Project, which belongs to a **usage account**. **Resource Management** shows usage, compares it with enrollment limits and lets admins set allocations. Linter (lesson 4) suggests cost-saving changes.\n\n**Analogy:** a bakery. Recipes are your transforms; a baking run is a build; each tray that comes out is a transaction; the morning timetable is the schedule; the ovens of different sizes are the compute engines; and the monthly gas bill split by product line is Resource Management.\n\n**Compared with Databricks:** jobs and Lakeflow pipelines with schedules and triggers play the same role. The difference is integration: in Palantir, the build system, lineage, branching and security are one system rather than separately configured services.",
+        "zh": "Palantir 中的数据集不会凭空更新，它们由**构建 (build)** 产生。\n\n**构建与作业。** 一次**构建**运行那些从输入生成一个或多个输出数据集的逻辑：Python 转换、SQL 转换或 Pipeline Builder 管道。每次构建由若干作业 (job) 组成；你可以在 Dataset Preview 的 **History(历史)** 标签中查看它们的进度、日志和生成的模式。Palantir 把它描述为一个与计算引擎无关的**数据构建系统**，集成了血缘和安全，因此每个输出都确切知道是由哪些输入、哪个版本的代码生成的。\n\n**事务。** 每次成功的构建或同步都会向数据集写入一个**事务 (transaction)**。数据集正是通过事务保留历史：你可以回看早期版本，并且如前所述，从历史版本创建分支。第 4 课会详细讲事务类型(快照、追加、更新、删除)。\n\n**调度。** **调度 (schedule)** 决定构建何时运行，让数据无需有人点击就能定期流动。调度可以在设定时间运行，也可以在上游数据更新时触发；你可以在 Dataset Preview 的信息面板和 **Data Lineage** 中看到它们，在 Data Lineage 中还可以为调度添加健康检查。设置调度是文档为任何新管道推荐的四个初始步骤之一。\n\n**计算。** 在幕后，Palantir 运行一个基于 Kubernetes、可自动伸缩的计算网格，支持多种引擎：\n\n- **Spark** 用于大规模分布式批处理。\n- **Flink** 用于流处理。\n- **DataFusion**、**Polars**、**DuckDB** 等单节点引擎用于快速的小型作业(Pipeline Builder 的快速管道就使用 DataFusion)。\n- **Compute Modules** 用于引入你自己的容器化运行时。\n- **外部管道 (external pipelines)** 在数据位于 Databricks 或 Snowflake 时，把计算下推到那里。\n\n**成本可见性。** 每个消耗计算或存储的资源都位于某个项目中，用量归集到该项目，而项目隶属于某个**用量账户 (usage account)**。**Resource Management** 展示用量，将其与租户级限额比较，并允许管理员设置配额。Linter(第 4 课)会给出节省成本的建议。\n\n**类比：** 一家面包房。配方是你的转换逻辑；一次烘烤是一次构建；每出炉一盘就是一个事务；早上的时间表就是调度；大小不一的烤箱就是不同的计算引擎；按产品线拆分的月度燃气账单就是 Resource Management。\n\n**与 Databricks 对比：** 带调度和触发器的 Jobs 与 Lakeflow 管道起着同样的作用。区别在于集成度：在 Palantir 中，构建系统、血缘、分支和安全是同一个系统，而不是分别配置的多个服务。"
+      }
+    },
+    {
+      "id": "s-tour",
+      "heading": {
+        "en": "Your first guided tour: follow one dataset to one app",
+        "zh": "第一次导览：跟着一个数据集走到一个应用"
+      },
+      "body": {
+        "en": "The fastest way to understand the architecture is to follow one piece of data all the way through. Here is a tour you can do in about 30 minutes on any enrollment with example data (or your team's sandbox).\n\n1. **Find an object you care about.** Press Ctrl+J and search for an object type, say **Flight** or **Work Order**. Open one object. You are now in an **Object View**: properties at the top, linked objects below.\n2. **Look under the hood.** From the object type, open it in **Ontology Manager**. Note the primary key, the title property, the link types and the action types. Find the **backing datasource**.\n3. **Open the backing dataset.** It opens in **Dataset Preview**. Check the **Preview** tab (sample rows), the **History** tab (builds and transactions) and the information panel (schedules, columns, who updated it).\n4. **Walk upstream in Data Lineage.** Open the dataset in **Data Lineage** and expand its ancestors. You will see the chain back to raw synced data. Click a node to see the code or pipeline that produced it. Color the graph by health or staleness.\n5. **Notice the Projects.** As you walk upstream, notice that datasets live in different Projects (datasource, transform, ontology). Check which ones you can open and which you cannot; that is the security model at work.\n6. **Walk downstream.** Back at the object type, look for applications that use it. Open a **Workshop** app that shows these objects and try an action (on a branch or test data).\n7. **Ask the assistant.** Open AIP Assist and ask, \"What does this application do?\" or \"How do I add a health check to this dataset?\"\n\nBy the end you will have touched every layer: data (datasets, lineage, builds), Ontology (object type, links, actions), applications (Object View, Workshop), AI (AIP Assist) and governance (Projects, permissions).\n\n**Analogy:** like tracing a river from the tap in your kitchen back to the treatment plant and the reservoir, then forward to the drain. Once you have walked one river, every other one looks familiar.\n\n**Compared with a typical first day elsewhere:** in a stitched-together stack you would need logins to a warehouse, an orchestrator, a catalog and a BI tool to do the same trace. Here it is one platform with one search box and clickable lineage.",
+        "zh": "理解架构最快的方法，是跟着一份数据从头走到尾。下面是一条导览路线，在任何带示例数据的租户(或你们团队的沙箱)上大约 30 分钟就能走完。\n\n1. **找到一个你关心的对象。** 按 Ctrl+J，搜索一个对象类型，比如 **Flight(航班)** 或 **Work Order(工单)**。打开其中一个对象。你现在位于一个 **Object View** 中：上方是属性，下方是关联对象。\n2. **看看引擎盖下面。** 从对象类型进入 **Ontology Manager**。留意主键、标题属性、链接类型和行动类型，找到**底层数据源**。\n3. **打开底层数据集。** 它会在 **Dataset Preview** 中打开。查看 **Preview** 标签(示例行)、**History** 标签(构建和事务)以及信息面板(调度、列、谁更新过)。\n4. **在 Data Lineage 中向上游走。** 在 **Data Lineage** 中打开该数据集并展开其祖先节点。你会看到一路回溯到原始同步数据的链条。点击某个节点可查看生成它的代码或管道。按健康状况或陈旧程度为图着色。\n5. **留意项目。** 向上游走时，注意数据集分布在不同的项目中(数据源、转换、本体)。看看哪些你能打开、哪些不能；这就是安全模型在起作用。\n6. **向下游走。** 回到对象类型，找找使用它的应用。打开一个展示这些对象的 **Workshop** 应用，尝试执行一个行动(在分支上或使用测试数据)。\n7. **问问助手。** 打开 AIP Assist，问\"这个应用是做什么的？\"或\"如何给这个数据集添加健康检查？\"\n\n走完之后，你就接触过每一层了：数据(数据集、血缘、构建)、Ontology(对象类型、链接、行动)、应用(Object View、Workshop)、AI(AIP Assist)以及治理(项目、权限)。\n\n**类比：** 就像从厨房水龙头一路追溯到水厂和水库，再往前追到下水道。走完一条河之后，其他每条河看起来都很熟悉。\n\n**与其他地方的入职第一天对比：** 在拼装起来的技术栈中，要做同样的追溯，你需要登录数据仓库、编排工具、数据目录和 BI 工具。在这里，只有一个平台、一个搜索框和可点击的血缘图。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "The platform stacks data, Ontology, applications and AI, with security, delivery and admin across every layer.",
+      "zh": "平台由数据、Ontology、应用和 AI 分层组成，安全、交付和管理贯穿每一层。"
+    },
+    {
+      "en": "The workspace sidebar (Ctrl+O), Quicksearch (Ctrl+J) and AIP Assist (Ctrl+U) are your main navigation tools.",
+      "zh": "工作区侧边栏 (Ctrl+O)、Quicksearch (Ctrl+J) 和 AIP Assist (Ctrl+U) 是主要的导航工具。"
+    },
+    {
+      "en": "Resources live in folders inside Projects; Projects are the primary security, ownership and cost boundary.",
+      "zh": "资源位于项目中的文件夹里；项目是首要的安全、归属和成本边界。"
+    },
+    {
+      "en": "Recommended pipeline structure: Datasource, Transform, Ontology and Workflow Projects.",
+      "zh": "推荐的管道结构：数据源项目、转换项目、本体项目和工作流项目。"
+    },
+    {
+      "en": "Organizations and markings are mandatory and propagate along lineage; roles and granular policies are discretionary.",
+      "zh": "组织和标记是强制性的，并沿血缘传播；角色和细粒度策略是自主性的。"
+    },
+    {
+      "en": "Branches exist in code, pipelines, datasets and the Ontology; Global Branching spans apps on one branch.",
+      "zh": "分支存在于代码、管道、数据集和 Ontology 中；Global Branching 让多个应用共用一个分支。"
+    },
+    {
+      "en": "Builds produce dataset transactions; schedules run builds; multiple engines (Spark, Flink, DataFusion and more) do the compute.",
+      "zh": "构建产生数据集事务；调度负责运行构建；多种引擎(Spark、Flink、DataFusion 等)承担计算。"
+    },
+    {
+      "en": "Usage accrues to Projects and usage accounts, visible in Resource Management.",
+      "zh": "用量归集到项目和用量账户，可在 Resource Management 中查看。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Trap: \"If I cannot see a dataset, the platform is broken.\" Usually you lack a role, Organization membership or marking; request access on the Project.",
+      "zh": "误区：\"看不到某个数据集，就是平台坏了。\"通常是你缺少角色、组织成员身份或标记；去项目上申请访问即可。"
+    },
+    {
+      "en": "Trap: \"Copying data into my own Project removes restrictions.\" Markings propagate through lineage, so derived copies stay restricted.",
+      "zh": "误区：\"把数据复制到自己的项目就能去掉限制。\"标记沿血缘传播，衍生副本依然受限。"
+    },
+    {
+      "en": "Trap: \"Global Branching replaces release management.\" They are complementary: branching for isolated development, release management for promoting across environments.",
+      "zh": "误区：\"Global Branching 取代了发布管理。\"两者互补：分支用于隔离开发，发布管理用于跨环境推进。"
+    },
+    {
+      "en": "Trap: \"Leave everything in Your files.\" Personal space is fine for scratch work, but shared work belongs in Projects with proper permissions, ownership and cost tracking.",
+      "zh": "误区：\"把所有东西都放在 Your files 里。\"个人空间适合临时工作，但共享工作应放在有合适权限、归属和成本追踪的项目中。"
+    },
+    {
+      "en": "Trap: \"Workflow apps can read any upstream dataset they like.\" Best practice is for workflow Projects to consume the Ontology, not raw or intermediate data.",
+      "zh": "误区：\"工作流应用可以随意读取任何上游数据集。\"最佳实践是工作流项目只消费 Ontology，而不是原始或中间数据。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Palantir building blocks and their counterparts elsewhere",
+        "zh": "Palantir 构件与其他平台的对应物"
+      },
+      "columns": [
+        {
+          "en": "Palantir",
+          "zh": "Palantir"
+        },
+        {
+          "en": "Databricks",
+          "zh": "Databricks"
+        },
+        {
+          "en": "Microsoft 365 / Fabric",
+          "zh": "Microsoft 365 / Fabric"
+        },
+        {
+          "en": "Key difference",
+          "zh": "关键区别"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Project (Compass)",
+              "zh": "项目 (Compass)"
+            },
+            {
+              "en": "Workspace / catalog and schema",
+              "zh": "工作区 / 目录与模式"
+            },
+            {
+              "en": "Fabric workspace, SharePoint site",
+              "zh": "Fabric 工作区、SharePoint 站点"
+            },
+            {
+              "en": "Projects are security, ownership and cost boundaries at once",
+              "zh": "项目同时是安全、归属和成本边界"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Marking",
+              "zh": "标记"
+            },
+            {
+              "en": "Tags plus row filters and column masks",
+              "zh": "标签加行过滤和列掩码"
+            },
+            {
+              "en": "Sensitivity labels",
+              "zh": "敏感度标签"
+            },
+            {
+              "en": "Markings propagate automatically through lineage",
+              "zh": "标记沿血缘自动传播"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Global Branching",
+              "zh": "Global Branching"
+            },
+            {
+              "en": "Git folders, Delta time travel",
+              "zh": "Git 文件夹、Delta 时间旅行"
+            },
+            {
+              "en": "Deployment pipelines",
+              "zh": "部署管道"
+            },
+            {
+              "en": "One branch spans data, Ontology and apps",
+              "zh": "一个分支同时横跨数据、Ontology 和应用"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Build + schedule",
+              "zh": "构建与调度"
+            },
+            {
+              "en": "Jobs, Lakeflow pipelines",
+              "zh": "Jobs、Lakeflow 管道"
+            },
+            {
+              "en": "Data Factory pipelines",
+              "zh": "Data Factory 管道"
+            },
+            {
+              "en": "Builds integrate lineage, branching and security natively",
+              "zh": "构建原生集成血缘、分支和安全"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Resource Management",
+              "zh": "Resource Management"
+            },
+            {
+              "en": "System tables, budgets",
+              "zh": "系统表、预算"
+            },
+            {
+              "en": "Capacity metrics",
+              "zh": "容量指标"
+            },
+            {
+              "en": "Usage accrues to Projects and usage accounts",
+              "zh": "用量归集到项目和用量账户"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "The Palantir platform stack",
+      "zh": "Palantir 平台分层"
+    },
+    "caption": {
+      "en": "Data flows up through pipelines into the Ontology, which powers applications and AI; security, delivery and admin wrap every layer.",
+      "zh": "数据经由管道向上流入 Ontology，Ontology 驱动应用和 AI；安全、交付和管理包裹每一层。"
+    },
+    "nodes": [
+      {
+        "id": "src",
+        "label": {
+          "en": "Source systems",
+          "zh": "源系统"
+        },
+        "x": 140,
+        "y": 480,
+        "kind": "external"
+      },
+      {
+        "id": "dc",
+        "label": {
+          "en": "Data Connection",
+          "zh": "Data Connection"
+        },
+        "x": 380,
+        "y": 480,
+        "kind": "app",
+        "app": "data-connection",
+        "note": {
+          "en": "Sources, syncs, agents.",
+          "zh": "数据源、同步、代理。"
+        }
+      },
+      {
+        "id": "pipe",
+        "label": {
+          "en": "Pipelines + datasets",
+          "zh": "管道与数据集"
+        },
+        "x": 620,
+        "y": 480,
+        "kind": "data",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Builds, schedules, lineage.",
+          "zh": "构建、调度、血缘。"
+        }
+      },
+      {
+        "id": "onto",
+        "label": {
+          "en": "Ontology",
+          "zh": "Ontology"
+        },
+        "x": 620,
+        "y": 340,
+        "kind": "data",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Objects, links, actions, functions.",
+          "zh": "对象、链接、行动、函数。"
+        }
+      },
+      {
+        "id": "apps",
+        "label": {
+          "en": "Workshop, Quiver, OSDK",
+          "zh": "Workshop、Quiver、OSDK"
+        },
+        "x": 380,
+        "y": 200,
+        "kind": "app",
+        "app": "workshop"
+      },
+      {
+        "id": "aip",
+        "label": {
+          "en": "AIP Logic + agents",
+          "zh": "AIP Logic 与智能体"
+        },
+        "x": 860,
+        "y": 200,
+        "kind": "ai",
+        "app": "aip-logic"
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Users",
+          "zh": "用户"
+        },
+        "x": 620,
+        "y": 80,
+        "kind": "user"
+      },
+      {
+        "id": "sec",
+        "label": {
+          "en": "Projects, roles, markings",
+          "zh": "项目、角色、标记"
+        },
+        "x": 140,
+        "y": 260,
+        "kind": "app",
+        "app": "markings",
+        "note": {
+          "en": "Applies to every layer.",
+          "zh": "作用于每一层。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "src",
+        "to": "dc",
+        "label": {
+          "en": "sync",
+          "zh": "同步"
+        },
+        "dashed": false
+      },
+      {
+        "from": "dc",
+        "to": "pipe",
+        "label": {
+          "en": "raw datasets",
+          "zh": "原始数据集"
+        },
+        "dashed": false
+      },
+      {
+        "from": "pipe",
+        "to": "onto",
+        "label": {
+          "en": "backing data",
+          "zh": "底层数据"
+        },
+        "dashed": false
+      },
+      {
+        "from": "onto",
+        "to": "apps",
+        "label": {
+          "en": "objects + actions",
+          "zh": "对象与行动"
+        },
+        "dashed": false
+      },
+      {
+        "from": "onto",
+        "to": "aip",
+        "label": {
+          "en": "context + tools",
+          "zh": "上下文与工具"
+        },
+        "dashed": false
+      },
+      {
+        "from": "apps",
+        "to": "user",
+        "label": {
+          "en": "",
+          "zh": ""
+        },
+        "dashed": false
+      },
+      {
+        "from": "aip",
+        "to": "user",
+        "label": {
+          "en": "proposals",
+          "zh": "提案"
+        },
+        "dashed": false
+      },
+      {
+        "from": "sec",
+        "to": "onto",
+        "label": {
+          "en": "governs",
+          "zh": "治理"
+        },
+        "dashed": true
+      },
+      {
+        "from": "sec",
+        "to": "dc",
+        "label": {
+          "en": "governs",
+          "zh": "治理"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [
+      {
+        "label": {
+          "en": "Data layer",
+          "zh": "数据层"
+        },
+        "x": 260,
+        "y": 420,
+        "w": 480,
+        "h": 110,
+        "tone": "blue"
+      },
+      {
+        "label": {
+          "en": "Apps + AI",
+          "zh": "应用与 AI"
+        },
+        "x": 280,
+        "y": 140,
+        "w": 680,
+        "h": 110,
+        "tone": "brand"
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "src",
+          "dc"
+        ],
+        "text": {
+          "en": "Data Connection syncs data from source systems into raw datasets.",
+          "zh": "Data Connection 把源系统的数据同步为原始数据集。"
+        }
+      },
+      {
+        "nodes": [
+          "pipe"
+        ],
+        "text": {
+          "en": "Pipelines build clean datasets on schedules, with full lineage.",
+          "zh": "管道按调度构建干净的数据集，并保留完整血缘。"
+        }
+      },
+      {
+        "nodes": [
+          "onto"
+        ],
+        "text": {
+          "en": "Clean datasets back object types in the Ontology.",
+          "zh": "干净的数据集支撑 Ontology 中的对象类型。"
+        }
+      },
+      {
+        "nodes": [
+          "apps",
+          "aip"
+        ],
+        "text": {
+          "en": "Applications and AIP both use the Ontology as their shared contract.",
+          "zh": "应用和 AIP 都把 Ontology 当作共同的契约。"
+        }
+      },
+      {
+        "nodes": [
+          "user"
+        ],
+        "text": {
+          "en": "Users see focused apps and AI proposals, not raw tables.",
+          "zh": "用户看到的是聚焦的应用和 AI 提案，而不是原始表。"
+        }
+      },
+      {
+        "nodes": [
+          "sec"
+        ],
+        "text": {
+          "en": "Projects, roles and markings govern every step.",
+          "zh": "项目、角色和标记治理每一步。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Recommended Project structure for a pipeline",
+        "zh": "数据管道的推荐项目结构"
+      },
+      "caption": {
+        "en": "Separate Projects per stage give clear ownership, permissions and stable dataset \"APIs\".",
+        "zh": "每个阶段使用独立项目，带来清晰的归属、权限和稳定的数据集\"API\"。"
+      },
+      "nodes": [
+        {
+          "id": "sync",
+          "label": {
+            "en": "Data Connection syncs",
+            "zh": "Data Connection 同步"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "app",
+          "app": "data-connection"
+        },
+        {
+          "id": "dsp",
+          "label": {
+            "en": "Datasource Project",
+            "zh": "数据源项目"
+          },
+          "x": 360,
+          "y": 300,
+          "kind": "data",
+          "app": "projects-resources",
+          "note": {
+            "en": "raw to clean, 1:1 with source.",
+            "zh": "原始到干净，与源一一对应。"
+          }
+        },
+        {
+          "id": "tp",
+          "label": {
+            "en": "Transform Project",
+            "zh": "转换项目"
+          },
+          "x": 580,
+          "y": 180,
+          "kind": "data",
+          "app": "transforms",
+          "note": {
+            "en": "Joins into canonical datasets.",
+            "zh": "连接成规范数据集。"
+          }
+        },
+        {
+          "id": "op",
+          "label": {
+            "en": "Ontology Project",
+            "zh": "本体项目"
+          },
+          "x": 800,
+          "y": 300,
+          "kind": "data",
+          "app": "ontology",
+          "note": {
+            "en": "Backs object types.",
+            "zh": "支撑对象类型。"
+          }
+        },
+        {
+          "id": "wp",
+          "label": {
+            "en": "Workflow Project",
+            "zh": "工作流项目"
+          },
+          "x": 580,
+          "y": 440,
+          "kind": "app",
+          "app": "workshop",
+          "note": {
+            "en": "Apps, analyses, reports.",
+            "zh": "应用、分析、报告。"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "sync",
+          "to": "dsp",
+          "label": {
+            "en": "land raw",
+            "zh": "落地原始数据"
+          },
+          "dashed": false
+        },
+        {
+          "from": "dsp",
+          "to": "tp",
+          "label": {
+            "en": "clean outputs",
+            "zh": "干净输出"
+          },
+          "dashed": false
+        },
+        {
+          "from": "tp",
+          "to": "op",
+          "label": {
+            "en": "canonical data",
+            "zh": "规范数据"
+          },
+          "dashed": false
+        },
+        {
+          "from": "op",
+          "to": "wp",
+          "label": {
+            "en": "Ontology only",
+            "zh": "仅用 Ontology"
+          },
+          "dashed": false
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "sync",
+            "dsp"
+          ],
+          "text": {
+            "en": "Each source system lands raw data in its own Datasource Project, where it is cleaned 1:1.",
+            "zh": "每个源系统把原始数据落地到自己的数据源项目中，在那里进行一一对应的清洗。"
+          }
+        },
+        {
+          "nodes": [
+            "tp"
+          ],
+          "text": {
+            "en": "Transform Projects combine clean data into reusable, canonical datasets.",
+            "zh": "转换项目把干净数据组合成可复用的规范数据集。"
+          }
+        },
+        {
+          "nodes": [
+            "op"
+          ],
+          "text": {
+            "en": "Ontology Projects produce the datasets that back object types.",
+            "zh": "本体项目产出支撑对象类型的数据集。"
+          }
+        },
+        {
+          "nodes": [
+            "wp"
+          ],
+          "text": {
+            "en": "Workflow Projects consume only the Ontology, so every app shares one view of the world.",
+            "zh": "工作流项目只消费 Ontology，因此每个应用共享同一个世界观。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "How a marking travels through lineage",
+        "zh": "标记如何沿血缘传递"
+      },
+      "caption": {
+        "en": "Mandatory controls follow the data; discretionary roles are granted per resource.",
+        "zh": "强制性控制跟随数据；自主性角色按资源授予。"
+      },
+      "nodes": [
+        {
+          "id": "raw",
+          "label": {
+            "en": "HR raw data [PII]",
+            "zh": "HR 原始数据 [PII]"
+          },
+          "x": 140,
+          "y": 160,
+          "kind": "data",
+          "app": "markings"
+        },
+        {
+          "id": "join",
+          "label": {
+            "en": "Joined dataset [PII]",
+            "zh": "连接后的数据集 [PII]"
+          },
+          "x": 380,
+          "y": 160,
+          "kind": "data",
+          "app": "data-lineage",
+          "note": {
+            "en": "Inherits the marking.",
+            "zh": "继承该标记。"
+          }
+        },
+        {
+          "id": "mask",
+          "label": {
+            "en": "Masked dataset",
+            "zh": "脱敏数据集"
+          },
+          "x": 620,
+          "y": 160,
+          "kind": "decision",
+          "note": {
+            "en": "PII removed; marking lifted by an authorized owner.",
+            "zh": "PII 已移除；由获授权的所有者解除标记。"
+          }
+        },
+        {
+          "id": "obj",
+          "label": {
+            "en": "Employee object type",
+            "zh": "Employee 对象类型"
+          },
+          "x": 860,
+          "y": 160,
+          "kind": "data",
+          "app": "object-permissioning"
+        },
+        {
+          "id": "u1",
+          "label": {
+            "en": "HR analyst: full view",
+            "zh": "HR 分析师：完整视图"
+          },
+          "x": 380,
+          "y": 400,
+          "kind": "user"
+        },
+        {
+          "id": "u2",
+          "label": {
+            "en": "Manager: own team only",
+            "zh": "经理：仅本团队"
+          },
+          "x": 860,
+          "y": 400,
+          "kind": "user",
+          "note": {
+            "en": "Object security policy filters rows.",
+            "zh": "对象安全策略过滤行。"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "raw",
+          "to": "join",
+          "label": {
+            "en": "derive",
+            "zh": "衍生"
+          },
+          "dashed": false
+        },
+        {
+          "from": "join",
+          "to": "mask",
+          "label": {
+            "en": "remove PII",
+            "zh": "移除 PII"
+          },
+          "dashed": false
+        },
+        {
+          "from": "mask",
+          "to": "obj",
+          "label": {
+            "en": "backs",
+            "zh": "支撑"
+          },
+          "dashed": false
+        },
+        {
+          "from": "join",
+          "to": "u1",
+          "label": {
+            "en": "has PII marking",
+            "zh": "拥有 PII 标记"
+          },
+          "dashed": false
+        },
+        {
+          "from": "obj",
+          "to": "u2",
+          "label": {
+            "en": "filtered",
+            "zh": "已过滤"
+          },
+          "dashed": false
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "raw",
+            "join"
+          ],
+          "text": {
+            "en": "A PII marking on the raw data automatically flows to anything derived from it.",
+            "zh": "原始数据上的 PII 标记会自动传递给由它衍生的任何内容。"
+          }
+        },
+        {
+          "nodes": [
+            "u1"
+          ],
+          "text": {
+            "en": "Only users granted the PII marking, like the HR analyst, can open those datasets.",
+            "zh": "只有被授予 PII 标记的用户(如 HR 分析师)才能打开这些数据集。"
+          }
+        },
+        {
+          "nodes": [
+            "mask"
+          ],
+          "text": {
+            "en": "Removing PII early in the pipeline produces a dataset that no longer needs the marking.",
+            "zh": "在管道早期移除 PII，会产出不再需要该标记的数据集。"
+          }
+        },
+        {
+          "nodes": [
+            "obj",
+            "u2"
+          ],
+          "text": {
+            "en": "The object type adds discretionary policies, so a manager sees only their own team.",
+            "zh": "对象类型再加上自主性策略，经理只能看到自己团队的员工。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Maya's first week at Brightwater Utilities",
+      "zh": "Maya 在 Brightwater Utilities 的第一周"
+    },
+    "context": {
+      "en": "Brightwater Utilities is a fictional water company. Maya has just joined as an analyst and has been given Palantir access. Her manager asks her to understand where the Pipe Segment objects in the leak-response app come from, and to propose a small change to how leak risk is shown.",
+      "zh": "Brightwater Utilities 是一家虚构的供水公司。Maya 刚以分析师身份入职并获得了 Palantir 访问权限。她的经理让她弄清楚漏损响应应用中的 Pipe Segment(管段)对象从何而来，并对漏损风险的展示方式提出一个小改动。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Day 1: orient.** Maya opens the sidebar, stars Workshop, Object Explorer and Data Lineage, and asks AIP Assist how to explore object types. She checks Account and sees she is in the Analysts group.",
+        "zh": "**第 1 天：熟悉环境。** Maya 打开侧边栏，给 Workshop、Object Explorer 和 Data Lineage 加星标，并向 AIP Assist 询问如何浏览对象类型。她查看账户，发现自己在 Analysts 用户组中。"
+      },
+      {
+        "en": "**Day 2: trace.** She searches for Pipe Segment, opens an object, then opens its backing dataset in Dataset Preview and walks upstream in Data Lineage to the raw GIS export.",
+        "zh": "**第 2 天：追溯。** 她搜索 Pipe Segment，打开一个对象，再在 Dataset Preview 中打开它的底层数据集，并在 Data Lineage 中向上游追溯到原始的 GIS 导出数据。"
+      },
+      {
+        "en": "**Day 2: hit a wall.** One upstream dataset in the customer Datasource Project is greyed out because it carries a PII marking. Instead of looking for a copy, she notes that the Ontology Project already provides a masked version.",
+        "zh": "**第 2 天：碰壁。** 客户数据源项目中有一个上游数据集是灰色的，因为它带有 PII 标记。她没有去找副本，而是注意到本体项目已经提供了脱敏版本。"
+      },
+      {
+        "en": "**Day 3: understand freshness.** In the information panel she sees the schedule: the dataset rebuilds when the upstream sync lands each night. The History tab shows recent transactions and one failed build last week.",
+        "zh": "**第 3 天：了解数据新鲜度。** 她在信息面板中看到调度：每晚上游同步落地后，数据集就会重新构建。History 标签显示了最近的事务，以及上周一次失败的构建。"
+      },
+      {
+        "en": "**Day 4: propose a change safely.** With an app builder, she creates a global branch, adds a leak-risk band property in the pipeline, updates the object type and the Workshop table on the same branch, and tests it end to end.",
+        "zh": "**第 4 天：安全地提出修改。** 她和一位应用构建者一起创建了一个全局分支，在管道中添加漏损风险等级属性，在同一分支上更新对象类型和 Workshop 表格，并进行端到端测试。"
+      },
+      {
+        "en": "**Day 5: review and merge.** The Project owners approve according to the resources' approval policies, the branch is merged, and the schedule picks up the change in the next nightly build. Resource Management shows the extra compute is negligible.",
+        "zh": "**第 5 天：评审与合并。** 项目所有者按照资源的审批策略批准，分支被合并，调度在下一次夜间构建中应用了这一变更。Resource Management 显示额外的计算量微乎其微。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "p03-c1",
+      "front": {
+        "en": "What are the two places data lives in, according to the introductory docs?",
+        "zh": "根据入门文档，数据存在于哪两个地方？"
+      },
+      "back": {
+        "en": "The data layer (datasets) and the object layer (the Ontology).",
+        "zh": "数据层(数据集)和对象层(Ontology)。"
+      }
+    },
+    {
+      "id": "p03-c2",
+      "front": {
+        "en": "What does Compass provide?",
+        "zh": "Compass 提供什么？"
+      },
+      "back": {
+        "en": "The platform filesystem: Projects, folders and resources, with permissions, sharing and metadata.",
+        "zh": "平台的文件系统：项目、文件夹和资源，以及权限、共享和元数据。"
+      }
+    },
+    {
+      "id": "p03-c3",
+      "front": {
+        "en": "What is a RID?",
+        "zh": "什么是 RID？"
+      },
+      "back": {
+        "en": "A resource identifier: a unique ID every resource has, standardized across applications.",
+        "zh": "资源标识符：每个资源都有的唯一 ID，在各应用间统一。"
+      }
+    },
+    {
+      "id": "p03-c4",
+      "front": {
+        "en": "Which four roles can be granted on Projects and resources?",
+        "zh": "项目和资源上可以授予哪四种角色？"
+      },
+      "back": {
+        "en": "Owner, Editor, Viewer and Discoverer.",
+        "zh": "Owner、Editor、Viewer 和 Discoverer。"
+      }
+    },
+    {
+      "id": "p03-c5",
+      "front": {
+        "en": "How do markings differ from roles?",
+        "zh": "标记与角色有何不同？"
+      },
+      "back": {
+        "en": "Markings are mandatory and propagate with data through lineage; roles are discretionary grants on individual resources.",
+        "zh": "标记是强制性的，随数据沿血缘传播；角色是授予在单个资源上的自主性权限。"
+      }
+    },
+    {
+      "id": "p03-c6",
+      "front": {
+        "en": "What keyboard shortcuts open the sidebar, Quicksearch and AIP Assist on Windows?",
+        "zh": "在 Windows 上打开侧边栏、Quicksearch 和 AIP Assist 的快捷键是什么？"
+      },
+      "back": {
+        "en": "Ctrl+O, Ctrl+J and Ctrl+U.",
+        "zh": "Ctrl+O、Ctrl+J 和 Ctrl+U。"
+      }
+    },
+    {
+      "id": "p03-c7",
+      "front": {
+        "en": "Name the four Project types in the recommended pipeline structure.",
+        "zh": "说出推荐管道结构中的四种项目类型。"
+      },
+      "back": {
+        "en": "Datasource, Transform, Ontology and Workflow (use case) Projects.",
+        "zh": "数据源项目、转换项目、本体项目和工作流(用例)项目。"
+      }
+    },
+    {
+      "id": "p03-c8",
+      "front": {
+        "en": "What does Global Branching let you do?",
+        "zh": "Global Branching 让你能做什么？"
+      },
+      "back": {
+        "en": "Make and test changes across multiple applications on one branch, then merge them with one click after approval.",
+        "zh": "在一个分支上跨多个应用进行修改和测试，审批后一键合并。"
+      }
+    },
+    {
+      "id": "p03-c9",
+      "front": {
+        "en": "What does a schedule do?",
+        "zh": "调度的作用是什么？"
+      },
+      "back": {
+        "en": "Runs builds automatically, at set times or when upstream data updates, so data flows without manual clicks.",
+        "zh": "在设定时间或上游数据更新时自动运行构建，让数据无需手动点击就能流动。"
+      }
+    },
+    {
+      "id": "p03-c10",
+      "front": {
+        "en": "Where do you see compute and storage usage, and what does it accrue to?",
+        "zh": "在哪里查看计算和存储用量？用量归集到哪里？"
+      },
+      "back": {
+        "en": "In Resource Management; usage accrues to Projects, which belong to usage accounts.",
+        "zh": "在 Resource Management 中查看；用量归集到项目，项目隶属于用量账户。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A colleague joined a PII-marked HR dataset with a public org chart and saved the result in their own Project. Who can open the result?",
+        "zh": "一位同事把带 PII 标记的 HR 数据集与公开的组织架构图连接，并把结果保存在自己的项目中。谁能打开这个结果？"
+      },
+      "options": [
+        {
+          "en": "Anyone with Viewer on the colleague's Project.",
+          "zh": "任何拥有该同事项目 Viewer 角色的人。"
+        },
+        {
+          "en": "Everyone in the enrollment, because it is a new dataset.",
+          "zh": "租户中的所有人，因为这是一个新数据集。"
+        },
+        {
+          "en": "Only people with access to the Project and the PII marking, because the marking propagates.",
+          "zh": "只有同时拥有项目访问权和 PII 标记的人，因为标记会传播。"
+        },
+        {
+          "en": "Only the colleague, because personal results are private.",
+          "zh": "只有这位同事，因为个人结果是私有的。"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Markings are mandatory controls that travel with data through lineage, so the derived dataset inherits the PII marking.",
+        "zh": "标记是随数据沿血缘传递的强制性控制，因此衍生数据集继承了 PII 标记。"
+      }
+    },
+    {
+      "q": {
+        "en": "You need to change a pipeline output schema, the object type it backs and the Workshop app that uses it, and test them together without affecting users. What should you use?",
+        "zh": "你需要修改一个管道的输出模式、它支撑的对象类型以及使用它的 Workshop 应用，并在不影响用户的情况下一起测试。应该用什么？"
+      },
+      "options": [
+        {
+          "en": "Global Branching",
+          "zh": "Global Branching"
+        },
+        {
+          "en": "A Carbon workspace",
+          "zh": "Carbon 工作区"
+        },
+        {
+          "en": "Resource Management",
+          "zh": "Resource Management"
+        },
+        {
+          "en": "A new usage account",
+          "zh": "一个新的用量账户"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Global Branching lets you modify multiple applications on a single branch and test end to end before merging.",
+        "zh": "Global Branching 让你在一个分支上修改多个应用，并在合并前进行端到端测试。"
+      }
+    },
+    {
+      "q": {
+        "en": "In the recommended Project structure, where should a Workshop app for dispatchers read its data from?",
+        "zh": "在推荐的项目结构中，面向调度员的 Workshop 应用应从哪里读取数据？"
+      },
+      "options": [
+        {
+          "en": "Directly from raw datasets in the Datasource Project, for freshness.",
+          "zh": "直接从数据源项目的原始数据集读取，以保证新鲜度。"
+        },
+        {
+          "en": "From intermediate datasets in the Transform Project.",
+          "zh": "从转换项目中的中间数据集读取。"
+        },
+        {
+          "en": "From CSV exports emailed weekly.",
+          "zh": "从每周邮件发送的 CSV 导出文件读取。"
+        },
+        {
+          "en": "From the Ontology, produced by the Ontology Project.",
+          "zh": "从本体项目产出的 Ontology 读取。"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Workflow Projects should consume the Ontology so all apps share one consistent view; reading earlier pipeline stages fragments the picture.",
+        "zh": "工作流项目应消费 Ontology，让所有应用共享一致的视图；读取更早的管道阶段会造成割裂。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which statement about AIP Assist is accurate?",
+        "zh": "关于 AIP Assist，哪种说法是准确的？"
+      },
+      "options": [
+        {
+          "en": "It can read every dataset you have open and summarize the rows.",
+          "zh": "它能读取你打开的每个数据集并总结其中的行。"
+        },
+        {
+          "en": "It is context-aware about which app you are in but does not access the data you are working with.",
+          "zh": "它能感知你所在的应用，但不会访问你正在处理的数据。"
+        },
+        {
+          "en": "It is only available to administrators in Control Panel.",
+          "zh": "它只对 Control Panel 中的管理员可用。"
+        },
+        {
+          "en": "It replaces the need for Projects and permissions.",
+          "zh": "它让项目和权限变得不再必要。"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "The orientation docs say AIP Assist is context-aware about the current application but does not have access to the data you are working with.",
+        "zh": "导航文档指出，AIP Assist 能感知当前应用，但无法访问你正在处理的数据。"
+      }
+    },
+    {
+      "q": {
+        "en": "A dataset looks stale. Where is the quickest place to see when it was last built and whether a build failed?",
+        "zh": "某个数据集看起来过时了。在哪里最快能看到它上次构建的时间以及是否有构建失败？"
+      },
+      "options": [
+        {
+          "en": "The History tab in Dataset Preview, or coloring by staleness in Data Lineage.",
+          "zh": "Dataset Preview 的 History 标签，或在 Data Lineage 中按陈旧程度着色。"
+        },
+        {
+          "en": "The Account panel in the sidebar.",
+          "zh": "侧边栏中的账户面板。"
+        },
+        {
+          "en": "The Carbon workspace landing page.",
+          "zh": "Carbon 工作区的落地页。"
+        },
+        {
+          "en": "The What's New release notes.",
+          "zh": "新功能发布说明。"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Dataset Preview's History tab lists builds (jobs) with status and logs, and Data Lineage can color nodes by out-of-date status.",
+        "zh": "Dataset Preview 的 History 标签列出构建(作业)及其状态和日志，Data Lineage 可以按过时状态为节点着色。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Resource",
+        "zh": "资源"
+      },
+      "def": {
+        "en": "Anything you create, identified by a RID",
+        "zh": "你创建的任何东西，由 RID 标识"
+      }
+    },
+    {
+      "term": {
+        "en": "Project",
+        "zh": "项目"
+      },
+      "def": {
+        "en": "Collaborative space and primary security boundary",
+        "zh": "协作空间与首要安全边界"
+      }
+    },
+    {
+      "term": {
+        "en": "Marking",
+        "zh": "标记"
+      },
+      "def": {
+        "en": "Mandatory control for sensitive data that propagates through lineage",
+        "zh": "针对敏感数据、沿血缘传播的强制性控制"
+      }
+    },
+    {
+      "term": {
+        "en": "Organization",
+        "zh": "组织"
+      },
+      "def": {
+        "en": "Mandatory silo separating groups of users and resources",
+        "zh": "隔离不同用户群体和资源的强制性边界"
+      }
+    },
+    {
+      "term": {
+        "en": "Global Branching",
+        "zh": "Global Branching"
+      },
+      "def": {
+        "en": "One branch spanning pipelines, Ontology and apps",
+        "zh": "横跨管道、Ontology 和应用的单一分支"
+      }
+    },
+    {
+      "term": {
+        "en": "Build",
+        "zh": "构建"
+      },
+      "def": {
+        "en": "Run of logic that produces output datasets",
+        "zh": "运行逻辑以生成输出数据集"
+      }
+    },
+    {
+      "term": {
+        "en": "Schedule",
+        "zh": "调度"
+      },
+      "def": {
+        "en": "Rule for when builds run automatically",
+        "zh": "规定构建何时自动运行的规则"
+      }
+    },
+    {
+      "term": {
+        "en": "Resource Management",
+        "zh": "Resource Management"
+      },
+      "def": {
+        "en": "Usage, limits and allocation of compute and storage",
+        "zh": "计算和存储的用量、限额与分配"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "So I finally got my Palantir login. I see a sidebar, a search box and about a hundred apps. Where do I even start?",
+      "zh": "我终于拿到 Palantir 账号了。我看到一个侧边栏、一个搜索框和大概一百个应用。我该从哪里开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "Start with the shape of the building. There are layers: data at the bottom, the Ontology in the middle, applications and AI on top, and security wrapped around everything.",
+      "zh": "先了解这座大楼的结构。它是分层的：最下面是数据，中间是 Ontology，上面是应用和 AI，外面包着安全。"
+    },
+    {
+      "speaker": "A",
+      "en": "Like a department store. Stock room, shop floor, checkout.",
+      "zh": "就像百货商店。库房、卖场、收银台。"
+    },
+    {
+      "speaker": "B",
+      "en": "That is exactly the analogy I use. And the guards and opening hours are the security and admin.",
+      "zh": "这正是我常用的类比。保安和营业时间就是安全与管理。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay. The sidebar. What do I actually need?",
+      "zh": "好。侧边栏里我真正需要什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "Three shortcuts. Control O toggles the sidebar, Control J opens search, Control U opens AIP Assist.",
+      "zh": "三个快捷键。Control O 切换侧边栏，Control J 打开搜索，Control U 打开 AIP Assist。"
+    },
+    {
+      "speaker": "A",
+      "en": "Search finds what, files?",
+      "zh": "搜索能找到什么，文件吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Apps, datasets, other resources, and even individual objects, like a specific aircraft. You can favorite objects too.",
+      "zh": "应用、数据集、其他资源，甚至单个对象，比如某一架具体的飞机。对象也可以收藏。"
+    },
+    {
+      "speaker": "A",
+      "en": "And AIP Assist can read my data and tell me what is wrong?",
+      "zh": "AIP Assist 能读取我的数据并告诉我哪里有问题吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No, careful. It knows which app you are in and can explain how to use it, but the docs say it does not have access to the data you are working with.",
+      "zh": "不，要注意。它知道你在哪个应用里，能解释怎么用，但文档说它无法访问你正在处理的数据。"
+    },
+    {
+      "speaker": "A",
+      "en": "Good to know. Then there is Files. Is that just a file browser?",
+      "zh": "好的。还有\"文件\"，那只是个文件浏览器吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "It is Compass, the platform filesystem. Everything you create is a resource with a unique ID called a RID, and resources live in folders inside Projects.",
+      "zh": "那是 Compass，平台的文件系统。你创建的一切都是资源，有一个叫 RID 的唯一 ID，资源放在项目里的文件夹中。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why not just call them files?",
+      "zh": "为什么不直接叫文件？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because a dataset or a repository contains files inside it. Resource is the wrapper.",
+      "zh": "因为数据集或代码仓库内部本身就包含文件。资源是外面那层包装。"
+    },
+    {
+      "speaker": "A",
+      "en": "And Projects matter because?",
+      "zh": "那项目为什么重要？"
+    },
+    {
+      "speaker": "B",
+      "en": "A Project is the main security boundary. People get Owner, Editor, Viewer or Discoverer on it. Costs and ownership hang off it too.",
+      "zh": "项目是主要的安全边界。人们在项目上被授予 Owner、Editor、Viewer 或 Discoverer 角色。成本和归属也挂在项目上。"
+    },
+    {
+      "speaker": "A",
+      "en": "I already hit a dataset I could not open. Bug?",
+      "zh": "我已经遇到一个打不开的数据集了。是 bug 吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Almost certainly security. It might carry a marking, like PII. Markings are mandatory, and they follow the data through lineage.",
+      "zh": "几乎可以肯定是安全原因。它可能带着某个标记，比如 PII。标记是强制性的，会沿着血缘跟随数据。"
+    },
+    {
+      "speaker": "A",
+      "en": "Follow the data how?",
+      "zh": "怎么个跟随法？"
+    },
+    {
+      "speaker": "B",
+      "en": "If someone joins a PII dataset into a new table, the new table is marked too. You cannot launder it by copying it into your own Project.",
+      "zh": "如果有人把 PII 数据集连接到一张新表中，新表也会被标记。你不能通过复制到自己的项目来\"洗白\"它。"
+    },
+    {
+      "speaker": "A",
+      "en": "That is actually clever. What about roles versus markings?",
+      "zh": "这设计挺聪明。那角色和标记有什么区别？"
+    },
+    {
+      "speaker": "B",
+      "en": "Roles are discretionary, granted on a resource. Markings and Organizations are mandatory, they travel with data. On top you can have row and column policies, so two people see different objects.",
+      "zh": "角色是自主性的，授予在某个资源上。标记和组织是强制性的，随数据传递。此外还可以有行级和列级策略，让两个人看到不同的对象。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now the scary part. I want to change something without breaking the live app.",
+      "zh": "现在说吓人的部分。我想改点东西，又不想把线上应用弄坏。"
+    },
+    {
+      "speaker": "B",
+      "en": "Branches. Code repositories use Git branches and pull requests. Pipelines, datasets and the Ontology have branches too.",
+      "zh": "用分支。代码仓库使用 Git 分支和 pull request。管道、数据集和 Ontology 也都有分支。"
+    },
+    {
+      "speaker": "A",
+      "en": "But my change touches a pipeline, an object type and an app.",
+      "zh": "但我的修改会涉及一个管道、一个对象类型和一个应用。"
+    },
+    {
+      "speaker": "B",
+      "en": "That is what Global Branching is for. One branch across all of them, you test end to end, even run actions on the branch, and merge with one click after approval.",
+      "zh": "这正是 Global Branching 的用途。一个分支覆盖所有这些，你可以端到端测试，甚至在分支上执行行动，审批后一键合并。"
+    },
+    {
+      "speaker": "A",
+      "en": "Is that the same as release management?",
+      "zh": "那和发布管理是一回事吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No, they complement each other. Branching is for developing in isolation. Release management moves versions between environments like dev, test and prod.",
+      "zh": "不是，两者互补。分支用于隔离开发。发布管理负责在开发、测试和生产等环境之间推进版本。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last piece. How does data actually get fresh every day?",
+      "zh": "最后一块。数据每天到底是怎么保持新鲜的？"
+    },
+    {
+      "speaker": "B",
+      "en": "Builds and schedules. A build runs the logic that produces a dataset, and each successful run writes a transaction. A schedule runs builds at set times or when upstream data lands.",
+      "zh": "靠构建和调度。构建运行生成数据集的逻辑，每次成功运行都会写入一个事务。调度在设定时间或上游数据到达时运行构建。"
+    },
+    {
+      "speaker": "A",
+      "en": "And what runs the builds?",
+      "zh": "那由什么来执行构建？"
+    },
+    {
+      "speaker": "B",
+      "en": "An autoscaling compute mesh. Spark for big batch work, Flink for streaming, single node engines like DataFusion, Polars and DuckDB for fast smaller jobs.",
+      "zh": "一个可自动伸缩的计算网格。Spark 处理大型批处理，Flink 处理流，DataFusion、Polars、DuckDB 这类单节点引擎处理快速的小型作业。"
+    },
+    {
+      "speaker": "A",
+      "en": "And someone pays for all that.",
+      "zh": "这些总得有人买单。"
+    },
+    {
+      "speaker": "B",
+      "en": "Usage accrues to Projects, grouped into usage accounts, and admins watch it in Resource Management.",
+      "zh": "用量归集到项目，再按用量账户汇总，管理员在 Resource Management 中监控。"
+    },
+    {
+      "speaker": "A",
+      "en": "So my homework is to pick one object and trace it all the way down to the raw data.",
+      "zh": "所以我的作业是选一个对象，一路追溯到原始数据。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Object View, Ontology Manager, Dataset Preview, Data Lineage. Walk one river and every other river looks familiar.",
+      "zh": "没错。Object View、Ontology Manager、Dataset Preview、Data Lineage。走完一条河，其他每条河看起来都很熟悉。"
+    }
+  ],
+  "apps": [
+    "projects-resources",
+    "markings",
+    "global-branching",
+    "dataset-preview",
+    "data-lineage",
+    "resource-management",
+    "aip-assist",
+    "control-panel",
+    "carbon",
+    "ontology-manager",
+    "object-explorer",
+    "audit-explorer"
+  ],
+  "sources": [
+    {
+      "title": "Orientation and navigation",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/orientation-and-nav/"
+    },
+    {
+      "title": "Projects and resources",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/projects-and-resources/"
+    },
+    {
+      "title": "Introductory concepts",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/introductory-concepts/"
+    },
+    {
+      "title": "Compass overview",
+      "url": "https://www.palantir.com/docs/foundry/compass/overview/"
+    },
+    {
+      "title": "Security and governance overview",
+      "url": "https://www.palantir.com/docs/foundry/security/overview/"
+    },
+    {
+      "title": "Recommended Project and team structure",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/recommended-project-structure/"
+    },
+    {
+      "title": "Global Branching overview",
+      "url": "https://www.palantir.com/docs/foundry/global-branching/overview/"
+    },
+    {
+      "title": "Dataset Preview overview",
+      "url": "https://www.palantir.com/docs/foundry/dataset-preview/overview/"
+    },
+    {
+      "title": "Data Lineage overview",
+      "url": "https://www.palantir.com/docs/foundry/data-lineage/overview/"
+    },
+    {
+      "title": "Resource Management overview",
+      "url": "https://www.palantir.com/docs/foundry/resource-management/overview/"
+    },
+    {
+      "title": "Architecture Center overview",
+      "url": "https://www.palantir.com/docs/foundry/architecture-center/overview/"
+    }
+  ]
+}

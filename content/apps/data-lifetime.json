@@ -1,0 +1,133 @@
+{
+  "id": "data-lifetime",
+  "name": "Data Lifetime and retention",
+  "zh": "Data Lifetime 与数据保留",
+  "category": "security",
+  "status": "beta",
+  "level": 3,
+  "audience": ["admin", "data-engineer"],
+  "tagline": {
+    "en": "Lineage-aware retention policies that delete dataset transactions and carry the deletion through downstream datasets, alongside the space-level Retention Policies application.",
+    "zh": "具备血缘感知能力的保留策略：删除数据集中的事务，并把删除传递到下游数据集；另有 space 级别的 Retention Policies 应用配合使用。"
+  },
+  "analogy": {
+    "en": "Data Lifetime is like a recall notice that follows the supply chain. If a batch of flour must be destroyed, it is not enough to empty one warehouse; every bakery that used it and every loaf baked from it must be found and pulled too. Foundry's lineage is the supply-chain map that makes this possible. The analogy stops at judgment: the tool executes the policy, but deciding what must be deleted is a legal and privacy decision for your organization.",
+    "zh": "Data Lifetime 就像一份沿着供应链追踪的召回通知。如果某批面粉必须销毁，光清空一个仓库是不够的；所有用过它的面包店、用它烤出来的每一条面包都必须被找出来并下架。Foundry 的血缘关系就是让这一切成为可能的供应链地图。这个比喻在“判断”上就不适用了：工具负责执行策略，但哪些数据必须删除，是你所在组织的法务和隐私团队要做的决定。"
+  },
+  "what": {
+    "en": "**Data Lifetime** (marked Beta in the application reference) is a service for setting **lineage-aware retention policies** on datasets. A policy governs the **deletion of transactions** within the dataset it is applied to, **along with any downstream datasets**.\n\nWhy lineage matters: data is duplicated, joined with other data and stored in many formats. A regulation may require removing specific data and all of its descendants. Because Foundry tracks how every dataset was derived (see Data Lineage), Data Lifetime can carry a deletion decision through derived datasets instead of leaving copies behind. The docs cover creating a deletion policy, its implications, policy overrides, viewing changes applied by a policy and removing a policy.\n\nRelated: the **Retention Policies** application, opened from a **space's settings page**, deletes data from datasets based on retention policies applied on every transaction. It supports three policy types:\n- **Recommended**: platform-managed, not configurable, targeting only old versions of data\n- **Custom**: managed by the space administrator in the app\n- **Legacy**: managed through Code Repositories, now deprecated\n\nUsers are space administrators, data engineers and privacy teams. The docs call deliberate retention, rather than keeping data by default, a privacy best practice, and advise consulting legal and privacy teams on what must be removed.",
+    "zh": "**Data Lifetime**（在应用参考中标注为 Beta）是一项用于为数据集设置**血缘感知保留策略**的服务。策略控制其所应用的数据集中**事务（transaction）的删除**，**以及所有下游数据集**中的相应删除。\n\n为什么血缘很重要：数据会被复制、与其他数据关联，并以多种格式存储。法规可能要求删除特定数据及其所有派生数据。由于 Foundry 跟踪每个数据集是如何派生出来的（参见 Data Lineage），Data Lifetime 能把删除决定贯彻到所有派生数据集，而不会留下副本。文档涵盖了创建删除策略、策略的影响、策略覆盖（policy overrides）、查看策略已应用的变更，以及移除策略等内容。\n\n相关功能：**Retention Policies** 应用从 **space 的设置页面**打开，根据保留策略从数据集中删除数据，策略会作用于每一次事务。它支持三种策略类型：\n- **Recommended（推荐）**：由平台管理，不可配置，只针对旧版本数据\n- **Custom（自定义）**：由 space 管理员在应用中管理\n- **Legacy（旧版）**：通过 Code Repositories 管理，现已弃用\n\n使用者包括 space 管理员、数据工程师和隐私团队。文档将“有意识地设定保留期，而不是默认一直保留”视为一种隐私最佳实践，并建议就哪些数据必须删除咨询法务和隐私团队。"
+  },
+  "how": {
+    "en": "1. **Agree on the rule** with legal and privacy teams: which data, how long, and whether derived versions must also be removed.\n2. **Understand the lineage**: open Data Lineage to see every downstream dataset that inherits from the source. This is the essential first step before any deletion.\n3. **Create a Data Lifetime policy** on the source dataset defining what to delete (transactions older than a period, for example).\n4. **Review implications**: check which downstream datasets will be affected, and use **policy overrides** where a specific dataset needs different treatment (if justified).\n5. **Let it run**: the policy deletes matching transactions in the dataset and in downstream datasets.\n6. **Verify**: view the changes applied by the policy, and keep evidence for auditors.\n7. **Manage space-level retention**: in the Retention Policies app (space settings), review platform-managed Recommended policies that clean up old versions, and create Custom policies; migrate any Legacy Code Repositories policies.\n\nRemember that deletion is real and downstream: test on a non-critical area first and make sure dependent teams know.",
+    "zh": "1. 与法务和隐私团队**商定规则**：哪些数据、保留多久、派生版本是否也必须删除。\n2. **了解血缘**：打开 Data Lineage，查看所有继承自源数据集的下游数据集。这是任何删除操作之前必不可少的第一步。\n3. 在源数据集上**创建 Data Lifetime 策略**，定义要删除的内容（例如超过一定期限的事务）。\n4. **评估影响**：检查哪些下游数据集会受到影响；如果某个数据集确有正当理由需要不同处理，可使用**策略覆盖（policy overrides）**。\n5. **让策略运行**：策略会删除数据集及其下游数据集中符合条件的事务。\n6. **核实**：查看策略已应用的变更，并为审计人员保留证据。\n7. **管理 space 级保留**：在 Retention Policies 应用（space 设置）中，查看由平台管理、用于清理旧版本的 Recommended 策略，创建 Custom 策略，并迁移所有基于 Code Repositories 的 Legacy 策略。\n\n请记住，删除是真实发生的，而且会波及下游：先在非关键区域测试，并确保依赖方团队知情。"
+  },
+  "features": [
+    { "en": "Lineage-aware retention policies on datasets", "zh": "数据集上的血缘感知保留策略" },
+    { "en": "Deletion of transactions in the dataset and in downstream datasets", "zh": "删除数据集及其下游数据集中的事务" },
+    { "en": "Policy overrides, change views and policy removal", "zh": "策略覆盖、变更查看和策略移除" },
+    { "en": "Retention Policies app in space settings with Recommended, Custom and Legacy policies", "zh": "space 设置中的 Retention Policies 应用，支持 Recommended、Custom 和 Legacy 策略" },
+    { "en": "Platform-managed Recommended policies that target only old versions of data", "zh": "由平台管理、只针对旧版本数据的 Recommended 策略" }
+  ],
+  "useWhen": {
+    "en": "Use Data Lifetime when regulation or policy requires data to be deleted after a period or on request, and derived copies across pipelines must be removed too. Use the Retention Policies app for routine space-level cleanup of old data versions.",
+    "zh": "当法规或政策要求在一定期限后或应请求删除数据，且管道中的派生副本也必须一并删除时，使用 Data Lifetime。日常的 space 级旧版本数据清理，请使用 Retention Policies 应用。"
+  },
+  "notWhen": {
+    "en": "To restrict who can see data (rather than delete it), use **markings** and roles. To hide identifiers while keeping records, use **cipher**. To find where personal data lives before deciding retention, use **sensitive-data-scanner** and **data-lineage**. To delete or edit a specific object as a business action, use an Ontology **action-types** workflow.",
+    "zh": "若要限制谁能看到数据（而不是删除数据），请使用 **markings** 和角色。若要在保留记录的同时隐藏标识符，请用 **cipher**。在决定保留策略之前，要找出个人数据存放在哪里，请用 **sensitive-data-scanner** 和 **data-lineage**。若要把删除或编辑某个具体对象作为一项业务操作，请使用 Ontology **action-types** 工作流。"
+  },
+  "related": [
+    { "id": "data-lineage", "why": { "en": "Lineage is what makes retention lineage-aware; review it before deleting.", "zh": "血缘让保留策略具备血缘感知能力；删除前务必先查看。" } },
+    { "id": "sensitive-data-scanner", "why": { "en": "Find personal data that needs a retention rule.", "zh": "找出需要设定保留规则的个人数据。" } },
+    { "id": "control-panel", "why": { "en": "Spaces and their settings, where Retention Policies live, are administered there.", "zh": "space 及其设置（Retention Policies 所在之处）在其中管理。" } },
+    { "id": "code-repositories", "why": { "en": "Where deprecated Legacy retention policies were defined.", "zh": "已弃用的 Legacy 保留策略曾在此定义。" } },
+    { "id": "markings", "why": { "en": "Restrict access when deletion is not required.", "zh": "在不需要删除时用于限制访问。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "In Databricks you combine Delta DELETE statements with **VACUUM** and table retention properties to physically remove old files, and use **Unity Catalog lineage** to find downstream tables, then delete from each yourself. Data Lifetime's difference is that the policy itself propagates deletion through downstream datasets.",
+      "zh": "在 Databricks 中，你需要把 Delta 的 DELETE 语句与 **VACUUM** 以及表保留属性结合起来，物理删除旧文件；再借助 **Unity Catalog lineage** 找到下游表，然后自己逐个删除。Data Lifetime 的不同之处在于，策略本身会把删除传递到下游数据集。"
+    },
+    "others": {
+      "en": "Comparable to **Microsoft Purview** retention policies and labels, **Snowflake** Time Travel retention settings combined with manual deletes, or **BigID** and OneTrust deletion workflows for GDPR requests. Most require you to chase copies yourself; lineage-aware propagation is the distinctive part.",
+      "zh": "可类比 **Microsoft Purview** 的保留策略和保留标签、**Snowflake** Time Travel 保留设置配合手动删除，或 **BigID**、OneTrust 针对 GDPR 请求的删除工作流。这些方案大多需要你自己去追查副本；而血缘感知的传递才是它的独特之处。"
+    }
+  },
+  "example": {
+    "title": { "en": "Nordvik Shop enforces a 24-month rule", "zh": "Nordvik Shop 落实 24 个月保留规则" },
+    "story": {
+      "en": "**Nordvik Shop**, a European online retailer, has a policy, agreed with its data protection officer, to delete clickstream data older than 24 months. The raw clickstream dataset feeds 17 downstream datasets: sessionized tables, a recommendations feature set and two marketing aggregates.\n\nData engineer Lars opens Data Lineage to list every descendant, then creates a **Data Lifetime policy** on the raw dataset. Reviewing the implications, the team confirms that one finance aggregate holds only anonymized monthly totals and documents a justified override for it. After the first run, Lars views the applied changes and exports the evidence for the DPO. At the space level, the administrator also reviews the Recommended retention policy that cleans up old dataset versions.",
+      "zh": "欧洲在线零售商 **Nordvik Shop** 与其数据保护官商定了一项政策：删除超过 24 个月的点击流数据。原始点击流数据集为 17 个下游数据集提供数据：会话化表、一个推荐特征集和两个营销汇总表。\n\n数据工程师 Lars 打开 Data Lineage 列出所有派生数据集，然后在原始数据集上创建了一个 **Data Lifetime 策略**。在评估影响时，团队确认某个财务汇总表只包含匿名化的月度合计，于是为其记录了一项有正当理由的覆盖。首次运行后，Lars 查看了已应用的变更，并为数据保护官导出了证据。在 space 层面，管理员也检查了负责清理数据集旧版本的 Recommended 保留策略。"
+    }
+  },
+  "pitfalls": [
+    { "en": "Deleting at the source and assuming copies are gone. Fix: use lineage-aware Data Lifetime policies and verify downstream changes.", "zh": "只在源头删除，就以为副本都没了。解决办法：使用血缘感知的 Data Lifetime 策略，并核实下游变更。" },
+    { "en": "Creating policies without checking lineage and downstream owners. Fix: review lineage and notify dependent teams first.", "zh": "未检查血缘和下游负责人就创建策略。解决办法：先查看血缘并通知依赖方团队。" },
+    { "en": "Keeping new retention logic in Code Repositories. Fix: Legacy policies are deprecated; use Custom policies in the Retention Policies app.", "zh": "仍在 Code Repositories 中编写新的保留逻辑。解决办法：Legacy 策略已弃用；请在 Retention Policies 应用中使用 Custom 策略。" }
+  ],
+  "diagram": {
+    "title": { "en": "Lineage-aware deletion", "zh": "血缘感知的删除" },
+    "caption": { "en": "A policy on the source carries deletion through derived datasets.", "zh": "源数据集上的策略会把删除传递到派生数据集。" },
+    "nodes": [
+      { "id": "rule", "label": { "en": "Legal / privacy rule", "zh": "法务 / 隐私规则" }, "x": 140, "y": 120, "kind": "user" },
+      { "id": "pol", "label": { "en": "Data Lifetime policy", "zh": "Data Lifetime 策略" }, "x": 140, "y": 320, "kind": "app", "app": "data-lifetime" },
+      { "id": "src", "label": { "en": "Source dataset", "zh": "源数据集" }, "x": 400, "y": 320, "kind": "data", "app": "data-lineage" },
+      { "id": "d1", "label": { "en": "Derived dataset A", "zh": "派生数据集 A" }, "x": 660, "y": 200, "kind": "data" },
+      { "id": "d2", "label": { "en": "Derived dataset B", "zh": "派生数据集 B" }, "x": 660, "y": 440, "kind": "data" },
+      { "id": "ver", "label": { "en": "View applied changes", "zh": "查看已应用的变更" }, "x": 880, "y": 320, "kind": "decision" }
+    ],
+    "edges": [
+      { "from": "rule", "to": "pol", "label": { "en": "defines", "zh": "定义" } },
+      { "from": "pol", "to": "src", "label": { "en": "delete transactions", "zh": "删除事务" } },
+      { "from": "src", "to": "d1", "label": { "en": "lineage", "zh": "血缘" } },
+      { "from": "src", "to": "d2", "label": { "en": "lineage", "zh": "血缘" } },
+      { "from": "d1", "to": "ver", "dashed": true },
+      { "from": "d2", "to": "ver", "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["rule"], "text": { "en": "Legal and privacy teams decide what must be deleted and when.", "zh": "法务和隐私团队决定哪些数据必须删除以及何时删除。" } },
+      { "nodes": ["pol", "src"], "text": { "en": "A policy on the source deletes matching transactions.", "zh": "源数据集上的策略删除符合条件的事务。" } },
+      { "nodes": ["d1", "d2"], "text": { "en": "Deletion follows lineage into downstream datasets.", "zh": "删除沿着血缘传递到下游数据集。" } },
+      { "nodes": ["ver"], "text": { "en": "Verify the applied changes and keep evidence.", "zh": "核实已应用的变更并保留证据。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/data-lifetime/policies-hl-logo.png", "caption": { "en": "The Data Lifetime policy view.", "zh": "Data Lifetime 策略视图。" } },
+    { "src": "foundry/retention/retention-overview.png", "caption": { "en": "The Retention Policies application overview.", "zh": "Retention Policies 应用概览。" } }
+  ],
+  "cards": [
+    { "id": "data-lifetime-c1", "front": { "en": "What makes Data Lifetime 'lineage-aware'?", "zh": "Data Lifetime 的“血缘感知”体现在哪里？" }, "back": { "en": "Its policies delete transactions in the dataset and in all downstream datasets derived from it.", "zh": "它的策略会删除该数据集及其所有派生下游数据集中的事务。" } },
+    { "id": "data-lifetime-c2", "front": { "en": "Three retention policy types in the Retention Policies app?", "zh": "Retention Policies 应用中的三种保留策略类型？" }, "back": { "en": "Recommended (platform-managed, old versions only), Custom (space admin) and Legacy (Code Repositories, deprecated).", "zh": "Recommended（平台管理，仅针对旧版本）、Custom（space 管理员管理）和 Legacy（Code Repositories，已弃用）。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A regulator requires that customer data older than three years be removed, including from every table derived from it. Which tool is designed for this?", "zh": "监管机构要求删除超过三年的客户数据，包括由其派生出的所有表中的数据。哪个工具是为此设计的？" },
+      "options": [
+        { "en": "Cipher, by hashing the old data", "zh": "Cipher，对旧数据做哈希" },
+        { "en": "Markings, by restricting access to the old data", "zh": "Markings，限制对旧数据的访问" },
+        { "en": "Checkpoints, by asking users to justify reading old data", "zh": "Checkpoints，要求用户为读取旧数据说明理由" },
+        { "en": "Data Lifetime, with a lineage-aware retention policy", "zh": "Data Lifetime，配合血缘感知的保留策略" }
+      ],
+      "answer": 3,
+      "why": { "en": "Data Lifetime policies delete transactions in a dataset and its downstream datasets. The others restrict, obfuscate or justify access but do not delete.", "zh": "Data Lifetime 策略会删除数据集及其下游数据集中的事务。其他选项只是限制、混淆访问或要求说明理由，并不会删除数据。" }
+    },
+    {
+      "q": { "en": "Which statement about the Retention Policies application is correct?", "zh": "关于 Retention Policies 应用，下列哪项说法正确？" },
+      "options": [
+        { "en": "Recommended policies are platform-managed, not configurable, and target only old versions of data", "zh": "Recommended 策略由平台管理、不可配置，只针对旧版本数据" },
+        { "en": "Legacy policies in Code Repositories are the preferred way to create new policies", "zh": "Code Repositories 中的 Legacy 策略是创建新策略的首选方式" },
+        { "en": "Custom policies can only be created by Palantir representatives", "zh": "Custom 策略只能由 Palantir 代表创建" },
+        { "en": "Retention Policies is opened from Workshop", "zh": "Retention Policies 从 Workshop 中打开" }
+      ],
+      "answer": 0,
+      "why": { "en": "Recommended policies are platform-managed and target old versions; Custom policies are managed by space admins; Legacy policies are deprecated; the app is opened from space settings.", "zh": "Recommended 策略由平台管理并针对旧版本；Custom 策略由 space 管理员管理；Legacy 策略已弃用；该应用从 space 设置页面打开。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/data-lifetime/overview/",
+  "sources": [
+    { "title": "Data Lifetime overview", "url": "https://www.palantir.com/docs/foundry/data-lifetime/overview/" },
+    { "title": "Retention overview", "url": "https://www.palantir.com/docs/foundry/retention/overview/" },
+    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+  ]
+}

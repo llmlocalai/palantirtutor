@@ -1,0 +1,140 @@
+{
+  "id": "llm-models",
+  "name": "LLMs in AIP (supported models, BYOM)",
+  "zh": "AIP 中的 LLM（支持的模型与自带模型 BYOM）",
+  "category": "aip",
+  "status": "ga",
+  "level": 2,
+  "audience": ["admin", "app-builder", "developer", "data-scientist"],
+  "tagline": {
+    "en": "AIP is model-agnostic: administrators enable LLM families from many providers (subject to legal terms, region and lifecycle), builders pick the right model per workflow, and organizations can bring their own models.",
+    "zh": "AIP 与模型无关：管理员可以启用来自众多供应商的 LLM 系列（受法律条款、地区和生命周期约束），构建者为每个工作流挑选合适的模型，组织还可以自带模型。"
+  },
+  "analogy": {
+    "en": "Think of AIP's models like a hospital pharmacy formulary. Many manufacturers make medicines, but the hospital decides which are stocked (enabled in Control Panel), under which contracts (legal acknowledgments), and which may be used in each country (georestrictions). Doctors (builders) prescribe the right one for each patient (workflow), and the pharmacy warns when a drug is being discontinued (sunset and deprecation notices). You can also bring a specialist medicine from outside if it meets the rules (BYOM). The analogy stops at side effects: a model swap can change behaviour, so you re-test with evaluations rather than trusting the label.",
+    "zh": "可以把 AIP 中的模型想象成医院药房的处方集。许多厂商都生产药品，但医院决定储备哪些（在 Control Panel 中启用）、依据哪些合同（法律确认），以及每个国家可以使用哪些（地域限制）。医生（构建者）为每位患者（工作流）开出合适的药，药房会在某种药即将停产时发出提醒（停用和弃用通知）。只要符合规定，你也可以从外部引入专科药品（BYOM）。比喻在副作用上就不成立了：更换模型可能改变行为，所以要用评估重新测试，而不是只看标签。"
+  },
+  "what": {
+    "en": "AIP supports a **wide range of LLMs and text embedding models** from providers including xAI, OpenAI, Anthropic, Meta and Google, plus other open-weight families, along with **audio models** (realtime speech-to-speech and transcription). The same models power AIP Logic, AIP Chatbot Studio, Pipeline Builder's Use LLM node, Functions, Transforms, Code Workspaces and more.\n\nAvailability differs by enrollment. **Enrollment administrators manage model families in Control Panel**, where each family shows as **enabled**, **disabled** (for example awaiting legal acknowledgment) or **disallowed** (for example due to georestriction or a required engineering review). Prerequisites include integration with AIP, legal acknowledgment, AIP permissions for custom workflows, regional compatibility, extra reviews for some Palantir-hosted open-source models, time to reach each AIP product, and acceptance of risk for **experimental** models, which are not intended for production.\n\n**Georestrictions** keep LLM requests inside a region (for example US, EU, UK, CA, AU, JP, KR, KSA) and US Government impact levels (IL2, IL4, IL5) have their own availability.\n\n**Model Catalog** helps builders discover models, compare them, try them in a playground, and see lifecycle status: experimental, stable, sunset, deprecated.\n\n**Bring your own model (BYOM)** registers your own LLMs or provider accounts for use across AIP products.",
+    "zh": "AIP 支持来自 xAI、OpenAI、Anthropic、Meta、Google 等供应商以及其他开放权重系列的**大量 LLM 和文本嵌入模型**，还支持**音频模型**（实时语音到语音与转写）。这些模型同时为 AIP Logic、AIP Chatbot Studio、Pipeline Builder 的 Use LLM 节点、Functions、Transforms、Code Workspaces 等提供能力。\n\n不同环境（enrollment）的可用性不同。**环境管理员在 Control Panel 中管理模型系列**，每个系列显示为**已启用**（enabled）、**已停用**（disabled，例如等待法律确认）或**不允许**（disallowed，例如因地域限制或需要工程审查）。前提条件包括：模型已与 AIP 集成、已完成法律确认、已为自定义工作流授予 AIP 权限、地区兼容、部分 Palantir 托管的开源模型需额外审查、模型接入各个 AIP 产品需要时间，以及对**实验性**模型接受相应风险（实验性模型不适合生产使用）。\n\n**地域限制**（georestriction）会把 LLM 请求限定在某个区域内（例如 US、EU、UK、CA、AU、JP、KR、KSA），美国政府影响等级（IL2、IL4、IL5）也有各自的可用范围。\n\n**Model Catalog** 帮助构建者发现模型、比较模型、在 playground 中试用，并查看生命周期状态：实验性、稳定、停用中（sunset）、已弃用（deprecated）。\n\n**自带模型（BYOM）** 允许你注册自己的 LLM 或供应商账号，在各个 AIP 产品中使用。"
+  },
+  "how": {
+    "en": "How models flow from provider to workflow:\n\n1. **Administrators enable model families** in Control Panel's model enablement settings, accepting provider terms where required and deciding whether experimental models are allowed. Georestricted enrollments only see models available in their region.\n2. **Builders discover and compare** models in **Model Catalog**: filter by lifecycle status, type (completion, embedding, vision) and creator, read context window and training cutoff on the model page, try prompts in the **playground**, and start from templates for functions and transforms.\n3. **Choose per workflow**, for example a small, cheap model for classification and a stronger one for complex reasoning, and confirm the choice with **AIP Evals**.\n4. **Manage the lifecycle.** When a provider sets a sunset date, Palantir moves the model to **sunset** and notifies users through **Upgrade Assistant**; after the deprecation date, it can no longer serve workflows, so migrate to a stable model in time. AIP Evolve can help explore a migration.\n5. **Respect capacity.** LLM rate limits and capacity are managed per enrollment.\n6. **Bring your own model** when Palantir-provided models cannot be used for legal or compliance reasons, or for fine-tuned or specialized LLMs. Models are registered through Control Panel using a REST API source in Data Connection (other documented options include compute module-backed and Model Studio-backed models, and self-hosting), with rate limits, permission control and usage observability through Resource Management.\n7. **Use external tools through Foundry** with **LLM-provider compatible APIs**: proxy endpoints that accept Anthropic or OpenAI request formats, so SDKs and tools such as Claude Code benefit from Foundry rate limiting, zero data retention and usage tracking.",
+    "zh": "模型从供应商到工作流的流转过程：\n\n1. **管理员启用模型系列**：在 Control Panel 的模型启用设置中操作，必要时接受供应商条款，并决定是否允许实验性模型。启用了地域限制的环境只能看到本区域可用的模型。\n2. **构建者发现和比较模型**：在 **Model Catalog** 中按生命周期状态、类型（补全、嵌入、视觉）和创建方筛选，在模型页面查看上下文窗口和训练数据截止时间，在 **playground** 中试用提示词，并从函数和转换的模板开始构建。\n3. **按工作流选择**：例如分类任务用小而便宜的模型，复杂推理用更强的模型，并用 **AIP Evals** 确认选择。\n4. **管理生命周期**：当供应商设定停用日期后，Palantir 会把模型移入 **sunset** 状态，并通过 **Upgrade Assistant** 通知用户；弃用日期之后，模型将无法再为工作流提供服务，所以要及时迁移到稳定模型。AIP Evolve 可以帮助探索迁移方案。\n5. **尊重容量限制**：LLM 速率限制和容量按环境进行管理。\n6. **自带模型**：当出于法律或合规原因无法使用 Palantir 提供的模型，或需要使用微调或专用 LLM 时使用。模型通过 Control Panel、借助 Data Connection 中的 REST API 数据源注册（文档还介绍了基于 compute module 和基于 Model Studio 的模型以及自托管等方式），并通过 Resource Management 提供速率限制、权限控制和用量可观测性。\n7. **通过 Foundry 使用外部工具**：借助 **LLM 供应商兼容 API**，即接受 Anthropic 或 OpenAI 请求格式的代理端点，让各类 SDK 以及 Claude Code 等工具也能享受 Foundry 的速率限制、零数据保留和用量跟踪。"
+  },
+  "features": [
+    { "en": "Model-agnostic support for LLMs, embedding models and audio models from many providers", "zh": "与模型无关，支持来自众多供应商的 LLM、嵌入模型和音频模型" },
+    { "en": "Control Panel model enablement with enabled, disabled and disallowed states", "zh": "在 Control Panel 中进行模型启用管理，状态分为已启用、已停用和不允许" },
+    { "en": "Georestricted processing by region and US Government impact levels (IL2, IL4, IL5)", "zh": "按区域和美国政府影响等级（IL2、IL4、IL5）进行地域限制处理" },
+    { "en": "No customer data retained by or used to train third-party-hosted models, per Palantir's guarantees", "zh": "根据 Palantir 的保证，第三方托管模型不会保留客户数据，也不会用其训练模型" },
+    { "en": "Model Catalog: discovery, playground, templates and lifecycle status", "zh": "Model Catalog：模型发现、playground、模板和生命周期状态" },
+    { "en": "Sunset and deprecation notices through Upgrade Assistant", "zh": "通过 Upgrade Assistant 发布停用和弃用通知" },
+    { "en": "Bring your own model via registered models, with rate limits, permissions and usage tracking", "zh": "通过注册模型实现自带模型，并提供速率限制、权限和用量跟踪" },
+    { "en": "LLM-provider compatible APIs for Anthropic- and OpenAI-format clients", "zh": "为 Anthropic 和 OpenAI 格式的客户端提供 LLM 供应商兼容 API" }
+  ],
+  "useWhen": {
+    "en": "Read this when planning any AIP use case: to know which models your enrollment can use and why, to pick a model per workflow on evidence, to plan migrations before deprecation, to meet data residency rules, or to connect a fine-tuned or contractually required model of your own.",
+    "zh": "在规划任何 AIP 用例时都应了解这些内容：弄清你的环境能使用哪些模型以及原因，基于证据为每个工作流选择模型，在弃用之前规划迁移，满足数据驻留要求，或接入你自己的微调模型或合同要求使用的模型。"
+  },
+  "notWhen": {
+    "en": "For classic machine learning models (forecasting, classification on tabular data), use Model Studio (model-studio) and Modeling Objectives (modeling-objectives); Model Catalog only covers LLMs. To compare models on your own task, run AIP Evals (aip-evals) rather than relying on general benchmarks. To let an external IDE agent work with Foundry context and tools, rather than just call models, use Palantir MCP (palantir-mcp).",
+    "zh": "对于传统机器学习模型（预测、表格数据分类），请使用 Model Studio（model-studio）和 Modeling Objectives（modeling-objectives）；Model Catalog 只涵盖 LLM。要在你自己的任务上比较模型，请运行 AIP Evals（aip-evals），而不是依赖通用基准。如果想让外部 IDE 智能体利用 Foundry 的上下文和工具工作，而不仅仅是调用模型，请使用 Palantir MCP（palantir-mcp）。"
+  },
+  "related": [
+    { "id": "model-catalog", "why": { "en": "Discover, compare and try LLMs, and see lifecycle status.", "zh": "发现、比较和试用 LLM，并查看生命周期状态。" } },
+    { "id": "control-panel", "why": { "en": "Where administrators enable model families and accept provider terms.", "zh": "管理员在这里启用模型系列并接受供应商条款。" } },
+    { "id": "upgrade-assistant", "why": { "en": "Announces model sunset and deprecation deadlines.", "zh": "发布模型停用和弃用的截止日期。" } },
+    { "id": "aip-evals", "why": { "en": "Compare models on your own function with evidence.", "zh": "在你自己的函数上有依据地比较模型。" } },
+    { "id": "data-connection", "why": { "en": "BYOM registers models using a REST API source.", "zh": "BYOM 借助 REST API 数据源注册模型。" } },
+    { "id": "resource-management", "why": { "en": "Tracks model usage and supports rate limits for registered models.", "zh": "跟踪模型用量，并支持对注册模型设置速率限制。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest are **Model Serving** with **Foundation Model APIs** (pay-per-token or provisioned throughput) and **external models**, governed through **AI Gateway** (rate limits, usage tracking, guardrails, permissions; positioned more recently as part of Unity Catalog governance), and **AI Playground** for trying models. The difference: in AIP, model choice is an enrollment-level governance decision (legal terms, georestriction, lifecycle) that applies uniformly across no-code builders like Logic and Chatbot Studio, and Palantir secures zero-retention and no-training guarantees with third-party providers.",
+      "zh": "最接近的是 **Model Serving** 配合 **Foundation Model APIs**（按 token 付费或预置吞吐量）和**外部模型**，由 **AI Gateway** 进行治理（速率限制、用量跟踪、护栏、权限；近来更多被定位为 Unity Catalog 治理的一部分），以及用于试用模型的 **AI Playground**。区别在于：在 AIP 中，模型选择是环境级的治理决策（法律条款、地域限制、生命周期），并统一适用于 Logic、Chatbot Studio 等无代码构建工具；同时 Palantir 与第三方供应商签订了零数据保留、不用于训练的保证。"
+    },
+    "others": {
+      "en": "Comparable model hubs include Amazon Bedrock's model catalog, Google Vertex AI Model Garden, Microsoft Azure AI Foundry's model catalog and Snowflake Cortex. Interestingly, several AIP models are served through Azure, Amazon Bedrock and Google Vertex; AIP adds a governed layer on top so the same model choice flows into Ontology-aware tools.",
+      "zh": "类似的模型中心包括 Amazon Bedrock 模型目录、Google Vertex AI Model Garden、Microsoft Azure AI Foundry 模型目录以及 Snowflake Cortex。有意思的是，AIP 中的不少模型本身就是通过 Azure、Amazon Bedrock 和 Google Vertex 提供服务的；AIP 在其之上增加了一层治理，让同一个模型选择能够贯穿到理解 Ontology 的各类工具中。"
+    }
+  },
+  "example": {
+    "title": { "en": "Choosing and governing models at Nordhavn Energy", "zh": "Nordhavn Energy 的模型选择与治理" },
+    "story": {
+      "en": "Nordhavn Energy, a European utility, runs an EU-georestricted Foundry enrollment so all LLM requests are processed in the EU. Its platform admin enables two stable model families after accepting the providers' terms in Control Panel, and leaves experimental models off for production projects.\n\nA builder uses Model Catalog's playground to shortlist models for summarizing grid outage reports, then runs an AIP Evals suite: a smaller model matches the larger one on accuracy at lower cost. Months later, Upgrade Assistant flags that a model used by another workflow is entering sunset, and the team migrates before the deprecation date. For a fine-tuned model required by a partner contract, the admin registers it through BYOM so it appears in AIP Logic like any other model.",
+      "zh": "欧洲公用事业公司 Nordhavn Energy 使用一个启用了欧盟地域限制的 Foundry 环境，因此所有 LLM 请求都在欧盟境内处理。平台管理员在 Control Panel 中接受供应商条款后，启用了两个稳定的模型系列，并为生产项目关闭了实验性模型。\n\n一位构建者在 Model Catalog 的 playground 中为“总结电网停电报告”筛选候选模型，然后运行 AIP Evals 套件：一个较小的模型在准确率上与较大的模型持平，而成本更低。几个月后，Upgrade Assistant 提示另一个工作流所用的模型即将进入停用期，团队在弃用日期前完成了迁移。对于合作伙伴合同要求使用的一个微调模型，管理员通过 BYOM 注册它，使它像其他模型一样出现在 AIP Logic 中。"
+    }
+  },
+  "aip": {
+    "en": "Model governance is a core part of why AIP differs from 'a chatbot on top of data'. Palantir secures guarantees that third-party providers do not retain prompts or completions or train on customer data, uses regional endpoints where available, and lets administrators decide exactly which models are allowed. Data access is still governed by platform permissions and markings, which can be used to control what data reaches LLMs.",
+    "zh": "模型治理是 AIP 不同于“数据之上加一个聊天机器人”的核心原因之一。Palantir 确保第三方供应商不会保留提示词或补全内容、不会用客户数据训练模型，在可用时使用区域端点，并让管理员精确决定允许使用哪些模型。数据访问仍受平台权限和标记管控，标记还可用来控制哪些数据能够到达 LLM。"
+  },
+  "pitfalls": [
+    { "en": "Building production workflows on experimental models. They may change or require manual migration and are not intended for production.", "zh": "在实验性模型上构建生产工作流。实验性模型可能变化或需要手动迁移，并不适合生产使用。" },
+    { "en": "Ignoring sunset notices. After deprecation a model cannot serve existing workflows; watch Upgrade Assistant and migrate early.", "zh": "忽视停用通知。弃用之后，模型将无法为现有工作流提供服务；要关注 Upgrade Assistant 并尽早迁移。" },
+    { "en": "Assuming a model listed in the docs is available to you. Availability depends on enrollment, legal acknowledgment, region and product integration.", "zh": "以为文档中列出的模型你都能用。可用性取决于环境、法律确认、地区以及与产品的集成情况。" },
+    { "en": "Choosing the biggest model by default. Compare models with AIP Evals on your task; smaller models often match quality at lower cost and latency.", "zh": "默认选择最大的模型。应在你的任务上用 AIP Evals 比较模型；较小的模型往往能以更低的成本和延迟达到同样的质量。" }
+  ],
+  "diagram": {
+    "title": { "en": "From model provider to AIP workflow", "zh": "从模型供应商到 AIP 工作流" },
+    "caption": { "en": "Admins enable models, builders choose them per workflow, and BYOM adds your own.", "zh": "管理员启用模型，构建者按工作流选择，BYOM 则加入你自己的模型。" },
+    "nodes": [
+      { "id": "prov", "label": { "en": "Providers (OpenAI, Anthropic...)", "zh": "供应商（OpenAI、Anthropic 等）" }, "x": 150, "y": 160, "kind": "external" },
+      { "id": "byom", "label": { "en": "Your own model (BYOM)", "zh": "你自己的模型（BYOM）" }, "x": 150, "y": 440, "kind": "external" },
+      { "id": "cp", "label": { "en": "Control Panel enablement", "zh": "Control Panel 模型启用" }, "x": 420, "y": 300, "kind": "decision", "app": "control-panel" },
+      { "id": "catalog", "label": { "en": "Model Catalog", "zh": "Model Catalog" }, "x": 680, "y": 160, "kind": "app", "app": "model-catalog" },
+      { "id": "apps", "label": { "en": "Logic, Chatbots, Pipelines", "zh": "Logic、聊天助手、管道" }, "x": 680, "y": 440, "kind": "ai", "app": "aip-logic" }
+    ],
+    "edges": [
+      { "from": "prov", "to": "cp", "label": { "en": "terms, region", "zh": "条款、地区" } },
+      { "from": "byom", "to": "cp", "label": { "en": "register", "zh": "注册" } },
+      { "from": "cp", "to": "catalog", "label": { "en": "enabled models", "zh": "已启用模型" } },
+      { "from": "catalog", "to": "apps", "label": { "en": "choose per workflow", "zh": "按工作流选择" } }
+    ],
+    "steps": [
+      { "nodes": ["prov", "byom"], "text": { "en": "Models come from providers or are registered by your organization through BYOM.", "zh": "模型来自供应商，或由你的组织通过 BYOM 注册。" } },
+      { "nodes": ["cp"], "text": { "en": "Admins enable families subject to legal terms, georestrictions and lifecycle.", "zh": "管理员在法律条款、地域限制和生命周期约束下启用模型系列。" } },
+      { "nodes": ["catalog"], "text": { "en": "Builders discover, compare and try enabled models in Model Catalog.", "zh": "构建者在 Model Catalog 中发现、比较和试用已启用的模型。" } },
+      { "nodes": ["apps"], "text": { "en": "The chosen model powers AIP Logic, chatbots, pipelines and functions.", "zh": "选定的模型为 AIP Logic、聊天助手、管道和函数提供能力。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/model-catalog/model-catalog-home.png", "caption": { "en": "The Model Catalog homepage.", "zh": "Model Catalog 首页。" } }
+  ],
+  "cards": [
+    { "id": "llm-models-c1", "front": { "en": "Three model family states in Control Panel?", "zh": "Control Panel 中模型系列的三种状态？" }, "back": { "en": "Enabled; disabled (for example awaiting legal acknowledgment); disallowed (for example georestricted or awaiting review).", "zh": "已启用；已停用（例如等待法律确认）；不允许（例如受地域限制或等待审查）。" } },
+    { "id": "llm-models-c2", "front": { "en": "Model lifecycle stages in Model Catalog?", "zh": "Model Catalog 中的模型生命周期阶段？" }, "back": { "en": "Experimental, stable, sunset, deprecated.", "zh": "实验性、稳定、停用中（sunset）、已弃用（deprecated）。" } },
+    { "id": "llm-models-c3", "front": { "en": "When is BYOM recommended?", "zh": "什么时候推荐使用 BYOM？" }, "back": { "en": "When Palantir-provided models cannot be used for legal or compliance reasons, or to use fine-tuned or specialized LLMs.", "zh": "当出于法律或合规原因无法使用 Palantir 提供的模型时，或需要使用微调或专用 LLM 时。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A builder on an EU-georestricted enrollment sees a new model greyed out in Model Catalog, although it appears on the supported LLMs page. What is the most likely reason?", "zh": "一位在欧盟地域限制环境中的构建者发现，某个新模型虽然出现在支持的 LLM 页面上，但在 Model Catalog 中显示为灰色。最可能的原因是什么？" },
+      "options": [
+        { "en": "Model Catalog only shows embedding models", "zh": "Model Catalog 只显示嵌入模型" },
+        { "en": "The model must first be added as an AIP Assist content source", "zh": "必须先把该模型添加为 AIP Assist 的内容源" },
+        { "en": "It is not enabled for the enrollment, for example disallowed by georestriction or awaiting legal acknowledgment", "zh": "该模型未在此环境中启用，例如受地域限制而不被允许，或在等待法律确认" },
+        { "en": "Builders must train the model in Model Studio before use", "zh": "构建者必须先在 Model Studio 中训练该模型才能使用" }
+      ],
+      "answer": 2,
+      "why": { "en": "Availability depends on enrollment prerequisites. Greyed-out models are not enabled; georestricted models appear as disallowed, and those awaiting terms as disabled.", "zh": "可用性取决于环境的前提条件。显示为灰色的模型表示未启用；受地域限制的模型显示为不允许，等待条款确认的模型显示为已停用。" }
+    },
+    {
+      "q": { "en": "A bank's compliance team requires that a specific fine-tuned LLM hosted in its own account be used in AIP Logic. What should the admin use?", "zh": "某银行的合规团队要求在 AIP Logic 中使用托管在其自有账号中的特定微调 LLM。管理员应该使用什么？" },
+      "options": [
+        { "en": "Bring your own model, registering it as a registered model", "zh": "自带模型（BYOM），将其注册为注册模型" },
+        { "en": "Enable experimental models in Control Panel", "zh": "在 Control Panel 中启用实验性模型" },
+        { "en": "AIP Evolve with a model migration goal", "zh": "以模型迁移为目标的 AIP Evolve" },
+        { "en": "Upgrade Assistant", "zh": "Upgrade Assistant" }
+      ],
+      "answer": 0,
+      "why": { "en": "BYOM lets organizations connect their own LLMs or provider accounts for use across AIP products, and is recommended for compliance needs or fine-tuned models.", "zh": "BYOM 允许组织接入自己的 LLM 或供应商账号，在各个 AIP 产品中使用，推荐用于合规需求或微调模型。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/aip/supported-llms/",
+  "sources": [
+    { "title": "Supported LLMs", "url": "https://www.palantir.com/docs/foundry/aip/supported-llms/" },
+    { "title": "Model Catalog overview", "url": "https://www.palantir.com/docs/foundry/model-catalog/overview/" },
+    { "title": "AIP security and privacy", "url": "https://www.palantir.com/docs/foundry/aip/aip-security/" },
+    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+  ]
+}

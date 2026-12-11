@@ -1,0 +1,140 @@
+{
+  "id": "document-intelligence",
+  "name": "Document Intelligence",
+  "zh": "Document Intelligence（AIP 文档智能）",
+  "category": "data",
+  "status": "ga",
+  "level": 2,
+  "audience": ["data-engineer", "data-scientist", "analyst"],
+  "tagline": {
+    "en": "AIP Document Intelligence is Foundry's entry point for document extraction: try OCR and vision-model strategies on your PDFs, compare quality, speed and token cost, then deploy the winner as a Python transform.",
+    "zh": "AIP Document Intelligence 是 Foundry 文档抽取工作的入口：在你的 PDF 上试用 OCR 和视觉模型策略，比较质量、速度和 token 成本，再把胜出的策略部署为 Python transform。"
+  },
+  "analogy": {
+    "en": "Think of a tasting kitchen where you audition several chefs on the same basket of ingredients before hiring one. Each chef (raw text, OCR, layout-aware OCR, a vision language model) cooks the same documents; you taste the results side by side, a judge scores them, and you check how long each took and what it cost. Then you hire the winner for the production line. The analogy stops at hiring: the winning recipe is written down exactly, as code in a Python transforms repository, so the production line repeats it on every new document.",
+    "zh": "想象一个试菜厨房：在正式聘用之前，你让几位厨师用同一篮食材各自试做。每位厨师（原始文本、OCR、版面感知 OCR、视觉语言模型）处理同样的文档；你把成品并排品尝，由评委打分，同时查看各自的耗时和成本。然后你把胜出者请上生产线。比喻在聘用这一步就结束了：胜出的菜谱会被准确记录下来，写成 Python transforms 仓库中的代码，让生产线对每一份新文档都照做一遍。"
+  },
+  "what": {
+    "en": "**AIP Document Intelligence** is Foundry's entry point for document extraction workflows. You open a **media set** of enterprise documents (such as PDFs), run different extraction strategies, and get evaluation results on **quality, speed and token cost**. With one click you can then deploy the chosen strategy as a **Python transform** that runs as a batch pipeline over the media set.\n\nThe strategies include:\n- **Traditional extraction** to Markdown: **raw text** (reads document metadata, electronically generated PDFs only), **OCR** (text without layout) and **layout-aware OCR** (bounding boxes preserve layout and structure).\n- **Generative AI extraction** with **vision language models (VLMs)** using prompts tuned for Markdown output, which you can customize.\n- **Preprocessing with VLMs**: run layout-aware OCR first and pass its results to a VLM for harder documents.\n\nResults are shown as Markdown mapped to **bounding boxes** on the original page, so you can verify them quickly. Data engineers, data scientists and analysts use it at the start of any document-heavy AIP project, before text flows into pipelines, chunking and embeddings, and the Ontology.",
+    "zh": "**AIP Document Intelligence** 是 Foundry 中文档抽取工作流的入口。你打开一个由企业文档（如 PDF）组成的 **media set**，运行不同的抽取策略，并获得关于 **质量、速度和 token 成本** 的评估结果。之后只需一键，就能把选定的策略部署为一个 **Python transform**，作为批量管道在该 media set 上运行。\n\n可用的策略包括：\n- 抽取为 Markdown 的 **传统方法**：**raw text（原始文本）**（读取文档元数据，仅适用于电子生成的 PDF）、**OCR**（提取文本但不保留版面）和 **layout-aware OCR（版面感知 OCR）**（用边界框保留版面和结构）。\n- 使用 **视觉语言模型（VLM）** 的 **生成式 AI 抽取**，所用提示词针对 Markdown 输出调优，你也可以自定义。\n- **结合 VLM 的预处理**：先运行版面感知 OCR，再把结果交给 VLM，以应对更复杂的文档。\n\n结果以 Markdown 形式显示，并映射到原始页面上的 **边界框**，便于快速核验。在任何以文档为主的 AIP 项目开始时，数据工程师、数据科学家和分析师都会使用它，然后文本才会流入管道、分块与向量化，以及 Ontology。"
+  },
+  "how": {
+    "en": "The documented workflow is a test-and-iterate loop followed by deployment:\n1. **Upload or select a media set** from the landing page.\n2. **Select a configuration** on the **Configuration** tab: choose traditional or generative AI methods, enable preprocessing if needed, and customize VLM prompts. **Save** the configuration to reuse it.\n3. **Run** the strategy on the media set.\n4. **Preview results** on the **Extraction result** tab, comparing Markdown with bounding boxes on the original document, and read **execution metrics**: quality rubric, execution time and input/output tokens.\n5. **Evaluate (optional)**: select **Evaluate results** to have an LLM act as a judge, scoring factors such as lists, tables and code blocks. Repeat steps 3 to 5 until satisfied.\n6. **Visualize chunking (optional)**: select **Chunk** next to a result to preview how the text will be split, and tune chunking parameters.\n7. **Deploy**: on the **Deployment** tab pick the saved configuration and select **Create transform repository**. Name it, optionally enable chunking and embedding, specify the output dataset and start the build. The repository's README explains the details.\n\nThe generated transforms carry the exact strategy, including model selection and prompt changes, so production extraction matches what you tested.",
+    "zh": "文档描述的流程是一个先测试、再迭代、最后部署的循环：\n1. 在首页 **上传或选择一个 media set**。\n2. 在 **Configuration** 标签页 **选择配置**：选择传统方法或生成式 AI 方法，按需启用预处理，并自定义 VLM 提示词。**保存** 配置以便复用。\n3. 在 media set 上 **运行** 该策略。\n4. 在 **Extraction result** 标签页 **预览结果**，把 Markdown 与原始文档上的边界框对照，并查看 **执行指标**：质量评分、执行时间以及输入和输出 token 数。\n5. **评估（可选）**：选择 **Evaluate results**，让一个 LLM 充当评委，对列表、表格、代码块等因素打分。重复第 3 到第 5 步，直到满意为止。\n6. **可视化分块（可选）**：在某个结果旁选择 **Chunk**，预览文本将如何被切分，并调整分块参数。\n7. **部署**：在 **Deployment** 标签页选择已保存的配置，然后选择 **Create transform repository**。为仓库命名，可选启用分块和向量化，指定输出 dataset 并开始构建。仓库的 README 会说明细节。\n\n生成的 transform 会带上完全相同的策略，包括模型选择和提示词修改，因此生产中的抽取效果与你测试时一致。"
+  },
+  "features": [
+    { "en": "Search and open Foundry media sets of documents in a walk-up interface", "zh": "在即开即用的界面中搜索并打开由文档组成的 Foundry media set" },
+    { "en": "Traditional strategies: raw text, OCR and layout-aware OCR to Markdown", "zh": "传统策略：原始文本、OCR 和版面感知 OCR，输出 Markdown" },
+    { "en": "Generative strategies with vision language models and customizable prompts", "zh": "使用视觉语言模型的生成式策略，提示词可自定义" },
+    { "en": "Preprocessing with layout-aware OCR before a VLM for complex documents", "zh": "对复杂文档可先用版面感知 OCR 预处理，再交给 VLM" },
+    { "en": "Markdown output mapped to bounding boxes for quick visual confirmation", "zh": "Markdown 输出映射到边界框，便于快速目视核验" },
+    { "en": "Execution metrics for quality, time and token use; LLM-as-judge evaluations", "zh": "质量、耗时和 token 用量的执行指标；以 LLM 作为评委的评估" },
+    { "en": "Chunking preview with adjustable parameters", "zh": "分块预览，参数可调" },
+    { "en": "One-click deployment to a Python transforms repository, with optional chunking and embedding", "zh": "一键部署到 Python transforms 仓库，可选分块与向量化" }
+  ],
+  "useWhen": {
+    "en": "Use Document Intelligence whenever text must be extracted reliably from many documents, such as contracts, invoices, maintenance manuals or scanned forms, and you want evidence about which strategy gives the best quality for the cost before you build a pipeline.",
+    "zh": "只要需要从大量文档中可靠地提取文本，例如合同、发票、维修手册或扫描表单，并且希望在搭建管道之前先有证据表明哪种策略能以合适的成本取得最佳质量，就使用 Document Intelligence。"
+  },
+  "notWhen": {
+    "en": "For a quick, small extraction inside an existing visual pipeline, pipeline-builder's text extraction and LLM boards may be enough. For question answering over documents in a chat, look at agent-studio or aip-threads instead. If your data is already structured tables, you do not need document extraction at all; use pipeline-builder or transforms.",
+    "zh": "如果只是在现有的可视化管道中做一次小规模的快速抽取，pipeline-builder 的文本抽取和 LLM 节点可能就够了。如果是在对话中基于文档回答问题，请改看 agent-studio 或 aip-threads。如果你的数据本来就是结构化的表格，根本不需要文档抽取；使用 pipeline-builder 或 transforms 即可。"
+  },
+  "related": [
+    { "id": "transforms", "why": { "en": "Deployment creates a Python transforms repository with the chosen strategy.", "zh": "部署会创建一个带有所选策略的 Python transforms 仓库。" } },
+    { "id": "pipeline-builder", "why": { "en": "Downstream pipelines parse and model the extracted text.", "zh": "下游管道负责解析并建模抽取出的文本。" } },
+    { "id": "llm-models", "why": { "en": "Vision language models power the generative extraction strategies.", "zh": "视觉语言模型驱动生成式抽取策略。" } },
+    { "id": "aip-evals", "why": { "en": "Broader evaluation tooling for AI workflows beyond extraction.", "zh": "适用于抽取之外的 AI 工作流的更全面评估工具。" } },
+    { "id": "agent-studio", "why": { "en": "Chunked, embedded documents can ground AIP chatbots.", "zh": "经过分块和向量化的文档可为 AIP 聊天机器人提供依据。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Databricks offers document parsing through AI Functions such as `ai_parse_document`, plus notebooks with OCR libraries and model serving. Document Intelligence differs by packaging strategy comparison, LLM-as-judge evaluation, token cost metrics and bounding-box review in one UI, then generating a production transform with the exact configuration.",
+      "zh": "Databricks 通过 `ai_parse_document` 等 AI Functions 提供文档解析，也可以在 notebook 中结合 OCR 库和模型服务实现。Document Intelligence 的不同之处在于：它把策略对比、LLM 评委评估、token 成本指标和边界框核验集中在一个界面中，然后用完全相同的配置生成生产用 transform。"
+    },
+    "others": {
+      "en": "Comparable to **Azure AI Document Intelligence** (a different product with a similar name), **AWS Textract**, **Google Document AI** and **UiPath Document Understanding**. Those are extraction services you call from your own pipeline; AIP Document Intelligence runs inside Foundry on governed media sets, lets you compare OCR and VLM strategies, and deploys straight into a Foundry pipeline with lineage.",
+      "zh": "可类比 **Azure AI Document Intelligence**（名字相近但是不同的产品）、**AWS Textract**、**Google Document AI** 以及 **UiPath Document Understanding**。这些都是需要你从自己的管道中调用的抽取服务；AIP Document Intelligence 则在 Foundry 内部、基于受治理的 media set 运行，可以对比 OCR 与 VLM 策略，并直接部署到带血缘的 Foundry 管道中。"
+    }
+  },
+  "example": {
+    "title": { "en": "An engineering firm digitizes decades of inspection reports", "zh": "一家工程公司将几十年的检测报告数字化" },
+    "story": {
+      "en": "**Summit Bridge Engineering** has 40,000 bridge inspection reports, from crisp digital PDFs to faded scans with hand-drawn tables. A data scientist loads a sample **media set** into **AIP Document Intelligence** and runs three strategies: raw text, layout-aware OCR, and layout-aware OCR **preprocessing feeding a VLM**. Raw text fails on scans; plain OCR scrambles the tables. The preprocessing plus VLM strategy scores best in the **LLM-as-judge evaluation** on tables, at a token cost the team accepts. She previews **chunking** for later search, then selects **Create transform repository** with chunking and embedding enabled. The nightly build now feeds an Inspection Finding object type that engineers query in Workshop.",
+      "zh": "**Summit Bridge Engineering** 有 40,000 份桥梁检测报告，既有清晰的电子 PDF，也有字迹褪色、带手绘表格的扫描件。一位数据科学家把一个样本 **media set** 载入 **AIP Document Intelligence**，运行了三种策略：原始文本、版面感知 OCR，以及 **先用版面感知 OCR 预处理再交给 VLM**。原始文本在扫描件上失败；普通 OCR 把表格弄得一团糟。预处理加 VLM 的策略在 **LLM 评委评估** 中的表格得分最高，token 成本也在团队可接受范围内。她预览了用于后续检索的 **分块** 效果，然后选择 **Create transform repository** 并启用分块和向量化。现在夜间构建会持续为一个 Inspection Finding object type 供数，工程师可以在 Workshop 中查询。"
+    }
+  },
+  "aip": {
+    "en": "The whole app is an AIP capability: vision language models perform generative extraction, an LLM acts as judge in evaluations, and optional chunking and embedding prepare text for semantic search and AIP chatbots grounded in your documents.",
+    "zh": "整个应用本身就是 AIP 能力：视觉语言模型执行生成式抽取，LLM 在评估中充当评委，可选的分块和向量化则为语义检索以及基于你的文档的 AIP 聊天机器人准备文本。"
+  },
+  "pitfalls": [
+    { "en": "Choosing raw text extraction for scanned documents. Fix: raw text only works on electronically generated PDFs; use OCR or VLM strategies for scans.", "zh": "对扫描文档选择原始文本抽取。解决办法：原始文本仅适用于电子生成的 PDF；扫描件请用 OCR 或 VLM 策略。" },
+    { "en": "Picking the highest-quality strategy without checking cost. Fix: compare token use and execution time alongside evaluation scores before deploying at scale.", "zh": "只选质量最高的策略而不看成本。解决办法：大规模部署前，把 token 用量和执行时间与评估分数放在一起比较。" },
+    { "en": "Testing on unrepresentative samples. Fix: include the hardest document types (scans, tables, handwriting) in the test media set.", "zh": "用不具代表性的样本测试。解决办法：在测试 media set 中纳入最难处理的文档类型（扫描件、表格、手写内容）。" }
+  ],
+  "diagram": {
+    "title": { "en": "From documents to deployed extraction", "zh": "从文档到已部署的抽取流程" },
+    "caption": { "en": "Test strategies, evaluate, then deploy the winner as a Python transform.", "zh": "测试策略、评估，然后把胜出策略部署为 Python transform。" },
+    "nodes": [
+      { "id": "ms", "label": { "en": "Media set of PDFs", "zh": "PDF media set" }, "x": 120, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Uploaded or synced documents.", "zh": "上传或同步进来的文档。" } },
+      { "id": "di", "label": { "en": "Configure and run strategy", "zh": "配置并运行策略" }, "x": 340, "y": 300, "kind": "ai", "app": "document-intelligence", "note": { "en": "Raw text, OCR, layout-aware OCR or VLM.", "zh": "原始文本、OCR、版面感知 OCR 或 VLM。" } },
+      { "id": "ev", "label": { "en": "Metrics and LLM judge", "zh": "指标与 LLM 评委" }, "x": 560, "y": 300, "kind": "decision", "note": { "en": "Quality, time, tokens; iterate until satisfied.", "zh": "质量、耗时、token；迭代直至满意。" } },
+      { "id": "repo", "label": { "en": "Python transforms repo", "zh": "Python transforms 仓库" }, "x": 800, "y": 300, "kind": "app", "app": "transforms", "note": { "en": "Generated with the exact configuration.", "zh": "按完全相同的配置生成。" } },
+      { "id": "out", "label": { "en": "Extracted text + chunks", "zh": "抽取的文本与分块" }, "x": 800, "y": 460, "kind": "data", "app": "pipeline-builder", "note": { "en": "Feeds pipelines, embeddings and the Ontology.", "zh": "供给管道、向量化和 Ontology。" } }
+    ],
+    "edges": [
+      { "from": "ms", "to": "di" },
+      { "from": "di", "to": "ev" },
+      { "from": "ev", "to": "di", "label": { "en": "iterate", "zh": "迭代" }, "dashed": true },
+      { "from": "ev", "to": "repo", "label": { "en": "deploy", "zh": "部署" } },
+      { "from": "repo", "to": "out", "label": { "en": "batch build", "zh": "批量构建" } }
+    ],
+    "steps": [
+      { "nodes": ["ms"], "text": { "en": "Start from a media set of real documents, including the hard ones.", "zh": "从由真实文档（包括难处理的文档）组成的 media set 开始。" } },
+      { "nodes": ["di"], "text": { "en": "Configure a traditional or VLM strategy and run it.", "zh": "配置传统或 VLM 策略并运行。" } },
+      { "nodes": ["ev"], "text": { "en": "Check bounding boxes, metrics and LLM-judge scores; iterate.", "zh": "检查边界框、指标和 LLM 评委分数；不断迭代。" } },
+      { "nodes": ["repo", "out"], "text": { "en": "Deploy to a Python transforms repo that extracts every document in batch.", "zh": "部署到一个 Python transforms 仓库，批量抽取每一份文档。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/document-intelligence/bounding_boxes.png", "caption": { "en": "Extraction results mapped to bounding boxes on the original PDF.", "zh": "抽取结果映射到原始 PDF 上的边界框。" } },
+    { "src": "foundry/document-intelligence/configuration.png", "caption": { "en": "The Configuration tab for choosing an extraction strategy.", "zh": "用于选择抽取策略的 Configuration 标签页。" } },
+    { "src": "foundry/document-intelligence/evaluation.png", "caption": { "en": "An LLM-based evaluation of extraction results.", "zh": "基于 LLM 的抽取结果评估。" } }
+  ],
+  "cards": [
+    { "id": "document-intelligence-c1", "front": { "en": "Which extraction strategy only works on electronically generated PDFs?", "zh": "哪种抽取策略只适用于电子生成的 PDF？" }, "back": { "en": "Raw text, because it reads document metadata rather than the page image.", "zh": "原始文本（raw text），因为它读取的是文档元数据，而不是页面图像。" } },
+    { "id": "document-intelligence-c2", "front": { "en": "What does Document Intelligence deploy a strategy as?", "zh": "Document Intelligence 把策略部署成什么？" }, "back": { "en": "A Python transforms repository configured with the exact strategy, running as a batch pipeline over the media set.", "zh": "一个按完全相同策略配置的 Python transforms 仓库，作为批量管道在 media set 上运行。" } },
+    { "id": "document-intelligence-c3", "front": { "en": "Three things execution metrics show?", "zh": "执行指标显示哪三类信息？" }, "back": { "en": "Extraction quality (rubric), execution time and input/output token consumption.", "zh": "抽取质量（评分标准）、执行时间以及输入和输出 token 消耗。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A team has scanned forms with complex tables and wants the most accurate Markdown. Which strategy should they test first?", "zh": "某团队有包含复杂表格的扫描表单，希望得到最准确的 Markdown。应优先测试哪种策略？" },
+      "options": [
+        { "en": "Raw text extraction", "zh": "原始文本抽取" },
+        { "en": "Plain OCR without layout", "zh": "不保留版面的普通 OCR" },
+        { "en": "A Data Connection table sync", "zh": "Data Connection 表同步" },
+        { "en": "Layout-aware OCR preprocessing passed to a VLM", "zh": "先用版面感知 OCR 预处理，再交给 VLM" }
+      ],
+      "answer": 3,
+      "why": { "en": "For complex documents the docs suggest combining preprocessing such as layout-aware OCR with a VLM. Raw text fails on scans, plain OCR loses layout, and a table sync does not read documents.", "zh": "对于复杂文档，文档建议把版面感知 OCR 等预处理与 VLM 结合使用。原始文本在扫描件上失败，普通 OCR 会丢失版面，而表同步根本不读取文档。" }
+    },
+    {
+      "q": { "en": "You found a good extraction strategy and want it to run on all 50,000 documents nightly. What is the next step?", "zh": "你找到了一个好的抽取策略，希望每晚在全部 50,000 份文档上运行。下一步是什么？" },
+      "options": [
+        { "en": "Use the Deployment tab to create a Python transforms repository", "zh": "在 Deployment 标签页创建一个 Python transforms 仓库" },
+        { "en": "Keep pressing Run in the Configuration tab every night", "zh": "每晚在 Configuration 标签页反复点击 Run" },
+        { "en": "Copy the Markdown into Preparation", "zh": "把 Markdown 复制到 Preparation 中" },
+        { "en": "Ask Linter to schedule it", "zh": "让 Linter 来调度它" }
+      ],
+      "answer": 0,
+      "why": { "en": "Deployment creates a Python transforms repository with the exact strategy, which runs as a batch pipeline and can be scheduled. Manual runs do not scale, Preparation is being deprecated, and Linter does not schedule jobs.", "zh": "部署会创建一个带有完全相同策略的 Python transforms 仓库，它作为批量管道运行并可以调度。手动运行无法扩展，Preparation 正在被弃用，Linter 也不负责调度作业。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/document-intelligence/overview/",
+  "sources": [
+    { "title": "AIP Document Intelligence overview", "url": "https://www.palantir.com/docs/foundry/document-intelligence/overview/" },
+    { "title": "Document Intelligence core concepts", "url": "https://www.palantir.com/docs/foundry/document-intelligence/core-concepts/" },
+    { "title": "Pipeline Builder overview", "url": "https://www.palantir.com/docs/foundry/pipeline-builder/overview/" }
+  ]
+}

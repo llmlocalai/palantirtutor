@@ -5,8 +5,8 @@
 | Piece | Where | Notes |
 |---|---|---|
 | App (static pages + 6 API routes) | Vercel project `llmlocalais-projects/palantirtutor`, from GitHub `llmlocalai/palantirtutor` `main` | Every page is prerendered; API routes are only the tutor, auth and progress sync |
-| Audio / video | Cloudflare R2 bucket (default name `palantirtutor-media`), public URL in `NEXT_PUBLIC_MEDIA_BASE` | Never commit media. Without the env var the app looks for `/audio/...` locally |
-| Doc screenshots | `public/shots/` (only the ones content references, ~20-40 MB) | `npm run shots` refreshes them. Move to R2 with `publish_media.py --shots` if the repo grows too big |
+| Audio / video | Cloudflare R2 bucket `palantirtutor-media` (public dev URL https://pub-7e4bd44fa3914eab9fea62580a2f846c.r2.dev), set in `NEXT_PUBLIC_MEDIA_BASE` | Never commit media. Without the env var the app looks for `/audio/...` locally |
+| Doc screenshots | R2 `shots/` (copied locally to git-ignored `public/shots/` by `npm run shots`) | Upload with `publish_media.py --shots --skip-existing` |
 | Progress sync | Neon Postgres (optional) | Tables `pt_learner_state`, `pt_learner_event`, created on first use |
 
 ## Environment variables (all optional)

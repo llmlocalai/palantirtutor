@@ -1,0 +1,325 @@
+{
+  "id": "p09",
+  "order": 9,
+  "title": { "en": "Models and data science", "zh": "模型与数据科学" },
+  "summary": {
+    "en": "In Palantir, a model is a governed artifact that can be trained in the platform or brought in from outside, then evaluated, released and wired into pipelines, the Ontology and operational apps. This lesson explains model assets, Model Studio's no-code trainers, Modeling Objectives as the 'mission control' for the model lifecycle, Model Catalog for LLMs, Code Workspaces for Jupyter, RStudio and VS Code, compute modules for hosting custom containers, and the feedback loop that turns user decisions into training data. It compares the approach with Databricks MLflow and Model Serving and with Amazon SageMaker.",
+    "zh": "在 Palantir 中，模型是一种受治理的制品：可以在平台内训练，也可以从外部引入，然后经过评估、发布，并接入管道、Ontology 和运营应用。本课讲解模型资产（model asset）、Model Studio 的无代码训练器、作为模型生命周期「任务控制中心」的 Modeling Objectives、面向 LLM 的 Model Catalog、支持 Jupyter、RStudio 和 VS Code 的 Code Workspaces、用于托管自定义容器的 compute modules，以及把用户决策转化为训练数据的反馈闭环。并把这种方式与 Databricks MLflow 和 Model Serving、Amazon SageMaker 进行比较。"
+  },
+  "minutes": 30,
+  "objectives": [
+    { "en": "Define a model asset and list the ways models enter the platform (built in-platform, imported, containerized, or as external APIs).", "zh": "定义模型资产，并列出模型进入平台的几种方式（平台内构建、导入、容器化或外部 API）。" },
+    { "en": "Explain when to use Model Studio, Code Workspaces, Code Repositories or compute modules.", "zh": "说明什么时候使用 Model Studio、Code Workspaces、Code Repositories 或 compute modules。" },
+    { "en": "Describe how Modeling Objectives govern evaluation, review, release and deployment.", "zh": "描述 Modeling Objectives 如何治理评估、审核、发布和部署。" },
+    { "en": "Explain how a model reaches users: in pipelines, as a function on the Ontology, in Workshop and AIP Logic.", "zh": "说明模型如何到达用户：在管道中、作为 Ontology 上的函数、在 Workshop 和 AIP Logic 中。" },
+    { "en": "Compare Palantir's model lifecycle with Databricks MLflow and Model Serving and with SageMaker.", "zh": "把 Palantir 的模型生命周期与 Databricks MLflow 和 Model Serving 以及 SageMaker 进行比较。" }
+  ],
+  "sections": [
+    {
+      "id": "s-what-is-model",
+      "heading": { "en": "What a 'model' means in Palantir", "zh": "在 Palantir 中「模型」意味着什么" },
+      "body": {
+        "en": "**Analogy:** think of a model as a sealed engine with a standard mounting bracket. The engine might be a small regression, a deep neural network, an optimization solver or a call to an outside API. What matters is the bracket: a standard way to say 'here are my inputs, here are my outputs, here is how to run me'. Once an engine has the bracket, any vehicle in the fleet (a pipeline, an Ontology function, a Workshop app) can mount it.\n\nThe docs define models as **artifacts that encapsulate any machine learning logic**, usable across data pipelines, the Ontology and application layers. Palantir takes an expansive approach to where they come from:\n\n- **Developed in-platform** with open-source tools such as scikit-learn, TensorFlow or OR-tools, or custom libraries.\n- **Imported** from external environments such as notebooks, third-party data science products or container registries.\n- **Configured as externally hosted APIs**, so the model runs elsewhere but is governed and called from Palantir.\n\nIn code, the current framework is the `palantir_models` library: you wrap a trained model in a **model adapter** that declares how to load it and what its inputs and outputs are. The result is a **model asset**, versioned and permissioned like any other resource. (The older `foundry_ml` library and dataset-backed models are fully deprecated as of October 31, 2025; old models should be retrained or wrapped in an adapter.)\n\nWhy go to this trouble? Because every step, from training data to deployment, is subject to platform guarantees around **lineage, security, versioning, reproducibility and auditing**. When an auditor asks 'which data trained the model that flagged this invoice?', the answer is a click away in lineage, not an archaeology project.\n\nWhere the engine analogy stops: real engines do not get better with use. Palantir models can, because the decisions users make with them are captured as data and fed back into retraining (see the feedback loop section).",
+        "zh": "**比喻：** 把模型想象成一台带标准安装支架的密封发动机。发动机里面可能是一个小型回归、一个深度神经网络、一个优化求解器，或者一次对外部 API 的调用。重要的是那个支架：一种标准方式，说明「这是我的输入，这是我的输出，这是运行我的方法」。只要发动机装上支架，车队里的任何车辆（管道、Ontology 函数、Workshop 应用）都能安装它。\n\n文档把模型定义为**封装任何机器学习逻辑的制品**，可以在数据管道、Ontology 和应用层中使用。Palantir 对模型来源采取了非常开放的方式：\n\n- **在平台内开发**，使用 scikit-learn、TensorFlow、OR-tools 等开源工具或自定义库。\n- **从外部环境导入**，例如 notebook、第三方数据科学产品或容器镜像仓库。\n- **配置为外部托管的 API**，模型在别处运行，但在 Palantir 中受治理并被调用。\n\n在代码层面，当前框架是 `palantir_models` 库：你把训练好的模型包装进一个**模型适配器（model adapter）**，声明如何加载它以及它的输入和输出。结果就是一个**模型资产（model asset）**，像其他资源一样有版本和权限。（旧的 `foundry_ml` 库和基于数据集的模型已于 2025 年 10 月 31 日完全弃用；旧模型应重新训练或包装进适配器。）\n\n为什么要这么麻烦？因为从训练数据到部署的每一步，都受到平台在**血缘、安全、版本、可复现性和审计**方面的保障。当审计人员问「标记这张发票的模型是用哪些数据训练的？」时，答案在血缘图里点一下就能看到，而不是一场考古工程。\n\n发动机比喻在哪里失效：真实的发动机不会越用越好。Palantir 的模型却可以，因为用户使用模型做出的决策会被记录为数据，并回流到再训练中（见反馈闭环一节）。"
+      }
+    },
+    {
+      "id": "s-build",
+      "heading": { "en": "Where you build: Model Studio, Code Workspaces and code repositories", "zh": "在哪里构建：Model Studio、Code Workspaces 与代码仓库" },
+      "body": {
+        "en": "**Analogy:** three kitchens. Model Studio is a meal kit with instructions; Code Workspaces is your own home kitchen with your favourite knives; Code Repositories is the industrial kitchen where recipes run every day at scale.\n\n**Model Studio** is Foundry's **no-code** model development tool. The workflow in the docs is four steps: (1) choose a **trainer**, built-in options cover **time series forecasting, regression, classification** and **language model fine-tuning**; (2) provide training and optional testing datasets; (3) configure parameters or keep the smart defaults; (4) launch the build and watch metrics in the **experiment** created at runtime. For language models it offers supervised fine-tuning (SFT) when you have good examples, direct preference optimization (DPO) when you can pair good and worse responses, and group relative policy optimization (GRPO) when you can reliably score attempts. Training jobs can be put on **build schedules** to retrain automatically when new data arrives, and interrupted fine-tuning can resume from checkpoints in supported configurations.\n\n**Code Workspaces** brings **JupyterLab, RStudio Workbench and VS Code** into Foundry. Data scientists use familiar IDEs on governed data: restricting a dataset in Foundry restricts it in the workspace too. Workspaces are backed by Code Repositories for Git-style branching and history, offer managed Conda environments for reproducibility, let you **create model assets** and track them in Modeling Objectives, publish **Dash, Streamlit or Shiny** apps, and include an AIP coding assistant when AIP is enabled. One important limit: workspaces run on a **single node**, so large-scale transformations belong in Pipeline Builder or Code Repositories, which use Spark.\n\n**Code Repositories** (with Python transforms) is where production training pipelines often live, with CI checks, branches and schedules.\n\nRule of thumb: start in **Model Studio** if a built-in trainer fits; explore in **Code Workspaces**; productionize heavy or recurring training in **Code Repositories**.",
+        "zh": "**比喻：** 三个厨房。Model Studio 是附带说明书的料理包；Code Workspaces 是你自己的家庭厨房，放着你最顺手的刀；Code Repositories 则是每天大规模按配方出餐的工业厨房。\n\n**Model Studio** 是 Foundry 的**无代码**模型开发工具。文档中的流程分四步：(1) 选择一个**训练器（trainer）**，内置选项涵盖**时间序列预测、回归、分类**以及**语言模型微调**；(2) 提供训练数据集和可选的测试数据集；(3) 配置参数，或保留智能默认值；(4) 启动构建，在运行时创建的**实验（experiment）**中查看指标。对于语言模型，它提供：有好的示例时用监督微调（SFT）；能把好回答和较差回答配对时用直接偏好优化（DPO）；能可靠地给尝试打分时用组相对策略优化（GRPO）。训练任务可以放进**构建调度**，在新数据到来时自动重新训练；在支持的配置下，中断的微调可以从检查点恢复。\n\n**Code Workspaces** 把 **JupyterLab、RStudio Workbench 和 VS Code** 带进 Foundry。数据科学家在受治理的数据上使用熟悉的 IDE：在 Foundry 中限制一个数据集，在工作区中它也同样受限。工作区由 Code Repositories 支撑，提供 Git 式的分支和历史记录；提供托管的 Conda 环境以保证可复现性；可以**创建模型资产**并在 Modeling Objectives 中追踪；可以发布 **Dash、Streamlit 或 Shiny** 应用；启用 AIP 后还包含 AIP 编码助手。一个重要限制：工作区运行在**单个节点**上，所以大规模数据转换应放在使用 Spark 的 Pipeline Builder 或 Code Repositories 中。\n\n**Code Repositories**（配合 Python transforms）通常是生产级训练管道所在之处，具备 CI 检查、分支和调度。\n\n经验法则：如果内置训练器合适，就从 **Model Studio** 开始；在 **Code Workspaces** 中探索；把繁重或周期性的训练放到 **Code Repositories** 中产品化。"
+      }
+    },
+    {
+      "id": "s-objectives",
+      "heading": { "en": "Modeling Objectives: mission control for the model lifecycle", "zh": "Modeling Objectives：模型生命周期的任务控制中心" },
+      "body": {
+        "en": "**Analogy:** a talent show with judges. The problem statement is the competition ('predict which invoices will be paid late'). Data scientists submit contestants (model versions). The same judging rules (evaluation) apply to every contestant. A panel (reviewers) approves the winner, who then goes on tour (deployment), and the tour can be swapped to a new winner without cancelling any shows.\n\nThe docs call **Modeling Objectives** the 'mission control' for model management, evaluation, review, release and deployment **for a defined problem**. They provide three layers beyond a user interface:\n\n1. **Governance and permissions.** Who can submit, review and release is controlled, and stakeholders and model developers collaborate in one place.\n2. **Automation.** Uniform evaluation of model candidates, so a new submission is judged on the same data and metrics as the incumbent.\n3. **CI/CD.** Continuous and **downtime-free deployment**, so promoting a better model does not break the apps that depend on it.\n\nObjectives support **live** deployments (an endpoint answering requests in real time) and **batch** deployments (scoring a dataset on a schedule). They also cover problems that classic ML Ops tools often ignore, such as **simulation and optimization** models.\n\nA typical lifecycle:\n\n1. A business owner and a data science lead create the objective and agree on the success metric.\n2. Data scientists submit model assets from Model Studio, Code Workspaces or repositories.\n3. Automated evaluation runs; results are compared side by side.\n4. Reviewers approve a release.\n5. The release is deployed live or in batch and, if needed, registered for use in the Ontology.\n6. Production outcomes are monitored and new candidates are submitted when performance drifts.\n\nAlso know **experiments**: they track parameters and metrics during training (Model Studio creates one automatically), the place you compare runs before submitting the best one.",
+        "zh": "**比喻：** 一场有评委的选秀节目。问题陈述就是比赛题目（「预测哪些发票会逾期付款」）。数据科学家提交选手（模型版本）。所有选手都适用同一套评审规则（评估）。评审团（审核人员）批准冠军，冠军随后开始巡演（部署）；巡演可以换成新的冠军，而无需取消任何一场演出。\n\n文档把 **Modeling Objectives** 称为**针对一个明确问题**的模型管理、评估、审核、发布和部署的「任务控制中心」。除了用户界面之外，它提供三层能力：\n\n1. **治理与权限。** 控制谁可以提交、审核和发布，业务干系人和模型开发者在同一个地方协作。\n2. **自动化。** 对候选模型进行统一评估，新提交的模型与现役模型在同样的数据和指标上接受评判。\n3. **CI/CD。** 持续且**零停机的部署**，推广一个更好的模型不会破坏依赖它的应用。\n\nObjectives 支持**实时（live）**部署（实时响应请求的端点）和**批量（batch）**部署（按计划为数据集打分）。它还覆盖传统 ML Ops 工具常常忽略的问题，例如**仿真和优化**模型。\n\n一个典型的生命周期：\n\n1. 业务负责人和数据科学负责人创建 objective，并就成功指标达成一致。\n2. 数据科学家从 Model Studio、Code Workspaces 或代码仓库提交模型资产。\n3. 自动评估运行，结果并排比较。\n4. 审核人员批准一次发布。\n5. 发布以实时或批量方式部署，如有需要，再注册到 Ontology 中使用。\n6. 监控生产结果，当性能漂移时提交新的候选模型。\n\n还要了解**实验（experiments）**：它们在训练过程中记录参数和指标（Model Studio 会自动创建），是你在提交最佳模型之前比较各次运行的地方。"
+      }
+    },
+    {
+      "id": "s-deploy",
+      "heading": { "en": "Getting models to users: pipelines, Ontology functions, apps and compute modules", "zh": "让模型到达用户：管道、Ontology 函数、应用与 compute modules" },
+      "body": {
+        "en": "A model nobody uses is a science project. The docs describe several paths into operations.\n\n**1. Inference in pipelines (batch).** For regression, classification or forecasting models, use `ModelInput` in a Python transform or a **trained model node in Pipeline Builder** to score data on every build. **Analogy:** a stamping machine on the production line that marks every item as it passes.\n\n**2. Models in the Ontology (interactive).** Once deployed through a Modeling Objective, a model can be **registered for use in the Ontology** and **published as a function**. Workshop apps, Actions and AIP Logic can then call it on demand, for example 'predict delay risk for this shipment' when a planner opens the shipment. **Analogy:** a specialist on call; you page them when a case needs them.\n\n**3. Fine-tuned language models.** A model fine-tuned in Model Studio is first **deployed and registered in AIP**; then it can be selected in a Python transform or in Pipeline Builder's **Use LLM** node from the 'Registered' tab, and registered models can be used across AIP applications such as Logic and Chatbot Studio.\n\n**4. Compute modules (any container).** Compute modules run **serverless Docker images** inside the platform and **scale horizontally** with load. Use cases in the docs include container-backed functions queried from Workshop or Slate, container-based data integration, and **hosting custom or open-source models** to query interactively. They are ideal when you have business-critical code in any language that would be risky or expensive to rewrite. The docs caution against them for highly variable single-request sizes (resources are statically defined) and for rebuilding features Foundry already provides natively.\n\n**5. Marketplace.** A model can be packaged in a Marketplace product to install elsewhere (lesson 10).\n\nWhichever path you choose, the model's outputs land as data or object properties with lineage, so users see predictions next to the facts they describe, and the security model still applies.",
+        "zh": "没人用的模型只是一项科研项目。文档描述了几条进入运营的路径。\n\n**1. 在管道中推理（批量）。** 对于回归、分类或预测模型，在 Python transform 中使用 `ModelInput`，或在 **Pipeline Builder 中使用训练好的模型节点（trained model node）**，在每次构建时为数据打分。**比喻：** 生产线上的冲压机，在每件产品经过时给它打上标记。\n\n**2. Ontology 中的模型（交互式）。** 通过 Modeling Objective 部署后，模型可以**注册到 Ontology 中使用**，并**发布为函数**。之后 Workshop 应用、Action 和 AIP Logic 就可以按需调用它，例如当计划员打开一票货物时，「预测这票货物的延误风险」。**比喻：** 一位随叫随到的专科医生；当病例需要时，你就呼叫他。\n\n**3. 微调后的语言模型。** 在 Model Studio 中微调的模型首先要**在 AIP 中部署并注册**；之后可以在 Python transform 中，或在 Pipeline Builder 的 **Use LLM** 节点的「Registered」标签页中选择它，已注册的模型还可以在 Logic、Chatbot Studio 等 AIP 应用中使用。\n\n**4. Compute modules（任意容器）。** Compute modules 在平台内运行**无服务器的 Docker 镜像**，并随负载**水平扩展**。文档中的用例包括：可从 Workshop 或 Slate 查询的容器函数、基于容器的数据集成，以及**托管自定义或开源模型**供交互式查询。当你有用任意语言编写、重写风险高或成本高的关键业务代码时，它们是理想选择。文档提醒，在单次请求大小差异极大（资源是静态定义的）或要重建 Foundry 已原生提供的功能时，不建议使用。\n\n**5. Marketplace。** 模型可以打包进 Marketplace 产品，在其他地方安装（第 10 课）。\n\n无论选择哪条路径，模型的输出都会以带血缘的数据或对象属性的形式落地，所以用户能在预测所描述的事实旁边看到预测结果，安全模型也依然适用。"
+      }
+    },
+    {
+      "id": "s-feedback",
+      "heading": { "en": "Feedback loops and Model Catalog", "zh": "反馈闭环与 Model Catalog" },
+      "body": {
+        "en": "**The feedback loop.** **Analogy:** a weather forecaster who checks every evening whether today's forecast was right, and adjusts tomorrow's method. Most organizations deploy a model and never learn whether the people using it agreed. Palantir's docs emphasize **ML feedback loops from production data, outcomes, applications and user actions**.\n\nHere is how the Ontology makes that natural:\n\n1. The model writes a prediction onto an object, for example `lateRiskScore` on an Invoice.\n2. A clerk in a Workshop app sees the score and takes an Action: 'Escalate' or 'Dismiss as false alarm'. That Action is recorded with who, when and why.\n3. Weeks later the real outcome arrives: the invoice was paid on time or late.\n4. Predictions, human decisions and outcomes now sit side by side as data with lineage. They become a labeled training set for the next model version, submitted to the Modeling Objective and evaluated against the incumbent.\n\nThis is the same 'decide, capture, assess' loop you saw in analytics, applied to models. It also gives you honest monitoring: you can measure not just accuracy but **how often users override the model**, which is often the most telling signal.\n\n**Model Catalog (for LLMs).** Model Catalog is an AIP application for discovering **Palantir-provided LLMs**. You can filter by lifecycle status (experimental, stable, sunset, deprecated), type (completion, embedding, vision) and creator; open a model page with a **playground**, a description (context window, training cutoff) and 'how to use it' templates for Functions and Transforms; and **compare two models** on the same task. It does **not** include custom ML models; those live in Modeling Objectives. Admins can hide experimental models so builders only see stable ones.\n\nPut together: Model Catalog helps you pick a foundation model; Model Studio can fine-tune it; Modeling Objectives govern your own ML models; and the Ontology closes the loop with real-world feedback.",
+        "zh": "**反馈闭环。** **比喻：** 一位天气预报员每天晚上都会检查今天的预报是否准确，并调整明天的方法。大多数组织部署了模型，却从不知道使用它的人是否认同它。Palantir 文档强调**来自生产数据、结果、应用和用户操作的机器学习反馈闭环**。\n\n下面说明 Ontology 如何让这一切自然发生：\n\n1. 模型把预测写到一个对象上，例如 Invoice（发票）上的 `lateRiskScore`。\n2. 一位职员在 Workshop 应用中看到这个分数，并执行一个 Action：「升级处理」或「判定为误报并忽略」。这个 Action 会记录是谁、在什么时候、出于什么原因。\n3. 几周后，真实结果出现：发票按时或逾期支付。\n4. 预测、人的决策和结果现在作为带血缘的数据并列存放。它们成为下一个模型版本的带标签训练集，提交到 Modeling Objective，并与现役模型对比评估。\n\n这和你在分析课中看到的「决定、记录、评估」闭环相同，只是应用到了模型上。它还带来诚实的监控：你不仅能衡量准确率，还能衡量**用户推翻模型判断的频率**，这往往是最能说明问题的信号。\n\n**Model Catalog（面向 LLM）。** Model Catalog 是一个用于发现 **Palantir 提供的 LLM** 的 AIP 应用。你可以按生命周期状态（experimental、stable、sunset、deprecated）、类型（补全、嵌入、视觉）和创建者筛选；打开模型页面，里面有 **playground**、描述（上下文窗口、训练截止时间）以及用于 Functions 和 Transforms 的「如何使用」模板；还可以在同一任务上**比较两个模型**。它**不**包含自定义机器学习模型，那些在 Modeling Objectives 中。管理员可以隐藏实验性模型，让构建者只看到稳定版。\n\n合起来看：Model Catalog 帮你挑选基础模型；Model Studio 可以微调它；Modeling Objectives 治理你自己的机器学习模型；而 Ontology 用真实世界的反馈闭合整个循环。"
+      }
+    },
+    {
+      "id": "s-compare",
+      "heading": { "en": "Compared with Databricks MLflow and Model Serving, and SageMaker", "zh": "与 Databricks MLflow 和 Model Serving 以及 SageMaker 的比较" },
+      "body": {
+        "en": "**Analogy:** Databricks and SageMaker are superb machine shops for building and serving engines. Palantir is a machine shop attached to the vehicle fleet, so an engine goes straight from the bench into the trucks and the drivers' feedback comes back to the bench.\n\n**Databricks.** MLflow (which Databricks created and open-sourced) is the most widely used tool for **experiment tracking** and model packaging; in Databricks, models are registered in **Unity Catalog** with versions, aliases and lineage, and served through **Mosaic AI Model Serving** as real-time endpoints, with batch inference in jobs and notebooks. Databricks also offers AutoML, feature engineering and monitoring tools. It is excellent for data science teams who live in notebooks and Spark and want deep control at large data scale.\n\n**Amazon SageMaker.** A broad AWS service family: Studio notebooks, managed training jobs, a model registry, real-time and batch endpoints, pipelines, and no-code options such as Canvas. It is strong for teams standardized on AWS who want fine-grained control over infrastructure and integration with other AWS services.\n\n**Palantir's angle.** The individual capabilities overlap: notebooks (Code Workspaces), no-code training (Model Studio), experiment tracking (experiments), registry and governed release (Modeling Objectives), live and batch serving. The differentiation is the **last mile**: registering the model into the **Ontology**, calling it from **Actions, Workshop and AIP Logic**, and capturing user decisions as feedback data under one security and lineage model. The trade-off is that Palantir is less of a general-purpose ML research environment; very large distributed training or bleeding-edge research tooling is often done elsewhere and **imported**.\n\n**How they combine:** train in Databricks or SageMaker, then bring the model into Palantir as an imported artifact, a container in a compute module, or an externally hosted API, and operationalize it on the Ontology. Choose based on where your data scientists are productive and where decisions are made.",
+        "zh": "**比喻：** Databricks 和 SageMaker 是制造和维护发动机的一流机加工车间。Palantir 则是一个直接连着车队的机加工车间，发动机从工作台直接装进卡车，司机的反馈也直接回到工作台。\n\n**Databricks。** MLflow（由 Databricks 创建并开源）是使用最广泛的**实验追踪**和模型打包工具；在 Databricks 中，模型注册在 **Unity Catalog** 里，带有版本、别名和血缘，通过 **Mosaic AI Model Serving** 以实时端点提供服务，批量推理则在作业和 notebook 中进行。Databricks 还提供 AutoML、特征工程和监控工具。对于常驻 notebook 和 Spark、希望在大数据规模上深度掌控的数据科学团队来说，它非常出色。\n\n**Amazon SageMaker。** 一个范围很广的 AWS 服务家族：Studio notebook、托管训练作业、模型注册表、实时和批量端点、流水线，以及 Canvas 等无代码选项。对于以 AWS 为标准、希望精细控制基础设施并与其他 AWS 服务集成的团队来说，它很强。\n\n**Palantir 的角度。** 单项能力存在重叠：notebook（Code Workspaces）、无代码训练（Model Studio）、实验追踪（experiments）、注册表和受治理的发布（Modeling Objectives）、实时和批量服务。差异化在于**最后一公里**：把模型注册进 **Ontology**，从 **Action、Workshop 和 AIP Logic** 调用它，并在统一的安全和血缘模型下把用户决策记录为反馈数据。代价是 Palantir 不太像一个通用的机器学习研究环境；超大规模分布式训练或最前沿的研究工具，往往在别处完成后再**导入**。\n\n**如何组合：** 在 Databricks 或 SageMaker 中训练，然后把模型以导入制品、compute module 中的容器或外部托管 API 的形式带进 Palantir，并在 Ontology 上实现运营化。选择的依据是：你的数据科学家在哪里最高效，以及决策在哪里发生。"
+      }
+    }
+  ],
+  "keyPoints": [
+    { "en": "A model is a governed artifact; it can be built in-platform, imported, containerized or called as an external API.", "zh": "模型是受治理的制品；它可以在平台内构建、导入、容器化，或作为外部 API 调用。" },
+    { "en": "The palantir_models library wraps models in adapters that define loading, inputs and outputs; foundry_ml is deprecated.", "zh": "palantir_models 库用适配器包装模型，定义加载方式、输入和输出；foundry_ml 已被弃用。" },
+    { "en": "Model Studio offers no-code trainers for forecasting, regression, classification and LLM fine-tuning (SFT, DPO, GRPO).", "zh": "Model Studio 提供无代码训练器，覆盖预测、回归、分类和 LLM 微调（SFT、DPO、GRPO）。" },
+    { "en": "Code Workspaces brings JupyterLab, RStudio and VS Code onto governed data, but runs on a single node.", "zh": "Code Workspaces 把 JupyterLab、RStudio 和 VS Code 带到受治理的数据上，但只运行在单个节点上。" },
+    { "en": "Modeling Objectives provide governance, uniform evaluation and downtime-free CI/CD for live and batch deployments.", "zh": "Modeling Objectives 为实时和批量部署提供治理、统一评估和零停机 CI/CD。" },
+    { "en": "Models reach users through pipeline inference, Ontology functions called from Workshop, Actions and AIP Logic, and compute modules.", "zh": "模型通过管道推理、可被 Workshop、Action 和 AIP Logic 调用的 Ontology 函数，以及 compute modules 到达用户。" },
+    { "en": "Feedback loops capture predictions, user decisions and outcomes as data for retraining.", "zh": "反馈闭环把预测、用户决策和结果记录为数据，用于再训练。" },
+    { "en": "Model Catalog covers Palantir-provided LLMs only; custom ML models live in Modeling Objectives.", "zh": "Model Catalog 只包含 Palantir 提供的 LLM；自定义机器学习模型在 Modeling Objectives 中管理。" }
+  ],
+  "traps": [
+    { "en": "Trap: running large-scale feature engineering in a Code Workspace. Fix: workspaces are single-node; use Pipeline Builder or Code Repositories for Spark-scale transforms.", "zh": "误区：在 Code Workspace 里做大规模特征工程。纠正：工作区是单节点的；Spark 规模的转换应使用 Pipeline Builder 或 Code Repositories。" },
+    { "en": "Trap: looking for your custom churn model in Model Catalog. Fix: Model Catalog lists LLMs; custom models are in Modeling Objectives.", "zh": "误区：在 Model Catalog 里找你自己的客户流失模型。纠正：Model Catalog 列出的是 LLM；自定义模型在 Modeling Objectives 中。" },
+    { "en": "Trap: stopping at a good offline metric. Fix: deploy into the Ontology and Workshop, then track overrides and outcomes; value comes from decisions.", "zh": "误区：离线指标好看就停下。纠正：部署到 Ontology 和 Workshop 中，然后跟踪人工推翻和真实结果；价值来自决策。" },
+    { "en": "Trap: rewriting a proven model just to run it in Palantir. Fix: import it, wrap it in an adapter, host it in a compute module, or call it as an external API.", "zh": "误区：仅仅为了在 Palantir 中运行，就重写一个已验证的模型。纠正：导入它、用适配器包装、放进 compute module 托管，或作为外部 API 调用。" },
+    { "en": "Trap: using compute modules for everything. Fix: they suit containerized code and models; avoid them for wildly variable request sizes or features Foundry already provides.", "zh": "误区：什么都用 compute modules。纠正：它们适合容器化的代码和模型；请求大小差异极大或 Foundry 已原生提供的功能，不建议用它。" }
+  ],
+  "comparisons": [
+    {
+      "title": { "en": "Where to build and run models", "zh": "在哪里构建和运行模型" },
+      "columns": [
+        { "en": "Tool", "zh": "工具" },
+        { "en": "Style", "zh": "方式" },
+        { "en": "Best for", "zh": "最适合" },
+        { "en": "Watch out", "zh": "注意" }
+      ],
+      "rows": [
+        { "cells": [ { "en": "Model Studio", "zh": "Model Studio" }, { "en": "No-code trainers", "zh": "无代码训练器" }, { "en": "Forecasting, regression, classification, LLM fine-tuning", "zh": "预测、回归、分类、LLM 微调" }, { "en": "Limited to built-in trainers", "zh": "仅限内置训练器" } ] },
+        { "cells": [ { "en": "Code Workspaces", "zh": "Code Workspaces" }, { "en": "JupyterLab, RStudio, VS Code", "zh": "JupyterLab、RStudio、VS Code" }, { "en": "Exploration, custom models, Streamlit or Dash apps", "zh": "探索、自定义模型、Streamlit 或 Dash 应用" }, { "en": "Single node, not for big transforms", "zh": "单节点，不适合大型转换" } ] },
+        { "cells": [ { "en": "Code Repositories", "zh": "Code Repositories" }, { "en": "Production code with CI", "zh": "带 CI 的生产代码" }, { "en": "Scheduled training at scale", "zh": "大规模的定时训练" }, { "en": "More engineering effort", "zh": "工程投入更多" } ] },
+        { "cells": [ { "en": "Modeling Objectives", "zh": "Modeling Objectives" }, { "en": "Lifecycle hub", "zh": "生命周期中心" }, { "en": "Evaluate, review, release, deploy live or batch", "zh": "评估、审核、发布、实时或批量部署" }, { "en": "Needs agreed metrics and owners", "zh": "需要事先约定指标和负责人" } ] },
+        { "cells": [ { "en": "Compute modules", "zh": "Compute modules" }, { "en": "Serverless containers", "zh": "无服务器容器" }, { "en": "Existing code in any language, custom model hosting", "zh": "任意语言的已有代码、自定义模型托管" }, { "en": "Static resource sizing", "zh": "资源规格是静态的" } ] }
+      ]
+    },
+    {
+      "title": { "en": "Palantir vs Databricks vs SageMaker for the model lifecycle", "zh": "模型生命周期：Palantir、Databricks 与 SageMaker" },
+      "columns": [
+        { "en": "Stage", "zh": "阶段" },
+        { "en": "Palantir", "zh": "Palantir" },
+        { "en": "Databricks", "zh": "Databricks" },
+        { "en": "Amazon SageMaker", "zh": "Amazon SageMaker" }
+      ],
+      "rows": [
+        { "cells": [ { "en": "Notebooks", "zh": "Notebook" }, { "en": "Code Workspaces", "zh": "Code Workspaces" }, { "en": "Databricks notebooks", "zh": "Databricks notebook" }, { "en": "SageMaker Studio", "zh": "SageMaker Studio" } ] },
+        { "cells": [ { "en": "No-code training", "zh": "无代码训练" }, { "en": "Model Studio", "zh": "Model Studio" }, { "en": "AutoML", "zh": "AutoML" }, { "en": "SageMaker Canvas", "zh": "SageMaker Canvas" } ] },
+        { "cells": [ { "en": "Tracking and registry", "zh": "追踪与注册" }, { "en": "Experiments, Modeling Objectives", "zh": "Experiments、Modeling Objectives" }, { "en": "MLflow, Unity Catalog models", "zh": "MLflow、Unity Catalog 模型" }, { "en": "SageMaker experiments and Model Registry", "zh": "SageMaker 实验与 Model Registry" } ] },
+        { "cells": [ { "en": "Serving", "zh": "服务" }, { "en": "Live and batch deployments, compute modules", "zh": "实时和批量部署、compute modules" }, { "en": "Mosaic AI Model Serving, batch jobs", "zh": "Mosaic AI Model Serving、批处理作业" }, { "en": "Real-time and batch endpoints", "zh": "实时和批量端点" } ] },
+        { "cells": [ { "en": "Use in operations", "zh": "在运营中使用" }, { "en": "Ontology functions, Actions, Workshop, AIP Logic", "zh": "Ontology 函数、Action、Workshop、AIP Logic" }, { "en": "Apps and integrations you build", "zh": "你自己构建的应用和集成" }, { "en": "Apps and integrations you build", "zh": "你自己构建的应用和集成" } ] },
+        { "cells": [ { "en": "Feedback capture", "zh": "反馈采集" }, { "en": "User Actions recorded on objects", "zh": "在对象上记录的用户 Action" }, { "en": "Inference tables and monitoring, plus custom capture", "zh": "推理表与监控，再加自定义采集" }, { "en": "Model Monitor, plus custom capture", "zh": "Model Monitor，再加自定义采集" } ] }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": { "en": "The model lifecycle in Palantir", "zh": "Palantir 中的模型生命周期" },
+    "caption": { "en": "Train or import, govern in a Modeling Objective, deploy into pipelines and the Ontology, and learn from user decisions.", "zh": "训练或导入，在 Modeling Objective 中治理，部署到管道和 Ontology，并从用户决策中学习。" },
+    "nodes": [
+      { "id": "data", "label": { "en": "Governed training data", "zh": "受治理的训练数据" }, "x": 140, "y": 300, "kind": "data" },
+      { "id": "ms", "label": { "en": "Model Studio", "zh": "Model Studio" }, "x": 360, "y": 160, "kind": "app", "app": "model-studio" },
+      { "id": "cw", "label": { "en": "Code Workspaces", "zh": "Code Workspaces" }, "x": 360, "y": 300, "kind": "app", "app": "code-workspaces" },
+      { "id": "ext", "label": { "en": "External model or API", "zh": "外部模型或 API" }, "x": 360, "y": 440, "kind": "external" },
+      { "id": "mo", "label": { "en": "Modeling Objective", "zh": "Modeling Objective" }, "x": 580, "y": 300, "kind": "decision", "app": "modeling-objectives", "note": { "en": "Uniform evaluation, review and release.", "zh": "统一评估、审核和发布。" } },
+      { "id": "ont", "label": { "en": "Ontology function", "zh": "Ontology 函数" }, "x": 800, "y": 200, "kind": "app", "app": "functions" },
+      { "id": "batch", "label": { "en": "Batch scoring pipeline", "zh": "批量打分管道" }, "x": 800, "y": 400, "kind": "app", "app": "pipeline-builder" },
+      { "id": "ws", "label": { "en": "Workshop decisions", "zh": "Workshop 中的决策" }, "x": 580, "y": 120, "kind": "user", "app": "workshop" }
+    ],
+    "edges": [
+      { "from": "data", "to": "ms" },
+      { "from": "data", "to": "cw" },
+      { "from": "ms", "to": "mo", "label": { "en": "submit", "zh": "提交" } },
+      { "from": "cw", "to": "mo", "label": { "en": "submit", "zh": "提交" } },
+      { "from": "ext", "to": "mo", "label": { "en": "import", "zh": "导入" } },
+      { "from": "mo", "to": "ont", "label": { "en": "live", "zh": "实时" } },
+      { "from": "mo", "to": "batch", "label": { "en": "batch", "zh": "批量" } },
+      { "from": "ont", "to": "ws" },
+      { "from": "ws", "to": "data", "label": { "en": "feedback", "zh": "反馈" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["data", "ms", "cw", "ext"], "text": { "en": "Train on governed data in Model Studio or Code Workspaces, or bring in an external model.", "zh": "在 Model Studio 或 Code Workspaces 中基于受治理数据训练，或引入外部模型。" } },
+      { "nodes": ["mo"], "text": { "en": "Submit candidates to a Modeling Objective for uniform evaluation, review and release.", "zh": "把候选模型提交到 Modeling Objective，进行统一评估、审核和发布。" } },
+      { "nodes": ["ont", "batch"], "text": { "en": "Deploy live as an Ontology function or in batch inside a pipeline.", "zh": "以 Ontology 函数的形式实时部署，或在管道中批量部署。" } },
+      { "nodes": ["ws"], "text": { "en": "Users act on predictions in Workshop through Actions.", "zh": "用户在 Workshop 中通过 Action 对预测结果采取行动。" } },
+      { "nodes": ["ws", "data"], "text": { "en": "Decisions and outcomes flow back as labeled data for the next version.", "zh": "决策和结果作为带标签的数据回流，用于下一个版本。" } }
+    ]
+  },
+  "maps": [
+    {
+      "title": { "en": "Choosing a path to production for a model", "zh": "为模型选择一条通往生产的路径" },
+      "caption": { "en": "Ask where the model comes from and how it will be used, then pick the matching mechanism.", "zh": "先问模型从哪里来、将如何被使用，再选择对应的机制。" },
+      "nodes": [
+        { "id": "q", "label": { "en": "Trained model", "zh": "训练好的模型" }, "x": 140, "y": 300, "kind": "data" },
+        { "id": "how", "label": { "en": "How will it be used?", "zh": "它将如何被使用？" }, "x": 360, "y": 300, "kind": "decision" },
+        { "id": "pb", "label": { "en": "Trained model node / ModelInput", "zh": "训练模型节点 / ModelInput" }, "x": 580, "y": 120, "kind": "app", "app": "pipeline-builder" },
+        { "id": "fn", "label": { "en": "Publish as function", "zh": "发布为函数" }, "x": 580, "y": 240, "kind": "app", "app": "functions" },
+        { "id": "aip", "label": { "en": "Register LLM in AIP", "zh": "在 AIP 中注册 LLM" }, "x": 580, "y": 360, "kind": "ai", "app": "llm-models" },
+        { "id": "cm", "label": { "en": "Compute module container", "zh": "Compute module 容器" }, "x": 580, "y": 480, "kind": "app", "app": "compute-modules" },
+        { "id": "users", "label": { "en": "Apps, Logic, pipelines", "zh": "应用、Logic、管道" }, "x": 800, "y": 300, "kind": "user" }
+      ],
+      "edges": [
+        { "from": "q", "to": "how" },
+        { "from": "how", "to": "pb", "label": { "en": "score every row", "zh": "为每一行打分" } },
+        { "from": "how", "to": "fn", "label": { "en": "on demand", "zh": "按需调用" } },
+        { "from": "how", "to": "aip", "label": { "en": "fine-tuned LLM", "zh": "微调的 LLM" } },
+        { "from": "how", "to": "cm", "label": { "en": "custom container", "zh": "自定义容器" } },
+        { "from": "pb", "to": "users" },
+        { "from": "fn", "to": "users" },
+        { "from": "aip", "to": "users" },
+        { "from": "cm", "to": "users" }
+      ],
+      "steps": [
+        { "nodes": ["q", "how"], "text": { "en": "Start from how predictions will be consumed, not from the algorithm.", "zh": "从预测将如何被使用出发，而不是从算法出发。" } },
+        { "nodes": ["pb"], "text": { "en": "Batch: score data on every pipeline build.", "zh": "批量：在每次管道构建时为数据打分。" } },
+        { "nodes": ["fn", "aip"], "text": { "en": "Interactive: publish a function on the Ontology, or register a fine-tuned LLM in AIP.", "zh": "交互式：在 Ontology 上发布函数，或在 AIP 中注册微调后的 LLM。" } },
+        { "nodes": ["cm"], "text": { "en": "Existing code in any language: host it in a compute module.", "zh": "任意语言的已有代码：放进 compute module 托管。" } },
+        { "nodes": ["users"], "text": { "en": "All paths end in apps, Logic functions or pipelines with lineage and permissions intact.", "zh": "所有路径最终都进入应用、Logic 函数或管道，血缘和权限保持完整。" } }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": { "en": "Cascade Water Utility: predicting pipe failures", "zh": "Cascade Water Utility：预测管道故障" },
+    "context": {
+      "en": "Cascade Water Utility (fictional) maintains 4,000 km of pipes. Bursts are expensive and disruptive. It has a Foundry Ontology with Pipe Segment, Work Order and Sensor objects, years of break history, and a small data science team that prefers Python. Its hydraulics vendor supplies a pressure simulation written in C++.",
+      "zh": "Cascade Water Utility（虚构）维护着 4,000 公里的管道。爆管代价高昂且影响严重。它有一个包含 Pipe Segment（管段）、Work Order（工单）和 Sensor（传感器）对象的 Foundry Ontology、多年的爆管历史数据，以及一个偏好 Python 的小型数据科学团队。它的水力供应商提供了一个用 C++ 编写的压力仿真程序。"
+    },
+    "walkthrough": [
+      { "en": "An analyst tries Model Studio's classification trainer on pipe age, material, soil type and break history to get a quick baseline with tracked metrics in an experiment.", "zh": "一位分析师先用 Model Studio 的分类训练器，基于管龄、材质、土壤类型和爆管历史，快速得到一个基线模型，指标记录在一个实验中。" },
+      { "en": "A data scientist explores sensor features in a JupyterLab Code Workspace, builds a gradient boosting model, wraps it in a model adapter and creates a model asset.", "zh": "一位数据科学家在 JupyterLab Code Workspace 中探索传感器特征，构建了一个梯度提升模型，把它包装进模型适配器并创建了模型资产。" },
+      { "en": "Both candidates are submitted to the Modeling Objective 'Pipe failure risk, next 90 days'. Uniform evaluation on a held-out year shows the custom model wins; the asset manager approves the release.", "zh": "两个候选模型都被提交到 Modeling Objective「未来 90 天管道故障风险」。在预留的一年数据上进行统一评估后，自定义模型胜出；资产经理批准了发布。" },
+      { "en": "A batch deployment scores every Pipe Segment nightly in a pipeline, writing a risk score property; a live deployment is published as a function so a Workshop app can score a segment on demand after a field report.", "zh": "批量部署每晚在管道中为每个 Pipe Segment 打分，写入一个风险分数属性；实时部署则被发布为函数，这样 Workshop 应用可以在收到现场报告后按需为某个管段打分。" },
+      { "en": "The vendor's C++ pressure simulation is containerized and run as a compute module, called by a function when planners test valve changes.", "zh": "供应商的 C++ 压力仿真被容器化，作为 compute module 运行；计划员测试阀门调整时，由一个函数调用它。" },
+      { "en": "Planners use the Action 'Schedule inspection' or 'Dismiss' on high-risk segments. Six months of decisions and actual bursts become the labeled data for version 2.", "zh": "计划员对高风险管段执行 Action「安排检查」或「忽略」。六个月的决策和实际爆管记录成为第 2 版模型的带标签数据。" }
+    ]
+  },
+  "flashcards": [
+    { "id": "p09-c1", "front": { "en": "What is a model in Palantir's terms?", "zh": "按 Palantir 的说法，什么是模型？" }, "back": { "en": "An artifact that encapsulates any machine learning logic, usable in pipelines, the Ontology and apps, with lineage, security and versioning.", "zh": "封装任何机器学习逻辑的制品，可在管道、Ontology 和应用中使用，并带有血缘、安全和版本管理。" } },
+    { "id": "p09-c2", "front": { "en": "Four ways a model can enter the platform?", "zh": "模型进入平台的四种方式？" }, "back": { "en": "Built in-platform, imported as a library or artifact, run as a container, or configured as an externally hosted API.", "zh": "在平台内构建、作为库或制品导入、作为容器运行，或配置为外部托管的 API。" } },
+    { "id": "p09-c3", "front": { "en": "What is a model adapter?", "zh": "什么是模型适配器？" }, "back": { "en": "A wrapper from the palantir_models library that declares how to load a model and its inputs and outputs, producing a model asset.", "zh": "palantir_models 库中的一种包装器，声明如何加载模型及其输入和输出，从而生成模型资产。" } },
+    { "id": "p09-c4", "front": { "en": "Model Studio's built-in trainer families?", "zh": "Model Studio 内置的训练器类别？" }, "back": { "en": "Time series forecasting, regression, classification and language model fine-tuning (SFT, DPO, GRPO).", "zh": "时间序列预测、回归、分类，以及语言模型微调（SFT、DPO、GRPO）。" } },
+    { "id": "p09-c5", "front": { "en": "Which IDEs does Code Workspaces provide?", "zh": "Code Workspaces 提供哪些 IDE？" }, "back": { "en": "JupyterLab, RStudio Workbench and VS Code, on governed Foundry data.", "zh": "JupyterLab、RStudio Workbench 和 VS Code，运行在受治理的 Foundry 数据之上。" } },
+    { "id": "p09-c6", "front": { "en": "Key limit of Code Workspaces?", "zh": "Code Workspaces 的关键限制？" }, "back": { "en": "It runs on a single node; use Pipeline Builder or Code Repositories (Spark) for large-scale transformations.", "zh": "它运行在单个节点上；大规模转换应使用 Pipeline Builder 或 Code Repositories（Spark）。" } },
+    { "id": "p09-c7", "front": { "en": "Three layers Modeling Objectives add?", "zh": "Modeling Objectives 增加的三层能力？" }, "back": { "en": "Governance and permissions, automation such as uniform evaluation, and CI/CD for downtime-free deployment.", "zh": "治理与权限、统一评估等自动化，以及零停机部署的 CI/CD。" } },
+    { "id": "p09-c8", "front": { "en": "Live vs batch deployment?", "zh": "实时部署和批量部署的区别？" }, "back": { "en": "Live answers requests in real time (for example, from an Ontology function); batch scores a dataset on a schedule.", "zh": "实时部署实时响应请求（例如来自 Ontology 函数的请求）；批量部署按计划为数据集打分。" } },
+    { "id": "p09-c9", "front": { "en": "What are compute modules?", "zh": "什么是 compute modules？" }, "back": { "en": "Serverless Docker containers run inside Palantir that scale horizontally, for container-backed functions, data integration or custom model hosting.", "zh": "在 Palantir 内运行、可水平扩展的无服务器 Docker 容器，用于容器函数、数据集成或自定义模型托管。" } },
+    { "id": "p09-c10", "front": { "en": "Does Model Catalog include custom ML models?", "zh": "Model Catalog 包含自定义机器学习模型吗？" }, "back": { "en": "No. It lists Palantir-provided LLMs; custom models are managed in Modeling Objectives.", "zh": "不包含。它列出的是 Palantir 提供的 LLM；自定义模型在 Modeling Objectives 中管理。" } },
+    { "id": "p09-c11", "front": { "en": "What makes up an ML feedback loop on the Ontology?", "zh": "Ontology 上的机器学习反馈闭环由什么组成？" }, "back": { "en": "Predictions on objects, user Actions taken on them, and real outcomes, all captured as data with lineage for retraining.", "zh": "对象上的预测、用户对其执行的 Action，以及真实结果，全部作为带血缘的数据记录下来用于再训练。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A business analyst with no coding skills needs a demand forecast from a sales dataset. Where should she start?", "zh": "一位不会编程的业务分析师需要基于销售数据集做需求预测。她应该从哪里开始？" },
+      "options": [
+        { "en": "A compute module", "zh": "Compute module" },
+        { "en": "Model Catalog", "zh": "Model Catalog" },
+        { "en": "Code Repositories", "zh": "Code Repositories" },
+        { "en": "Model Studio with the time series forecasting trainer", "zh": "使用时间序列预测训练器的 Model Studio" }
+      ],
+      "answer": 3,
+      "why": { "en": "Model Studio is the no-code tool with built-in forecasting trainers. Model Catalog lists LLMs; compute modules and repositories require code.", "zh": "Model Studio 是带有内置预测训练器的无代码工具。Model Catalog 列出的是 LLM；compute modules 和代码仓库都需要写代码。" }
+    },
+    {
+      "q": { "en": "Two teams submit competing fraud models and leadership wants a fair comparison, a formal approval and a swap with no downtime. What provides this?", "zh": "两个团队提交了相互竞争的欺诈检测模型，领导层希望进行公平比较、正式审批，并且零停机切换。什么能提供这些？" },
+      "options": [
+        { "en": "A Modeling Objective", "zh": "Modeling Objective" },
+        { "en": "A Code Workspace", "zh": "Code Workspace" },
+        { "en": "AIP Evals", "zh": "AIP Evals" },
+        { "en": "A Notepad document", "zh": "Notepad 文档" }
+      ],
+      "answer": 0,
+      "why": { "en": "Modeling Objectives provide uniform evaluation, review and release, and CI/CD for downtime-free deployment. AIP Evals targets LLM-backed functions and agents.", "zh": "Modeling Objectives 提供统一评估、审核与发布，以及零停机部署的 CI/CD。AIP Evals 针对的是基于 LLM 的函数和智能体。" }
+    },
+    {
+      "q": { "en": "A planner should see a fresh risk score when she opens one asset in a Workshop app. Which deployment pattern fits?", "zh": "计划员在 Workshop 应用中打开某个资产时，应当看到最新的风险分数。哪种部署模式合适？" },
+      "options": [
+        { "en": "A nightly batch deployment only", "zh": "只用每晚一次的批量部署" },
+        { "en": "Exporting the model file to her laptop", "zh": "把模型文件导出到她的笔记本电脑" },
+        { "en": "A live deployment published as a function on the Ontology", "zh": "以 Ontology 函数形式发布的实时部署" },
+        { "en": "Model Catalog playground", "zh": "Model Catalog 的 playground" }
+      ],
+      "answer": 2,
+      "why": { "en": "Publishing a live-deployed model as a function lets Workshop call it on demand. Batch is for scheduled scoring of whole datasets.", "zh": "把实时部署的模型发布为函数，Workshop 就能按需调用它。批量部署用于按计划为整个数据集打分。" }
+    },
+    {
+      "q": { "en": "Your organization has a proven optimization engine written in Go that would be risky to rewrite. How can Workshop use it?", "zh": "你的组织有一个用 Go 编写、经过验证的优化引擎，重写风险很大。Workshop 如何使用它？" },
+      "options": [
+        { "en": "Rewrite it in AIP Logic", "zh": "用 AIP Logic 重写" },
+        { "en": "Containerize it and run it as a compute module behind a function", "zh": "把它容器化，作为 compute module 运行，并通过函数调用" },
+        { "en": "Paste it into a Fusion sheet", "zh": "把它粘贴进 Fusion 表格" },
+        { "en": "Run it in a Code Workspace terminal each time", "zh": "每次都在 Code Workspace 的终端里运行" }
+      ],
+      "answer": 1,
+      "why": { "en": "Compute modules run any containerized code, regardless of language, and can back functions queried from Workshop, with horizontal scaling.", "zh": "Compute modules 可以运行任何容器化代码，与语言无关，并能为 Workshop 调用的函数提供支撑，还可以水平扩展。" }
+    },
+    {
+      "q": { "en": "Compared with Databricks MLflow and Model Serving, what is Palantir's most distinctive strength?", "zh": "与 Databricks MLflow 和 Model Serving 相比，Palantir 最独特的优势是什么？" },
+      "options": [
+        { "en": "It is the only platform with experiment tracking", "zh": "它是唯一具备实验追踪的平台" },
+        { "en": "It is the only platform with notebooks", "zh": "它是唯一具备 notebook 的平台" },
+        { "en": "It has the largest open-source community", "zh": "它拥有最大的开源社区" },
+        { "en": "Models plug into Ontology functions, Actions and apps, and user decisions return as feedback data", "zh": "模型可接入 Ontology 函数、Action 和应用，用户决策还会作为反馈数据回流" }
+      ],
+      "answer": 3,
+      "why": { "en": "Experiment tracking and notebooks exist on all three; MLflow has a large open-source community. Palantir's edge is the operational last mile through the Ontology.", "zh": "三个平台都有实验追踪和 notebook；MLflow 拥有庞大的开源社区。Palantir 的优势在于通过 Ontology 打通运营的最后一公里。" }
+    }
+  ],
+  "match": [
+    { "term": { "en": "Model asset", "zh": "模型资产（Model asset）" }, "def": { "en": "Versioned, permissioned model packaged with an adapter", "zh": "用适配器打包、带版本和权限的模型" } },
+    { "term": { "en": "Model Studio", "zh": "Model Studio" }, "def": { "en": "No-code training with built-in trainers", "zh": "使用内置训练器的无代码训练" } },
+    { "term": { "en": "Modeling Objective", "zh": "Modeling Objective" }, "def": { "en": "Hub for evaluating, reviewing, releasing and deploying models for one problem", "zh": "针对一个问题评估、审核、发布和部署模型的中心" } },
+    { "term": { "en": "Code Workspaces", "zh": "Code Workspaces" }, "def": { "en": "JupyterLab, RStudio and VS Code on governed data", "zh": "运行在受治理数据上的 JupyterLab、RStudio 和 VS Code" } },
+    { "term": { "en": "Compute module", "zh": "Compute module" }, "def": { "en": "Serverless container that scales horizontally inside the platform", "zh": "在平台内水平扩展的无服务器容器" } },
+    { "term": { "en": "Model Catalog", "zh": "Model Catalog" }, "def": { "en": "Discovery and comparison of Palantir-provided LLMs", "zh": "发现和比较 Palantir 提供的 LLM" } },
+    { "term": { "en": "Experiment", "zh": "实验（Experiment）" }, "def": { "en": "Record of parameters and metrics from training runs", "zh": "训练运行的参数和指标记录" } },
+    { "term": { "en": "Batch deployment", "zh": "批量部署" }, "def": { "en": "Scores a dataset on a schedule", "zh": "按计划为数据集打分" } }
+  ],
+  "podcast": [
+    { "speaker": "A", "en": "I come from a world of Jupyter notebooks and pickle files. What changes when I do data science in Palantir?", "zh": "我来自 Jupyter notebook 加 pickle 文件的世界。在 Palantir 里做数据科学，会有什么不同？" },
+    { "speaker": "B", "en": "The big shift is that a model becomes a governed object, a model asset, instead of a file on someone's laptop. It has versions, permissions and lineage back to the exact training data.", "zh": "最大的变化是，模型变成了一个受治理的对象，也就是模型资产，而不是某人笔记本里的一个文件。它有版本、权限，还有一直追溯到具体训练数据的血缘。" },
+    { "speaker": "A", "en": "How does my pickle file become a model asset?", "zh": "我的 pickle 文件怎么变成模型资产？" },
+    { "speaker": "B", "en": "You wrap it in a model adapter from the palantir models library. The adapter says how to load it and what goes in and out. Think of it as a standard mounting bracket on an engine.", "zh": "用 palantir models 库里的模型适配器把它包起来。适配器说明怎么加载它、输入输出是什么。可以把它想成发动机上的标准安装支架。" },
+    { "speaker": "A", "en": "And once it has the bracket?", "zh": "装上支架之后呢？" },
+    { "speaker": "B", "en": "Any vehicle can mount it. A pipeline, an Ontology function, a Workshop app, an AIP Logic function.", "zh": "任何车辆都可以装它。管道、Ontology 函数、Workshop 应用、AIP Logic 函数都行。" },
+    { "speaker": "A", "en": "Can I keep using Jupyter?", "zh": "我还能继续用 Jupyter 吗？" },
+    { "speaker": "B", "en": "Yes. Code Workspaces gives you JupyterLab, RStudio and VS Code inside Foundry. Same permissions as everywhere else, Git-style branches, managed Conda environments.", "zh": "能。Code Workspaces 在 Foundry 里提供 JupyterLab、RStudio 和 VS Code。权限和其他地方一样，有 Git 式分支，还有托管的 Conda 环境。" },
+    { "speaker": "A", "en": "Any catch?", "zh": "有什么限制吗？" },
+    { "speaker": "B", "en": "It runs on a single node. Fine for exploration and modeling, but for big feature engineering on huge tables, use Pipeline Builder or Code Repositories, which run on Spark.", "zh": "它运行在单个节点上。探索和建模没问题，但如果要在巨大的表上做大规模特征工程，就用 Pipeline Builder 或 Code Repositories，它们跑在 Spark 上。" },
+    { "speaker": "A", "en": "What if my colleague doesn't code at all?", "zh": "如果我的同事完全不会写代码呢？" },
+    { "speaker": "B", "en": "Model Studio. Pick a trainer, forecasting, regression, classification, or LLM fine-tuning, point it at a dataset, keep the defaults, and it trains and tracks metrics in an experiment.", "zh": "用 Model Studio。选一个训练器，预测、回归、分类或者 LLM 微调，指定一个数据集，保留默认设置，它就会训练，并在实验里记录指标。" },
+    { "speaker": "A", "en": "Fine-tuning LLMs without code? That's new to me.", "zh": "不写代码就能微调 LLM？这我还是第一次听说。" },
+    { "speaker": "B", "en": "There are options like supervised fine-tuning when you have good examples, and preference methods when you can compare good and bad answers. Then you register the model in AIP and use it like any other LLM.", "zh": "有好几种选择，比如有好示例时用监督微调，能比较好坏答案时用偏好类方法。之后在 AIP 里注册这个模型，就能像用其他 LLM 一样用它。" },
+    { "speaker": "A", "en": "Now, how do we decide which model goes to production?", "zh": "那我们怎么决定哪个模型进入生产？" },
+    { "speaker": "B", "en": "Modeling Objectives. Picture a talent show. The problem is the competition, models are contestants, everyone is judged with the same evaluation, and reviewers approve the winner.", "zh": "用 Modeling Objectives。想象一场选秀节目。问题是比赛题目，模型是选手，所有人用同样的评估标准评判，审核人员批准冠军。" },
+    { "speaker": "A", "en": "And then the winner goes on tour.", "zh": "然后冠军去巡演。" },
+    { "speaker": "B", "en": "Right, a live deployment for real-time requests or a batch deployment that scores a dataset on a schedule. And you can swap in a better model without downtime.", "zh": "对，要么是响应实时请求的实时部署，要么是按计划给数据集打分的批量部署。而且你可以零停机地换上更好的模型。" },
+    { "speaker": "A", "en": "How does a frontline user actually see the prediction?", "zh": "一线用户实际是怎么看到预测结果的？" },
+    { "speaker": "B", "en": "Two common ways. A batch pipeline writes a risk score onto every object nightly. Or you publish the model as a function, and a Workshop app calls it when someone opens a record.", "zh": "常见有两种方式。批量管道每晚把风险分数写到每个对象上。或者把模型发布成函数，有人打开一条记录时，Workshop 应用就调用它。" },
+    { "speaker": "A", "en": "What about code that isn't Python? We have a simulator in C plus plus.", "zh": "那不是 Python 的代码呢？我们有一个 C 加加写的仿真器。" },
+    { "speaker": "B", "en": "Compute modules. Put it in a Docker container, run it inside the platform, and it scales out with demand. Functions can call it from Workshop.", "zh": "用 compute modules。把它放进 Docker 容器，在平台内运行，它会随需求横向扩展。函数可以从 Workshop 调用它。" },
+    { "speaker": "A", "en": "And Model Catalog, is that where my models live?", "zh": "那 Model Catalog 是存放我自己模型的地方吗？" },
+    { "speaker": "B", "en": "No, that's a common mix-up. Model Catalog is for the LLMs Palantir provides, with a playground and side-by-side comparison. Your own ML models live in Modeling Objectives.", "zh": "不是，这是常见的混淆。Model Catalog 是给 Palantir 提供的 LLM 用的，有 playground 和并排比较功能。你自己的机器学习模型在 Modeling Objectives 里。" },
+    { "speaker": "A", "en": "You keep mentioning feedback loops. What does that look like day to day?", "zh": "你一直提到反馈闭环。日常是什么样子的？" },
+    { "speaker": "B", "en": "The model flags a pipe as high risk. A planner clicks schedule inspection or dismiss. That click is recorded. Later you learn whether the pipe actually burst. Now you have predictions, human decisions and outcomes side by side, perfect training data.", "zh": "模型把一段管道标记为高风险。计划员点击安排检查或者忽略。这一下点击会被记录。之后你会知道这段管道是否真的爆了。于是预测、人的决策和结果并排放在一起，这就是完美的训练数据。" },
+    { "speaker": "A", "en": "And you can see how often people override the model.", "zh": "而且还能看到人们推翻模型的频率。" },
+    { "speaker": "B", "en": "Which is often the most honest metric you'll ever get.", "zh": "这往往是你能拿到的最诚实的指标。" },
+    { "speaker": "A", "en": "How does this compare with Databricks and MLflow?", "zh": "这和 Databricks、MLflow 比怎么样？" },
+    { "speaker": "B", "en": "Databricks is excellent for building and serving models at data scale, MLflow is the standard for tracking, and SageMaker is strong on AWS. Palantir's edge is the last mile: the model plugs into the Ontology, Actions and apps, and decisions flow back.", "zh": "Databricks 在大数据规模上构建和服务模型非常出色，MLflow 是追踪的事实标准，SageMaker 在 AWS 上很强。Palantir 的优势在最后一公里：模型接入 Ontology、Action 和应用，决策还会回流。" },
+    { "speaker": "A", "en": "So could I train in Databricks and deploy in Palantir?", "zh": "那我能在 Databricks 里训练，再在 Palantir 里部署吗？" },
+    { "speaker": "B", "en": "Absolutely. Import the model, host it in a container, or call it as an external API. Train where your scientists are happy, operate where decisions happen.", "zh": "当然可以。导入模型、放进容器托管，或者作为外部 API 调用。在科学家最顺手的地方训练，在决策发生的地方运营。" },
+    { "speaker": "A", "en": "Bracket the engine, judge it fairly, mount it on the fleet, and listen to the drivers.", "zh": "给发动机装上支架，公平地评判它，装到车队上，再听听司机怎么说。" },
+    { "speaker": "B", "en": "That's the whole model lifecycle.", "zh": "这就是完整的模型生命周期。" }
+  ],
+  "apps": ["model-studio", "modeling-objectives", "model-catalog", "code-workspaces", "vs-code-workspaces", "compute-modules", "code-repositories", "pipeline-builder", "functions", "llm-models"],
+  "sources": [
+    { "title": "Model connectivity and development", "url": "https://www.palantir.com/docs/foundry/model-integration/overview/" },
+    { "title": "Model Studio", "url": "https://www.palantir.com/docs/foundry/model-studio/overview/" },
+    { "title": "Model Catalog", "url": "https://www.palantir.com/docs/foundry/model-catalog/overview/" },
+    { "title": "Code Workspaces", "url": "https://www.palantir.com/docs/foundry/code-workspaces/overview/" },
+    { "title": "Compute modules", "url": "https://www.palantir.com/docs/foundry/compute-modules/overview/" },
+    { "title": "Migrate from foundry_ml to palantir_models", "url": "https://www.palantir.com/docs/foundry/migrate-models/overview/" },
+    { "title": "Platform overview: model connectivity and development", "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/" }
+  ]
+}

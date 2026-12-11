@@ -1,0 +1,131 @@
+{
+  "id": "object-permissioning",
+  "name": "Object permissioning",
+  "zh": "Object permissioning（对象权限控制）",
+  "category": "ontology",
+  "status": "ga",
+  "level": 2,
+  "audience": ["admin", "data-engineer", "app-builder"],
+  "tagline": {
+    "en": "How the Ontology decides who can change its design and who can see or edit each object, down to rows and properties, so one digital twin can safely serve many teams.",
+    "zh": "Ontology 如何决定谁能修改它的设计、谁能查看或编辑每个对象（细到行和属性），让同一个数字孪生安全地服务多个团队。"
+  },
+  "analogy": {
+    "en": "Think of a large office building. Being allowed to change the floor plan (move walls, add rooms) is different from being allowed into a particular room, and different again from being allowed to open a particular filing cabinet inside it. Object permissioning separates the floor plan (object, link and action types) from the rooms and cabinets (the objects, their rows and their properties). The analogy stops working because the badges are checked on every query, in every app and every AI tool, automatically.",
+    "zh": "想象一栋大型办公楼。被允许修改楼层平面图（拆墙、加房间）是一回事，被允许进入某个房间是另一回事，被允许打开房间里某个文件柜又是另一回事。对象权限控制把“平面图”（对象类型、链接类型和操作类型）与“房间和文件柜”（对象、它们的行和属性）区分开来。这个比喻的局限在于：门禁卡会在每一次查询、每一个应用和每一个 AI 工具中被自动检查。"
+  },
+  "what": {
+    "en": "The Ontology offers granular, flexible security controls for all its entities. The docs describe **two levels**:\n\n- **Ontology resources** (the schema): object types, link types and action types, including display names, property names, data types and descriptions. These do not contain actual values. Access is governed by **Ontology roles**, the central permissioning model, granted on the whole Ontology or on individual resources.\n- **Objects and links** (the data): the actual primary keys and property values, for example an `Airplane` with `Plane ID = my_plane_id1` and `Maximum Occupancy = 240`.\n\nFor the data level, the platform's security model applies:\n\n- **Mandatory controls**, such as **markings** and **organizations**, travel with data through lineage.\n- **Discretionary controls** include role grants and row or column filtering through granular policies on **restricted views**, **object security policies** and **property security policies**.\n- In Object Storage v2, **multi-datasource object types** allow property-level (column-level) permissions.\n\nAction types add a third dimension: who may **apply** a change, controlled through their permissions and submission criteria. Admins and data engineers configure these controls; every user and app simply sees what they are allowed to see.",
+    "zh": "Ontology 为其所有实体提供细粒度、灵活的安全控制。文档把它描述为 **两个层面**：\n\n- **Ontology 资源**（模式）：对象类型、链接类型和操作类型，包括显示名称、属性名称、数据类型和描述。这些不包含实际数值。访问由 **Ontology roles（Ontology 角色）** 控制，这是 Ontology 的核心权限模型，可以在整个 Ontology 层面或单个资源层面授予。\n- **对象和链接**（数据）：实际的主键和属性值，例如一个 `Airplane` 对象，其 `Plane ID = my_plane_id1`，`Maximum Occupancy = 240`。\n\n在数据层面，适用平台的安全模型：\n\n- **强制性控制（mandatory controls）**，例如 **markings（标记）** 和 **organizations（组织）**，会沿着数据血缘随数据传递。\n- **自主性控制（discretionary controls）** 包括角色授予，以及通过 **restricted views（受限视图）**、**object security policies（对象安全策略）** 和 **property security policies（属性安全策略）** 上的细粒度策略进行的行或列过滤。\n- 在 Object Storage v2 中，**多数据源对象类型** 支持属性级（列级）权限。\n\n操作类型还增加了第三个维度：谁可以 **执行** 改动，由操作的权限设置和提交条件控制。管理员和数据工程师负责配置这些控制；每个用户和应用只会看到自己被允许看到的内容。"
+  },
+  "how": {
+    "en": "Ask three separate questions, and configure each one:\n\n1. **Who can change the design?** Grant Ontology roles on object types, link types and action types (Ontology-wide or per resource) so only the right builders can edit the schema.\n2. **Who can see which objects?** Decide row-level rules. Back the object type with a **restricted view** whose policy matches data to user attributes or groups (for example `region = user's region`), or use an **object security policy**. Markings on the source data also flow through.\n3. **Who can see which properties?** Protect sensitive columns (salary, diagnosis) with **property security policies** or by splitting them into a separately permissioned datasource of a multi-datasource object type.\n4. **Who can change data?** Restrict action types with permissions and submission criteria (for example only HR can apply *Change Salary*).\n5. **Test as a user**: check what different personas see in Object Explorer and Workshop.\n\nRemember a key rule from the security docs: discretionary row and column controls filter what a user can **read**; they do not extend to downstream outputs or exports, whereas markings do propagate.",
+    "zh": "分别回答三个问题，并逐一配置：\n\n1. **谁能修改设计？** 在对象类型、链接类型和操作类型上授予 Ontology 角色（整个 Ontology 范围或按单个资源），确保只有合适的构建者才能编辑模式。\n2. **谁能看到哪些对象？** 确定行级规则。用 **受限视图** 作为对象类型的数据源，其策略把数据与用户属性或用户组匹配（例如 `region = 用户所在地区`），或者使用 **对象安全策略**。源数据上的 markings 也会一并传递。\n3. **谁能看到哪些属性？** 用 **属性安全策略** 保护敏感列（薪资、诊断），或者把它们拆分到多数据源对象类型中一个单独授权的数据源里。\n4. **谁能修改数据？** 通过权限设置和提交条件限制操作类型（例如只有 HR 才能执行 *Change Salary（调整薪资）*）。\n5. **以用户身份测试**：检查不同角色在 Object Explorer 和 Workshop 中看到的内容。\n\n请记住安全文档中的一条关键规则：自主性的行列控制只过滤用户能 **读取** 的内容；它们不会延伸到下游输出或导出，而 markings 则会随数据传递。"
+  },
+  "features": [
+    { "en": "Separate permissions for the schema (Ontology resources) and the data (objects and links).", "zh": "模式（Ontology 资源）和数据（对象与链接）分开授权。" },
+    { "en": "Ontology roles granted Ontology-wide or per object, link or action type.", "zh": "Ontology 角色可在整个 Ontology 范围内授予，也可按对象、链接或操作类型授予。" },
+    { "en": "Row-level security through restricted views and object security policies.", "zh": "通过受限视图和对象安全策略实现行级安全。" },
+    { "en": "Column-level security through property security policies and multi-datasource object types.", "zh": "通过属性安全策略和多数据源对象类型实现列级安全。" },
+    { "en": "Mandatory controls (markings, organizations) that propagate with data.", "zh": "随数据传递的强制性控制（markings、organizations）。" },
+    { "en": "Action permissions and submission criteria to control who can change data.", "zh": "通过操作权限和提交条件控制谁可以修改数据。" }
+  ],
+  "useWhen": {
+    "en": "Use these controls whenever one Ontology serves several audiences with different rights: regions, business units, partners, clearance levels, or sensitive fields such as health or pay data. Design them early, alongside the object types.",
+    "zh": "只要同一个 Ontology 要服务多个权限不同的受众——不同地区、业务部门、合作伙伴、密级，或者涉及健康、薪酬等敏感字段——就应该使用这些控制。应尽早设计，与对象类型同步进行。"
+  },
+  "notWhen": {
+    "en": "Do not use per-object policies to fix project-level access that belongs in projects-resources, or to label whole classes of sensitive data that should carry markings. For justification prompts on sensitive actions use checkpoints, for encryption or hashing of values use cipher, and for finding sensitive data use sensitive-data-scanner.",
+    "zh": "不要用对象级策略去解决本该在 projects-resources 中处理的项目级访问问题，也不要用它来标记本应带有 markings 的整类敏感数据。对敏感操作要求填写理由请用 checkpoints，对数值进行加密或哈希请用 cipher，查找敏感数据请用 sensitive-data-scanner。"
+  },
+  "related": [
+    { "id": "markings", "why": { "en": "Mandatory controls that propagate through lineage into objects.", "zh": "沿血缘传递到对象中的强制性控制。" } },
+    { "id": "ontology-manager", "why": { "en": "Where object types, datasources and roles are configured.", "zh": "配置对象类型、数据源和角色的地方。" } },
+    { "id": "action-types", "why": { "en": "Controls who may apply changes to objects.", "zh": "控制谁可以对对象执行改动。" } },
+    { "id": "projects-resources", "why": { "en": "Project-level roles and organization of resources.", "zh": "项目级角色以及资源的组织方式。" } },
+    { "id": "checkpoints", "why": { "en": "Adds justification prompts for sensitive interactions.", "zh": "为敏感交互增加填写理由的提示。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Unity Catalog offers table privileges, row filters and column masks, and attribute-based policies with tags. These are close for the data level. The difference is that Foundry applies them to business objects and links that every app and AI agent reads, and separates schema permissions from data and from the right to apply actions; Databricks has no direct equivalent of action permissions because it has no actions.",
+      "zh": "Unity Catalog 提供表权限、行过滤器和列掩码，以及基于标签的属性策略。在数据层面二者很接近。区别在于，Foundry 把这些控制应用在所有应用和 AI 智能体读取的业务对象和链接上，并且把模式权限、数据权限以及执行操作的权利分开；Databricks 没有操作，因此也没有与操作权限直接对应的功能。"
+    },
+    "others": {
+      "en": "Salesforce separates object and field permissions (profiles and permission sets) from record-level sharing rules, which is a very similar idea. ServiceNow has ACLs on tables, rows and fields. Power BI and Snowflake offer row-level security and column masking for analytics, without the action layer.",
+      "zh": "Salesforce 把对象和字段权限（profile 和 permission set）与记录级共享规则分开，这与此思路非常相似。ServiceNow 在表、行和字段上都有 ACL。Power BI 和 Snowflake 为分析场景提供行级安全和列掩码，但没有操作层。"
+    }
+  },
+  "example": {
+    "title": { "en": "One HR Ontology, many views", "zh": "一个 HR Ontology，多种视图" },
+    "story": {
+      "en": "**Atlas Logistics** operates in five countries and wanted one `Employee` object type for everyone. The data team granted Ontology roles so only the HR data team can edit the schema. They backed `Employee` with a restricted view whose policy matches each row's country to the user's country attribute, so a manager in Spain sees only Spanish employees. Salary and medical leave fields were protected with property security so only HR business partners see them. The *Change Salary* action type was limited to HR compensation staff by its submission criteria. The same Workshop app now serves managers, HR and executives, and each sees exactly what they should.",
+      "zh": "**Atlas Logistics** 在五个国家运营，希望所有人共用一个 `Employee（员工）` 对象类型。数据团队授予 Ontology 角色，只有 HR 数据团队可以编辑模式。他们用一个受限视图作为 `Employee` 的数据源，其策略把每一行的国家与用户的国家属性匹配，因此西班牙的经理只能看到西班牙的员工。薪资和病假字段受到属性安全保护，只有 HR 业务伙伴能看到。*Change Salary（调整薪资）* 操作类型通过提交条件限定只有 HR 薪酬人员可以执行。如今，同一个 Workshop 应用同时服务经理、HR 和高管，每个人看到的恰好是他们应该看到的内容。"
+    }
+  },
+  "pitfalls": [
+    { "en": "Confusing schema access with data access. Being able to see an object type definition does not mean you can see its objects, and vice versa.", "zh": "混淆模式访问和数据访问。能看到对象类型的定义，不代表能看到其中的对象，反之亦然。" },
+    { "en": "Hiding sensitive data only in the app UI. Anyone with access could reach it through other apps or APIs; enforce it with policies on the data.", "zh": "只在应用界面中隐藏敏感数据。有访问权限的人可以通过其他应用或 API 拿到它；应在数据上用策略强制执行。" },
+    { "en": "Assuming row and column policies follow exports. Discretionary controls filter reads but do not extend to downstream outputs; use markings for data that must stay protected everywhere.", "zh": "以为行列策略会跟随导出。自主性控制只过滤读取，不会延伸到下游输出；对必须处处受保护的数据，应使用 markings。" }
+  ],
+  "diagram": {
+    "title": { "en": "Two levels of Ontology security", "zh": "Ontology 安全的两个层面" },
+    "caption": { "en": "Schema permissions, data permissions and action permissions are separate questions.", "zh": "模式权限、数据权限和操作权限是三个独立的问题。" },
+    "nodes": [
+      { "id": "src", "label": { "en": "Source data with markings", "zh": "带 markings 的源数据" }, "x": 120, "y": 300, "kind": "data", "app": "markings" },
+      { "id": "rv", "label": { "en": "Restricted view policy", "zh": "受限视图策略" }, "x": 340, "y": 300, "kind": "decision", "note": { "en": "Row and column filtering.", "zh": "行和列过滤。" } },
+      { "id": "schema", "label": { "en": "Object type (schema)", "zh": "对象类型（模式）" }, "x": 560, "y": 160, "kind": "app", "app": "ontology-manager", "note": { "en": "Ontology roles.", "zh": "Ontology 角色。" } },
+      { "id": "objs", "label": { "en": "Objects user may see", "zh": "用户可见的对象" }, "x": 560, "y": 340, "kind": "data", "app": "ontology" },
+      { "id": "act", "label": { "en": "Action permissions", "zh": "操作权限" }, "x": 560, "y": 480, "kind": "app", "app": "action-types" },
+      { "id": "user", "label": { "en": "User in any app", "zh": "任意应用中的用户" }, "x": 820, "y": 340, "kind": "user", "app": "workshop" }
+    ],
+    "edges": [
+      { "from": "src", "to": "rv" },
+      { "from": "rv", "to": "objs", "label": { "en": "filtered rows", "zh": "过滤后的行" } },
+      { "from": "schema", "to": "objs", "label": { "en": "defines", "zh": "定义" }, "dashed": true },
+      { "from": "objs", "to": "user", "label": { "en": "read", "zh": "读取" } },
+      { "from": "user", "to": "act", "label": { "en": "apply?", "zh": "能否执行？" } }
+    ],
+    "steps": [
+      { "nodes": ["src"], "text": { "en": "Markings on source data travel with it.", "zh": "源数据上的 markings 会随数据传递。" } },
+      { "nodes": ["rv", "objs"], "text": { "en": "Policies decide which rows and properties each user can read.", "zh": "策略决定每个用户能读取哪些行和属性。" } },
+      { "nodes": ["schema"], "text": { "en": "Ontology roles decide who may edit the object type itself.", "zh": "Ontology 角色决定谁可以编辑对象类型本身。" } },
+      { "nodes": ["user", "act"], "text": { "en": "Action permissions decide who may change the data.", "zh": "操作权限决定谁可以修改数据。" } }
+    ]
+  },
+  "cards": [
+    { "id": "object-permissioning-c1", "front": { "en": "What are the two levels of Ontology authorization?", "zh": "Ontology 授权的两个层面是什么？" }, "back": { "en": "Ontology resources (schema: object, link and action types) and objects and links (the actual data values).", "zh": "Ontology 资源（模式：对象、链接和操作类型）以及对象和链接（实际数据值）。" } },
+    { "id": "object-permissioning-c2", "front": { "en": "Name three granular policy mechanisms for row or column filtering.", "zh": "说出三种用于行或列过滤的细粒度策略机制。" }, "back": { "en": "Restricted views, object security policies and property security policies.", "zh": "受限视图、对象安全策略和属性安全策略。" } },
+    { "id": "object-permissioning-c3", "front": { "en": "Do restricted view row filters follow data into exports?", "zh": "受限视图的行过滤会跟随数据进入导出吗？" }, "back": { "en": "No. Discretionary row and column controls filter reads only; markings are the controls that propagate.", "zh": "不会。自主性的行列控制只过滤读取；会随数据传递的是 markings。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A hospital wants doctors to see only patients in their own department, using one Patient object type. What is the right mechanism?", "zh": "某医院希望医生只看到本科室的病人，并且只使用一个 Patient 对象类型。正确的机制是什么？" },
+      "options": [
+        { "en": "Create one Patient object type per department", "zh": "为每个科室创建一个 Patient 对象类型" },
+        { "en": "Hide other departments with a Workshop filter", "zh": "用 Workshop 筛选器隐藏其他科室" },
+        { "en": "Grant Ontology roles on the Patient object type only", "zh": "只在 Patient 对象类型上授予 Ontology 角色" },
+        { "en": "A row-level policy, for example a restricted view matching department to user attributes", "zh": "行级策略，例如把科室与用户属性匹配的受限视图" }
+      ],
+      "answer": 3,
+      "why": { "en": "Row-level filtering of objects is done with granular policies such as restricted views or object security policies. Ontology roles govern the schema, a Workshop filter is not security, and duplicating object types fragments the model.", "zh": "对象的行级过滤是通过受限视图或对象安全策略等细粒度策略实现的。Ontology 角色控制的是模式，Workshop 筛选器不是安全控制，而复制对象类型会让模型碎片化。" }
+    },
+    {
+      "q": { "en": "Which of these is an Ontology resource rather than object data?", "zh": "下列哪项属于 Ontology 资源，而不是对象数据？" },
+      "options": [
+        { "en": "The Maximum Occupancy value 240 on one airplane", "zh": "某架飞机的 Maximum Occupancy 值 240" },
+        { "en": "The property names and data types of the Airplane object type", "zh": "Airplane 对象类型的属性名称和数据类型" },
+        { "en": "The link between flight AB123 and airplane N456", "zh": "航班 AB123 与飞机 N456 之间的链接" },
+        { "en": "The primary key value my_plane_id1", "zh": "主键值 my_plane_id1" }
+      ],
+      "answer": 1,
+      "why": { "en": "Ontology resources define the schema (names, data types, descriptions) and do not contain actual values. Property values, primary key values and individual links are the data, permissioned at the objects-and-links level.", "zh": "Ontology 资源定义模式（名称、数据类型、描述），不包含实际数值。属性值、主键值和具体的链接属于数据，在对象与链接层面进行授权。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/object-permissioning/overview/",
+  "sources": [
+    { "title": "Object permissioning overview", "url": "https://www.palantir.com/docs/foundry/object-permissioning/overview/" },
+    { "title": "Security and governance overview", "url": "https://www.palantir.com/docs/foundry/security/overview/" },
+    { "title": "Ontology core concepts (Roles)", "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/" },
+    { "title": "Ontology architecture", "url": "https://www.palantir.com/docs/foundry/object-backend/overview/" }
+  ]
+}

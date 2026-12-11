@@ -1,0 +1,137 @@
+{
+  "id": "aip-evolve",
+  "name": "AIP Evolve",
+  "zh": "AIP Evolve（AI 系统自动优化）",
+  "category": "aip",
+  "status": "ga",
+  "level": 3,
+  "audience": ["app-builder", "data-scientist", "developer"],
+  "tagline": {
+    "en": "Set a goal for an existing AI workflow (cheaper, faster, higher eval scores, or a model migration) and AIP Evolve sends a team of AI FDE agents to try, test and propose validated changes for your review.",
+    "zh": "为现有 AI 工作流设定一个目标（更便宜、更快、更高的评估分数，或模型迁移），AIP Evolve 就会派出一组 AI FDE 智能体去尝试、测试，并提出经过验证的变更供你审核。"
+  },
+  "analogy": {
+    "en": "AIP Evolve is like hiring a pit crew to tune a race car between races. You tell the crew chief the goal ('cut fuel use without losing lap time'), the test (ten laps on the practice track), and the limits (no engine swap, at most five tries). The crew chief coordinates specialists for tyres, fuel and aerodynamics, runs the laps, and hands you a report: 'swap these parts, fuel down 65%, lap times unchanged'. You decide whether to race with it. Unlike a pit crew, the agents only touch what you give them access to, and changes wait on a branch until you accept them.",
+    "zh": "AIP Evolve 就像在两场比赛之间请一支维修团队来调校赛车。你告诉团队负责人目标（“在不损失圈速的前提下降低油耗”）、测试方法（在练习赛道上跑十圈）以及限制条件（不换发动机，最多尝试五次）。负责人协调负责轮胎、燃油和空气动力学的专家，跑完测试圈后交给你一份报告：“更换这些部件，油耗降低 65%，圈速不变”。由你决定是否用它参赛。与真实维修团队不同，这些智能体只能接触你授权的内容，而且变更会停留在分支上，直到你接受为止。"
+  },
+  "what": {
+    "en": "AIP Evolve **coordinates fleets of AI FDE agents to improve AI systems in Foundry**. You define four things for an **evolution**:\n- **Target:** the AI workflow or resource to improve.\n- **Goal:** for example **migrate models**, **reduce cost**, **reduce latency**, **improve evaluation scores**, or a **custom goal**.\n- **Validation strategy:** how candidate changes are checked, for example selecting representative test cases and comparing outputs side by side against the baseline.\n- **Limits:** for example which changes are allowed (swap models, adjust prompts) and the maximum number of iterations.\n\nAIP Evolve then launches AI FDE, where an orchestrator and specialist agents inspect the workflow, create test cases, make candidate changes, and evaluate them against the baseline. You watch progress in the **Agent graph** and receive a **Proposal** with recommended changes, validation results, output comparisons, a confidence assessment and limitations.\n\nRequirements: AIP enabled with access to AI FDE, the **AIP Evolve Marketplace product installed in an Ontology**, and access to the target resource plus any data or evaluation suites used for validation. It is a specialist tool for teams that already run AI workflows in production.",
+    "zh": "AIP Evolve **协调一批 AI FDE 智能体来改进 Foundry 中的 AI 系统**。你需要为一次**进化**（evolution）定义四件事：\n- **目标对象（Target）：** 要改进的 AI 工作流或资源。\n- **目标（Goal）：** 例如**迁移模型**、**降低成本**、**降低延迟**、**提高评估分数**，或**自定义目标**。\n- **验证策略（Validation strategy）：** 如何检查候选变更，例如挑选有代表性的测试用例，把输出与基线并排比较。\n- **限制（Limits）：** 例如允许哪些类型的变更（更换模型、调整提示词）以及最大迭代次数。\n\n随后 AIP Evolve 启动 AI FDE，由一个编排智能体和多个专家智能体检查工作流、创建测试用例、进行候选变更，并与基线比较评估。你可以在 **Agent graph**（智能体图）中查看进度，最后收到一份 **Proposal**（提案），其中包含推荐的变更、验证结果、输出对比、置信度评估和局限性说明。\n\n前提条件：启用 AIP 并能访问 AI FDE；在某个 Ontology 中**安装 AIP Evolve Marketplace 产品**；能访问目标资源以及用于验证的数据或评估套件。它是一个面向已在生产中运行 AI 工作流的团队的专业工具。"
+  },
+  "how": {
+    "en": "Palantir's documented example optimizes an inventory allocation workflow that interprets customer orders.\n\n1. **Start a new evolution** in the **New** tab and select the workflow as the target.\n2. **Pick a goal**, here **Optimize cost**, without introducing meaningful regressions.\n3. **Configure validation and limits:** select 10 representative test cases and compare outputs side by side; allow agents to swap models and adjust prompts; cap at five iterations.\n4. **Review the generated prompt**, then select **Evolve**. AI FDE opens and the evolution starts.\n5. **Follow the Agent graph:** an orchestrator runs iterations while specialist agents handle analysis, test creation, model swapping, evaluation, prompt engineering and proposal writing. You can inspect each agent's goals, insights and artifacts. In the example, the agents finished in three iterations.\n6. **Read the Proposal:** it recommended replacing GPT-4o with GPT-5.4 Mini and adding guardrails to two prompts. All 10 test cases passed for both baseline and candidate, while average compute fell 65%, from 204.6 to 72.4 compute seconds per call.\n7. **Decide:** review validation results, output comparisons, confidence and limitations; select **Review in Branching** to inspect the branch proposal in Global Branching; or **Resume** the evolution in AI FDE with extra instructions.",
+    "zh": "Palantir 文档中的示例是优化一个解读客户订单的库存分配工作流。\n\n1. **开始新的进化**：在 **New** 标签页中选择该工作流作为目标对象。\n2. **选择目标**：这里选 **Optimize cost**（优化成本），且不能引入明显的退化。\n3. **配置验证和限制**：选择 10 个有代表性的测试用例，并排比较输出；允许智能体更换模型和调整提示词；最多迭代五次。\n4. **审阅生成的提示词**，然后选择 **Evolve**。AI FDE 随即打开，进化开始。\n5. **跟踪 Agent graph**：编排智能体负责推进各轮迭代，专家智能体分别负责分析、创建测试、更换模型、评估、提示词工程和撰写提案。你可以查看每个智能体的目标、洞察和产出物。在该示例中，智能体用三轮迭代就完成了。\n6. **阅读提案**：提案建议把 GPT-4o 换成 GPT-5.4 Mini，并为两个提示词添加护栏（guardrails）。基线和候选方案都通过了全部 10 个测试用例，而平均计算量降低了 65%，从每次调用 204.6 计算秒降到 72.4 计算秒。\n7. **做出决定**：审阅验证结果、输出对比、置信度和局限性；选择 **Review in Branching**，在 Global Branching 中查看分支提案；或者选择 **Resume**，附加新的指示后在 AI FDE 中继续这次进化。"
+  },
+  "features": [
+    { "en": "Goals: migrate models, optimize cost or latency, improve evaluation scores, or custom", "zh": "目标：迁移模型、优化成本或延迟、提高评估分数，或自定义" },
+    { "en": "Configurable validation strategy, such as representative test cases compared side by side", "zh": "可配置的验证策略，例如挑选代表性测试用例并排比较" },
+    { "en": "Limits on allowed changes (model swaps, prompt edits) and maximum iterations", "zh": "限制允许的变更类型（更换模型、修改提示词）和最大迭代次数" },
+    { "en": "Agent graph showing orchestrator iterations and specialist agents' goals, insights and artifacts", "zh": "Agent graph 展示编排智能体的迭代过程以及各专家智能体的目标、洞察和产出物" },
+    { "en": "Proposal with evidence: validation results, output comparisons, confidence and limitations", "zh": "附带证据的提案：验证结果、输出对比、置信度和局限性" },
+    { "en": "Review in Branching to inspect changes before accepting; Resume to continue with new instructions", "zh": "通过 Review in Branching 在接受前检查变更；通过 Resume 附加新指示后继续" }
+  ],
+  "useWhen": {
+    "en": "Use AIP Evolve when an AI workflow already works and you want to make it measurably better without hand-tuning: moving off a model that is being sunset, cutting LLM cost, reducing latency, or lifting eval scores, with evidence you can review before anything changes.",
+    "zh": "当一个 AI 工作流已经可用，而你希望在不手工调参的情况下让它有可度量的提升时，使用 AIP Evolve：从即将停用的模型迁移出去、降低 LLM 成本、减少延迟，或提高评估分数，并且在任何改动生效前都有可供审阅的证据。"
+  },
+  "notWhen": {
+    "en": "If you are still building the first version, start with AIP Logic (aip-logic) or AIP Chatbot Studio (agent-studio) and create an AIP Evals suite (aip-evals) first; Evolve needs a target and a way to validate. For a single, specific change you can describe, asking AI FDE (ai-fde) directly is simpler. To watch production behaviour rather than optimize, use AIP Observability (aip-observability).",
+    "zh": "如果你还在构建第一个版本，请先从 AIP Logic（aip-logic）或 AIP Chatbot Studio（agent-studio）开始，并先建立 AIP Evals 套件（aip-evals）；Evolve 需要一个目标对象和一种验证方式。对于一个你能说清楚的具体改动，直接让 AI FDE（ai-fde）去做更简单。如果目的是观察生产行为而不是优化，请使用 AIP Observability（aip-observability）。"
+  },
+  "related": [
+    { "id": "ai-fde", "why": { "en": "Evolve launches and coordinates AI FDE agents to do the work.", "zh": "Evolve 启动并协调 AI FDE 智能体来完成工作。" } },
+    { "id": "aip-evals", "why": { "en": "Evaluation suites and test cases are how candidate changes are validated.", "zh": "评估套件和测试用例是验证候选变更的方式。" } },
+    { "id": "global-branching", "why": { "en": "Proposals can be reviewed as branch proposals before acceptance.", "zh": "提案可以在接受前以分支提案的形式进行审核。" } },
+    { "id": "marketplace", "why": { "en": "AIP Evolve is installed as a Marketplace product in an Ontology.", "zh": "AIP Evolve 以 Marketplace 产品的形式安装到某个 Ontology 中。" } },
+    { "id": "llm-models", "why": { "en": "Model migration and model swaps are common evolution goals.", "zh": "模型迁移和更换模型是常见的进化目标。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "The closest ideas are **Agent Bricks**, which automatically optimizes task agents for quality and cost using evaluations, and **MLflow prompt optimization** (built on DSPy-style optimizers). AIP Evolve's distinctive approach is a coordinated team of general-purpose AI FDE agents that can swap models, edit prompts and write tests on an existing Foundry workflow, then deliver a reviewable proposal through Global Branching.",
+      "zh": "最接近的理念是 **Agent Bricks**（利用评估自动在质量和成本之间优化任务智能体）以及 **MLflow 提示词优化**（基于 DSPy 风格的优化器）。AIP Evolve 的独特做法是由一组协同工作的通用 AI FDE 智能体，在现有 Foundry 工作流上更换模型、修改提示词、编写测试，然后通过 Global Branching 交付一份可审核的提案。"
+    },
+    "others": {
+      "en": "Related tools include the Vertex AI prompt optimizer, Amazon Bedrock prompt optimization and model distillation, and open-source optimizers such as DSPy. These usually optimize a prompt or a model in isolation; AIP Evolve works on the whole Foundry workflow and returns evidence and a branch for human decision.",
+      "zh": "相关工具包括 Vertex AI 提示词优化器、Amazon Bedrock 的提示词优化和模型蒸馏，以及 DSPy 等开源优化器。这些工具通常单独优化提示词或模型；AIP Evolve 则针对整个 Foundry 工作流进行优化，并返回证据和一个分支，交由人来决定。"
+    }
+  },
+  "example": {
+    "title": { "en": "Cutting AI costs at Greenfield Grocers", "zh": "Greenfield Grocers 降低 AI 成本" },
+    "story": {
+      "en": "Greenfield Grocers uses an AI workflow to read store replenishment requests and decide how to allocate stock from regional warehouses. It works well, but its LLM bill has grown with volume. The AI platform lead starts an evolution in AIP Evolve with the goal **Optimize cost**, ten representative requests as the validation set, permission to swap models and adjust prompts, and a five-iteration limit.\n\nIn the Agent graph she watches specialist agents analyse the workflow, write tests and try a smaller model. The proposal recommends a cheaper model plus guardrails in two prompts: all ten cases still pass and compute per call drops sharply. She notes the limitation that ten cases is a small sample, asks Evolve to resume with twenty more edge cases, and then reviews the branch before merging.",
+      "zh": "Greenfield Grocers 用一个 AI 工作流读取门店补货请求，并决定如何从区域仓库调配库存。它运行良好，但 LLM 账单随着业务量增长而上升。AI 平台负责人在 AIP Evolve 中启动了一次进化，目标是 **Optimize cost**，以十个有代表性的请求作为验证集，允许更换模型和调整提示词，并限制最多五轮迭代。\n\n她在 Agent graph 中看着专家智能体分析工作流、编写测试并尝试一个更小的模型。提案建议换用更便宜的模型，并在两个提示词中加入护栏：十个用例仍全部通过，而每次调用的计算量大幅下降。她注意到“十个用例样本偏小”这一局限，于是让 Evolve 加入二十个边缘用例后继续，最后在合并之前审阅了分支。"
+    }
+  },
+  "aip": {
+    "en": "AIP Evolve combines several AIP ideas: agents that act through governed tools (AI FDE), evidence from evaluations, and human approval through branching, applied to improving AI systems themselves.",
+    "zh": "AIP Evolve 结合了多个 AIP 理念：通过受治理的工具行事的智能体（AI FDE）、来自评估的证据，以及通过分支实现的人工审批，并把它们用于改进 AI 系统本身。"
+  },
+  "pitfalls": [
+    { "en": "Validating on too few test cases. A small sample can hide regressions; read the stated limitations and add edge cases before accepting.", "zh": "用太少的测试用例做验证。样本过小可能掩盖退化；接受之前要阅读列出的局限性，并补充边缘用例。" },
+    { "en": "Forgetting the prerequisites. You need AI FDE access, the AIP Evolve Marketplace product installed in an Ontology, and access to the target and its evaluation suites.", "zh": "忘记前提条件。你需要能访问 AI FDE、在某个 Ontology 中安装 AIP Evolve Marketplace 产品，并能访问目标对象及其评估套件。" },
+    { "en": "Leaving limits open-ended. Constrain allowed changes and iterations so the evolution stays focused and its compute stays bounded.", "zh": "不设限制。应约束允许的变更类型和迭代次数，让进化保持聚焦，计算消耗也可控。" }
+  ],
+  "diagram": {
+    "title": { "en": "An AIP Evolve evolution", "zh": "一次 AIP Evolve 进化" },
+    "caption": { "en": "A goal and validation strategy drive a fleet of AI FDE agents; a reviewed proposal lands on a branch.", "zh": "目标和验证策略驱动一批 AI FDE 智能体；经审阅的提案落在一个分支上。" },
+    "nodes": [
+      { "id": "config", "label": { "en": "Target, goal, validation, limits", "zh": "目标对象、目标、验证、限制" }, "x": 150, "y": 300, "kind": "user", "app": "aip-evolve" },
+      { "id": "orch", "label": { "en": "Orchestrator agent", "zh": "编排智能体" }, "x": 400, "y": 300, "kind": "ai", "app": "ai-fde" },
+      { "id": "spec", "label": { "en": "Specialist agents", "zh": "专家：测试、模型、提示词" }, "x": 400, "y": 130, "kind": "ai" },
+      { "id": "evals", "label": { "en": "Evaluate vs baseline", "zh": "与基线比较评估" }, "x": 650, "y": 130, "kind": "decision", "app": "aip-evals" },
+      { "id": "proposal", "label": { "en": "Proposal with evidence", "zh": "附带证据的提案" }, "x": 650, "y": 300, "kind": "data" },
+      { "id": "branch", "label": { "en": "Review in Branching", "zh": "在分支中审核" }, "x": 650, "y": 470, "kind": "app", "app": "global-branching" }
+    ],
+    "edges": [
+      { "from": "config", "to": "orch", "label": { "en": "Evolve", "zh": "启动进化" } },
+      { "from": "orch", "to": "spec", "label": { "en": "delegate", "zh": "分派" } },
+      { "from": "spec", "to": "evals", "label": { "en": "candidates", "zh": "候选方案" } },
+      { "from": "evals", "to": "orch", "label": { "en": "results", "zh": "结果" }, "dashed": true },
+      { "from": "orch", "to": "proposal", "label": { "en": "write", "zh": "撰写" } },
+      { "from": "proposal", "to": "branch", "label": { "en": "accept?", "zh": "是否接受？" } }
+    ],
+    "steps": [
+      { "nodes": ["config"], "text": { "en": "Define the target, goal, validation strategy and limits, then select Evolve.", "zh": "定义目标对象、目标、验证策略和限制，然后选择 Evolve。" } },
+      { "nodes": ["orch", "spec"], "text": { "en": "An orchestrator coordinates specialist AI FDE agents across iterations.", "zh": "编排智能体在多轮迭代中协调各个专家 AI FDE 智能体。" } },
+      { "nodes": ["evals"], "text": { "en": "Candidate changes are evaluated against the baseline on test cases.", "zh": "候选变更在测试用例上与基线进行比较评估。" } },
+      { "nodes": ["proposal", "branch"], "text": { "en": "A proposal with evidence is reviewed, and changes are inspected in Global Branching before acceptance.", "zh": "审阅附带证据的提案，并在接受前于 Global Branching 中检查变更。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/aip-evolve/aip-evolve-workflow-2.png", "caption": { "en": "The Agent graph with orchestrator iterations and specialist agents.", "zh": "显示编排迭代和专家智能体的 Agent graph。" } },
+    { "src": "foundry/aip-evolve/aip-evolve-workflow-3.png", "caption": { "en": "A proposal reporting 65% lower compute cost with all test cases passing.", "zh": "提案显示计算成本降低 65%，且所有测试用例均通过。" } }
+  ],
+  "cards": [
+    { "id": "aip-evolve-c1", "front": { "en": "Four things you define for an AIP Evolve evolution?", "zh": "为一次 AIP Evolve 进化需要定义的四件事？" }, "back": { "en": "Target, goal, validation strategy, and limits.", "zh": "目标对象、目标、验证策略和限制。" } },
+    { "id": "aip-evolve-c2", "front": { "en": "Which agents does AIP Evolve coordinate?", "zh": "AIP Evolve 协调的是哪些智能体？" }, "back": { "en": "Fleets of AI FDE agents: an orchestrator plus specialists such as analysis, test creation, model swapping, evaluation, prompt engineering and proposal writing.", "zh": "一批 AI FDE 智能体：一个编排智能体，加上负责分析、创建测试、更换模型、评估、提示词工程和撰写提案等任务的专家智能体。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A model used by a production AIP Logic workflow is being sunset. The team wants a replacement with evidence that quality holds. Which tool is designed to explore and validate this?", "zh": "某个生产环境 AIP Logic 工作流所用的模型即将停用。团队希望找到替代模型，并有证据证明质量不下降。哪个工具是为探索和验证这件事而设计的？" },
+      "options": [
+        { "en": "AIP Evolve with a model migration goal", "zh": "以模型迁移为目标的 AIP Evolve" },
+        { "en": "AIP Threads with the old model selected", "zh": "选择旧模型的 AIP Threads" },
+        { "en": "AIP Assist in Developer Assist mode", "zh": "Developer Assist 模式下的 AIP Assist" },
+        { "en": "Agent Manager's session filters", "zh": "Agent Manager 的会话筛选" }
+      ],
+      "answer": 0,
+      "why": { "en": "AIP Evolve supports goals such as migrating models, launching AI FDE agents to try candidates and validate them against a baseline before proposing changes.", "zh": "AIP Evolve 支持迁移模型等目标，它会启动 AI FDE 智能体尝试候选方案，并在提出变更前与基线比较验证。" }
+    },
+    {
+      "q": { "en": "An evolution's proposal says all 10 test cases pass and cost fell 65%. What should the reviewer do before accepting?", "zh": "一次进化的提案显示 10 个测试用例全部通过、成本下降 65%。审阅者在接受之前应该做什么？" },
+      "options": [
+        { "en": "Accept immediately, since all tests passed", "zh": "立即接受，因为所有测试都通过了" },
+        { "en": "Re-create the workflow from scratch in AIP Threads", "zh": "在 AIP Threads 中从零重建该工作流" },
+        { "en": "Review output comparisons, confidence and limitations, and inspect the branch proposal", "zh": "审阅输出对比、置信度和局限性，并检查分支提案" },
+        { "en": "Delete the baseline version to save storage", "zh": "删除基线版本以节省存储" }
+      ],
+      "answer": 2,
+      "why": { "en": "Palantir advises reviewing validation results, output comparisons, the confidence assessment and limitations, and using Review in Branching where applicable.", "zh": "Palantir 建议审阅验证结果、输出对比、置信度评估和局限性，并在适用时使用 Review in Branching。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/aip-evolve/overview/",
+  "sources": [
+    { "title": "AIP Evolve overview", "url": "https://www.palantir.com/docs/foundry/aip-evolve/overview/" },
+    { "title": "AI FDE overview", "url": "https://www.palantir.com/docs/foundry/ai-fde/overview/" }
+  ]
+}
