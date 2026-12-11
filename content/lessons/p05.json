@@ -1,0 +1,1689 @@
+{
+  "id": "p05",
+  "order": 5,
+  "title": {
+    "en": "Modeling the business: Ontology building, actions, functions, rules",
+    "zh": "为业务建模：Ontology 构建、行动、函数与规则"
+  },
+  "summary": {
+    "en": "Build the Ontology for real: use Ontology Manager, turn datasets into object and link types, design action types with good rules and submission criteria, write functions in TypeScript or Python, let experts manage logic in Foundry Rules and Machinery, secure objects with permissioning, and see systems and geography with Vertex and Map.",
+    "zh": "动手构建 Ontology：使用 Ontology Manager，把数据集变成对象类型和链接类型，设计带有良好规则和提交条件的行动类型，用 TypeScript 或 Python 编写函数，让专家在 Foundry Rules 和 Machinery 中管理逻辑，用对象权限保护数据，并用 Vertex 和 Map 看清系统与地理。"
+  },
+  "minutes": 35,
+  "objectives": [
+    {
+      "en": "Navigate Ontology Manager and its object, property, link, action and function views.",
+      "zh": "熟悉 Ontology Manager 及其对象、属性、链接、行动和函数视图。"
+    },
+    {
+      "en": "Create object types and link types from datasets with sound modeling choices.",
+      "zh": "基于数据集创建对象类型和链接类型，并做出合理的建模选择。"
+    },
+    {
+      "en": "Design action types with focused parameters, rules, submission criteria and side effects.",
+      "zh": "设计参数精简、规则清晰、带提交条件和副作用的行动类型。"
+    },
+    {
+      "en": "Choose a function language and know common function patterns.",
+      "zh": "选择函数语言，并了解常见的函数模式。"
+    },
+    {
+      "en": "Explain when to use Foundry Rules and Machinery.",
+      "zh": "说明何时使用 Foundry Rules 和 Machinery。"
+    },
+    {
+      "en": "Describe object permissioning levels and when to use Vertex, Map or Dynamic Scheduling.",
+      "zh": "描述对象权限的层级，以及何时使用 Vertex、Map 或 Dynamic Scheduling。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-oma",
+      "heading": {
+        "en": "Ontology Manager: the registry office",
+        "zh": "Ontology Manager：城市登记处"
+      },
+      "body": {
+        "en": "**Ontology Manager** (sometimes called the Ontology Management Application, or OMA) is where you build and maintain your organization's Ontology: create object types, define link and action types, connect data, and check whether objects are updating correctly. Open it from the sidebar, by right-clicking an object type in Data Lineage and choosing **Configure object type**, or by adding /workspace/ontology to your enrollment URL.\n\n**The main views you will use:**\n\n- **Discover**: a customizable landing page with favorite and recently viewed object types and groups.\n- **Object type view**: an **Overview** page with metadata, properties, action types, a link type graph, dependents, data and usage, plus pages for detailed configuration.\n- **Property editor**: types, display names, descriptions, formatting and other property settings.\n- **Link type view**: the relationship and its datasources.\n- **Action type view**: **Overview**, **Logic** and **Observability** pages; observability shows near real-time usage over the last 30 days and any monitoring rules.\n- **Function type view**: the function's versions, usage history (which apps use which version) and observability. Changes to a function's code happen in its Code Repository, linked from here.\n\nThe top bar lets you **search** the Ontology, **create** new resources and **switch or create branches**, so you can change the Ontology without disturbing production.\n\n**Good habits in Ontology Manager:**\n\n1. **Name things the way the business talks.** \"Work Order\", not \"wo_hdr\". Add descriptions to every object type and important property; they help humans, AIP Assist and AI agents alike.\n2. **Use groups** to organize object types by domain (Maintenance, Finance) so newcomers can find them.\n3. **Check dependents** before changing or deleting anything: the Overview page shows what depends on an object type.\n4. **Work on a branch** for non-trivial changes and get them reviewed.\n5. **Watch observability** on actions and functions after launch to catch failures early.\n\n**Analogy:** Ontology Manager is the city registry office. It holds the official list of building types, the address book, the road register and the permit forms. You do not live in the registry office, but every building, road and permit in the city is defined there.\n\n**Compared with other tools:** the nearest analogues are a data catalog (Collibra, Unity Catalog) combined with a low-code app platform's data model designer (Power Apps Dataverse, Salesforce Object Manager). Ontology Manager unifies these: the model is backed by real pipeline data and directly drives applications and AI.",
+        "zh": "**Ontology Manager**(有时称为 Ontology Management Application，简称 OMA)是你构建和维护组织 Ontology 的地方：创建对象类型、定义链接类型和行动类型、连接数据，并检查对象是否正确更新。可以从侧边栏打开它，也可以在 Data Lineage 中右键点击某个对象类型并选择 **Configure object type**，或在租户 URL 后加上 /workspace/ontology。\n\n**你会用到的主要视图：**\n\n- **Discover(发现)**：可定制的首页，展示收藏和最近浏览的对象类型及分组。\n- **对象类型视图**：**Overview(概览)** 页面包含元数据、属性、行动类型、链接类型关系图、依赖项、数据和用量，另有用于详细配置的页面。\n- **属性编辑器**：类型、显示名称、描述、格式及其他属性设置。\n- **链接类型视图**：关系及其数据源。\n- **行动类型视图**：**Overview**、**Logic(逻辑)** 和 **Observability(可观测性)** 页面；可观测性页面显示过去 30 天近实时的使用情况以及已定义的监控规则。\n- **函数类型视图**：函数的版本、使用历史(哪些应用在用哪个版本)以及可观测性。函数代码的修改在其 Code Repository 中进行，可从这里直接跳转。\n\n顶部栏可以**搜索** Ontology、**创建**新资源以及**切换或创建分支**，让你在不干扰生产环境的情况下修改 Ontology。\n\n**在 Ontology Manager 中的好习惯：**\n\n1. **按业务的说法命名。** 用\"Work Order(工单)\"，而不是\"wo_hdr\"。给每个对象类型和重要属性添加描述；这对人、AIP Assist 和 AI 智能体都有帮助。\n2. **使用分组**，按领域(维修、财务)组织对象类型，方便新人查找。\n3. **修改或删除之前先查看依赖项**：概览页面会显示哪些东西依赖于某个对象类型。\n4. 对重要变更**在分支上工作**，并经过评审。\n5. 上线后**关注行动和函数的可观测性**，尽早发现失败。\n\n**类比：** Ontology Manager 是城市登记处。它保存着官方的建筑类型清单、地址簿、道路登记册和许可证表格。你不住在登记处，但城市里每一栋楼、每一条路、每一张许可证都在那里定义。\n\n**与其他工具对比：** 最接近的是数据目录(Collibra、Unity Catalog)加上低代码应用平台的数据模型设计器(Power Apps Dataverse、Salesforce Object Manager)。Ontology Manager 把两者统一起来：模型由真实的管道数据支撑，并直接驱动应用和 AI。"
+      }
+    },
+    {
+      "id": "s-object-types",
+      "heading": {
+        "en": "From datasets to object types and link types",
+        "zh": "从数据集到对象类型和链接类型"
+      },
+      "body": {
+        "en": "Creating an object type is mostly a series of good decisions about one clean dataset.\n\n**Step by step:**\n\n1. **Start from a backing dataset** shaped one row per real-world thing (usually from an Ontology Project, as in lesson 4). Pipeline Builder can also output directly to an object type.\n2. **Choose the primary key**: a column that is unique and stable over time. Avoid keys that change, such as names or row numbers.\n3. **Map columns to properties**, set their types (string, integer, date, timestamp, geoshape and others), display names and descriptions. Hide technical columns that users do not need.\n4. **Pick a title property** that people recognize: a tail number, an order number, a patient name.\n5. **Save and let indexing run.** The platform creates one object per row and keeps them in sync as the dataset rebuilds.\n6. **Add link types** to other object types: choose cardinality (one-to-one, one-to-many, many-to-one or many-to-many), the foreign key column, or a join dataset for many-to-many links. Use object-backed links if the relationship needs its own properties.\n7. **Consider interfaces and shared properties** when several object types share a shape, for example an Asset interface for pumps, valves and pipes.\n\n**Modeling guidance that saves pain later:**\n\n- **Model events as objects.** \"Inspection\", \"Payment\" and \"Alert\" are often more useful than extra columns on an asset.\n- **Do not mirror source tables one-to-one.** An ERP might split an order across header and line tables; your Ontology should reflect how the business thinks (Order with linked Order Lines), shaped in the pipeline.\n- **Prefer links over copied columns.** Instead of copying a customer's region onto every order, link Order to Customer and let apps traverse.\n- **Keep keys stable** so links and user edits do not break when data is rebuilt.\n- **Start small.** Model the five to ten object types the first use case needs, then grow. Palantir's docs include best practices and anti-patterns; review them before large designs.\n\n**Analogy:** registering a new type of building in the city. You decide what makes each building unique (its parcel number, not its paint colour), what goes on the plaque, which roads connect it to other buildings, and whether it belongs to a broader zoning category.\n\n**Compared with other tools:** in Power BI you would define tables and relationships in a semantic model for reporting; in Salesforce you would define custom objects and lookup fields. The Ontology resembles the Salesforce approach (objects with relationships and actions) but is backed by pipeline-built datasets from any source rather than by records entered in one application.",
+        "zh": "创建对象类型，基本上就是围绕一个干净的数据集做出一系列正确的决定。\n\n**分步骤：**\n\n1. **从一个底层数据集开始**，它应当按每个现实事物一行来整形(通常来自本体项目，见第 4 课)。Pipeline Builder 也可以直接输出为对象类型。\n2. **选择主键**：一个唯一且长期稳定的列。避免使用会变化的键，比如名称或行号。\n3. **把列映射为属性**，设置类型(字符串、整数、日期、时间戳、地理形状等)、显示名称和描述。隐藏用户不需要的技术列。\n4. **选择一个人们认得的标题属性**：机尾号、订单号、病人姓名。\n5. **保存并让索引运行。** 平台会为每一行创建一个对象，并在数据集重新构建时保持同步。\n6. **添加到其他对象类型的链接类型**：选择基数(一对一、一对多、多对一或多对多)、外键列，或为多对多链接选择连接数据集。如果关系本身需要属性，使用对象支撑的链接。\n7. **考虑接口和共享属性**：当多个对象类型具有相同形状时使用，例如为水泵、阀门和管道定义一个 Asset(资产)接口。\n\n**能省去日后麻烦的建模建议：**\n\n- **把事件建模为对象。** \"检查\"\"付款\"\"告警\"往往比在资产上多加几列更有用。\n- **不要一比一照搬源表。** ERP 可能把一张订单拆成表头表和行项目表；你的 Ontology 应反映业务的思考方式(Order 链接多个 Order Line)，在管道中完成整形。\n- **用链接代替复制列。** 不要把客户所在区域复制到每张订单上，而是把 Order 链接到 Customer，让应用去遍历。\n- **保持主键稳定**，这样数据重建时链接和用户编辑不会断裂。\n- **从小处开始。** 先为第一个业务场景建模所需的五到十个对象类型，再逐步扩展。Palantir 文档中有最佳实践和反模式说明，大规模设计前请先阅读。\n\n**类比：** 在城市里登记一种新的建筑类型。你要决定每栋楼的唯一标识是什么(地块编号，而不是外墙颜色)，门牌上写什么，哪些道路把它与其他建筑相连，以及它是否属于某个更大的分区类别。\n\n**与其他工具对比：** 在 Power BI 中，你会在语义模型里为报表定义表和关系；在 Salesforce 中，你会定义自定义对象和查找字段。Ontology 更像 Salesforce 的做法(带关系和行动的对象)，但它由来自任意数据源、经管道构建的数据集支撑，而不是由在某一个应用中录入的记录支撑。"
+      }
+    },
+    {
+      "id": "s-actions",
+      "heading": {
+        "en": "Designing action types: rules and submission criteria",
+        "zh": "设计行动类型：规则与提交条件"
+      },
+      "body": {
+        "en": "Action types are where your model starts to **run** the business. A well-designed action captures a real business verb, validates it, records it and tells the right people.\n\n**Anatomy recap:** parameters (inputs), rules (edits to objects and links), submission criteria (when it may be submitted and by whom) and side effects (notifications, webhooks). The platform summary also mentions **schedule rules** that can trigger builds when actions are applied, passing action parameters to parameterized transforms.\n\n**Designing parameters:** give users the minimum they need. Prefill from the selected object (the Work Order the user clicked), use dropdowns constrained to valid values, and make required fields explicit. Good parameters are the difference between a five-second action and a form nobody fills in.\n\n**Designing rules:** rules turn parameters into edits: create an object (a new Inspection), modify properties (set status to Closed, set closed_by to the current user), delete objects, and add or remove links. Keep each action focused on one business verb. If an action needs to update many objects with complex logic, make it **function-backed**: a TypeScript or Python function computes the edits.\n\n**Designing submission criteria:** criteria express business and security conditions in one place:\n\n- **User conditions**: \"only members of the Maintenance Supervisors group\".\n- **Parameter and object conditions**: \"only if the work order status is Open\", \"only if the cost is below 10,000 unless the user is a manager\".\n- Clear failure messages so users know why they cannot submit.\n\n**Designing side effects:** notify the people affected (assignee, requester), and call external systems with **webhooks** when the decision must reach a system of record. Test webhooks on a branch first.\n\n**Why actions beat direct editing:** the same logic and validation apply in every app that uses the action, Workshop, Object Explorer, OSDK apps, AIP agents, so you design once and enforce everywhere. Every application of an action is recorded, giving you an audit trail of decisions.\n\n**Analogy:** designing a government form and its back-office procedure. Ask only for what is needed, check eligibility up front, update the right registers, and send letters to the people concerned.\n\n**Compared with other tools:** similar to a Power Apps form with Power Automate flow, or a ServiceNow catalog item with workflow, but natively bound to the shared Ontology and its permissions rather than to one app's tables.",
+        "zh": "行动类型是你的模型开始**运转**业务的地方。一个设计良好的行动能捕捉真实的业务动作，校验它、记录它，并通知相关的人。\n\n**结构回顾：** 参数(输入)、规则(对对象和链接的编辑)、提交条件(何时、由谁可以提交)以及副作用(通知、webhook)。平台摘要还提到**调度规则 (schedule rules)**：在行动执行时触发构建，并把行动参数传给参数化转换。\n\n**设计参数：** 只向用户索取必需的信息。从选中的对象(用户点击的那张工单)预填，使用限定在有效值内的下拉框，并明确标出必填项。好的参数设计决定了这是一个五秒钟就能完成的行动，还是一张没人愿意填的表。\n\n**设计规则：** 规则把参数转化为编辑：创建对象(一条新的 Inspection 检查记录)、修改属性(把状态设为已关闭，把关闭人设为当前用户)、删除对象，以及添加或移除链接。让每个行动聚焦于一个业务动作。如果一个行动需要用复杂逻辑更新大量对象，就把它做成**函数支撑的**：由 TypeScript 或 Python 函数计算编辑内容。\n\n**设计提交条件：** 提交条件在一个地方表达业务和安全条件：\n\n- **用户条件**：\"仅限维修主管组成员\"。\n- **参数和对象条件**：\"仅当工单状态为未关闭时\"\"除非用户是经理，否则费用必须低于 10,000\"。\n- 清晰的失败提示，让用户知道为什么不能提交。\n\n**设计副作用：** 通知受影响的人(处理人、申请人)；当决策必须到达记录系统时，用 **webhook** 调用外部系统。先在分支上测试 webhook。\n\n**为什么行动胜过直接编辑：** 同样的逻辑和校验在每个使用该行动的应用中都适用，包括 Workshop、Object Explorer、OSDK 应用和 AIP 智能体，所以只需设计一次，就能处处执行。每次行动执行都会被记录，形成决策的审计轨迹。\n\n**类比：** 设计一张政府表格及其后台办理流程。只问必要的信息，事先核对资格，更新正确的登记册，并给相关人员寄送通知信。\n\n**与其他工具对比：** 类似于 Power Apps 表单加 Power Automate 流程，或 ServiceNow 服务目录项加工作流，但它原生绑定到共享的 Ontology 及其权限，而不是绑定到某一个应用的表。"
+      }
+    },
+    {
+      "id": "s-functions",
+      "heading": {
+        "en": "Functions: business logic in TypeScript and Python",
+        "zh": "函数：用 TypeScript 和 Python 编写业务逻辑"
+      },
+      "body": {
+        "en": "**Functions** let code authors write logic that runs quickly, server-side, in operational contexts, with first-class Ontology support: reading properties, traversing links, aggregating object sets and making Ontology edits.\n\n**Languages:**\n\n- **TypeScript v2**: runs in a Node.js runtime with OSDK support, configurable resources, Ontology interfaces support and language model access.\n- **TypeScript v1**: supports some features not available in v2, such as webhooks, functions on models and bring-your-own-model.\n- **Python**: Ontology objects and edits through the OSDK, language model access, and the only function language usable inside Pipeline Builder (as a sidecar).\n- **Ontology SQL**: read-only, parameterized SQL queries over Ontology objects.\n\nCheck the docs' language feature support table before choosing, because capabilities differ by language and version.\n\n**Common uses, straight from the docs:**\n\n- Returning object sets or variable values for Workshop.\n- **Function-backed columns** in Workshop tables (computed on the fly for the rows on screen).\n- Aggregations for Workshop charts and custom metrics in Quiver.\n- **Function-backed actions** that make complex edits across many objects.\n- Querying external systems to enrich objects (external functions).\n- Streaming results incrementally, especially with language models.\n\n**How they are built:** functions live in **Code Repositories** (Functions repositories) with autocomplete based on your Ontology types, are published as versions, and are then used by applications. Ontology Manager's function view shows which apps use which version, so you can upgrade consumers deliberately. Observability shows success and failure counts and execution duration.\n\n**Design tips:**\n\n1. Keep functions small and focused: one calculation or one edit pattern.\n2. Prefer declarative action rules for simple edits; use functions when logic genuinely needs code.\n3. Write unit tests in the repository, and handle missing values explicitly.\n4. Remember functions run with the calling user's permissions on the Ontology, so results respect security.\n\n**Analogy:** if action types are government forms, functions are the calculators and rulebooks the clerks use: \"compute the fee\", \"find all affected households\", \"decide which department handles this\".\n\n**Compared with other tools:** functions resemble serverless functions (AWS Lambda, Azure Functions) or Salesforce Apex, but they receive Ontology objects natively and are versioned and governed inside the platform. In Databricks, the closest are Unity Catalog SQL or Python functions, which operate on tables rather than linked business objects.",
+        "zh": "**函数 (Functions)** 让代码作者编写在运营场景中快速运行的服务端逻辑，并原生支持 Ontology：读取属性、遍历链接、汇总对象集以及进行 Ontology 编辑。\n\n**语言：**\n\n- **TypeScript v2**：运行在 Node.js 运行时中，支持 OSDK、可配置资源、Ontology 接口以及语言模型访问。\n- **TypeScript v1**：支持一些 v2 没有的功能，例如 webhook、基于模型的函数以及自带模型 (BYOM)。\n- **Python**：通过 OSDK 访问 Ontology 对象和编辑，支持语言模型访问，也是唯一可以在 Pipeline Builder 中使用(作为 sidecar)的函数语言。\n- **Ontology SQL**：对 Ontology 对象进行只读、参数化的 SQL 查询。\n\n选择之前请查阅文档中的语言功能支持表，因为不同语言和版本的能力有所不同。\n\n**常见用途(直接来自文档)：**\n\n- 为 Workshop 返回对象集或变量值。\n- Workshop 表格中的**函数支撑列**(为屏幕上显示的行即时计算)。\n- 为 Workshop 图表做聚合，为 Quiver 计算自定义指标。\n- **函数支撑的行动**，在大量对象上进行复杂编辑。\n- 查询外部系统来丰富对象(外部函数)。\n- 增量地流式返回结果，尤其是在使用语言模型时。\n\n**如何构建：** 函数存放在 **Code Repositories**(函数仓库)中，有基于你的 Ontology 类型的自动补全，以版本形式发布，然后被应用使用。Ontology Manager 的函数视图显示哪些应用在使用哪个版本，方便你有计划地升级使用方。可观测性页面显示成功和失败次数以及执行时长。\n\n**设计建议：**\n\n1. 保持函数小而专注：一个计算或一种编辑模式。\n2. 简单编辑优先使用声明式行动规则；只有当逻辑确实需要代码时才用函数。\n3. 在仓库中编写单元测试，并显式处理缺失值。\n4. 记住函数以调用者在 Ontology 上的权限运行，因此结果遵守安全规则。\n\n**类比：** 如果说行动类型是政府表格，那么函数就是办事员使用的计算器和规则手册：\"计算费用\"\"找出所有受影响的住户\"\"决定由哪个部门处理\"。\n\n**与其他工具对比：** 函数类似于无服务器函数(AWS Lambda、Azure Functions)或 Salesforce Apex，但它们原生接收 Ontology 对象，并在平台内进行版本管理和治理。在 Databricks 中，最接近的是 Unity Catalog 的 SQL 或 Python 函数，它们作用于表而不是相互链接的业务对象。"
+      }
+    },
+    {
+      "id": "s-rules-machinery",
+      "heading": {
+        "en": "Foundry Rules and Machinery: logic for alerts and processes",
+        "zh": "Foundry Rules 与 Machinery：告警与流程的逻辑"
+      },
+      "body": {
+        "en": "Not all logic belongs in code. Two applications let domain experts manage logic directly.\n\n**Foundry Rules** (previously known as **Taurus**) lets users manage complex business logic through a point-and-click, low-code interface. A **rule** is a set of **conditions** that together pick out particular rows of data; conditions apply to columns and range from simple filters to aggregations, joins and other operators. Rules can be applied to **datasets, objects and time series** for uses such as:\n\n- **Anti-money laundering**: flag suspicious transactions using per-transaction and aggregated metrics.\n- **Equipment monitoring**: raise alerts when sensor measurements reach certain values.\n- **Cohorting**: group customers or entities by rules, for targeted actions.\n\nThe key benefit is ownership: compliance analysts or reliability engineers can author and adjust thresholds themselves, with history and review, instead of filing tickets for engineers to change code.\n\n*Analogy:* a smoke-detector panel the building manager can configure: which rooms, what thresholds, who gets the alarm, without rewiring the building.\n\n**Machinery** models **processes**: business workflows, government operations or healthcare procedures where entities such as documents, equipment or people move through **states over time**. With Machinery you can:\n\n- **Mine** an existing process from external event logs to see how work really flows.\n- Define **performance metrics and expectations** to find bottlenecks.\n- Resolve inefficiencies with **AIP and automation**, including orchestrating several AI agents across a use case.\n- Build operational applications to supervise AIP workflows with real-time human intervention.\n\nDocs examples include insurance claims (filing to decision, with OCR and human approval), hospital patient journeys, purchase-to-pay and order-to-cash.\n\n*Analogy:* a subway map of your process. Stations are states, lines are allowed transitions, and Machinery shows where trains bunch up and where to add express service.\n\n**How they connect to the Ontology:** Rules produce alerts or categories that typically become objects (Alert, Cohort membership) that people triage in Workshop and act on with action types. Machinery works with objects whose states change, the transitions are usually actions, and process metrics feed back into decisions.\n\n**Compared with other tools:** Foundry Rules resembles a business rules engine (such as Drools or rule features in fraud platforms) but runs on governed platform data. Machinery resembles process mining tools like Celonis, combined with workflow orchestration and AI agents on the same data.",
+        "zh": "并非所有逻辑都应该写成代码。有两个应用让领域专家可以直接管理逻辑。\n\n**Foundry Rules**(原名 **Taurus**)让用户通过点选式的低代码界面管理复杂的业务逻辑。一条**规则 (rule)** 是一组**条件 (conditions)**，这些条件合在一起筛选出特定的数据行；条件作用于列，范围从简单过滤到聚合、连接和其他运算。规则可以应用于**数据集、对象和时间序列**，用途包括：\n\n- **反洗钱**：使用单笔交易指标和汇总指标标记可疑交易。\n- **设备监控**：当传感器读数达到特定值时发出告警。\n- **人群分组**：按规则对客户或实体分组，以便采取有针对性的行动。\n\n核心价值在于归属权：合规分析师或可靠性工程师可以自己编写和调整阈值，并保留历史和评审记录，而不必提工单让工程师改代码。\n\n*类比：* 一块楼宇经理可以自行配置的烟感面板：哪些房间、什么阈值、警报发给谁，无需重新布线。\n\n**Machinery** 用于建模**流程**：业务工作流、政府运作或医疗程序，其中文件、设备或人员等实体**随时间在不同状态之间流转**。借助 Machinery，你可以：\n\n- 从外部事件日志中**挖掘**现有流程，看清工作的真实流转方式。\n- 定义**绩效指标和预期**，找出瓶颈。\n- 借助 **AIP 和自动化**解决低效问题，包括在一个业务场景中编排多个 AI 智能体。\n- 构建运营应用，实时监督 AIP 工作流并允许人工干预。\n\n文档中的例子包括保险理赔(从报案到决定，包含 OCR 和人工审批)、医院患者就诊流程、采购到付款以及订单到收款。\n\n*类比：* 你的流程的地铁线路图。车站是状态，线路是允许的流转，Machinery 显示哪里列车拥堵、哪里应该加开快车。\n\n**与 Ontology 的关系：** Rules 产生的告警或分类通常会成为对象(Alert 告警、Cohort 分组成员)，由人们在 Workshop 中分诊，并通过行动类型处理。Machinery 处理状态会变化的对象，状态流转通常就是行动，流程指标再反馈到决策中。\n\n**与其他工具对比：** Foundry Rules 类似于业务规则引擎(如 Drools 或反欺诈平台中的规则功能)，但运行在受治理的平台数据上。Machinery 类似于 Celonis 这样的流程挖掘工具，再结合同一份数据上的工作流编排和 AI 智能体。"
+      }
+    },
+    {
+      "id": "s-permissions",
+      "heading": {
+        "en": "Object permissioning: who sees and changes what",
+        "zh": "对象权限：谁能看到、谁能修改"
+      },
+      "body": {
+        "en": "The Ontology supports granular security for every entity: object types, link types and action types, and also the objects and links themselves. Palantir's docs split this into two levels.\n\n**1. Ontology resources (the schema).** Object types, link types and action types describe the shape of the Ontology: names, property names, data types, descriptions. **Ontology roles** grant who can view or edit these definitions, at the Ontology level or on individual resources. This is about who may **design** the model.\n\n**2. Objects and links (the data).** The actual primary keys and property values. Access here is driven by the security of the backing data plus Ontology-level policies:\n\n- If you cannot see the backing dataset (because of Project roles, Organizations or markings), you generally cannot see the objects.\n- **Object security policies** and **restricted views** let you filter which objects (rows) and which properties (columns) a user sees based on their attributes, for example managers see only their own team's employees, or regional staff see only their region's sites.\n- **Action permissions** (via submission criteria and roles) decide who can change objects, separately from who can view them.\n\n**A layered example:**\n\n- A Finance analyst can **view** Invoice objects for their business unit (object security policy).\n- Only Finance managers can **apply** the \"Approve invoice\" action (submission criteria).\n- Only the Ontology team can **edit** the Invoice object type definition (Ontology roles).\n- The bank account property is hidden from everyone except Treasury (property-level restriction, plus a marking on the source).\n\n**Why this matters for AI:** AIP agents act through the same permissions. An agent working on behalf of a user sees only what that user can see and can only use the actions it has been given. That is how Palantir can let AI near operational data responsibly.\n\n**Analogy:** a city where the registry office decides who may create new building types (schema), building owners decide who has keys to each building (object visibility), and the permit office decides who may file which renovation forms (actions).\n\n**Compared with other tools:** Salesforce has a similar split between object-level, field-level and record-level sharing. Databricks Unity Catalog offers table privileges, row filters and column masks. Palantir combines these ideas and adds mandatory markings that propagate from source data into objects, plus action-level governance.",
+        "zh": "Ontology 为每一种实体提供细粒度的安全控制：对象类型、链接类型和行动类型，以及对象和链接本身。Palantir 文档把它分成两个层面。\n\n**1. Ontology 资源(模式)。** 对象类型、链接类型和行动类型描述了 Ontology 的形状：名称、属性名、数据类型、描述。**Ontology 角色**决定谁可以查看或编辑这些定义，可以在整个 Ontology 层面授予，也可以在单个资源上授予。这关乎谁可以**设计**模型。\n\n**2. 对象和链接(数据)。** 即实际的主键和属性值。这里的访问权限由底层数据的安全设置加上 Ontology 层面的策略决定：\n\n- 如果你看不到底层数据集(由于项目角色、组织或标记)，通常也就看不到这些对象。\n- **对象安全策略 (object security policies)** 和**受限视图 (restricted views)** 可以根据用户属性筛选他能看到哪些对象(行)和哪些属性(列)，例如经理只能看到自己团队的员工，区域员工只能看到本区域的站点。\n- **行动权限**(通过提交条件和角色)决定谁可以修改对象，这与谁可以查看对象是分开的。\n\n**一个分层示例：**\n\n- 财务分析师可以**查看**本业务单元的 Invoice(发票)对象(对象安全策略)。\n- 只有财务经理可以**执行**\"批准发票\"行动(提交条件)。\n- 只有本体团队可以**编辑** Invoice 对象类型的定义(Ontology 角色)。\n- 银行账号属性对除资金部以外的所有人隐藏(属性级限制，加上源数据上的标记)。\n\n**为什么这对 AI 很重要：** AIP 智能体通过同样的权限执行操作。代表某个用户工作的智能体只能看到该用户能看到的内容，也只能使用被授予的行动。这正是 Palantir 能让 AI 负责任地接触运营数据的原因。\n\n**类比：** 一座城市里，登记处决定谁可以创建新的建筑类型(模式)，楼主决定谁有每栋楼的钥匙(对象可见性)，许可证办公室决定谁可以提交哪种翻修表格(行动)。\n\n**与其他工具对比：** Salesforce 也有类似的划分：对象级、字段级和记录级共享。Databricks Unity Catalog 提供表权限、行过滤和列掩码。Palantir 结合了这些思路，并增加了从源数据传播到对象的强制性标记，以及行动层面的治理。"
+      }
+    },
+    {
+      "id": "s-vertex-map",
+      "heading": {
+        "en": "Vertex and Map: seeing systems and geography",
+        "zh": "Vertex 与 Map：看清系统与地理"
+      },
+      "body": {
+        "en": "Once the Ontology models your world, two applications help you see it in ways tables cannot.\n\n**Vertex** lets you **visualize and quantify cause and effect** across the digital twin. You explore existing **system graphs** curated by your organization, or build new ones, to:\n\n- **Bring transparency**: a live view of your whole network across functional silos (for example suppliers, plants, distribution centres and customers).\n- **Focus on what matters**: central alerting on top risks and opportunities and how they influence targets.\n- **Simulate the future**: combine analytics and operations to find the most impactful changes. Palantir's platform overview highlights Vertex for **scenarios**: making changes on a branch of the Ontology to project cascading consequences before committing.\n- **Learn and optimize**: improve data clarity and model accuracy over time.\n\n*Analogy:* a model railway of your supply chain where you can close one station and watch how delays ripple through the network, before doing it for real.\n\n**Map** provides geospatial and temporal analysis:\n\n- Explore connections between geospatial objects and traverse physical networks (pipelines, roads, power lines).\n- Search geospatially using bounding boxes and polygon intersections.\n- Visualize high-scale vector data, satellite imagery, movement paths over time and events.\n- Draw shapes and perform geospatial actions.\n- Build geospatial applications from **map templates**.\n\nMap renders in Web Mercator and expects coordinates in WGS 84 latitude and longitude, so make sure geospatial properties are prepared accordingly in the pipeline.\n\n*Analogy:* the city's live control-room wall map, where every vehicle, incident and asset is a clickable object.\n\n**Related specialist capability:** **Dynamic Scheduling** uses the Ontology to model resources, constraints and interdependencies for scheduling and resource allocation (staff rosters, logistics, manufacturing), with interactive tools and recommendations.\n\n**When to use which:**\n\n| Need | Use |\n|---|---|\n| \"If this plant goes down, what happens to deliveries?\" | Vertex |\n| \"Which assets are within 5 km of this storm?\" | Map |\n| \"Who should work which shift given constraints?\" | Dynamic Scheduling |\n| \"Show me everything about this one asset\" | Object View / Object Explorer |\n\n**Compared with other tools:** Vertex resembles supply chain digital twin and simulation tools (such as anyLogistix or o9-style network views) but runs directly on your Ontology. Map resembles Esri ArcGIS for operational mapping, with objects and actions built in rather than layers alone.",
+        "zh": "一旦 Ontology 建模了你的世界，有两个应用能帮你以表格无法做到的方式看清它。\n\n**Vertex** 让你在数字孪生中**可视化并量化因果关系**。你可以浏览组织已策划好的**系统图 (system graphs)**，或构建新的系统图，用于：\n\n- **带来透明度**：跨职能孤岛的整个网络的实时视图(例如供应商、工厂、配送中心和客户)。\n- **聚焦关键**：集中告警最重要的风险和机会，以及它们如何影响目标。\n- **模拟未来**：结合分析与运营，找出影响最大的改变。Palantir 平台概览特别提到 Vertex 用于**场景 (scenarios)**：在 Ontology 的一个分支上做修改，在提交之前预估连锁后果。\n- **学习与优化**：随着时间推移提升数据清晰度和模型准确度。\n\n*类比：* 你的供应链的模型铁路，你可以先关闭一个车站，观察延误如何在整个网络中扩散，然后再决定是否真的这么做。\n\n**Map(地图)** 提供地理空间和时间分析：\n\n- 探索地理空间对象之间的联系，遍历物理网络(管道、道路、输电线路)。\n- 使用边界框和多边形相交进行地理空间搜索。\n- 可视化大规模矢量数据、卫星影像、随时间变化的移动轨迹以及事件。\n- 绘制图形并执行地理空间行动。\n- 基于**地图模板**构建地理空间应用。\n\nMap 使用 Web Mercator 投影渲染，并要求坐标为 WGS 84 经纬度，因此要确保在管道中按此准备好地理空间属性。\n\n*类比：* 城市控制室墙上的实时地图，每一辆车、每一起事件、每一项资产都是可点击的对象。\n\n**相关的专业能力：** **Dynamic Scheduling(动态排程)** 利用 Ontology 建模资源、约束和相互依赖关系，用于排班和资源分配(员工排班、物流、制造)，并提供交互式工具和建议。\n\n**何时用哪个：**\n\n| 需求 | 使用 |\n|---|---|\n| \"如果这家工厂停产，交付会怎样？\" | Vertex |\n| \"哪些资产在这场风暴 5 公里范围内？\" | Map |\n| \"在各种约束下，谁该上哪个班？\" | Dynamic Scheduling |\n| \"给我看这一项资产的全部信息\" | Object View / Object Explorer |\n\n**与其他工具对比：** Vertex 类似于供应链数字孪生和仿真工具(如 anyLogistix 或 o9 风格的网络视图)，但直接运行在你的 Ontology 上。Map 类似于用于运营制图的 Esri ArcGIS，但内置了对象和行动，而不只是图层。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Ontology Manager (OMA) is where object, link, action and function types are defined, branched and observed.",
+      "zh": "Ontology Manager(OMA)是定义、分支管理和观测对象类型、链接类型、行动类型和函数类型的地方。"
+    },
+    {
+      "en": "Good object types have stable primary keys, recognizable titles, business names and descriptions; model events as objects and prefer links over copied columns.",
+      "zh": "好的对象类型有稳定的主键、易认的标题、业务化的名称和描述；把事件建模为对象，用链接代替复制列。"
+    },
+    {
+      "en": "Action types capture one business verb with parameters, rules, submission criteria and side effects, enforced in every app.",
+      "zh": "行动类型用参数、规则、提交条件和副作用捕捉一个业务动作，并在每个应用中强制执行。"
+    },
+    {
+      "en": "Functions run server-side in TypeScript (v1, v2) or Python, power derived columns, metrics and function-backed actions, and are versioned.",
+      "zh": "函数在服务端以 TypeScript(v1、v2)或 Python 运行，驱动派生列、指标和函数支撑的行动，并有版本管理。"
+    },
+    {
+      "en": "Foundry Rules (formerly Taurus) lets experts author low-code rules on datasets, objects and time series.",
+      "zh": "Foundry Rules(原名 Taurus)让专家在数据集、对象和时间序列上编写低代码规则。"
+    },
+    {
+      "en": "Machinery models processes as state changes over time, with mining, metrics and AIP orchestration.",
+      "zh": "Machinery 把流程建模为随时间变化的状态，支持流程挖掘、指标和 AIP 编排。"
+    },
+    {
+      "en": "Permissions apply at two levels: Ontology resources (schema) and objects and links (data); actions add a separate layer for who may change data.",
+      "zh": "权限作用于两个层面：Ontology 资源(模式)以及对象和链接(数据)；行动则增加了一层，规定谁可以修改数据。"
+    },
+    {
+      "en": "Vertex shows cause and effect and scenarios; Map handles geospatial and temporal analysis.",
+      "zh": "Vertex 展示因果关系和场景；Map 处理地理空间和时间分析。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Trap: \"Use the customer name as the primary key.\" Names change and repeat; choose a stable, unique identifier so links and edits survive rebuilds.",
+      "zh": "误区：\"用客户名称作主键。\"名称会变化也会重复；应选择稳定唯一的标识符，让链接和编辑在重建后依然有效。"
+    },
+    {
+      "en": "Trap: \"Mirror every ERP table as an object type.\" Model how the business thinks; shape source tables into meaningful entities and events in the pipeline.",
+      "zh": "误区：\"把每张 ERP 表都照搬成对象类型。\"应按业务的思考方式建模；在管道中把源表整形为有意义的实体和事件。"
+    },
+    {
+      "en": "Trap: \"One giant action that does everything.\" Keep each action focused on one verb; use function-backed actions only when logic truly needs code.",
+      "zh": "误区：\"做一个包办一切的巨型行动。\"让每个行动聚焦一个动作；只有逻辑确实需要代码时才使用函数支撑的行动。"
+    },
+    {
+      "en": "Trap: \"If users can see an object, they can edit it.\" Viewing is governed by data permissions and policies; editing is governed separately by action permissions and submission criteria.",
+      "zh": "误区：\"能看到对象就能编辑它。\"查看由数据权限和策略控制；编辑则由行动权限和提交条件单独控制。"
+    },
+    {
+      "en": "Trap: \"Thresholds belong in code.\" For alert logic that experts tune often, Foundry Rules lets them own and adjust it without engineering tickets.",
+      "zh": "误区：\"阈值应该写在代码里。\"对于专家需要经常调整的告警逻辑，Foundry Rules 让他们自己掌控和调整，无需提工程工单。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Where should this logic live?",
+        "zh": "这段逻辑应该放在哪里？"
+      },
+      "columns": [
+        {
+          "en": "Option",
+          "zh": "选项"
+        },
+        {
+          "en": "Best for",
+          "zh": "最适合"
+        },
+        {
+          "en": "Who maintains it",
+          "zh": "谁来维护"
+        },
+        {
+          "en": "Analogy",
+          "zh": "类比"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Action rules",
+              "zh": "行动规则"
+            },
+            {
+              "en": "Simple, declarative edits from one user decision",
+              "zh": "一个用户决策引发的简单、声明式编辑"
+            },
+            {
+              "en": "Ontology builders",
+              "zh": "本体构建者"
+            },
+            {
+              "en": "Instructions printed on a form",
+              "zh": "印在表格上的办理说明"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Functions",
+              "zh": "函数"
+            },
+            {
+              "en": "Complex calculations, multi-object edits, external calls",
+              "zh": "复杂计算、多对象编辑、外部调用"
+            },
+            {
+              "en": "Developers",
+              "zh": "开发者"
+            },
+            {
+              "en": "The clerk's calculator and rulebook",
+              "zh": "办事员的计算器和规则手册"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Foundry Rules",
+              "zh": "Foundry Rules"
+            },
+            {
+              "en": "Alerting and categorization thresholds experts tune",
+              "zh": "专家需要调整的告警和分类阈值"
+            },
+            {
+              "en": "Domain experts",
+              "zh": "领域专家"
+            },
+            {
+              "en": "A configurable smoke-detector panel",
+              "zh": "可配置的烟感面板"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Pipeline transforms",
+              "zh": "管道转换"
+            },
+            {
+              "en": "Batch derivations needed by many consumers",
+              "zh": "许多使用方都需要的批量派生"
+            },
+            {
+              "en": "Data engineers",
+              "zh": "数据工程师"
+            },
+            {
+              "en": "Prep work in the central kitchen",
+              "zh": "中央厨房里的备料"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "AIP Logic",
+              "zh": "AIP Logic"
+            },
+            {
+              "en": "LLM-powered classification, extraction, drafting",
+              "zh": "基于大模型的分类、抽取、起草"
+            },
+            {
+              "en": "AI builders",
+              "zh": "AI 构建者"
+            },
+            {
+              "en": "A smart assistant drafting proposals",
+              "zh": "起草提案的智能助理"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Ontology building compared with other platforms",
+        "zh": "Ontology 构建与其他平台对比"
+      },
+      "columns": [
+        {
+          "en": "Concept",
+          "zh": "概念"
+        },
+        {
+          "en": "Palantir",
+          "zh": "Palantir"
+        },
+        {
+          "en": "Salesforce",
+          "zh": "Salesforce"
+        },
+        {
+          "en": "Databricks",
+          "zh": "Databricks"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Business entity",
+              "zh": "业务实体"
+            },
+            {
+              "en": "Object type backed by pipeline data",
+              "zh": "由管道数据支撑的对象类型"
+            },
+            {
+              "en": "Custom object with records",
+              "zh": "带记录的自定义对象"
+            },
+            {
+              "en": "Table in Unity Catalog",
+              "zh": "Unity Catalog 中的表"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Relationship",
+              "zh": "关系"
+            },
+            {
+              "en": "Link type with cardinality",
+              "zh": "带基数的链接类型"
+            },
+            {
+              "en": "Lookup / master-detail field",
+              "zh": "查找/主从字段"
+            },
+            {
+              "en": "Foreign keys, joins",
+              "zh": "外键、连接"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Governed change",
+              "zh": "受治理的变更"
+            },
+            {
+              "en": "Action type",
+              "zh": "行动类型"
+            },
+            {
+              "en": "Flow, validation rules",
+              "zh": "Flow、验证规则"
+            },
+            {
+              "en": "Custom app writing to tables",
+              "zh": "自建应用写入表"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Server logic",
+              "zh": "服务端逻辑"
+            },
+            {
+              "en": "Functions (TS/Python)",
+              "zh": "函数(TS/Python)"
+            },
+            {
+              "en": "Apex",
+              "zh": "Apex"
+            },
+            {
+              "en": "UC functions, jobs",
+              "zh": "UC 函数、作业"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Row/field security",
+              "zh": "行/字段安全"
+            },
+            {
+              "en": "Object security policies, markings",
+              "zh": "对象安全策略、标记"
+            },
+            {
+              "en": "Sharing rules, field-level security",
+              "zh": "共享规则、字段级安全"
+            },
+            {
+              "en": "Row filters, column masks",
+              "zh": "行过滤、列掩码"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Building the Ontology for a use case",
+      "zh": "为业务场景构建 Ontology"
+    },
+    "caption": {
+      "en": "From a clean dataset to object types, links, actions and logic, governed by permissions and used by apps and AI.",
+      "zh": "从干净的数据集到对象类型、链接、行动和逻辑，由权限治理，并供应用和 AI 使用。"
+    },
+    "nodes": [
+      {
+        "id": "ds",
+        "label": {
+          "en": "Ontology-backing dataset",
+          "zh": "支撑 Ontology 的数据集"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "app": "transforms"
+      },
+      {
+        "id": "ot",
+        "label": {
+          "en": "Object types + properties",
+          "zh": "对象类型与属性"
+        },
+        "x": 360,
+        "y": 160,
+        "kind": "data",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Primary key, title, types.",
+          "zh": "主键、标题、类型。"
+        }
+      },
+      {
+        "id": "lt",
+        "label": {
+          "en": "Link types + interfaces",
+          "zh": "链接类型与接口"
+        },
+        "x": 600,
+        "y": 160,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "at",
+        "label": {
+          "en": "Action types",
+          "zh": "行动类型"
+        },
+        "x": 360,
+        "y": 440,
+        "kind": "decision",
+        "app": "action-types",
+        "note": {
+          "en": "Rules, criteria, side effects.",
+          "zh": "规则、条件、副作用。"
+        }
+      },
+      {
+        "id": "fn",
+        "label": {
+          "en": "Functions (TS / Python)",
+          "zh": "函数(TS / Python)"
+        },
+        "x": 600,
+        "y": 440,
+        "kind": "ai",
+        "app": "functions"
+      },
+      {
+        "id": "rules",
+        "label": {
+          "en": "Foundry Rules",
+          "zh": "Foundry Rules"
+        },
+        "x": 840,
+        "y": 440,
+        "kind": "app",
+        "app": "foundry-rules",
+        "note": {
+          "en": "Low-code alert logic.",
+          "zh": "低代码告警逻辑。"
+        }
+      },
+      {
+        "id": "perm",
+        "label": {
+          "en": "Object permissioning",
+          "zh": "对象权限"
+        },
+        "x": 840,
+        "y": 160,
+        "kind": "app",
+        "app": "object-permissioning"
+      },
+      {
+        "id": "use",
+        "label": {
+          "en": "Workshop, Vertex, Map, AIP",
+          "zh": "Workshop、Vertex、Map、AIP"
+        },
+        "x": 840,
+        "y": 300,
+        "kind": "app",
+        "app": "vertex"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ds",
+        "to": "ot",
+        "label": {
+          "en": "back",
+          "zh": "支撑"
+        },
+        "dashed": false
+      },
+      {
+        "from": "ot",
+        "to": "lt",
+        "label": {
+          "en": "relate",
+          "zh": "关联"
+        },
+        "dashed": false
+      },
+      {
+        "from": "ot",
+        "to": "at",
+        "label": {
+          "en": "make operational",
+          "zh": "使其可操作"
+        },
+        "dashed": false
+      },
+      {
+        "from": "fn",
+        "to": "at",
+        "label": {
+          "en": "function-backed",
+          "zh": "函数支撑"
+        },
+        "dashed": false
+      },
+      {
+        "from": "rules",
+        "to": "use",
+        "label": {
+          "en": "alerts",
+          "zh": "告警"
+        },
+        "dashed": false
+      },
+      {
+        "from": "lt",
+        "to": "use",
+        "label": {
+          "en": "traverse",
+          "zh": "遍历"
+        },
+        "dashed": false
+      },
+      {
+        "from": "perm",
+        "to": "use",
+        "label": {
+          "en": "filters",
+          "zh": "过滤"
+        },
+        "dashed": true
+      },
+      {
+        "from": "at",
+        "to": "use",
+        "label": {
+          "en": "governed edits",
+          "zh": "受治理的编辑"
+        },
+        "dashed": false
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "ds",
+          "ot"
+        ],
+        "text": {
+          "en": "Create object types from clean datasets: choose primary key, title and property types.",
+          "zh": "从干净数据集创建对象类型：选择主键、标题和属性类型。"
+        }
+      },
+      {
+        "nodes": [
+          "lt"
+        ],
+        "text": {
+          "en": "Add link types and, where shapes repeat, interfaces.",
+          "zh": "添加链接类型，并在形状重复时使用接口。"
+        }
+      },
+      {
+        "nodes": [
+          "at",
+          "fn"
+        ],
+        "text": {
+          "en": "Define action types; use functions for complex logic and function-backed actions.",
+          "zh": "定义行动类型；复杂逻辑使用函数和函数支撑的行动。"
+        }
+      },
+      {
+        "nodes": [
+          "rules"
+        ],
+        "text": {
+          "en": "Let domain experts manage alert and categorization logic in Foundry Rules.",
+          "zh": "让领域专家在 Foundry Rules 中管理告警和分类逻辑。"
+        }
+      },
+      {
+        "nodes": [
+          "perm",
+          "use"
+        ],
+        "text": {
+          "en": "Permissions filter what each user and agent sees and does in apps like Workshop, Vertex and Map.",
+          "zh": "权限过滤每个用户和智能体在 Workshop、Vertex、Map 等应用中能看到和能做的事。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Designing an action type, step by step",
+        "zh": "分步设计一个行动类型"
+      },
+      "caption": {
+        "en": "Start from the business verb and end with a tested, observable action.",
+        "zh": "从业务动作出发，最终得到一个经过测试、可观测的行动。"
+      },
+      "nodes": [
+        {
+          "id": "verb",
+          "label": {
+            "en": "Name the business verb",
+            "zh": "确定业务动作"
+          },
+          "x": 140,
+          "y": 120,
+          "kind": "decision",
+          "note": {
+            "en": "For example \"Approve invoice\".",
+            "zh": "例如\"批准发票\"。"
+          }
+        },
+        {
+          "id": "params",
+          "label": {
+            "en": "Choose parameters",
+            "zh": "选择参数"
+          },
+          "x": 380,
+          "y": 120,
+          "kind": "app",
+          "app": "action-types",
+          "note": {
+            "en": "Prefill from selected object.",
+            "zh": "从选中对象预填。"
+          }
+        },
+        {
+          "id": "rules",
+          "label": {
+            "en": "Write rules or a function",
+            "zh": "编写规则或函数"
+          },
+          "x": 620,
+          "y": 120,
+          "kind": "ai",
+          "app": "functions"
+        },
+        {
+          "id": "crit",
+          "label": {
+            "en": "Add submission criteria",
+            "zh": "添加提交条件"
+          },
+          "x": 860,
+          "y": 120,
+          "kind": "decision",
+          "app": "action-types",
+          "note": {
+            "en": "User and object conditions.",
+            "zh": "用户和对象条件。"
+          }
+        },
+        {
+          "id": "side",
+          "label": {
+            "en": "Add side effects",
+            "zh": "添加副作用"
+          },
+          "x": 860,
+          "y": 320,
+          "kind": "external",
+          "note": {
+            "en": "Notifications, webhooks.",
+            "zh": "通知、webhook。"
+          }
+        },
+        {
+          "id": "branch",
+          "label": {
+            "en": "Test on a branch",
+            "zh": "在分支上测试"
+          },
+          "x": 620,
+          "y": 320,
+          "kind": "app",
+          "app": "global-branching"
+        },
+        {
+          "id": "ship",
+          "label": {
+            "en": "Use in apps + agents",
+            "zh": "在应用和智能体中使用"
+          },
+          "x": 380,
+          "y": 320,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "obs",
+          "label": {
+            "en": "Watch observability",
+            "zh": "关注可观测性"
+          },
+          "x": 140,
+          "y": 320,
+          "kind": "data",
+          "app": "ontology-manager"
+        }
+      ],
+      "edges": [
+        {
+          "from": "verb",
+          "to": "params",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "params",
+          "to": "rules",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "rules",
+          "to": "crit",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "crit",
+          "to": "side",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "side",
+          "to": "branch",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "branch",
+          "to": "ship",
+          "label": {
+            "en": "merge",
+            "zh": "合并"
+          },
+          "dashed": false
+        },
+        {
+          "from": "ship",
+          "to": "obs",
+          "label": {
+            "en": "monitor",
+            "zh": "监控"
+          },
+          "dashed": false
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "verb",
+            "params"
+          ],
+          "text": {
+            "en": "Name the business verb and ask only for the inputs it really needs.",
+            "zh": "确定业务动作，只索取真正需要的输入。"
+          }
+        },
+        {
+          "nodes": [
+            "rules",
+            "crit"
+          ],
+          "text": {
+            "en": "Write the edits as rules (or a function) and guard them with submission criteria.",
+            "zh": "把编辑写成规则(或函数)，并用提交条件加以保护。"
+          }
+        },
+        {
+          "nodes": [
+            "side"
+          ],
+          "text": {
+            "en": "Add notifications and webhooks so the decision reaches people and systems.",
+            "zh": "添加通知和 webhook，让决策到达相关人员和系统。"
+          }
+        },
+        {
+          "nodes": [
+            "branch",
+            "ship"
+          ],
+          "text": {
+            "en": "Test on a branch, then merge and use the action in Workshop, OSDK apps and agents.",
+            "zh": "在分支上测试，然后合并，并在 Workshop、OSDK 应用和智能体中使用该行动。"
+          }
+        },
+        {
+          "nodes": [
+            "obs"
+          ],
+          "text": {
+            "en": "Watch the Observability page for failures and usage.",
+            "zh": "在可观测性页面关注失败情况和使用量。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Rules to alerts to action",
+        "zh": "从规则到告警再到行动"
+      },
+      "caption": {
+        "en": "Domain experts author rules; alerts become objects; people act through action types.",
+        "zh": "领域专家编写规则；告警成为对象；人们通过行动类型处理。"
+      },
+      "nodes": [
+        {
+          "id": "data",
+          "label": {
+            "en": "Transactions + sensors",
+            "zh": "交易与传感器数据"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "data",
+          "app": "pipeline-builder"
+        },
+        {
+          "id": "rule",
+          "label": {
+            "en": "Foundry Rules conditions",
+            "zh": "Foundry Rules 条件"
+          },
+          "x": 380,
+          "y": 180,
+          "kind": "app",
+          "app": "foundry-rules"
+        },
+        {
+          "id": "alert",
+          "label": {
+            "en": "Alert objects",
+            "zh": "Alert 告警对象"
+          },
+          "x": 620,
+          "y": 180,
+          "kind": "data",
+          "app": "ontology"
+        },
+        {
+          "id": "inbox",
+          "label": {
+            "en": "Workshop triage inbox",
+            "zh": "Workshop 分诊收件箱"
+          },
+          "x": 860,
+          "y": 300,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "act",
+          "label": {
+            "en": "Escalate / dismiss action",
+            "zh": "升级/驳回行动"
+          },
+          "x": 620,
+          "y": 440,
+          "kind": "decision",
+          "app": "action-types"
+        },
+        {
+          "id": "proc",
+          "label": {
+            "en": "Process metrics",
+            "zh": "流程指标"
+          },
+          "x": 380,
+          "y": 440,
+          "kind": "app",
+          "app": "machinery",
+          "note": {
+            "en": "Time to resolve, bottlenecks.",
+            "zh": "处理时长、瓶颈。"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "data",
+          "to": "rule",
+          "label": {
+            "en": "evaluate",
+            "zh": "评估"
+          },
+          "dashed": false
+        },
+        {
+          "from": "rule",
+          "to": "alert",
+          "label": {
+            "en": "matches",
+            "zh": "命中"
+          },
+          "dashed": false
+        },
+        {
+          "from": "alert",
+          "to": "inbox",
+          "label": {
+            "en": "triage",
+            "zh": "分诊"
+          },
+          "dashed": false
+        },
+        {
+          "from": "inbox",
+          "to": "act",
+          "label": {
+            "en": "decide",
+            "zh": "决策"
+          },
+          "dashed": false
+        },
+        {
+          "from": "act",
+          "to": "proc",
+          "label": {
+            "en": "state change",
+            "zh": "状态变化"
+          },
+          "dashed": false
+        },
+        {
+          "from": "proc",
+          "to": "rule",
+          "label": {
+            "en": "tune thresholds",
+            "zh": "调整阈值"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "data",
+            "rule"
+          ],
+          "text": {
+            "en": "Rules authored by domain experts evaluate transactions or sensor data.",
+            "zh": "由领域专家编写的规则对交易或传感器数据进行评估。"
+          }
+        },
+        {
+          "nodes": [
+            "alert"
+          ],
+          "text": {
+            "en": "Matches become Alert objects in the Ontology.",
+            "zh": "命中的结果成为 Ontology 中的 Alert 对象。"
+          }
+        },
+        {
+          "nodes": [
+            "inbox",
+            "act"
+          ],
+          "text": {
+            "en": "Analysts triage alerts in a Workshop inbox and apply actions.",
+            "zh": "分析师在 Workshop 收件箱中分诊告警并执行行动。"
+          }
+        },
+        {
+          "nodes": [
+            "proc"
+          ],
+          "text": {
+            "en": "Machinery-style process metrics show bottlenecks, and experts tune the rules.",
+            "zh": "Machinery 式的流程指标揭示瓶颈，专家据此调整规则。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Meridian Water models pipe maintenance",
+      "zh": "Meridian Water 为管网维修建模"
+    },
+    "context": {
+      "en": "Meridian Water is a fictional utility with 40,000 pipe segments. Clean datasets for pipes, sensors, work orders and crews already exist in an Ontology Project. The goal is an Ontology that lets supervisors spot risky pipes, dispatch crews and track repairs.",
+      "zh": "Meridian Water 是一家虚构的公用事业公司，拥有 40,000 段管道。管道、传感器、工单和维修班组的干净数据集已经在本体项目中准备好。目标是构建一个 Ontology，让主管能发现高风险管道、派遣班组并跟踪维修进度。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Object types.** In Ontology Manager, the team creates Pipe Segment (primary key: segment_id; title: street plus segment number; geoshape property), Sensor, Work Order and Crew, with business-friendly names and descriptions, grouped under \"Network Maintenance\".",
+        "zh": "**对象类型。** 团队在 Ontology Manager 中创建 Pipe Segment(管段，主键 segment_id，标题为街道名加段号，带地理形状属性)、Sensor(传感器)、Work Order(工单)和 Crew(班组)，使用业务化的名称和描述，并归入\"管网维修\"分组。"
+      },
+      {
+        "en": "**Links and an interface.** Pipe Segment has many Sensors and many Work Orders; Work Order is assigned to one Crew. Pipes, valves and pumps implement a Network Asset interface so one map and one action cover all three.",
+        "zh": "**链接与接口。** 一个 Pipe Segment 有多个 Sensor 和多个 Work Order；一个 Work Order 分配给一个 Crew。管道、阀门和水泵都实现 Network Asset(管网资产)接口，让一张地图和一个行动覆盖三者。"
+      },
+      {
+        "en": "**Rules.** Reliability engineers create a Foundry Rules rule: pressure drop above a threshold over 30 minutes on any sensor creates a Leak Alert. They adjust the threshold themselves after the first week.",
+        "zh": "**规则。** 可靠性工程师在 Foundry Rules 中创建一条规则：任何传感器在 30 分钟内压降超过阈值即生成 Leak Alert(漏损告警)。第一周后，他们自行调整了阈值。"
+      },
+      {
+        "en": "**Actions.** \"Create work order from alert\" (prefilled from the alert, links to the pipe), \"Dispatch crew\" (submission criteria: crew must be available and the user a supervisor; side effect: notify the crew lead and call the field-service system webhook) and \"Close work order\" (requires a repair note).",
+        "zh": "**行动。** \"从告警创建工单\"(从告警预填，并链接到管段)、\"派遣班组\"(提交条件：班组必须空闲且用户为主管；副作用：通知班组长并调用外勤服务系统的 webhook)和\"关闭工单\"(必须填写维修说明)。"
+      },
+      {
+        "en": "**Functions.** A TypeScript function computes a risk score per pipe from age, material, recent alerts and repair history, shown as a function-backed column and used to sort the supervisor's list.",
+        "zh": "**函数。** 一个 TypeScript 函数根据管龄、材质、近期告警和维修历史计算每段管道的风险评分，以函数支撑列的形式展示，并用于对主管的列表排序。"
+      },
+      {
+        "en": "**Permissions, map and scenarios.** An object security policy limits each regional supervisor to their region's pipes. Map shows alerts and crews live. In Vertex, planners simulate closing a main to see which districts lose pressure before scheduling the repair.",
+        "zh": "**权限、地图与场景。** 对象安全策略把每位区域主管的可见范围限制在本区域的管道内。Map 实时显示告警和班组位置。规划人员在 Vertex 中模拟关闭一条主管道，先看清哪些片区会失压，再安排维修。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "p05-c1",
+      "front": {
+        "en": "What is Ontology Manager also called?",
+        "zh": "Ontology Manager 又叫什么？"
+      },
+      "back": {
+        "en": "The Ontology Management Application (OMA).",
+        "zh": "Ontology Management Application(OMA)。"
+      }
+    },
+    {
+      "id": "p05-c2",
+      "front": {
+        "en": "What should a good primary key be?",
+        "zh": "一个好的主键应该具备什么特点？"
+      },
+      "back": {
+        "en": "Unique per object and stable over time, so links and user edits survive rebuilds.",
+        "zh": "每个对象唯一且长期稳定，这样链接和用户编辑在重建后依然有效。"
+      }
+    },
+    {
+      "id": "p05-c3",
+      "front": {
+        "en": "What does an action type's Observability page show?",
+        "zh": "行动类型的可观测性页面显示什么？"
+      },
+      "back": {
+        "en": "Near real-time usage over the last 30 days and any monitoring rules and their status.",
+        "zh": "过去 30 天近实时的使用情况，以及已定义的监控规则及其状态。"
+      }
+    },
+    {
+      "id": "p05-c4",
+      "front": {
+        "en": "Give two examples of submission criteria.",
+        "zh": "举两个提交条件的例子。"
+      },
+      "back": {
+        "en": "User conditions (only Finance managers) and object/parameter conditions (only if status is Open).",
+        "zh": "用户条件(仅限财务经理)和对象/参数条件(仅当状态为未关闭)。"
+      }
+    },
+    {
+      "id": "p05-c5",
+      "front": {
+        "en": "Which function language can run inside Pipeline Builder?",
+        "zh": "哪种函数语言可以在 Pipeline Builder 中运行？"
+      },
+      "back": {
+        "en": "Python (as a sidecar).",
+        "zh": "Python(作为 sidecar)。"
+      }
+    },
+    {
+      "id": "p05-c6",
+      "front": {
+        "en": "What is a function-backed column?",
+        "zh": "什么是函数支撑列？"
+      },
+      "back": {
+        "en": "A derived column in a Workshop table computed on the fly by a function for the objects shown.",
+        "zh": "Workshop 表格中由函数为所显示对象即时计算的派生列。"
+      }
+    },
+    {
+      "id": "p05-c7",
+      "front": {
+        "en": "What was Foundry Rules previously called, and what is a rule?",
+        "zh": "Foundry Rules 原名是什么？什么是规则？"
+      },
+      "back": {
+        "en": "Taurus; a rule is a set of conditions that together pick out particular rows of data.",
+        "zh": "Taurus；规则是一组共同筛选出特定数据行的条件。"
+      }
+    },
+    {
+      "id": "p05-c8",
+      "front": {
+        "en": "What does Machinery model?",
+        "zh": "Machinery 建模什么？"
+      },
+      "back": {
+        "en": "Processes in which entities move through states over time, with process mining, metrics and AIP orchestration.",
+        "zh": "实体随时间在状态之间流转的流程，支持流程挖掘、指标和 AIP 编排。"
+      }
+    },
+    {
+      "id": "p05-c9",
+      "front": {
+        "en": "What are the two levels of Ontology permissions?",
+        "zh": "Ontology 权限分为哪两个层面？"
+      },
+      "back": {
+        "en": "Ontology resources (object, link and action type definitions) and objects and links (the data).",
+        "zh": "Ontology 资源(对象、链接和行动类型的定义)以及对象和链接(数据)。"
+      }
+    },
+    {
+      "id": "p05-c10",
+      "front": {
+        "en": "What is Vertex for?",
+        "zh": "Vertex 用于什么？"
+      },
+      "back": {
+        "en": "Visualizing and quantifying cause and effect across the digital twin with system graphs and simulating scenarios.",
+        "zh": "借助系统图在数字孪生中可视化并量化因果关系，并模拟场景。"
+      }
+    },
+    {
+      "id": "p05-c11",
+      "front": {
+        "en": "Which coordinate system does Map expect?",
+        "zh": "Map 要求使用哪种坐标系？"
+      },
+      "back": {
+        "en": "WGS 84 latitude and longitude (rendered in Web Mercator).",
+        "zh": "WGS 84 经纬度(以 Web Mercator 投影渲染)。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A compliance team wants to adjust transaction-monitoring thresholds weekly without asking engineers to change code. Which application fits best?",
+        "zh": "合规团队希望每周调整交易监控阈值，而不必请工程师改代码。哪个应用最合适？"
+      },
+      "options": [
+        {
+          "en": "Code Repositories",
+          "zh": "Code Repositories"
+        },
+        {
+          "en": "Vertex",
+          "zh": "Vertex"
+        },
+        {
+          "en": "Foundry Rules",
+          "zh": "Foundry Rules"
+        },
+        {
+          "en": "Map",
+          "zh": "Map"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Foundry Rules provides a low-code interface for experts to manage conditions on datasets, objects and time series, such as AML alerting.",
+        "zh": "Foundry Rules 为专家提供低代码界面，管理数据集、对象和时间序列上的条件，例如反洗钱告警。"
+      }
+    },
+    {
+      "q": {
+        "en": "Users should see all invoices for their business unit, but only Finance managers may approve them. How do you model this?",
+        "zh": "用户应能看到本业务单元的所有发票，但只有财务经理可以批准。应如何建模？"
+      },
+      "options": [
+        {
+          "en": "Give everyone Editor on the Project and trust them.",
+          "zh": "给所有人项目的 Editor 角色，然后信任他们。"
+        },
+        {
+          "en": "Use an object security policy for visibility and submission criteria on the \"Approve invoice\" action for who can approve.",
+          "zh": "用对象安全策略控制可见性，用\"批准发票\"行动的提交条件控制谁可以批准。"
+        },
+        {
+          "en": "Create a separate copy of the invoice dataset per manager.",
+          "zh": "为每位经理单独复制一份发票数据集。"
+        },
+        {
+          "en": "Hide the approve button with CSS in the app.",
+          "zh": "在应用里用 CSS 隐藏批准按钮。"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Viewing and editing are governed separately: policies filter which objects users see, and action submission criteria control who may change them, in every app.",
+        "zh": "查看和编辑分开治理：策略过滤用户能看到哪些对象，行动的提交条件控制谁能修改它们，并在每个应用中生效。"
+      }
+    },
+    {
+      "q": {
+        "en": "Your ERP stores orders in a header table and a line-item table. What is the best Ontology design?",
+        "zh": "你的 ERP 把订单存放在表头表和行项目表中。最佳的 Ontology 设计是什么？"
+      },
+      "options": [
+        {
+          "en": "An Order object type linked to an Order Line object type, shaped in the pipeline.",
+          "zh": "在管道中整形，得到 Order 对象类型，并链接到 Order Line 对象类型。"
+        },
+        {
+          "en": "Two object types named exactly after the ERP tables, with all technical columns visible.",
+          "zh": "两个与 ERP 表名完全相同、显示所有技术列的对象类型。"
+        },
+        {
+          "en": "One object type per ERP column.",
+          "zh": "每个 ERP 列一个对象类型。"
+        },
+        {
+          "en": "No object types; let users query the ERP tables in Contour.",
+          "zh": "不建对象类型；让用户在 Contour 中查询 ERP 表。"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Model how the business thinks (orders and their lines), shaped in the pipeline, rather than mirroring source tables and their technical names.",
+        "zh": "应按业务的思考方式建模(订单及其行项目)，在管道中整形，而不是照搬源表及其技术名称。"
+      }
+    },
+    {
+      "q": {
+        "en": "An action must update hundreds of related objects using complex allocation logic. What should you use?",
+        "zh": "某个行动需要用复杂的分配逻辑更新数百个相关对象。应该用什么？"
+      },
+      "options": [
+        {
+          "en": "A Map template",
+          "zh": "Map 模板"
+        },
+        {
+          "en": "Several manual edits in Object Explorer",
+          "zh": "在 Object Explorer 中多次手动编辑"
+        },
+        {
+          "en": "A Foundry Rules cohort",
+          "zh": "Foundry Rules 人群分组"
+        },
+        {
+          "en": "A function-backed action written in TypeScript or Python",
+          "zh": "用 TypeScript 或 Python 编写的函数支撑行动"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Function-backed actions compute complex Ontology edits in code when declarative rules are not enough.",
+        "zh": "当声明式规则不够用时，函数支撑的行动用代码计算复杂的 Ontology 编辑。"
+      }
+    },
+    {
+      "q": {
+        "en": "A planner asks, \"If our Rotterdam distribution centre closes for a week, which customers are affected?\" Which tool is designed for this?",
+        "zh": "一位规划人员问：\"如果鹿特丹配送中心关闭一周，哪些客户会受影响？\"哪个工具是为此设计的？"
+      },
+      "options": [
+        {
+          "en": "Vertex, using system graphs and scenarios",
+          "zh": "Vertex，使用系统图和场景"
+        },
+        {
+          "en": "Linter",
+          "zh": "Linter"
+        },
+        {
+          "en": "Dataset Preview",
+          "zh": "Dataset Preview"
+        },
+        {
+          "en": "Foundry Rules",
+          "zh": "Foundry Rules"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Vertex visualizes cause and effect across the digital twin and supports simulating scenarios before committing changes.",
+        "zh": "Vertex 在数字孪生中可视化因果关系，并支持在提交变更前模拟场景。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Ontology Manager",
+        "zh": "Ontology Manager"
+      },
+      "def": {
+        "en": "App to define and maintain object, link, action and function types",
+        "zh": "定义和维护对象、链接、行动和函数类型的应用"
+      }
+    },
+    {
+      "term": {
+        "en": "Submission criteria",
+        "zh": "提交条件"
+      },
+      "def": {
+        "en": "Conditions on users and data that must pass before an action submits",
+        "zh": "行动提交前必须满足的用户和数据条件"
+      }
+    },
+    {
+      "term": {
+        "en": "Function-backed action",
+        "zh": "函数支撑的行动"
+      },
+      "def": {
+        "en": "Action whose edits are computed by code",
+        "zh": "由代码计算编辑内容的行动"
+      }
+    },
+    {
+      "term": {
+        "en": "Foundry Rules",
+        "zh": "Foundry Rules"
+      },
+      "def": {
+        "en": "Low-code rules on datasets, objects and time series (formerly Taurus)",
+        "zh": "作用于数据集、对象和时间序列的低代码规则(原名 Taurus)"
+      }
+    },
+    {
+      "term": {
+        "en": "Machinery",
+        "zh": "Machinery"
+      },
+      "def": {
+        "en": "Process modeling and mining of state changes over time",
+        "zh": "对随时间变化的状态进行流程建模与挖掘"
+      }
+    },
+    {
+      "term": {
+        "en": "Object security policy",
+        "zh": "对象安全策略"
+      },
+      "def": {
+        "en": "Filters which objects or properties a user can see",
+        "zh": "过滤用户能看到哪些对象或属性"
+      }
+    },
+    {
+      "term": {
+        "en": "Vertex",
+        "zh": "Vertex"
+      },
+      "def": {
+        "en": "System graphs for cause and effect and scenario simulation",
+        "zh": "用于因果分析和场景模拟的系统图"
+      }
+    },
+    {
+      "term": {
+        "en": "Map",
+        "zh": "Map"
+      },
+      "def": {
+        "en": "Geospatial and temporal analysis of objects",
+        "zh": "对象的地理空间与时间分析"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Last time you sold me on the Ontology. Today I actually want to build one. Where do I go?",
+      "zh": "上次你让我认同了 Ontology 的价值。今天我想真正动手建一个。去哪里建？"
+    },
+    {
+      "speaker": "B",
+      "en": "Ontology Manager. People also call it OMA. It is the registry office of your city.",
+      "zh": "Ontology Manager，大家也叫它 OMA。它就是你这座城市的登记处。"
+    },
+    {
+      "speaker": "A",
+      "en": "And I start by creating an object type?",
+      "zh": "我从创建对象类型开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "From a clean dataset, yes. One row per real thing. Then the most important decision: the primary key.",
+      "zh": "对，从一个干净的数据集开始，每个现实事物一行。然后是最重要的决定：主键。"
+    },
+    {
+      "speaker": "A",
+      "en": "Can I use the customer name? It is unique-ish.",
+      "zh": "我能用客户名称吗？它基本上是唯一的。"
+    },
+    {
+      "speaker": "B",
+      "en": "Unique-ish is the problem. Names change and repeat. Use a stable ID so links and user edits survive every rebuild.",
+      "zh": "\"基本上\"就是问题所在。名称会变也会重复。用一个稳定的 ID，这样链接和用户编辑在每次重建后都还在。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay. Then properties and a title.",
+      "zh": "好。然后是属性和标题。"
+    },
+    {
+      "speaker": "B",
+      "en": "Business names, descriptions, the right types, and a title people recognize, like an order number. Descriptions help AI agents too.",
+      "zh": "业务化的名称、描述、正确的类型，以及一个人们认得的标题，比如订单号。描述对 AI 智能体也有帮助。"
+    },
+    {
+      "speaker": "A",
+      "en": "Our ERP has order header and order line tables. Two object types with those names?",
+      "zh": "我们的 ERP 有订单表头和订单行项目两张表。建两个同名的对象类型？"
+    },
+    {
+      "speaker": "B",
+      "en": "Model how the business talks. Order and Order Line, linked, shaped in the pipeline. Do not mirror cryptic table names.",
+      "zh": "按业务的说法建模。Order 和 Order Line，相互链接，在管道中整形。不要照搬晦涩的表名。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now actions. I know the four parts. What makes a good one?",
+      "zh": "现在说行动。四个组成部分我知道了。怎样才算好的行动？"
+    },
+    {
+      "speaker": "B",
+      "en": "One business verb per action. Minimal parameters, prefilled from the object the user clicked. Rules that make the edits. Submission criteria that check who and when. Side effects that tell people and systems.",
+      "zh": "一个行动对应一个业务动作。参数尽量少，从用户点击的对象预填。规则负责编辑。提交条件检查谁、何时可以提交。副作用负责通知人和系统。"
+    },
+    {
+      "speaker": "A",
+      "en": "Give me a submission criteria example.",
+      "zh": "给我举个提交条件的例子。"
+    },
+    {
+      "speaker": "B",
+      "en": "Approve invoice: only Finance managers, and only if the status is Pending. And show a clear message if it fails.",
+      "zh": "批准发票：仅限财务经理，且仅当状态为待处理。失败时要显示清晰的提示。"
+    },
+    {
+      "speaker": "A",
+      "en": "What if the logic is gnarly? Like reallocating budget across a hundred projects.",
+      "zh": "如果逻辑很复杂呢？比如在一百个项目之间重新分配预算。"
+    },
+    {
+      "speaker": "B",
+      "en": "Then make it function-backed. A function in TypeScript or Python computes the edits.",
+      "zh": "那就做成函数支撑的行动。由 TypeScript 或 Python 写的函数来计算编辑内容。"
+    },
+    {
+      "speaker": "A",
+      "en": "TypeScript or Python, how do I choose?",
+      "zh": "TypeScript 还是 Python，怎么选？"
+    },
+    {
+      "speaker": "B",
+      "en": "Check the feature table in the docs. TypeScript v2 has OSDK and interfaces support, v1 still has things like webhooks, and Python is the only one that runs inside Pipeline Builder.",
+      "zh": "查一下文档里的功能表。TypeScript v2 支持 OSDK 和接口，v1 仍保留 webhook 等功能，而 Python 是唯一能在 Pipeline Builder 中运行的。"
+    },
+    {
+      "speaker": "A",
+      "en": "And besides actions, functions do what?",
+      "zh": "除了行动，函数还能做什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "Derived columns in Workshop tables, metrics in Quiver, chart aggregations, enriching objects from external APIs. Small focused pieces of logic.",
+      "zh": "Workshop 表格里的派生列、Quiver 里的指标、图表聚合、从外部 API 丰富对象。都是小而专注的逻辑片段。"
+    },
+    {
+      "speaker": "A",
+      "en": "Our fraud team changes thresholds every week. Do they need a developer each time?",
+      "zh": "我们反欺诈团队每周都要改阈值。每次都需要开发者吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No, that is Foundry Rules, formerly called Taurus. Point and click conditions on datasets, objects or time series. Anti money laundering is a classic example.",
+      "zh": "不需要，那是 Foundry Rules 的用武之地，原名 Taurus。在数据集、对象或时间序列上用点选方式设置条件。反洗钱就是典型例子。"
+    },
+    {
+      "speaker": "A",
+      "en": "And Machinery? Sounds like factories.",
+      "zh": "那 Machinery 呢？听起来像工厂。"
+    },
+    {
+      "speaker": "B",
+      "en": "It is about processes. Things moving through states over time, like an insurance claim from filing to decision. You can mine the real process from event logs and find bottlenecks.",
+      "zh": "它关乎流程。事物随时间在状态之间流转，比如一份保险理赔从报案到决定。你可以从事件日志中挖掘真实流程，找出瓶颈。"
+    },
+    {
+      "speaker": "A",
+      "en": "Security. If I can see an invoice, can I change it?",
+      "zh": "说说安全。如果我能看到一张发票，我能改它吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Not necessarily. Viewing is governed by data permissions and object security policies. Changing is governed by actions and their criteria. And editing the object type itself is yet another permission.",
+      "zh": "不一定。查看由数据权限和对象安全策略控制。修改由行动及其条件控制。而编辑对象类型本身又是另一种权限。"
+    },
+    {
+      "speaker": "A",
+      "en": "Three different locks.",
+      "zh": "三把不同的锁。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. And AI agents go through the same locks.",
+      "zh": "没错。AI 智能体也要过同样的三把锁。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last thing, I saw Vertex and Map in the app list.",
+      "zh": "最后，我在应用列表里看到了 Vertex 和 Map。"
+    },
+    {
+      "speaker": "B",
+      "en": "Vertex shows cause and effect across your network and lets you simulate scenarios, like closing a distribution centre. Map is geospatial: assets, routes, imagery, drawing shapes and acting on objects.",
+      "zh": "Vertex 展示整个网络中的因果关系，并让你模拟场景，比如关闭一个配送中心。Map 是地理空间工具：资产、路线、影像、绘制图形并对对象执行操作。"
+    },
+    {
+      "speaker": "A",
+      "en": "So the recipe is objects, links, actions, functions, rules, permissions, then the visual tools.",
+      "zh": "所以配方就是：对象、链接、行动、函数、规则、权限，然后是可视化工具。"
+    },
+    {
+      "speaker": "B",
+      "en": "And then people need an app to use all of it. That is next lesson.",
+      "zh": "然后人们需要一个应用来使用这一切。那是下一课的内容。"
+    }
+  ],
+  "apps": [
+    "ontology-manager",
+    "action-types",
+    "functions",
+    "foundry-rules",
+    "machinery",
+    "object-permissioning",
+    "vertex",
+    "map",
+    "dynamic-scheduling",
+    "object-views",
+    "object-explorer"
+  ],
+  "sources": [
+    {
+      "title": "Ontology Manager overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-manager/overview/"
+    },
+    {
+      "title": "Ontology overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology/overview/"
+    },
+    {
+      "title": "Ontology core concepts",
+      "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/"
+    },
+    {
+      "title": "Action types overview",
+      "url": "https://www.palantir.com/docs/foundry/action-types/overview/"
+    },
+    {
+      "title": "Functions overview",
+      "url": "https://www.palantir.com/docs/foundry/functions/overview/"
+    },
+    {
+      "title": "Foundry Rules overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-rules/overview/"
+    },
+    {
+      "title": "Machinery overview",
+      "url": "https://www.palantir.com/docs/foundry/machinery/overview/"
+    },
+    {
+      "title": "Object permissioning overview",
+      "url": "https://www.palantir.com/docs/foundry/object-permissioning/overview/"
+    },
+    {
+      "title": "Vertex overview",
+      "url": "https://www.palantir.com/docs/foundry/vertex/overview/"
+    },
+    {
+      "title": "Map overview",
+      "url": "https://www.palantir.com/docs/foundry/map/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "id": "p11",
+  "order": 11,
+  "title": { "en": "Palantir vs Databricks vs UiPath and the rest", "zh": "Palantir、Databricks、UiPath 与其他平台的比较" },
+  "summary": {
+    "en": "An honest map of the enterprise data and AI landscape. Palantir is an operational decision platform built around an Ontology, Actions and AIP. Databricks is a lakehouse for data and AI engineering. Snowflake is a cloud data platform. Microsoft Fabric plus Power BI is an integrated analytics SaaS. UiPath automates work on user interfaces and processes. ServiceNow runs workflows and IT service management. C3 AI sells enterprise AI applications, AWS and Google sell cloud building blocks, and Salesforce Data Cloud unifies customer data around CRM. This lesson explains where each is strongest, where they overlap, how they combine, and how to think about cost, skills and lock-in without inventing prices.",
+    "zh": "一张诚实的企业数据与 AI 版图。Palantir 是围绕 Ontology、Action 和 AIP 构建的运营决策平台。Databricks 是面向数据与 AI 工程的湖仓。Snowflake 是云数据平台。Microsoft Fabric 加 Power BI 是一体化的分析 SaaS。UiPath 在用户界面和流程上实现工作自动化。ServiceNow 运行工作流和 IT 服务管理。C3 AI 销售企业 AI 应用，AWS 和 Google 销售云构建模块，Salesforce Data Cloud 围绕 CRM 统一客户数据。本课说明各自最强的地方、重叠之处、如何组合，以及如何在不编造价格的前提下思考成本、技能和锁定问题。"
+  },
+  "minutes": 35,
+  "objectives": [
+    { "en": "Describe in one sentence what each major platform is for and who its core users are.", "zh": "用一句话描述每个主要平台的用途和核心用户。" },
+    { "en": "Explain where Palantir overlaps with and differs from Databricks, Snowflake and Microsoft Fabric.", "zh": "说明 Palantir 与 Databricks、Snowflake 和 Microsoft Fabric 的重叠与差异。" },
+    { "en": "Explain how UiPath, ServiceNow and Salesforce complement rather than replace an operational data platform.", "zh": "说明 UiPath、ServiceNow 和 Salesforce 如何补充而非替代运营数据平台。" },
+    { "en": "Sketch common combined architectures, such as a lakehouse underneath Palantir and robots triggered by Palantir Actions.", "zh": "勾画常见的组合架构，例如以湖仓为底座、上面是 Palantir，以及由 Palantir Action 触发的机器人。" },
+    { "en": "Reason about cost models, skills and lock-in without relying on unpublished prices.", "zh": "在不依赖未公开价格的前提下，思考成本模型、技能和锁定问题。" }
+  ],
+  "sections": [
+    {
+      "id": "s-map",
+      "heading": { "en": "The map: four layers of the enterprise stack", "zh": "版图：企业技术栈的四个层次" },
+      "body": {
+        "en": "**Analogy:** a city. Some companies build **roads and utilities** (cloud infrastructure). Some build **warehouses and factories** where raw materials are stored and processed (data platforms). Some build **offices and control rooms** where people make decisions (decision and analytics platforms). Some supply **robots and workflow clerks** who carry out routine tasks (automation and workflow). Vendors increasingly try to do everything, but each still has a home neighbourhood.\n\nA simple four-layer map helps:\n\n1. **Cloud infrastructure:** AWS, Microsoft Azure, Google Cloud. Storage, compute, networking, managed databases, and AI services such as SageMaker, Bedrock and Vertex AI.\n2. **Data and AI platforms:** **Databricks** (lakehouse), **Snowflake** (cloud data platform), **Microsoft Fabric** (unified analytics SaaS on OneLake), **Google BigQuery**, **Amazon Redshift**. Their job is to store, process and serve data at scale and to build models.\n3. **Decision and application platforms:** **Palantir** (Ontology, Actions, operational apps, AIP), **C3 AI** (enterprise AI applications), BI tools such as **Power BI** and **Tableau** on the analytics side, and CRM-centred platforms such as **Salesforce** with Data Cloud.\n4. **Workflow and automation:** **ServiceNow** (IT and enterprise workflows), **UiPath** (RPA and agentic automation), **Microsoft Power Automate**, case management systems.\n\nPalantir is unusual because it spans several layers: it has its own data integration and pipelines (layer 2), an Ontology and app builder (layer 3), and Actions, Automate and AIP agents (touching layer 4), and Apollo lets it run on any cloud or on-premises. That breadth is its main selling point and the main reason people ask whether it competes with or complements their existing stack.\n\nThe honest answer for most large organizations: **it complements the data platform and competes with custom-built operational apps.** Few organizations rip out Databricks or Snowflake for Palantir; many use Palantir to turn data that already lives there into operational decisions.\n\nWhere the city analogy stops: in software the buildings can share foundations. Open table formats such as Apache Iceberg and zero-copy connections let several platforms read the same data without moving it.",
+        "zh": "**比喻：** 一座城市。有些公司修建**道路和公用设施**（云基础设施）。有些公司建造存放和加工原材料的**仓库和工厂**（数据平台）。有些公司建造人们做决策的**办公室和控制室**（决策与分析平台）。还有些公司提供执行日常任务的**机器人和流程办事员**（自动化与工作流）。厂商们越来越想什么都做，但每家仍有自己的「老街区」。\n\n一张简单的四层版图很有帮助：\n\n1. **云基础设施：** AWS、Microsoft Azure、Google Cloud。存储、计算、网络、托管数据库，以及 SageMaker、Bedrock、Vertex AI 等 AI 服务。\n2. **数据与 AI 平台：** **Databricks**（湖仓）、**Snowflake**（云数据平台）、**Microsoft Fabric**（基于 OneLake 的一体化分析 SaaS）、**Google BigQuery**、**Amazon Redshift**。它们的工作是大规模存储、处理和提供数据，并构建模型。\n3. **决策与应用平台：** **Palantir**（Ontology、Action、运营应用、AIP）、**C3 AI**（企业 AI 应用）、分析侧的 **Power BI**、**Tableau** 等 BI 工具，以及以 CRM 为中心的 **Salesforce** 及其 Data Cloud。\n4. **工作流与自动化：** **ServiceNow**（IT 与企业工作流）、**UiPath**（RPA 与智能体自动化）、**Microsoft Power Automate**、案件管理系统。\n\nPalantir 的特别之处在于它跨越多个层次：它有自己的数据集成和管道（第 2 层）、Ontology 和应用构建器（第 3 层）、Action、Automate 和 AIP 智能体（触及第 4 层），而 Apollo 让它可以运行在任何云上或本地。这种广度是它的主要卖点，也是人们会问「它和我现有的技术栈是竞争还是互补」的主要原因。\n\n对大多数大型组织来说，诚实的答案是：**它与数据平台互补，与自建的运营应用竞争。** 很少有组织会为了 Palantir 拆掉 Databricks 或 Snowflake；很多组织用 Palantir 把已经存放在那里的数据变成运营决策。\n\n城市比喻在哪里失效：在软件世界里，建筑可以共享地基。Apache Iceberg 等开放表格式和零拷贝连接，让多个平台无需移动数据就能读取同一份数据。"
+      }
+    },
+    {
+      "id": "s-palantir-databricks",
+      "heading": { "en": "Palantir and Databricks: decision platform vs lakehouse", "zh": "Palantir 与 Databricks：决策平台与湖仓" },
+      "body": {
+        "en": "This is the comparison people ask about most, because both handle data pipelines, notebooks, models and now AI agents.\n\n**Databricks in one line:** a **lakehouse** platform, built by the creators of Apache Spark, that combines data lake storage (Delta Lake, and support for Iceberg) with warehouse-style SQL, governed by **Unity Catalog**, plus notebooks, jobs, streaming, machine learning (MLflow, Model Serving) and Mosaic AI for generative AI and agents. Core users: **data engineers, data scientists, ML engineers, SQL analysts**. Strengths: massive-scale processing, open formats, a code-first developer experience, a large ecosystem, and flexibility to build almost anything.\n\n**Palantir in one line:** an **operational decision platform** where data is modeled as an **Ontology** of objects, links and **Actions**, with low-code apps (Workshop), automation and AIP so that frontline users and AI agents can act on governed data. Core users: **operators, analysts, app builders**, supported by data engineers. Strengths: semantic modeling, writeback and decision capture, security that propagates, rapid app building, and deployment anywhere including classified and edge.\n\n**Analogy:** Databricks is a world-class **refinery** that turns crude data into high-quality fuel. Palantir is the **airline operations centre** that uses the fuel to decide which plane flies where, records the decisions, and reacts when a storm hits. You can build an ops centre next to a refinery yourself, and you can store some fuel at the airport, but the core jobs differ.\n\n**Overlap:** both run Spark-based pipelines, notebooks and model training; both now offer agent tooling. If your goal is purely data engineering or ML research, Databricks is usually the more natural home. If your goal is a governed operational workflow with writeback for non-technical users, Palantir usually gets there faster.\n\n**Together:** Palantir documents **Virtual Tables** for integrating platforms like Databricks, Snowflake and BigQuery without duplicating data, Iceberg interoperability including Unity Catalog, and **external pipelines** in Pipeline Builder that push compute down to Databricks and Snowflake. A common pattern: Databricks curates the lakehouse; Palantir maps curated tables into the Ontology and runs operational apps and AIP on top.",
+        "zh": "这是人们问得最多的比较，因为两者都处理数据管道、notebook、模型，现在也都提供 AI 智能体。\n\n**一句话介绍 Databricks：** 由 Apache Spark 创始人打造的**湖仓（lakehouse）**平台，把数据湖存储（Delta Lake，并支持 Iceberg）与数仓式 SQL 结合，由 **Unity Catalog** 治理，再加上 notebook、作业、流处理、机器学习（MLflow、Model Serving）以及面向生成式 AI 和智能体的 Mosaic AI。核心用户：**数据工程师、数据科学家、机器学习工程师、SQL 分析师**。优势：超大规模处理、开放格式、代码优先的开发体验、庞大的生态系统，以及几乎可以构建任何东西的灵活性。\n\n**一句话介绍 Palantir：** 一个**运营决策平台**，数据被建模为由对象、链接和 **Action** 组成的 **Ontology**，并配有低代码应用（Workshop）、自动化和 AIP，让一线用户和 AI 智能体可以基于受治理的数据采取行动。核心用户：**运营人员、分析师、应用构建者**，由数据工程师提供支持。优势：语义建模、回写与决策记录、可传播的安全、快速构建应用，以及可部署在包括涉密和边缘在内的任何地方。\n\n**比喻：** Databricks 是一座世界级的**炼油厂**，把原油般的数据炼成高质量燃料。Palantir 是**航空公司运营中心**，用这些燃料决定哪架飞机飞往哪里，记录决策，并在暴风雨来临时做出反应。你可以自己在炼油厂旁边建一个运营中心，也可以在机场存一些燃料，但两者的核心工作不同。\n\n**重叠：** 两者都能运行基于 Spark 的管道、notebook 和模型训练；现在也都提供智能体工具。如果你的目标纯粹是数据工程或机器学习研究，Databricks 通常是更自然的选择。如果你的目标是为非技术用户提供带回写的受治理运营工作流，Palantir 通常更快到达。\n\n**组合使用：** Palantir 文档介绍了用于集成 Databricks、Snowflake、BigQuery 等平台而无需复制数据的 **Virtual Tables**、包括 Unity Catalog 在内的 Iceberg 互操作，以及 Pipeline Builder 中把计算下推到 Databricks 和 Snowflake 的**外部管道（external pipelines）**。一种常见模式是：Databricks 整理湖仓；Palantir 把整理好的表映射进 Ontology，并在其上运行运营应用和 AIP。"
+      }
+    },
+    {
+      "id": "s-snowflake-fabric",
+      "heading": { "en": "Snowflake, Microsoft Fabric and Power BI, AWS and Google", "zh": "Snowflake、Microsoft Fabric 与 Power BI、AWS 与 Google" },
+      "body": {
+        "en": "**Snowflake** (analogy: a giant, self-tuning **bonded warehouse** where anyone with a key can store, query and securely share goods). Snowflake is a cloud data platform, now marketed as the AI Data Cloud, known for **separating storage and compute**, elastic virtual warehouses, simple SQL operation, and **secure data sharing** and a marketplace across organizations. It has extended into Python with Snowpark, open formats with Iceberg tables, and AI with Cortex. Strengths: SQL analytics at scale with low operational burden, governance, and sharing. Relative to Palantir: Snowflake is excellent at being the trusted store and query engine; it is not designed around an operational object model with Actions and frontline apps. Common pairing: Snowflake as the warehouse, Palantir reading it through Virtual Tables or pushdown.\n\n**Microsoft Fabric plus Power BI** (analogy: an **all-inclusive office suite** for data, where every tool shares the same filing cabinet, OneLake). Fabric is a SaaS platform that bundles data engineering, data warehousing, real-time analytics, data science and **Power BI** on one storage layer, tightly integrated with Microsoft 365, Teams, Entra ID and Purview, and Copilot experiences. Strengths: breadth inside the Microsoft ecosystem, the ubiquity of Power BI, and familiarity for Excel users. Relative to Palantir: Fabric and Power BI are strongest at analytics and reporting; operational writeback is usually added with Power Apps and Power Automate. Palantir ships a Power BI connector, and many organizations keep Power BI for reporting while running decision workflows in Palantir.\n\n**AWS and Google Cloud** (analogy: **hardware stores** with every part you could want). AWS offers S3, Glue, Redshift, SageMaker, Bedrock and QuickSight; Google offers BigQuery, Vertex AI, Looker and Gemini models. Strengths: unmatched breadth, pay-as-you-go flexibility and deep engineering control. The trade-off: you assemble the solution yourself, integration and governance across services is your team's work. Palantir runs on these clouds and uses their infrastructure; LLMs in AIP can be served through providers such as Azure, AWS and Google Cloud.\n\nThe pattern across all three: they are superb **foundations**. Palantir is a **finished operational layer** you can put on top, or a substitute for a custom-built one.",
+        "zh": "**Snowflake**（比喻：一座巨大的、能自我调优的**保税仓库**，任何持有钥匙的人都可以存放、查询并安全地分享货物）。Snowflake 是一个云数据平台，现在以「AI Data Cloud」为品牌，以**存储与计算分离**、弹性虚拟仓库、简单的 SQL 操作，以及跨组织的**安全数据共享**和数据市场而闻名。它已经扩展到用 Snowpark 支持 Python、用 Iceberg 表支持开放格式、用 Cortex 支持 AI。优势：运维负担低的大规模 SQL 分析、治理和数据共享。与 Palantir 相比：Snowflake 非常擅长做可信的存储和查询引擎；但它不是围绕带 Action 和一线应用的运营对象模型设计的。常见搭配：Snowflake 作为数仓，Palantir 通过 Virtual Tables 或计算下推读取它。\n\n**Microsoft Fabric 加 Power BI**（比喻：一套面向数据的**全包式办公套件**，所有工具共用同一个文件柜 OneLake）。Fabric 是一个 SaaS 平台，把数据工程、数据仓库、实时分析、数据科学和 **Power BI** 打包在同一个存储层上，并与 Microsoft 365、Teams、Entra ID、Purview 以及 Copilot 体验紧密集成。优势：在 Microsoft 生态内的广度、Power BI 的普及程度，以及 Excel 用户的熟悉感。与 Palantir 相比：Fabric 和 Power BI 最擅长分析和报表；运营回写通常要借助 Power Apps 和 Power Automate 来补充。Palantir 提供 Power BI 连接器，很多组织保留 Power BI 做报表，同时在 Palantir 中运行决策工作流。\n\n**AWS 和 Google Cloud**（比喻：应有尽有的**五金店**）。AWS 提供 S3、Glue、Redshift、SageMaker、Bedrock 和 QuickSight；Google 提供 BigQuery、Vertex AI、Looker 和 Gemini 模型。优势：无与伦比的广度、按需付费的灵活性和深度的工程控制。代价是：方案需要你自己组装，跨服务的集成和治理都是你团队的工作。Palantir 运行在这些云上并使用它们的基础设施；AIP 中的 LLM 也可以通过 Azure、AWS、Google Cloud 等提供商提供服务。\n\n三者的共同模式：它们都是出色的**地基**。Palantir 则是可以放在上面的**成品运营层**，或者是自建运营层的替代品。"
+      }
+    },
+    {
+      "id": "s-automation",
+      "heading": { "en": "UiPath, ServiceNow, Salesforce and C3 AI", "zh": "UiPath、ServiceNow、Salesforce 与 C3 AI" },
+      "body": {
+        "en": "**UiPath** (analogy: a tireless **digital temp worker** who can use any screen a human can). UiPath grew from robotic process automation: software robots that click, type and read screens and call APIs in existing applications, orchestrated centrally, plus document understanding, process mining, and now **agentic automation** that combines LLM agents, robots and people in long-running processes. Strength: automating work **inside systems you cannot change**, such as an old ERP screen or a government portal. Not its job: integrating and modeling enterprise data or hosting an Ontology. Pairing with Palantir: Palantir decides **what** should happen (approve this claim, reorder this part) through an Action; a webhook or integration starts a UiPath job that keys the result into a legacy system that has no API.\n\n**ServiceNow** (analogy: the **front desk and ticketing system** of the enterprise). ServiceNow's Now Platform runs IT service management, IT operations, HR and customer service workflows, with a configuration management database, a low-code app engine and Now Assist generative AI. Strength: structured request, incident, change and approval workflows with SLAs. Pairing with Palantir: Palantir detects a risk (an asset likely to fail) and an Action opens a ServiceNow incident or change request; ServiceNow tracks fulfilment; status flows back into Palantir.\n\n**Salesforce with Data Cloud and Agentforce** (analogy: the **customer relationship headquarters**). Salesforce is the leading CRM; Data Cloud unifies customer data from many sources into profiles usable across Sales, Service and Marketing clouds, and Agentforce provides AI agents inside Salesforce. Strength: customer-facing processes. Relative to Palantir: Salesforce is centred on the customer record; Palantir models the whole operation (assets, supply chain, finance, missions). They meet when operational decisions need customer context or vice versa.\n\n**C3 AI** (analogy: a **catalogue of prebuilt AI appliances**). C3 AI sells a platform with a model-driven architecture and a portfolio of prebuilt enterprise AI applications for areas such as reliability, supply chain and fraud, plus generative AI products. It is the vendor most often compared with Palantir in enterprise AI and government. The usual distinction: C3 AI leads with **packaged applications**; Palantir leads with a **general ontology and app-building platform** on which customers and Palantir build many workflows.",
+        "zh": "**UiPath**（比喻：一位不知疲倦的**数字临时工**，能用人能用的任何界面）。UiPath 起源于机器人流程自动化（RPA）：软件机器人在现有应用中点击、输入、读取屏幕并调用 API，由中心统一编排；此外还有文档理解、流程挖掘，以及现在的**智能体自动化**，在长时间运行的流程中结合 LLM 智能体、机器人和人。优势：在**你无法修改的系统内部**自动化工作，例如一个老旧的 ERP 界面或政府门户网站。不是它的工作：集成和建模企业数据，或承载 Ontology。与 Palantir 搭配：Palantir 通过 Action 决定**应该做什么**（批准这项理赔、补订这个零件）；一个 webhook 或集成启动 UiPath 作业，把结果录入没有 API 的旧系统。\n\n**ServiceNow**（比喻：企业的**前台和工单系统**）。ServiceNow 的 Now Platform 运行 IT 服务管理、IT 运维、人力资源和客户服务工作流，配有配置管理数据库（CMDB）、低代码应用引擎以及 Now Assist 生成式 AI。优势：带 SLA 的结构化请求、事件、变更和审批工作流。与 Palantir 搭配：Palantir 发现一个风险（某个资产可能故障），一个 Action 在 ServiceNow 中创建事件或变更请求；ServiceNow 跟踪处理进度；状态再回流到 Palantir。\n\n**Salesforce 及其 Data Cloud 和 Agentforce**（比喻：**客户关系总部**）。Salesforce 是领先的 CRM；Data Cloud 把来自多个来源的客户数据统一成画像，供 Sales、Service、Marketing 等云使用；Agentforce 则在 Salesforce 内提供 AI 智能体。优势：面向客户的流程。与 Palantir 相比：Salesforce 以客户记录为中心；Palantir 则对整个运营（资产、供应链、财务、任务）建模。当运营决策需要客户上下文，或反过来时，两者就会交汇。\n\n**C3 AI**（比喻：一本**预制 AI 电器目录**）。C3 AI 销售一个采用模型驱动架构的平台，以及一系列面向可靠性、供应链、反欺诈等领域的预制企业 AI 应用，还有生成式 AI 产品。在企业 AI 和政府领域，它是最常被拿来与 Palantir 比较的厂商。通常的区别是：C3 AI 主打**打包好的应用**；Palantir 主打**通用的 Ontology 和应用构建平台**，客户和 Palantir 在上面构建许多工作流。"
+      }
+    },
+    {
+      "id": "s-together",
+      "heading": { "en": "How they work together: reference patterns", "zh": "如何协同工作：参考模式" },
+      "body": {
+        "en": "Most real architectures are **combinations**. Four patterns appear again and again.\n\n**Pattern 1: Lakehouse or warehouse underneath, Palantir on top.** Databricks or Snowflake remains the system of record for analytical data and data science. Palantir connects through Virtual Tables, Iceberg catalogs or pushdown pipelines, maps curated tables into the Ontology, and serves operational apps and AIP workflows. Decisions captured in Palantir can be written back to the lakehouse for analytics. **Analogy:** the refinery supplies fuel; the ops centre flies the planes and reports back fuel use.\n\n**Pattern 2: Palantir decides, robots and workflow tools execute.** A Palantir Action approves a change; integrations push it to the systems that must record it: a UiPath robot keys it into a legacy screen, a ServiceNow change request is opened, or an ERP API is called. **Analogy:** the control room issues the order; field crews and clerks carry it out in their own systems.\n\n**Pattern 3: Microsoft for productivity and reporting, Palantir for decisions.** Power BI dashboards read curated Foundry data through the connector; Copilot Studio agents call Palantir Actions through Ontology MCP; Teams is where people chat. Palantir is where governed operational decisions happen.\n\n**Pattern 4: CRM or ITSM as the front door, Palantir as the brain.** A customer case or IT ticket arrives in Salesforce or ServiceNow; Palantir enriches it with operational context (inventory, asset health, contract terms), recommends an action through AIP, and the result flows back to the front-door system.\n\nRules of thumb for combining:\n\n1. **Keep one system of record per fact.** Decide whether an order's status lives in the ERP, ServiceNow or the Ontology, and sync from there.\n2. **Prefer zero-copy** connections and open formats where possible, to reduce duplication and cost.\n3. **Use each tool's strength.** Do not rebuild Power BI's report library in Workshop, and do not build an operational object model by hand in a BI tool.\n4. **Govern at the edges.** Map Purview labels or Unity Catalog tags to Palantir markings at ingestion so protection is consistent.",
+        "zh": "大多数真实的架构都是**组合**。有四种模式反复出现。\n\n**模式 1：底层是湖仓或数仓，上层是 Palantir。** Databricks 或 Snowflake 仍是分析数据和数据科学的记录系统。Palantir 通过 Virtual Tables、Iceberg 目录或下推管道连接，把整理好的表映射进 Ontology，提供运营应用和 AIP 工作流。在 Palantir 中记录的决策可以写回湖仓用于分析。**比喻：** 炼油厂供应燃料；运营中心负责飞行，并回报燃料消耗。\n\n**模式 2：Palantir 做决定，机器人和工作流工具执行。** 一个 Palantir Action 批准了一项变更；集成把它推送到必须记录它的系统：UiPath 机器人把它录入旧系统界面、在 ServiceNow 中创建变更请求，或调用 ERP 的 API。**比喻：** 控制室下达命令；现场人员和办事员在各自的系统里执行。\n\n**模式 3：Microsoft 负责生产力和报表，Palantir 负责决策。** Power BI 仪表板通过连接器读取整理好的 Foundry 数据；Copilot Studio 智能体通过 Ontology MCP 调用 Palantir Action；Teams 是人们聊天的地方。受治理的运营决策在 Palantir 中发生。\n\n**模式 4：CRM 或 ITSM 作为前门，Palantir 作为大脑。** 客户案件或 IT 工单进入 Salesforce 或 ServiceNow；Palantir 用运营上下文（库存、资产健康、合同条款）丰富它，通过 AIP 推荐行动，结果再回流到前门系统。\n\n组合使用的经验法则：\n\n1. **每个事实只保留一个记录系统。** 先决定订单状态存放在 ERP、ServiceNow 还是 Ontology 中，再从那里同步。\n2. 尽可能**优先使用零拷贝**连接和开放格式，减少重复和成本。\n3. **发挥每个工具的长处。** 不要在 Workshop 里重建 Power BI 的报表库，也不要在 BI 工具里手工搭一个运营对象模型。\n4. **在边界处治理。** 在数据接入时把 Purview 标签或 Unity Catalog 标签映射为 Palantir 标记，让保护保持一致。"
+      }
+    },
+    {
+      "id": "s-cost",
+      "heading": { "en": "Cost, skills and lock-in: an honest discussion", "zh": "成本、技能与锁定：一次诚实的讨论" },
+      "body": {
+        "en": "**Analogy:** buying a house vs renting a fully serviced apartment vs building from a kit. Each can be the cheapest choice depending on how long you stay, how handy you are and how much you value your time.\n\n**Cost models (not prices).** This course does not quote prices, because most are negotiated or change often. What is stable is the **shape** of each model:\n\n- **Databricks** and **Snowflake** are mainly **consumption-based**: you pay for compute units used (Databricks Units, Snowflake credits) plus underlying cloud storage and infrastructure.\n- **Microsoft Fabric** is sold mainly as **capacity** you reserve or pay for by the hour, with Power BI also licensed per user in many setups.\n- **AWS** and **Google Cloud** are **pay-as-you-go per service**, with discounts for commitments.\n- **UiPath**, **ServiceNow** and **Salesforce** are largely **subscription licences** (per robot, user or platform unit, varying by product).\n- **Palantir** is sold through **enterprise agreements** without public list prices; within the platform, administrators see compute and storage usage per project and can set limits in Resource Management.\n\nThe real comparison is **total cost of outcome**: licences plus the engineers you need, plus time to value. A platform with higher licence cost can be cheaper if it replaces months of custom app development; a cheap building block can be expensive if your team must build and maintain everything around it.\n\n**Skills.** Databricks and AWS reward strong **engineering** teams (Python, Spark, SQL, DevOps). Snowflake and Fabric reward **SQL and BI** skills. UiPath needs **automation developers** and process analysts. Palantir rewards **ontology design and product thinking**: understanding the business well enough to model objects and Actions. Its low-code tools widen who can build, but a few strong data engineers are still essential.\n\n**Lock-in.** Every platform creates some. The questions to ask: Is data stored in **open formats** (Iceberg, Parquet) and exportable? Is **logic** portable (SQL, Python, TypeScript) or tied to proprietary configuration? Palantir's docs emphasize open formats, APIs, Iceberg support and access to transformation code; the parts that are most platform-specific are the Ontology configuration and Workshop apps. Mitigation: keep raw and curated data in open formats, keep heavy logic in code repositories, and document the Ontology as a business model that could be rebuilt.",
+        "zh": "**比喻：** 买房、租一套全包服务公寓，还是自己用套件盖房。哪种最省钱，取决于你住多久、动手能力如何，以及你多看重自己的时间。\n\n**成本模型（而非价格）。** 本课程不报价格，因为大多数价格是谈判出来的，或者经常变化。稳定的是每种模型的**形态**：\n\n- **Databricks** 和 **Snowflake** 主要是**按用量计费**：你为使用的计算单位付费（Databricks Units、Snowflake credits），外加底层云存储和基础设施费用。\n- **Microsoft Fabric** 主要以**容量**形式销售，可以预留或按小时付费；在很多场景中，Power BI 还按用户授权。\n- **AWS** 和 **Google Cloud** 是**按服务按需付费**，承诺用量可享折扣。\n- **UiPath**、**ServiceNow** 和 **Salesforce** 主要是**订阅许可**（按机器人、用户或平台单位计费，因产品而异）。\n- **Palantir** 通过**企业协议**销售，没有公开的标价；在平台内，管理员可以按项目查看计算和存储用量，并在 Resource Management 中设置上限。\n\n真正的比较是**达成结果的总成本**：许可费加上你需要的工程师，再加上见效时间。一个许可费较高的平台，如果能替代数月的自研应用开发，反而可能更便宜；一个便宜的构建模块，如果你的团队必须围绕它构建和维护一切，也可能很昂贵。\n\n**技能。** Databricks 和 AWS 青睐强大的**工程**团队（Python、Spark、SQL、DevOps）。Snowflake 和 Fabric 青睐 **SQL 和 BI** 技能。UiPath 需要**自动化开发者**和流程分析师。Palantir 青睐 **Ontology 设计和产品思维**：对业务理解得足够深，才能建模对象和 Action。它的低代码工具扩大了能参与构建的人群，但少数几位强大的数据工程师仍然必不可少。\n\n**锁定。** 每个平台都会带来一定程度的锁定。要问的问题是：数据是否以**开放格式**（Iceberg、Parquet）存储并可导出？**逻辑**是否可移植（SQL、Python、TypeScript），还是绑定在专有配置上？Palantir 文档强调开放格式、API、Iceberg 支持以及对转换代码的访问；最具平台特性的部分是 Ontology 配置和 Workshop 应用。缓解办法：把原始数据和整理后的数据保存为开放格式，把繁重的逻辑放在代码仓库里，并把 Ontology 作为一份可重建的业务模型记录下来。"
+      }
+    }
+  ],
+  "keyPoints": [
+    { "en": "Think in layers: cloud infrastructure, data and AI platforms, decision and application platforms, workflow and automation.", "zh": "按层次思考：云基础设施、数据与 AI 平台、决策与应用平台、工作流与自动化。" },
+    { "en": "Palantir spans several layers but is usually adopted to complement the data platform and replace custom operational apps.", "zh": "Palantir 跨越多个层次，但通常被采用来补充数据平台、替代自建运营应用。" },
+    { "en": "Databricks is the lakehouse for data and AI engineering; Palantir is the decision platform with Ontology, Actions and AIP.", "zh": "Databricks 是面向数据与 AI 工程的湖仓；Palantir 是带 Ontology、Action 和 AIP 的决策平台。" },
+    { "en": "Snowflake excels as a low-ops SQL data platform with sharing; Fabric plus Power BI excels at analytics inside Microsoft.", "zh": "Snowflake 擅长作为低运维、支持共享的 SQL 数据平台；Fabric 加 Power BI 擅长 Microsoft 生态内的分析。" },
+    { "en": "UiPath automates work inside systems you cannot change; ServiceNow runs ticketed workflows; Salesforce centres on the customer.", "zh": "UiPath 在你无法修改的系统内实现自动化；ServiceNow 运行工单式工作流；Salesforce 以客户为中心。" },
+    { "en": "Common patterns: lakehouse under Palantir, Palantir Actions triggering robots or tickets, Power BI for reporting.", "zh": "常见模式：Palantir 架在湖仓之上、Palantir Action 触发机器人或工单、用 Power BI 做报表。" },
+    { "en": "Compare cost models and total cost of outcome, not list prices; Palantir has no public list prices.", "zh": "比较的是成本模型和达成结果的总成本，而不是标价；Palantir 没有公开标价。" },
+    { "en": "Reduce lock-in with open formats, logic in code, and a documented Ontology.", "zh": "通过开放格式、把逻辑放在代码中以及记录在案的 Ontology 来降低锁定。" }
+  ],
+  "traps": [
+    { "en": "Trap: 'Palantir replaces Databricks or Snowflake.' Fix: most organizations keep their data platform and put Palantir on top for operational decisions.", "zh": "误区：「Palantir 会替代 Databricks 或 Snowflake。」纠正：大多数组织保留其数据平台，并在其上使用 Palantir 支持运营决策。" },
+    { "en": "Trap: 'UiPath and Palantir do the same thing because both have agents.' Fix: UiPath operates application screens and processes; Palantir integrates and models data and governs decisions.", "zh": "误区：「UiPath 和 Palantir 都有智能体，所以做的是同一件事。」纠正：UiPath 操作应用界面和流程；Palantir 集成和建模数据并治理决策。" },
+    { "en": "Trap: comparing only licence prices. Fix: compare total cost of outcome, including engineering effort and time to value.", "zh": "误区：只比较许可价格。纠正：比较达成结果的总成本，包括工程投入和见效时间。" },
+    { "en": "Trap: letting two systems both own the same fact. Fix: choose one system of record per fact and sync from it.", "zh": "误区：让两个系统同时拥有同一个事实。纠正：每个事实只选一个记录系统，并从它同步。" },
+    { "en": "Trap: assuming any platform has zero lock-in. Fix: assess data formats, logic portability and how hard configuration would be to rebuild.", "zh": "误区：以为某个平台完全没有锁定。纠正：评估数据格式、逻辑可移植性以及配置重建的难度。" }
+  ],
+  "comparisons": [
+    {
+      "title": { "en": "The landscape at a glance", "zh": "版图一览" },
+      "columns": [
+        { "en": "Platform", "zh": "平台" },
+        { "en": "Home neighbourhood", "zh": "主场" },
+        { "en": "Strongest at", "zh": "最强项" },
+        { "en": "Not designed for", "zh": "并非为此设计" },
+        { "en": "Pricing shape", "zh": "计费形态" }
+      ],
+      "rows": [
+        { "cells": [ { "en": "Palantir", "zh": "Palantir" }, { "en": "Operational decisions", "zh": "运营决策" }, { "en": "Ontology, Actions, apps, AIP, deploy anywhere", "zh": "Ontology、Action、应用、AIP、随处部署" }, { "en": "Being a cheap general-purpose data lake", "zh": "充当廉价的通用数据湖" }, { "en": "Enterprise agreements, no public list prices", "zh": "企业协议，无公开标价" } ] },
+        { "cells": [ { "en": "Databricks", "zh": "Databricks" }, { "en": "Data and AI engineering", "zh": "数据与 AI 工程" }, { "en": "Lakehouse, Spark, Unity Catalog, MLflow, Mosaic AI", "zh": "湖仓、Spark、Unity Catalog、MLflow、Mosaic AI" }, { "en": "Ready-made operational object model and apps", "zh": "现成的运营对象模型和应用" }, { "en": "Consumption (DBUs) plus cloud", "zh": "按用量（DBU）加云费用" } ] },
+        { "cells": [ { "en": "Snowflake", "zh": "Snowflake" }, { "en": "Cloud data platform", "zh": "云数据平台" }, { "en": "Low-ops SQL, storage-compute separation, sharing", "zh": "低运维 SQL、存算分离、数据共享" }, { "en": "Frontline operational workflows", "zh": "一线运营工作流" }, { "en": "Consumption (credits) plus storage", "zh": "按用量（credits）加存储" } ] },
+        { "cells": [ { "en": "Microsoft Fabric + Power BI", "zh": "Microsoft Fabric + Power BI" }, { "en": "Analytics in Microsoft", "zh": "Microsoft 生态内的分析" }, { "en": "OneLake, Power BI reporting, Microsoft 365 integration", "zh": "OneLake、Power BI 报表、Microsoft 365 集成" }, { "en": "Governed writeback without Power Apps or Automate", "zh": "不借助 Power Apps 或 Automate 的受治理回写" }, { "en": "Capacity plus per-user Power BI licences", "zh": "容量加按用户的 Power BI 许可" } ] },
+        { "cells": [ { "en": "UiPath", "zh": "UiPath" }, { "en": "Process automation", "zh": "流程自动化" }, { "en": "Robots on UIs and APIs, agentic orchestration", "zh": "在界面和 API 上运行的机器人、智能体编排" }, { "en": "Data integration and semantic modeling", "zh": "数据集成和语义建模" }, { "en": "Subscription licences", "zh": "订阅许可" } ] },
+        { "cells": [ { "en": "ServiceNow", "zh": "ServiceNow" }, { "en": "Enterprise workflows, ITSM", "zh": "企业工作流、ITSM" }, { "en": "Tickets, approvals, SLAs, CMDB", "zh": "工单、审批、SLA、CMDB" }, { "en": "Large-scale analytical data processing", "zh": "大规模分析型数据处理" }, { "en": "Subscription per user or role", "zh": "按用户或角色订阅" } ] },
+        { "cells": [ { "en": "C3 AI", "zh": "C3 AI" }, { "en": "Enterprise AI applications", "zh": "企业 AI 应用" }, { "en": "Prebuilt AI apps on a model-driven platform", "zh": "基于模型驱动平台的预制 AI 应用" }, { "en": "Being a general data platform", "zh": "充当通用数据平台" }, { "en": "Subscription, varies by agreement", "zh": "订阅制，因协议而异" } ] },
+        { "cells": [ { "en": "AWS / Google Cloud", "zh": "AWS / Google Cloud" }, { "en": "Cloud building blocks", "zh": "云构建模块" }, { "en": "Breadth: storage, compute, SageMaker, Bedrock, BigQuery, Vertex AI", "zh": "广度：存储、计算、SageMaker、Bedrock、BigQuery、Vertex AI" }, { "en": "A finished, integrated operational layer", "zh": "成品化、一体化的运营层" }, { "en": "Pay-as-you-go per service", "zh": "按服务按需付费" } ] },
+        { "cells": [ { "en": "Salesforce Data Cloud", "zh": "Salesforce Data Cloud" }, { "en": "Customer data and CRM", "zh": "客户数据与 CRM" }, { "en": "Unified customer profiles, Agentforce in Salesforce", "zh": "统一客户画像、Salesforce 内的 Agentforce" }, { "en": "Modeling non-customer operations", "zh": "对非客户类运营进行建模" }, { "en": "Subscription and consumption, by product", "zh": "订阅与用量结合，因产品而异" } ] }
+      ]
+    },
+    {
+      "title": { "en": "Decision table: what to pick for which need", "zh": "决策表：什么需求选什么" },
+      "columns": [
+        { "en": "Your main need", "zh": "你的主要需求" },
+        { "en": "Usually pick", "zh": "通常选择" },
+        { "en": "Why", "zh": "原因" }
+      ],
+      "rows": [
+        { "cells": [ { "en": "Petabyte-scale data engineering and ML by code-first teams", "zh": "由代码优先团队进行 PB 级数据工程和机器学习" }, { "en": "Databricks", "zh": "Databricks" }, { "en": "Lakehouse, Spark, MLflow, open formats", "zh": "湖仓、Spark、MLflow、开放格式" } ] },
+        { "cells": [ { "en": "Governed SQL warehouse with easy sharing", "zh": "易于共享的受治理 SQL 数仓" }, { "en": "Snowflake", "zh": "Snowflake" }, { "en": "Low operations, storage-compute separation, data sharing", "zh": "低运维、存算分离、数据共享" } ] },
+        { "cells": [ { "en": "Self-service reporting for a Microsoft-centric workforce", "zh": "面向以 Microsoft 为中心的员工的自助报表" }, { "en": "Fabric + Power BI", "zh": "Fabric + Power BI" }, { "en": "Familiar tools, Microsoft 365 integration", "zh": "工具熟悉、与 Microsoft 365 集成" } ] },
+        { "cells": [ { "en": "Frontline decisions on integrated data with writeback and AI", "zh": "基于集成数据、带回写和 AI 的一线决策" }, { "en": "Palantir", "zh": "Palantir" }, { "en": "Ontology, Actions, Workshop, AIP, security that propagates", "zh": "Ontology、Action、Workshop、AIP、可传播的安全" } ] },
+        { "cells": [ { "en": "Automating clicks in legacy apps without APIs", "zh": "在没有 API 的旧应用中自动化点击操作" }, { "en": "UiPath", "zh": "UiPath" }, { "en": "Robots operate UIs; agentic orchestration", "zh": "机器人操作界面；智能体编排" } ] },
+        { "cells": [ { "en": "IT incidents, requests and change with SLAs", "zh": "带 SLA 的 IT 事件、请求和变更" }, { "en": "ServiceNow", "zh": "ServiceNow" }, { "en": "Mature ITSM workflows and CMDB", "zh": "成熟的 ITSM 工作流和 CMDB" } ] },
+        { "cells": [ { "en": "Unified customer profiles for sales and service", "zh": "面向销售和服务的统一客户画像" }, { "en": "Salesforce Data Cloud", "zh": "Salesforce Data Cloud" }, { "en": "Native to the CRM", "zh": "原生于 CRM" } ] },
+        { "cells": [ { "en": "A packaged AI app for a standard problem", "zh": "针对标准问题的打包 AI 应用" }, { "en": "C3 AI or a vertical vendor", "zh": "C3 AI 或垂直领域厂商" }, { "en": "Prebuilt applications", "zh": "预制应用" } ] }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": { "en": "A common combined architecture", "zh": "一种常见的组合架构" },
+    "caption": { "en": "Data platforms store and process; Palantir models and decides; BI reports; robots and workflow tools execute in the systems of record.", "zh": "数据平台负责存储和处理；Palantir 负责建模和决策；BI 负责报表；机器人和工作流工具在记录系统中执行。" },
+    "nodes": [
+      { "id": "erp", "label": { "en": "ERP, CRM, sensors", "zh": "ERP、CRM、传感器" }, "x": 140, "y": 300, "kind": "external" },
+      { "id": "lake", "label": { "en": "Databricks / Snowflake", "zh": "Databricks / Snowflake" }, "x": 360, "y": 300, "kind": "external", "note": { "en": "System of record for analytical data and data science.", "zh": "分析数据和数据科学的记录系统。" } },
+      { "id": "vt", "label": { "en": "Virtual Tables / Iceberg", "zh": "Virtual Tables / Iceberg" }, "x": 360, "y": 140, "kind": "app", "app": "iceberg-tables" },
+      { "id": "ont", "label": { "en": "Palantir Ontology + AIP", "zh": "Palantir Ontology + AIP" }, "x": 580, "y": 300, "kind": "app", "app": "ontology" },
+      { "id": "pbi", "label": { "en": "Power BI reporting", "zh": "Power BI 报表" }, "x": 580, "y": 460, "kind": "external", "app": "analytics-connectivity" },
+      { "id": "act", "label": { "en": "Action approved in app", "zh": "在应用中批准的 Action" }, "x": 800, "y": 200, "kind": "app", "app": "action-types" },
+      { "id": "rpa", "label": { "en": "UiPath / ServiceNow", "zh": "UiPath / ServiceNow" }, "x": 800, "y": 400, "kind": "external" }
+    ],
+    "edges": [
+      { "from": "erp", "to": "lake", "label": { "en": "ingest", "zh": "接入" } },
+      { "from": "lake", "to": "vt", "dashed": true },
+      { "from": "vt", "to": "ont", "label": { "en": "zero-copy", "zh": "零拷贝" } },
+      { "from": "lake", "to": "ont", "label": { "en": "curated tables", "zh": "整理后的表" } },
+      { "from": "ont", "to": "pbi", "label": { "en": "connector", "zh": "连接器" } },
+      { "from": "ont", "to": "act" },
+      { "from": "act", "to": "rpa", "label": { "en": "webhook / API", "zh": "Webhook / API" } },
+      { "from": "rpa", "to": "erp", "label": { "en": "update record", "zh": "更新记录" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["erp", "lake"], "text": { "en": "Source systems land in the lakehouse or warehouse, which stays the analytical system of record.", "zh": "源系统数据进入湖仓或数仓，后者仍是分析型记录系统。" } },
+      { "nodes": ["vt", "ont"], "text": { "en": "Palantir reads curated data, ideally zero-copy, and maps it into the Ontology with AIP on top.", "zh": "Palantir 读取整理好的数据（最好是零拷贝），并把它映射进 Ontology，上面再叠加 AIP。" } },
+      { "nodes": ["pbi"], "text": { "en": "Classic reporting continues in Power BI through the connector.", "zh": "传统报表通过连接器继续在 Power BI 中进行。" } },
+      { "nodes": ["act", "rpa"], "text": { "en": "Approved decisions trigger UiPath robots or ServiceNow requests that update the systems of record.", "zh": "已批准的决策触发 UiPath 机器人或 ServiceNow 请求，更新记录系统。" } }
+    ]
+  },
+  "maps": [
+    {
+      "title": { "en": "Choosing a platform: a quick decision flow", "zh": "选择平台：快速决策流程" },
+      "caption": { "en": "Start from the outcome and the users, not from the vendor.", "zh": "从结果和用户出发，而不是从厂商出发。" },
+      "nodes": [
+        { "id": "start", "label": { "en": "What outcome, for whom?", "zh": "什么结果，给谁？" }, "x": 140, "y": 300, "kind": "user" },
+        { "id": "q1", "label": { "en": "Frontline decisions?", "zh": "一线决策？" }, "x": 360, "y": 300, "kind": "decision" },
+        { "id": "pal", "label": { "en": "Palantir on your data", "zh": "在你的数据上用 Palantir" }, "x": 580, "y": 160, "kind": "app", "app": "foundry" },
+        { "id": "q2", "label": { "en": "Engineering or reporting?", "zh": "工程还是报表？" }, "x": 580, "y": 420, "kind": "decision" },
+        { "id": "dbx", "label": { "en": "Databricks / Snowflake", "zh": "Databricks / Snowflake" }, "x": 800, "y": 340, "kind": "external" },
+        { "id": "bi", "label": { "en": "Fabric + Power BI", "zh": "Fabric + Power BI" }, "x": 800, "y": 500, "kind": "external" },
+        { "id": "rpa", "label": { "en": "Add UiPath for legacy UIs", "zh": "旧界面再加 UiPath" }, "x": 800, "y": 160, "kind": "external" }
+      ],
+      "edges": [
+        { "from": "start", "to": "q1" },
+        { "from": "q1", "to": "pal", "label": { "en": "yes", "zh": "是" } },
+        { "from": "q1", "to": "q2", "label": { "en": "no", "zh": "否" } },
+        { "from": "q2", "to": "dbx", "label": { "en": "engineering", "zh": "工程" } },
+        { "from": "q2", "to": "bi", "label": { "en": "reporting", "zh": "报表" } },
+        { "from": "pal", "to": "rpa", "label": { "en": "no API?", "zh": "没有 API？" }, "dashed": true }
+      ],
+      "steps": [
+        { "nodes": ["start"], "text": { "en": "Name the outcome and the people who must act on it.", "zh": "说清楚要达成的结果，以及必须据此采取行动的人。" } },
+        { "nodes": ["q1", "pal"], "text": { "en": "If frontline users must make and record decisions on integrated data, Palantir is a strong fit, usually on top of your existing data platform.", "zh": "如果一线用户必须基于集成数据做出并记录决策，Palantir 非常合适，通常架在你现有的数据平台之上。" } },
+        { "nodes": ["q2", "dbx", "bi"], "text": { "en": "If the core need is data engineering or ML, look to Databricks or Snowflake; if it is reporting, Fabric and Power BI.", "zh": "如果核心需求是数据工程或机器学习，看 Databricks 或 Snowflake；如果是报表，看 Fabric 和 Power BI。" } },
+        { "nodes": ["rpa"], "text": { "en": "Where decisions must be keyed into systems without APIs, add UiPath robots triggered by Actions.", "zh": "如果决策必须录入没有 API 的系统，就加上由 Action 触发的 UiPath 机器人。" } }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": { "en": "Lakeshore Foods: picking the right mix", "zh": "Lakeshore Foods：选出合适的组合" },
+    "context": {
+      "en": "Lakeshore Foods (a fictional food manufacturer) already runs Databricks for data engineering, Power BI for reporting, ServiceNow for IT and an old warehouse management system with no API. Leadership wants to cut spoilage by reacting faster to temperature excursions and late shipments, and asks whether to buy Palantir, build more on Databricks, or both.",
+      "zh": "Lakeshore Foods（一家虚构的食品制造商）已经在用 Databricks 做数据工程、Power BI 做报表、ServiceNow 做 IT 管理，还有一个没有 API 的老旧仓库管理系统。管理层希望更快应对温度异常和延迟发货以减少损耗，并询问是该采购 Palantir、在 Databricks 上继续自建，还是两者兼用。"
+    },
+    "walkthrough": [
+      { "en": "The architecture team lists the outcome: shift supervisors must see at-risk lots within minutes and decide to expedite, quarantine or reroute, with every decision recorded.", "zh": "架构团队先列出目标结果：班组主管必须在几分钟内看到有风险的批次，并决定加急、隔离或改道，且每个决策都要被记录。" },
+      { "en": "They keep Databricks as the lakehouse: sensor streams, ERP and logistics data stay there, curated by the existing data engineers.", "zh": "他们保留 Databricks 作为湖仓：传感器流、ERP 和物流数据都留在那里，由现有的数据工程师整理。" },
+      { "en": "They pilot Palantir on top: curated tables are read through Virtual Tables, mapped to Lot, Shipment, Cold Room and Supplier objects, and a Workshop app gives supervisors an at-risk queue with Actions.", "zh": "他们在上层试点 Palantir：通过 Virtual Tables 读取整理好的表，映射为 Lot、Shipment、Cold Room 和 Supplier 对象，并用 Workshop 应用为主管提供一个带 Action 的风险队列。" },
+      { "en": "An AIP Logic function drafts a recommended action for each excursion, staged for supervisor approval.", "zh": "一个 AIP Logic 函数为每次温度异常起草推荐行动，并暂存等待主管批准。" },
+      { "en": "When a supervisor approves 'Quarantine lot', a webhook starts a UiPath robot that keys the quarantine into the old warehouse system, and an Action opens a ServiceNow ticket if a cold room sensor looks faulty.", "zh": "当主管批准「隔离批次」时，一个 webhook 启动 UiPath 机器人，把隔离操作录入旧仓库系统；如果某个冷库传感器看起来有故障，另一个 Action 会在 ServiceNow 中创建工单。" },
+      { "en": "Finance keeps its spoilage dashboards in Power BI, now reading curated decision data through the Foundry connector.", "zh": "财务部门继续在 Power BI 中使用损耗仪表板，现在通过 Foundry 连接器读取整理好的决策数据。" },
+      { "en": "To manage lock-in, raw and curated data stay in open formats in the lakehouse, heavy logic stays in code, and the Ontology design is documented as a business model.", "zh": "为了控制锁定，原始和整理后的数据以开放格式保留在湖仓中，繁重的逻辑保留在代码里，Ontology 设计则作为业务模型记录在案。" }
+    ]
+  },
+  "flashcards": [
+    { "id": "p11-c1", "front": { "en": "Four layers of the enterprise stack?", "zh": "企业技术栈的四个层次？" }, "back": { "en": "Cloud infrastructure; data and AI platforms; decision and application platforms; workflow and automation.", "zh": "云基础设施；数据与 AI 平台；决策与应用平台；工作流与自动化。" } },
+    { "id": "p11-c2", "front": { "en": "Databricks in one line?", "zh": "一句话介绍 Databricks？" }, "back": { "en": "A lakehouse for data and AI engineering: Delta Lake, Spark, Unity Catalog, MLflow and Mosaic AI.", "zh": "面向数据与 AI 工程的湖仓：Delta Lake、Spark、Unity Catalog、MLflow 和 Mosaic AI。" } },
+    { "id": "p11-c3", "front": { "en": "Palantir in one line?", "zh": "一句话介绍 Palantir？" }, "back": { "en": "An operational decision platform: Ontology of objects, links and Actions, apps, automation and AIP, deployable anywhere.", "zh": "一个运营决策平台：由对象、链接和 Action 组成的 Ontology，加上应用、自动化和 AIP，可随处部署。" } },
+    { "id": "p11-c4", "front": { "en": "Snowflake's signature strengths?", "zh": "Snowflake 的标志性优势？" }, "back": { "en": "Separation of storage and compute, low-ops SQL at scale, and secure data sharing.", "zh": "存储与计算分离、低运维的大规模 SQL，以及安全的数据共享。" } },
+    { "id": "p11-c5", "front": { "en": "What is Microsoft Fabric?", "zh": "什么是 Microsoft Fabric？" }, "back": { "en": "A SaaS analytics platform combining data engineering, warehousing, real-time analytics, data science and Power BI on OneLake.", "zh": "一个 SaaS 分析平台，在 OneLake 上整合数据工程、数据仓库、实时分析、数据科学和 Power BI。" } },
+    { "id": "p11-c6", "front": { "en": "UiPath's core strength?", "zh": "UiPath 的核心优势？" }, "back": { "en": "Automating work inside existing applications, including UIs without APIs, now with agentic orchestration.", "zh": "在现有应用内部自动化工作，包括没有 API 的界面，现在还加入了智能体编排。" } },
+    { "id": "p11-c7", "front": { "en": "How do Palantir and ServiceNow typically combine?", "zh": "Palantir 和 ServiceNow 通常如何组合？" }, "back": { "en": "Palantir detects and decides; an Action opens a ServiceNow incident or change; status flows back.", "zh": "Palantir 负责发现和决策；一个 Action 在 ServiceNow 中创建事件或变更；状态再回流。" } },
+    { "id": "p11-c8", "front": { "en": "Palantir features for working with Databricks or Snowflake data?", "zh": "Palantir 中用于对接 Databricks 或 Snowflake 数据的功能？" }, "back": { "en": "Virtual Tables, Iceberg catalog interoperability, and external pipelines that push compute down.", "zh": "Virtual Tables、Iceberg 目录互操作，以及把计算下推的外部管道。" } },
+    { "id": "p11-c9", "front": { "en": "What is 'total cost of outcome'?", "zh": "什么是「达成结果的总成本」？" }, "back": { "en": "Licences plus the engineering effort and time needed to deliver the business result.", "zh": "许可费，加上交付业务结果所需的工程投入和时间。" } },
+    { "id": "p11-c10", "front": { "en": "Three questions to assess lock-in?", "zh": "评估锁定的三个问题？" }, "back": { "en": "Are data in open formats and exportable? Is logic portable? How hard would configuration be to rebuild?", "zh": "数据是否为开放格式且可导出？逻辑是否可移植？配置重建有多难？" } },
+    { "id": "p11-c11", "front": { "en": "C3 AI vs Palantir, the usual distinction?", "zh": "C3 AI 与 Palantir 的通常区别？" }, "back": { "en": "C3 AI leads with packaged AI applications; Palantir leads with a general ontology and app-building platform.", "zh": "C3 AI 主打打包好的 AI 应用；Palantir 主打通用的 Ontology 和应用构建平台。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A company has a mature Databricks lakehouse and wants frontline planners to act on that data with writeback and AI. What is the most common approach?", "zh": "一家公司有成熟的 Databricks 湖仓，希望一线计划员能基于这些数据进行带回写和 AI 的操作。最常见的做法是什么？" },
+      "options": [
+        { "en": "Migrate all data out of Databricks into Palantir first", "zh": "先把所有数据从 Databricks 迁移到 Palantir" },
+        { "en": "Build the planner app in Power BI", "zh": "在 Power BI 中构建计划员应用" },
+        { "en": "Keep Databricks and put Palantir on top through Virtual Tables or pushdown", "zh": "保留 Databricks，通过 Virtual Tables 或计算下推把 Palantir 架在上面" },
+        { "en": "Use UiPath robots to copy data between them", "zh": "用 UiPath 机器人在两者之间复制数据" }
+      ],
+      "answer": 2,
+      "why": { "en": "Palantir documents Virtual Tables, Iceberg interoperability and external pipelines for Databricks. Keeping the lakehouse and adding the operational layer is the common pattern.", "zh": "Palantir 文档介绍了面向 Databricks 的 Virtual Tables、Iceberg 互操作和外部管道。保留湖仓、增加运营层是常见模式。" }
+    },
+    {
+      "q": { "en": "Approved reorder decisions must be entered into a 20-year-old inventory system with no API. Which tool fills this gap?", "zh": "已批准的补货决策必须录入一个有 20 年历史、没有 API 的库存系统。哪个工具能填补这个空缺？" },
+      "options": [
+        { "en": "UiPath robots triggered from the decision", "zh": "由决策触发的 UiPath 机器人" },
+        { "en": "Snowflake data sharing", "zh": "Snowflake 数据共享" },
+        { "en": "Databricks Unity Catalog", "zh": "Databricks Unity Catalog" },
+        { "en": "Power BI dashboards", "zh": "Power BI 仪表板" }
+      ],
+      "answer": 0,
+      "why": { "en": "UiPath robots operate user interfaces of applications that lack APIs; a Palantir Action can trigger them.", "zh": "UiPath 机器人能操作缺少 API 的应用界面；Palantir Action 可以触发它们。" }
+    },
+    {
+      "q": { "en": "Which statement about cost is most defensible?", "zh": "关于成本，哪种说法最站得住脚？" },
+      "options": [
+        { "en": "Palantir always costs less than Databricks", "zh": "Palantir 总是比 Databricks 便宜" },
+        { "en": "Consumption pricing is always cheaper than subscriptions", "zh": "按用量计费总是比订阅便宜" },
+        { "en": "Public list prices are enough to compare enterprise platforms", "zh": "用公开标价就足以比较企业平台" },
+        { "en": "Compare total cost of outcome, including engineering effort and time to value", "zh": "比较达成结果的总成本，包括工程投入和见效时间" }
+      ],
+      "answer": 3,
+      "why": { "en": "Pricing models differ and many prices are negotiated; the meaningful comparison includes people and time, not just licences.", "zh": "各家计费模型不同，很多价格是谈判出来的；有意义的比较要把人力和时间算进去，而不只是许可费。" }
+    },
+    {
+      "q": { "en": "Which pairing best describes ServiceNow's role next to Palantir?", "zh": "哪种搭配最能描述 ServiceNow 在 Palantir 旁边的角色？" },
+      "options": [
+        { "en": "ServiceNow replaces the Ontology", "zh": "ServiceNow 替代 Ontology" },
+        { "en": "ServiceNow tracks tickets and approvals that Palantir Actions open", "zh": "ServiceNow 跟踪由 Palantir Action 创建的工单和审批" },
+        { "en": "ServiceNow trains Palantir's models", "zh": "ServiceNow 训练 Palantir 的模型" },
+        { "en": "ServiceNow hosts Palantir's data lake", "zh": "ServiceNow 承载 Palantir 的数据湖" }
+      ],
+      "answer": 1,
+      "why": { "en": "ServiceNow excels at structured, SLA-driven workflows; Palantir detects and decides, then opens or updates the ServiceNow record.", "zh": "ServiceNow 擅长结构化、由 SLA 驱动的工作流；Palantir 负责发现和决策，再创建或更新 ServiceNow 记录。" }
+    },
+    {
+      "q": { "en": "Which practice best reduces lock-in when adopting Palantir?", "zh": "采用 Palantir 时，哪种做法最能降低锁定？" },
+      "options": [
+        { "en": "Keep data in open formats, logic in code repositories, and document the Ontology", "zh": "把数据保存为开放格式、把逻辑放进代码仓库，并记录 Ontology" },
+        { "en": "Build every transformation only in Workshop", "zh": "所有转换都只在 Workshop 中构建" },
+        { "en": "Avoid any APIs", "zh": "避免使用任何 API" },
+        { "en": "Store all data only in spreadsheets", "zh": "把所有数据只存在电子表格中" }
+      ],
+      "answer": 0,
+      "why": { "en": "Open formats, portable code and a documented business model make it far easier to move or rebuild; Workshop is an app layer, not a transformation layer.", "zh": "开放格式、可移植的代码和记录在案的业务模型，会让迁移或重建容易得多；Workshop 是应用层，不是转换层。" }
+    }
+  ],
+  "match": [
+    { "term": { "en": "Palantir", "zh": "Palantir" }, "def": { "en": "Operational decision platform with Ontology, Actions and AIP", "zh": "带 Ontology、Action 和 AIP 的运营决策平台" } },
+    { "term": { "en": "Databricks", "zh": "Databricks" }, "def": { "en": "Lakehouse for data and AI engineering", "zh": "面向数据与 AI 工程的湖仓" } },
+    { "term": { "en": "Snowflake", "zh": "Snowflake" }, "def": { "en": "Cloud data platform with storage-compute separation and sharing", "zh": "存算分离、支持数据共享的云数据平台" } },
+    { "term": { "en": "Microsoft Fabric", "zh": "Microsoft Fabric" }, "def": { "en": "Unified analytics SaaS on OneLake with Power BI", "zh": "基于 OneLake、包含 Power BI 的一体化分析 SaaS" } },
+    { "term": { "en": "UiPath", "zh": "UiPath" }, "def": { "en": "Robots and agents that automate work in existing apps", "zh": "在现有应用中自动化工作的机器人和智能体" } },
+    { "term": { "en": "ServiceNow", "zh": "ServiceNow" }, "def": { "en": "Ticketed enterprise workflows and ITSM", "zh": "基于工单的企业工作流和 ITSM" } },
+    { "term": { "en": "Salesforce Data Cloud", "zh": "Salesforce Data Cloud" }, "def": { "en": "Unified customer profiles around the CRM", "zh": "围绕 CRM 的统一客户画像" } },
+    { "term": { "en": "C3 AI", "zh": "C3 AI" }, "def": { "en": "Prebuilt enterprise AI applications on a model-driven platform", "zh": "基于模型驱动平台的预制企业 AI 应用" } }
+  ],
+  "podcast": [
+    { "speaker": "A", "en": "Okay, the question my boss keeps asking. Do we need Palantir if we already have Databricks?", "zh": "好，我老板一直在问的问题：如果我们已经有 Databricks，还需要 Palantir 吗？" },
+    { "speaker": "B", "en": "Let me answer with a picture. Databricks is a world-class refinery. It turns crude data into clean fuel. Palantir is the airline operations centre that uses the fuel to decide which plane flies where.", "zh": "我用一个画面来回答。Databricks 是世界级的炼油厂，把原油般的数据炼成干净的燃料。Palantir 是航空公司运营中心，用这些燃料决定哪架飞机飞往哪里。" },
+    { "speaker": "A", "en": "So they're not really competitors?", "zh": "所以它们其实不算竞争对手？" },
+    { "speaker": "B", "en": "They overlap. Both run Spark pipelines, notebooks, models, and now agents. But the home base differs. Databricks is for data and ML engineers. Palantir is for people who make operational decisions, with an Ontology and Actions.", "zh": "它们有重叠。两者都能跑 Spark 管道、notebook、模型，现在也都有智能体。但主场不同。Databricks 面向数据和机器学习工程师。Palantir 面向做运营决策的人，靠的是 Ontology 和 Action。" },
+    { "speaker": "A", "en": "Can they share data without copying everything twice?", "zh": "它们能共享数据，而不用把所有东西复制两遍吗？" },
+    { "speaker": "B", "en": "Yes. Palantir has Virtual Tables, Iceberg interoperability including Unity Catalog, and pipelines that push compute down to Databricks or Snowflake.", "zh": "能。Palantir 有 Virtual Tables、包括 Unity Catalog 在内的 Iceberg 互操作，还有能把计算下推到 Databricks 或 Snowflake 的管道。" },
+    { "speaker": "A", "en": "What about Snowflake?", "zh": "那 Snowflake 呢？" },
+    { "speaker": "B", "en": "Think of a huge self-tuning warehouse where anyone with a key can store, query and securely share. Separation of storage and compute, simple SQL, low operations. Great foundation, not designed around frontline operational apps.", "zh": "把它想成一座巨大的、会自我调优的仓库，任何有钥匙的人都能存放、查询并安全地分享。存算分离、SQL 简单、运维负担低。是很好的地基，但不是围绕一线运营应用设计的。" },
+    { "speaker": "A", "en": "And Microsoft Fabric? We're a Microsoft shop.", "zh": "那 Microsoft Fabric 呢？我们公司全是 Microsoft 的东西。" },
+    { "speaker": "B", "en": "Fabric is the all-inclusive office suite for data. Data engineering, warehouse, real-time, data science and Power BI all on OneLake, plugged into Teams and Microsoft 365.", "zh": "Fabric 是面向数据的全包式办公套件。数据工程、数仓、实时分析、数据科学和 Power BI 都在 OneLake 上，接入 Teams 和 Microsoft 365。" },
+    { "speaker": "A", "en": "So why would a Microsoft shop need Palantir at all?", "zh": "那一个全用 Microsoft 的公司为什么还需要 Palantir？" },
+    { "speaker": "B", "en": "Maybe they don't, if the need is reporting. But if frontline people must make governed decisions with writeback and AI, Fabric usually needs Power Apps and Power Automate glued on. Palantir does that natively. Many keep Power BI for reports and use Palantir for decisions.", "zh": "如果需求只是报表，可能确实不需要。但如果一线人员必须做出带回写和 AI 的受治理决策，Fabric 通常需要把 Power Apps 和 Power Automate 粘上去。Palantir 原生就能做到。很多公司保留 Power BI 做报表，用 Palantir 做决策。" },
+    { "speaker": "A", "en": "Now UiPath. They talk about agents too. Same thing?", "zh": "再说 UiPath。他们也在讲智能体。是一回事吗？" },
+    { "speaker": "B", "en": "Different job. UiPath is a tireless digital temp worker who can use any screen. Perfect for old systems without APIs. It's not trying to integrate and model all your data.", "zh": "工作不同。UiPath 是一位不知疲倦、会用任何界面的数字临时工。非常适合没有 API 的老系统。它不打算集成和建模你所有的数据。" },
+    { "speaker": "A", "en": "So how do they fit together?", "zh": "那它们怎么配合？" },
+    { "speaker": "B", "en": "Palantir decides what should happen, say quarantine this lot. The Action fires a webhook, a UiPath robot types it into the twenty-year-old warehouse system. Brain and hands.", "zh": "Palantir 决定应该做什么，比如隔离这个批次。Action 触发一个 webhook，UiPath 机器人把它录入那个用了二十年的仓库系统。一个是大脑，一个是双手。" },
+    { "speaker": "A", "en": "And ServiceNow?", "zh": "那 ServiceNow 呢？" },
+    { "speaker": "B", "en": "The front desk and ticketing system. Palantir spots that a freezer is about to fail, an Action opens a ServiceNow incident, ServiceNow tracks the repair and the SLA.", "zh": "它是前台和工单系统。Palantir 发现一台冷柜快要坏了，一个 Action 在 ServiceNow 中创建事件，ServiceNow 跟踪维修和 SLA。" },
+    { "speaker": "A", "en": "People also mention C3 AI and Salesforce.", "zh": "大家还会提到 C3 AI 和 Salesforce。" },
+    { "speaker": "B", "en": "C3 AI leads with prebuilt AI applications, like a catalogue of appliances. Palantir leads with a general platform you build many workflows on. Salesforce with Data Cloud is the customer headquarters, everything revolves around the customer record.", "zh": "C3 AI 主打预制的 AI 应用，像一本电器目录。Palantir 主打一个通用平台，可以在上面构建许多工作流。Salesforce 和 Data Cloud 是客户总部，一切围绕客户记录展开。" },
+    { "speaker": "A", "en": "And the big clouds, AWS and Google?", "zh": "那几家大云，AWS 和 Google 呢？" },
+    { "speaker": "B", "en": "Hardware stores with every part you could want. SageMaker, Bedrock, BigQuery, Vertex AI. Incredibly flexible, but you assemble and govern it yourself. Palantir actually runs on those clouds.", "zh": "它们是应有尽有的五金店。SageMaker、Bedrock、BigQuery、Vertex AI。极其灵活，但需要你自己组装和治理。Palantir 实际上就运行在这些云上。" },
+    { "speaker": "A", "en": "Let's talk money. Which is cheapest?", "zh": "我们谈谈钱。哪个最便宜？" },
+    { "speaker": "B", "en": "I won't quote prices, because many are negotiated and change. But the shapes differ. Databricks and Snowflake are consumption based. Fabric is capacity. Clouds are pay as you go. UiPath, ServiceNow and Salesforce are mostly subscriptions. Palantir is enterprise agreements without public list prices.", "zh": "我不报价格，因为很多是谈判出来的，而且会变。但计费形态不同。Databricks 和 Snowflake 按用量。Fabric 按容量。云是按需付费。UiPath、ServiceNow 和 Salesforce 主要是订阅。Palantir 是企业协议，没有公开标价。" },
+    { "speaker": "A", "en": "So how do I compare?", "zh": "那我怎么比较？" },
+    { "speaker": "B", "en": "Total cost of outcome. Licences plus the engineers you'll need plus how long until value. A pricier platform can win if it saves a year of custom app building.", "zh": "看达成结果的总成本。许可费加上你需要的工程师，再加上多久能见到价值。如果一个更贵的平台能省下一年的自研应用开发，它反而可能胜出。" },
+    { "speaker": "A", "en": "What about lock-in? That's the scary word in every steering committee.", "zh": "那锁定呢？这是每个指导委员会里最吓人的词。" },
+    { "speaker": "B", "en": "Every platform has some. Ask three things. Is data in open formats? Is logic portable code? How hard is the configuration to rebuild? With Palantir, keep data open, heavy logic in code, and document the Ontology as a business model.", "zh": "每个平台都有一些。问三件事：数据是不是开放格式？逻辑是不是可移植的代码？配置重建有多难？用 Palantir 的话，保持数据开放，把繁重逻辑放在代码里，并把 Ontology 作为业务模型记录下来。" },
+    { "speaker": "A", "en": "So the honest answer to my boss is?", "zh": "所以对我老板诚实的回答是？" },
+    { "speaker": "B", "en": "Keep Databricks as the refinery. Consider Palantir if you need an operations centre where people and AI make and record decisions. Add UiPath or ServiceNow where execution happens in other systems.", "zh": "保留 Databricks 作为炼油厂。如果你需要一个让人和 AI 做出并记录决策的运营中心，就考虑 Palantir。在执行发生在其他系统的地方，加上 UiPath 或 ServiceNow。" },
+    { "speaker": "A", "en": "Refinery, operations centre, hands and front desk. I can draw that on a whiteboard.", "zh": "炼油厂、运营中心、双手和前台。我能把它画在白板上了。" },
+    { "speaker": "B", "en": "That whiteboard will save you a lot of vendor meetings.", "zh": "这块白板能帮你省掉很多场厂商会议。" }
+  ],
+  "apps": ["foundry", "aip-platform", "ontology", "iceberg-tables", "pipeline-builder", "data-connection", "action-types", "automate", "analytics-connectivity", "ontology-mcp", "resource-management", "apollo"],
+  "sources": [
+    { "title": "Platform overview", "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/" },
+    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" },
+    { "title": "Iceberg tables", "url": "https://www.palantir.com/docs/foundry/iceberg/overview/" },
+    { "title": "Pipeline Builder overview (external pipelines)", "url": "https://www.palantir.com/docs/foundry/pipeline-builder/overview/" },
+    { "title": "Connectivity: SQL and BI", "url": "https://www.palantir.com/docs/foundry/analytics-connectivity/overview/" },
+    { "title": "Ontology MCP", "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/" },
+    { "title": "Management and enablement (resource management)", "url": "https://www.palantir.com/docs/foundry/administration/overview/" }
+  ]
+}

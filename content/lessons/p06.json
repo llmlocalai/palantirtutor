@@ -1,0 +1,1706 @@
+{
+  "id": "p06",
+  "order": 6,
+  "title": {
+    "en": "Building applications people use",
+    "zh": "构建人们真正会用的应用"
+  },
+  "summary": {
+    "en": "Turn the Ontology into tools for decisions: Workshop (widgets, variables, events, layouts), Object Views, OSDK React apps and Pilot, custom widgets, legacy Slate, Automate, Carbon workspaces and sunset Forms, with a decision table for choosing between them and a step-by-step build workflow.",
+    "zh": "把 Ontology 变成支持决策的工具：Workshop(组件、变量、事件、布局)、Object Views、OSDK React 应用与 Pilot、自定义组件、旧版 Slate、Automate、Carbon 工作区以及处于 sunset 阶段的 Forms，并提供在它们之间做选择的决策表和分步构建流程。"
+  },
+  "minutes": 30,
+  "objectives": [
+    {
+      "en": "Describe the application-building options and what they share.",
+      "zh": "描述各种应用构建方式及其共同点。"
+    },
+    {
+      "en": "Explain Workshop widgets, variables, events and layouts with an example.",
+      "zh": "结合例子解释 Workshop 的组件、变量、事件和布局。"
+    },
+    {
+      "en": "Distinguish standard vs configured and full vs panel Object Views.",
+      "zh": "区分标准与配置的 Object View，以及完整与面板形态。"
+    },
+    {
+      "en": "Explain when to use OSDK React apps, Pilot, custom widgets or Slate.",
+      "zh": "说明何时使用 OSDK React 应用、Pilot、自定义组件或 Slate。"
+    },
+    {
+      "en": "Use Automate conditions and effects, and Carbon workspaces; know Forms is sunset.",
+      "zh": "使用 Automate 的条件与效果以及 Carbon 工作区；了解 Forms 处于 sunset 阶段。"
+    },
+    {
+      "en": "Choose a builder with the decision table and follow a build workflow.",
+      "zh": "用决策表选择构建方式，并遵循构建流程。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-landscape",
+      "heading": {
+        "en": "The application-building landscape",
+        "zh": "应用构建全景"
+      },
+      "body": {
+        "en": "All the work so far, connecting data, shaping it, modeling the Ontology, pays off only when people use it to make decisions. Palantir offers several ways to build applications, and choosing well saves months.\n\nThe docs list these main options:\n\n- **Workshop**: a no-code, object-oriented builder for operational applications, and the fastest way to turn objects, links and actions into an interactive workflow.\n- **OSDK React applications**: completely custom user interfaces in React, powered by the Ontology SDK and created through Developer Console, for experiences beyond what built-in tools offer.\n- **Pilot**: an AI-powered builder that generates OSDK React applications (and custom widgets) from a natural-language prompt.\n- **Custom widgets**: custom frontend code embedded inside Workshop, for when you need one bespoke component rather than a whole app.\n- **Slate** (legacy): a drag-and-drop builder with HTML, CSS and JavaScript customization. Still supported, but no new feature development.\n- **Code Workspaces applications**: Streamlit, Dash or Shiny apps built from Jupyter or RStudio, hosted on Foundry data and governance.\n\nAround these sit workflow tools:\n\n- **Object Views**: reusable hub pages for a single object.\n- **Automate**: conditions and effects for business automation.\n- **Carbon**: curated workspaces for specific user groups.\n- **Forms** (sunset): legacy form-building, replaced by actions in Workshop.\n- **Workflow Lineage** and **Solution Designer**: for understanding and designing workflows.\n\n**What they all share:** every option reads from and writes to the same Ontology, so objects, links, actions, functions and permissions are defined once and respected everywhere. You are choosing a **front end**, not a new data model. That is why a Workshop app, an OSDK React app and an AIP agent can all apply the same \"Approve claim\" action with the same validation.\n\n**Analogy:** a restaurant kitchen (the Ontology) can serve through a dining room (Workshop), a custom chef's table experience (OSDK React), a takeaway window (Code Workspaces apps) or a self-service kiosk menu (Carbon workspace). The recipes and the food safety rules are the same; only the way customers order differs.\n\n**Compared with other tools:** Microsoft's world offers Power Apps (low-code), Power BI (dashboards) and custom code on Azure; Databricks offers Databricks Apps (Streamlit, Dash, React and more) and AI/BI dashboards. The Palantir difference is that every builder sits on a shared operational model with write-back actions and object-level security, so you do not rebuild the backend for each app.",
+        "zh": "到目前为止的所有工作，包括接入数据、加工数据、建模 Ontology，只有当人们用它来做决策时才会产生回报。Palantir 提供了多种构建应用的方式，选得好能省下好几个月。\n\n文档列出了以下主要选项：\n\n- **Workshop**：一个无代码、面向对象的运营应用构建器，是把对象、链接和行动变成交互式工作流的最快方式。\n- **OSDK React 应用**：用 React 打造完全定制的用户界面，由 Ontology SDK 驱动、通过 Developer Console 创建，用于内置工具无法满足的体验。\n- **Pilot**：一个 AI 驱动的构建器，可根据自然语言提示生成 OSDK React 应用(以及自定义组件)。\n- **自定义组件 (Custom widgets)**：嵌入 Workshop 的定制前端代码，适合只需要一个特制组件、而不是整个应用的情况。\n- **Slate**(legacy)：拖拽式构建器，可用 HTML、CSS 和 JavaScript 定制。仍受支持，但不再开发新功能。\n- **Code Workspaces 应用**：在 Jupyter 或 RStudio 中构建的 Streamlit、Dash 或 Shiny 应用，托管在 Foundry 的数据和治理体系之上。\n\n围绕它们还有一些工作流工具：\n\n- **Object Views**：单个对象的可复用中心页面。\n- **Automate**：用于业务自动化的条件与效果。\n- **Carbon**：为特定用户群体策划的工作区。\n- **Forms**(sunset)：旧版表单构建工具，已被 Workshop 中的行动取代。\n- **Workflow Lineage** 和 **Solution Designer**：用于理解和设计工作流。\n\n**它们的共同点：** 每一种选项都从同一个 Ontology 读取、向同一个 Ontology 写入，因此对象、链接、行动、函数和权限只需定义一次，处处生效。你选择的是一个**前端**，而不是一个新的数据模型。这就是为什么 Workshop 应用、OSDK React 应用和 AIP 智能体都能以同样的校验执行同一个\"批准理赔\"行动。\n\n**类比：** 一个餐厅后厨(Ontology)可以通过堂食大厅(Workshop)、定制的主厨餐桌体验(OSDK React)、外卖窗口(Code Workspaces 应用)或自助点餐机菜单(Carbon 工作区)来出餐。菜谱和食品安全规则相同，只是顾客点餐的方式不同。\n\n**与其他工具对比：** 微软体系提供 Power Apps(低代码)、Power BI(仪表盘)以及 Azure 上的定制代码；Databricks 提供 Databricks Apps(Streamlit、Dash、React 等)和 AI/BI 仪表盘。Palantir 的不同之处在于，每种构建方式都基于一个带回写行动和对象级安全的共享运营模型，所以不必为每个应用重建后端。"
+      }
+    },
+    {
+      "id": "s-workshop",
+      "heading": {
+        "en": "Workshop: widgets, variables, events and layouts",
+        "zh": "Workshop：组件、变量、事件与布局"
+      },
+      "body": {
+        "en": "**Workshop** is the default choice for operational apps. Its three principles, from the docs: build on **object data** (everything reads from the Ontology, actions write back, functions add logic), **consistent design** (all components share one design system), and **interactivity** (apps aim to be as rich as custom React apps, not static dashboards).\n\nA Workshop app is made of **modules** (pages of an app) built from four concepts:\n\n**1. Widgets** are the UI building blocks. The platform summary counts more than 60 across display, visualization, filtering and navigation. Common ones:\n\n- **Object Table** and **Object List**: show an object set as rows or cards.\n- **Chart XY**, **Metric Card**, **Pivot Table**: aggregations and KPIs.\n- **Filter List**, **Exploration Search Bar**, dropdowns and date pickers: let users narrow down.\n- **Inline Action Form** and **Button Group**: run actions to create, modify or delete objects.\n- **Map**, **Object View** (embedded), **Comments**, **Edits History**, **Stepper** and more.\n\n**2. Variables** are typed values that carry data through the module: object sets, object set filters, strings, numbers, booleans, dates, arrays, structs, geopoints, time series. Widgets **read** variables as inputs and **write** them as outputs. Example: a Filter List outputs a filter variable; an Object Table uses it to show filtered work orders; the table's selected row outputs a \"selected work order\" variable; a detail panel reads that.\n\n**3. Events** are behaviours triggered by user interactions: selecting a row, clicking a button. Events can update variables, navigate to pages or tabs, open or close overlays (drawers and modals), open other resources, refresh data or change module appearance.\n\n**4. Layouts** organize the screen: columns, rows, tabs, flow, toolbars, loops, pages, overlays and collapsible sections.\n\n**Common patterns:** an **inbox** for triaging alerts or tasks; a **common operational picture** (COP) for big-screen situational awareness with maps and charts; **list-to-detail** drill-downs; and **forms** that capture input and run actions. Workshop also supports cross-application interactivity (drag and drop, Commands), scenarios for \"what if\" workflows, and AIP features embedded in the app.\n\n**Analogy:** Workshop is a professional stage set kit. Widgets are the props, variables are the cables carrying signals between them, events are the cues (\"when the actor opens the door, dim the lights\"), and layouts are the stage blocking.\n\n**Compared with Power Apps or Retool:** similar drag-and-drop feel, but widgets bind natively to Ontology object sets and actions with built-in permissions, rather than to raw tables and API calls you wire up yourself.",
+        "zh": "**Workshop** 是运营应用的默认选择。按文档的说法，它有三条原则：以**对象数据**为基础(一切数据从 Ontology 读取，用行动回写，用函数增加逻辑)、**一致的设计**(所有组件共享一套设计系统)，以及**交互性**(应用力求像定制 React 应用一样丰富，而不是静态仪表盘)。\n\n一个 Workshop 应用由若干**模块 (module)**(应用的页面)组成，基于四个概念构建：\n\n**1. 组件 (Widgets)** 是界面的积木。平台摘要统计有 60 多种，涵盖展示、可视化、筛选和导航。常用的有：\n\n- **Object Table** 和 **Object List**：以行或卡片形式展示对象集。\n- **Chart XY**、**Metric Card**、**Pivot Table**：聚合与关键指标。\n- **Filter List**、**Exploration Search Bar**、下拉框和日期选择器：让用户缩小范围。\n- **Inline Action Form** 和 **Button Group**：执行行动来创建、修改或删除对象。\n- **Map**、嵌入式 **Object View**、**Comments**、**Edits History**、**Stepper** 等。\n\n**2. 变量 (Variables)** 是在模块中传递数据的带类型的值：对象集、对象集筛选器、字符串、数字、布尔值、日期、数组、结构体、地理点、时间序列。组件把变量作为输入**读取**，也把变量作为输出**写入**。例如：Filter List 输出一个筛选变量；Object Table 用它显示筛选后的工单；表格中选中的行输出一个\"选中工单\"变量；详情面板读取该变量。\n\n**3. 事件 (Events)** 是由用户交互触发的行为：选中一行、点击按钮。事件可以更新变量、跳转到页面或标签、打开或关闭浮层(抽屉和弹窗)、打开其他资源、刷新数据或改变模块外观。\n\n**4. 布局 (Layouts)** 组织屏幕：列、行、标签页、流式、工具栏、循环、页面、浮层和可折叠区域。\n\n**常见模式：** 用于分诊告警或任务的**收件箱**；用于大屏态势感知、包含地图和图表的**通用作战图 (COP)**；**从列表到详情**的下钻；以及采集输入并执行行动的**表单**。Workshop 还支持跨应用交互(拖放、Commands)、用于\"如果……会怎样\"工作流的场景，以及嵌入应用的 AIP 功能。\n\n**类比：** Workshop 是一套专业的舞台布景工具包。组件是道具，变量是在道具之间传递信号的线缆，事件是提示(\"演员一开门，灯光就调暗\")，布局则是舞台走位。\n\n**与 Power Apps 或 Retool 对比：** 拖放的感觉相似，但 Workshop 的组件原生绑定到 Ontology 的对象集和行动，并内置权限，而不是绑定到需要你自己连接的原始表和 API 调用。"
+      }
+    },
+    {
+      "id": "s-object-views",
+      "heading": {
+        "en": "Object Views: a home page for every object",
+        "zh": "Object Views：每个对象的主页"
+      },
+      "body": {
+        "en": "**Object Views** are reusable representations of a single object: a central hub with its key properties, linked objects, related metrics and related applications. Whenever someone clicks an object anywhere in the platform (in search, in a table, on a map), they usually land on its Object View.\n\n**Two types:**\n\n1. **Standard Object Views** are out-of-the-box and automatically reflect the object type's configuration. Every object type has one, with no setup.\n2. **Configured Object Views** are fully customizable and built with **Workshop**. Once created, a configured view becomes the default, but users can always switch back to the standard view.\n\n**Two form factors:**\n\n1. **Full Object Views**: a comprehensive page with everything about the object.\n2. **Panel Object Views**: a compact version meant for embedding in other applications, focused on the most critical information for a workflow.\n\nThe docs' example is a **Patient**: the full view shows demographics, vitals, care plans, linked procedures, prescriptions, diagnoses and trends from past stays; the panel view shows only demographics and vitals, so it fits inside another app's side panel.\n\n**Why invest in them early:**\n\n- They give every object a **consistent home** across the platform, which builds user trust.\n- They are **reusable**: build the Work Order panel once and embed it in the dispatch app, the supervisor app and the AIP chat experience.\n- They make the Ontology **tangible** for business stakeholders during design reviews: \"this is what a Shipment looks like\".\n\n**Design tips:** put the few properties people check first at the top, show linked objects as tables or lists with the most useful columns, add the main actions as buttons (so users can act right where they look), and keep the panel version ruthlessly short.\n\n**Analogy:** a patient's chart at the end of a hospital bed (panel view) versus the full medical record in the records office (full view). Both describe the same patient; you choose depth by context.\n\n**Compared with other tools:** similar to a Salesforce record page or a ServiceNow form view, but backed by Ontology links across any source system, and buildable with the same Workshop toolkit you use for full applications.",
+        "zh": "**Object Views** 是单个对象的可复用展示：一个中心页面，包含它的关键属性、关联对象、相关指标和相关应用。无论某人在平台的什么地方点击一个对象(搜索结果、表格、地图)，通常都会进入它的 Object View。\n\n**两种类型：**\n\n1. **标准 Object View (Standard)** 开箱即用，自动反映对象类型的配置。每个对象类型都有，无需设置。\n2. **配置的 Object View (Configured)** 可完全定制，用 **Workshop** 构建。一旦创建，配置视图就成为默认视图，但用户随时可以切换回标准视图。\n\n**两种形态：**\n\n1. **完整 Object View (Full)**：一个包含该对象全部信息的综合页面。\n2. **面板 Object View (Panel)**：用于嵌入其他应用的紧凑版本，聚焦某个工作流中最关键的信息。\n\n文档中的例子是 **Patient(病人)**：完整视图显示人口统计信息、生命体征、护理计划、关联的手术、处方、诊断以及历次住院的趋势；面板视图只显示人口统计信息和生命体征，便于放进另一个应用的侧边面板。\n\n**为什么要尽早投入：**\n\n- 它们让每个对象在整个平台上有一个**一致的主页**，从而建立用户信任。\n- 它们**可复用**：工单面板只需建一次，就能嵌入调度应用、主管应用以及 AIP 聊天体验中。\n- 在设计评审时，它们让 Ontology 对业务干系人来说变得**具体可感**：\"一个 Shipment(发货)长这个样子\"。\n\n**设计建议：** 把人们最先查看的几个属性放在顶部，用表格或列表展示关联对象并只保留最有用的列，把主要行动做成按钮(让用户在看的地方就能操作)，面板版本则要尽可能精简。\n\n**类比：** 病床床尾挂着的病历卡(面板视图)和病案室里的完整病历(完整视图)。两者描述的是同一位病人；根据场景选择详略程度。\n\n**与其他工具对比：** 类似于 Salesforce 的记录页面或 ServiceNow 的表单视图，但它由跨越任意源系统的 Ontology 链接支撑，并且可以用构建完整应用的同一套 Workshop 工具来构建。"
+      }
+    },
+    {
+      "id": "s-pro-code",
+      "heading": {
+        "en": "Pro-code options: OSDK React, Pilot, custom widgets and Slate",
+        "zh": "专业代码选项：OSDK React、Pilot、自定义组件与 Slate"
+      },
+      "body": {
+        "en": "When Workshop's widgets are not enough, you have three modern routes and one legacy one.\n\n**OSDK React applications.** The **Ontology SDK (OSDK)** generates type-safe client libraries for a selected subset of your Ontology: npm for TypeScript, pip or Conda for Python, Maven for Java, and an OpenAPI spec for other languages. With it, external code can query objects (filter, sort, paginate), traverse links, apply actions, call functions and subscribe to updates, all under the user's permissions. **Developer Console** is where you create the application, generate the SDK, configure OAuth and **host** the app on an enrollment subdomain or custom domain. You develop in VS Code (in-platform workspaces or locally) with the full React ecosystem. Choose this for bespoke, branded, highly interactive experiences, or when your team already builds React apps. The trade-off: you own the frontend code, tests and maintenance.\n\n**Pilot.** An AI-powered builder that creates applications from natural-language prompts. You describe the app; Pilot's agents generate or reuse **Ontology entities**, write the **React frontend** with OSDK hooks (with live preview), generate **seed data** in an isolated container, and guide **deployment**: Ontology changes are promoted through Global Branching and proposals, a Developer Console app is configured with a subdomain, and CI checks must pass before release. Pilot can also build custom widgets for Workshop. Think of it as a fast path to an OSDK React app, not a different kind of app.\n\n**Custom widgets.** Custom frontend code embedded in a Workshop module, for functionality not available out of the box: a candlestick chart, a flight-plan view, a signature pad. Widget parameters and events connect to Workshop variables and events, and widgets can use OSDK. Custom widgets are currently supported only in Workshop. A separate **iframe** widget can embed a Slate app, a Developer Console app or another URL.\n\n**Slate (legacy).** Drag-and-drop with full CSS and JavaScript control, the ability to call Ontology data, functions and actions, and support for public-facing applications. It is in the legacy phase: fully supported, no new features, existing apps need not migrate. For new public or external-user apps, the docs point to alternatives such as OSDK React apps and **consumer mode**, which lets external users access specific applications without broader platform access.\n\n**Analogy:** Workshop is a fitted kitchen; custom widgets are a bespoke appliance installed in it; OSDK React is designing and building your own kitchen from scratch with the same plumbing; Pilot is an architect who drafts that custom kitchen for you from a description; Slate is the older kitchen that still works fine but is no longer being renovated.\n\n**Compared with other tools:** OSDK React is like building a React app against a well-typed backend-as-a-service (Supabase, Firebase) but with enterprise Ontology security; Pilot is comparable to AI app generators such as v0 or Lovable, but generating Ontology-backed, governed apps.",
+        "zh": "当 Workshop 的组件不够用时，你有三条现代路线和一条旧版路线。\n\n**OSDK React 应用。** **Ontology SDK(OSDK)** 为你选定的 Ontology 子集生成类型安全的客户端库：TypeScript 用 npm，Python 用 pip 或 Conda，Java 用 Maven，其他语言则提供 OpenAPI 规范。借助它，外部代码可以查询对象(筛选、排序、分页)、遍历链接、执行行动、调用函数以及订阅更新，一切都在用户的权限范围内进行。**Developer Console** 是你创建应用、生成 SDK、配置 OAuth，并在租户子域名或自定义域名上**托管**应用的地方。你可以在 VS Code(平台内工作区或本地)中开发，使用完整的 React 生态。适合定制化、品牌化、高度交互的体验，或团队本来就在构建 React 应用的情况。代价是：前端代码、测试和维护都归你负责。\n\n**Pilot。** 一个根据自然语言提示创建应用的 AI 构建器。你描述想要的应用；Pilot 的智能体会生成或复用 **Ontology 实体**，用 OSDK hooks 编写 **React 前端**(带实时预览)，在隔离容器中生成**种子数据**，并引导**部署**：Ontology 变更通过 Global Branching 和提案推进，配置一个带子域名的 Developer Console 应用，CI 检查通过后才能发布。Pilot 也可以为 Workshop 构建自定义组件。可以把它看作通往 OSDK React 应用的快速通道，而不是另一种应用。\n\n**自定义组件 (Custom widgets)。** 嵌入 Workshop 模块的定制前端代码，用于实现开箱即用功能之外的能力：K 线图、飞行计划视图、签名板。组件参数和事件与 Workshop 的变量和事件相连，组件也可以使用 OSDK。目前自定义组件仅在 Workshop 中支持。另有一个单独的 **iframe** 组件，可以嵌入 Slate 应用、Developer Console 应用或其他 URL。\n\n**Slate(legacy)。** 拖放式构建，可完全控制 CSS 和 JavaScript，能调用 Ontology 数据、函数和行动，并支持面向公众的应用。它处于 legacy 阶段：完全受支持，不再新增功能，现有应用无需迁移。对于新的面向公众或外部用户的应用，文档推荐 OSDK React 应用和**消费者模式 (consumer mode)** 等替代方案；消费者模式允许外部用户访问特定应用，而无需更广泛的平台访问权限。\n\n**类比：** Workshop 是一套整体厨房；自定义组件是装进去的一台定制电器；OSDK React 是用同样的水电管线从零设计建造你自己的厨房；Pilot 是一位根据你的描述为你画出定制厨房图纸的建筑师；Slate 则是一间依然好用、但不再翻修的老厨房。\n\n**与其他工具对比：** OSDK React 就像基于一个类型完善的后端即服务(Supabase、Firebase)构建 React 应用，但具备企业级的 Ontology 安全；Pilot 可类比 v0 或 Lovable 这样的 AI 应用生成器，但生成的是由 Ontology 支撑、受治理的应用。"
+      }
+    },
+    {
+      "id": "s-workflow-tools",
+      "heading": {
+        "en": "Automate, Carbon and Forms: around the app",
+        "zh": "Automate、Carbon 与 Forms：应用周边"
+      },
+      "body": {
+        "en": "Applications are only part of a workflow. Three tools shape what happens around them.\n\n**Automate** is the single entry point for business automation (it replaced Object Monitoring and is backwards-compatible). You define **conditions** and **effects**:\n\n- Conditions: **time-based** (\"every Monday at 9 AM\"), **object data** (\"when a new Alert with priority high is added\"), a combination of both, or **dataset** conditions (\"when a dataset is updated\").\n- Effects: **submit actions**, **run AIP Logic functions**, **execute functions**, **send platform and email notifications** (with attachments such as PDFs from Notepad or Contour dashboards), plus **fallback effects** when a primary effect fails.\n\nUse cases include scheduled reports and digests, data alerting (for example when open issues cross a threshold), and workflow automation, such as automatically applying a remediation action or calling an external system through a webhook-backed action. The docs advise documenting each automation's purpose, data scope, execution identity and impact, and deciding whether consequential changes should be **staged for human review**.\n\n*Analogy:* a building's smart controls: \"at 7 AM unlock the doors\", \"if smoke is detected, call the fire service and unlock exits\".\n\n**Carbon** configures tailored **workspaces** for specific user groups. A Carbon workspace has its own landing page and a curated set of modules, for example, for aircraft parts maintenance: a Workshop list of parts needing work, actions for triage, an investigation module and a Quiver trend analysis. Admins can hide platform complexity and even restrict navigation outside the workspace. Ideal for frontline users who should see three tools, not a hundred.\n\n*Analogy:* a kiosk mode on a tablet in a factory: only the apps that operator needs, nothing else.\n\n**Forms** (sunset) is a form-building tool for data entry, storing responses in Fusion and embeddable in Object Explorer and Slate. It remains fully supported but will be deprecated in the future. The docs recommend modeling input data as object types and using **actions** (optionally function-backed) inside Workshop or other apps instead, for stronger permissions, validation and a better user experience.\n\n*Analogy:* paper forms in a filing cabinet versus a proper case-management system.\n\n**How they fit together:** a typical operational solution is an Ontology plus a **Workshop** app (with **Object Views**) plus **Automate** rules that create alerts or send digests, delivered to frontline users inside a **Carbon** workspace.\n\n**Compared with other tools:** Automate is comparable to Power Automate or ServiceNow Flow Designer but triggered by Ontology changes; Carbon is like a Microsoft Teams app bundle or a role-based portal home page.",
+        "zh": "应用只是工作流的一部分。有三个工具塑造着应用周边发生的事情。\n\n**Automate** 是业务自动化的统一入口(它取代了 Object Monitoring，并向后兼容)。你定义**条件 (conditions)** 和**效果 (effects)**：\n\n- 条件：**基于时间**(\"每周一上午 9 点\")、**基于对象数据**(\"当新增一个高优先级的 Alert 时\")、两者组合，或**基于数据集**(\"当某个数据集更新时\")。\n- 效果：**提交行动**、**运行 AIP Logic 函数**、**执行函数**、**发送平台和邮件通知**(可附带 Notepad 或 Contour 仪表盘生成的 PDF 等附件)，以及主效果失败时的**后备效果 (fallback effects)**。\n\n使用场景包括定期报告和摘要、数据告警(例如未关闭问题数超过阈值时)以及工作流自动化，例如自动执行补救行动，或通过带 webhook 的行动调用外部系统。文档建议记录每个自动化的目的、数据范围、执行身份和影响，并决定重大变更是否应**暂存供人工审核**。\n\n*类比：* 楼宇的智能控制：\"早上 7 点开门\"\"检测到烟雾就呼叫消防并打开安全出口\"。\n\n**Carbon** 为特定用户群体配置定制的**工作区 (workspace)**。一个 Carbon 工作区有自己的落地页和一组精选模块，例如飞机零部件维修工作区：一个列出待维修零件的 Workshop 列表、用于分诊的行动、一个调查模块，以及一个 Quiver 趋势分析。管理员可以隐藏平台的复杂性，甚至限制用户离开该工作区。非常适合只应看到三个工具、而不是一百个工具的一线用户。\n\n*类比：* 工厂平板电脑上的\"展台模式\"：只有操作员需要的应用，别无其他。\n\n**Forms**(sunset)是一个用于数据录入的表单构建工具，响应存储在 Fusion 中，可嵌入 Object Explorer 和 Slate。它仍完全受支持，但未来将被弃用。文档建议把输入数据建模为对象类型，并在 Workshop 或其他应用中使用**行动**(可由函数支撑)代替，以获得更强的权限控制、校验和更好的用户体验。\n\n*类比：* 文件柜里的纸质表格，对比一套正规的案件管理系统。\n\n**它们如何组合：** 一个典型的运营解决方案 = Ontology + **Workshop** 应用(配合 **Object Views**)+ 创建告警或发送摘要的 **Automate** 规则，并在 **Carbon** 工作区中交付给一线用户。\n\n**与其他工具对比：** Automate 可类比 Power Automate 或 ServiceNow Flow Designer，但由 Ontology 变化触发；Carbon 类似于 Microsoft Teams 应用组合或基于角色的门户首页。"
+      }
+    },
+    {
+      "id": "s-choosing",
+      "heading": {
+        "en": "Choosing the right builder: a decision table",
+        "zh": "选择合适的构建方式：决策表"
+      },
+      "body": {
+        "en": "Use this table as a first pass. In most organizations, **Workshop is the default**, and you move to other options only for a specific reason.\n\n| Situation | Choose | Why |\n|---|---|---|\n| Operational app on Ontology objects: inbox, triage, dispatch, COP | **Workshop** | Fastest, no code, actions and permissions built in |\n| A single object needs a rich home page used everywhere | **Configured Object View** (built in Workshop) | Reusable full and panel views |\n| Workshop app needs one special visualization or input | **Custom widget** | Extend Workshop without building a whole app |\n| Fully bespoke, branded UX; your team builds React | **OSDK React app** via Developer Console | Complete UI control, Ontology as backend |\n| You want a custom React app fast from a description | **Pilot** | AI-generated Ontology entities, frontend and deployment |\n| External users (customers, partners) need a specific app | OSDK React app with **consumer mode** | Restricted access to only the target app |\n| Data scientist wants to publish an interactive analysis | **Code Workspaces app** (Streamlit, Dash, Shiny) | Reuse Python or R skills, hosted with governance |\n| Something should happen automatically on a schedule or data change | **Automate** | Conditions and effects, including actions and AIP Logic |\n| Frontline group needs a simplified platform | **Carbon workspace** | Curated landing page and modules |\n| You are maintaining an existing Slate app or form | Keep **Slate** / **Forms** running; plan alternatives for new work | Legacy and sunset status |\n\n**Questions to ask before building:**\n\n1. **Who is the user and what decision do they make?** Write it as one sentence.\n2. **Which objects and actions does that decision need?** If they do not exist, fix the Ontology first (lesson 5).\n3. **How custom must the experience be?** Most operational apps do not need custom code.\n4. **Who will maintain it?** No-code apps can be maintained by app builders; React apps need developers and CI.\n5. **Where should AI help?** Embed AIP Logic suggestions or an agent where it shortens the decision, with actions as the guardrail.\n\n**Analogy:** choosing a vehicle. Most trips need a reliable car (Workshop). Some need a trailer hitch (custom widget). A few need a custom-built vehicle (OSDK React), and an AI designer can sketch it for you (Pilot). Scheduled deliveries run on autopilot (Automate). And the old van still runs, but you would not buy a new one (Slate).\n\n**Compared with other ecosystems:** the same logic applies to Power Apps vs custom Azure web apps, or Databricks AI/BI dashboards vs Databricks Apps: start low-code, go pro-code with a reason.",
+        "zh": "把这张表当作初步筛选。在大多数组织中，**Workshop 是默认选择**，只有出于特定原因才转向其他选项。\n\n| 情况 | 选择 | 原因 |\n|---|---|---|\n| 基于 Ontology 对象的运营应用：收件箱、分诊、调度、COP | **Workshop** | 最快、无需代码、内置行动和权限 |\n| 某个对象需要一个处处可用的丰富主页 | **配置的 Object View**(在 Workshop 中构建) | 可复用的完整视图和面板视图 |\n| Workshop 应用需要一个特殊的可视化或输入控件 | **自定义组件** | 扩展 Workshop，而无需构建整个应用 |\n| 完全定制、品牌化的体验；团队会写 React | 通过 Developer Console 构建 **OSDK React 应用** | 完全掌控界面，Ontology 作为后端 |\n| 想根据一段描述快速得到一个定制 React 应用 | **Pilot** | AI 生成 Ontology 实体、前端和部署 |\n| 外部用户(客户、合作伙伴)需要使用某个特定应用 | OSDK React 应用配合**消费者模式** | 只能访问目标应用的受限权限 |\n| 数据科学家想发布一个交互式分析 | **Code Workspaces 应用**(Streamlit、Dash、Shiny) | 复用 Python 或 R 技能，在治理之下托管 |\n| 某件事应按计划或在数据变化时自动发生 | **Automate** | 条件与效果，包括行动和 AIP Logic |\n| 一线群体需要一个简化的平台 | **Carbon 工作区** | 精选的落地页和模块 |\n| 你在维护现有的 Slate 应用或表单 | 让 **Slate** / **Forms** 继续运行；新工作规划替代方案 | legacy 和 sunset 状态 |\n\n**构建之前要问的问题：**\n\n1. **用户是谁？他们做什么决策？** 用一句话写下来。\n2. **这个决策需要哪些对象和行动？** 如果还不存在，先完善 Ontology(第 5 课)。\n3. **体验需要定制到什么程度？** 大多数运营应用并不需要定制代码。\n4. **谁来维护？** 无代码应用可由应用构建者维护；React 应用需要开发者和 CI。\n5. **AI 应该在哪里帮忙？** 在能缩短决策的地方嵌入 AIP Logic 建议或智能体，并以行动作为护栏。\n\n**类比：** 选择交通工具。大多数出行需要一辆可靠的汽车(Workshop)。有些需要加装拖车钩(自定义组件)。少数需要一辆定制车辆(OSDK React)，AI 设计师可以帮你画出草图(Pilot)。定期配送交给自动驾驶(Automate)。那辆旧面包车还能开，但你不会再买一辆新的(Slate)。\n\n**与其他生态对比：** 同样的逻辑也适用于 Power Apps 与定制 Azure Web 应用，或 Databricks AI/BI 仪表盘与 Databricks Apps：先低代码，有理由再上专业代码。"
+      }
+    },
+    {
+      "id": "s-build-flow",
+      "heading": {
+        "en": "From idea to live app: a build workflow",
+        "zh": "从想法到上线：一个构建流程"
+      },
+      "body": {
+        "en": "Here is a practical sequence for shipping an operational app, whichever builder you choose.\n\n1. **Write the decision statement.** \"Dispatch supervisors decide each morning which open work orders to assign to which crew.\" Name the user, the decision and the cadence.\n2. **Check the Ontology.** Confirm the object types (Work Order, Crew, Asset), links and actions (\"Assign crew\", \"Close work order\") exist and behave correctly. Add missing pieces in Ontology Manager on a branch.\n3. **Sketch the screen.** On paper: what does the user see first, what do they filter, what do they click, what happens next? Most operational apps follow inbox, list-to-detail or map-plus-list patterns.\n4. **Build in Workshop.** Add an Object Table bound to an object set variable, a Filter List writing a filter variable, a detail panel showing the selected object's **panel Object View**, and an **Inline Action Form** or **Button Group** for the actions. Wire events: selecting a row updates the selected variable and opens a drawer.\n5. **Add logic and AI.** Use a function-backed column for a priority score; optionally add an AIP Logic function that drafts assignment suggestions as proposals the supervisor accepts or edits.\n6. **Automate the edges.** In Automate, send a 7 AM digest of overdue work orders and create an alert when a critical asset has no assigned crew.\n7. **Test on a branch.** With Global Branching, test the app, actions and any Ontology changes end to end without touching production edits.\n8. **Package for users.** Promote the app, add it to a **Carbon** workspace for supervisors, and write a short in-platform guide (custom docs or a walkthrough).\n9. **Observe and iterate.** Watch action and function observability, collect feedback, and refine. Decisions captured by actions become data for improving the next version.\n\n**Analogy:** opening a new restaurant counter. Decide the menu (decision), check the kitchen can make it (Ontology), design the counter (sketch), build it (Workshop), add a smart assistant (AIP), set opening routines (Automate), rehearse (branch), open to the public (Carbon), and adjust the menu after week one (observe).\n\n**Compared with a typical app project elsewhere:** the steps that usually take longest, building a backend, an API, authentication, permissions and an audit trail, are already provided by the Ontology. That is why Palantir teams can often ship a first operational app in days, then spend their time on the decision quality rather than on plumbing.",
+        "zh": "下面是一个上线运营应用的实用流程，不管你选择哪种构建方式都适用。\n\n1. **写出决策陈述。** \"调度主管每天早上决定把哪些未关闭的工单分配给哪个班组。\"写清用户、决策和频率。\n2. **检查 Ontology。** 确认对象类型(Work Order、Crew、Asset)、链接和行动(\"分配班组\"\"关闭工单\")都已存在且运作正常。缺少的部分在 Ontology Manager 中于分支上补齐。\n3. **画出界面草图。** 在纸上画：用户首先看到什么？筛选什么？点击什么？接下来发生什么？大多数运营应用遵循收件箱、从列表到详情或地图加列表的模式。\n4. **在 Workshop 中构建。** 添加一个绑定到对象集变量的 Object Table、一个写入筛选变量的 Filter List、一个显示选中对象**面板 Object View** 的详情面板，以及用于执行行动的 **Inline Action Form** 或 **Button Group**。连接事件：选中一行时更新\"选中\"变量并打开抽屉。\n5. **加入逻辑和 AI。** 用函数支撑列显示优先级评分；还可以加一个 AIP Logic 函数，以提案形式起草分配建议，由主管接受或修改。\n6. **把边缘工作自动化。** 在 Automate 中，每天早上 7 点发送逾期工单摘要，并在关键资产没有分配班组时生成告警。\n7. **在分支上测试。** 借助 Global Branching，端到端测试应用、行动以及任何 Ontology 变更，而不触及生产环境的编辑。\n8. **为用户打包。** 推广应用，把它加入面向主管的 **Carbon** 工作区，并写一份简短的平台内指南(自定义文档或 walkthrough)。\n9. **观察与迭代。** 关注行动和函数的可观测性，收集反馈并改进。由行动记录下来的决策会成为改进下一版本的数据。\n\n**类比：** 开一个新的餐厅柜台。确定菜单(决策)，确认厨房能做(Ontology)，设计柜台(草图)，动手搭建(Workshop)，配一个智能助理(AIP)，设定开门例行流程(Automate)，彩排(分支)，对外营业(Carbon)，第一周后调整菜单(观察)。\n\n**与其他地方的典型应用项目对比：** 通常最耗时的那些步骤，比如搭建后端、API、身份认证、权限和审计轨迹，Ontology 都已经提供了。这就是为什么 Palantir 团队常常能在几天内上线第一个运营应用，然后把时间花在提升决策质量上，而不是花在\"管道工程\"上。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Every builder reads and writes the same Ontology; you choose a front end, not a new data model.",
+      "zh": "每种构建方式都读写同一个 Ontology；你选择的是前端，而不是新的数据模型。"
+    },
+    {
+      "en": "Workshop is the default: widgets bound to object sets, typed variables, events and layouts, with actions for write-back.",
+      "zh": "Workshop 是默认选择：绑定对象集的组件、带类型的变量、事件和布局，并用行动回写。"
+    },
+    {
+      "en": "Object Views give each object a reusable home: standard or configured, full or panel.",
+      "zh": "Object Views 为每个对象提供可复用的主页：标准或配置，完整或面板。"
+    },
+    {
+      "en": "OSDK React apps (via Developer Console) give full UI control; Pilot generates them from prompts.",
+      "zh": "OSDK React 应用(通过 Developer Console)提供完全的界面控制；Pilot 可根据提示生成它们。"
+    },
+    {
+      "en": "Custom widgets extend Workshop with bespoke components; Slate is legacy and Forms is sunset.",
+      "zh": "自定义组件以特制部件扩展 Workshop；Slate 属于 legacy，Forms 处于 sunset 阶段。"
+    },
+    {
+      "en": "Automate runs effects (actions, functions, AIP Logic, notifications) on time, object or dataset conditions.",
+      "zh": "Automate 在时间、对象或数据集条件下执行效果(行动、函数、AIP Logic、通知)。"
+    },
+    {
+      "en": "Carbon curates focused workspaces for specific user groups.",
+      "zh": "Carbon 为特定用户群体策划聚焦的工作区。"
+    },
+    {
+      "en": "Start from the decision, check the Ontology, build in Workshop, test on a branch, package in Carbon, observe and iterate.",
+      "zh": "从决策出发，检查 Ontology，在 Workshop 中构建，在分支上测试，用 Carbon 打包，观察并迭代。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Trap: \"Start every app in React for flexibility.\" Most operational apps are faster and safer in Workshop; go pro-code only with a clear reason and a team to maintain it.",
+      "zh": "误区：\"为了灵活性，每个应用都从 React 开始。\"大多数运营应用用 Workshop 更快更安全；只有理由明确且有团队维护时才上专业代码。"
+    },
+    {
+      "en": "Trap: \"Build new apps in Slate or Forms because they are familiar.\" Slate is legacy and Forms is sunset; use Workshop with actions, OSDK React apps or consumer mode for new work.",
+      "zh": "误区：\"因为熟悉，新应用就用 Slate 或 Forms。\"Slate 是 legacy，Forms 处于 sunset 阶段；新工作应使用带行动的 Workshop、OSDK React 应用或消费者模式。"
+    },
+    {
+      "en": "Trap: \"Fix missing data or logic inside the app.\" If objects or actions are missing, fix the Ontology so every app benefits, rather than patching one front end.",
+      "zh": "误区：\"在应用里修补缺失的数据或逻辑。\"如果缺少对象或行动，应完善 Ontology，让所有应用受益，而不是只修补一个前端。"
+    },
+    {
+      "en": "Trap: \"Pilot creates a different kind of app.\" Pilot generates standard OSDK React apps and custom widgets, deployed through Developer Console with CI checks.",
+      "zh": "误区：\"Pilot 生成的是另一种应用。\"Pilot 生成的是标准的 OSDK React 应用和自定义组件，通过 Developer Console 部署并经过 CI 检查。"
+    },
+    {
+      "en": "Trap: \"Automations can change anything silently.\" Document scope and execution identity, and stage consequential changes for human review as the docs advise.",
+      "zh": "误区：\"自动化可以悄无声息地修改任何东西。\"应按文档建议记录范围和执行身份，并把重大变更暂存供人工审核。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Application builders compared",
+        "zh": "应用构建方式对比"
+      },
+      "columns": [
+        {
+          "en": "Builder",
+          "zh": "构建方式"
+        },
+        {
+          "en": "Skill needed",
+          "zh": "所需技能"
+        },
+        {
+          "en": "Best for",
+          "zh": "最适合"
+        },
+        {
+          "en": "Status",
+          "zh": "状态"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Workshop",
+              "zh": "Workshop"
+            },
+            {
+              "en": "No code",
+              "zh": "无代码"
+            },
+            {
+              "en": "Operational apps, inboxes, COPs, Object Views",
+              "zh": "运营应用、收件箱、COP、Object Views"
+            },
+            {
+              "en": "GA, recommended default",
+              "zh": "GA，推荐默认"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Custom widgets",
+              "zh": "自定义组件"
+            },
+            {
+              "en": "Frontend code",
+              "zh": "前端代码"
+            },
+            {
+              "en": "One bespoke component inside Workshop",
+              "zh": "Workshop 中的一个特制组件"
+            },
+            {
+              "en": "GA (Workshop only)",
+              "zh": "GA(仅 Workshop)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "OSDK React apps",
+              "zh": "OSDK React 应用"
+            },
+            {
+              "en": "React and TypeScript",
+              "zh": "React 和 TypeScript"
+            },
+            {
+              "en": "Fully custom, branded experiences",
+              "zh": "完全定制、品牌化的体验"
+            },
+            {
+              "en": "GA",
+              "zh": "GA"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Pilot",
+              "zh": "Pilot"
+            },
+            {
+              "en": "Describe in natural language; review code",
+              "zh": "用自然语言描述；审查代码"
+            },
+            {
+              "en": "Generating OSDK React apps quickly",
+              "zh": "快速生成 OSDK React 应用"
+            },
+            {
+              "en": "Newer AI builder",
+              "zh": "较新的 AI 构建器"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Code Workspaces apps",
+              "zh": "Code Workspaces 应用"
+            },
+            {
+              "en": "Python or R",
+              "zh": "Python 或 R"
+            },
+            {
+              "en": "Data science apps (Streamlit, Dash, Shiny)",
+              "zh": "数据科学应用(Streamlit、Dash、Shiny)"
+            },
+            {
+              "en": "GA",
+              "zh": "GA"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Slate",
+              "zh": "Slate"
+            },
+            {
+              "en": "HTML, CSS, JavaScript",
+              "zh": "HTML、CSS、JavaScript"
+            },
+            {
+              "en": "Maintaining existing apps",
+              "zh": "维护现有应用"
+            },
+            {
+              "en": "Legacy",
+              "zh": "Legacy"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Forms",
+              "zh": "Forms"
+            },
+            {
+              "en": "No code",
+              "zh": "无代码"
+            },
+            {
+              "en": "Existing data-entry forms",
+              "zh": "现有数据录入表单"
+            },
+            {
+              "en": "Sunset",
+              "zh": "Sunset"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Palantir app tools vs other ecosystems",
+        "zh": "Palantir 应用工具与其他生态对比"
+      },
+      "columns": [
+        {
+          "en": "Need",
+          "zh": "需求"
+        },
+        {
+          "en": "Palantir",
+          "zh": "Palantir"
+        },
+        {
+          "en": "Microsoft",
+          "zh": "微软"
+        },
+        {
+          "en": "Databricks",
+          "zh": "Databricks"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Low-code operational app",
+              "zh": "低代码运营应用"
+            },
+            {
+              "en": "Workshop",
+              "zh": "Workshop"
+            },
+            {
+              "en": "Power Apps",
+              "zh": "Power Apps"
+            },
+            {
+              "en": "Databricks Apps (code-based)",
+              "zh": "Databricks Apps(基于代码)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Custom web app on governed data",
+              "zh": "基于受治理数据的定制 Web 应用"
+            },
+            {
+              "en": "OSDK React via Developer Console",
+              "zh": "通过 Developer Console 的 OSDK React"
+            },
+            {
+              "en": "Azure App Service + APIs",
+              "zh": "Azure App Service + API"
+            },
+            {
+              "en": "Databricks Apps (React, Streamlit)",
+              "zh": "Databricks Apps(React、Streamlit)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Automation on data changes",
+              "zh": "基于数据变化的自动化"
+            },
+            {
+              "en": "Automate",
+              "zh": "Automate"
+            },
+            {
+              "en": "Power Automate",
+              "zh": "Power Automate"
+            },
+            {
+              "en": "Jobs with triggers",
+              "zh": "带触发器的 Jobs"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Curated portal for a role",
+              "zh": "面向角色的精选门户"
+            },
+            {
+              "en": "Carbon workspace",
+              "zh": "Carbon 工作区"
+            },
+            {
+              "en": "Teams app / SharePoint home",
+              "zh": "Teams 应用 / SharePoint 首页"
+            },
+            {
+              "en": "Workspace with shared dashboards",
+              "zh": "带共享仪表盘的工作区"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "How Workshop wires an operational app",
+      "zh": "Workshop 如何连接一个运营应用"
+    },
+    "caption": {
+      "en": "Widgets read and write variables, events react to clicks, and actions write decisions back to the Ontology.",
+      "zh": "组件读写变量，事件响应点击，行动把决策回写到 Ontology。"
+    },
+    "nodes": [
+      {
+        "id": "onto",
+        "label": {
+          "en": "Ontology object set",
+          "zh": "Ontology 对象集"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "app": "ontology"
+      },
+      {
+        "id": "filter",
+        "label": {
+          "en": "Filter List widget",
+          "zh": "Filter List 组件"
+        },
+        "x": 360,
+        "y": 140,
+        "kind": "app",
+        "app": "workshop",
+        "note": {
+          "en": "Outputs a filter variable.",
+          "zh": "输出筛选变量。"
+        }
+      },
+      {
+        "id": "table",
+        "label": {
+          "en": "Object Table widget",
+          "zh": "Object Table 组件"
+        },
+        "x": 600,
+        "y": 140,
+        "kind": "app",
+        "app": "workshop",
+        "note": {
+          "en": "Reads the filtered object set.",
+          "zh": "读取筛选后的对象集。"
+        }
+      },
+      {
+        "id": "event",
+        "label": {
+          "en": "Row selected: event",
+          "zh": "选中行：事件"
+        },
+        "x": 840,
+        "y": 240,
+        "kind": "decision",
+        "note": {
+          "en": "Sets \"selected\" variable, opens drawer.",
+          "zh": "设置\"选中\"变量，打开抽屉。"
+        }
+      },
+      {
+        "id": "panel",
+        "label": {
+          "en": "Panel Object View",
+          "zh": "面板 Object View"
+        },
+        "x": 840,
+        "y": 420,
+        "kind": "app",
+        "app": "object-views"
+      },
+      {
+        "id": "action",
+        "label": {
+          "en": "Button: run action",
+          "zh": "按钮：执行行动"
+        },
+        "x": 600,
+        "y": 460,
+        "kind": "decision",
+        "app": "action-types"
+      },
+      {
+        "id": "ai",
+        "label": {
+          "en": "AIP Logic suggestion",
+          "zh": "AIP Logic 建议"
+        },
+        "x": 360,
+        "y": 460,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "Drafts a proposal for review.",
+          "zh": "起草待审核提案。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "onto",
+        "to": "filter",
+        "label": {
+          "en": "object set variable",
+          "zh": "对象集变量"
+        },
+        "dashed": false
+      },
+      {
+        "from": "filter",
+        "to": "table",
+        "label": {
+          "en": "filter variable",
+          "zh": "筛选变量"
+        },
+        "dashed": false
+      },
+      {
+        "from": "table",
+        "to": "event",
+        "label": {
+          "en": "selection",
+          "zh": "选择"
+        },
+        "dashed": false
+      },
+      {
+        "from": "event",
+        "to": "panel",
+        "label": {
+          "en": "selected object",
+          "zh": "选中对象"
+        },
+        "dashed": false
+      },
+      {
+        "from": "panel",
+        "to": "action",
+        "label": {
+          "en": "user decides",
+          "zh": "用户决策"
+        },
+        "dashed": false
+      },
+      {
+        "from": "ai",
+        "to": "action",
+        "label": {
+          "en": "prefill",
+          "zh": "预填"
+        },
+        "dashed": false
+      },
+      {
+        "from": "action",
+        "to": "onto",
+        "label": {
+          "en": "write back",
+          "zh": "回写"
+        },
+        "dashed": false
+      }
+    ],
+    "groups": [
+      {
+        "label": {
+          "en": "Workshop module",
+          "zh": "Workshop 模块"
+        },
+        "x": 260,
+        "y": 80,
+        "w": 680,
+        "h": 460,
+        "tone": "brand"
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "onto",
+          "filter"
+        ],
+        "text": {
+          "en": "An object set variable brings Ontology objects into the module; a Filter List narrows them.",
+          "zh": "对象集变量把 Ontology 对象带入模块；Filter List 缩小范围。"
+        }
+      },
+      {
+        "nodes": [
+          "table"
+        ],
+        "text": {
+          "en": "The Object Table reads the filtered set and shows it as rows.",
+          "zh": "Object Table 读取筛选后的对象集并按行展示。"
+        }
+      },
+      {
+        "nodes": [
+          "event",
+          "panel"
+        ],
+        "text": {
+          "en": "Selecting a row fires an event that sets a variable and opens a panel Object View.",
+          "zh": "选中一行会触发事件，设置变量并打开面板 Object View。"
+        }
+      },
+      {
+        "nodes": [
+          "ai"
+        ],
+        "text": {
+          "en": "An AIP Logic function can draft a suggested decision.",
+          "zh": "AIP Logic 函数可以起草一个建议的决策。"
+        }
+      },
+      {
+        "nodes": [
+          "action",
+          "onto"
+        ],
+        "text": {
+          "en": "The user applies an action; the edit writes back to the Ontology and every app sees it.",
+          "zh": "用户执行行动；编辑回写到 Ontology，所有应用都能看到。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Which builder should I use?",
+        "zh": "我应该用哪种构建方式？"
+      },
+      "caption": {
+        "en": "A quick decision path; Workshop is the default.",
+        "zh": "一条快速决策路径；Workshop 是默认选择。"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "label": {
+            "en": "Need an app on the Ontology",
+            "zh": "需要一个基于 Ontology 的应用"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "user"
+        },
+        {
+          "id": "q1",
+          "label": {
+            "en": "Widgets cover it?",
+            "zh": "现有组件够用吗?"
+          },
+          "x": 380,
+          "y": 300,
+          "kind": "decision"
+        },
+        {
+          "id": "ws",
+          "label": {
+            "en": "Workshop",
+            "zh": "Workshop"
+          },
+          "x": 380,
+          "y": 120,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "q2",
+          "label": {
+            "en": "Only one custom piece?",
+            "zh": "只缺一个定制部件?"
+          },
+          "x": 620,
+          "y": 300,
+          "kind": "decision"
+        },
+        {
+          "id": "cw",
+          "label": {
+            "en": "Custom widget in Workshop",
+            "zh": "Workshop 中的自定义组件"
+          },
+          "x": 620,
+          "y": 120,
+          "kind": "app",
+          "app": "custom-widgets"
+        },
+        {
+          "id": "q3",
+          "label": {
+            "en": "Want AI to generate it?",
+            "zh": "想让 AI 来生成?"
+          },
+          "x": 860,
+          "y": 300,
+          "kind": "decision"
+        },
+        {
+          "id": "pilot",
+          "label": {
+            "en": "Pilot",
+            "zh": "Pilot"
+          },
+          "x": 860,
+          "y": 120,
+          "kind": "ai",
+          "app": "pilot"
+        },
+        {
+          "id": "osdk",
+          "label": {
+            "en": "OSDK React app",
+            "zh": "OSDK React 应用"
+          },
+          "x": 860,
+          "y": 480,
+          "kind": "app",
+          "app": "osdk-react"
+        }
+      ],
+      "edges": [
+        {
+          "from": "start",
+          "to": "q1",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "q1",
+          "to": "ws",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q1",
+          "to": "q2",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q2",
+          "to": "cw",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q2",
+          "to": "q3",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q3",
+          "to": "pilot",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q3",
+          "to": "osdk",
+          "label": {
+            "en": "no: hand-code",
+            "zh": "否：手写代码"
+          },
+          "dashed": false
+        },
+        {
+          "from": "pilot",
+          "to": "osdk",
+          "label": {
+            "en": "produces",
+            "zh": "产出"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "start",
+            "q1",
+            "ws"
+          ],
+          "text": {
+            "en": "If Workshop widgets cover the need, use Workshop: it is fastest and governed.",
+            "zh": "如果 Workshop 组件能满足需求，就用 Workshop：最快且受治理。"
+          }
+        },
+        {
+          "nodes": [
+            "q2",
+            "cw"
+          ],
+          "text": {
+            "en": "If only one bespoke component is missing, add a custom widget to Workshop.",
+            "zh": "如果只缺一个特制组件，就在 Workshop 中加一个自定义组件。"
+          }
+        },
+        {
+          "nodes": [
+            "q3",
+            "pilot"
+          ],
+          "text": {
+            "en": "For a fully custom app, Pilot can generate it from a prompt.",
+            "zh": "对于完全定制的应用，Pilot 可以根据提示生成。"
+          }
+        },
+        {
+          "nodes": [
+            "osdk"
+          ],
+          "text": {
+            "en": "Either way the result is an OSDK React app hosted through Developer Console.",
+            "zh": "无论哪种方式，结果都是通过 Developer Console 托管的 OSDK React 应用。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "A complete operational solution",
+        "zh": "一个完整的运营解决方案"
+      },
+      "caption": {
+        "en": "Ontology, Workshop, Object Views, Automate and Carbon working together.",
+        "zh": "Ontology、Workshop、Object Views、Automate 和 Carbon 协同工作。"
+      },
+      "nodes": [
+        {
+          "id": "onto",
+          "label": {
+            "en": "Ontology",
+            "zh": "Ontology"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "data",
+          "app": "ontology"
+        },
+        {
+          "id": "auto",
+          "label": {
+            "en": "Automate: alerts + digests",
+            "zh": "Automate：告警与摘要"
+          },
+          "x": 380,
+          "y": 140,
+          "kind": "app",
+          "app": "automate",
+          "note": {
+            "en": "Time, object or dataset conditions.",
+            "zh": "时间、对象或数据集条件。"
+          }
+        },
+        {
+          "id": "ws",
+          "label": {
+            "en": "Workshop inbox app",
+            "zh": "Workshop 收件箱应用"
+          },
+          "x": 380,
+          "y": 400,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "ov",
+          "label": {
+            "en": "Object Views",
+            "zh": "Object Views"
+          },
+          "x": 620,
+          "y": 400,
+          "kind": "app",
+          "app": "object-views"
+        },
+        {
+          "id": "carbon",
+          "label": {
+            "en": "Carbon workspace",
+            "zh": "Carbon 工作区"
+          },
+          "x": 620,
+          "y": 140,
+          "kind": "app",
+          "app": "carbon",
+          "note": {
+            "en": "Curated for supervisors.",
+            "zh": "为主管精心配置。"
+          }
+        },
+        {
+          "id": "user",
+          "label": {
+            "en": "Frontline supervisor",
+            "zh": "一线主管"
+          },
+          "x": 860,
+          "y": 270,
+          "kind": "user"
+        }
+      ],
+      "edges": [
+        {
+          "from": "onto",
+          "to": "auto",
+          "label": {
+            "en": "watch",
+            "zh": "监视"
+          },
+          "dashed": false
+        },
+        {
+          "from": "onto",
+          "to": "ws",
+          "label": {
+            "en": "objects + actions",
+            "zh": "对象与行动"
+          },
+          "dashed": false
+        },
+        {
+          "from": "ws",
+          "to": "ov",
+          "label": {
+            "en": "drill down",
+            "zh": "下钻"
+          },
+          "dashed": false
+        },
+        {
+          "from": "auto",
+          "to": "carbon",
+          "label": {
+            "en": "notifications",
+            "zh": "通知"
+          },
+          "dashed": false
+        },
+        {
+          "from": "ws",
+          "to": "carbon",
+          "label": {
+            "en": "included",
+            "zh": "纳入"
+          },
+          "dashed": false
+        },
+        {
+          "from": "carbon",
+          "to": "user",
+          "label": {
+            "en": "focused entry",
+            "zh": "聚焦入口"
+          },
+          "dashed": false
+        },
+        {
+          "from": "user",
+          "to": "onto",
+          "label": {
+            "en": "actions",
+            "zh": "行动"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "onto",
+            "auto"
+          ],
+          "text": {
+            "en": "Automate watches the Ontology and sends alerts and digests.",
+            "zh": "Automate 监视 Ontology 并发送告警和摘要。"
+          }
+        },
+        {
+          "nodes": [
+            "ws",
+            "ov"
+          ],
+          "text": {
+            "en": "A Workshop inbox lists work; Object Views give each item a consistent home.",
+            "zh": "Workshop 收件箱列出待办工作；Object Views 为每一项提供一致的主页。"
+          }
+        },
+        {
+          "nodes": [
+            "carbon",
+            "user"
+          ],
+          "text": {
+            "en": "A Carbon workspace bundles these for supervisors, hiding everything else.",
+            "zh": "Carbon 工作区把这些打包给主管，隐藏其他一切。"
+          }
+        },
+        {
+          "nodes": [
+            "user",
+            "onto"
+          ],
+          "text": {
+            "en": "Supervisors act, and their actions update the Ontology for everyone.",
+            "zh": "主管执行操作，他们的行动为所有人更新 Ontology。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Atlas Logistics builds a delay-response app",
+      "zh": "Atlas Logistics 构建延误响应应用"
+    },
+    "context": {
+      "en": "Atlas Logistics is a fictional freight company. Its Ontology already has Shipment, Customer, Carrier and Depot objects, plus actions \"Reroute shipment\" and \"Notify customer\". Operations supervisors currently spend their mornings in spreadsheets deciding which delayed shipments need attention.",
+      "zh": "Atlas Logistics 是一家虚构的货运公司。它的 Ontology 已有 Shipment(发货)、Customer(客户)、Carrier(承运商)和 Depot(仓站)对象，以及\"改道发货\"和\"通知客户\"两个行动。目前运营主管每天上午都泡在电子表格里，决定哪些延误发货需要处理。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Decision statement.** \"Each morning, supervisors decide which delayed shipments to reroute and which customers to notify.\" The objects and actions exist, so no Ontology changes are needed beyond a Delay Risk property.",
+        "zh": "**决策陈述。** \"每天早上，主管决定改道哪些延误发货、通知哪些客户。\"所需对象和行动都已存在，除了增加一个 Delay Risk(延误风险)属性外，无需修改 Ontology。"
+      },
+      {
+        "en": "**Workshop inbox.** The app builder creates a module with a Filter List (region, carrier, risk), an Object Table of at-risk shipments with a function-backed priority column, and a Map widget showing positions.",
+        "zh": "**Workshop 收件箱。** 应用构建者创建一个模块，包含 Filter List(区域、承运商、风险)、一个带函数支撑优先级列的高风险发货 Object Table，以及显示位置的 Map 组件。"
+      },
+      {
+        "en": "**Detail and action.** Selecting a row fires an event that sets the selected shipment variable and opens a drawer with the Shipment panel Object View and a Button Group for \"Reroute shipment\" and \"Notify customer\".",
+        "zh": "**详情与行动。** 选中一行会触发事件，设置\"选中发货\"变量，并打开一个抽屉，里面是 Shipment 面板 Object View 以及包含\"改道发货\"和\"通知客户\"的 Button Group。"
+      },
+      {
+        "en": "**AI assist.** An AIP Logic function drafts a suggested new route and a customer message; the supervisor reviews, edits and applies the action, so AI proposes and humans decide.",
+        "zh": "**AI 辅助。** 一个 AIP Logic 函数起草建议的新路线和给客户的消息；主管审核、修改后执行行动，即 AI 提议、人来决定。"
+      },
+      {
+        "en": "**Custom piece.** Customers want an ETA confidence band chart that Workshop lacks, so a developer builds a small custom widget using OSDK and embeds it in the module.",
+        "zh": "**定制部件。** 客户想要一个 Workshop 没有的预计到达时间置信区间图，于是一位开发者用 OSDK 构建了一个小型自定义组件并嵌入模块中。"
+      },
+      {
+        "en": "**Automate and package.** Automate sends a 6:30 AM digest of high-risk shipments and creates an alert when a VIP customer's shipment slips. The app goes into a Carbon workspace for supervisors. A separate customer-facing tracking portal is built later as an OSDK React app with consumer mode.",
+        "zh": "**自动化与打包。** Automate 每天早上 6:30 发送高风险发货摘要，并在 VIP 客户的发货出现延误时生成告警。应用被放进面向主管的 Carbon 工作区。之后，一个面向客户的独立追踪门户以 OSDK React 应用加消费者模式的方式构建。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "p06-c1",
+      "front": {
+        "en": "What are Workshop's three principles?",
+        "zh": "Workshop 的三条原则是什么？"
+      },
+      "back": {
+        "en": "Object data, consistent design, and interactivity and complexity.",
+        "zh": "对象数据、一致的设计，以及交互性与复杂度。"
+      }
+    },
+    {
+      "id": "p06-c2",
+      "front": {
+        "en": "What is a Workshop variable?",
+        "zh": "什么是 Workshop 变量？"
+      },
+      "back": {
+        "en": "A typed value (object set, filter, string, date and more) that widgets read as input and write as output to move data through a module.",
+        "zh": "一个带类型的值(对象集、筛选器、字符串、日期等)，组件把它作为输入读取、作为输出写入，从而在模块中传递数据。"
+      }
+    },
+    {
+      "id": "p06-c3",
+      "front": {
+        "en": "What can a Workshop event do?",
+        "zh": "Workshop 事件能做什么？"
+      },
+      "back": {
+        "en": "Update variables, navigate pages or tabs, open or close overlays, open resources, refresh data or change module appearance.",
+        "zh": "更新变量、跳转页面或标签、打开或关闭浮层、打开资源、刷新数据或改变模块外观。"
+      }
+    },
+    {
+      "id": "p06-c4",
+      "front": {
+        "en": "Standard vs configured Object View?",
+        "zh": "标准与配置的 Object View 有何区别？"
+      },
+      "back": {
+        "en": "Standard is automatic for every object type; configured is customized in Workshop and becomes the default, with the standard view still available.",
+        "zh": "标准视图是每个对象类型自动具备的；配置视图在 Workshop 中定制并成为默认视图，标准视图仍可切换使用。"
+      }
+    },
+    {
+      "id": "p06-c5",
+      "front": {
+        "en": "What is a panel Object View for?",
+        "zh": "面板 Object View 用于什么？"
+      },
+      "back": {
+        "en": "A compact view embedded in other apps, showing only the most critical information for a workflow.",
+        "zh": "一个嵌入其他应用的紧凑视图，只显示某个工作流最关键的信息。"
+      }
+    },
+    {
+      "id": "p06-c6",
+      "front": {
+        "en": "What does Developer Console do for OSDK React apps?",
+        "zh": "Developer Console 为 OSDK React 应用提供什么？"
+      },
+      "back": {
+        "en": "Creates the app, generates the OSDK, configures OAuth, and hosts the app on a subdomain or custom domain.",
+        "zh": "创建应用、生成 OSDK、配置 OAuth，并在子域名或自定义域名上托管应用。"
+      }
+    },
+    {
+      "id": "p06-c7",
+      "front": {
+        "en": "What does Pilot generate?",
+        "zh": "Pilot 生成什么？"
+      },
+      "back": {
+        "en": "Ontology entities, a React frontend using OSDK, seed data and deployment configuration, for apps or Workshop custom widgets.",
+        "zh": "Ontology 实体、使用 OSDK 的 React 前端、种子数据和部署配置，可用于应用或 Workshop 自定义组件。"
+      }
+    },
+    {
+      "id": "p06-c8",
+      "front": {
+        "en": "Where are custom widgets supported?",
+        "zh": "自定义组件在哪里受支持？"
+      },
+      "back": {
+        "en": "Currently only in Workshop.",
+        "zh": "目前仅在 Workshop 中。"
+      }
+    },
+    {
+      "id": "p06-c9",
+      "front": {
+        "en": "Name Automate's condition types and effect types.",
+        "zh": "说出 Automate 的条件类型和效果类型。"
+      },
+      "back": {
+        "en": "Conditions: time, object data, combined, dataset. Effects: actions, AIP Logic, functions, notifications, plus fallback effects.",
+        "zh": "条件：时间、对象数据、组合、数据集。效果：行动、AIP Logic、函数、通知，以及后备效果。"
+      }
+    },
+    {
+      "id": "p06-c10",
+      "front": {
+        "en": "What is a Carbon workspace?",
+        "zh": "什么是 Carbon 工作区？"
+      },
+      "back": {
+        "en": "A curated platform experience for a user group: custom landing page and selected modules, optionally restricting navigation elsewhere.",
+        "zh": "为某个用户群体策划的平台体验：定制的落地页和精选模块，可选择限制访问其他地方。"
+      }
+    },
+    {
+      "id": "p06-c11",
+      "front": {
+        "en": "What is the status of Slate and Forms?",
+        "zh": "Slate 和 Forms 的状态是什么？"
+      },
+      "back": {
+        "en": "Slate is legacy (supported, no new features); Forms is sunset (supported, to be deprecated).",
+        "zh": "Slate 是 legacy(受支持，不再新增功能)；Forms 处于 sunset 阶段(受支持，未来将弃用)。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A maintenance team needs an inbox to triage alerts, view details and apply \"Assign technician\" actions. Which builder should they start with?",
+        "zh": "一个维修团队需要一个收件箱来分诊告警、查看详情并执行\"分配技术员\"行动。他们应从哪种构建方式开始？"
+      },
+      "options": [
+        {
+          "en": "Slate, for maximum CSS control",
+          "zh": "Slate，以获得最大的 CSS 控制权"
+        },
+        {
+          "en": "Workshop",
+          "zh": "Workshop"
+        },
+        {
+          "en": "Forms",
+          "zh": "Forms"
+        },
+        {
+          "en": "A Code Workspaces Streamlit app",
+          "zh": "一个 Code Workspaces Streamlit 应用"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Workshop is the default, no-code builder for operational inboxes on Ontology objects with built-in actions. Slate is legacy and Forms is sunset.",
+        "zh": "Workshop 是基于 Ontology 对象、内置行动的运营收件箱的默认无代码构建器。Slate 是 legacy，Forms 处于 sunset 阶段。"
+      }
+    },
+    {
+      "q": {
+        "en": "In Workshop, how does a detail panel know which shipment the user clicked in a table?",
+        "zh": "在 Workshop 中，详情面板如何知道用户在表格中点击了哪一批货？"
+      },
+      "options": [
+        {
+          "en": "The table writes the selected object to a variable, and the panel reads that variable.",
+          "zh": "表格把选中的对象写入一个变量，面板读取该变量。"
+        },
+        {
+          "en": "The panel queries the database by screen coordinates.",
+          "zh": "面板根据屏幕坐标查询数据库。"
+        },
+        {
+          "en": "The user copies the shipment ID into the panel manually.",
+          "zh": "用户手动把发货 ID 复制到面板中。"
+        },
+        {
+          "en": "Automate sends the selection by email.",
+          "zh": "Automate 通过邮件发送选中项。"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Widgets communicate through variables: the Object Table outputs a selected-object variable that other widgets use as input; events can also open the panel.",
+        "zh": "组件通过变量通信：Object Table 输出\"选中对象\"变量，其他组件把它作为输入；事件还可以打开面板。"
+      }
+    },
+    {
+      "q": {
+        "en": "A Workshop app needs a candlestick chart that no standard widget provides. What is the lightest-weight solution?",
+        "zh": "某个 Workshop 应用需要一个标准组件都不提供的 K 线图。最轻量的解决方案是什么？"
+      },
+      "options": [
+        {
+          "en": "Rebuild the whole app as an OSDK React app.",
+          "zh": "把整个应用重建为 OSDK React 应用。"
+        },
+        {
+          "en": "Move the app to Slate.",
+          "zh": "把应用迁移到 Slate。"
+        },
+        {
+          "en": "Ask users to export data to Excel.",
+          "zh": "让用户把数据导出到 Excel。"
+        },
+        {
+          "en": "Build a custom widget and embed it in the Workshop module.",
+          "zh": "构建一个自定义组件并嵌入 Workshop 模块。"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Custom widgets extend Workshop with bespoke frontend code without building a standalone app.",
+        "zh": "自定义组件以特制前端代码扩展 Workshop，而无需构建独立应用。"
+      }
+    },
+    {
+      "q": {
+        "en": "Every Monday at 8 AM, managers should receive a PDF of overdue cases, and any case past 30 days should be escalated automatically. Which tool handles both?",
+        "zh": "每周一早上 8 点，经理应收到一份逾期案件的 PDF，且任何超过 30 天的案件应被自动升级。哪个工具能同时处理两者？"
+      },
+      "options": [
+        {
+          "en": "Carbon",
+          "zh": "Carbon"
+        },
+        {
+          "en": "Object Views",
+          "zh": "Object Views"
+        },
+        {
+          "en": "Automate",
+          "zh": "Automate"
+        },
+        {
+          "en": "Developer Console",
+          "zh": "Developer Console"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Automate supports time-based and object conditions, with notification effects (including attachments) and action effects such as escalation.",
+        "zh": "Automate 支持基于时间和对象的条件，具备通知效果(包括附件)和诸如升级之类的行动效果。"
+      }
+    },
+    {
+      "q": {
+        "en": "A partner company's staff need access to one shipment-tracking app without seeing the rest of the platform. Which approach fits the docs' guidance for new builds?",
+        "zh": "合作伙伴公司的员工需要访问一个发货追踪应用，但不能看到平台的其他部分。哪种方式符合文档对新建项目的建议？"
+      },
+      "options": [
+        {
+          "en": "Build it in Slate and share it publicly.",
+          "zh": "用 Slate 构建并公开分享。"
+        },
+        {
+          "en": "Build an OSDK React app and use consumer mode to restrict access to that app.",
+          "zh": "构建 OSDK React 应用，并使用消费者模式把访问限制在该应用内。"
+        },
+        {
+          "en": "Give the partners Editor on the Ontology Project.",
+          "zh": "给合作伙伴本体项目的 Editor 角色。"
+        },
+        {
+          "en": "Email them weekly Contour exports.",
+          "zh": "每周给他们发送 Contour 导出文件。"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Slate is legacy; for external users, the docs point to alternatives such as OSDK React apps with consumer mode, which limits users to target applications.",
+        "zh": "Slate 是 legacy；对于外部用户，文档推荐 OSDK React 应用配合消费者模式等替代方案，把用户限制在目标应用内。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Workshop",
+        "zh": "Workshop"
+      },
+      "def": {
+        "en": "No-code, object-oriented builder for operational apps",
+        "zh": "面向对象的无代码运营应用构建器"
+      }
+    },
+    {
+      "term": {
+        "en": "Variable",
+        "zh": "变量"
+      },
+      "def": {
+        "en": "Typed value that widgets read and write to move data",
+        "zh": "组件读写以传递数据的带类型值"
+      }
+    },
+    {
+      "term": {
+        "en": "Event",
+        "zh": "事件"
+      },
+      "def": {
+        "en": "Behaviour triggered by a user interaction",
+        "zh": "由用户交互触发的行为"
+      }
+    },
+    {
+      "term": {
+        "en": "Panel Object View",
+        "zh": "面板 Object View"
+      },
+      "def": {
+        "en": "Compact object view for embedding in other apps",
+        "zh": "用于嵌入其他应用的紧凑对象视图"
+      }
+    },
+    {
+      "term": {
+        "en": "OSDK React app",
+        "zh": "OSDK React 应用"
+      },
+      "def": {
+        "en": "Custom React UI using the Ontology SDK, hosted via Developer Console",
+        "zh": "使用 Ontology SDK 的定制 React 界面，通过 Developer Console 托管"
+      }
+    },
+    {
+      "term": {
+        "en": "Pilot",
+        "zh": "Pilot"
+      },
+      "def": {
+        "en": "AI builder that generates apps from natural-language prompts",
+        "zh": "根据自然语言提示生成应用的 AI 构建器"
+      }
+    },
+    {
+      "term": {
+        "en": "Automate",
+        "zh": "Automate"
+      },
+      "def": {
+        "en": "Conditions and effects for business automation",
+        "zh": "用于业务自动化的条件与效果"
+      }
+    },
+    {
+      "term": {
+        "en": "Carbon",
+        "zh": "Carbon"
+      },
+      "def": {
+        "en": "Curated workspace for a specific user group",
+        "zh": "为特定用户群体策划的工作区"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "We have data, we have an Ontology. But my supervisors still live in spreadsheets. How do I get them into an app?",
+      "zh": "我们有数据，也有 Ontology 了。但我的主管们还泡在电子表格里。怎么让他们用上应用？"
+    },
+    {
+      "speaker": "B",
+      "en": "That is the final mile, and the good news is Palantir has several app builders that all sit on the same Ontology.",
+      "zh": "这就是最后一公里。好消息是 Palantir 有好几种应用构建方式，而且都基于同一个 Ontology。"
+    },
+    {
+      "speaker": "A",
+      "en": "Several sounds confusing. Which one do most people use?",
+      "zh": "好几种听起来有点乱。大多数人用哪个？"
+    },
+    {
+      "speaker": "B",
+      "en": "Workshop. It is no code and object oriented. For an inbox, a dispatch screen or a big wall dashboard, it is the default.",
+      "zh": "Workshop。无代码、面向对象。做收件箱、调度界面或大屏墙面仪表盘，它是默认选择。"
+    },
+    {
+      "speaker": "A",
+      "en": "Is it like Power BI?",
+      "zh": "它像 Power BI 吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "More like Power Apps, because users do things, not just look. But widgets bind straight to object sets and actions, with permissions built in.",
+      "zh": "更像 Power Apps，因为用户要动手做事，而不只是看。但它的组件直接绑定到对象集和行动，并内置权限。"
+    },
+    {
+      "speaker": "A",
+      "en": "Walk me through the pieces.",
+      "zh": "给我讲讲它的组成部分。"
+    },
+    {
+      "speaker": "B",
+      "en": "Four things. Widgets are the building blocks: tables, charts, maps, filters, buttons, action forms. There are more than sixty.",
+      "zh": "四样东西。组件是积木：表格、图表、地图、筛选器、按钮、行动表单，有六十多种。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "speaker": "B",
+      "en": "Variables carry data between widgets. A filter writes a filter variable, a table reads it. The table writes the selected row into another variable, and a detail panel reads that.",
+      "zh": "变量在组件之间传递数据。筛选器写入一个筛选变量，表格读取它。表格把选中的行写入另一个变量，详情面板再读取它。"
+    },
+    {
+      "speaker": "A",
+      "en": "Like cables between props on a stage.",
+      "zh": "就像舞台上道具之间的线缆。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Events are the cues, like when a row is selected, open a drawer. And layouts are the blocking: columns, tabs, pages, drawers.",
+      "zh": "没错。事件就是提示，比如选中一行时打开一个抽屉。布局则是走位：列、标签页、页面、抽屉。"
+    },
+    {
+      "speaker": "A",
+      "en": "And when the supervisor decides something?",
+      "zh": "那主管做出决定时呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "They click a button or use an inline action form, which runs an action type. The edit writes back to the Ontology and every app sees it.",
+      "zh": "他们点击按钮或使用内联行动表单，执行一个行动类型。编辑回写到 Ontology，所有应用都能看到。"
+    },
+    {
+      "speaker": "A",
+      "en": "What are Object Views? They keep coming up.",
+      "zh": "Object Views 是什么？老是听到这个词。"
+    },
+    {
+      "speaker": "B",
+      "en": "A home page for one object. Every object type gets a standard one automatically. You can build a configured one in Workshop, in a full version or a compact panel version to embed in other apps.",
+      "zh": "一个对象的主页。每个对象类型都会自动有一个标准视图。你可以在 Workshop 中构建配置视图，有完整版，也有可嵌入其他应用的紧凑面板版。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now, my developers say they want React. Should I let them?",
+      "zh": "我的开发者说他们想用 React。我该同意吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "If there is a reason. OSDK React apps give total UI control. The Ontology SDK gives typed access to objects, links, actions and functions, and Developer Console hosts the app.",
+      "zh": "如果有理由的话。OSDK React 应用提供完全的界面控制。Ontology SDK 提供对对象、链接、行动和函数的类型化访问，Developer Console 负责托管应用。"
+    },
+    {
+      "speaker": "A",
+      "en": "What is the catch?",
+      "zh": "代价是什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "You own the code, tests and maintenance. Most operational apps do not need that.",
+      "zh": "代码、测试和维护都归你负责。大多数运营应用并不需要这些。"
+    },
+    {
+      "speaker": "A",
+      "en": "What if I only need one fancy chart?",
+      "zh": "如果我只需要一个花哨的图表呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Custom widget. Write that one component, embed it in Workshop, and connect it to Workshop variables and events.",
+      "zh": "用自定义组件。只写那一个组件，嵌入 Workshop，并连接到 Workshop 的变量和事件。"
+    },
+    {
+      "speaker": "A",
+      "en": "And Pilot? I saw a demo where someone typed a sentence and got an app.",
+      "zh": "Pilot 呢？我看过一个演示，有人输入一句话就得到了一个应用。"
+    },
+    {
+      "speaker": "B",
+      "en": "That is Pilot. It generates Ontology entities, a React frontend using the OSDK, seed data, and walks you through deployment with CI checks. The result is a normal OSDK React app.",
+      "zh": "那就是 Pilot。它生成 Ontology 实体、使用 OSDK 的 React 前端和种子数据，并引导你完成带 CI 检查的部署。结果就是一个普通的 OSDK React 应用。"
+    },
+    {
+      "speaker": "A",
+      "en": "We have an old Slate app. Do we have to kill it?",
+      "zh": "我们有一个旧的 Slate 应用。必须把它下线吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No. Slate is legacy: fully supported, no new features. Existing apps do not need to migrate. Just do not start new ones there. Same idea with Forms, which is in sunset; use actions in Workshop instead.",
+      "zh": "不用。Slate 是 legacy：完全受支持，不再新增功能。现有应用无需迁移，只是不要再用它开始新项目。Forms 也是同样的思路，它处于 sunset 阶段，改用 Workshop 中的行动。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about stuff that should just happen, like a Monday report?",
+      "zh": "那些应该自动发生的事呢，比如周一的报告？"
+    },
+    {
+      "speaker": "B",
+      "en": "Automate. Conditions can be time based, object based, both, or a dataset update. Effects can run actions, functions, AIP Logic or send notifications with attachments.",
+      "zh": "用 Automate。条件可以基于时间、基于对象、两者组合，或者是数据集更新。效果可以执行行动、函数、AIP Logic，或发送带附件的通知。"
+    },
+    {
+      "speaker": "A",
+      "en": "And my frontline people get overwhelmed by the full platform.",
+      "zh": "我的一线人员看到完整平台会不知所措。"
+    },
+    {
+      "speaker": "B",
+      "en": "Carbon workspaces. A custom landing page with just the modules they need, and you can stop them wandering off.",
+      "zh": "用 Carbon 工作区。一个只包含他们所需模块的定制落地页，还可以限制他们随处乱逛。"
+    },
+    {
+      "speaker": "A",
+      "en": "So, Workshop by default, custom widget for one special piece, React or Pilot for fully custom, Automate for automation, Carbon to package it.",
+      "zh": "所以，默认用 Workshop，单个特殊部件用自定义组件，完全定制用 React 或 Pilot，自动化用 Automate，最后用 Carbon 打包。"
+    },
+    {
+      "speaker": "B",
+      "en": "Perfect. And always start from the decision the user makes, not from the widget list.",
+      "zh": "完美。而且永远从用户要做的决策出发，而不是从组件清单出发。"
+    }
+  ],
+  "apps": [
+    "workshop",
+    "object-views",
+    "osdk-react",
+    "pilot",
+    "custom-widgets",
+    "slate",
+    "forms",
+    "carbon",
+    "automate",
+    "ontology-sdk",
+    "developer-console",
+    "aip-logic"
+  ],
+  "sources": [
+    {
+      "title": "Use case development overview",
+      "url": "https://www.palantir.com/docs/foundry/app-building/overview/"
+    },
+    {
+      "title": "Workshop overview",
+      "url": "https://www.palantir.com/docs/foundry/workshop/overview/"
+    },
+    {
+      "title": "Workshop widgets",
+      "url": "https://www.palantir.com/docs/foundry/workshop-widgets/overview/"
+    },
+    {
+      "title": "Object Views overview",
+      "url": "https://www.palantir.com/docs/foundry/object-views/overview/"
+    },
+    {
+      "title": "OSDK React applications",
+      "url": "https://www.palantir.com/docs/foundry/ontology-sdk-react-applications/overview/"
+    },
+    {
+      "title": "Pilot overview",
+      "url": "https://www.palantir.com/docs/foundry/pilot/overview/"
+    },
+    {
+      "title": "Custom widgets overview",
+      "url": "https://www.palantir.com/docs/foundry/custom-widgets/overview/"
+    },
+    {
+      "title": "Slate overview",
+      "url": "https://www.palantir.com/docs/foundry/slate/overview/"
+    },
+    {
+      "title": "Forms overview",
+      "url": "https://www.palantir.com/docs/foundry/forms/overview/"
+    },
+    {
+      "title": "Carbon overview",
+      "url": "https://www.palantir.com/docs/foundry/carbon/overview/"
+    },
+    {
+      "title": "Automate overview",
+      "url": "https://www.palantir.com/docs/foundry/automate/overview/"
+    },
+    {
+      "title": "Consumer mode overview",
+      "url": "https://www.palantir.com/docs/foundry/consumer-mode/overview/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    }
+  ]
+}
