@@ -1,0 +1,62 @@
+// Content types. Schema documented in docs/CONTENT-SPEC.md.
+export interface Bi { en: string; zh: string }
+export interface Source { title: string; url: string }
+
+export type NodeKind = 'data' | 'app' | 'user' | 'decision' | 'external' | 'ai';
+export interface DiagramNode { id: string; label: Bi; x: number; y: number; kind?: NodeKind | string; app?: string; note?: Bi }
+export interface DiagramStep { nodes: string[]; text: Bi }
+export interface DiagramGroup { label: Bi; x: number; y: number; w: number; h: number; dashed?: boolean; tone?: string }
+export interface Diagram { title: Bi; caption?: Bi; nodes: DiagramNode[]; edges: { from: string; to: string; label?: Bi; dashed?: boolean }[]; groups?: DiagramGroup[]; steps?: DiagramStep[]; source?: string }
+
+export interface Flashcard { id: string; front: Bi; back: Bi }
+export interface Check { q: Bi; options: Bi[]; answer: number; why: Bi }
+export interface PodLine { speaker: 'A' | 'B'; en: string; zh: string }
+export interface Comparison { title: Bi; columns: Bi[]; rows: { cells: Bi[] }[] }
+export interface Section { id: string; heading: Bi; body: Bi }
+
+export type Status = 'ga' | 'beta' | 'legacy';
+export type Audience = 'business' | 'analyst' | 'data-engineer' | 'data-scientist' | 'app-builder' | 'developer' | 'admin';
+export interface Shot { src: string; caption: Bi }
+
+export interface App {
+  id: string; name: string; zh: string; category: string; status: Status; level: 1 | 2 | 3; audience: Audience[];
+  tagline: Bi; analogy: Bi; what: Bi; how: Bi; features: Bi[]; useWhen: Bi; notWhen: Bi;
+  related: { id: string; why: Bi }[];
+  equivalents: { databricks: Bi; others: Bi };
+  example: { title: Bi; story: Bi };
+  aip?: Bi; pitfalls: Bi[]; diagram?: Diagram; images?: Shot[];
+  cards: Flashcard[]; checks: Check[]; docs: string; sources: Source[];
+}
+// Light descriptor for lists, search and the app map.
+export interface AppMeta { id: string; name: string; zh: string; category: string; status: Status; level: number; audience: Audience[]; tagline: Bi; analogy: Bi; related: string[]; written: boolean }
+export interface Category { id: string; en: string; zh: string; color: string }
+
+export interface Lesson {
+  id: string; order: number; title: Bi; summary: Bi; minutes: number; objectives: Bi[];
+  sections: Section[]; keyPoints: Bi[]; traps: Bi[]; comparisons: Comparison[];
+  diagram: Diagram; maps?: Diagram[];
+  scenario: { title: Bi; context: Bi; walkthrough: Bi[] };
+  flashcards: Flashcard[]; checks: Check[]; match: { term: Bi; def: Bi }[];
+  podcast: PodLine[]; apps: string[]; sources: Source[];
+}
+export interface LessonMeta { id: string; order: number; title: Bi; summary: Bi; minutes: number; sections: number; cards: number; podcast: number; apps: string[] }
+
+export interface Vendor { id: string; name: string; kind: Bi; oneLiner: Bi; strengths: Bi[]; weaker: Bi[]; bestFor: Bi; pricing: Bi }
+export interface CompareData {
+  vendors: Vendor[];
+  dimensions: { id: string; label: Bi; why: Bi; cells: Record<string, Bi> }[];
+  mapping: ({ palantir: string } & Record<string, Bi | string>)[];
+  decision: { need: Bi; pick: Bi; why: Bi }[];
+  together: { title: Bi; body: Bi }[];
+}
+
+export interface UseCase {
+  id: string; industry: Bi; title: Bi; summary: Bi; problem: Bi;
+  data: { name: Bi; system: string; via: string }[];
+  objects: { name: string; props: string[]; links: string[]; actions: string[] }[];
+  steps: { app: string; title: Bi; body: Bi }[];
+  diagram: Diagram; aip: Bi; outcomes: Bi[];
+  elsewhere: Record<string, Bi>; apps: string[];
+}
+
+export interface Term { id: string; term: Bi; def: Bi; apps: string[] }

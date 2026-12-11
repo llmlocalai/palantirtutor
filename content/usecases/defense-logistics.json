@@ -1,0 +1,86 @@
+{
+  "id": "defense-logistics",
+  "industry": { "en": "Defense", "zh": "国防" },
+  "title": { "en": "Equipment readiness and spare parts", "zh": "装备战备完好率与备件保障" },
+  "summary": { "en": "A military logistics command sees the readiness of every vehicle and aircraft, which parts are holding it down, where those parts are, and moves them, across classified networks and forward sites with limited connectivity.", "zh": "一个军事后勤司令部可以看到每辆车、每架飞机的战备状态，哪些零件导致它无法执行任务、这些零件在哪里，并在涉密网络和连接受限的前沿站点之间完成调拨。" },
+  "problem": {
+    "en": "**Task Force Granite** (notional) must keep a fleet of ground vehicles and helicopters mission-capable across several bases and a forward operating site.\n\n- Maintenance records sit in a **maintenance management system**, supply requisitions in an **ERP/logistics system**, and unit readiness reports are assembled weekly in slides.\n- A single missing part can ground an aircraft, but commanders cannot easily see that the part is sitting in another unit's warehouse 200 km away.\n- Forward sites have intermittent connectivity, and data spans multiple classification levels.\n\nReadiness reporting is backward-looking and labor-intensive; parts decisions are made by phone and email.",
+    "zh": "**Task Force Granite**（虚构）必须让分布在多个基地和一个前沿作战站点的地面车辆和直升机机队保持任务完好状态。\n\n- 维修记录在**维修管理系统**中，补给申请在 **ERP/后勤系统**中，而部队战备报告每周靠幻灯片拼凑。\n- 一个缺失的零件就可能让一架飞机停飞，但指挥官很难发现这个零件其实就放在 200 公里外另一支部队的仓库里。\n- 前沿站点的网络时断时续，数据还跨越多个密级。\n\n战备报告是滞后的、耗费人力的；零件调配决定靠电话和邮件做出。"
+  },
+  "data": [
+    { "name": { "en": "Work orders, faults, maintenance actions", "zh": "工单、故障、维修动作" }, "system": "Maintenance management system", "via": "data-connection" },
+    { "name": { "en": "Requisitions, inventory by location, shipments", "zh": "申请单、各地点库存、运输" }, "system": "ERP / logistics system", "via": "data-connection" },
+    { "name": { "en": "Equipment master and unit assignment", "zh": "装备主数据与部队编配" }, "system": "Property accountability system", "via": "data-connection" },
+    { "name": { "en": "Technical manuals and parts catalogs (PDF)", "zh": "技术手册与零件目录（PDF）" }, "system": "Document library", "via": "document-intelligence" }
+  ],
+  "objects": [
+    { "name": "Equipment", "props": ["readiness status", "hours", "location"], "links": ["Unit", "Work Order"], "actions": ["Update readiness status"] },
+    { "name": "Work Order", "props": ["fault", "opened", "awaiting parts"], "links": ["Equipment", "Part Requisition"], "actions": ["Close work order"] },
+    { "name": "Part", "props": ["NSN", "criticality", "lead time"], "links": ["Inventory Position", "Part Requisition"], "actions": [] },
+    { "name": "Inventory Position", "props": ["site", "on hand", "reserved"], "links": ["Part", "Site"], "actions": ["Transfer stock between sites"] },
+    { "name": "Part Requisition", "props": ["priority", "status", "required by"], "links": ["Work Order", "Part"], "actions": ["Raise priority", "Cancel requisition"] },
+    { "name": "Unit", "props": ["mission", "readiness rate"], "links": ["Equipment", "Site"], "actions": [] }
+  ],
+  "steps": [
+    { "app": "data-connection", "title": { "en": "Connect logistics systems", "zh": "连接后勤系统" }, "body": { "en": "Sync maintenance, supply and property systems through agents running inside the network; each source carries markings for its classification and need-to-know.", "zh": "通过在网络内部运行的代理同步维修、补给和资产系统；每个数据源都带有对应其密级和知悉范围的 markings。" } },
+    { "app": "pipeline-builder", "title": { "en": "Harmonize parts and equipment", "zh": "统一零件与装备数据" }, "body": { "en": "Normalize National Stock Numbers, map equipment serials across systems and identify work orders that are waiting on parts.", "zh": "规范国家库存编号（NSN），跨系统映射装备序列号，并找出正在等待零件的工单。" } },
+    { "app": "ontology-manager", "title": { "en": "Model readiness", "zh": "对战备状态建模" }, "body": { "en": "Create Equipment, Work Order, Part, Inventory Position and Requisition objects with links, plus actions to transfer stock and raise requisition priority.", "zh": "创建 Equipment、Work Order、Part、Inventory Position 和 Requisition 对象并建立链接，再加上调拨库存和提升申请优先级的动作。" } },
+    { "app": "functions", "title": { "en": "Find the fastest part", "zh": "找到最快到位的零件" }, "body": { "en": "A function ranks every place a needed part could come from (local stock, another unit, depot, cannibalization candidate) by time to arrive and readiness impact.", "zh": "一个函数对所需零件的每个可能来源（本地库存、其他部队、仓库、可拆借装备）按到达时间和对战备的影响进行排序。" } },
+    { "app": "workshop", "title": { "en": "Readiness dashboard and parts board", "zh": "战备看板与零件看板" }, "body": { "en": "Commanders see readiness by unit on a map; logisticians work a queue of non-mission-capable equipment with the recommended part source and a one-click transfer action.", "zh": "指挥官在地图上按部队查看战备状态；后勤人员处理一个不完好装备队列，每条都附带推荐的零件来源和一键调拨动作。" } },
+    { "app": "apollo", "title": { "en": "Deploy to the edge", "zh": "部署到边缘" }, "body": { "en": "Apollo deploys the same applications to the forward site, which keeps working when disconnected and synchronizes when the link returns.", "zh": "Apollo 把相同的应用部署到前沿站点，断网时可以继续工作，链路恢复后再同步。" } }
+  ],
+  "diagram": {
+    "title": { "en": "Readiness and parts flow", "zh": "战备与零件流转" },
+    "caption": { "en": "Maintenance and supply data are joined into a readiness Ontology; a function finds the fastest part source and Apollo carries the app to the forward site.", "zh": "维修和补给数据汇入战备 Ontology；函数找出最快的零件来源，Apollo 把应用带到前沿站点。" },
+    "nodes": [
+      { "id": "mx", "label": { "en": "Maintenance system", "zh": "维修管理系统" }, "x": 150, "y": 140, "kind": "data", "app": "data-connection", "note": { "en": "Work orders and faults", "zh": "工单与故障" } },
+      { "id": "erp", "label": { "en": "ERP / supply system", "zh": "ERP / 补给系统" }, "x": 150, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Inventory and requisitions", "zh": "库存与申请单" } },
+      { "id": "docs", "label": { "en": "Manuals and catalogs", "zh": "手册与目录" }, "x": 150, "y": 460, "kind": "data", "app": "document-intelligence", "note": { "en": "Parts interchangeability", "zh": "零件互换性" } },
+      { "id": "pb", "label": { "en": "Pipeline Builder", "zh": "Pipeline Builder" }, "x": 380, "y": 220, "kind": "app", "app": "pipeline-builder", "note": { "en": "Normalize NSNs and serials", "zh": "规范 NSN 与序列号" } },
+      { "id": "ont", "label": { "en": "Readiness Ontology", "zh": "战备 Ontology" }, "x": 380, "y": 400, "kind": "app", "app": "ontology", "note": { "en": "Equipment, Part, Requisition", "zh": "装备、零件、申请单" } },
+      { "id": "fn", "label": { "en": "Part sourcing function", "zh": "零件寻源函数" }, "x": 600, "y": 140, "kind": "app", "app": "functions", "note": { "en": "Ranks sources by time", "zh": "按时间对来源排序" } },
+      { "id": "agent", "label": { "en": "AIP readiness assistant", "zh": "AIP 战备助手" }, "x": 600, "y": 300, "kind": "ai", "app": "aip-logic", "note": { "en": "Explains why a unit is down", "zh": "解释部队为何不完好" } },
+      { "id": "ws", "label": { "en": "Workshop readiness board", "zh": "Workshop 战备看板" }, "x": 600, "y": 460, "kind": "app", "app": "workshop", "note": { "en": "Map and parts queue", "zh": "地图与零件队列" } },
+      { "id": "log", "label": { "en": "Logistician transfers part", "zh": "后勤人员调拨零件" }, "x": 820, "y": 300, "kind": "user", "app": "action-types", "note": { "en": "One-click transfer action", "zh": "一键调拨动作" } },
+      { "id": "edge", "label": { "en": "Forward site via Apollo", "zh": "通过 Apollo 部署的前沿站点" }, "x": 820, "y": 460, "kind": "external", "app": "apollo", "note": { "en": "Works disconnected, syncs later", "zh": "断网可用，稍后同步" } }
+    ],
+    "edges": [
+      { "from": "mx", "to": "pb" },
+      { "from": "erp", "to": "pb" },
+      { "from": "docs", "to": "ont", "label": { "en": "interchangeable parts", "zh": "可互换零件" }, "dashed": true },
+      { "from": "pb", "to": "ont", "label": { "en": "objects", "zh": "对象" } },
+      { "from": "ont", "to": "fn" },
+      { "from": "ont", "to": "agent" },
+      { "from": "fn", "to": "ws", "label": { "en": "recommended source", "zh": "推荐来源" } },
+      { "from": "agent", "to": "ws", "label": { "en": "summaries", "zh": "摘要" } },
+      { "from": "ws", "to": "log" },
+      { "from": "log", "to": "ont", "label": { "en": "transfer stock", "zh": "调拨库存" }, "dashed": true },
+      { "from": "ws", "to": "edge", "label": { "en": "same app at edge", "zh": "边缘端同一应用" }, "dashed": true }
+    ],
+    "groups": [
+      { "label": { "en": "Logistics systems", "zh": "后勤系统" }, "x": 50, "y": 70, "w": 200, "h": 460, "tone": "blue" },
+      { "label": { "en": "Foundry readiness model", "zh": "Foundry 战备模型" }, "x": 280, "y": 70, "w": 420, "h": 460, "tone": "brand" },
+      { "label": { "en": "Act and deploy", "zh": "行动与部署" }, "x": 720, "y": 200, "w": 210, "h": 330, "tone": "blue" }
+    ],
+    "steps": [
+      { "nodes": ["mx", "erp", "docs"], "text": { "en": "Maintenance, supply and technical documents each hold part of the readiness story.", "zh": "维修、补给和技术文档各自掌握着战备情况的一部分。" } },
+      { "nodes": ["pb", "ont"], "text": { "en": "Data is harmonized and modeled as linked equipment, work orders, parts and stock.", "zh": "数据被统一并建模为相互链接的装备、工单、零件和库存。" } },
+      { "nodes": ["fn", "agent"], "text": { "en": "A function finds the fastest part source; AIP explains in plain language why each unit is not ready.", "zh": "函数找出最快的零件来源；AIP 用通俗语言解释每支部队为何未达战备。" } },
+      { "nodes": ["ws", "log"], "text": { "en": "Logisticians work the queue and transfer parts with one governed action.", "zh": "后勤人员处理队列，用一个受治理的动作完成零件调拨。" } },
+      { "nodes": ["edge"], "text": { "en": "Apollo runs the same app at the forward site, even when disconnected.", "zh": "Apollo 在前沿站点运行同一应用，即使断网也能使用。" } }
+    ]
+  },
+  "aip": { "en": "An AIP Logic function reads open work orders and maintainer notes to explain, in plain language, why each piece of equipment is down and what would bring it back fastest. Document Intelligence extracts interchangeable part numbers from technical manuals so the sourcing function can consider substitutes. Because AIP respects markings, an analyst on a lower-classification network only sees answers built from data they are cleared for.", "zh": "AIP Logic 函数读取未关闭的工单和维修人员记录，用通俗语言解释每件装备为什么不完好，以及怎样最快恢复。Document Intelligence 从技术手册中抽取可互换零件号，让寻源函数可以考虑替代件。由于 AIP 遵循 markings，处于较低密级网络的分析员只能看到基于其有权限数据生成的答案。" },
+  "outcomes": [
+    { "en": "Readiness is visible daily rather than in a weekly slide deck.", "zh": "战备状态每天可见，而不是每周一份幻灯片。" },
+    { "en": "Non-mission-capable time shortens because parts already in the theater are found first.", "zh": "因为优先找到战区内已有的零件，不完好时间缩短。" },
+    { "en": "Forward sites keep operating through connectivity gaps.", "zh": "前沿站点在网络中断期间仍能持续运作。" },
+    { "en": "Every transfer and priority change is auditable.", "zh": "每一次调拨和优先级变更都可审计。" }
+  ],
+  "elsewhere": {
+    "databricks": { "en": "Databricks could join maintenance and supply data and train failure-prediction models in a government cloud region. What is harder: disconnected or classified on-premises networks and edge sites are outside its managed-cloud model, and the parts board, transfer actions and classification-aware app permissions would be custom work.", "zh": "Databricks 可以在政府云区域中整合维修和补给数据，并训练故障预测模型。更难的部分是：断网或涉密的本地网络和边缘站点超出了其托管云模式的范围，零件看板、调拨动作和感知密级的应用权限都需要定制开发。" },
+    "uipath": { "en": "UiPath robots could automate requisition entry into legacy supply screens and compile readiness reports. What is harder: they do not unify the data or find the best part source, and robots need access to each legacy UI on each network.", "zh": "UiPath 机器人可以自动化在老旧补给界面中录入申请单，并汇编战备报告。更难的部分是：它们无法统一数据或找出最佳零件来源，而且机器人需要在每个网络上访问每个老旧界面。" },
+    "others": { "en": "AWS or Google classified regions can host a custom-built solution, and C3 AI offers readiness applications. ERP modules (for example SAP) track inventory but rarely give commanders a cross-system, map-based readiness view with edge deployment.", "zh": "AWS 或 Google 的涉密区域可以承载定制构建的解决方案，C3 AI 也提供战备类应用。ERP 模块（例如 SAP）能跟踪库存，但很少能为指挥官提供跨系统、基于地图并支持边缘部署的战备视图。" }
+  },
+  "apps": ["data-connection", "pipeline-builder", "document-intelligence", "ontology-manager", "functions", "aip-logic", "workshop", "action-types", "map", "apollo", "markings"]
+}

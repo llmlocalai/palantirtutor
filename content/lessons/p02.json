@@ -1,0 +1,1637 @@
+{
+  "id": "p02",
+  "order": 2,
+  "title": {
+    "en": "The Ontology: a digital twin of your organization",
+    "zh": "Ontology：组织的数字孪生"
+  },
+  "summary": {
+    "en": "Understand the heart of Palantir: object types, properties, links, interfaces, actions and functions; the semantic, kinetic and dynamic views; how write-back turns decisions into data; and the decision loop that humans and AI share.",
+    "zh": "理解 Palantir 的核心：对象类型、属性、链接、接口、行动和函数；语义、动力与动态三个视角；回写如何把决策变成数据；以及人与 AI 共享的决策闭环。"
+  },
+  "minutes": 30,
+  "objectives": [
+    {
+      "en": "Translate dataset concepts (row, column, join) into Ontology concepts (object, property, link).",
+      "zh": "把数据集概念(行、列、连接)转换为 Ontology 概念(对象、属性、链接)。"
+    },
+    {
+      "en": "Explain object types, primary keys, titles, object sets and interfaces.",
+      "zh": "解释对象类型、主键、标题、对象集和接口。"
+    },
+    {
+      "en": "Describe the parts of an action type: parameters, rules, submission criteria and side effects.",
+      "zh": "描述行动类型的组成：参数、规则、提交条件和副作用。"
+    },
+    {
+      "en": "Explain what functions are and when an action should be function-backed.",
+      "zh": "解释什么是函数，以及行动何时应由函数支撑。"
+    },
+    {
+      "en": "Distinguish semantic, kinetic and dynamic elements.",
+      "zh": "区分语义、动力和动态元素。"
+    },
+    {
+      "en": "Trace a decision from data to action to write-back and learning.",
+      "zh": "追踪一个决策从数据到行动、再到回写与学习的全过程。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-twin",
+      "heading": {
+        "en": "A digital twin of your organization",
+        "zh": "组织的数字孪生"
+      },
+      "body": {
+        "en": "Imagine a perfect, live map of a city. Every **building** is on it, each with its details: address, owner, number of floors, last inspection date. **Roads** connect buildings, so you can follow a road from a factory to the warehouse it supplies. And the city has a **rulebook**: who may renovate which building, what paperwork is required, and who must be told when it happens.\n\nThat is the Palantir **Ontology**. Palantir's docs describe it as an operational layer that sits on top of the data integrated into the platform (datasets, virtual tables and models) and connects them to their **real-world counterparts**: plants, equipment, products, customer orders, financial transactions. In many settings it serves as a **digital twin of the organization**.\n\nIn the city analogy:\n\n- **Buildings** are **objects** (one specific aircraft, one customer, one order).\n- The **kind** of building (hospital, school) is an **object type**.\n- Details on the plaque (floors, owner) are **properties**.\n- **Roads** are **links** between objects.\n- The **rulebook** of permitted changes is the set of **action types**, with **functions** as the clever calculators the city clerks use, and **permissions** deciding who may do what.\n\nThe docs give a neat translation table between the data world and the Ontology world:\n\n| Datasets | Ontology |\n|---|---|\n| Dataset | Object type |\n| Row | Object |\n| Column | Property |\n| Field (cell) | Property value |\n| Join | Link type |\n\nSo why not just use tables? Because tables describe **storage**, while the Ontology describes **meaning and behaviour**. A row in **ord_hdr_2024** means nothing to a plant manager; an **Order** object linked to its **Customer**, its **Shipments** and a **Delay risk** property means everything. And crucially, you cannot \"do\" anything to a table in a governed, business-friendly way; you can apply an **action** to an object.\n\n**Where the analogy stops:** a city map changes slowly and is drawn by surveyors. The Ontology updates automatically as its backing data changes, and every user edit flows back into it immediately, so it is closer to a city map that redraws itself every few minutes and records every permit ever granted.",
+        "zh": "想象一张完美的、实时更新的城市地图。每一栋**建筑**都在图上，带着各自的详细信息：地址、业主、楼层数、最近一次检查日期。**道路**把建筑连接起来，你可以沿着一条路从工厂走到它供货的仓库。这座城市还有一本**规章手册**：谁可以翻修哪栋楼、需要什么手续、翻修时必须通知谁。\n\n这就是 Palantir 的 **Ontology(本体)**。Palantir 文档把它描述为一个运营层，位于平台中已集成的数据(数据集、虚拟表和模型)之上，并把它们与**现实世界中的对应物**连接起来：工厂、设备、产品、客户订单、金融交易。在很多场景下，它充当**组织的数字孪生**。\n\n用城市来类比：\n\n- **建筑**就是**对象 (object)**(某一架具体的飞机、某一位客户、某一笔订单)。\n- 建筑的**种类**(医院、学校)就是**对象类型 (object type)**。\n- 门牌上的详细信息(楼层、业主)就是**属性 (property)**。\n- **道路**就是对象之间的**链接 (link)**。\n- 规定允许哪些变更的**规章手册**就是**行动类型 (action type)** 的集合；**函数 (function)** 是市政职员使用的智能计算器；**权限**决定谁能做什么。\n\n文档给出了一张数据世界与 Ontology 世界之间的对照表：\n\n| 数据集 | Ontology |\n|---|---|\n| 数据集 (Dataset) | 对象类型 (Object type) |\n| 行 (Row) | 对象 (Object) |\n| 列 (Column) | 属性 (Property) |\n| 字段/单元格 (Field) | 属性值 (Property value) |\n| 连接 (Join) | 链接类型 (Link type) |\n\n那为什么不直接用表？因为表描述的是**存储**，而 Ontology 描述的是**含义和行为**。**ord_hdr_2024** 里的一行对工厂经理毫无意义；而一个链接到其 **Customer(客户)**、**Shipment(发货)**，并带有\"延误风险\"属性的 **Order(订单)**对象，则一目了然。更关键的是，你无法以受治理、对业务友好的方式对一张表\"做\"什么；但你可以对一个对象执行一个**行动 (action)**。\n\n**类比的边界：** 城市地图变化缓慢，由测绘员绘制。Ontology 则随着底层数据变化自动更新，每一次用户编辑也会立即回流进来，所以它更像一张每隔几分钟就自动重绘、并记录下每一张许可证的城市地图。"
+      }
+    },
+    {
+      "id": "s-objects",
+      "heading": {
+        "en": "Objects, properties and object sets",
+        "zh": "对象、属性与对象集"
+      },
+      "body": {
+        "en": "An **object type** is the schema definition of a real-world entity or event, for example **Aircraft**, **Flight**, **Customer** or **Maintenance Event**. Note the word *event*: things that happen (a flight, a payment, an inspection) are modeled as objects too, not just physical things.\n\nEach object type defines:\n\n- **Properties** with types (string, integer, double, boolean, date, timestamp, array, struct, geoshape and others).\n- A **primary key**: the property that uniquely identifies each object, mapped to a column in the backing data.\n- A **title** property: the human-friendly display name (the tail number for an aircraft, the full name for a person).\n- One or more **backing datasources**: the datasets (or other sources) that supply the property values.\n\nObjects are created and updated automatically through **indexing** when backing data changes. The rule of thumb from the docs is simple: **one row = one object**. If your dataset has two rows for the same customer, you have a data modeling problem to fix in the pipeline, not in the Ontology.\n\nAn **object set** is a collection of objects, usually the result of a search or filter: \"all open high-priority alerts in Region North\". Object sets are what applications pass around. A Workshop table shows an object set; a function can take an object set as input; an action can be applied to a selection from one. Object sets can be **static** (a fixed list, like a snapshot of discrepancies frozen at year-end) or **dynamic** (saved as filters, so new matching objects appear automatically).\n\nA few richer building blocks are worth knowing early:\n\n- **Shared properties** can be used on multiple object types so that, for example, a \"cost centre\" property means the same thing everywhere.\n- **Value types** add constraints and meaning to a base type (for example, a string that must look like an email address).\n- **Interfaces** describe a common shape that several object types implement, covered in the next section.\n\n**Analogy:** an object type is a blank passport template; each object is one person's filled-in passport; properties are the fields; the primary key is the passport number; the title is the name printed in large letters. An object set is the queue of passports at a border desk right now.\n\n**Compared with Databricks:** a Delta table in Unity Catalog is closest to a backing dataset. Unity Catalog adds governance and some semantics, but it does not turn rows into addressable business objects with links, actions and per-object views out of the box.",
+        "zh": "**对象类型 (object type)** 是对现实世界实体或事件的模式定义，例如 **Aircraft(飞机)**、**Flight(航班)**、**Customer(客户)** 或 **Maintenance Event(维修事件)**。注意\"事件\"这个词：发生的事情(一次航班、一笔付款、一次检查)同样被建模为对象，而不只是实物。\n\n每个对象类型定义了：\n\n- 带类型的**属性**(字符串、整数、双精度、布尔、日期、时间戳、数组、结构体、地理形状等)。\n- **主键 (primary key)**：唯一标识每个对象的属性，对应底层数据中的某一列。\n- **标题 (title)** 属性：便于人阅读的显示名称(飞机的机尾号、人的全名)。\n- 一个或多个**底层数据源 (backing datasource)**：提供属性值的数据集(或其他来源)。\n\n当底层数据变化时，对象会通过**索引 (indexing)** 自动创建和更新。文档给出的经验法则很简单：**一行 = 一个对象**。如果你的数据集中同一个客户有两行，那就是需要在数据管道里而不是在 Ontology 里解决的建模问题。\n\n**对象集 (object set)** 是对象的集合，通常是一次搜索或筛选的结果，例如\"北区所有未关闭的高优先级告警\"。应用之间传递的正是对象集：Workshop 表格展示一个对象集；函数可以接收对象集作为输入；行动可以作用于从对象集中选出的对象。对象集可以是**静态的**(固定列表，比如在年末冻结的一份差异快照)，也可以是**动态的**(保存为筛选条件，新符合条件的对象会自动出现)。\n\n有几个更丰富的构件值得尽早了解：\n\n- **共享属性 (shared property)** 可以在多个对象类型上使用，确保例如\"成本中心\"在所有地方含义一致。\n- **值类型 (value type)** 为基础类型增加约束和含义(例如必须符合邮箱格式的字符串)。\n- **接口 (interface)** 描述多个对象类型共同实现的形状，下一节会讲到。\n\n**类比：** 对象类型是一本空白护照模板；每个对象是某个人填好的护照；属性是各个栏位；主键是护照号码；标题是用大字印出的姓名。对象集则是此刻排在边检柜台前的那一叠护照。\n\n**与 Databricks 对比：** Unity Catalog 里的 Delta 表最接近底层数据集。Unity Catalog 增加了治理和一定的语义，但它并不会开箱即用地把行变成可寻址的业务对象，并附带链接、行动和每个对象的视图。"
+      }
+    },
+    {
+      "id": "s-links",
+      "heading": {
+        "en": "Links and interfaces: the roads and the zoning categories",
+        "zh": "链接与接口：道路与分区类别"
+      },
+      "body": {
+        "en": "A **link type** is the schema definition of a relationship between two object types; a **link** is one instance of that relationship between two specific objects. Links are the roads of the city map: from an **Order** you can travel to its **Customer**, and from a **Customer** to all of their **Orders**.\n\nEach link type specifies:\n\n- The **source and target object types**.\n- The **cardinality**: one-to-one, one-to-many, many-to-one or many-to-many.\n- The **keys** used to create links: a foreign key pointing to a primary key for one-to-one and many-to-one links, or a **join table** for many-to-many links.\n\nSome relationships carry their own information. An employee's assignment to a project has a start date and a role. For this, Palantir supports **object-backed links**, where a backing object type stores metadata about the relationship.\n\nWhy do links matter so much? Because real decisions are rarely about one thing. \"Should we expedite this order?\" depends on the customer's tier, the shipment's location, the supplier's reliability and the plant's capacity. With links, an application or an AI agent can **traverse** from one object to everything relevant in a few hops, without anyone writing a five-way SQL join. Analysts feel this immediately in tools like Object Explorer and Quiver, where following a link is a click.\n\n**Interfaces** solve a different problem. Suppose you have **Airport**, **Manufacturing Plant** and **Maintenance Hangar** object types. They are different, but they all have a location, an operating status and a manager. An **interface** called **Facility** describes that shared shape; each object type implements it. Now a single map, a single action (\"Close facility\") or a single function can work on any facility, whatever its type. The docs call this **polymorphism**.\n\n**Analogy:** links are roads; interfaces are zoning categories. \"Commercial zone\" covers shops, offices and restaurants, so a city rule written for commercial zones applies to all of them without listing each one.\n\n**Compared with other tools:** a graph database such as Neo4j also models nodes and edges and is great at traversal, but you would still need to build the security model, the write-back actions and the applications yourself. A Power BI semantic model defines relationships for aggregating measures, but those relationships exist for reporting, not for navigation and operational actions.",
+        "zh": "**链接类型 (link type)** 是两个对象类型之间关系的模式定义；**链接 (link)** 是两个具体对象之间这种关系的一个实例。链接就是城市地图上的道路：从一个 **Order(订单)**可以走到它的 **Customer(客户)**，从一个 **Customer** 可以走到他的所有 **Order**。\n\n每个链接类型规定了：\n\n- **源对象类型和目标对象类型**。\n- **基数 (cardinality)**：一对一、一对多、多对一或多对多。\n- 创建链接所用的**键**：一对一和多对一链接使用指向主键的外键；多对多链接使用**连接表 (join table)**。\n\n有些关系本身就带有信息。员工被分配到某个项目，有开始日期和角色。为此 Palantir 支持**对象支撑的链接 (object-backed link)**，用一个支撑对象类型来存储关系的元数据。\n\n为什么链接如此重要？因为真实的决策很少只关乎一件事。\"这笔订单要不要加急？\"取决于客户等级、货物位置、供应商可靠性和工厂产能。有了链接，应用或 AI 智能体只需几跳就能从一个对象**遍历**到所有相关信息，而无需有人去写五表关联的 SQL。分析师在 Object Explorer 和 Quiver 等工具中会立即感受到这一点：沿着链接走只需点一下。\n\n**接口 (interface)** 解决的是另一个问题。假设你有 **Airport(机场)**、**Manufacturing Plant(制造工厂)** 和 **Maintenance Hangar(维修机库)** 三个对象类型。它们各不相同，但都有位置、运营状态和负责人。一个名为 **Facility(设施)** 的接口描述了这种共同形状，每个对象类型都去实现它。这样，一张地图、一个行动(\"关闭设施\")或一个函数就能作用于任何设施，不管它属于哪种类型。文档称之为**多态 (polymorphism)**。\n\n**类比：** 链接是道路；接口是城市分区类别。\"商业区\"涵盖商店、写字楼和餐馆，所以为商业区制定的一条城市规则可以适用于所有这些建筑，而不必逐一列举。\n\n**与其他工具对比：** Neo4j 这样的图数据库也建模节点和边，并且擅长遍历，但安全模型、回写行动和应用仍需你自己构建。Power BI 语义模型为汇总度量值定义关系，但这些关系是为报表服务的，而不是为导航和运营行动服务的。"
+      }
+    },
+    {
+      "id": "s-actions",
+      "heading": {
+        "en": "Actions and functions: the verbs of the enterprise",
+        "zh": "行动与函数：企业的\"动词\""
+      },
+      "body": {
+        "en": "If objects and links are the **nouns** of your organization, actions are the **verbs**.\n\nAn **action type** is the definition of a set of changes to objects, property values and links that a user can make at once, plus the **side effects** that happen when the action is submitted. An **action** is one execution of it: a single transaction. The docs' example is an **Assign Employee** action that changes an employee's role, links them to a new manager, notifies both the old and new manager, and only lets authorized HR staff run it.\n\nAn action type is made of:\n\n1. **Parameters**: the inputs the user provides (an object selection, a text field, a dropdown).\n2. **Rules**: the logic that turns parameters into Ontology edits: create, modify or delete objects and links.\n3. **Submission criteria**: conditions that must be true before the action can be submitted (for example, \"only if status is Open\" or \"only members of the Finance group\").\n4. **Side effects**: notifications and webhooks that integrate with existing processes and systems.\n\nWhen rules cannot be expressed declaratively, the action can be **function-backed**: a function computes the edits.\n\nA **function** is server-side code (TypeScript or Python) that takes inputs and returns an output, with first-class Ontology support: it can read properties, traverse links, aggregate object sets and make Ontology edits. Functions power derived columns in Workshop tables, custom metrics in Quiver, complex edits in function-backed actions, calls to external systems, and logic used by AIP.\n\nWhy make actions a formal concept rather than letting people edit cells? Because:\n\n- **Consistency**: the same action, with the same validation, is available in every app, so a \"Close claim\" means the same thing everywhere.\n- **Governance**: permissions define which user or agent may run which action under which conditions.\n- **Memory**: each action is captured, so decisions can later be compared with outcomes.\n\n**Analogy:** an action type is an official government form. It has fields (parameters), instructions for the clerk on what to update (rules), eligibility requirements (submission criteria) and a list of departments to notify (side effects). Nobody can walk into the records room and change the ledger by hand; you file the form.\n\n**Compared with other tools:** in a ServiceNow or Salesforce world, this is like a governed workflow or flow attached to a record. In a pure lakehouse, the nearest equivalent is an application you build yourself that writes to a table; the governance and audit are your problem.",
+        "zh": "如果说对象和链接是组织的**名词**，那么行动就是**动词**。\n\n**行动类型 (action type)** 定义了用户可以一次性对对象、属性值和链接做出的一组变更，以及提交时发生的**副作用 (side effect)**。**行动 (action)** 是它的一次执行，也就是一个单独的事务。文档中的例子是 **Assign Employee(分配员工)** 行动：修改员工的角色，把他链接到新经理，通知新旧两位经理，并且只允许获授权的人力资源人员执行。\n\n一个行动类型由以下部分组成：\n\n1. **参数 (parameters)**：用户提供的输入(对象选择、文本框、下拉框)。\n2. **规则 (rules)**：把参数转化为 Ontology 编辑的逻辑：创建、修改或删除对象和链接。\n3. **提交条件 (submission criteria)**：行动提交前必须满足的条件(例如\"仅当状态为未关闭\"或\"仅限财务组成员\")。\n4. **副作用 (side effects)**：与现有流程和系统集成的通知和 webhook。\n\n当规则无法用声明方式表达时，行动可以是**函数支撑的 (function-backed)**：由函数计算出编辑内容。\n\n**函数 (function)** 是服务端代码(TypeScript 或 Python)，接收输入并返回输出，原生支持 Ontology：它可以读取属性、遍历链接、汇总对象集并进行 Ontology 编辑。函数驱动 Workshop 表格中的派生列、Quiver 中的自定义指标、函数支撑行动中的复杂编辑、对外部系统的调用，以及 AIP 使用的逻辑。\n\n为什么要把行动做成一个正式概念，而不是让人直接改单元格？因为：\n\n- **一致性**：同一个行动、同样的校验，在每个应用中都可用，\"关闭理赔\"在任何地方含义都一样。\n- **治理**：权限规定了哪个用户或智能体在什么条件下可以执行哪个行动。\n- **记忆**：每次行动都会被记录，以后可以把决策与结果进行比较。\n\n**类比：** 行动类型就是一张官方表格。它有填写栏(参数)、给办事员的更新说明(规则)、申请资格(提交条件)以及需要通知的部门清单(副作用)。没有人能走进档案室手工改账本；你必须提交表格。\n\n**与其他工具对比：** 在 ServiceNow 或 Salesforce 的世界里，这类似于挂在记录上的受治理工作流或 Flow。在纯湖仓里，最接近的做法是你自己写一个向表中写数据的应用，而治理和审计都得你自己负责。"
+      }
+    },
+    {
+      "id": "s-layers",
+      "heading": {
+        "en": "Semantic, kinetic and dynamic: three ways to look at the Ontology",
+        "zh": "语义、动力与动态：观察 Ontology 的三个视角"
+      },
+      "body": {
+        "en": "Palantir describes the Ontology as containing both **semantic** elements and **kinetic** elements. Many Palantir materials and practitioners add a third word, **dynamic**, so it helps to know all three.\n\n**1. Semantic: what exists and what it means.** Object types, properties, links, interfaces, shared properties and value types. This is the *nouns* layer: the shared vocabulary so that \"customer\" means the same thing to sales, finance and the AI agent. Most data platforms have some version of this, often called a semantic layer.\n\n**2. Kinetic: how things change.** The docs list **actions, functions and dynamic security** as kinetic elements. This is the *verbs* layer: governed ways to change objects, logic that computes and decides, and security that adapts to the user and the data (for example, row-level rules that depend on a user's attributes). Kinetics is what turns a model of the business into something that can **run** the business.\n\n**3. Dynamic: how the twin reasons, simulates and learns.** This is the layer where **models** (forecasts, optimizers, LLMs) are bound to objects, where **scenarios** let you make changes on a branch of the Ontology to see \"what if\" before committing (Palantir's platform overview highlights Vertex and Workshop for this), and where captured decisions are compared with later outcomes to improve future decisions. Think of it as the twin not only mirroring the world but also helping you anticipate it.\n\nNote on terminology: the official Ontology overview uses \"semantic\" and \"kinetic\" explicitly; \"dynamic\" is a widely used framing for models, simulation and learning on top, rather than a separate product. Treat it as a teaching lens.\n\n**The city analogy, extended:**\n\n- Semantic = the map: buildings, roads and what each is called.\n- Kinetic = the permit office: forms, rules, clerks, and who may file what.\n- Dynamic = the planning department: traffic models, \"what if we close this bridge?\" simulations, and lessons learned from past projects.\n\n**Why the distinction matters:** a common failure is to build only the semantic layer, a beautiful catalog of objects, and stop. Users can look but not act, so the old email-and-spreadsheet process continues. Palantir's docs even state that the Ontology is **not just a semantic layer**: its value comes from integrating data, logic, action and security together.\n\n**Compared with Databricks or dbt:** a dbt semantic layer or Databricks metric views define consistent business metrics: that is semantic only. Kinetic and dynamic capabilities would come from other tools you assemble.",
+        "zh": "Palantir 把 Ontology 描述为同时包含**语义 (semantic)** 元素和**动力 (kinetic)** 元素。许多 Palantir 资料和从业者还会加上第三个词：**动态 (dynamic)**。三个都了解会很有帮助。\n\n**1. 语义：有什么，以及它们是什么意思。** 对象类型、属性、链接、接口、共享属性和值类型。这是\"名词\"层：一套共享词汇，让\"客户\"对销售、财务和 AI 智能体来说含义一致。大多数数据平台都有某种形式的这一层，通常称为语义层。\n\n**2. 动力：事物如何变化。** 文档把**行动、函数和动态安全 (dynamic security)** 列为动力元素。这是\"动词\"层：受治理的对象变更方式、负责计算和决策的逻辑，以及根据用户和数据自适应的安全(例如依赖用户属性的行级规则)。正是动力层，把一个\"描述业务的模型\"变成了能够**运转**业务的东西。\n\n**3. 动态：孪生体如何推理、模拟和学习。** 这一层把**模型**(预测、优化器、大语言模型)绑定到对象上；通过**场景 (scenario)** 在 Ontology 的一个分支上做修改，先看看\"如果……会怎样\"再决定是否提交(Palantir 平台概览特别提到 Vertex 和 Workshop 支持这一点)；还会把记录下来的决策与之后的结果进行比较，以改进未来的决策。可以理解为：孪生体不仅映射世界，还帮助你预判世界。\n\n术语说明：官方的 Ontology 概览明确使用了\"语义\"和\"动力\"两个词；\"动态\"则是一个被广泛使用的说法，指建立在其上的模型、模拟与学习能力，并不是一个单独的产品。把它当作一个教学视角即可。\n\n**扩展城市类比：**\n\n- 语义 = 地图：建筑、道路以及它们的名称。\n- 动力 = 许可证办公室：表格、规则、办事员，以及谁可以提交什么。\n- 动态 = 规划局：交通模型、\"如果关闭这座桥会怎样\"的模拟，以及从过往项目中总结的经验。\n\n**为什么要区分：** 一种常见的失败是只建了语义层，一份漂亮的对象目录，然后就止步了。用户只能看不能做，于是原来的邮件加表格流程照旧。Palantir 文档甚至明确指出，Ontology **不只是一个语义层**：它的价值来自于把数据、逻辑、行动和安全整合在一起。\n\n**与 Databricks 或 dbt 对比：** dbt 语义层或 Databricks 的指标视图定义了一致的业务指标，这只是语义层面。动力和动态能力则需要你另外拼装其他工具来实现。"
+      }
+    },
+    {
+      "id": "s-writeback",
+      "heading": {
+        "en": "Write-back: how decisions flow back into data and systems",
+        "zh": "回写：决策如何流回数据与系统"
+      },
+      "body": {
+        "en": "**Write-back** means that when someone (or an AI agent) makes a decision in an application, the result is stored back in the platform and, where needed, pushed to the systems of record. This is the moment a dashboard becomes an operational tool.\n\n**How it works inside the Ontology:**\n\n1. A user applies an action, for example \"Approve claim\" on a Claim object.\n2. The action's rules produce **Ontology edits**: the claim's status changes to Approved, an approver property is set, a link to an Approval Note object is created.\n3. The edits are committed as one transaction and are **reflected in every application** immediately. The docs stress that the same action logic and validations are available across all user-facing apps, so edits stay consistent.\n4. The most up-to-date state of each object, combining the original backing data with user edits, can be captured in a **materialization**: a dataset you can use in downstream pipelines or analyses.\n\n**How it reaches external systems:**\n\n- **Side effects** on actions can call **webhooks**, so approving a claim in Palantir can call the claims system's API.\n- **Data Connection** supports outbound connections for writeback via webhooks and data exports.\n- Functions can call external APIs for live interactions.\n\nThe LLM-oriented platform summary captures the full chain neatly: source systems → connectors → datasets → transforms → Ontology → applications → **user decisions → actions → writeback to external system**.\n\n**Why this is powerful:** decisions become data. Months later you can ask, \"Of the claims we fast-tracked, how many turned out to be fraudulent?\" because each decision was captured as structured edits, with who, when and why. Palantir's platform overview describes this as enabling **feedback loops** that put future decisions in the context of past choices and can be used to retrain models.\n\n**Analogy:** a restaurant where the waiter's order pad is wired directly into the kitchen, the stock room and the accounts. Taking an order updates everything at once, and at the end of the month you know exactly which dishes sold and which ran out.\n\n**A caution:** write-back to source systems is a design decision, not a default. You choose which actions call which webhooks, and you test them, ideally on a branch, before switching them on in production.",
+        "zh": "**回写 (write-back)** 是指当某人(或 AI 智能体)在应用中做出决策时，结果会被存回平台，并在需要时推送到记录系统 (system of record)。这正是仪表盘变成运营工具的那一刻。\n\n**在 Ontology 内部如何运作：**\n\n1. 用户执行一个行动，例如在 Claim(理赔)对象上点击\"批准理赔\"。\n2. 行动规则产生 **Ontology 编辑**：理赔状态改为\"已批准\"，设置审批人属性，并创建一个指向 Approval Note(审批备注)对象的链接。\n3. 这些编辑作为一个事务提交，并立即**反映在每一个应用中**。文档强调，同样的行动逻辑和校验在所有面向用户的应用中都可用，因此编辑始终保持一致。\n4. 每个对象的最新状态(原始底层数据加上用户编辑)可以被记录在一个 **物化数据集 (materialization)** 中，供下游管道或分析使用。\n\n**如何触达外部系统：**\n\n- 行动上的**副作用**可以调用 **webhook**，因此在 Palantir 中批准理赔可以调用理赔系统的 API。\n- **Data Connection** 支持出站连接，通过 webhook 和数据导出实现回写。\n- 函数可以调用外部 API，进行实时交互。\n\n面向大模型的平台摘要把完整链条概括得很清楚：源系统 → 连接器 → 数据集 → 转换 → Ontology → 应用 → **用户决策 → 行动 → 回写到外部系统**。\n\n**为什么威力很大：** 决策本身变成了数据。几个月后你可以问：\"我们快速通过的理赔中，有多少最后被证实是欺诈？\"因为每个决策都以结构化编辑的形式被记录下来，包括谁、何时以及为什么。Palantir 平台概览把这描述为实现**反馈闭环**：让未来的决策参照过去的选择，并可用于重新训练模型。\n\n**类比：** 一家餐厅里，服务员的点菜单直接连通厨房、库房和账务。下一单就同时更新所有环节；到月底你能准确知道哪些菜卖得好、哪些断了货。\n\n**一点提醒：** 回写到源系统是一项设计决策，而不是默认行为。你要决定哪些行动调用哪些 webhook，并在生产环境开启之前进行测试，最好是在分支上测试。"
+      }
+    },
+    {
+      "id": "s-loop",
+      "heading": {
+        "en": "The decision loop, and how humans and AI share it",
+        "zh": "决策闭环：人与 AI 如何共享"
+      },
+      "body": {
+        "en": "Put everything together and the Ontology supports a repeating **decision loop**:\n\n1. **Sense**: fresh data flows in from source systems and updates objects (new alerts, new orders, new sensor readings).\n2. **Understand**: people explore objects and links in Object Explorer, Object Views, Quiver or a Workshop app; functions and models compute risk scores and forecasts.\n3. **Decide**: a person, or an AI agent proposing on their behalf, chooses what to do, optionally testing options in a scenario first.\n4. **Act**: an action applies the decision as governed edits, with side effects to notify people and update external systems.\n5. **Learn**: the decision and its outcome are both in the Ontology, so the next loop is better informed and models can be retrained.\n\n**Where AI fits:** AIP uses the Ontology as **context** (objects and links describe the situation) and as **tools** (actions and functions are what an agent is allowed to do). Palantir's platform overview notes that in most patterns, rather than directly making changes, AI agents create **proposals** that are surfaced to an operator for refinement, feedback and a final decision. Because every action has permissions, an agent is effectively sandboxed: it can only use the actions you gave it, on the objects it is allowed to see.\n\n**Who builds what?**\n\n- Data engineers produce clean, one-row-per-object datasets.\n- Ontology builders define object types, links and actions in **Ontology Manager**.\n- Developers write **functions** and use the **Ontology SDK** to reach the Ontology from external code.\n- App builders compose **Workshop** apps and Object Views.\n- Operators run the loop every day without ever seeing a dataset.\n\n**Analogy:** an air traffic control tower. Radar (data) shows every plane; procedures and models (logic) say what is safe; controllers (and increasingly automated advisers) issue clearances (actions) through a formal channel; every clearance is logged and reviewed (learning). No controller edits the radar screen by hand.\n\n**Compared with an RPA tool like UiPath:** RPA automates clicks across existing apps, which is useful but brittle, and it has no shared model of the business. The Ontology gives automation (Automate, AIP agents) a stable, permissioned model to act on instead of screen coordinates.\n\nThe rest of this course builds this loop step by step: lesson 3 tours the platform, lesson 4 gets data in, lesson 5 models the Ontology and lesson 6 builds the apps people use.",
+        "zh": "把所有内容合在一起，Ontology 支撑着一个不断重复的**决策闭环**：\n\n1. **感知**：新数据从源系统流入并更新对象(新告警、新订单、新的传感器读数)。\n2. **理解**：人们在 Object Explorer、Object Views、Quiver 或 Workshop 应用中浏览对象和链接；函数和模型计算风险评分和预测。\n3. **决策**：一个人，或代表他提出建议的 AI 智能体，决定做什么，并可以先在场景中测试不同选项。\n4. **行动**：一个行动把决策作为受治理的编辑应用下去，并通过副作用通知相关人员、更新外部系统。\n5. **学习**：决策及其结果都在 Ontology 中，因此下一轮闭环信息更充分，模型也可以重新训练。\n\n**AI 处在什么位置：** AIP 把 Ontology 用作**上下文**(对象和链接描述了当前态势)和**工具**(行动和函数就是智能体被允许做的事)。Palantir 平台概览指出，在大多数模式中，AI 智能体并不直接修改数据，而是生成**提案 (proposal)**，交由操作人员修改、反馈并做最终决定。由于每个行动都有权限控制，智能体实际上处在沙箱中：它只能在被允许看到的对象上使用你授予它的行动。\n\n**谁构建什么？**\n\n- 数据工程师产出干净的、每个对象一行的数据集。\n- 本体构建者在 **Ontology Manager** 中定义对象类型、链接和行动。\n- 开发者编写**函数**，并用 **Ontology SDK** 从外部代码访问 Ontology。\n- 应用构建者组装 **Workshop** 应用和 Object Views。\n- 一线操作人员每天运行这个闭环，却从来不用看到数据集。\n\n**类比：** 空中交通管制塔台。雷达(数据)显示每一架飞机；规程和模型(逻辑)说明什么是安全的；管制员(以及越来越多的自动化辅助系统)通过正式渠道发布许可(行动)；每一条许可都被记录和复盘(学习)。没有哪个管制员会手动修改雷达屏幕。\n\n**与 UiPath 这类 RPA 工具对比：** RPA 在现有应用之间自动化点击操作，有用但脆弱，而且没有共享的业务模型。Ontology 为自动化(Automate、AIP 智能体)提供了一个稳定且受权限控制的模型去操作，而不是依赖屏幕坐标。\n\n本课程剩下的部分会一步步搭建这个闭环：第 3 课带你游览平台，第 4 课把数据接进来，第 5 课建模 Ontology，第 6 课构建人们日常使用的应用。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "The Ontology maps datasets and models to real-world objects, links and actions: a digital twin of the organization.",
+      "zh": "Ontology 把数据集和模型映射为现实世界的对象、链接和行动，是组织的数字孪生。"
+    },
+    {
+      "en": "Dataset to Ontology: dataset = object type, row = object, column = property, join = link type.",
+      "zh": "数据集到 Ontology：数据集 = 对象类型，行 = 对象，列 = 属性，连接 = 链接类型。"
+    },
+    {
+      "en": "Every object type needs a primary key; one row in the backing data equals one object.",
+      "zh": "每个对象类型都需要主键；底层数据中的一行等于一个对象。"
+    },
+    {
+      "en": "Links have cardinality and let apps and agents traverse relationships; interfaces let one workflow handle many object types.",
+      "zh": "链接有基数，让应用和智能体可以遍历关系；接口让一个工作流处理多种对象类型。"
+    },
+    {
+      "en": "Action types bundle parameters, rules, submission criteria and side effects into one governed transaction.",
+      "zh": "行动类型把参数、规则、提交条件和副作用打包成一个受治理的事务。"
+    },
+    {
+      "en": "Functions are server-side TypeScript or Python logic with first-class Ontology access.",
+      "zh": "函数是服务端的 TypeScript 或 Python 逻辑，原生访问 Ontology。"
+    },
+    {
+      "en": "Semantic = nouns, kinetic = verbs and dynamic security, dynamic = models, scenarios and learning.",
+      "zh": "语义 = 名词；动力 = 动词与动态安全；动态 = 模型、场景与学习。"
+    },
+    {
+      "en": "Write-back makes decisions into data and can update external systems through side effects.",
+      "zh": "回写把决策变成数据，并可通过副作用更新外部系统。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Trap: \"The Ontology is just a fancy data catalog or semantic layer.\" Palantir states it is not just a semantic layer; actions, functions and security are what make it operational.",
+      "zh": "误区：\"Ontology 只是一个花哨的数据目录或语义层。\"Palantir 明确表示它不只是语义层；行动、函数和安全才让它具备运营能力。"
+    },
+    {
+      "en": "Trap: \"Fix duplicate rows in the Ontology.\" One row equals one object; duplicates must be resolved in the pipeline so each object has a unique primary key.",
+      "zh": "误区：\"在 Ontology 里修复重复行。\"一行等于一个对象；重复数据必须在管道中解决，确保每个对象有唯一主键。"
+    },
+    {
+      "en": "Trap: \"Only physical things can be objects.\" Events such as flights, payments and inspections are objects too, and are often the most useful ones.",
+      "zh": "误区：\"只有实物才能成为对象。\"航班、付款、检查等事件同样是对象，而且往往是最有用的对象。"
+    },
+    {
+      "en": "Trap: \"Let users edit the underlying dataset directly.\" Changes should go through action types so validation, permissions and audit apply consistently in every app.",
+      "zh": "误区：\"让用户直接编辑底层数据集。\"变更应通过行动类型进行，这样校验、权限和审计才能在每个应用中一致生效。"
+    },
+    {
+      "en": "Trap: \"AI agents should be given broad write access to be useful.\" The recommended pattern is narrow, permissioned actions and proposals reviewed by humans.",
+      "zh": "误区：\"要让 AI 智能体有用，就得给它广泛的写权限。\"推荐模式是范围窄、受权限控制的行动，以及由人审核的提案。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Tables versus the Ontology",
+        "zh": "数据表与 Ontology 对比"
+      },
+      "columns": [
+        {
+          "en": "Aspect",
+          "zh": "方面"
+        },
+        {
+          "en": "Tables in a lakehouse",
+          "zh": "湖仓中的表"
+        },
+        {
+          "en": "Palantir Ontology",
+          "zh": "Palantir Ontology"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Unit",
+              "zh": "基本单元"
+            },
+            {
+              "en": "Row in a table",
+              "zh": "表中的一行"
+            },
+            {
+              "en": "Object with a primary key and title",
+              "zh": "带主键和标题的对象"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Relationships",
+              "zh": "关系"
+            },
+            {
+              "en": "Joins written in each query",
+              "zh": "在每次查询中编写连接"
+            },
+            {
+              "en": "Link types defined once, traversed by any app or agent",
+              "zh": "一次定义链接类型，任何应用或智能体都可遍历"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Changing data",
+              "zh": "修改数据"
+            },
+            {
+              "en": "Write SQL or an app you build",
+              "zh": "写 SQL 或自建应用"
+            },
+            {
+              "en": "Action types with rules, criteria, side effects and audit",
+              "zh": "带规则、条件、副作用和审计的行动类型"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Business logic",
+              "zh": "业务逻辑"
+            },
+            {
+              "en": "Spread across notebooks, views and apps",
+              "zh": "分散在 notebook、视图和应用中"
+            },
+            {
+              "en": "Functions bound to objects, reused everywhere",
+              "zh": "绑定到对象的函数，到处复用"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Audience",
+              "zh": "受众"
+            },
+            {
+              "en": "Mostly technical users",
+              "zh": "主要是技术用户"
+            },
+            {
+              "en": "Technical users, operators and AI agents",
+              "zh": "技术用户、一线人员和 AI 智能体"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Semantic, kinetic and dynamic at a glance",
+        "zh": "语义、动力、动态一览"
+      },
+      "columns": [
+        {
+          "en": "View",
+          "zh": "视角"
+        },
+        {
+          "en": "Question it answers",
+          "zh": "回答的问题"
+        },
+        {
+          "en": "Building blocks",
+          "zh": "构件"
+        },
+        {
+          "en": "City analogy",
+          "zh": "城市类比"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Semantic",
+              "zh": "语义"
+            },
+            {
+              "en": "What exists and what does it mean?",
+              "zh": "有什么？是什么意思？"
+            },
+            {
+              "en": "Object types, properties, links, interfaces",
+              "zh": "对象类型、属性、链接、接口"
+            },
+            {
+              "en": "The map",
+              "zh": "地图"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Kinetic",
+              "zh": "动力"
+            },
+            {
+              "en": "How can things change, and who may change them?",
+              "zh": "事物如何改变？谁可以改变？"
+            },
+            {
+              "en": "Actions, functions, dynamic security",
+              "zh": "行动、函数、动态安全"
+            },
+            {
+              "en": "The permit office",
+              "zh": "许可证办公室"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Dynamic",
+              "zh": "动态"
+            },
+            {
+              "en": "What will happen, and what did we learn?",
+              "zh": "会发生什么？我们学到了什么？"
+            },
+            {
+              "en": "Models, scenarios, decision outcomes",
+              "zh": "模型、场景、决策结果"
+            },
+            {
+              "en": "The planning department",
+              "zh": "规划局"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "The Ontology decision loop",
+      "zh": "Ontology 决策闭环"
+    },
+    "caption": {
+      "en": "Data becomes objects, people and AI decide, actions write back, and outcomes feed the next decision.",
+      "zh": "数据变成对象，人与 AI 做决策，行动回写，结果反哺下一次决策。"
+    },
+    "nodes": [
+      {
+        "id": "ds",
+        "label": {
+          "en": "Clean datasets",
+          "zh": "干净的数据集"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "One row per real-world thing.",
+          "zh": "每个现实事物对应一行。"
+        }
+      },
+      {
+        "id": "obj",
+        "label": {
+          "en": "Objects + links",
+          "zh": "对象与链接"
+        },
+        "x": 360,
+        "y": 160,
+        "kind": "data",
+        "app": "ontology-manager",
+        "note": {
+          "en": "The semantic layer: nouns and roads.",
+          "zh": "语义层：名词与道路。"
+        }
+      },
+      {
+        "id": "logic",
+        "label": {
+          "en": "Functions + models",
+          "zh": "函数与模型"
+        },
+        "x": 600,
+        "y": 160,
+        "kind": "ai",
+        "app": "functions",
+        "note": {
+          "en": "Risk scores, forecasts, LLM reasoning.",
+          "zh": "风险评分、预测、大模型推理。"
+        }
+      },
+      {
+        "id": "app",
+        "label": {
+          "en": "App or agent proposes",
+          "zh": "应用或智能体给出建议"
+        },
+        "x": 840,
+        "y": 300,
+        "kind": "app",
+        "app": "workshop"
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Human decides",
+          "zh": "人做决定"
+        },
+        "x": 600,
+        "y": 440,
+        "kind": "user"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Action writes back",
+          "zh": "行动回写"
+        },
+        "x": 360,
+        "y": 440,
+        "kind": "decision",
+        "app": "action-types",
+        "note": {
+          "en": "Governed edits plus side effects.",
+          "zh": "受治理的编辑加副作用。"
+        }
+      },
+      {
+        "id": "ext",
+        "label": {
+          "en": "External system",
+          "zh": "外部系统"
+        },
+        "x": 140,
+        "y": 520,
+        "kind": "external",
+        "note": {
+          "en": "Updated via webhook or export.",
+          "zh": "通过 webhook 或导出更新。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "ds",
+        "to": "obj",
+        "label": {
+          "en": "indexing",
+          "zh": "索引"
+        },
+        "dashed": false
+      },
+      {
+        "from": "obj",
+        "to": "logic",
+        "label": {
+          "en": "inputs",
+          "zh": "输入"
+        },
+        "dashed": false
+      },
+      {
+        "from": "logic",
+        "to": "app",
+        "label": {
+          "en": "insight",
+          "zh": "洞察"
+        },
+        "dashed": false
+      },
+      {
+        "from": "app",
+        "to": "user",
+        "label": {
+          "en": "proposal",
+          "zh": "提案"
+        },
+        "dashed": false
+      },
+      {
+        "from": "user",
+        "to": "act",
+        "label": {
+          "en": "apply",
+          "zh": "执行"
+        },
+        "dashed": false
+      },
+      {
+        "from": "act",
+        "to": "obj",
+        "label": {
+          "en": "edits",
+          "zh": "编辑"
+        },
+        "dashed": false
+      },
+      {
+        "from": "act",
+        "to": "ext",
+        "label": {
+          "en": "webhook",
+          "zh": "webhook"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [
+      {
+        "label": {
+          "en": "Semantic",
+          "zh": "语义"
+        },
+        "x": 260,
+        "y": 100,
+        "w": 200,
+        "h": 120,
+        "tone": "blue"
+      },
+      {
+        "label": {
+          "en": "Kinetic",
+          "zh": "动力"
+        },
+        "x": 260,
+        "y": 380,
+        "w": 440,
+        "h": 120,
+        "tone": "brand"
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "ds",
+          "obj"
+        ],
+        "text": {
+          "en": "Clean datasets are indexed into objects and links: one row becomes one object.",
+          "zh": "干净的数据集被索引为对象和链接：一行变成一个对象。"
+        }
+      },
+      {
+        "nodes": [
+          "obj",
+          "logic"
+        ],
+        "text": {
+          "en": "Functions and models read objects and traverse links to compute insight.",
+          "zh": "函数和模型读取对象、遍历链接，计算出洞察。"
+        }
+      },
+      {
+        "nodes": [
+          "app",
+          "user"
+        ],
+        "text": {
+          "en": "An app or AI agent surfaces a recommendation; a person reviews it.",
+          "zh": "应用或 AI 智能体给出建议；由人来审核。"
+        }
+      },
+      {
+        "nodes": [
+          "act"
+        ],
+        "text": {
+          "en": "The person applies an action: validated, permissioned edits in one transaction.",
+          "zh": "这个人执行一个行动：经过校验、受权限控制的编辑，在一个事务中完成。"
+        }
+      },
+      {
+        "nodes": [
+          "obj",
+          "ext"
+        ],
+        "text": {
+          "en": "Edits update objects everywhere and, via side effects, the external system of record.",
+          "zh": "编辑会更新所有地方的对象，并通过副作用更新外部记录系统。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "From dataset to object type",
+        "zh": "从数据集到对象类型"
+      },
+      "caption": {
+        "en": "How a table of rows becomes a set of business objects you can link and act on.",
+        "zh": "一张由行组成的表如何变成可以链接和操作的业务对象。"
+      },
+      "nodes": [
+        {
+          "id": "raw",
+          "label": {
+            "en": "Dataset: aircraft_clean",
+            "zh": "数据集：aircraft_clean"
+          },
+          "x": 140,
+          "y": 140,
+          "kind": "data",
+          "app": "dataset-preview"
+        },
+        {
+          "id": "pk",
+          "label": {
+            "en": "Choose primary key",
+            "zh": "选择主键"
+          },
+          "x": 380,
+          "y": 140,
+          "kind": "decision",
+          "note": {
+            "en": "tail_number: unique per row.",
+            "zh": "tail_number：每行唯一。"
+          }
+        },
+        {
+          "id": "props",
+          "label": {
+            "en": "Map columns to properties",
+            "zh": "把列映射为属性"
+          },
+          "x": 620,
+          "y": 140,
+          "kind": "app",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "title",
+          "label": {
+            "en": "Pick title + types",
+            "zh": "选择标题与类型"
+          },
+          "x": 860,
+          "y": 140,
+          "kind": "decision"
+        },
+        {
+          "id": "index",
+          "label": {
+            "en": "Index: rows become objects",
+            "zh": "索引：行变成对象"
+          },
+          "x": 860,
+          "y": 340,
+          "kind": "data",
+          "app": "ontology"
+        },
+        {
+          "id": "link",
+          "label": {
+            "en": "Add link to Flight",
+            "zh": "添加到 Flight 的链接"
+          },
+          "x": 620,
+          "y": 340,
+          "kind": "app",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "view",
+          "label": {
+            "en": "Object View + Explorer",
+            "zh": "Object View 与 Explorer"
+          },
+          "x": 380,
+          "y": 340,
+          "kind": "app",
+          "app": "object-views"
+        },
+        {
+          "id": "action",
+          "label": {
+            "en": "Add actions",
+            "zh": "添加行动"
+          },
+          "x": 140,
+          "y": 340,
+          "kind": "decision",
+          "app": "action-types"
+        }
+      ],
+      "edges": [
+        {
+          "from": "raw",
+          "to": "pk",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "pk",
+          "to": "props",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "props",
+          "to": "title",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "title",
+          "to": "index",
+          "label": {
+            "en": "save",
+            "zh": "保存"
+          },
+          "dashed": false
+        },
+        {
+          "from": "index",
+          "to": "link",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "link",
+          "to": "view",
+          "label": {
+            "en": "browse",
+            "zh": "浏览"
+          },
+          "dashed": false
+        },
+        {
+          "from": "view",
+          "to": "action",
+          "label": {
+            "en": "make it operational",
+            "zh": "让它可操作"
+          },
+          "dashed": false
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "raw",
+            "pk"
+          ],
+          "text": {
+            "en": "Start from a clean dataset and choose a column that is unique per row as the primary key.",
+            "zh": "从一个干净的数据集出发，选择每行唯一的一列作为主键。"
+          }
+        },
+        {
+          "nodes": [
+            "props",
+            "title"
+          ],
+          "text": {
+            "en": "Map columns to typed properties and pick a human-friendly title.",
+            "zh": "把列映射为带类型的属性，并选择一个便于阅读的标题。"
+          }
+        },
+        {
+          "nodes": [
+            "index"
+          ],
+          "text": {
+            "en": "Indexing turns each row into an object that every app can address.",
+            "zh": "索引把每一行变成一个所有应用都能访问的对象。"
+          }
+        },
+        {
+          "nodes": [
+            "link",
+            "view"
+          ],
+          "text": {
+            "en": "Links to other object types make navigation and Object Views rich.",
+            "zh": "与其他对象类型的链接让导航和 Object Views 变得丰富。"
+          }
+        },
+        {
+          "nodes": [
+            "action"
+          ],
+          "text": {
+            "en": "Finally, actions make the object operational: people can change it safely.",
+            "zh": "最后，行动让对象变得可操作：人们可以安全地修改它。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Anatomy of an action",
+        "zh": "一个行动的结构剖析"
+      },
+      "caption": {
+        "en": "What happens between clicking a button and the world changing.",
+        "zh": "从点击按钮到世界发生变化之间发生了什么。"
+      },
+      "nodes": [
+        {
+          "id": "click",
+          "label": {
+            "en": "User opens action form",
+            "zh": "用户打开行动表单"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "user"
+        },
+        {
+          "id": "params",
+          "label": {
+            "en": "Fill parameters",
+            "zh": "填写参数"
+          },
+          "x": 360,
+          "y": 160,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "crit",
+          "label": {
+            "en": "Submission criteria pass?",
+            "zh": "是否满足提交条件?"
+          },
+          "x": 600,
+          "y": 160,
+          "kind": "decision",
+          "app": "action-types"
+        },
+        {
+          "id": "rules",
+          "label": {
+            "en": "Rules or function edits",
+            "zh": "规则或函数生成编辑"
+          },
+          "x": 840,
+          "y": 300,
+          "kind": "ai",
+          "app": "functions"
+        },
+        {
+          "id": "commit",
+          "label": {
+            "en": "Commit as one transaction",
+            "zh": "作为单个事务提交"
+          },
+          "x": 600,
+          "y": 440,
+          "kind": "data",
+          "app": "ontology"
+        },
+        {
+          "id": "side",
+          "label": {
+            "en": "Notify + webhook",
+            "zh": "通知与 webhook"
+          },
+          "x": 360,
+          "y": 440,
+          "kind": "external"
+        }
+      ],
+      "edges": [
+        {
+          "from": "click",
+          "to": "params",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "params",
+          "to": "crit",
+          "label": {
+            "en": "submit",
+            "zh": "提交"
+          },
+          "dashed": false
+        },
+        {
+          "from": "crit",
+          "to": "rules",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "crit",
+          "to": "params",
+          "label": {
+            "en": "no: fix input",
+            "zh": "否：修正输入"
+          },
+          "dashed": true
+        },
+        {
+          "from": "rules",
+          "to": "commit",
+          "label": {
+            "en": "edits",
+            "zh": "编辑"
+          },
+          "dashed": false
+        },
+        {
+          "from": "commit",
+          "to": "side",
+          "label": {
+            "en": "side effects",
+            "zh": "副作用"
+          },
+          "dashed": false
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "click",
+            "params"
+          ],
+          "text": {
+            "en": "The user opens the action (from a button or table) and fills in parameters.",
+            "zh": "用户(通过按钮或表格)打开行动并填写参数。"
+          }
+        },
+        {
+          "nodes": [
+            "crit"
+          ],
+          "text": {
+            "en": "Submission criteria check permissions and business conditions before anything changes.",
+            "zh": "在任何变化发生之前，提交条件会检查权限和业务条件。"
+          }
+        },
+        {
+          "nodes": [
+            "rules"
+          ],
+          "text": {
+            "en": "Rules, or a backing function for complex logic, compute the edits.",
+            "zh": "规则(复杂逻辑时由支撑函数)计算出编辑内容。"
+          }
+        },
+        {
+          "nodes": [
+            "commit"
+          ],
+          "text": {
+            "en": "All edits commit together and show up in every app.",
+            "zh": "所有编辑一起提交，并出现在每一个应用中。"
+          }
+        },
+        {
+          "nodes": [
+            "side"
+          ],
+          "text": {
+            "en": "Side effects notify people and call external systems.",
+            "zh": "副作用通知相关人员并调用外部系统。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Harbor Health models its bed management",
+      "zh": "Harbor Health 为床位管理建模"
+    },
+    "context": {
+      "en": "Harbor Health is a fictional hospital group with four hospitals. Bed status lives in the admissions system, patient transfers are requested by phone, and discharge readiness is tracked on a whiteboard. Every afternoon, bed managers struggle to know which beds will free up and where to place incoming patients.",
+      "zh": "Harbor Health 是一家虚构的医院集团，旗下有四家医院。床位状态在入院系统里，患者转科靠电话申请，出院准备情况写在白板上。每天下午，床位管理员都很难弄清哪些床位即将空出、新入院患者该安排在哪里。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Name the nouns.** The team defines object types: Hospital, Ward, Bed, Patient Stay and Transfer Request. Patient Stay is an event-style object, one per admission, with properties such as expected discharge date.",
+        "zh": "**确定名词。** 团队定义了对象类型：Hospital(医院)、Ward(病区)、Bed(床位)、Patient Stay(住院记录)和 Transfer Request(转科申请)。Patient Stay 是事件型对象，每次入院一个，带有预计出院日期等属性。"
+      },
+      {
+        "en": "**Draw the roads.** Links: Hospital has many Wards, Ward has many Beds, Bed has at most one current Patient Stay, Transfer Request links a Patient Stay to a target Ward.",
+        "zh": "**画出道路。** 链接：一个 Hospital 有多个 Ward，一个 Ward 有多个 Bed，一个 Bed 最多有一个当前 Patient Stay，Transfer Request 把一个 Patient Stay 链接到目标 Ward。"
+      },
+      {
+        "en": "**Add an interface.** Beds and recovery chairs both need a status and a location, so a Care Space interface lets one capacity map show both.",
+        "zh": "**添加接口。** 床位和康复座椅都需要状态和位置，因此一个 Care Space(护理空间)接口让同一张容量地图可以同时显示两者。"
+      },
+      {
+        "en": "**Define the verbs.** Action types: \"Mark ready for discharge\" (only clinicians, only if the stay is active), \"Request transfer\" (creates a Transfer Request and notifies the receiving ward), and \"Assign bed\" (submission criteria: bed must be clean and empty).",
+        "zh": "**定义动词。** 行动类型：\"标记可出院\"(仅限临床人员，且住院记录必须处于活动状态)、\"申请转科\"(创建 Transfer Request 并通知接收病区)、\"分配床位\"(提交条件：床位必须已清洁且空闲)。"
+      },
+      {
+        "en": "**Add logic.** A function computes predicted free beds per ward for the next 12 hours from discharge readiness. Later, an AIP Logic function drafts placement suggestions as proposals.",
+        "zh": "**加入逻辑。** 一个函数根据出院准备情况计算每个病区未来 12 小时的预计空床数。之后，一个 AIP Logic 函数以提案形式起草床位安排建议。"
+      },
+      {
+        "en": "**Write back and learn.** \"Assign bed\" updates the Bed object instantly in every app and calls the admissions system via webhook. After a month, the team compares predicted and actual free beds to improve the function.",
+        "zh": "**回写与学习。** \"分配床位\"会立即在所有应用中更新 Bed 对象，并通过 webhook 调用入院系统。一个月后，团队对比预计空床与实际空床，以改进函数。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "p02-c1",
+      "front": {
+        "en": "What is the Ontology in one sentence?",
+        "zh": "用一句话说明什么是 Ontology。"
+      },
+      "back": {
+        "en": "An operational layer that maps data and models to real-world objects, links and actions: a digital twin of the organization.",
+        "zh": "一个把数据和模型映射为现实世界对象、链接和行动的运营层，是组织的数字孪生。"
+      }
+    },
+    {
+      "id": "p02-c2",
+      "front": {
+        "en": "Dataset row, column and join correspond to what in the Ontology?",
+        "zh": "数据集的行、列、连接分别对应 Ontology 中的什么？"
+      },
+      "back": {
+        "en": "Row = object, column = property, join = link type (and dataset = object type).",
+        "zh": "行 = 对象，列 = 属性，连接 = 链接类型(数据集 = 对象类型)。"
+      }
+    },
+    {
+      "id": "p02-c3",
+      "front": {
+        "en": "What is a primary key on an object type?",
+        "zh": "对象类型的主键是什么？"
+      },
+      "back": {
+        "en": "The property that uniquely identifies each object, mapped to a unique column in the backing data.",
+        "zh": "唯一标识每个对象的属性，对应底层数据中唯一的一列。"
+      }
+    },
+    {
+      "id": "p02-c4",
+      "front": {
+        "en": "What is an object set?",
+        "zh": "什么是对象集？"
+      },
+      "back": {
+        "en": "A collection of objects, usually from a search or filter; can be static or dynamic.",
+        "zh": "对象的集合，通常来自搜索或筛选结果；可以是静态的或动态的。"
+      }
+    },
+    {
+      "id": "p02-c5",
+      "front": {
+        "en": "What does an interface provide?",
+        "zh": "接口提供什么？"
+      },
+      "back": {
+        "en": "A shared shape that several object types implement, enabling polymorphic workflows (for example a Facility interface).",
+        "zh": "多个对象类型共同实现的形状，从而支持多态工作流(例如 Facility 接口)。"
+      }
+    },
+    {
+      "id": "p02-c6",
+      "front": {
+        "en": "Name the four parts of an action type.",
+        "zh": "说出行动类型的四个组成部分。"
+      },
+      "back": {
+        "en": "Parameters, rules, submission criteria and side effects.",
+        "zh": "参数、规则、提交条件和副作用。"
+      }
+    },
+    {
+      "id": "p02-c7",
+      "front": {
+        "en": "When is an action function-backed?",
+        "zh": "行动何时由函数支撑？"
+      },
+      "back": {
+        "en": "When the edits are too complex to express with declarative rules, so a function computes them.",
+        "zh": "当编辑过于复杂、无法用声明式规则表达时，由函数来计算。"
+      }
+    },
+    {
+      "id": "p02-c8",
+      "front": {
+        "en": "Which languages can functions be written in?",
+        "zh": "函数可以用哪些语言编写？"
+      },
+      "back": {
+        "en": "TypeScript and Python.",
+        "zh": "TypeScript 和 Python。"
+      }
+    },
+    {
+      "id": "p02-c9",
+      "front": {
+        "en": "Which elements do the docs call kinetic?",
+        "zh": "文档把哪些元素称为动力元素？"
+      },
+      "back": {
+        "en": "Actions, functions and dynamic security.",
+        "zh": "行动、函数和动态安全。"
+      }
+    },
+    {
+      "id": "p02-c10",
+      "front": {
+        "en": "What is a materialization?",
+        "zh": "什么是物化数据集？"
+      },
+      "back": {
+        "en": "A dataset combining backing data with user edits to capture the latest state of each object.",
+        "zh": "一个把底层数据与用户编辑合并、记录每个对象最新状态的数据集。"
+      }
+    },
+    {
+      "id": "p02-c11",
+      "front": {
+        "en": "How do AI agents usually change data in Palantir?",
+        "zh": "AI 智能体在 Palantir 中通常如何修改数据？"
+      },
+      "back": {
+        "en": "By creating proposals through permissioned actions that a human reviews and approves.",
+        "zh": "通过受权限控制的行动生成提案，由人审核并批准。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "Your Customer dataset has two rows for the same customer ID. What should you do before creating the object type?",
+        "zh": "你的客户数据集中同一个客户 ID 有两行。创建对象类型之前应该怎么做？"
+      },
+      "options": [
+        {
+          "en": "Create the object type anyway; the Ontology merges duplicates automatically.",
+          "zh": "照样创建对象类型；Ontology 会自动合并重复项。"
+        },
+        {
+          "en": "Use a link type to connect the two duplicate rows.",
+          "zh": "用一个链接类型把两条重复行连起来。"
+        },
+        {
+          "en": "Write an action so users can delete duplicates by hand.",
+          "zh": "写一个行动，让用户手动删除重复项。"
+        },
+        {
+          "en": "Deduplicate in the pipeline so each customer ID appears once and can be the primary key.",
+          "zh": "在管道中去重，让每个客户 ID 只出现一次，从而可以作为主键。"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "One row equals one object, and the primary key must be unique. Duplicates are a pipeline problem, solved before indexing.",
+        "zh": "一行等于一个对象，主键必须唯一。重复数据是管道问题，需在索引之前解决。"
+      }
+    },
+    {
+      "q": {
+        "en": "An \"Approve invoice\" action should only be available when the invoice status is Pending and the user is in Finance. Which part of the action type handles this?",
+        "zh": "\"批准发票\"行动应当仅在发票状态为待处理且用户属于财务组时可用。行动类型的哪一部分负责这一点？"
+      },
+      "options": [
+        {
+          "en": "Submission criteria",
+          "zh": "提交条件"
+        },
+        {
+          "en": "Side effects",
+          "zh": "副作用"
+        },
+        {
+          "en": "Parameters",
+          "zh": "参数"
+        },
+        {
+          "en": "Title property",
+          "zh": "标题属性"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Submission criteria define the conditions that must be met before an action can be submitted, including user and data conditions.",
+        "zh": "提交条件定义了行动提交前必须满足的条件，包括用户条件和数据条件。"
+      }
+    },
+    {
+      "q": {
+        "en": "Airports, plants and hangars all need to appear on one facility map and share a \"Close facility\" action. What is the cleanest modeling choice?",
+        "zh": "机场、工厂和机库都需要出现在同一张设施地图上，并共享一个\"关闭设施\"行动。最简洁的建模方式是什么？"
+      },
+      "options": [
+        {
+          "en": "Merge them into one giant object type with many empty columns.",
+          "zh": "把它们合并成一个有大量空列的巨型对象类型。"
+        },
+        {
+          "en": "Define a Facility interface that all three object types implement.",
+          "zh": "定义一个由三种对象类型共同实现的 Facility 接口。"
+        },
+        {
+          "en": "Create three separate maps and three copies of the action.",
+          "zh": "创建三张独立的地图和三份行动副本。"
+        },
+        {
+          "en": "Use a Contour analysis to union the datasets each time.",
+          "zh": "每次都用 Contour 分析把数据集合并起来。"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Interfaces describe a shared shape and enable polymorphic workflows across object types without merging them.",
+        "zh": "接口描述共同的形状，在不合并对象类型的前提下支持跨类型的多态工作流。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which statement best describes the kinetic side of the Ontology?",
+        "zh": "哪种说法最能描述 Ontology 的动力层面？"
+      },
+      "options": [
+        {
+          "en": "Object types, properties and links that define shared vocabulary.",
+          "zh": "定义共享词汇的对象类型、属性和链接。"
+        },
+        {
+          "en": "Dashboards and charts built in Quiver.",
+          "zh": "在 Quiver 中构建的仪表盘和图表。"
+        },
+        {
+          "en": "Actions, functions and dynamic security that govern how things change.",
+          "zh": "治理事物如何变化的行动、函数和动态安全。"
+        },
+        {
+          "en": "The raw files landed by Data Connection.",
+          "zh": "Data Connection 落地的原始文件。"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "The docs list actions, functions and dynamic security as kinetic elements; objects, properties and links are semantic.",
+        "zh": "文档把行动、函数和动态安全列为动力元素；对象、属性和链接属于语义元素。"
+      }
+    },
+    {
+      "q": {
+        "en": "After a planner applies \"Reroute shipment\", what makes the change visible in every app and in the carrier's system?",
+        "zh": "调度员执行\"改道发货\"后，是什么让这一变化在每个应用以及承运商系统中可见？"
+      },
+      "options": [
+        {
+          "en": "The planner exports a CSV and emails it to the carrier.",
+          "zh": "调度员导出 CSV 并发邮件给承运商。"
+        },
+        {
+          "en": "The action commits Ontology edits as one transaction and a webhook side effect calls the carrier's API.",
+          "zh": "行动把 Ontology 编辑作为一个事务提交，并由 webhook 副作用调用承运商的 API。"
+        },
+        {
+          "en": "A nightly batch job copies the dashboard to the carrier.",
+          "zh": "一个夜间批处理任务把仪表盘复制给承运商。"
+        },
+        {
+          "en": "Changes stay local to the Workshop app until it is republished.",
+          "zh": "变更只保留在 Workshop 应用内，直到重新发布。"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Action edits are reflected across all applications immediately, and side effects such as webhooks push the change to external systems.",
+        "zh": "行动产生的编辑会立即反映在所有应用中，webhook 等副作用则把变更推送到外部系统。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Object type",
+        "zh": "对象类型"
+      },
+      "def": {
+        "en": "Schema definition of a real-world entity or event",
+        "zh": "现实世界实体或事件的模式定义"
+      }
+    },
+    {
+      "term": {
+        "en": "Property",
+        "zh": "属性"
+      },
+      "def": {
+        "en": "A typed characteristic of an object, like a column",
+        "zh": "对象带类型的特征，类似于列"
+      }
+    },
+    {
+      "term": {
+        "en": "Link type",
+        "zh": "链接类型"
+      },
+      "def": {
+        "en": "Definition of a relationship between two object types, with cardinality",
+        "zh": "两个对象类型之间关系的定义，带基数"
+      }
+    },
+    {
+      "term": {
+        "en": "Interface",
+        "zh": "接口"
+      },
+      "def": {
+        "en": "Shared shape implemented by several object types",
+        "zh": "由多个对象类型实现的共同形状"
+      }
+    },
+    {
+      "term": {
+        "en": "Action type",
+        "zh": "行动类型"
+      },
+      "def": {
+        "en": "Governed set of edits with parameters, rules, criteria and side effects",
+        "zh": "带参数、规则、条件和副作用的受治理编辑集合"
+      }
+    },
+    {
+      "term": {
+        "en": "Function",
+        "zh": "函数"
+      },
+      "def": {
+        "en": "Server-side TypeScript or Python logic with Ontology access",
+        "zh": "可访问 Ontology 的服务端 TypeScript 或 Python 逻辑"
+      }
+    },
+    {
+      "term": {
+        "en": "Object set",
+        "zh": "对象集"
+      },
+      "def": {
+        "en": "A static or dynamic collection of objects",
+        "zh": "静态或动态的对象集合"
+      }
+    },
+    {
+      "term": {
+        "en": "Write-back",
+        "zh": "回写"
+      },
+      "def": {
+        "en": "Capturing decisions as edits and pushing them to systems of record",
+        "zh": "把决策记录为编辑并推送到记录系统"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Everyone at work keeps saying \"it has to be in the Ontology\". I nod, but honestly I picture a philosophy seminar.",
+      "zh": "公司里大家总说\"这个得放进 Ontology\"。我一边点头，一边脑子里想的其实是哲学研讨课。"
+    },
+    {
+      "speaker": "B",
+      "en": "Ha, the word comes from philosophy, the study of what exists. In Palantir it is much more practical. It is a live model of your organization.",
+      "zh": "哈，这个词确实来自哲学，指研究\"存在什么\"的学问。但在 Palantir 里它务实得多，是你组织的一个实时模型。"
+    },
+    {
+      "speaker": "A",
+      "en": "A model like a database schema?",
+      "zh": "像数据库模式那种模型？"
+    },
+    {
+      "speaker": "B",
+      "en": "Closer to a city map. Buildings are objects, roads are links, and the city rulebook says what changes are allowed. Those are actions.",
+      "zh": "更像一张城市地图。建筑是对象，道路是链接，城市规章规定允许哪些变更，那就是行动。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay, give me a real object.",
+      "zh": "好，给我举个真实的对象。"
+    },
+    {
+      "speaker": "B",
+      "en": "One specific aircraft, tail number N one two three. Its type is Aircraft. Its properties are things like model, home base, last inspection date.",
+      "zh": "一架具体的飞机，机尾号 N123。它的类型是 Aircraft，属性包括机型、基地、上次检查日期等等。"
+    },
+    {
+      "speaker": "A",
+      "en": "And where does that come from? Someone types it in?",
+      "zh": "这些从哪来？有人手动输入吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Usually from a clean dataset. The docs have a nice mapping. Dataset becomes object type, row becomes object, column becomes property, and a join becomes a link type.",
+      "zh": "通常来自一个干净的数据集。文档里有个很好的对应关系：数据集变成对象类型，行变成对象，列变成属性，连接变成链接类型。"
+    },
+    {
+      "speaker": "A",
+      "en": "So one row, one object.",
+      "zh": "所以一行就是一个对象。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly, and that is why you need a unique primary key. If the same plane appears twice in your data, fix it in the pipeline first.",
+      "zh": "没错，所以你需要一个唯一的主键。如果同一架飞机在数据里出现两次，先在管道里修好。"
+    },
+    {
+      "speaker": "A",
+      "en": "Tell me why links are such a big deal. A join does the same thing, no?",
+      "zh": "说说为什么链接这么重要。连接不也能做同样的事吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "A join you write again in every query. A link you define once, and then any app, analyst or AI agent can hop from an order to its customer to its shipments with a click.",
+      "zh": "连接你得在每次查询里重新写。链接只需定义一次，之后任何应用、分析师或 AI 智能体都能点一下就从订单跳到客户、再跳到发货。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay, that sounds nice for analysts who hate SQL.",
+      "zh": "好，这对讨厌 SQL 的分析师来说挺好。"
+    },
+    {
+      "speaker": "B",
+      "en": "And for AI. An agent needs context, and links are how it gathers context safely.",
+      "zh": "对 AI 也是。智能体需要上下文，而链接就是它安全获取上下文的方式。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about interfaces? I saw that word too.",
+      "zh": "那接口呢？我也看到过这个词。"
+    },
+    {
+      "speaker": "B",
+      "en": "Think zoning. Airports, plants and hangars are different, but they are all facilities with a location and a status. An interface called Facility lets one map or one action work on all of them.",
+      "zh": "可以想想城市分区。机场、工厂、机库各不相同，但都是有位置和状态的设施。一个叫 Facility 的接口就能让一张地图或一个行动作用于它们全部。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now the part I care about. How do people actually change things?",
+      "zh": "现在说我最关心的部分。人们到底怎么改东西？"
+    },
+    {
+      "speaker": "B",
+      "en": "Through actions. An action type is like an official form. It has parameters, which are the fields; rules, which say what to update; submission criteria, which say who can submit and when; and side effects, like notifications or webhooks.",
+      "zh": "通过行动。行动类型就像一张官方表格。它有参数，也就是填写栏；有规则，说明要更新什么；有提交条件，说明谁能在什么时候提交；还有副作用，比如通知或 webhook。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why not just let me edit the cell? It is faster.",
+      "zh": "为什么不直接让我改单元格？那样更快。"
+    },
+    {
+      "speaker": "B",
+      "en": "Faster once, painful forever. With an action, the same validation applies in every app, permissions are enforced, and every decision is recorded.",
+      "zh": "快一次，痛一辈子。用行动的话，每个应用都适用同样的校验，权限会被强制执行，每个决策都会被记录。"
+    },
+    {
+      "speaker": "A",
+      "en": "And functions?",
+      "zh": "那函数呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Functions are server-side code in TypeScript or Python that understand objects. They compute a risk score, power a derived column, or produce complex edits behind an action.",
+      "zh": "函数是用 TypeScript 或 Python 写的服务端代码，能理解对象。它们可以计算风险评分、驱动派生列，或者在行动背后生成复杂的编辑。"
+    },
+    {
+      "speaker": "A",
+      "en": "I have heard people talk about semantic and kinetic. Is that jargon I need?",
+      "zh": "我听人说过语义和动力。这些术语我需要懂吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "It is useful. Semantic is the nouns: objects, properties, links. Kinetic is the verbs: actions, functions and dynamic security. Palantir's docs use both words.",
+      "zh": "挺有用的。语义是名词：对象、属性、链接。动力是动词：行动、函数和动态安全。Palantir 的文档两个词都用。"
+    },
+    {
+      "speaker": "A",
+      "en": "And I think someone said dynamic too.",
+      "zh": "我好像还听人说过动态。"
+    },
+    {
+      "speaker": "B",
+      "en": "Right, that is a common third lens for models, simulations and learning. Like testing \"what if we close this warehouse\" on a branch of the Ontology before doing it.",
+      "zh": "对，那是常见的第三个视角，指模型、模拟和学习。比如在 Ontology 的一个分支上先测试\"如果关掉这个仓库会怎样\"，再决定要不要真做。"
+    },
+    {
+      "speaker": "A",
+      "en": "Map, permit office, planning department.",
+      "zh": "地图、许可证办公室、规划局。"
+    },
+    {
+      "speaker": "B",
+      "en": "Perfect summary.",
+      "zh": "总结得很完美。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last big idea. What is write-back?",
+      "zh": "最后一个大概念。回写是什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "When you apply an action, the edits are saved in the Ontology and show up in every app right away. A side effect can also call the source system, say the carrier's API, so the real world changes too.",
+      "zh": "当你执行一个行动，编辑会保存在 Ontology 中，并立即出现在每个应用里。副作用还可以调用源系统，比如承运商的 API，让现实世界也随之改变。"
+    },
+    {
+      "speaker": "A",
+      "en": "And then the decision itself is data.",
+      "zh": "然后决策本身也变成了数据。"
+    },
+    {
+      "speaker": "B",
+      "en": "Yes. Next month you can ask, of the shipments we rerouted, how many arrived on time? That is the learning loop.",
+      "zh": "是的。下个月你就能问：我们改道的那些货，有多少准时到达了？这就是学习闭环。"
+    },
+    {
+      "speaker": "A",
+      "en": "Where does AI fit into all this?",
+      "zh": "那 AI 在这一切中处于什么位置？"
+    },
+    {
+      "speaker": "B",
+      "en": "AI uses objects as context and actions as tools. In most patterns it creates proposals, and a human approves. It can only use the actions you gave it.",
+      "zh": "AI 把对象当作上下文，把行动当作工具。在大多数模式中，它生成提案，由人来批准。它只能使用你授予它的行动。"
+    },
+    {
+      "speaker": "A",
+      "en": "So the Ontology is the map, the rulebook and the memory of the organization.",
+      "zh": "所以 Ontology 就是组织的地图、规章手册和记忆。"
+    },
+    {
+      "speaker": "B",
+      "en": "That is it. Next time we will tour the platform and see where all of this lives.",
+      "zh": "就是这样。下次我们游览一下平台，看看这些东西都在哪里。"
+    }
+  ],
+  "apps": [
+    "ontology",
+    "ontology-manager",
+    "action-types",
+    "functions",
+    "object-views",
+    "object-explorer",
+    "object-permissioning",
+    "vertex",
+    "workshop",
+    "aip-logic",
+    "ontology-sdk"
+  ],
+  "sources": [
+    {
+      "title": "Ontology overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology/overview/"
+    },
+    {
+      "title": "Ontology core concepts",
+      "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/"
+    },
+    {
+      "title": "Introductory concepts",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/introductory-concepts/"
+    },
+    {
+      "title": "Platform overview",
+      "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/"
+    },
+    {
+      "title": "Action types overview",
+      "url": "https://www.palantir.com/docs/foundry/action-types/overview/"
+    },
+    {
+      "title": "Functions overview",
+      "url": "https://www.palantir.com/docs/foundry/functions/overview/"
+    },
+    {
+      "title": "Object permissioning overview",
+      "url": "https://www.palantir.com/docs/foundry/object-permissioning/overview/"
+    },
+    {
+      "title": "Object Views overview",
+      "url": "https://www.palantir.com/docs/foundry/object-views/overview/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    },
+    {
+      "title": "Architecture Center overview",
+      "url": "https://www.palantir.com/docs/foundry/architecture-center/overview/"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "pipeline-builder",
+  "name": "Pipeline Builder",
+  "zh": "Pipeline Builder（管道构建器）",
+  "category": "data",
+  "status": "ga",
+  "level": 1,
+  "audience": ["data-engineer", "analyst"],
+  "tagline": {
+    "en": "Foundry's primary data integration app: build pipelines on a visual graph that turn raw data into clean datasets and Ontology objects, with or without code.",
+    "zh": "Foundry 首选的数据集成应用：在可视化图上搭建管道，把原始数据变成干净的 dataset 和 Ontology 对象，会不会写代码都能用。"
+  },
+  "analogy": {
+    "en": "Picture a factory floor planner where you lay out the assembly line on a whiteboard: stations for cutting, joining and painting, connected by conveyor belts. Before a single machine starts, a foreman walks the plan and flags parts that will not fit together (wrong types, missing join keys). Only when the plan passes does the factory run. The analogy breaks down because this planner also keeps every version of the layout, lets two engineers sketch alternatives side by side, and can run the same plan on different machines (Spark, Flink or an external warehouse).",
+    "zh": "想象一位车间规划师在白板上设计装配线：切割、拼接、喷漆等工位用传送带连起来。在任何机器启动之前，工头会把方案走一遍，指出哪些零件拼不上（类型不对、缺少关联键）。方案通过后工厂才开工。这个比喻的局限在于：这位规划师还会保存布局的每一个版本，让两位工程师并排画出不同方案，并且能把同一套方案放到不同机器上运行（Spark、Flink 或外部数仓）。"
+  },
+  "what": {
+    "en": "**Pipeline Builder** is Foundry's primary application for data integration. You build a **pipeline** as a graph: input datasets on the left, transform boards (filter, join, union, cast, aggregate, LLM, geospatial and more) in the middle, and **outputs** on the right. Outputs can be datasets, media sets, virtual tables, or Ontology components such as **object types** and **link types** directly.\n\nUnder the point-and-click surface sits a backend that writes the transform code for you and checks pipeline integrity as you go. Functions are strongly typed, so a schema problem is flagged immediately instead of after a long build, and strict output checks block builds that would break downstream consumers.\n\nAnalysts and data engineers use it side by side: people who code and people who do not can collaborate on the same pipeline. It sits right after Data Connection and right before the Ontology: raw synced data comes in, clean, modeled data goes out. Palantir positions it, together with Code Repositories, as the recommended way to build production pipelines.",
+    "zh": "**Pipeline Builder** 是 Foundry 首选的数据集成应用。你以图的形式搭建 **管道（pipeline）**：左边是输入 dataset，中间是各种转换节点（过滤、关联、合并、类型转换、聚合、LLM、地理空间等），右边是 **输出**。输出可以是 dataset、media set、virtual table，也可以直接是 **object type**、**link type** 等 Ontology 组件。\n\n在点选界面之下，有一个后端替你编写转换代码，并在你操作时随时检查管道完整性。函数是强类型的，所以结构问题会被立即标出，而不是等漫长的构建结束后才发现；严格的输出检查会阻止那些会破坏下游的构建。\n\n分析师和数据工程师可以并肩使用它：写代码的人和不写代码的人能在同一条管道上协作。它紧接在 Data Connection 之后、Ontology 之前：同步进来的原始数据流入，干净且建好模的数据流出。Palantir 把它与 Code Repositories 一起定位为构建生产管道的推荐方式。"
+  },
+  "how": {
+    "en": "The documented workflow has five steps:\n1. **Inputs**: add datasets, media sets or virtual tables (from Data Connection syncs or other pipelines).\n2. **Transform**: add boards to clean, join, union and reshape. The interface suggests join keys and column casts, and type errors show up at once.\n3. **Preview**: inspect sample output at any node before spending compute; trial-run LLM boards on a few rows.\n4. **Deliver**: build the pipeline. The backend handles builds, syncs and orchestration, and prunes paths not connected to an output.\n5. **Outputs**: configure dataset, object type, link type or other outputs, with expected schemas checked before building.\n\nKey concepts along the way:\n- **Branches and versions**: draft changes separately, collaborate, and revert to earlier versions.\n- **Subgraphs**: extract logic into reusable blocks.\n- **Batch, incremental and streaming** pipelines (streaming is not on every environment); faster batch and incremental pipelines can run on DataFusion.\n- **External pipelines**: push compute down to Databricks or Snowflake, using virtual table inputs and outputs from the same source.\n- **Schedules** keep outputs fresh once the pipeline is stable.",
+    "zh": "文档描述的工作流有五步：\n1. **Inputs（输入）**：添加 dataset、media set 或 virtual table（来自 Data Connection 同步或其他管道）。\n2. **Transform（转换）**：添加节点完成清洗、关联、合并和重塑。界面会建议关联键和列类型转换，类型错误会立即显示。\n3. **Preview（预览）**：在花费算力之前，查看任意节点的样例输出；可以先用几行数据试运行 LLM 节点。\n4. **Deliver（交付）**：构建管道。后端负责构建、同步和编排，并会剪掉没有连到输出的路径。\n5. **Outputs（输出）**：配置 dataset、object type、link type 等输出，构建前会检查期望的结构。\n\n过程中的关键概念：\n- **分支与版本**：单独起草修改、多人协作，并可回退到早期版本。\n- **Subgraph（子图）**：把逻辑提取成可复用的模块。\n- **批量、增量和流式** 管道（流式并非所有环境都提供）；更快的批量和增量管道可以运行在 DataFusion 上。\n- **External pipeline（外部管道）**：把计算下推到 Databricks 或 Snowflake，输入和输出需为来自同一数据源的 virtual table。\n- 管道稳定后，用 **schedule（调度）** 保持输出持续更新。"
+  },
+  "features": [
+    { "en": "Graph and form-based authoring with join key and column casting suggestions", "zh": "基于图和表单的编辑方式，提供关联键和列类型转换建议" },
+    { "en": "Type-safe functions flag errors immediately; strict output checks block breaking builds", "zh": "类型安全的函数可立即报错；严格的输出检查会阻止破坏性构建" },
+    { "en": "Outputs to datasets, media sets, virtual tables, object types, link types and time series syncs", "zh": "可输出到 dataset、media set、virtual table、object type、link type 和时间序列同步" },
+    { "en": "Branching, collaboration and full version history with revert", "zh": "支持分支、协作以及可回退的完整版本历史" },
+    { "en": "LLM boards powered by AIP, plus an LLM evaluation suite to test them before deployment", "zh": "由 AIP 驱动的 LLM 节点，以及部署前用于测试的 LLM 评估套件" },
+    { "en": "Media, geospatial and trained-model transforms; Train in Model Studio action", "zh": "支持媒体、地理空间和已训练模型的转换；提供 Train in Model Studio 操作" },
+    { "en": "Batch, incremental and streaming execution; faster pipelines on DataFusion", "zh": "支持批量、增量和流式执行；可在 DataFusion 上运行更快的管道" },
+    { "en": "External pipelines push compute down to Databricks or Snowflake via virtual tables", "zh": "外部管道可通过 virtual table 把计算下推到 Databricks 或 Snowflake" }
+  ],
+  "useWhen": {
+    "en": "Choose Pipeline Builder as the default for most integration work: cleaning, joining and modeling data for the Ontology, mixed teams of coders and non-coders, LLM-based enrichment of text or documents, and pipelines that should be readable at a glance.",
+    "zh": "大多数集成工作都应默认选择 Pipeline Builder：为 Ontology 清洗、关联和建模数据，写代码与不写代码的人混合组成的团队，用 LLM 丰富文本或文档，以及需要一眼就能看懂的管道。"
+  },
+  "notWhen": {
+    "en": "Pick code-repositories with transforms when you need custom libraries, unit tests, complex algorithms or very fine control over incremental logic. Use contour for ad-hoc analysis that does not need to become a production pipeline. preparation is being deprecated in favor of Pipeline Builder, so do not start new cleaning workflows there.",
+    "zh": "当你需要自定义库、单元测试、复杂算法或对增量逻辑的精细控制时，选择 code-repositories 加 transforms。只是临时分析、不需要变成生产管道时，用 contour。preparation 正在被弃用并由 Pipeline Builder 取代，所以不要在那里新建清洗流程。"
+  },
+  "related": [
+    { "id": "data-connection", "why": { "en": "Provides the raw input datasets and streams.", "zh": "提供原始输入 dataset 和 stream。" } },
+    { "id": "code-repositories", "why": { "en": "The code-first alternative for the same job.", "zh": "完成同一工作的代码优先替代方案。" } },
+    { "id": "ontology-manager", "why": { "en": "Object and link type outputs appear and are refined there.", "zh": "输出的 object type 和 link type 会出现在那里并进一步完善。" } },
+    { "id": "data-lineage", "why": { "en": "Shows how the pipeline's datasets connect across the platform.", "zh": "展示管道中的 dataset 在平台上如何相互关联。" } },
+    { "id": "global-branching", "why": { "en": "Test pipeline and Ontology changes together on one branch.", "zh": "在同一个分支上一起测试管道和 Ontology 的改动。" } },
+    { "id": "document-intelligence", "why": { "en": "For tuned document extraction before feeding text into pipelines.", "zh": "在把文本送入管道前，先做经过调优的文档抽取。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "The nearest Databricks pieces are **Lakeflow Declarative Pipelines** (formerly Delta Live Tables) for declarative, managed pipelines, and notebooks or jobs for code. Those are mostly code or SQL first. Pipeline Builder is visual first, type-checks the graph before compute runs, and can write straight into Ontology object and link types, which Databricks has no equivalent for. With external pipelines it can even run its logic on Databricks compute.",
+      "zh": "Databricks 中最接近的是用于声明式托管管道的 **Lakeflow Declarative Pipelines**（前身为 Delta Live Tables），以及用于写代码的 notebook 和 job。它们大多以代码或 SQL 为主。Pipeline Builder 以可视化为主，在计算运行前就对整张图做类型检查，并能直接写入 Ontology 的 object type 和 link type，这在 Databricks 中没有对应物。借助外部管道，它甚至可以把逻辑放到 Databricks 的算力上运行。"
+    },
+    "others": {
+      "en": "Feels like **Alteryx Designer**, **Microsoft Fabric Dataflow Gen2** (Power Query), **AWS Glue Studio** visual jobs or **Informatica** mappings. The differences: Pipeline Builder output lands in governed, versioned datasets with lineage, supports branching like Git, and feeds the Ontology directly. Compared with **dbt**, it covers similar modeling ground but visually, with built-in scheduling and no separate repo to manage.",
+      "zh": "使用感受类似 **Alteryx Designer**、**Microsoft Fabric Dataflow Gen2**（Power Query）、**AWS Glue Studio** 可视化作业或 **Informatica** 映射。不同之处在于：Pipeline Builder 的输出落入受治理、有版本、带血缘的 dataset，支持类似 Git 的分支，并直接供给 Ontology。与 **dbt** 相比，它覆盖类似的建模范围，但以可视化方式完成，内置调度，也无需另外管理代码仓库。"
+    }
+  },
+  "example": {
+    "title": { "en": "Turning scanned receipts into structured spend data", "zh": "把扫描的收据变成结构化支出数据" },
+    "story": {
+      "en": "The facilities office at **Granite Valley University** has thousands of PDF receipts for office supplies. An analyst builds a Pipeline Builder graph: a media set input, a board that **extracts text** from each PDF, a board that joins the page text, then an **LLM board** prompted to return the supply category and total cost as JSON. She trial-runs the prompt on a handful of rows, then parses the JSON into a struct, splits it into Category and Cost columns, and casts Cost from string to double. The output becomes a **Receipt object type**. A yellow warning reminds her that one column was dropped from the output schema; she confirms that was intended and builds.",
+      "zh": "**Granite Valley University** 的后勤办公室有数千张办公用品的 PDF 收据。一位分析师搭建了一张 Pipeline Builder 图：一个 media set 输入，一个从每份 PDF **提取文本** 的节点，一个把各页文本拼接起来的节点，然后是一个 **LLM 节点**，提示它以 JSON 返回用品类别和总金额。她先用几行数据试运行提示词，再把 JSON 解析成 struct，拆成 Category 和 Cost 两列，并把 Cost 从字符串转换为 double。输出成为一个 **Receipt object type**。一个黄色警告提醒她输出结构中丢弃了一列；她确认这是有意为之，然后开始构建。"
+    }
+  },
+  "aip": {
+    "en": "LLM boards let you summarize, classify, extract or translate text inside the pipeline using AIP models, with trial runs on selected rows and an evaluation suite to test prompts before deploying. Built-in AIP assistance can also help generate complex transformations.",
+    "zh": "LLM 节点让你在管道中使用 AIP 模型对文本做摘要、分类、抽取或翻译，可以对选定行试运行，还有评估套件在部署前测试提示词。内置的 AIP 辅助功能也能帮助生成复杂的转换。"
+  },
+  "pitfalls": [
+    { "en": "Treating the preview as the full result. Fix: previews are samples; build and check outputs in Dataset Preview, and add health checks.", "zh": "把预览当作完整结果。解决办法：预览只是样本；构建后在 Dataset Preview 中检查输出，并添加 health check。" },
+    { "en": "Leaving LLM output as a raw string. Fix: ask for a fixed JSON shape, parse it into a struct, split into columns and cast types before the Ontology output.", "zh": "让 LLM 输出停留在原始字符串。解决办法：要求固定的 JSON 格式，解析成 struct，拆分成列并转换类型，再输出到 Ontology。" },
+    { "en": "Editing directly on Main in a shared pipeline. Fix: work on a branch, review the changes, then merge.", "zh": "在共享管道的 Main 上直接修改。解决办法：在分支上工作，审核改动后再合并。" },
+    { "en": "Building one enormous graph. Fix: extract repeated logic into subgraphs and split pipelines along clear dataset boundaries.", "zh": "搭建一张巨大的图。解决办法：把重复逻辑提取成 subgraph，并沿清晰的 dataset 边界拆分管道。" }
+  ],
+  "diagram": {
+    "title": { "en": "Pipeline Builder's five-step flow", "zh": "Pipeline Builder 的五步流程" },
+    "caption": { "en": "Inputs, Transform, Preview, Deliver, Outputs: from raw data to Ontology.", "zh": "输入、转换、预览、交付、输出：从原始数据到 Ontology。" },
+    "nodes": [
+      { "id": "in", "label": { "en": "Inputs (raw datasets)", "zh": "输入（原始 dataset）" }, "x": 120, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Synced data, media sets or virtual tables.", "zh": "同步的数据、media set 或 virtual table。" } },
+      { "id": "tx", "label": { "en": "Transform boards", "zh": "转换节点" }, "x": 340, "y": 300, "kind": "app", "app": "pipeline-builder", "note": { "en": "Join, filter, cast, LLM and more; type-checked live.", "zh": "关联、过滤、类型转换、LLM 等，实时类型检查。" } },
+      { "id": "llm", "label": { "en": "LLM board", "zh": "LLM 节点" }, "x": 340, "y": 470, "kind": "ai", "app": "llm-models", "note": { "en": "Uses AIP models to extract or classify text.", "zh": "使用 AIP 模型抽取或分类文本。" } },
+      { "id": "pv", "label": { "en": "Preview and checks", "zh": "预览与检查" }, "x": 560, "y": 300, "kind": "decision", "note": { "en": "Sample output and output schema checks before building.", "zh": "构建前查看样例输出并检查输出结构。" } },
+      { "id": "ds", "label": { "en": "Clean dataset", "zh": "干净的 dataset" }, "x": 800, "y": 200, "kind": "data", "app": "dataset-preview", "note": { "en": "Built output, visible in Dataset Preview.", "zh": "构建后的输出，可在 Dataset Preview 中查看。" } },
+      { "id": "ot", "label": { "en": "Object type output", "zh": "Object type 输出" }, "x": 800, "y": 400, "kind": "app", "app": "ontology-manager", "note": { "en": "Feeds the Ontology directly.", "zh": "直接供给 Ontology。" } }
+    ],
+    "edges": [
+      { "from": "in", "to": "tx" },
+      { "from": "tx", "to": "llm", "dashed": true },
+      { "from": "llm", "to": "tx", "dashed": true },
+      { "from": "tx", "to": "pv" },
+      { "from": "pv", "to": "ds", "label": { "en": "deliver", "zh": "交付" } },
+      { "from": "pv", "to": "ot", "label": { "en": "deliver", "zh": "交付" } }
+    ],
+    "steps": [
+      { "nodes": ["in"], "text": { "en": "Start from raw inputs that Data Connection or other pipelines produced.", "zh": "从 Data Connection 或其他管道产出的原始输入开始。" } },
+      { "nodes": ["tx", "llm"], "text": { "en": "Chain transform boards; optionally call an LLM board for unstructured text.", "zh": "串联转换节点；如有非结构化文本，可调用 LLM 节点。" } },
+      { "nodes": ["pv"], "text": { "en": "Preview samples and let output checks catch schema problems before compute.", "zh": "预览样本，让输出检查在计算前发现结构问题。" } },
+      { "nodes": ["ds", "ot"], "text": { "en": "Deliver to datasets and straight into Ontology object types.", "zh": "交付到 dataset，并直接写入 Ontology object type。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/pipeline-builder/pipe-overview@2x.png", "caption": { "en": "A pipeline graph in Pipeline Builder.", "zh": "Pipeline Builder 中的一张管道图。" } },
+    { "src": "foundry/pipeline-builder/workflow-graph@2x.png", "caption": { "en": "The graph read left to right: inputs, transforms, outputs.", "zh": "从左到右阅读这张图：输入、转换、输出。" } }
+  ],
+  "cards": [
+    { "id": "pipeline-builder-c1", "front": { "en": "Name the five steps of the Pipeline Builder workflow.", "zh": "说出 Pipeline Builder 工作流的五个步骤。" }, "back": { "en": "Inputs, Transform, Preview, Deliver, Outputs.", "zh": "输入、转换、预览、交付、输出。" } },
+    { "id": "pipeline-builder-c2", "front": { "en": "Why does Pipeline Builder catch schema errors earlier than many tools?", "zh": "为什么 Pipeline Builder 能比许多工具更早发现结构错误？" }, "back": { "en": "Its functions are strongly typed and the backend checks pipeline integrity while you build, before any compute runs.", "zh": "它的函数是强类型的，后端在你搭建时、计算运行之前就检查管道完整性。" } },
+    { "id": "pipeline-builder-c3", "front": { "en": "What is an external pipeline?", "zh": "什么是外部管道（external pipeline）？" }, "back": { "en": "A pipeline whose compute is pushed down to Databricks or Snowflake, using virtual table inputs and outputs from the same source.", "zh": "把计算下推到 Databricks 或 Snowflake 的管道，输入和输出为来自同一数据源的 virtual table。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A business analyst who does not code must join three datasets and publish the result as an object type. Which app fits best?", "zh": "一位不写代码的业务分析师需要关联三个 dataset，并把结果发布为 object type。哪个应用最合适？" },
+      "options": [
+        { "en": "Pipeline Builder", "zh": "Pipeline Builder" },
+        { "en": "Code Repositories with a Java transform", "zh": "Code Repositories 加 Java transform" },
+        { "en": "Data Connection with a custom SQL sync query", "zh": "Data Connection 加自定义 SQL 同步查询" },
+        { "en": "Dataset Preview's Compare tab", "zh": "Dataset Preview 的 Compare 标签页" }
+      ],
+      "answer": 0,
+      "why": { "en": "Pipeline Builder is point-and-click, handles joins and can output object types directly. Java requires coding, syncs should stay raw, and Compare only diffs datasets.", "zh": "Pipeline Builder 是点选式的，能完成关联，并能直接输出 object type。Java 需要写代码，同步应保持原样，而 Compare 只是对比 dataset 差异。" }
+    },
+    {
+      "q": { "en": "Your Pipeline Builder build is blocked because the output does not match its expected schema. What is happening?", "zh": "你的 Pipeline Builder 构建被阻止了，因为输出与期望的结构不一致。这是怎么回事？" },
+      "options": [
+        { "en": "Linter has disabled the pipeline to save cost", "zh": "Linter 为节省成本禁用了该管道" },
+        { "en": "A Data Health monitoring view paused the schedule", "zh": "Data Health 的 monitoring view 暂停了调度" },
+        { "en": "Strict output checks prevent builds that could break downstream consumers", "zh": "严格的输出检查会阻止可能破坏下游使用者的构建" },
+        { "en": "Global Branching locks Main during merges", "zh": "Global Branching 在合并期间锁定了 Main" }
+      ],
+      "answer": 2,
+      "why": { "en": "Pipeline Builder's strict output checks stop builds when expected output checks are not met. Linter only proposes fixes, and the other options do not block builds this way.", "zh": "当期望的输出检查未通过时，Pipeline Builder 的严格输出检查会阻止构建。Linter 只提出修复建议，其他选项也不会以这种方式阻止构建。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/pipeline-builder/overview/",
+  "sources": [
+    { "title": "Pipeline Builder overview", "url": "https://www.palantir.com/docs/foundry/pipeline-builder/overview/" },
+    { "title": "Building pipelines", "url": "https://www.palantir.com/docs/foundry/building-pipelines/overview/" },
+    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" },
+    { "title": "Preparation (planned deprecation)", "url": "https://www.palantir.com/docs/foundry/preparation/overview/" }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "id": "agent-builder",
+  "name": "Agent Builder and Agent Manager (Agent Stack)",
+  "zh": "Agent Builder 与 Agent Manager（Agent Stack 智能体构建与管理）",
+  "category": "aip",
+  "status": "beta",
+  "level": 2,
+  "audience": ["app-builder", "developer", "analyst", "admin"],
+  "tagline": {
+    "en": "The visual way to build and publish agents on Palantir's Agent Stack (Agent Builder), and the hub to find, run, monitor and debug every agent session (Agent Manager).",
+    "zh": "在 Palantir Agent Stack 上可视化构建和发布智能体的工具（Agent Builder），以及查找、运行、监控和调试每个智能体会话的中心（Agent Manager）。"
+  },
+  "analogy": {
+    "en": "Think of a case file in a hospital. Agent Builder is where you write the standard operating procedure for a care coordinator: what to ask for on admission (inputs), what to look up before starting (pre-computed variables), which systems they may use (tools). Each patient then gets a case file (a session) that collects notes, test results and decisions (context items) as doctors, nurses and the coordinator add to it over days. Agent Manager is the records office where you can open any case file and replay exactly what happened. The analogy breaks on judgement: the coordinator here is an LLM, so the procedure and tools must be tighter than for a trained professional.",
+    "zh": "可以想象医院里的病历档案。Agent Builder 是你为护理协调员编写标准作业流程的地方：入院时要问什么（输入）、开始前要查什么（预计算变量）、可以使用哪些系统（工具）。之后每位患者都有一份病历（会话），在接下来的几天里，医生、护士和协调员不断往里添加记录、检查结果和决定（上下文项）。Agent Manager 就是病案室，你可以打开任何一份病历，完整回放发生过的一切。比喻不成立的地方在于判断力：这里的协调员是一个 LLM，所以流程和工具必须比对待受过训练的专业人员更加严格。"
+  },
+  "what": {
+    "en": "The **Agent Stack** is Palantir's newer agent infrastructure and product suite: a shared foundation for **building, running and observing agents**. It models each task as a **session**, represents shared information as strongly typed **context items** (messages, tool results, recommendations, decisions), and uses **events** and **state transitions** to move work forward. Sessions can last indefinitely, pause for a person's review, and resume when input arrives, even from a different application.\n\nTwo apps sit on top:\n- **Agent Builder** (beta) is a visual interface for creating and publishing agents. You configure instructions, **inputs**, **pre-computed variables** (for example an object set computed before the agent runs) and **tools** (custom tools, Ontology SQL tools, actions), then preview behaviour.\n- **Agent Manager** is the monitoring hub for published agents built with Agent Builder, the **Agent SDK** or third-party SDK integrations. You browse agents, start sessions, send events, and investigate behaviour.\n\n**Naming note:** these are not renames of one another or of Chatbot Studio. Agent Builder authors; Agent Manager observes and interacts. AIP Chatbots (formerly AIP Agents) remain a separate product in AIP Chatbot Studio.",
+    "zh": "**Agent Stack** 是 Palantir 较新的智能体基础设施和产品套件：一个用于**构建、运行和观察智能体**的共享基础。它把每个任务建模为一个**会话**（session），用强类型的**上下文项**（context item，如消息、工具结果、建议、决定）表示共享信息，并通过**事件**（event）和**状态转换**（state transition）推动工作前进。会话可以无限期持续，可以暂停等待人工审核，并在新输入到来时恢复，即使输入来自另一个应用。\n\n其上有两个应用：\n- **Agent Builder**（测试版）是一个用于创建和发布智能体的可视化界面。你配置指令、**输入**、**预计算变量**（例如在智能体运行前计算好的对象集）和**工具**（自定义工具、Ontology SQL 工具、动作），然后预览其行为。\n- **Agent Manager** 是已发布智能体的监控中心，支持由 Agent Builder、**Agent SDK** 或第三方 SDK 集成构建的智能体。你可以浏览智能体、启动会话、发送事件并调查其行为。\n\n**名称说明：** 它们既不是彼此的改名，也不是 Chatbot Studio 的改名。Agent Builder 负责编写；Agent Manager 负责观察和交互。AIP Chatbot（原名 AIP Agents）仍是 AIP Chatbot Studio 中的另一个独立产品。"
+  },
+  "how": {
+    "en": "Palantir's documented example is an airline rebooking agent.\n\n1. **Define inputs** the agent needs to start, such as an airport code and a flag for including partner flights, and reference them in the system prompt.\n2. **Add pre-computed variables** that run before the agent: for example, filter canceled flights and search for their bookings, then inject that object set into the prompt so the agent starts with the right facts.\n3. **Add tools**: a custom tool that checks hotel inventory, Ontology SQL tools to query flights and bookings, and actions to propose booking changes.\n4. **Preview and debug.** Enter sample inputs and start a session. The **Preview** tab shows the conversation; **Debug** shows pre-run variables, messages and tool calls.\n5. **Publish** the agent as a **Compass resource**, so it lives in a project and is governed by role grants and mandatory controls such as markings and organizations.\n6. **Use it in workflows:** embed a session in **Workshop**, have **Automate** create sessions or send events when conditions are met (the Agent effect), or call the **Agent platform APIs** from your own services. Agents in the OSDK and in AIP Logic are documented as coming soon.\n7. **Monitor in Agent Manager:** filter sessions by version or originating resource, inspect context items and event payloads, view the session's state at earlier points, and review traces and logs. Note that access to an agent does not automatically grant access to every session; you must also satisfy that session's own access requirements.",
+    "zh": "Palantir 文档中的示例是一个航空公司改签智能体。\n\n1. **定义输入**：智能体启动所需的信息，例如机场代码，以及是否包含合作伙伴航班的选项，并在系统提示词中引用它们。\n2. **添加预计算变量**：在智能体运行之前执行。例如筛选出被取消的航班，再查找这些航班上的预订，然后把该对象集注入提示词，让智能体一开始就掌握正确的事实。\n3. **添加工具**：一个查询酒店库存的自定义工具、用于查询航班和预订的 Ontology SQL 工具，以及用于提出改签方案的动作。\n4. **预览和调试**：输入样例并启动会话。**Preview** 标签页显示对话；**Debug** 标签页显示预运行变量、消息和工具调用。\n5. **发布**：把智能体发布为 **Compass 资源**，使其存放在项目中，并受角色授权以及标记、组织等强制控制的约束。\n6. **在工作流中使用**：把会话嵌入 **Workshop**；让 **Automate** 在条件满足时创建会话或发送事件（Agent effect）；或从你自己的服务调用 **Agent 平台 API**。文档注明，OSDK 中的智能体以及 AIP Logic 中的智能体即将推出。\n7. **在 Agent Manager 中监控**：按版本或来源资源筛选会话，检查上下文项和事件负载，查看会话在更早时间点的状态，并查看追踪和日志。注意：能访问某个智能体并不自动意味着能访问它的每个会话；你还必须满足该会话本身的访问要求。"
+  },
+  "features": [
+    { "en": "Sessions that persist indefinitely, pause for review and resume across applications", "zh": "会话可无限期保留，可暂停等待审核，并能跨应用恢复" },
+    { "en": "Strongly typed context items so people, systems and developers each get the view they need", "zh": "强类型上下文项，让人员、系统和开发者各自获得所需的视图" },
+    { "en": "Agent Builder: inputs, pre-computed variables, custom tools, Ontology SQL tools and actions", "zh": "Agent Builder：输入、预计算变量、自定义工具、Ontology SQL 工具和动作" },
+    { "en": "Preview and Debug tabs showing conversation, pre-run variables, messages and tool calls", "zh": "Preview 和 Debug 标签页展示对话、预运行变量、消息和工具调用" },
+    { "en": "Agents published as Compass resources governed by roles, markings and organizations", "zh": "智能体以 Compass 资源发布，受角色、标记和组织管控" },
+    { "en": "Agent Manager: browse agents, start sessions, send events, filter by version or origin", "zh": "Agent Manager：浏览智能体、启动会话、发送事件、按版本或来源筛选" },
+    { "en": "Investigate past state, event details, traces and logs for any session you can access", "zh": "对你有权访问的任何会话，调查其历史状态、事件详情、追踪和日志" },
+    { "en": "Use agents from Workshop, Automate (Agent effect) and Agent platform APIs", "zh": "可从 Workshop、Automate（Agent effect）和 Agent 平台 API 使用智能体" }
+  ],
+  "useWhen": {
+    "en": "Use the Agent Stack when an agent's work spans time and people: it gathers information automatically, waits for a reviewer, continues in another application, or reacts to events from Automate. Use Agent Builder for a low-code build and Agent Manager whenever you need to see what any agent actually did.",
+    "zh": "当智能体的工作跨越时间和人员时，使用 Agent Stack：它会自动收集信息、等待审核人、在另一个应用中继续，或对来自 Automate 的事件作出反应。低代码构建用 Agent Builder；需要查看任何智能体究竟做了什么时，用 Agent Manager。"
+  },
+  "notWhen": {
+    "en": "Agent Builder is in beta and may not be on your enrollment. For a single-turn, per-object LLM step, AIP Logic (aip-logic) is simpler. For a conversational assistant in an existing Workshop app, AIP Chatbot Studio (agent-studio) is mature and well integrated. When you need custom state machines, custom context items or deterministic code inside the agent, use the Agent SDK (agent-sdk). For ad-hoc data questions, AIP Analyst (aip-analyst) is ready-made.",
+    "zh": "Agent Builder 目前为测试版，你的环境中可能尚未提供。对于单轮、按对象执行的 LLM 步骤，AIP Logic（aip-logic）更简单。对于现有 Workshop 应用中的对话式助手，AIP Chatbot Studio（agent-studio）更成熟、集成度更高。如果需要自定义状态机、自定义上下文项或在智能体中嵌入确定性代码，使用 Agent SDK（agent-sdk）。对于临时的数据问题，AIP Analyst（aip-analyst）可直接使用。"
+  },
+  "related": [
+    { "id": "agent-sdk", "why": { "en": "The pro-code way to build Agent Stack agents, also monitored in Agent Manager.", "zh": "构建 Agent Stack 智能体的代码方式，同样在 Agent Manager 中监控。" } },
+    { "id": "automate", "why": { "en": "The Agent effect creates sessions or sends events when conditions are met.", "zh": "Agent effect 会在条件满足时创建会话或发送事件。" } },
+    { "id": "workshop", "why": { "en": "Embed an agent session so users can review its work and give input.", "zh": "嵌入智能体会话，让用户审核其工作并提供输入。" } },
+    { "id": "agent-studio", "why": { "en": "The established product for AIP Chatbots; a different, older model than the Agent Stack.", "zh": "构建 AIP Chatbot 的成熟产品；与 Agent Stack 是不同的、更早的模型。" } },
+    { "id": "aip-evals", "why": { "en": "AIP Evals can evaluate Agent Stack agents.", "zh": "AIP Evals 可以评估 Agent Stack 智能体。" } },
+    { "id": "projects-resources", "why": { "en": "Published agents are Compass resources governed by project roles.", "zh": "已发布的智能体是 Compass 资源，受项目角色管控。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest are **Agent Bricks** for declaratively building and optimizing task agents, the **Mosaic AI Agent Framework** for code agents, and **MLflow Tracing** for inspecting each step of a run. The Agent Stack's distinctive pieces are first-class long-lived **sessions** with typed context items and **events** that let multiple people and applications contribute over time, plus publishing agents as permissioned Compass resources tied to the Ontology.",
+      "zh": "最接近的是用于声明式构建和优化任务智能体的 **Agent Bricks**、用于代码智能体的 **Mosaic AI Agent Framework**，以及用于检查每次运行各个步骤的 **MLflow Tracing**。Agent Stack 的独特之处在于一等公民式的长期**会话**，配有类型化的上下文项和**事件**，允许多人和多个应用随时间参与，并且智能体以带权限的 Compass 资源发布，与 Ontology 紧密结合。"
+    },
+    "others": {
+      "en": "Comparable offerings include Google Vertex AI Agent Builder, AWS Bedrock Agents, Microsoft Copilot Studio and Salesforce Agentforce, which pair a builder with session tracing. UiPath Agentic Automation is a close analogue for long-running, human-in-the-loop processes. The Agent Stack's difference is that tools and context are Ontology objects, SQL over the Ontology and governed actions, with the same markings model as the rest of Foundry.",
+      "zh": "类似的产品包括 Google Vertex AI Agent Builder、AWS Bedrock Agents、Microsoft Copilot Studio 和 Salesforce Agentforce，它们都把构建器与会话追踪结合在一起。对于长时间运行、有人参与的流程，UiPath Agentic Automation 是很接近的类比。Agent Stack 的区别在于：工具和上下文就是 Ontology 对象、基于 Ontology 的 SQL 以及受治理的动作，并沿用与 Foundry 其他部分相同的标记模型。"
+    }
+  },
+  "example": {
+    "title": { "en": "Storm rebooking at Skyward Air", "zh": "Skyward Air 的暴风雪改签" },
+    "story": {
+      "en": "When a snowstorm closes Denver, Skyward Air's operations team needs to rebook hundreds of passengers fast. They built a rebooking agent in Agent Builder: inputs take the airport code and whether to use partner airlines, a pre-computed variable finds canceled flights and their bookings, and tools check hotel inventory, query flights with Ontology SQL and propose booking changes through actions.\n\nAutomate starts a session for each affected airport when cancellations spike. The agent proposes rebookings and pauses; a duty manager reviews them in a Workshop app and approves. When a passenger complains a day later, a supervisor opens the session in Agent Manager, replays the context items and tool calls, and sees exactly why a hotel was offered instead of a flight.",
+      "zh": "一场暴风雪导致丹佛机场关闭，Skyward Air 的运营团队需要迅速为数百名乘客改签。他们在 Agent Builder 中构建了一个改签智能体：输入接收机场代码和是否使用合作航空公司，预计算变量找出被取消的航班及其预订，工具则用于查询酒店库存、用 Ontology SQL 查询航班，并通过动作提出改签方案。\n\n当取消航班激增时，Automate 会为每个受影响的机场启动一个会话。智能体提出改签方案后暂停；值班经理在 Workshop 应用中审核并批准。一天后有乘客投诉，主管在 Agent Manager 中打开该会话，回放上下文项和工具调用，清楚看到为什么当时提供的是酒店而不是航班。"
+    }
+  },
+  "aip": {
+    "en": "The Agent Stack is AIP's foundation for agentic work that outlives a single chat: governed by Compass permissions and mandatory controls, observable session by session, and connected to Workshop, Automate and APIs so humans stay in the loop.",
+    "zh": "Agent Stack 是 AIP 中支撑“超越单次聊天”的智能体工作的基础：受 Compass 权限和强制控制管控，可逐个会话进行观察，并与 Workshop、Automate 和 API 相连，确保人始终参与其中。"
+  },
+  "pitfalls": [
+    { "en": "Thinking Agent Manager is where you edit agents. It is a monitoring hub; it links out to the authoring tool (Agent Builder or code) for edits.", "zh": "以为在 Agent Manager 中编辑智能体。它是监控中心；需要编辑时，它会链接到相应的编写工具（Agent Builder 或代码）。" },
+    { "en": "Assuming agent access means session access. Viewing a session also requires meeting that session's mandatory and discretionary requirements.", "zh": "以为能访问智能体就能访问会话。查看会话还需要满足该会话自身的强制和自主访问要求。" },
+    { "en": "Making the agent search for everything at run time. Use pre-computed variables to give it the right starting facts, which is faster and more predictable.", "zh": "让智能体在运行时去搜索一切。应使用预计算变量给它正确的起始事实，这样更快、也更可预测。" },
+    { "en": "Building production processes on beta features without a fallback. Agent Builder is beta and functionality may change; plan for it.", "zh": "在没有备用方案的情况下，用测试版功能搭建生产流程。Agent Builder 是测试版，功能可能变化，需要提前规划。" }
+  ],
+  "diagram": {
+    "title": { "en": "Agent Stack: build, run, observe", "zh": "Agent Stack：构建、运行、观察" },
+    "caption": { "en": "Agents built visually or in code run as sessions that people and apps contribute to, all visible in Agent Manager.", "zh": "以可视化或代码方式构建的智能体以会话形式运行，人员和应用都可参与，一切都能在 Agent Manager 中看到。" },
+    "nodes": [
+      { "id": "builder", "label": { "en": "Agent Builder (visual)", "zh": "Agent Builder（可视化）" }, "x": 150, "y": 160, "kind": "app", "app": "agent-builder" },
+      { "id": "sdk", "label": { "en": "Agent SDK / third-party SDK", "zh": "Agent SDK / 第三方 SDK" }, "x": 150, "y": 440, "kind": "app", "app": "agent-sdk" },
+      { "id": "session", "label": { "en": "Agent session", "zh": "智能体会话" }, "x": 450, "y": 300, "kind": "ai" },
+      { "id": "automate", "label": { "en": "Automate (events)", "zh": "Automate（事件）" }, "x": 750, "y": 160, "kind": "app", "app": "automate" },
+      { "id": "reviewer", "label": { "en": "Reviewer in Workshop", "zh": "Workshop 中的审核人" }, "x": 750, "y": 300, "kind": "user", "app": "workshop" },
+      { "id": "manager", "label": { "en": "Agent Manager", "zh": "Agent Manager" }, "x": 750, "y": 440, "kind": "app", "app": "agent-builder" }
+    ],
+    "edges": [
+      { "from": "builder", "to": "session", "label": { "en": "publish", "zh": "发布" } },
+      { "from": "sdk", "to": "session", "label": { "en": "publish", "zh": "发布" } },
+      { "from": "automate", "to": "session", "label": { "en": "create / send event", "zh": "创建 / 发送事件" } },
+      { "from": "reviewer", "to": "session", "label": { "en": "review, input", "zh": "审核、输入" } },
+      { "from": "session", "to": "manager", "label": { "en": "inspect", "zh": "检查" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["builder", "sdk"], "text": { "en": "Build the agent visually in Agent Builder or in code, then publish it as a Compass resource.", "zh": "在 Agent Builder 中可视化构建或用代码构建智能体，然后发布为 Compass 资源。" } },
+      { "nodes": ["automate", "session"], "text": { "en": "Automate starts a session or sends an event when trigger conditions are met.", "zh": "触发条件满足时，Automate 启动会话或发送事件。" } },
+      { "nodes": ["reviewer"], "text": { "en": "The agent pauses for a person to review in Workshop, then continues.", "zh": "智能体暂停，等待人员在 Workshop 中审核后继续。" } },
+      { "nodes": ["manager"], "text": { "en": "Agent Manager shows context items, events, state and traces for debugging.", "zh": "Agent Manager 展示上下文项、事件、状态和追踪，便于调试。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/agent-builder/rebooking-agent-overview.png", "caption": { "en": "Agent Builder editor for a flight rebooking agent.", "zh": "航班改签智能体的 Agent Builder 编辑器。" } },
+    { "src": "foundry/agent-builder/flight-agent-preview.png", "caption": { "en": "Preview and Debug tabs while testing an agent.", "zh": "测试智能体时的 Preview 与 Debug 标签页。" } },
+    { "src": "foundry/agent-manager/session-list.png", "caption": { "en": "Agent Manager's session list with version and origin filters.", "zh": "Agent Manager 的会话列表，带版本和来源筛选。" } }
+  ],
+  "cards": [
+    { "id": "agent-builder-c1", "front": { "en": "Three Agent Stack primitives that coordinate a task?", "zh": "协调任务的三个 Agent Stack 基本要素？" }, "back": { "en": "Sessions, typed context items, and events driving state transitions.", "zh": "会话、类型化的上下文项，以及驱动状态转换的事件。" } },
+    { "id": "agent-builder-c2", "front": { "en": "Agent Builder vs Agent Manager?", "zh": "Agent Builder 与 Agent Manager 的区别？" }, "back": { "en": "Builder authors and publishes agents (beta). Manager finds, runs and monitors published agents and their sessions.", "zh": "Builder 负责编写和发布智能体（测试版）。Manager 负责查找、运行和监控已发布的智能体及其会话。" } },
+    { "id": "agent-builder-c3", "front": { "en": "What is a pre-computed variable in Agent Builder?", "zh": "Agent Builder 中的预计算变量是什么？" }, "back": { "en": "A value, such as an object set, computed before the agent runs and injected into its prompt.", "zh": "在智能体运行前计算好、并注入其提示词的值，例如一个对象集。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A supervisor can open the published rebooking agent in Agent Manager but cannot see one particular session. Why?", "zh": "一位主管可以在 Agent Manager 中打开已发布的改签智能体，但看不到某个特定会话。原因是什么？" },
+      "options": [
+        { "en": "Session access needs the session's own mandatory and discretionary requirements", "zh": "访问会话需要满足该会话自身的强制和自主访问要求" },
+        { "en": "Sessions are deleted after the agent finishes", "zh": "智能体完成任务后会话就被删除了" },
+        { "en": "Only sessions started from Agent Builder appear in Agent Manager", "zh": "只有从 Agent Builder 启动的会话才会出现在 Agent Manager 中" },
+        { "en": "The supervisor must open AIP Observability instead", "zh": "主管必须改为打开 AIP Observability" }
+      ],
+      "answer": 0,
+      "why": { "en": "Access to an agent does not automatically grant access to every session; users must satisfy each session's mandatory and discretionary access requirements. Sessions from Workshop and Automate do appear.", "zh": "能访问智能体并不自动意味着能访问每个会话；用户必须满足每个会话的强制和自主访问要求。来自 Workshop 和 Automate 的会话也会出现在其中。" }
+    },
+    {
+      "q": { "en": "An agent must start when a high-priority claim object is created, gather facts, then wait days for an adjuster's decision before continuing. Which combination fits best?", "zh": "一个智能体需要在高优先级理赔对象被创建时启动、收集事实，然后等待理赔员数天后的决定再继续。哪种组合最合适？" },
+      "options": [
+        { "en": "AIP Threads plus a shared document", "zh": "AIP Threads 加一份共享文档" },
+        { "en": "AIP Assist with a custom content source", "zh": "AIP Assist 加一个自定义内容源" },
+        { "en": "An Agent Stack agent with an Automate trigger and a session that waits for review", "zh": "一个 Agent Stack 智能体，配合 Automate 触发器以及等待审核的会话" },
+        { "en": "A Pipeline Builder Use LLM node on a daily schedule", "zh": "一个按日调度的 Pipeline Builder Use LLM 节点" }
+      ],
+      "answer": 2,
+      "why": { "en": "Agent Stack sessions can last indefinitely, pause for a participant's input, and resume; Automate can create sessions or send events when conditions are met.", "zh": "Agent Stack 会话可以无限期持续、暂停等待参与者输入并恢复；Automate 可以在条件满足时创建会话或发送事件。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/agent-builder/overview/",
+  "sources": [
+    { "title": "Agent Builder overview", "url": "https://www.palantir.com/docs/foundry/agent-builder/overview/" },
+    { "title": "Agent Manager overview", "url": "https://www.palantir.com/docs/foundry/agent-manager/overview/" },
+    { "title": "The Agent Stack", "url": "https://www.palantir.com/docs/foundry/aip/agent-stack/" }
+  ]
+}

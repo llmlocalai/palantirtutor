@@ -1,0 +1,142 @@
+{
+  "id": "data-connection",
+  "name": "Data Connection",
+  "zh": "Data Connection（数据连接）",
+  "category": "data",
+  "status": "ga",
+  "level": 1,
+  "audience": ["data-engineer", "admin"],
+  "tagline": {
+    "en": "The front door of Foundry: it connects to outside systems, syncs their data in as-is, and pushes data back out through exports and webhooks.",
+    "zh": "Foundry 的大门：连接外部系统，把数据原样同步进来，并通过导出（export）和 webhook 把数据再送回外部。"
+  },
+  "analogy": {
+    "en": "Think of the loading dock of a large warehouse. Trucks from many suppliers (SAP, Postgres, S3, Kafka) back up to the dock, and the dock crew unloads every pallet exactly as it arrived, logs it, and retries if a delivery is interrupted. The same dock also ships goods back out. The analogy stops working in one place: a real dock might repackage goods on arrival, while Data Connection deliberately avoids transforming data so that all changes happen later, in versioned pipelines you can trace.",
+    "zh": "可以把它想象成一座大型仓库的装卸码头。来自不同供应商（SAP、Postgres、S3、Kafka）的卡车倒车靠上码头，码头工人把每一托货物按到货时的原样卸下、登记入册，送货中断时还会自动重试。同一个码头也负责把货物发出去。这个比喻只有一处不贴切：现实中的码头可能会在到货时重新包装，而 Data Connection 刻意不在入口处改造数据，所有改动都留到后面可追溯、有版本的管道中去完成。"
+  },
+  "what": {
+    "en": "**Data Connection** is the application for synchronizing data from external systems, and from other Foundry instances, into Foundry so it can feed the integration, modeling and Ontology layers. It also handles the outbound direction: **exports** (file, table and streaming) and **webhooks** that write back to external systems.\n\nThe main things you create are:\n- **Sources**: one connection to one external system, holding its location and credentials, built on a **connector** (source type) such as a relational database, S3, SFTP, SAP, Salesforce or Kafka.\n- **Syncs**: batch syncs into datasets, streaming and change data capture (CDC) syncs into streams, and media syncs into media sets.\n- **Exports, webhooks and virtual tables**: pushing data out, making interactive requests, or registering external warehouse tables without copying them.\n\nData engineers and platform administrators use it most. It sits at the very start of every pipeline: the raw dataset a sync produces is the first node you see in Data Lineage and the first input in Pipeline Builder or Code Repositories.",
+    "zh": "**Data Connection** 是用来把外部系统（以及其他 Foundry 实例）的数据同步进 Foundry 的应用，让数据可以进入集成、建模和 Ontology 各层。它也负责出站方向：**导出**（文件、表和流式导出）以及把数据回写到外部系统的 **webhook**。\n\n你在这里创建的主要对象有：\n- **Source（数据源）**：对一个外部系统的一条连接，保存其地址和凭据，基于某个 **connector（连接器，即 source type）** 构建，例如关系型数据库、S3、SFTP、SAP、Salesforce 或 Kafka。\n- **Sync（同步）**：写入 dataset 的批量同步、写入 stream 的流式同步和变更数据捕获（CDC）同步，以及写入 media set 的媒体同步。\n- **导出、webhook 和 virtual table**：把数据推出去、向外部系统发起交互式请求，或在不复制数据的情况下注册外部数仓中的表。\n\n最常用它的是数据工程师和平台管理员。它位于每条管道的最起点：同步生成的原始 dataset 就是你在 Data Lineage 中看到的第一个节点，也是 Pipeline Builder 或 Code Repositories 中的第一个输入。"
+  },
+  "how": {
+    "en": "Two ideas decide how a connection runs. The **worker** decides where the work is computed: the **Foundry worker** (default and preferred, runs in Foundry's scalable containers) or the **agent worker** (runs on a customer host through a downloadable **agent**, for special on-premise file or micro-batch cases). **Networking** decides how the target is reached: **egress policies** for direct connections, or **agent proxy policies** to reach systems inside a private network.\n\nA typical setup:\n1. An administrator (the docs note the Information Security Officer role for egress policies) approves network access, and installs an agent if the system is on-premise.\n2. Create a **source** from the right connector and store the **credentials** (encrypted; some sources use OpenID Connect or cloud identity instead of secrets).\n3. Use **exploration** to browse the external schema before committing.\n4. Create a **sync**: a file or table batch sync (optionally incremental), a streaming sync, a CDC sync or a media sync, pointing at an output dataset, stream or media set.\n5. Add a **schedule** so data keeps flowing; failed syncs retry automatically and health checks alert on problems.\n6. Optionally configure **exports** or **webhooks** for writeback, or **virtual tables** to work with data that stays in Snowflake, Databricks or BigQuery.\n\nFor systems without a dedicated connector, use the generic connector or a REST API source with external transforms, external functions or compute modules.",
+    "zh": "有两个概念决定一条连接如何运行。**Worker** 决定计算在哪里执行：**Foundry worker**（默认且推荐，在 Foundry 可扩展的容器中运行）或 **agent worker**（通过可下载的 **agent** 在客户自己的主机上运行，用于特殊的本地文件或微批场景）。**Networking（网络）** 决定如何到达目标系统：直连使用 **egress policy（出站策略）**，访问私有网络内的系统则使用 **agent proxy policy（agent 代理策略）**。\n\n典型的配置流程：\n1. 管理员批准网络访问（文档指出创建出站策略需要 Information Security Officer 角色）；如果系统在本地机房，还要安装 agent。\n2. 选择合适的 connector 创建 **source**，并保存 **凭据**（加密存储；部分数据源可以用 OpenID Connect 或云身份认证，无需保存密钥）。\n3. 先用 **exploration（探索）** 浏览外部系统的结构，再决定同步什么。\n4. 创建 **sync**：文件或表的批量同步（可配置增量）、流式同步、CDC 同步或媒体同步，并指定输出的 dataset、stream 或 media set。\n5. 添加 **schedule（调度）** 让数据持续流入；同步失败会自动重试，health check 会在出问题时告警。\n6. 按需配置用于回写的 **导出** 或 **webhook**，或者配置 **virtual table**，直接使用仍留在 Snowflake、Databricks 或 BigQuery 中的数据。\n\n对于没有专用 connector 的系统，可以使用通用 connector 或 REST API source，再配合 external transform、external function 或 compute module 以代码方式连接。"
+  },
+  "features": [
+    { "en": "Broad catalog of connectors: databases, S3, SFTP, HDFS, SharePoint Online, SAP, Salesforce, Kafka and more", "zh": "丰富的 connector 目录：数据库、S3、SFTP、HDFS、SharePoint Online、SAP、Salesforce、Kafka 等" },
+    { "en": "Batch syncs (file and table, optionally incremental), streaming syncs, CDC syncs and media syncs", "zh": "批量同步（文件与表，可增量）、流式同步、CDC 同步和媒体同步" },
+    { "en": "Outbound file, table and streaming exports, plus webhooks for interactive writeback", "zh": "出站的文件、表和流式导出，以及用于交互式回写的 webhook" },
+    { "en": "Virtual tables and virtual media register external data without copying it into Foundry", "zh": "Virtual table 和 virtual media 可在不复制数据的情况下注册外部数据" },
+    { "en": "Foundry worker or agent worker, with egress and agent proxy policies for networking", "zh": "可选 Foundry worker 或 agent worker，网络通过出站策略与 agent 代理策略控制" },
+    { "en": "Automatic retries, small low-complexity batch queries and built-in health monitoring for robustness", "zh": "自动重试、小批量低复杂度查询以及内置健康监控，保证稳健性" },
+    { "en": "Foundry connector lets one Foundry enrollment act as a source for another, batch or streaming", "zh": "Foundry connector 可让一个 Foundry 实例作为另一个实例的数据源，支持批量与流式" },
+    { "en": "Use a source in code to cover anything the point-and-click capabilities do not", "zh": "可在代码中使用 source，覆盖点选式功能做不到的场景" }
+  ],
+  "useWhen": {
+    "en": "Use Data Connection whenever data must enter or leave Foundry on a repeatable, governed basis: nightly pulls from an ERP, files landing in S3, Kafka topics, database change feeds, or writing results back to an operational system.",
+    "zh": "只要数据需要以可重复、受治理的方式进入或离开 Foundry，就使用 Data Connection：每晚从 ERP 拉取数据、S3 中不断落地的文件、Kafka 主题、数据库变更流，或者把结果回写到业务系统。"
+  },
+  "notWhen": {
+    "en": "Do not use it to clean or reshape data: keep syncs minimal and do the logic in pipeline-builder or transforms. For a one-off spreadsheet, a manual upload in dataset-preview is simpler. For SAP (and, in V1, Salesforce or NetSuite) where you want generated pipelines and Ontology too, look at hyperauto, which builds on top of Data Connection.",
+    "zh": "不要用它来清洗或重塑数据：同步应尽量简单，逻辑放到 pipeline-builder 或 transforms 中完成。如果只是一次性的电子表格，在 dataset-preview 中手动上传更简单。对于 SAP（以及 V1 中的 Salesforce 或 NetSuite），如果你还希望自动生成管道和 Ontology，请看 hyperauto，它建立在 Data Connection 之上。"
+  },
+  "related": [
+    { "id": "pipeline-builder", "why": { "en": "The usual next step: transforms the raw synced datasets into clean outputs.", "zh": "通常的下一步：把同步进来的原始 dataset 转换成干净的输出。" } },
+    { "id": "hyperauto", "why": { "en": "Automates whole-system syncs, pipelines and Ontology for SAP and other ERP/CRM sources.", "zh": "为 SAP 及其他 ERP/CRM 数据源自动完成整系统同步、管道和 Ontology。" } },
+    { "id": "data-health", "why": { "en": "Health checks alert you when a sync fails, is late or delivers odd data.", "zh": "当同步失败、延迟或数据异常时，health check 会提醒你。" } },
+    { "id": "iceberg-tables", "why": { "en": "Syncs can land data directly in Iceberg tables; virtual tables reach external Iceberg catalogs.", "zh": "同步可以直接写入 Iceberg 表；virtual table 可接入外部 Iceberg catalog。" } },
+    { "id": "action-types", "why": { "en": "Action types can call webhooks defined in Data Connection to write back to source systems.", "zh": "Action type 可以调用在 Data Connection 中定义的 webhook，把修改回写到源系统。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest to **Lakeflow Connect** (managed ingestion connectors) plus Auto Loader for files, with **Lakehouse Federation** playing the role of virtual tables. The key difference is philosophy and integration: Data Connection lands data raw into versioned, branchable datasets whose lineage, markings and health checks flow straight into Foundry pipelines and the Ontology, and the same source object also powers exports and webhooks for writeback.",
+      "zh": "最接近 **Lakeflow Connect**（托管的数据摄取连接器）加上处理文件的 Auto Loader，而 **Lakehouse Federation** 相当于 virtual table。关键区别在于理念和集成程度：Data Connection 把原始数据落入有版本、可分支的 dataset，其血缘、marking 和 health check 直接延续到 Foundry 管道和 Ontology 中；同一个 source 还同时支撑用于回写的导出和 webhook。"
+    },
+    "others": {
+      "en": "Comparable to **Fivetran** or **Airbyte** (managed EL connectors), **Microsoft Fabric Data Factory** copy jobs and mirroring, **Informatica** cloud data integration, **AWS Glue** connections, and Snowflake ingestion such as Snowpipe. Most of those stop at landing the data; Data Connection also governs on-premise agents, outbound exports and webhooks under the same permission model as the rest of Foundry.",
+      "zh": "可类比 **Fivetran** 或 **Airbyte**（托管的抽取加载连接器）、**Microsoft Fabric Data Factory** 的复制作业与镜像、**Informatica** 云数据集成、**AWS Glue** 连接，以及 Snowflake 的 Snowpipe 等摄取方式。这些工具大多只负责把数据落地；Data Connection 还在与 Foundry 其他部分相同的权限模型下统一管理本地 agent、出站导出和 webhook。"
+    }
+  },
+  "example": {
+    "title": { "en": "A regional utility wires up its meters and work orders", "zh": "一家区域公用事业公司接通电表与工单数据" },
+    "story": {
+      "en": "**Riverbend Power** keeps work orders in an on-premise Oracle database and receives smart-meter readings through Kafka. The platform team installs a Data Connection **agent** inside the data center and adds an **agent proxy policy**, so Foundry can reach Oracle without opening the database to the internet. A table **batch sync** pulls work orders incrementally every hour, while a **streaming sync** lands meter readings in a stream. Nobody cleans anything at the door: the raw datasets go straight into Pipeline Builder. Weeks later, field crews close jobs in a Workshop app, and an action calls a **webhook** that updates the Oracle work order, closing the loop without anyone re-keying data.",
+      "zh": "**Riverbend Power** 把工单存放在本地机房的 Oracle 数据库中，智能电表读数则通过 Kafka 传入。平台团队在数据中心内安装了 Data Connection **agent**，并添加 **agent 代理策略**，这样 Foundry 无需把数据库暴露到互联网就能访问 Oracle。一个表 **批量同步** 每小时增量拉取工单，一个 **流式同步** 把电表读数写入 stream。入口处不做任何清洗：原始 dataset 直接进入 Pipeline Builder。几周后，现场班组在 Workshop 应用中关闭工单，一个 action 调用 **webhook** 更新 Oracle 中的工单，整个闭环无需任何人重复录入数据。"
+    }
+  },
+  "aip": {
+    "en": "Data Connection is also how custom models reach AIP: bring-your-own-model registrations use a REST API source. Media syncs bring PDFs and images into media sets that AIP Document Intelligence and LLM boards in Pipeline Builder can process.",
+    "zh": "Data Connection 也是自定义模型接入 AIP 的通道：自带模型（BYOM）注册使用的是 REST API source。媒体同步把 PDF 和图片带入 media set，供 AIP Document Intelligence 以及 Pipeline Builder 中的 LLM 节点处理。"
+  },
+  "pitfalls": [
+    { "en": "Doing transformations in the source query (joins, filters, renames). Fix: sync raw and as-is, then transform in a versioned pipeline so every change is traceable.", "zh": "在源端查询里做转换（关联、过滤、重命名）。解决办法：原样同步原始数据，再在有版本的管道中做转换，让每处改动都可追溯。" },
+    { "en": "Defaulting to agent worker for everything. Fix: prefer Foundry worker; use agents only for on-premise networking (agent proxy) or the specific file and micro-batch cases the docs describe.", "zh": "什么都默认使用 agent worker。解决办法：优先使用 Foundry worker；只有在需要访问本地网络（agent 代理）或文档所述的特定文件、微批场景时才用 agent。" },
+    { "en": "Forgetting egress policies, so a webhook or sync is blocked by the firewall. Fix: get the right policy approved and attached to the source before testing.", "zh": "忘记配置出站策略，导致 webhook 或同步被防火墙拦截。解决办法：测试前先让合适的策略获批并关联到 source。" },
+    { "en": "Storing PDFs and images as plain dataset files. Fix: use media syncs into media sets, which have better tooling for media.", "zh": "把 PDF 和图片当作普通 dataset 文件存储。解决办法：使用媒体同步写入 media set，它对媒体数据有更好的工具支持。" }
+  ],
+  "diagram": {
+    "title": { "en": "Where Data Connection sits", "zh": "Data Connection 在流程中的位置" },
+    "caption": { "en": "Raw data enters through sources and syncs; writeback leaves through exports and webhooks.", "zh": "原始数据经 source 和 sync 进入；回写经导出和 webhook 离开。" },
+    "nodes": [
+      { "id": "src", "label": { "en": "On-prem Oracle / Kafka", "zh": "本地 Oracle / Kafka" }, "x": 120, "y": 200, "kind": "external", "note": { "en": "External systems that own the data.", "zh": "拥有数据的外部系统。" } },
+      { "id": "agent", "label": { "en": "Agent (proxy)", "zh": "Agent（代理）" }, "x": 120, "y": 400, "kind": "external", "note": { "en": "Installed inside the private network to reach on-prem systems.", "zh": "安装在私有网络内，用于访问本地系统。" } },
+      { "id": "dc", "label": { "en": "Data Connection", "zh": "Data Connection" }, "x": 380, "y": 300, "kind": "app", "app": "data-connection", "note": { "en": "Sources, credentials, syncs, exports, webhooks.", "zh": "Source、凭据、同步、导出、webhook。" } },
+      { "id": "raw", "label": { "en": "Raw dataset / stream", "zh": "原始 dataset / stream" }, "x": 620, "y": 200, "kind": "data", "note": { "en": "Landed as-is; the start of the pipeline.", "zh": "原样落地，是管道的起点。" } },
+      { "id": "pb", "label": { "en": "Pipeline Builder", "zh": "Pipeline Builder" }, "x": 860, "y": 200, "kind": "app", "app": "pipeline-builder", "note": { "en": "Cleans and joins the raw data.", "zh": "清洗并关联原始数据。" } },
+      { "id": "wb", "label": { "en": "Webhook / export", "zh": "Webhook / 导出" }, "x": 620, "y": 430, "kind": "app", "app": "data-connection", "note": { "en": "Writes results back to the source system.", "zh": "把结果回写到源系统。" } }
+    ],
+    "edges": [
+      { "from": "src", "to": "agent", "label": { "en": "private network", "zh": "私有网络" } },
+      { "from": "agent", "to": "dc", "label": { "en": "agent proxy policy", "zh": "agent 代理策略" } },
+      { "from": "dc", "to": "raw", "label": { "en": "sync", "zh": "同步" } },
+      { "from": "raw", "to": "pb" },
+      { "from": "dc", "to": "wb" },
+      { "from": "wb", "to": "src", "label": { "en": "writeback", "zh": "回写" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["src", "agent"], "text": { "en": "The data lives in systems Foundry does not own; an agent bridges the private network.", "zh": "数据存放在 Foundry 之外的系统中；agent 打通私有网络。" } },
+      { "nodes": ["dc"], "text": { "en": "A source stores location and credentials; syncs define what to pull and where to land it.", "zh": "Source 保存地址和凭据；sync 定义拉取什么、落到哪里。" } },
+      { "nodes": ["raw", "pb"], "text": { "en": "Data lands raw, then pipelines do all the cleaning with full lineage.", "zh": "数据原样落地，随后由管道完成全部清洗，并保留完整血缘。" } },
+      { "nodes": ["wb", "src"], "text": { "en": "Exports and webhooks close the loop by writing decisions back.", "zh": "导出和 webhook 把决策回写回去，形成闭环。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/data-connection/data-connection-app-portal.png", "caption": { "en": "Finding Data Connection in the Applications Portal.", "zh": "在应用门户（Applications Portal）中找到 Data Connection。" } }
+  ],
+  "cards": [
+    { "id": "data-connection-c1", "front": { "en": "What is a source in Data Connection?", "zh": "Data Connection 中的 source 是什么？" }, "back": { "en": "A single connection to one external system: its location, credentials and worker, built on a connector (source type).", "zh": "对一个外部系统的一条连接：包含地址、凭据和 worker，基于某个 connector（source type）构建。" } },
+    { "id": "data-connection-c2", "front": { "en": "Foundry worker vs agent worker?", "zh": "Foundry worker 与 agent worker 有何区别？" }, "back": { "en": "Foundry worker (preferred) computes inside Foundry; agent worker computes on a customer host via an agent, for special on-premise cases.", "zh": "Foundry worker（推荐）在 Foundry 内部计算；agent worker 通过 agent 在客户主机上计算，用于特殊的本地场景。" } },
+    { "id": "data-connection-c3", "front": { "en": "Why does Foundry ingest data as-is?", "zh": "为什么 Foundry 要原样摄取数据？" }, "back": { "en": "So the versioned, branched pipeline is the single record of every change from raw data to Ontology, and issues can be traced inside the platform.", "zh": "这样有版本、可分支的管道就成为从原始数据到 Ontology 的每一处变化的唯一记录，问题可以在平台内追溯。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A team needs to pull an on-premise SQL Server table that is not reachable from the internet. What is the recommended approach?", "zh": "一个团队需要拉取一张无法从互联网访问的本地 SQL Server 表。推荐做法是什么？" },
+      "options": [
+        { "en": "Export the table to CSV each night and upload it in Dataset Preview", "zh": "每晚把表导出成 CSV，再在 Dataset Preview 中上传" },
+        { "en": "Install a Data Connection agent and use an agent proxy policy on the source", "zh": "安装 Data Connection agent，并在 source 上使用 agent 代理策略" },
+        { "en": "Build the connection inside Pipeline Builder with an input node", "zh": "在 Pipeline Builder 中用输入节点建立连接" },
+        { "en": "Ask Linter to generate a connection fix proposal", "zh": "让 Linter 生成一个连接修复提案" }
+      ],
+      "answer": 1,
+      "why": { "en": "Agents installed inside the private network power agent proxy policies, letting Foundry reach on-premise systems. Manual uploads are not repeatable, and Pipeline Builder and Linter do not create source connections.", "zh": "安装在私有网络内的 agent 支撑 agent 代理策略，使 Foundry 能访问本地系统。手动上传不可重复，而 Pipeline Builder 和 Linter 都不负责创建数据源连接。" }
+    },
+    {
+      "q": { "en": "Where should column renames and joins between two source tables happen?", "zh": "两张源表之间的列重命名和关联应该在哪里完成？" },
+      "options": [
+        { "en": "In the SQL query of the batch sync, to save storage", "zh": "在批量同步的 SQL 查询中完成，以节省存储" },
+        { "en": "In the webhook configuration", "zh": "在 webhook 配置中完成" },
+        { "en": "On the agent host before data is sent", "zh": "在发送数据前于 agent 主机上完成" },
+        { "en": "Downstream in Pipeline Builder or a transform, after syncing raw data", "zh": "先同步原始数据，再在下游的 Pipeline Builder 或 transform 中完成" }
+      ],
+      "answer": 3,
+      "why": { "en": "Foundry's philosophy is to ingest as-is with minimal pre-processing, so the versioned pipeline records every change and problems can be traced in the platform.", "zh": "Foundry 的理念是尽量少做预处理、原样摄取，让有版本的管道记录每一处变化，问题可以在平台内追溯。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/data-connection/overview/",
+  "sources": [
+    { "title": "Data Connection overview", "url": "https://www.palantir.com/docs/foundry/data-connection/overview/" },
+    { "title": "Data Connection core concepts", "url": "https://www.palantir.com/docs/foundry/data-connection/core-concepts/" },
+    { "title": "Data connectivity and integration", "url": "https://www.palantir.com/docs/foundry/data-integration/overview/" },
+    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+  ]
+}

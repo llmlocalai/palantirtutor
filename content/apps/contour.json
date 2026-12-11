@@ -1,0 +1,142 @@
+{
+  "id": "contour",
+  "name": "Contour",
+  "zh": "Contour（表格分析）",
+  "category": "analytics",
+  "status": "ga",
+  "level": 1,
+  "audience": ["analyst", "business", "data-engineer"],
+  "tagline": {
+    "en": "Point-and-click analysis on large tables: filter, join, aggregate and chart datasets at scale, then share the result as a dashboard or a new dataset.",
+    "zh": "在大型数据表上进行点选式分析：大规模地筛选、关联、聚合和绘制数据集图表，再把结果作为仪表盘或新数据集分享出去。"
+  },
+  "analogy": {
+    "en": "Contour is like a very large, very fast spreadsheet where every step you take is written down as a recipe card in order: 'start with all sales, keep only 2025, join stores, sum by region'. Anyone can read the cards top to bottom and see exactly how you got the answer. The analogy stops working at scale and sharing: Contour runs on billions of rows on the platform's compute, and its recipe can be saved as a new dataset that other tools build on.",
+    "zh": "Contour 就像一张非常大、非常快的电子表格，你的每一步操作都会按顺序写成一张“菜谱卡”：“先取全部销售记录，只保留 2025 年，关联门店表，按地区求和”。任何人从上往下读这些卡片，都能看清你是怎么得出答案的。这个比喻在规模和共享上不再成立：Contour 运行在平台的计算资源上，可以处理数十亿行数据，而且这份“菜谱”可以保存为新的数据集，供其他工具继续使用。"
+  },
+  "what": {
+    "en": "Contour is Foundry's **top-down analysis tool for tabular data** (datasets). You open a dataset and build an **analysis path**: a vertical chain of *boards*, each doing one thing (filter, join, pivot, histogram, chart, expression). A single Contour **analysis** can hold several paths, so you can compare views side by side.\n\nThe main things you create are:\n- **Analyses** with one or more paths of boards\n- **Parameters** that let you switch views (for example region or date range) without rebuilding\n- **Dashboards** that present selected charts with interactive filtering for other people\n- **Saved datasets**: the result of a path written back to Foundry as a new dataset for pipelines, the Ontology or other apps\n\nIt is used by analysts and business users who know their data as tables, and by data engineers who want a quick look before writing a pipeline. Contour sits in the analytics layer, reading datasets produced by Data Connection, Pipeline Builder or code transforms. Unlike Quiver and Insight, it does **not** need the data to be mapped into the Ontology.",
+    "zh": "Contour 是 Foundry 中**面向表格数据（数据集）的自上而下分析工具**。你打开一个数据集，构建一条**分析路径（analysis path）**：由一个个*看板（board）*纵向串联而成，每个看板只做一件事（筛选、关联、透视、直方图、图表、表达式）。一个 Contour **分析（analysis）**可以包含多条路径，便于并排比较不同视角。\n\n你在其中创建的主要内容有：\n- **分析**：包含一条或多条由看板组成的路径\n- **参数（parameters）**：无需重建即可切换视图（例如地区或日期范围）\n- **仪表盘（dashboards）**：把选定的图表以可交互筛选的方式展示给他人\n- **保存的数据集**：把某条路径的结果写回 Foundry，成为新的数据集，供管道、Ontology 或其他应用使用\n\n使用者主要是习惯以“表”来理解数据的分析师和业务人员，也包括在写管道之前想快速看一眼数据的数据工程师。Contour 位于分析层，读取由 Data Connection、Pipeline Builder 或代码转换产出的数据集。与 Quiver 和 Insight 不同，它**不**要求数据已映射到 Ontology 中。"
+  },
+  "how": {
+    "en": "Contour works top-down: you start from the whole table and narrow down. Each board passes its output to the next, so changing an early board re-runs everything below it.\n\n1. **Create an analysis** in a Project and choose a starting dataset.\n2. **Add boards** one after another: filter rows, join another dataset, add a column with the **expression language**, pivot, or aggregate.\n3. **Visualize** with chart boards (bar, line, histogram, and so on). Selecting values in a chart can filter the boards below.\n4. **Parameterize** key values (a date, a region) so you and others can switch views quickly.\n5. **Branch** with additional paths in the same analysis to compare scenarios.\n6. **Share**: build a **dashboard** from selected boards (with chart-to-chart filtering, fullscreen presentation and PDF export), or embed charts in Notepad.\n7. **Save as dataset** when the result should feed other tools; the new dataset carries lineage back to its inputs.\n\nBecause Contour reads datasets directly, it is the right tool for very large tables. The docs give examples such as joins on more than 100,000 objects or aggregations over more than 50,000 rows, where an Ontology-based tool may be slower or capped. Compute used by Contour can be monitored by administrators.",
+    "zh": "Contour 采用自上而下的工作方式：从整张表开始，逐步收窄。每个看板把输出交给下一个看板，因此修改前面的看板会让下面的所有看板重新计算。\n\n1. 在某个 Project 中**新建分析**，选择起始数据集。\n2. **依次添加看板**：筛选行、关联另一个数据集、用**表达式语言（expression language）**新增列、透视或聚合。\n3. 用图表看板（柱状图、折线图、直方图等）**可视化**。在图表中选中某些值，可以筛选其下方的看板。\n4. 把关键值（日期、地区）**参数化**，让你和其他人能快速切换视图。\n5. 在同一个分析中**新增路径**来分支，比较不同情景。\n6. **分享**：从选定的看板构建**仪表盘**（支持图表联动筛选、全屏演示和 PDF 导出），或者把图表嵌入 Notepad。\n7. 当结果需要被其他工具使用时，**另存为数据集**；新数据集会保留指向其输入的血缘关系。\n\n由于 Contour 直接读取数据集，它非常适合超大表格。文档举的例子包括：对超过 100,000 个对象做关联，或对超过 50,000 行做聚合——这类场景下基于 Ontology 的工具可能更慢或受到上限限制。管理员还可以监控 Contour 消耗的计算资源。"
+  },
+  "features": [
+    { "en": "Visualize, filter, join and transform tables without writing code", "zh": "无需写代码即可对表格进行可视化、筛选、关联和转换" },
+    { "en": "Analysis paths: step-by-step chains of boards that document how a result was reached", "zh": "分析路径：一步步串联的看板，完整记录结果是如何得出的" },
+    { "en": "Parameters to switch between views (region, period, product) without rebuilding", "zh": "参数：无需重建即可在不同视图（地区、期间、产品）之间切换" },
+    { "en": "Interactive dashboards with chart-to-chart filtering, fullscreen view and PDF export", "zh": "交互式仪表盘，支持图表联动筛选、全屏展示和 PDF 导出" },
+    { "en": "Save any path result as a new Foundry dataset with full lineage", "zh": "可将任意路径结果保存为带完整血缘的新 Foundry 数据集" },
+    { "en": "Expression language for advanced calculated columns and aggregations", "zh": "表达式语言，用于高级计算列和聚合" },
+    { "en": "Works on datasets that are not mapped into the Ontology", "zh": "可直接处理尚未映射到 Ontology 的数据集" }
+  ],
+  "useWhen": {
+    "en": "Choose Contour when your data lives in datasets (especially if it is not in the Ontology), when tables are large (hundreds of millions of rows), when you think in rows, columns and joins, or when your analysis should end in a reusable dataset or a tabular dashboard.",
+    "zh": "当数据存放在数据集中（尤其是尚未进入 Ontology）、表格很大（数亿行）、你习惯用行、列和关联来思考，或者分析的终点是一个可复用的数据集或表格类仪表盘时，选择 Contour。"
+  },
+  "notWhen": {
+    "en": "If the data is already modeled as objects with links, or you work with time series, use **quiver** (charts, time series, dashboards embedded in Workshop) or **insight** (step-by-step object analysis with link traversal and writeback). To simply find one object or browse what exists, use **object-explorer**. For repeatable production logic, build it in **pipeline-builder** or **code-repositories** rather than relying on a saved Contour dataset. For code-based exploration use **code-workspaces**, and for narrative reports use **notepad**.",
+    "zh": "如果数据已经建模为带链接的对象，或者你在处理时间序列，请使用 **quiver**（图表、时间序列、可嵌入 Workshop 的仪表盘）或 **insight**（支持链接遍历和回写的逐步对象分析）。如果只是想找到某个对象或浏览有哪些数据，请用 **object-explorer**。对于需要可重复运行的生产逻辑，应在 **pipeline-builder** 或 **code-repositories** 中构建，而不是依赖 Contour 保存的数据集。基于代码的探索请用 **code-workspaces**，叙事性报告请用 **notepad**。"
+  },
+  "related": [
+    { "id": "quiver", "why": { "en": "The Ontology and time series counterpart; choose it when data is modeled as objects.", "zh": "面向 Ontology 和时间序列的对应工具；数据已建模为对象时选择它。" } },
+    { "id": "insight", "why": { "en": "Described in the docs as a Contour-like experience on Ontology objects.", "zh": "文档将其描述为在 Ontology 对象上的“类 Contour”体验。" } },
+    { "id": "pipeline-builder", "why": { "en": "Where a Contour exploration becomes a governed, scheduled production pipeline.", "zh": "把 Contour 中的探索转化为受治理、可调度的生产管道的地方。" } },
+    { "id": "notepad", "why": { "en": "Embed Contour charts in narrative reports.", "zh": "可以把 Contour 图表嵌入叙事性报告中。" } },
+    { "id": "reports", "why": { "en": "Contour dashboards are the recommended replacement for sunset Reports.", "zh": "Contour 仪表盘是已进入 sunset 阶段的 Reports 的推荐替代方案。" } },
+    { "id": "dataset-preview", "why": { "en": "Inspect a dataset's schema and rows before analyzing it in Contour.", "zh": "在用 Contour 分析之前，先查看数据集的结构和行。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest to writing queries in the **Databricks SQL editor** and publishing **AI/BI dashboards**, or asking a **Genie** space in natural language. The key difference: Contour is visual and step-based, each board is a readable step instead of one SQL statement, and saving a path as a dataset is the no-code equivalent of a CREATE TABLE AS query, with lineage and Foundry permissions carried automatically.",
+      "zh": "最接近在 **Databricks SQL editor** 中编写查询并发布 **AI/BI dashboards**，或在 **Genie** 空间中用自然语言提问。关键区别在于：Contour 是可视化、按步骤进行的，每个看板都是一个可读的步骤，而不是一条 SQL 语句；把路径另存为数据集，相当于零代码版的 CREATE TABLE AS 查询，并且会自动带上血缘关系和 Foundry 权限。"
+    },
+    "others": {
+      "en": "Feels like **Tableau Prep** or **Alteryx** for the transform steps plus **Tableau / Power BI** for the dashboards, and like **Excel Power Query** for the applied-steps idea. Unlike those, it runs inside the platform on the governed data itself, so there is no extract to copy and no separate security model to maintain.",
+      "zh": "在转换步骤上类似 **Tableau Prep** 或 **Alteryx**，在仪表盘上类似 **Tableau / Power BI**，在“已应用步骤”的理念上类似 **Excel Power Query**。不同的是，它直接在平台内基于受治理的数据运行，不需要复制数据提取（extract），也不用另外维护一套安全模型。"
+    }
+  },
+  "example": {
+    "title": { "en": "Brightway Grocers finds its shrink hotspots", "zh": "Brightway Grocers 找出损耗热点" },
+    "story": {
+      "en": "**Brightway Grocers**, a 600-store supermarket chain, loads 900 million point-of-sale and inventory rows into Foundry every quarter. None of it is in the Ontology yet. Analyst Priya opens Contour, starts from the inventory adjustments dataset, filters to 'unexplained loss', joins the store master table and aggregates loss by store and category. A histogram shows that a small group of stores accounts for a large share of loss, mostly in fresh seafood.\n\nShe adds a region **parameter** so each regional manager can switch to their own stores, then builds a **dashboard** with chart-to-chart filtering. Finally she saves the 'top-loss stores' path as a dataset. The data engineering team later uses it as an input to a Pipeline Builder pipeline that feeds a Store object type in the Ontology.",
+      "zh": "**Brightway Grocers** 是一家拥有 600 家门店的连锁超市，每季度向 Foundry 导入 9 亿行销售点和库存数据，这些数据还都没有进入 Ontology。分析师 Priya 打开 Contour，从库存调整数据集出发，筛选出“不明损耗”，关联门店主数据表，再按门店和品类聚合损耗。直方图显示，一小部分门店贡献了很大比例的损耗，主要集中在生鲜海鲜。\n\n她添加了一个地区**参数**，让每位区域经理都能切换到自己的门店，然后构建了一个支持图表联动筛选的**仪表盘**。最后，她把“高损耗门店”这条路径另存为数据集。之后，数据工程团队把它作为 Pipeline Builder 管道的输入，用于为 Ontology 中的 Store 对象类型提供数据。"
+    }
+  },
+  "aip": {
+    "en": "AIP features in analysis tools evolve quickly; check your enrollment. The stable pattern is that Contour results saved as datasets can be mapped into the Ontology, where AIP Logic, AIP Analyst and agents can use them with the same permissions.",
+    "zh": "分析工具中的 AIP 功能更新很快，请以你所在环境为准。稳定的模式是：Contour 另存的数据集可以映射到 Ontology 中，AIP Logic、AIP Analyst 和各类智能体便能在相同的权限下使用这些数据。"
+  },
+  "pitfalls": [
+    { "en": "Treating a saved Contour dataset as a production pipeline. Fix: once logic is stable and others depend on it, rebuild it in Pipeline Builder or Code Repositories with schedules and health checks.", "zh": "把 Contour 另存的数据集当成生产管道。解决办法：一旦逻辑稳定且有人依赖它，就在 Pipeline Builder 或 Code Repositories 中重建，并配置调度和健康检查。" },
+    { "en": "Re-creating joins in Contour that the Ontology already models as links. Fix: if the objects exist, use Quiver or Insight and follow links instead of joining on keys.", "zh": "在 Contour 中重复做 Ontology 已用链接建模好的关联。解决办法：如果对象已存在，改用 Quiver 或 Insight，沿链接遍历，而不是按键关联。" },
+    { "en": "Editing an early board and being surprised that every board below changes. Fix: remember that a path is a chain; branch a new path to try alternatives.", "zh": "修改了前面的看板，却惊讶地发现下面所有看板都变了。解决办法：记住路径是一条链；想尝试其他方案时，新建一条分支路径。" }
+  ],
+  "diagram": {
+    "title": { "en": "Where Contour sits", "zh": "Contour 所处的位置" },
+    "caption": { "en": "Contour reads datasets directly, then shares results as dashboards, report embeds or new datasets.", "zh": "Contour 直接读取数据集，再以仪表盘、报告嵌入或新数据集的形式分享结果。" },
+    "nodes": [
+      { "id": "src", "label": { "en": "Raw datasets", "zh": "原始数据集" }, "x": 140, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Synced via Data Connection or built by pipelines.", "zh": "经 Data Connection 同步或由管道构建。" } },
+      { "id": "ct", "label": { "en": "Contour analysis path", "zh": "Contour 分析路径" }, "x": 400, "y": 300, "kind": "app", "app": "contour", "note": { "en": "Filter, join, aggregate, chart.", "zh": "筛选、关联、聚合、绘图。" } },
+      { "id": "dash", "label": { "en": "Contour dashboard", "zh": "Contour 仪表盘" }, "x": 680, "y": 120, "kind": "app", "app": "contour" },
+      { "id": "np", "label": { "en": "Notepad report", "zh": "Notepad 报告" }, "x": 680, "y": 300, "kind": "app", "app": "notepad" },
+      { "id": "ds", "label": { "en": "Saved dataset", "zh": "保存的数据集" }, "x": 680, "y": 480, "kind": "data" },
+      { "id": "pb", "label": { "en": "Pipeline / Ontology", "zh": "管道 / Ontology" }, "x": 880, "y": 390, "kind": "app", "app": "pipeline-builder" },
+      { "id": "user", "label": { "en": "Business viewers", "zh": "业务查看者" }, "x": 880, "y": 200, "kind": "user" }
+    ],
+    "edges": [
+      { "from": "src", "to": "ct", "label": { "en": "read", "zh": "读取" } },
+      { "from": "ct", "to": "dash", "label": { "en": "publish", "zh": "发布" } },
+      { "from": "ct", "to": "np", "label": { "en": "embed chart", "zh": "嵌入图表" } },
+      { "from": "ct", "to": "ds", "label": { "en": "save as dataset", "zh": "另存为数据集" } },
+      { "from": "ds", "to": "pb", "label": { "en": "reuse", "zh": "复用" }, "dashed": true },
+      { "from": "dash", "to": "user", "label": { "en": "explore", "zh": "探索" } }
+    ],
+    "steps": [
+      { "nodes": ["src"], "text": { "en": "Start from datasets; no Ontology mapping is needed.", "zh": "从数据集出发，无需映射到 Ontology。" } },
+      { "nodes": ["ct"], "text": { "en": "Build a path of boards: filter, join, aggregate, chart.", "zh": "构建看板路径：筛选、关联、聚合、绘图。" } },
+      { "nodes": ["dash", "user"], "text": { "en": "Publish a dashboard so others can filter and explore.", "zh": "发布仪表盘，让其他人可以筛选和探索。" } },
+      { "nodes": ["np"], "text": { "en": "Embed key charts in a Notepad narrative.", "zh": "把关键图表嵌入 Notepad 叙事报告。" } },
+      { "nodes": ["ds", "pb"], "text": { "en": "Save the result as a dataset that pipelines or the Ontology can reuse.", "zh": "把结果另存为数据集，供管道或 Ontology 复用。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/contour/overview.png", "caption": { "en": "A Contour analysis with a path of boards and charts.", "zh": "一个由看板和图表组成路径的 Contour 分析。" } }
+  ],
+  "cards": [
+    { "id": "contour-c1", "front": { "en": "What does Contour analyze, and does it need the Ontology?", "zh": "Contour 分析什么数据？它需要 Ontology 吗？" }, "back": { "en": "Tabular datasets at scale. It does not need the data to be mapped into the Ontology.", "zh": "大规模的表格数据集。它不要求数据映射到 Ontology。" } },
+    { "id": "contour-c2", "front": { "en": "What is a Contour analysis path?", "zh": "什么是 Contour 分析路径？" }, "back": { "en": "A top-down chain of boards (filter, join, chart, expression), each feeding the next, that documents how a result was reached.", "zh": "一条自上而下的看板链（筛选、关联、图表、表达式），每个看板把结果交给下一个，完整记录结果是如何得出的。" } },
+    { "id": "contour-c3", "front": { "en": "Name two ways to share Contour results.", "zh": "说出两种分享 Contour 结果的方式。" }, "back": { "en": "Publish an interactive dashboard, or save the result as a new dataset (also: embed charts in Notepad).", "zh": "发布交互式仪表盘，或将结果另存为新数据集（也可以把图表嵌入 Notepad）。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A finance analyst has a 300-million-row ledger dataset that has not been mapped into the Ontology. She wants to join it with a cost-center table, aggregate by month and share an interactive view. Which app fits best?", "zh": "一位财务分析师有一个 3 亿行、尚未映射到 Ontology 的总账数据集。她想把它与成本中心表关联，按月聚合，并分享一个可交互的视图。哪个应用最合适？" },
+      "options": [
+        { "en": "Contour", "zh": "Contour" },
+        { "en": "Insight", "zh": "Insight" },
+        { "en": "Object Explorer", "zh": "Object Explorer" },
+        { "en": "Notepad", "zh": "Notepad" }
+      ],
+      "answer": 0,
+      "why": { "en": "Contour works directly on large datasets without the Ontology and produces dashboards. Insight and Object Explorer operate on Ontology objects, and Notepad does not support dynamic filtering dashboards.", "zh": "Contour 可以直接处理未进入 Ontology 的大型数据集，并能生成仪表盘。Insight 和 Object Explorer 面向 Ontology 对象，Notepad 不支持可动态筛选的仪表盘。" }
+    },
+    {
+      "q": { "en": "A team's Contour path has become the weekly source for three downstream apps. What is the recommended next step?", "zh": "某团队的一条 Contour 路径已经成为三个下游应用每周的数据来源。推荐的下一步是什么？" },
+      "options": [
+        { "en": "Copy the path into a Notepad template so it re-runs monthly", "zh": "把路径复制到 Notepad 模板里，让它每月重新运行" },
+        { "en": "Export the chart to Excel and email it to the app owners", "zh": "把图表导出到 Excel，再邮件发给应用负责人" },
+        { "en": "Rebuild the logic as a scheduled pipeline in Pipeline Builder or Code Repositories", "zh": "在 Pipeline Builder 或 Code Repositories 中把逻辑重建为可调度的管道" },
+        { "en": "Move the analysis into Approvals so changes are reviewed", "zh": "把分析移到 Approvals 中，让变更接受审核" }
+      ],
+      "answer": 2,
+      "why": { "en": "Contour is for exploration. When others depend on the logic, productionize it in a pipeline tool with schedules, versioning and health checks.", "zh": "Contour 用于探索。当其他人依赖这段逻辑时，应在管道工具中把它产品化，配置调度、版本管理和健康检查。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/contour/overview/",
+  "sources": [
+    { "title": "Contour overview", "url": "https://www.palantir.com/docs/foundry/contour/overview/" },
+    { "title": "Analytics overview", "url": "https://www.palantir.com/docs/foundry/analytics/overview/" },
+    { "title": "Reports [Sunset] overview", "url": "https://www.palantir.com/docs/foundry/reports/overview/" }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "id": "p08",
+  "order": 8,
+  "title": { "en": "AIP: putting LLMs to work on the Ontology", "zh": "AIP：让大语言模型在 Ontology 上干活" },
+  "summary": {
+    "en": "AIP (Artificial Intelligence Platform) connects large language models to an organization's data and operations. Its core bet is grounding: an LLM that reads governed Ontology objects and proposes Ontology Actions is far more useful and safer than a chatbot guessing from the internet. This lesson covers model access, AIP Logic, Chatbot Studio and the newer Agent Stack, Threads, Assist, Evals, observability, MCP, AI FDE, human-in-the-loop patterns and the security model, and compares AIP with Databricks Mosaic AI and Agent Bricks, Microsoft Copilot Studio and UiPath agentic automation.",
+    "zh": "AIP（Artificial Intelligence Platform，人工智能平台）把大语言模型连接到组织的数据和运营上。它的核心理念是「落地（grounding）」：一个读取受治理的 Ontology 对象、并提出 Ontology Action 的 LLM，比一个靠互联网知识猜测的聊天机器人更有用也更安全。本课介绍模型接入、AIP Logic、Chatbot Studio 与较新的 Agent Stack、Threads、Assist、Evals、可观测性、MCP、AI FDE、人在回路模式以及安全模型，并把 AIP 与 Databricks Mosaic AI 和 Agent Bricks、Microsoft Copilot Studio、UiPath 智能体自动化进行比较。"
+  },
+  "minutes": 35,
+  "objectives": [
+    { "en": "Explain why grounding LLMs in the Ontology (data, logic and actions) makes them useful for operations.", "zh": "解释为什么把 LLM 落地到 Ontology（数据、逻辑和动作）上，才能让它在运营中真正有用。" },
+    { "en": "Distinguish the main AIP tools: AIP Logic, Chatbot Studio, Agent Builder and Agent Manager, Threads, Assist, Evals and AI FDE.", "zh": "区分 AIP 的主要工具：AIP Logic、Chatbot Studio、Agent Builder 与 Agent Manager、Threads、Assist、Evals 和 AI FDE。" },
+    { "en": "Describe how human-in-the-loop works through Actions, staged edits and Automate.", "zh": "描述人在回路如何通过 Action、暂存编辑和 Automate 实现。" },
+    { "en": "Explain AIP's security model: permissions on what the model reads, no retention or training by third-party model providers, and audit.", "zh": "解释 AIP 的安全模型：模型可读取内容受权限控制、第三方模型提供商不保留数据也不用于训练，以及审计。" },
+    { "en": "Compare AIP with Databricks Mosaic AI and Agent Bricks, Microsoft Copilot Studio and UiPath agentic automation.", "zh": "把 AIP 与 Databricks Mosaic AI 和 Agent Bricks、Microsoft Copilot Studio 以及 UiPath 智能体自动化进行比较。" }
+  ],
+  "sections": [
+    {
+      "id": "s-grounding",
+      "heading": { "en": "Why grounding in the Ontology matters", "zh": "为什么落地到 Ontology 很重要" },
+      "body": {
+        "en": "**Analogy:** a brilliant new hire on day one. She writes beautifully and reasons fast, but she does not know your customers, your contracts or your rules, and she has no badge to open any door. An LLM out of the box is that new hire. AIP is the onboarding: it gives the model a curated view of your business (the Ontology), a set of approved procedures (functions and Actions), and a badge that only opens the doors the current user is allowed to open.\n\nThe docs describe AIP as connecting AI with your data and operations, driving automation across operational processes for everyone from developers to frontline users. Three properties of the Ontology make that possible:\n\n1. **Data as objects and links.** The model sees a 'Work Order linked to an Aircraft linked to a Base', not 400 cryptic columns. Business language is what LLMs are good at.\n2. **Logic as functions and models.** Instead of letting the model do arithmetic or invent a forecast, you give it tools: a function that computes readiness, a model that predicts failure.\n3. **Actions as the only way to change things.** When the model wants to change the world, it proposes an Action such as 'Reassign technician'. That Action has parameters, validation rules, permissions and history, exactly as if a human had clicked it.\n\nThis is the difference between a chatbot that **talks about** your business and a system that **works inside** it. Grounding also reduces hallucination risk, because the model retrieves real objects and calls real logic rather than recalling from training data.\n\nWhere the analogy stops: the new hire eventually learns on her own. In AIP the model does not silently learn your data; third-party providers do not retain prompts or use them for training (see the security section). What improves over time is your prompts, tools, evaluations and, if you choose, private fine-tuned models.\n\nThe practical rule for newcomers: **build the Ontology first, then add AI.** An AIP workflow on top of a messy or missing Ontology inherits the mess.",
+        "zh": "**比喻：** 入职第一天的天才新员工。她文笔出色、思维敏捷，但不认识你的客户，不了解你的合同和规则，也没有能打开任何门的工牌。开箱即用的 LLM 就是这位新员工。AIP 则是入职培训：它给模型一个整理好的业务视图（Ontology）、一套经过批准的操作流程（函数和 Action），以及一张只能打开当前用户有权打开的门的工牌。\n\n文档把 AIP 描述为把 AI 与你的数据和运营连接起来，推动运营流程自动化，从开发者到一线用户人人可用。Ontology 的三个特性让这一切成为可能：\n\n1. **数据即对象和链接。** 模型看到的是「一张工单，链接到一架飞机，再链接到一个基地」，而不是 400 个晦涩的列名。业务语言正是 LLM 擅长的。\n2. **逻辑即函数和模型。** 不让模型自己算数或编造预测，而是给它工具：一个计算战备状态的函数，一个预测故障的模型。\n3. **Action 是改变事物的唯一途径。** 当模型想要改变现实世界时，它会提出一个 Action，例如「重新分配技术员」。这个 Action 有参数、校验规则、权限和历史记录，和人点击它时完全一样。\n\n这就是一个**谈论**你业务的聊天机器人，与一个在你业务**内部工作**的系统之间的区别。落地还能降低幻觉风险，因为模型检索的是真实对象、调用的是真实逻辑，而不是凭训练数据回忆。\n\n比喻在哪里失效：新员工最终会自己学会。而在 AIP 中，模型不会悄悄学习你的数据；第三方提供商不会保留提示词，也不会用它们训练模型（见安全一节）。随时间改进的是你的提示词、工具、评估，以及（如果你选择）私有的微调模型。\n\n给新手的实用规则：**先建 Ontology，再加 AI。** 建立在混乱或缺失的 Ontology 之上的 AIP 工作流，会继承这些混乱。"
+      }
+    },
+    {
+      "id": "s-models",
+      "heading": { "en": "LLM access: supported models, catalog and bring-your-own", "zh": "LLM 接入：支持的模型、模型目录与自带模型" },
+      "body": {
+        "en": "**Analogy:** AIP is an airport with gates for many airlines. You pick the airline (model) that fits the trip, but security screening, baggage rules and the departure board are the same for every flight.\n\nAccording to the docs, AIP supports a wide range of LLMs and text embedding models from providers including **xAI, OpenAI, Anthropic, Meta and Google**, and Model Catalog also mentions models such as Mistral and Palantir-hosted Llama and Mixtral. The exact list changes frequently, so this course does not memorize model names; check the 'Supported LLMs' page and **Model Catalog** on your enrollment.\n\nKey mechanics:\n\n- **Administrators control availability.** Enrollment administrators enable model families in **Control Panel** under AIP settings. Availability can differ by enrollment and by **geography** (georestriction), and AIP prefers regional endpoints where available.\n- **Model Catalog** lets builders discover LLMs, filter by lifecycle status (**experimental, stable, sunset, deprecated**), type (completion, embedding, vision) and creator, try models in a **playground**, compare two models side by side, and start a Function or Transform from a template. It covers LLMs only; custom ML models live in Modeling Objectives.\n- **Deprecations are managed.** When a provider sunsets a model, Palantir notifies users through **Upgrade Assistant** so workflows can migrate before the deprecation date.\n- **Bring your own model.** Existing model integration capabilities let you connect custom LLMs, and Model Studio can fine-tune language models that you then register in AIP (lesson 9).\n- **LLMs are available everywhere.** Beyond AIP-specific apps, Palantir-provided models can be used in Functions, Python transforms, Pipeline Builder's **Use LLM** node and Jupyter notebooks in Code Workspaces.\n\n**Compared with what you know:** Databricks offers Foundation Model APIs and external models behind Mosaic AI Model Serving and AI Gateway; Microsoft routes Copilot Studio through Azure OpenAI and other models; AWS has Bedrock. The common pattern is a governed gateway to many models. AIP's distinctive part is that the same gateway sits directly next to the Ontology and its permissions.",
+        "zh": "**比喻：** AIP 就像一座有许多航空公司登机口的机场。你根据行程挑选航空公司（模型），但安检、行李规定和航班显示屏对每个航班都一样。\n\n根据文档，AIP 支持来自 **xAI、OpenAI、Anthropic、Meta 和 Google** 等提供商的大量 LLM 和文本嵌入模型；Model Catalog 中还提到 Mistral，以及由 Palantir 托管的 Llama 和 Mixtral 等模型。具体清单变化很快，所以本课程不背模型名称；请在你的环境中查看「Supported LLMs」页面和 **Model Catalog**。\n\n关键机制：\n\n- **由管理员控制可用性。** 环境（enrollment）管理员在 **Control Panel** 的 AIP 设置中启用模型系列。可用性可能因环境和**地理位置**（地域限制）而不同，AIP 会尽可能使用区域端点。\n- **Model Catalog** 让构建者发现 LLM，按生命周期状态（**experimental、stable、sunset、deprecated**）、类型（补全、嵌入、视觉）和创建者筛选，在 **playground** 中试用模型，并排比较两个模型，并从模板开始创建 Function 或 Transform。它只包含 LLM；自定义机器学习模型在 Modeling Objectives 中管理。\n- **弃用有管理流程。** 当提供商让某个模型进入 sunset 阶段时，Palantir 会通过 **Upgrade Assistant** 通知用户，让工作流在弃用日期之前完成迁移。\n- **自带模型。** 已有的模型集成能力允许你连接自定义 LLM；Model Studio 还可以微调语言模型，然后在 AIP 中注册（见第 9 课）。\n- **LLM 无处不在。** 除了 AIP 专属应用，Palantir 提供的模型还可以在 Functions、Python transforms、Pipeline Builder 的 **Use LLM** 节点以及 Code Workspaces 的 Jupyter notebook 中使用。\n\n**和你熟悉的工具相比：** Databricks 通过 Mosaic AI Model Serving 和 AI Gateway 提供 Foundation Model API 和外部模型；Microsoft 的 Copilot Studio 通过 Azure OpenAI 及其他模型运行；AWS 有 Bedrock。共同模式都是一个受治理的多模型网关。AIP 的独特之处在于，这个网关直接位于 Ontology 及其权限旁边。"
+      }
+    },
+    {
+      "id": "s-builders",
+      "heading": { "en": "Builder tools: AIP Logic, Chatbot Studio and the Agent Stack", "zh": "构建工具：AIP Logic、Chatbot Studio 与 Agent Stack" },
+      "body": {
+        "en": "**Analogy:** AIP Logic is a recipe card a robot cook follows exactly; a chatbot is a waiter who talks with the guest and fetches things; an Agent Stack agent is a project manager who keeps a case file open for days and coordinates several people.\n\n**AIP Logic** is a no-code environment for building, testing and releasing **LLM-powered functions**. A Logic function takes inputs (Ontology objects or text), runs a sequence of blocks (prompts, tool calls, object queries, calculations) and returns objects or strings, or **makes Ontology edits**. Examples in the docs include linking unstructured inputs to the Ontology, resolving scheduling conflicts, finding the best allocation of assets and reacting to supply chain disruptions. You develop on **branches**, watch **metrics** such as success and failure counts and execution duration, and connect Logic to **Automate** so edits are applied automatically or **staged for human review**. Because Logic produces a function, it can be called from Workshop, Actions, pipelines and the OSDK.\n\n**AIP Chatbot Studio** (formerly **AIP Agent Studio**; chatbots were formerly called AIP Agents) builds interactive assistants equipped with Ontology data, documents and custom tools. Chatbots support context-aware read and write workflows, can be embedded in **Workshop**, and can be deployed externally through the OSDK and platform APIs.\n\n**The Agent Stack** is Palantir's newer agent infrastructure. It models each task as a **session** with typed **context items**, **events** and a **state machine**, so an agent can gather information, pause for a person's review, and resume days later. You build with **Agent Builder** (a visual interface, currently **beta**), the **Agent SDK** in code, or third-party SDKs; you inspect sessions, traces and logs in **Agent Manager**; and you embed agents in Workshop or trigger them from Automate.\n\nHow to choose: a well-defined transformation or decision step that should run the same way every time is a **Logic function**; a conversational helper is a **chatbot**; a long-running, multi-participant task is an **Agent Stack agent**. Naming in this area changes often, so trust the current docs over old slide decks.",
+        "zh": "**比喻：** AIP Logic 像一张让机器人厨师严格照做的菜谱卡；聊天机器人像一位和客人交谈、帮忙取东西的服务员；Agent Stack 里的智能体则像一位项目经理，能把一份案卷连续打开好几天，并协调好几个人。\n\n**AIP Logic** 是一个无代码环境，用来构建、测试和发布**由 LLM 驱动的函数**。一个 Logic 函数接收输入（Ontology 对象或文本），依次运行一系列块（提示词、工具调用、对象查询、计算），返回对象或字符串，或者**对 Ontology 进行编辑**。文档中的例子包括：把非结构化输入关联到 Ontology、解决排班冲突、寻找资产的最佳分配，以及应对供应链中断。你可以在**分支**上开发，查看成功和失败次数、执行时长等**指标**，并把 Logic 连接到 **Automate**，让编辑自动生效或**暂存等待人工审核**。因为 Logic 产出的是一个函数，所以它可以被 Workshop、Action、管道和 OSDK 调用。\n\n**AIP Chatbot Studio**（原名 **AIP Agent Studio**；聊天机器人原名 AIP Agents）用于构建配备 Ontology 数据、文档和自定义工具的交互式助手。聊天机器人支持感知上下文的读写工作流，可以嵌入 **Workshop**，也可以通过 OSDK 和平台 API 对外部署。\n\n**Agent Stack** 是 Palantir 较新的智能体基础设施。它把每个任务建模为一个**会话（session）**，包含强类型的**上下文项（context items）**、**事件（events）**和**状态机**，因此智能体可以收集信息、暂停等待人工审核，并在几天后继续。你可以用 **Agent Builder**（可视化界面，目前为 **beta**）、代码形式的 **Agent SDK** 或第三方 SDK 来构建；在 **Agent Manager** 中检查会话、追踪和日志；并把智能体嵌入 Workshop 或由 Automate 触发。\n\n如何选择：一个定义清晰、每次都应以同样方式运行的转换或决策步骤，用 **Logic 函数**；对话式助手用**聊天机器人**；长时间运行、多方参与的任务用 **Agent Stack 智能体**。这一领域的命名经常变化，请以最新文档为准，而不是旧的幻灯片。"
+      }
+    },
+    {
+      "id": "s-everyday",
+      "heading": { "en": "Everyday AI: Threads, Assist, AI FDE and MCP", "zh": "日常 AI：Threads、Assist、AI FDE 与 MCP" },
+      "body": {
+        "en": "Not every AI use needs a builder. Four tools put LLMs in everyday hands.\n\n**AIP Threads** is a general productivity tool: drag in PDFs or pick documents you can access, or choose an AIP chatbot, and ask questions. The docs list uses such as answering questions from technical manuals, summarizing vendor contracts, mission briefings, policy documents and HR policies. **Analogy:** a smart reading assistant at your desk. For repetitive, complex workflows the docs point you to builder tools instead.\n\n**AIP Assist** is the in-platform help desk. Open it from the navigation bar or with Ctrl+Shift+U, ask how to do something, and it answers based on platform documentation, developer documentation and custom content you register (Notepad documents are recommended). It is aware of which application you are in and, per the docs, does not access your data. It also offers modes, including Developer Assist and chatbots built on custom sources.\n\n**AI FDE** (AI Forward Deployed Engineer) is an agent that **operates Foundry for you** through conversation: building pipelines, managing Data Connection sources, editing the Ontology, writing Logic, TypeScript or Python functions and testing them with Evals, building OSDK React apps, and auditing governance. It works in a **closed loop** (act, observe the result, decide the next step, for example running a transform preview), respects your existing permissions, starts with minimal context that you expand deliberately, and by default proposes changes on a **branch** or pull request for review. **Analogy:** a junior engineer who drafts the change and asks you to approve the merge.\n\n**MCP (Model Context Protocol)** connects external AI to Palantir. **Palantir MCP** is for **builders**: it lets AI IDEs and agents (such as Claude Code or a VS Code agent) explore your Ontology, modify ontology *types* and iterate on transforms, but it cannot write ontology *data*. **Ontology MCP** is for **consumers**: it exposes an application's object types, action types and query functions as MCP tools so external agents such as Copilot Studio or Gemini Enterprise can read data and execute permitted Actions, limited by user permissions and application restrictions.",
+        "zh": "并不是每一种 AI 用法都需要构建工具。下面四个工具把 LLM 交到日常用户手里。\n\n**AIP Threads** 是一个通用生产力工具：拖入 PDF，或者选择你有权限访问的文档，也可以选一个 AIP 聊天机器人，然后提问。文档列出的用途包括：根据技术手册回答问题，总结供应商合同、任务简报、政策文件和人力资源政策等。**比喻：** 你桌边一位聪明的阅读助理。对于重复、复杂的工作流，文档建议改用构建类工具。\n\n**AIP Assist** 是平台内的帮助台。从导航栏或用 Ctrl+Shift+U 打开，询问如何完成某件事，它会根据平台文档、开发者文档以及你注册的自定义内容（推荐使用 Notepad 文档）来回答。它知道你当前在哪个应用中；根据文档，它不会访问你的数据。它还提供多种模式，包括 Developer Assist 以及基于自定义内容源构建的聊天机器人。\n\n**AI FDE**（AI Forward Deployed Engineer，AI 前线部署工程师）是一个通过对话**替你操作 Foundry** 的智能体：构建管道、管理 Data Connection 数据源、编辑 Ontology、编写 Logic、TypeScript 或 Python 函数并用 Evals 测试、构建 OSDK React 应用，以及审计治理。它以**闭环**方式工作（执行、观察结果、决定下一步，例如运行 transform 预览），遵守你现有的权限，从最小上下文开始、由你有意识地扩展，并默认在**分支**或拉取请求中提出变更供审核。**比喻：** 一位先起草变更、再请你批准合并的初级工程师。\n\n**MCP（Model Context Protocol，模型上下文协议）**把外部 AI 连接到 Palantir。**Palantir MCP** 面向**构建者**：它让 AI IDE 和智能体（例如 Claude Code 或 VS Code 中的智能体）探索你的 Ontology、修改 Ontology *类型*、迭代 transform，但不能写入 Ontology *数据*。**Ontology MCP** 面向**使用者**：它把一个应用的对象类型、动作类型和查询函数暴露为 MCP 工具，让 Copilot Studio、Gemini Enterprise 等外部智能体读取数据并执行被允许的 Action，同时受用户权限和应用限制的约束。"
+      }
+    },
+    {
+      "id": "s-trust",
+      "heading": { "en": "Trust: Evals, observability and human-in-the-loop", "zh": "信任：Evals、可观测性与人在回路" },
+      "body": {
+        "en": "LLMs are non-deterministic: the same prompt can give different answers. Production AI therefore needs the same discipline as any critical system: tests, monitoring and clear points of human control.\n\n**AIP Evals** is a testing environment for Logic functions, chatbot functions, code-authored functions and Agent Stack agents. You build an **evaluation suite** of **test cases** (inputs and expected outputs), choose **evaluation functions** that score actual against expected, and read **metrics** per test case and in aggregate. You can compare models, compare versions, and examine **variance across multiple runs**. AI FDE can analyze failing cases by root cause and suggest prompt improvements. **Analogy:** a driving test with a fixed route; you do not give a new driver the keys to the fleet because they drove well once.\n\n**Observability** gives you the flight recorder. Ontology and AIP observability provides near real-time success and failure counts and P95 duration for functions, actions and Logic; **execution history** for the past 30 days; **distributed tracing** across functions, actions, language model calls and automations; logs with token usage, prompts and errors; log search; and dashboards in Workshop. Usage metrics track tokens and model requests so cost does not surprise you. These live in **Workflow Lineage**.\n\n**Human-in-the-loop** is built from Ontology primitives:\n\n1. The model **proposes**, it does not silently change things. A Logic function returns a recommendation or composes Ontology edits.\n2. **Automate** runs the function when conditions are met and either applies the edits or **stages them for human review**; reviewers inspect the logic behind each proposal and approve.\n3. **Action permissions** define which user or agent can execute what, under which conditions, and every execution is recorded.\n4. In the Agent Stack, a session can move into a 'waiting for review' state and resume when a person responds.\n\nA sensible maturity path is: **suggest** (human does everything, AI drafts), then **stage** (AI prepares edits, human approves), then **automate** low-risk cases while humans handle exceptions. Move along the path only when Evals and observability show it is safe.",
+        "zh": "LLM 是非确定性的：同一个提示词可能给出不同答案。因此生产级 AI 需要和任何关键系统一样的纪律：测试、监控，以及清晰的人工控制点。\n\n**AIP Evals** 是一个测试环境，适用于 Logic 函数、聊天机器人函数、代码编写的函数以及 Agent Stack 智能体。你建立一个**评估套件**，包含**测试用例**（输入和期望输出），选择把实际输出与期望输出进行比较打分的**评估函数**，并按单个用例和总体查看**指标**。你可以比较不同模型、比较不同版本，并考察**多次运行之间的差异**。AI FDE 可以按根本原因分析失败用例，并给出改进提示词的建议。**比喻：** 一场固定路线的驾驶考试；不能因为新司机开好了一次，就把整个车队的钥匙交给他。\n\n**可观测性**就是你的飞行记录仪。Ontology 与 AIP 可观测性提供函数、Action 和 Logic 近实时的成功与失败次数以及 P95 执行时长；过去 30 天的**执行历史**；横跨函数、Action、语言模型调用和自动化的**分布式追踪**；包含 token 用量、提示词和错误的日志；日志搜索；以及 Workshop 中的仪表板。用量指标追踪 token 和模型请求次数，避免成本带来意外。这些都位于 **Workflow Lineage** 中。\n\n**人在回路**由 Ontology 的基本组件搭建：\n\n1. 模型**提出建议**，而不是悄悄改变事物。Logic 函数返回一个建议，或组合出 Ontology 编辑。\n2. **Automate** 在条件满足时运行该函数，要么直接应用编辑，要么**暂存等待人工审核**；审核人员检查每条建议背后的逻辑后再批准。\n3. **Action 权限**规定哪个用户或智能体在什么条件下可以执行什么，每次执行都会被记录。\n4. 在 Agent Stack 中，会话可以进入「等待审核」状态，在人回复后继续。\n\n一条合理的成熟路径是：先**建议**（人做所有事，AI 起草），再**暂存**（AI 准备编辑，人批准），最后对低风险情况**自动化**，由人处理例外。只有当 Evals 和可观测性表明安全时，才沿着这条路径往前走。"
+      }
+    },
+    {
+      "id": "s-security",
+      "heading": { "en": "Security of LLM use", "zh": "LLM 使用的安全性" },
+      "body": {
+        "en": "**Analogy:** a sealed courier. The courier (the LLM provider) carries a sealed envelope (your prompt) to be processed and returns the answer, but is contractually and technically forbidden to read, copy or keep the letter, and the post office (AIP) decides which letters each employee may send at all.\n\nWhat the docs state:\n\n- **Same security as Foundry.** AIP inherits access controls, encryption and auditing. AIP Logic and Chatbot Studio grant an LLM access only to what is needed for the task, under user and function permissions.\n- **The model never sees what the user cannot read.** Row and column controls (restricted views, object security policies, property security policies) filter what the model can read on the user's behalf. Important nuance: these are **read-time** controls; they do not automatically protect the model's output or edits it composes. To protect data as it flows downstream, pair them with **markings** or classification-based access controls.\n- **No retention, no training.** When AIP uses third-party-hosted models, no customer data in prompts or completions is retained by the provider or used to retrain models, backed by technical and contractual guarantees, and provider personnel do not have access to prompts or completions.\n- **Regional endpoints** are used where available (for example in the US, UK and EU for some models), and model availability can be georestricted.\n- **Admins govern features.** AIP features and model families are enabled in Control Panel.\n- **Ethics.** Palantir's published AI principles include focusing on the fully integrated system, acknowledging technology limits, and keeping AI responsible, accountable and oriented towards humans.\n\nTwo risks remain your responsibility. First, **external MCP clients**: enabling Ontology MCP with LLMs hosted outside AIP makes Ontology data available to that external client, so use application restrictions and check policy. Second, **workflow design**: decide which decisions must keep a human reviewer, and use Checkpoints and Approvals for sensitive steps (lesson 10).",
+        "zh": "**比喻：** 一位密封快递员。快递员（LLM 提供商）把一封密封的信（你的提示词）送去处理并带回答案，但在合同和技术上都被禁止阅读、复制或保留信件；而邮局（AIP）则决定每位员工到底可以寄哪些信。\n\n文档说明：\n\n- **与 Foundry 相同的安全性。** AIP 继承访问控制、加密和审计。AIP Logic 和 Chatbot Studio 在用户和函数权限之下，只授予 LLM 完成任务所需的访问权限。\n- **用户读不到的，模型也看不到。** 行级和列级控制（受限视图、对象安全策略、属性安全策略）会过滤模型代表用户能读取的内容。一个重要细节：这些是**读取时**的控制，不会自动保护模型的输出或它组合出的编辑。要让数据在向下游流动时依然受保护，需要配合使用**标记（markings）**或基于分级的访问控制。\n- **不保留，不训练。** 当 AIP 使用第三方托管的模型时，提示词或补全中的客户数据不会被提供商保留，也不会被用于重新训练模型，这由技术和合同保证；提供商的员工也无法访问提示词或补全内容。\n- 在可能的情况下使用**区域端点**（例如部分模型在美国、英国和欧盟），模型可用性可能受地域限制。\n- **由管理员治理功能。** AIP 功能和模型系列在 Control Panel 中启用。\n- **伦理。** Palantir 公布的 AI 原则包括：关注完整集成的系统、承认技术的局限，以及让 AI 保持负责、可问责并以人为本。\n\n有两类风险仍需你自己负责。第一，**外部 MCP 客户端**：在 AIP 之外托管的 LLM 上启用 Ontology MCP，会让 Ontology 数据对该外部客户端可见，因此要使用应用限制并核对政策。第二，**工作流设计**：决定哪些决策必须保留人工审核，并在敏感步骤使用 Checkpoints 和 Approvals（第 10 课）。"
+      }
+    },
+    {
+      "id": "s-compare",
+      "heading": { "en": "AIP compared with Databricks, Copilot Studio and UiPath", "zh": "AIP 与 Databricks、Copilot Studio 和 UiPath 的比较" },
+      "body": {
+        "en": "Many vendors now sell 'agents'. The useful question is: **what does the agent stand on, and what can it change?**\n\n**Databricks Mosaic AI and Agent Bricks.** Databricks builds agents on the lakehouse: Unity Catalog governs tables, files, models and functions; Mosaic AI provides model serving, vector search, an agent framework, agent evaluation and an AI Gateway; Agent Bricks offers a more automated way to build and tune agents for common tasks from your data. It is excellent for data and ML teams who want to build retrieval and agent systems close to large-scale data engineering. What it does not give you by default is an operational object model with business Actions and ready-made operational apps; teams usually build that layer themselves.\n\n**Microsoft Copilot Studio.** A low-code builder for agents that live in Microsoft 365, Teams and websites, with a large connector library from the Power Platform and grounding in SharePoint, Dataverse and other sources. It shines for employee productivity and Microsoft-centric workflows. Its 'actions' are connectors and flows rather than a governed operational model. Notably, the Ontology MCP docs mention Copilot Studio as an external client that can call Palantir Actions, so the two can work together.\n\n**UiPath agentic automation.** UiPath comes from RPA: software robots that operate user interfaces and APIs of existing systems. Its agentic offerings add LLM agents and orchestration of agents, robots and people across long processes. It is strongest where work must be done **inside legacy applications** that lack APIs. It is not a data integration or semantic modeling platform.\n\n**Where AIP fits:** AIP is strongest when the decision depends on **integrated, governed operational data** and the outcome is a **governed change** (an Action) visible in operational apps. Combinations are common: Databricks as the data platform feeding Foundry; Copilot Studio calling Ontology Actions through Ontology MCP; a Palantir Action triggering a UiPath robot to key the approved change into an old mainframe screen.",
+        "zh": "现在很多厂商都在卖「智能体」。真正有用的问题是：**这个智能体站在什么之上，它能改变什么？**\n\n**Databricks Mosaic AI 和 Agent Bricks。** Databricks 在湖仓（lakehouse）之上构建智能体：Unity Catalog 治理表、文件、模型和函数；Mosaic AI 提供模型服务、向量搜索、智能体框架、智能体评估和 AI Gateway；Agent Bricks 则提供一种更自动化的方式，基于你的数据为常见任务构建和调优智能体。对于希望在大规模数据工程旁边构建检索和智能体系统的数据与机器学习团队来说，它非常出色。它默认不提供的，是带有业务 Action 的运营对象模型和现成的运营应用；团队通常需要自己构建这一层。\n\n**Microsoft Copilot Studio。** 一个低代码的智能体构建工具，智能体运行在 Microsoft 365、Teams 和网站中，拥有来自 Power Platform 的大量连接器，并可落地到 SharePoint、Dataverse 等数据源。它擅长员工生产力和以 Microsoft 为中心的工作流。它的「动作」是连接器和流程，而不是受治理的运营模型。值得注意的是，Ontology MCP 文档提到 Copilot Studio 可作为外部客户端调用 Palantir Action，所以两者可以协同工作。\n\n**UiPath 智能体自动化。** UiPath 起源于 RPA：操作现有系统用户界面和 API 的软件机器人。它的智能体产品加入了 LLM 智能体，以及在长流程中编排智能体、机器人和人的能力。它最强的场景是工作必须在**缺少 API 的旧系统内部**完成。它不是数据集成或语义建模平台。\n\n**AIP 的定位：** 当决策依赖于**集成且受治理的运营数据**，而结果是一个在运营应用中可见的**受治理的变更**（Action）时，AIP 最强。组合使用很常见：Databricks 作为数据平台为 Foundry 供数；Copilot Studio 通过 Ontology MCP 调用 Ontology Action；一个 Palantir Action 触发 UiPath 机器人，把已批准的变更录入一个老旧的大型机界面。"
+      }
+    }
+  ],
+  "keyPoints": [
+    { "en": "AIP's core idea is grounding: LLMs read governed Ontology objects, call functions and models as tools, and change things only through Actions.", "zh": "AIP 的核心理念是落地：LLM 读取受治理的 Ontology 对象，把函数和模型当作工具调用，并且只通过 Action 改变事物。" },
+    { "en": "Models from xAI, OpenAI, Anthropic, Meta, Google and others are enabled by admins in Control Panel; availability varies by enrollment and region.", "zh": "来自 xAI、OpenAI、Anthropic、Meta、Google 等提供商的模型由管理员在 Control Panel 中启用；可用性因环境和地区而异。" },
+    { "en": "AIP Logic builds no-code LLM-powered functions that can return results or compose Ontology edits, and connect to Automate.", "zh": "AIP Logic 用无代码方式构建由 LLM 驱动的函数，可以返回结果或组合 Ontology 编辑，并能连接 Automate。" },
+    { "en": "Chatbot Studio (formerly Agent Studio) builds conversational assistants; the Agent Stack (Agent Builder, Agent SDK, Agent Manager) handles long-running sessions.", "zh": "Chatbot Studio（原 Agent Studio）构建对话式助手；Agent Stack（Agent Builder、Agent SDK、Agent Manager）处理长时间运行的会话。" },
+    { "en": "Threads is for ad hoc document work, Assist is in-platform help, and AI FDE operates Foundry for you on branches.", "zh": "Threads 用于临时文档工作，Assist 是平台内帮助，AI FDE 在分支上替你操作 Foundry。" },
+    { "en": "Palantir MCP serves builders (types, not data); Ontology MCP serves external agents that read data and run permitted Actions.", "zh": "Palantir MCP 服务构建者（改类型，不写数据）；Ontology MCP 服务读取数据并执行被允许 Action 的外部智能体。" },
+    { "en": "Evals test non-deterministic functions; observability gives metrics, traces, logs and token usage.", "zh": "Evals 用于测试非确定性函数；可观测性提供指标、追踪、日志和 token 用量。" },
+    { "en": "Third-party model providers do not retain prompts or train on them; read-time row and column controls must be paired with markings to protect outputs.", "zh": "第三方模型提供商不保留提示词，也不用其训练；读取时的行列控制需要配合标记，才能保护输出。" }
+  ],
+  "traps": [
+    { "en": "Trap: 'AIP is a chatbot.' Fix: chat is one surface; most production value comes from Logic functions and agents that propose governed Actions inside workflows.", "zh": "误区：「AIP 就是一个聊天机器人。」纠正：聊天只是一个界面；生产价值主要来自在工作流中提出受治理 Action 的 Logic 函数和智能体。" },
+    { "en": "Trap: adding AI before the Ontology is ready. Fix: model the key objects, links and Actions first; AI on a messy model inherits the mess.", "zh": "误区：Ontology 还没准备好就先上 AI。纠正：先建好关键对象、链接和 Action；建立在混乱模型上的 AI 会继承这些混乱。" },
+    { "en": "Trap: assuming row-level security also protects what the model writes. Fix: those controls filter reads only; use markings or classification controls for downstream outputs.", "zh": "误区：以为行级安全也会保护模型写出的内容。纠正：这些控制只过滤读取；下游输出需要使用标记或分级控制。" },
+    { "en": "Trap: confusing Palantir MCP with Ontology MCP. Fix: Palantir MCP edits ontology types for builders; Ontology MCP lets consumers read data and run Actions.", "zh": "误区：把 Palantir MCP 和 Ontology MCP 混为一谈。纠正：Palantir MCP 供构建者编辑 Ontology 类型；Ontology MCP 让使用者读取数据并执行 Action。" },
+    { "en": "Trap: going straight to full automation. Fix: suggest, then stage for review, then automate low-risk cases once Evals and monitoring support it.", "zh": "误区：一步到位全自动。纠正：先建议，再暂存审核，等 Evals 和监控支持后再自动化低风险情况。" }
+  ],
+  "comparisons": [
+    {
+      "title": { "en": "Which AIP tool for which job", "zh": "什么工作用哪个 AIP 工具" },
+      "columns": [
+        { "en": "Tool", "zh": "工具" },
+        { "en": "Who uses it", "zh": "谁在用" },
+        { "en": "What it produces", "zh": "产出什么" },
+        { "en": "Typical use", "zh": "典型用途" }
+      ],
+      "rows": [
+        { "cells": [ { "en": "AIP Logic", "zh": "AIP Logic" }, { "en": "App builders", "zh": "应用构建者" }, { "en": "LLM-powered function, can compose Ontology edits", "zh": "由 LLM 驱动的函数，可组合 Ontology 编辑" }, { "en": "Classify, extract, recommend, triage", "zh": "分类、抽取、推荐、分诊" } ] },
+        { "cells": [ { "en": "Chatbot Studio", "zh": "Chatbot Studio" }, { "en": "App builders", "zh": "应用构建者" }, { "en": "Conversational chatbot with tools", "zh": "带工具的对话式聊天机器人" }, { "en": "Assistant embedded in Workshop", "zh": "嵌入 Workshop 的助手" } ] },
+        { "cells": [ { "en": "Agent Builder / Agent SDK", "zh": "Agent Builder / Agent SDK" }, { "en": "Builders and developers", "zh": "构建者和开发者" }, { "en": "Agent with sessions and state", "zh": "带会话和状态的智能体" }, { "en": "Multi-day, multi-participant tasks", "zh": "持续多天、多方参与的任务" } ] },
+        { "cells": [ { "en": "AIP Threads", "zh": "AIP Threads" }, { "en": "Any user", "zh": "任何用户" }, { "en": "Answers, summaries", "zh": "答案、摘要" }, { "en": "Ad hoc questions over PDFs", "zh": "针对 PDF 的临时提问" } ] },
+        { "cells": [ { "en": "AIP Assist", "zh": "AIP Assist" }, { "en": "Any user", "zh": "任何用户" }, { "en": "How-to help", "zh": "操作指导" }, { "en": "Learning and navigating the platform", "zh": "学习和使用平台" } ] },
+        { "cells": [ { "en": "AI FDE", "zh": "AI FDE" }, { "en": "Builders", "zh": "构建者" }, { "en": "Platform changes on branches", "zh": "在分支上做的平台变更" }, { "en": "Build pipelines, ontology, functions by conversation", "zh": "通过对话构建管道、Ontology 和函数" } ] },
+        { "cells": [ { "en": "AIP Evals", "zh": "AIP Evals" }, { "en": "Builders", "zh": "构建者" }, { "en": "Test metrics", "zh": "测试指标" }, { "en": "Prove quality before release", "zh": "在发布前证明质量" } ] }
+      ]
+    },
+    {
+      "title": { "en": "AIP vs other agent platforms", "zh": "AIP 与其他智能体平台" },
+      "columns": [
+        { "en": "Dimension", "zh": "维度" },
+        { "en": "Palantir AIP", "zh": "Palantir AIP" },
+        { "en": "Databricks Mosaic AI / Agent Bricks", "zh": "Databricks Mosaic AI / Agent Bricks" },
+        { "en": "Microsoft Copilot Studio", "zh": "Microsoft Copilot Studio" },
+        { "en": "UiPath agentic automation", "zh": "UiPath 智能体自动化" }
+      ],
+      "rows": [
+        { "cells": [ { "en": "Grounding", "zh": "落地基础" }, { "en": "Ontology objects, links, functions", "zh": "Ontology 对象、链接、函数" }, { "en": "Unity Catalog tables, vector indexes", "zh": "Unity Catalog 表、向量索引" }, { "en": "SharePoint, Dataverse, connectors", "zh": "SharePoint、Dataverse、连接器" }, { "en": "Process context, documents, app UIs", "zh": "流程上下文、文档、应用界面" } ] },
+        { "cells": [ { "en": "How it changes things", "zh": "如何改变事物" }, { "en": "Governed Ontology Actions", "zh": "受治理的 Ontology Action" }, { "en": "Code and tools you write", "zh": "你编写的代码和工具" }, { "en": "Connectors and Power Automate flows", "zh": "连接器和 Power Automate 流程" }, { "en": "Robots on UIs and APIs", "zh": "在界面和 API 上运行的机器人" } ] },
+        { "cells": [ { "en": "Strongest for", "zh": "最擅长" }, { "en": "Operational decisions on integrated data", "zh": "基于集成数据的运营决策" }, { "en": "Data and ML teams building on the lakehouse", "zh": "在湖仓上构建的数据与机器学习团队" }, { "en": "Employee productivity in Microsoft 365", "zh": "Microsoft 365 中的员工生产力" }, { "en": "Work inside legacy apps without APIs", "zh": "在缺少 API 的旧系统中完成工作" } ] },
+        { "cells": [ { "en": "Evaluation", "zh": "评估" }, { "en": "AIP Evals", "zh": "AIP Evals" }, { "en": "Agent evaluation tooling", "zh": "智能体评估工具" }, { "en": "Built-in testing and analytics", "zh": "内置测试和分析" }, { "en": "Agent testing within the platform", "zh": "平台内的智能体测试" } ] },
+        { "cells": [ { "en": "Typical combination", "zh": "常见组合" }, { "en": "Sits on top of data platforms", "zh": "位于数据平台之上" }, { "en": "Feeds data to Foundry", "zh": "为 Foundry 供数" }, { "en": "Calls Ontology Actions via Ontology MCP", "zh": "通过 Ontology MCP 调用 Ontology Action" }, { "en": "Triggered by Palantir Actions", "zh": "由 Palantir Action 触发" } ] }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": { "en": "How an AIP workflow is grounded", "zh": "一个 AIP 工作流是如何落地的" },
+    "caption": { "en": "The LLM sits between the Ontology it reads and the Actions it proposes; permissions, evals and humans surround it.", "zh": "LLM 位于它读取的 Ontology 与它提出的 Action 之间；权限、评估和人工审核围绕着它。" },
+    "nodes": [
+      { "id": "user", "label": { "en": "User or trigger", "zh": "用户或触发器" }, "x": 140, "y": 300, "kind": "user" },
+      { "id": "perm", "label": { "en": "User permissions", "zh": "用户权限" }, "x": 140, "y": 140, "kind": "decision", "app": "markings", "note": { "en": "The model only reads what the user can read.", "zh": "模型只能读取用户有权读取的内容。" } },
+      { "id": "logic", "label": { "en": "AIP Logic / agent", "zh": "AIP Logic / 智能体" }, "x": 360, "y": 300, "kind": "ai", "app": "aip-logic" },
+      { "id": "llm", "label": { "en": "Enabled LLM", "zh": "已启用的 LLM" }, "x": 360, "y": 460, "kind": "external", "app": "llm-models", "note": { "en": "No retention or training by third-party providers.", "zh": "第三方提供商不保留数据，也不用于训练。" } },
+      { "id": "ont", "label": { "en": "Ontology objects and tools", "zh": "Ontology 对象与工具" }, "x": 580, "y": 140, "kind": "app", "app": "ontology" },
+      { "id": "act", "label": { "en": "Proposed Action", "zh": "提出的 Action" }, "x": 580, "y": 300, "kind": "app", "app": "action-types" },
+      { "id": "review", "label": { "en": "Human review", "zh": "人工审核" }, "x": 800, "y": 300, "kind": "user", "app": "automate" },
+      { "id": "evals", "label": { "en": "Evals and observability", "zh": "Evals 与可观测性" }, "x": 580, "y": 460, "kind": "app", "app": "aip-evals" }
+    ],
+    "edges": [
+      { "from": "user", "to": "logic" },
+      { "from": "perm", "to": "logic", "label": { "en": "filters reads", "zh": "过滤读取" }, "dashed": true },
+      { "from": "logic", "to": "ont", "label": { "en": "query, call", "zh": "查询、调用" } },
+      { "from": "logic", "to": "llm", "label": { "en": "prompt", "zh": "提示词" } },
+      { "from": "logic", "to": "act", "label": { "en": "propose", "zh": "提议" } },
+      { "from": "act", "to": "review", "label": { "en": "staged", "zh": "暂存" } },
+      { "from": "review", "to": "ont", "label": { "en": "approve", "zh": "批准" } },
+      { "from": "evals", "to": "logic", "label": { "en": "test, monitor", "zh": "测试、监控" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["user", "perm"], "text": { "en": "A user or an automation starts the workflow; the user's permissions bound what the model can read.", "zh": "用户或自动化启动工作流；用户的权限限定了模型能读取的范围。" } },
+      { "nodes": ["logic", "ont"], "text": { "en": "The Logic function or agent retrieves objects and calls functions and models as tools.", "zh": "Logic 函数或智能体检索对象，并把函数和模型当作工具调用。" } },
+      { "nodes": ["llm"], "text": { "en": "An admin-enabled LLM reasons over that grounded context.", "zh": "管理员启用的 LLM 在这些落地的上下文上进行推理。" } },
+      { "nodes": ["act", "review"], "text": { "en": "The output is a proposed Action, applied directly or staged for human review.", "zh": "输出是一个提出的 Action，直接生效或暂存等待人工审核。" } },
+      { "nodes": ["evals"], "text": { "en": "Evals and observability keep quality, cost and failures visible over time.", "zh": "Evals 和可观测性让质量、成本和失败情况长期可见。" } }
+    ]
+  },
+  "maps": [
+    {
+      "title": { "en": "Building a production AIP function", "zh": "构建一个生产级 AIP 函数" },
+      "caption": { "en": "From idea to automated, monitored workflow, with a human gate before full automation.", "zh": "从想法到自动化、受监控的工作流，在全自动之前设置人工关卡。" },
+      "nodes": [
+        { "id": "ont", "label": { "en": "Ontology ready", "zh": "Ontology 就绪" }, "x": 140, "y": 200, "kind": "app", "app": "ontology-manager" },
+        { "id": "logic", "label": { "en": "Draft in AIP Logic", "zh": "在 AIP Logic 中起草" }, "x": 360, "y": 200, "kind": "ai", "app": "aip-logic" },
+        { "id": "evals", "label": { "en": "Test in AIP Evals", "zh": "在 AIP Evals 中测试" }, "x": 580, "y": 200, "kind": "app", "app": "aip-evals" },
+        { "id": "ok", "label": { "en": "Good enough?", "zh": "够好了吗？" }, "x": 800, "y": 200, "kind": "decision" },
+        { "id": "auto", "label": { "en": "Automate: stage edits", "zh": "Automate：暂存编辑" }, "x": 800, "y": 400, "kind": "app", "app": "automate" },
+        { "id": "ws", "label": { "en": "Review in Workshop", "zh": "在 Workshop 中审核" }, "x": 580, "y": 400, "kind": "app", "app": "workshop" },
+        { "id": "obs", "label": { "en": "Observability", "zh": "可观测性" }, "x": 360, "y": 400, "kind": "app", "app": "aip-observability" }
+      ],
+      "edges": [
+        { "from": "ont", "to": "logic" },
+        { "from": "logic", "to": "evals" },
+        { "from": "evals", "to": "ok" },
+        { "from": "ok", "to": "logic", "label": { "en": "no: iterate", "zh": "否：迭代" }, "dashed": true },
+        { "from": "ok", "to": "auto", "label": { "en": "yes", "zh": "是" } },
+        { "from": "auto", "to": "ws" },
+        { "from": "ws", "to": "obs" },
+        { "from": "obs", "to": "logic", "label": { "en": "improve", "zh": "改进" }, "dashed": true }
+      ],
+      "steps": [
+        { "nodes": ["ont", "logic"], "text": { "en": "With objects and Actions in place, draft the function in AIP Logic on a branch.", "zh": "在对象和 Action 就绪后，在分支上用 AIP Logic 起草函数。" } },
+        { "nodes": ["evals", "ok"], "text": { "en": "Run an evaluation suite across many cases and runs; iterate until metrics meet the bar.", "zh": "在大量用例和多次运行上执行评估套件；不断迭代直到指标达标。" } },
+        { "nodes": ["auto", "ws"], "text": { "en": "Connect to Automate and stage edits for reviewers who approve in a Workshop app.", "zh": "连接到 Automate，暂存编辑，由审核人员在 Workshop 应用中批准。" } },
+        { "nodes": ["obs"], "text": { "en": "Watch metrics, traces and token use; feed lessons back into the next version.", "zh": "观察指标、追踪和 token 用量；把经验反馈到下一个版本。" } }
+      ]
+    },
+    {
+      "title": { "en": "AIP working with Copilot Studio and UiPath", "zh": "AIP 与 Copilot Studio 和 UiPath 协同工作" },
+      "caption": { "en": "An illustrative combination: a Microsoft agent asks Palantir, Palantir decides through Actions, a UiPath robot updates a legacy screen.", "zh": "一个示意性组合：Microsoft 智能体向 Palantir 提问，Palantir 通过 Action 决策，UiPath 机器人更新旧系统界面。" },
+      "nodes": [
+        { "id": "teams", "label": { "en": "Copilot Studio agent", "zh": "Copilot Studio 智能体" }, "x": 140, "y": 300, "kind": "external" },
+        { "id": "omcp", "label": { "en": "Ontology MCP", "zh": "Ontology MCP" }, "x": 360, "y": 300, "kind": "app", "app": "ontology-mcp" },
+        { "id": "act", "label": { "en": "Ontology Action", "zh": "Ontology Action" }, "x": 580, "y": 300, "kind": "app", "app": "action-types" },
+        { "id": "wh", "label": { "en": "Webhook to RPA", "zh": "调用 RPA 的 Webhook" }, "x": 800, "y": 200, "kind": "app", "app": "action-types" },
+        { "id": "bot", "label": { "en": "UiPath robot", "zh": "UiPath 机器人" }, "x": 800, "y": 400, "kind": "external" }
+      ],
+      "edges": [
+        { "from": "teams", "to": "omcp", "label": { "en": "tool call", "zh": "工具调用" } },
+        { "from": "omcp", "to": "act", "label": { "en": "permitted only", "zh": "仅限被允许的" } },
+        { "from": "act", "to": "wh" },
+        { "from": "wh", "to": "bot", "label": { "en": "start job", "zh": "启动作业" } }
+      ],
+      "steps": [
+        { "nodes": ["teams", "omcp"], "text": { "en": "An employee asks a Copilot Studio agent; it calls tools exposed by Ontology MCP.", "zh": "员工向 Copilot Studio 智能体提问；它调用 Ontology MCP 暴露的工具。" } },
+        { "nodes": ["act"], "text": { "en": "Only Actions the application allows can run, under the user's permissions.", "zh": "只有应用允许的 Action 才能在用户权限下运行。" } },
+        { "nodes": ["wh", "bot"], "text": { "en": "The Action calls an external system, for example starting a UiPath job that keys the change into a legacy screen.", "zh": "Action 调用外部系统，例如启动一个 UiPath 作业，把变更录入旧系统界面。" } }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": { "en": "Northfield Health: triaging referral letters with AIP", "zh": "Northfield Health：用 AIP 对转诊信进行分诊" },
+    "context": {
+      "en": "Northfield Health (a fictional hospital network) receives about 2,000 referral letters a week as PDFs. Coordinators read each one, decide the specialty and urgency, and create a Referral record. Backlogs reach ten days. The Ontology already has Patient, Referral, Clinic and Clinician objects with an Action 'Create referral'.",
+      "zh": "Northfield Health（一家虚构的医院网络）每周收到约 2,000 封 PDF 格式的转诊信。协调员逐封阅读，判断专科和紧急程度，再创建一条 Referral（转诊）记录。积压最多达到十天。Ontology 中已经有 Patient、Referral、Clinic 和 Clinician 对象，以及 Action「创建转诊」。"
+    },
+    "walkthrough": [
+      { "en": "A builder uses Pipeline Builder's Use LLM node to extract text and key fields from incoming PDFs into a dataset that backs a Letter object.", "zh": "一位构建者使用 Pipeline Builder 的 Use LLM 节点，从收到的 PDF 中抽取文本和关键字段，写入一个支撑 Letter 对象的数据集。" },
+      { "en": "In AIP Logic she builds 'Triage letter': it reads the Letter and the linked Patient history, consults a function listing clinic capacity, and returns a specialty, an urgency level and a short rationale.", "zh": "她在 AIP Logic 中构建「分诊信件」函数：读取 Letter 及其关联的 Patient 病史，调用一个列出诊所容量的函数，返回专科、紧急程度和简短理由。" },
+      { "en": "Clinicians label 300 historical letters. These become an AIP Evals suite; the team compares two enabled models and checks variance across five runs before choosing one.", "zh": "临床医生标注了 300 封历史信件，组成一个 AIP Evals 评估套件；团队比较了两个已启用的模型，并在五次运行中检查结果差异后才做出选择。" },
+      { "en": "Automate runs the function for each new Letter and stages a 'Create referral' edit. Coordinators review proposals in a Workshop inbox with the rationale beside the PDF and approve or correct them.", "zh": "Automate 为每封新信件运行该函数，并暂存一个「创建转诊」编辑。协调员在 Workshop 收件箱中审核建议，理由显示在 PDF 旁边，然后批准或修正。" },
+      { "en": "Because Patient data carries markings, the model only sees records the coordinator could already see, and outputs inherit protection through markings on the derived data.", "zh": "因为 Patient 数据带有标记，模型只能看到协调员本来就能看到的记录，输出也通过派生数据上的标记继承保护。" },
+      { "en": "Observability shows token usage per letter and a weekly approval rate. After eight weeks, routine dermatology referrals with high agreement are auto-applied while urgent cases always go to a human.", "zh": "可观测性显示了每封信的 token 用量和每周批准率。八周后，一致率很高的常规皮肤科转诊被自动应用，而紧急病例始终交给人处理。" },
+      { "en": "Coordinators use AIP Threads for ad hoc questions about long specialist guidelines, and AIP Assist helps new staff learn the Workshop app.", "zh": "协调员用 AIP Threads 临时查询冗长的专科指南，AIP Assist 则帮助新员工学习使用 Workshop 应用。" }
+    ]
+  },
+  "flashcards": [
+    { "id": "p08-c1", "front": { "en": "What does 'grounding' mean in AIP?", "zh": "AIP 中的「落地（grounding）」是什么意思？" }, "back": { "en": "The LLM works from governed Ontology objects, calls functions and models as tools, and changes things only through Actions.", "zh": "LLM 基于受治理的 Ontology 对象工作，把函数和模型当作工具调用，并且只通过 Action 改变事物。" } },
+    { "id": "p08-c2", "front": { "en": "Who decides which LLMs are available?", "zh": "谁决定哪些 LLM 可用？" }, "back": { "en": "Enrollment administrators, in Control Panel AIP settings; availability can also be limited by geography.", "zh": "环境管理员在 Control Panel 的 AIP 设置中决定；可用性还可能受地域限制。" } },
+    { "id": "p08-c3", "front": { "en": "What is AIP Logic?", "zh": "什么是 AIP Logic？" }, "back": { "en": "A no-code environment for building, testing and releasing LLM-powered functions that can return outputs or make Ontology edits.", "zh": "一个无代码环境，用于构建、测试和发布由 LLM 驱动的函数，可以返回输出或进行 Ontology 编辑。" } },
+    { "id": "p08-c4", "front": { "en": "What was AIP Chatbot Studio previously called?", "zh": "AIP Chatbot Studio 以前叫什么？" }, "back": { "en": "AIP Agent Studio; its chatbots were previously called AIP Agents.", "zh": "AIP Agent Studio；其中的聊天机器人以前叫 AIP Agents。" } },
+    { "id": "p08-c5", "front": { "en": "What are the core concepts of the Agent Stack?", "zh": "Agent Stack 的核心概念是什么？" }, "back": { "en": "Sessions, typed context items, events and state transitions; inspected in Agent Manager.", "zh": "会话、强类型上下文项、事件和状态转换；在 Agent Manager 中检查。" } },
+    { "id": "p08-c6", "front": { "en": "What is AI FDE?", "zh": "什么是 AI FDE？" }, "back": { "en": "An agent that operates Foundry through conversation, in a closed loop, within your permissions, proposing changes on branches for review.", "zh": "一个通过对话操作 Foundry 的智能体，以闭环方式工作，在你的权限范围内，并在分支上提出变更供审核。" } },
+    { "id": "p08-c7", "front": { "en": "Palantir MCP vs Ontology MCP?", "zh": "Palantir MCP 和 Ontology MCP 有什么区别？" }, "back": { "en": "Palantir MCP helps builders modify ontology types and code but cannot write data; Ontology MCP lets external agents read data and run permitted Actions.", "zh": "Palantir MCP 帮助构建者修改 Ontology 类型和代码，但不能写数据；Ontology MCP 让外部智能体读取数据并执行被允许的 Action。" } },
+    { "id": "p08-c8", "front": { "en": "Core parts of an AIP Evals suite?", "zh": "AIP Evals 评估套件的核心组成？" }, "back": { "en": "Target functions, test cases (inputs and expected outputs), evaluation functions and metrics.", "zh": "目标函数、测试用例（输入与期望输出）、评估函数和指标。" } },
+    { "id": "p08-c9", "front": { "en": "Do third-party model providers keep or train on AIP prompts?", "zh": "第三方模型提供商会保留 AIP 提示词或用它训练吗？" }, "back": { "en": "No. Prompts and completions are not retained or used for training, under technical and contractual guarantees.", "zh": "不会。在技术和合同保证下，提示词和补全内容不会被保留，也不会被用于训练。" } },
+    { "id": "p08-c10", "front": { "en": "How does human-in-the-loop work with Logic and Automate?", "zh": "Logic 和 Automate 如何实现人在回路？" }, "back": { "en": "Automate runs the Logic function and either applies its Ontology edits or stages them for human review and approval.", "zh": "Automate 运行 Logic 函数，要么直接应用其 Ontology 编辑，要么暂存等待人工审核和批准。" } },
+    { "id": "p08-c11", "front": { "en": "Does AIP Assist access your data?", "zh": "AIP Assist 会访问你的数据吗？" }, "back": { "en": "Per the docs, no. It answers from platform and developer documentation and registered custom content.", "zh": "根据文档，不会。它基于平台文档、开发者文档和已注册的自定义内容回答。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A team wants every incoming maintenance report classified and linked to the right Aircraft object, the same way every time, with edits reviewed by a supervisor. What is the best starting point?", "zh": "一个团队希望每份新的维修报告都被分类并关联到正确的 Aircraft 对象，每次处理方式一致，编辑由主管审核。最好的起点是什么？" },
+      "options": [
+        { "en": "An AIP Threads conversation per report", "zh": "每份报告开一个 AIP Threads 对话" },
+        { "en": "AIP Assist with custom documentation", "zh": "带自定义文档的 AIP Assist" },
+        { "en": "An AIP Logic function run by Automate with edits staged for review", "zh": "由 Automate 运行的 AIP Logic 函数，并把编辑暂存待审核" },
+        { "en": "Palantir MCP connected to an IDE", "zh": "连接到 IDE 的 Palantir MCP" }
+      ],
+      "answer": 2,
+      "why": { "en": "Logic builds repeatable LLM functions that compose Ontology edits, and Automate can stage those edits for human review. Threads is ad hoc, Assist is help, Palantir MCP is for builders.", "zh": "Logic 用于构建可重复的 LLM 函数并组合 Ontology 编辑，Automate 可以把这些编辑暂存供人工审核。Threads 用于临时任务，Assist 是帮助工具，Palantir MCP 面向构建者。" }
+    },
+    {
+      "q": { "en": "An external Copilot Studio agent must look up Shipment objects and run the 'Reroute shipment' Action, but nothing else. Which capability fits?", "zh": "一个外部的 Copilot Studio 智能体需要查询 Shipment 对象并运行「改道运输」Action，但不能做其他事。哪个能力最合适？" },
+      "options": [
+        { "en": "Ontology MCP with application restrictions", "zh": "带应用限制的 Ontology MCP" },
+        { "en": "Palantir MCP", "zh": "Palantir MCP" },
+        { "en": "AI FDE", "zh": "AI FDE" },
+        { "en": "A Fusion spreadsheet shared with the agent", "zh": "与智能体共享的 Fusion 表格" }
+      ],
+      "answer": 0,
+      "why": { "en": "Ontology MCP exposes object types, Actions and queries as MCP tools for consumers, limited by permissions and application restrictions. Palantir MCP cannot write ontology data; AI FDE is an in-platform builder agent.", "zh": "Ontology MCP 把对象类型、Action 和查询作为 MCP 工具暴露给使用者，并受权限和应用限制约束。Palantir MCP 不能写 Ontology 数据；AI FDE 是平台内的构建型智能体。" }
+    },
+    {
+      "q": { "en": "Which statement about AIP security is correct?", "zh": "关于 AIP 安全，哪种说法正确？" },
+      "options": [
+        { "en": "Third-party providers may use prompts to improve their models unless you opt out", "zh": "除非你选择退出，第三方提供商可以用提示词改进模型" },
+        { "en": "Row-level security automatically protects everything the model writes downstream", "zh": "行级安全会自动保护模型写到下游的所有内容" },
+        { "en": "Any user can enable any LLM from inside AIP Logic", "zh": "任何用户都可以在 AIP Logic 中启用任何 LLM" },
+        { "en": "The model can only read data the user is authorized to read, and providers do not retain prompts", "zh": "模型只能读取用户有权读取的数据，提供商也不会保留提示词" }
+      ],
+      "answer": 3,
+      "why": { "en": "The docs state the model never sees data the user cannot read and providers neither retain nor train on prompts. Read-time controls do not cover outputs (use markings), and admins enable models in Control Panel.", "zh": "文档说明模型绝不会看到用户无权读取的数据，提供商既不保留提示词也不用其训练。读取时控制不覆盖输出（需使用标记），模型由管理员在 Control Panel 中启用。" }
+    },
+    {
+      "q": { "en": "Your Logic function gives slightly different answers on repeated runs. Which tool helps you measure this before release?", "zh": "你的 Logic 函数在重复运行时给出的答案略有不同。哪个工具能在发布前帮你衡量这一点？" },
+      "options": [
+        { "en": "Model Catalog playground", "zh": "Model Catalog 的 playground" },
+        { "en": "AIP Evals", "zh": "AIP Evals" },
+        { "en": "Upgrade Assistant", "zh": "Upgrade Assistant" },
+        { "en": "AIP Threads", "zh": "AIP Threads" }
+      ],
+      "answer": 1,
+      "why": { "en": "AIP Evals runs test cases with evaluation functions and can examine variance across multiple runs and compare models. The playground is for quick trials, not systematic tests.", "zh": "AIP Evals 用评估函数运行测试用例，可以考察多次运行之间的差异并比较模型。playground 用于快速试用，不是系统化测试。" }
+    },
+    {
+      "q": { "en": "Where is UiPath typically stronger than Palantir AIP?", "zh": "UiPath 通常在哪方面比 Palantir AIP 更强？" },
+      "options": [
+        { "en": "Modeling business objects and links", "zh": "建模业务对象和链接" },
+        { "en": "Evaluating LLM functions against test cases", "zh": "用测试用例评估 LLM 函数" },
+        { "en": "Operating the user interfaces of legacy applications that lack APIs", "zh": "操作缺少 API 的旧应用的用户界面" },
+        { "en": "Governing which data an LLM can read", "zh": "治理 LLM 可以读取哪些数据" }
+      ],
+      "answer": 2,
+      "why": { "en": "UiPath's heritage is RPA, software robots that operate UIs. Palantir is stronger in semantic modeling and governed data; the two combine when a Palantir Action triggers a robot.", "zh": "UiPath 起源于 RPA，即操作用户界面的软件机器人。Palantir 在语义建模和数据治理方面更强；当 Palantir Action 触发机器人时，两者可以结合。" }
+    }
+  ],
+  "match": [
+    { "term": { "en": "AIP Logic", "zh": "AIP Logic" }, "def": { "en": "No-code builder for LLM-powered functions that can edit the Ontology", "zh": "构建可编辑 Ontology 的 LLM 函数的无代码工具" } },
+    { "term": { "en": "AIP Chatbot Studio", "zh": "AIP Chatbot Studio" }, "def": { "en": "Builds conversational assistants with Ontology data and tools", "zh": "构建带 Ontology 数据和工具的对话式助手" } },
+    { "term": { "en": "Agent Manager", "zh": "Agent Manager" }, "def": { "en": "Inspect agent sessions, context items, events and traces", "zh": "检查智能体的会话、上下文项、事件和追踪" } },
+    { "term": { "en": "AIP Evals", "zh": "AIP Evals" }, "def": { "en": "Test suites that score non-deterministic functions", "zh": "为非确定性函数打分的测试套件" } },
+    { "term": { "en": "AIP Threads", "zh": "AIP Threads" }, "def": { "en": "Ad hoc questions over documents and chatbots, no setup", "zh": "无需配置即可针对文档和聊天机器人临时提问" } },
+    { "term": { "en": "AI FDE", "zh": "AI FDE" }, "def": { "en": "Conversational agent that builds in Foundry on branches", "zh": "在分支上于 Foundry 中构建的对话式智能体" } },
+    { "term": { "en": "Ontology MCP", "zh": "Ontology MCP" }, "def": { "en": "Lets external agents read data and run permitted Actions", "zh": "让外部智能体读取数据并执行被允许的 Action" } },
+    { "term": { "en": "Model Catalog", "zh": "Model Catalog" }, "def": { "en": "Discover, compare and try available LLMs", "zh": "发现、比较和试用可用的 LLM" } }
+  ],
+  "podcast": [
+    { "speaker": "A", "en": "Everyone at work is talking about AI agents. What does Palantir's AIP actually add on top of just using a chatbot?", "zh": "现在公司里人人都在谈 AI 智能体。Palantir 的 AIP 到底比直接用一个聊天机器人多了什么？" },
+    { "speaker": "B", "en": "Picture a brilliant new hire on day one. Smart, fast, great writer. But doesn't know your customers, your rules, and has no badge to open any doors.", "zh": "想象一位入职第一天的天才新员工。聪明、反应快、文笔好。但不认识你的客户，不了解你的规则，也没有能开任何门的工牌。" },
+    { "speaker": "A", "en": "That's every LLM, basically.", "zh": "基本上所有 LLM 都是这样。" },
+    { "speaker": "B", "en": "Right. AIP is the onboarding. It gives the model the Ontology, so it sees work orders and aircraft instead of cryptic tables. It gives it tools, functions and models. And it says: if you want to change anything, you go through an Action.", "zh": "对。AIP 就是入职培训。它把 Ontology 给模型，让模型看到的是工单和飞机，而不是晦涩的表。它给模型工具，也就是函数和模型。还告诉它：想改变任何东西，必须通过 Action。" },
+    { "speaker": "A", "en": "Why does the Action part matter so much?", "zh": "为什么 Action 这部分这么重要？" },
+    { "speaker": "B", "en": "Because an Action has validation, permissions and history. When the AI proposes reassigning a technician, it's the same governed button a human would press. Nothing sneaks in through the back door.", "zh": "因为 Action 有校验、权限和历史记录。当 AI 提议重新分配一位技术员时，它按的是和人一样的受治理的按钮。没有什么能从后门溜进来。" },
+    { "speaker": "A", "en": "Which models can I use?", "zh": "我可以用哪些模型？" },
+    { "speaker": "B", "en": "The docs list providers like xAI, OpenAI, Anthropic, Meta and Google. The exact list changes all the time, so check Model Catalog. Your admin enables model families in Control Panel.", "zh": "文档列出了 xAI、OpenAI、Anthropic、Meta、Google 等提供商。具体清单一直在变，所以去看 Model Catalog。由管理员在 Control Panel 里启用模型系列。" },
+    { "speaker": "A", "en": "Okay, and then I build something in AIP Logic?", "zh": "好，那接下来我在 AIP Logic 里做东西？" },
+    { "speaker": "B", "en": "If it's a repeatable step, yes. Logic is a no-code way to build a function powered by an LLM. Read a letter, look up the patient, check clinic capacity, return a recommendation or even draft an edit to the Ontology.", "zh": "如果是一个可重复的步骤，是的。Logic 是一种用无代码方式构建 LLM 驱动函数的工具。读一封信，查一下病人，看看诊所容量，返回一个建议，甚至起草一个 Ontology 编辑。" },
+    { "speaker": "A", "en": "And chatbots?", "zh": "那聊天机器人呢？" },
+    { "speaker": "B", "en": "That's Chatbot Studio, which used to be called Agent Studio. You build a conversational assistant with Ontology data and tools and drop it into a Workshop app.", "zh": "那是 Chatbot Studio，以前叫 Agent Studio。你用 Ontology 数据和工具构建一个对话式助手，然后放进 Workshop 应用里。" },
+    { "speaker": "A", "en": "I've also heard of Agent Builder.", "zh": "我还听说过 Agent Builder。" },
+    { "speaker": "B", "en": "That's part of the newer Agent Stack, currently in beta. It's built for long tasks. A session can stay open for days, wait for a human to review, then continue. You watch it all in Agent Manager.", "zh": "那是较新的 Agent Stack 的一部分，目前是 beta。它是为长任务设计的。一个会话可以开好几天，等人审核，然后继续。整个过程都可以在 Agent Manager 里看到。" },
+    { "speaker": "A", "en": "So recipe card, waiter, project manager.", "zh": "所以分别是菜谱卡、服务员和项目经理。" },
+    { "speaker": "B", "en": "Exactly. Logic is the recipe card, the chatbot is the waiter, the agent is the project manager with a case file.", "zh": "正是。Logic 是菜谱卡，聊天机器人是服务员，智能体是拿着案卷的项目经理。" },
+    { "speaker": "A", "en": "What about normal users who don't build anything?", "zh": "那些不做开发的普通用户呢？" },
+    { "speaker": "B", "en": "They get Threads, where you drop in PDFs and ask questions, and Assist, the help panel you open with control shift U. Assist answers from documentation and, per the docs, doesn't access your data.", "zh": "他们有 Threads，可以拖入 PDF 然后提问；还有 Assist，就是用 Ctrl Shift U 打开的帮助面板。Assist 根据文档回答，按照文档说法，它不会访问你的数据。" },
+    { "speaker": "A", "en": "And AI FDE? The name sounds dramatic.", "zh": "那 AI FDE 呢？这名字听起来挺夸张的。" },
+    { "speaker": "B", "en": "It's an agent that operates Foundry for you. You say build me a pipeline or add this object type, and it does the work, checks its own result with previews and tests, and puts the change on a branch for you to approve.", "zh": "它是一个替你操作 Foundry 的智能体。你说帮我建一条管道，或者加一个对象类型，它就去做，用预览和测试检查自己的结果，然后把变更放在一个分支上等你批准。" },
+    { "speaker": "A", "en": "Like a junior engineer who opens a pull request.", "zh": "就像一个会提拉取请求的初级工程师。" },
+    { "speaker": "B", "en": "Yes. And it only has your permissions, nothing more.", "zh": "对。而且它只有你的权限，不会多。" },
+    { "speaker": "A", "en": "How do I know the AI is any good before I trust it?", "zh": "在信任 AI 之前，我怎么知道它靠不靠谱？" },
+    { "speaker": "B", "en": "AIP Evals. You build test cases with expected answers, score the outputs, compare models, and run it several times to see the variance, because LLMs aren't deterministic.", "zh": "用 AIP Evals。你建立带期望答案的测试用例，给输出打分，比较模型，再多跑几次看看差异，因为 LLM 不是确定性的。" },
+    { "speaker": "A", "en": "And in production?", "zh": "那上线以后呢？" },
+    { "speaker": "B", "en": "Observability. Success and failure counts, traces across function calls and model calls, token usage, logs. And I'd start with staging. Automate runs the function, but a human approves the edits.", "zh": "靠可观测性。成功和失败次数、横跨函数调用和模型调用的追踪、token 用量、日志。而且我会从暂存开始。Automate 运行函数，但由人批准编辑。" },
+    { "speaker": "A", "en": "Now the big worry. Does my data go off to train someone's model?", "zh": "现在说最大的担心。我的数据会被拿去训练别人的模型吗？" },
+    { "speaker": "B", "en": "The docs say no. Third-party providers don't retain prompts or completions and don't train on them, and that's backed by technical and contractual guarantees. Also the model only reads what the user can read.", "zh": "文档说不会。第三方提供商不保留提示词和补全内容，也不用它们训练，这有技术和合同上的保证。而且模型只能读取用户能读取的内容。" },
+    { "speaker": "A", "en": "Any catch?", "zh": "有什么需要注意的吗？" },
+    { "speaker": "B", "en": "One subtle one. Row and column controls filter what the model reads, but they don't automatically protect what it writes. For outputs you rely on markings. And if you connect an outside agent through Ontology MCP, you're sharing data with that client, so set application restrictions.", "zh": "有一个比较微妙。行列控制过滤的是模型读到的内容，但不会自动保护它写出的内容。输出要靠标记来保护。另外，如果你通过 Ontology MCP 接入外部智能体，就等于把数据分享给了那个客户端，所以要设置应用限制。" },
+    { "speaker": "A", "en": "Last question. How is this different from Databricks or Copilot Studio or UiPath?", "zh": "最后一个问题。这和 Databricks、Copilot Studio 或 UiPath 有什么不同？" },
+    { "speaker": "B", "en": "Databricks is great for data teams building agents on the lakehouse. Copilot Studio is great for productivity inside Microsoft 365. UiPath is great at driving old screens. AIP's sweet spot is operational decisions on integrated data that end in a governed Action.", "zh": "Databricks 很适合数据团队在湖仓上构建智能体。Copilot Studio 很适合 Microsoft 365 里的生产力场景。UiPath 擅长操作老旧界面。AIP 的最佳位置是基于集成数据、以受治理 Action 结束的运营决策。" },
+    { "speaker": "A", "en": "And they can work together?", "zh": "它们可以一起用吗？" },
+    { "speaker": "B", "en": "Often. Databricks feeds Foundry, Copilot Studio calls Palantir Actions through Ontology MCP, and a Palantir Action can kick off a UiPath robot to type the approved change into a legacy system.", "zh": "经常一起用。Databricks 为 Foundry 供数，Copilot Studio 通过 Ontology MCP 调用 Palantir Action，Palantir Action 还能启动 UiPath 机器人，把已批准的变更录入旧系统。" },
+    { "speaker": "A", "en": "Onboard the genius, give her a badge, check her work, then let her loose on the easy stuff.", "zh": "给天才新人做好入职，发工牌，检查她的工作，然后先让她放手做简单的事。" },
+    { "speaker": "B", "en": "That's AIP in one sentence.", "zh": "一句话说清了 AIP。" }
+  ],
+  "apps": ["aip-platform", "llm-models", "model-catalog", "aip-logic", "agent-studio", "agent-builder", "aip-threads", "aip-assist", "ai-fde", "palantir-mcp", "ontology-mcp", "aip-evals", "aip-observability", "automate", "action-types"],
+  "sources": [
+    { "title": "AIP overview", "url": "https://www.palantir.com/docs/foundry/aip/overview/" },
+    { "title": "AIP features", "url": "https://www.palantir.com/docs/foundry/aip/aip-features/" },
+    { "title": "Supported LLMs", "url": "https://www.palantir.com/docs/foundry/aip/supported-llms/" },
+    { "title": "AIP security and privacy", "url": "https://www.palantir.com/docs/foundry/aip/aip-security/" },
+    { "title": "The Agent Stack", "url": "https://www.palantir.com/docs/foundry/aip/agent-stack/" },
+    { "title": "AIP Logic", "url": "https://www.palantir.com/docs/foundry/logic/overview/" },
+    { "title": "AIP Chatbot Studio", "url": "https://www.palantir.com/docs/foundry/chatbot-studio/overview/" },
+    { "title": "Agent Builder", "url": "https://www.palantir.com/docs/foundry/agent-builder/overview/" },
+    { "title": "AIP Evals", "url": "https://www.palantir.com/docs/foundry/aip-evals/overview/" },
+    { "title": "AIP Threads", "url": "https://www.palantir.com/docs/foundry/threads/overview/" },
+    { "title": "AIP Assist", "url": "https://www.palantir.com/docs/foundry/assist/overview/" },
+    { "title": "Ontology and AIP observability", "url": "https://www.palantir.com/docs/foundry/aip-observability/overview/" },
+    { "title": "AI FDE", "url": "https://www.palantir.com/docs/foundry/ai-fde/overview/" },
+    { "title": "Palantir MCP", "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/" },
+    { "title": "Ontology MCP", "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/" },
+    { "title": "Model Catalog", "url": "https://www.palantir.com/docs/foundry/model-catalog/overview/" }
+  ]
+}

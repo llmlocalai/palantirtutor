@@ -1,0 +1,89 @@
+{
+  "id": "aviation-mro",
+  "industry": { "en": "Aviation", "zh": "航空" },
+  "title": { "en": "Airline maintenance and aircraft-on-ground (AOG) recovery", "zh": "航空公司维修与飞机停场（AOG）恢复" },
+  "summary": { "en": "An airline predicts component failures from sensor and fault data, plans maintenance into overnight slots, and when an aircraft is grounded (AOG) finds parts, engineers and a recovery plan in minutes while operations sees the passenger impact.", "zh": "航空公司根据传感器和故障数据预测部件失效，把维修安排进夜间时段；一旦飞机停场（AOG），能在几分钟内找到零件、工程师和恢复方案，同时运控部门看到对旅客的影响。" },
+  "problem": {
+    "en": "**SkyBridge Airlines** flies 180 narrow-body aircraft. Each unplanned AOG event costs tens of thousands of dollars in cancellations, crew overtime and passenger compensation.\n\n- Fault messages and sensor data arrive from aircraft health monitoring; maintenance history lives in the **MRO system** (for example AMOS or TRAX); parts sit in stores at many stations.\n- Maintenance control finds out about a problem when the pilot reports it, then calls stations to locate a part and an engineer.\n- Recurring defects (the same fault deferred again and again) are hard to spot across logbooks.\n\nThe goal: fix more problems before they ground the aircraft, and recover faster when they do.",
+    "zh": "**SkyBridge Airlines** 运营 180 架窄体机。每一次非计划 AOG 事件都会因航班取消、机组加班和旅客赔偿造成数万美元的损失。\n\n- 故障信息和传感器数据来自飞机健康监控系统；维修历史在 **MRO 系统**中（例如 AMOS 或 TRAX）；零件分散存放在许多航站的库房里。\n- 维修控制中心往往要等飞行员报告才知道出了问题，然后再打电话给各航站寻找零件和工程师。\n- 重复性故障（同一故障被一次又一次地保留）很难在各本技术记录本中被发现。\n\n目标是：在问题导致停场之前修复更多问题，并在停场发生时更快恢复。"
+  },
+  "data": [
+    { "name": { "en": "Fault messages and sensor parameters", "zh": "故障信息与传感器参数" }, "system": "Aircraft health monitoring", "via": "data-connection" },
+    { "name": { "en": "Work orders, deferrals, maintenance history", "zh": "工单、保留项、维修历史" }, "system": "MRO system", "via": "data-connection" },
+    { "name": { "en": "Parts stock by station", "zh": "各航站零件库存" }, "system": "Inventory system", "via": "data-connection" },
+    { "name": { "en": "Flight schedule and passenger loads", "zh": "航班计划与旅客载量" }, "system": "Operations control system", "via": "data-connection" },
+    { "name": { "en": "Technical logbook entries (free text)", "zh": "技术记录本条目（自由文本）" }, "system": "Electronic tech log", "via": "data-connection" }
+  ],
+  "objects": [
+    { "name": "Aircraft", "props": ["tail number", "status", "next maintenance slot"], "links": ["Flight", "Component", "Defect"], "actions": ["Declare AOG", "Return to service"] },
+    { "name": "Component", "props": ["part number", "hours since install", "failure risk"], "links": ["Aircraft", "Part Stock"], "actions": ["Schedule replacement"] },
+    { "name": "Defect", "props": ["ATA chapter", "deferred until", "recurrence count"], "links": ["Aircraft", "Work Order"], "actions": ["Defer defect", "Raise work order"] },
+    { "name": "Part Stock", "props": ["station", "quantity", "serviceable"], "links": ["Component"], "actions": ["Ship part to station"] },
+    { "name": "Flight", "props": ["departure", "passengers", "status"], "links": ["Aircraft"], "actions": ["Swap aircraft"] },
+    { "name": "AOG Event", "props": ["station", "start", "estimated release"], "links": ["Aircraft", "Defect", "Flight"], "actions": ["Assign recovery owner"] }
+  ],
+  "steps": [
+    { "app": "data-connection", "title": { "en": "Connect aircraft, MRO and ops data", "zh": "连接飞机、MRO 和运控数据" }, "body": { "en": "Stream health monitoring messages and sync the MRO, inventory and flight schedule systems.", "zh": "流式接入健康监控信息，并同步 MRO、库存和航班计划系统。" } },
+    { "app": "transforms", "title": { "en": "Build component histories", "zh": "构建部件履历" }, "body": { "en": "Transforms join faults, removals and flight hours into a time-series history per component and aircraft; time series properties power trend charts.", "zh": "Transforms 把故障、拆换和飞行小时关联成每个部件和每架飞机的时间序列履历；时间序列属性支撑趋势图表。" } },
+    { "app": "model-studio", "title": { "en": "Predict failures", "zh": "预测失效" }, "body": { "en": "A model trained on past removals scores each component's failure risk for the next 30 days; scores feed a Component property.", "zh": "基于历史拆换记录训练的模型为每个部件计算未来 30 天的失效风险分；分数写入 Component 的属性。" } },
+    { "app": "ontology-manager", "title": { "en": "Model the fleet", "zh": "对机队建模" }, "body": { "en": "Aircraft, Component, Defect, Part Stock, Flight and AOG Event object types are linked, with actions such as Declare AOG, Ship part and Swap aircraft.", "zh": "Aircraft、Component、Defect、Part Stock、Flight 和 AOG Event 对象类型相互链接，并配有 Declare AOG、Ship part 和 Swap aircraft 等动作。" } },
+    { "app": "dynamic-scheduling", "title": { "en": "Plan maintenance slots", "zh": "规划维修时段" }, "body": { "en": "Planners drag high-risk component replacements into overnight hangar slots with Dynamic Scheduling, which checks constraints such as station capability and parts availability.", "zh": "计划员用 Dynamic Scheduling 把高风险部件更换任务拖入夜间机库时段，系统会检查航站能力和零件可用性等约束。" } },
+    { "app": "workshop", "title": { "en": "AOG recovery cockpit", "zh": "AOG 恢复驾驶舱" }, "body": { "en": "When an aircraft is grounded, maintenance control sees nearest serviceable parts, qualified engineers, downstream flights and passengers affected, and can ship a part or swap aircraft in one click.", "zh": "飞机停场时，维修控制中心可以看到最近的可用零件、有资质的工程师、受影响的后续航班和旅客，并一键调运零件或更换执飞飞机。" } }
+  ],
+  "diagram": {
+    "title": { "en": "Predict, plan and recover", "zh": "预测、规划与恢复" },
+    "caption": { "en": "Sensor and maintenance data drive failure predictions and slot planning; when an AOG happens, one cockpit shows parts, people and passenger impact.", "zh": "传感器和维修数据驱动失效预测与时段规划；发生 AOG 时，一个驾驶舱界面就能展示零件、人员和旅客影响。" },
+    "nodes": [
+      { "id": "ahm", "label": { "en": "Aircraft health monitoring", "zh": "飞机健康监控" }, "x": 150, "y": 140, "kind": "data", "app": "data-connection", "note": { "en": "Fault messages, sensors", "zh": "故障信息、传感器" } },
+      { "id": "mro", "label": { "en": "MRO and tech log", "zh": "MRO 与技术记录本" }, "x": 150, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "History, deferrals", "zh": "历史、保留项" } },
+      { "id": "ops", "label": { "en": "Ops control and stores", "zh": "运控与库房" }, "x": 150, "y": 460, "kind": "data", "app": "data-connection", "note": { "en": "Schedule, parts by station", "zh": "航班计划、各站零件" } },
+      { "id": "ts", "label": { "en": "Component histories", "zh": "部件履历" }, "x": 380, "y": 140, "kind": "app", "app": "transforms", "note": { "en": "Time series per part", "zh": "每个零件的时间序列" } },
+      { "id": "ml", "label": { "en": "Failure risk model", "zh": "失效风险模型" }, "x": 380, "y": 300, "kind": "ai", "app": "model-studio", "note": { "en": "30-day risk score", "zh": "30 天风险分" } },
+      { "id": "ont", "label": { "en": "Fleet Ontology", "zh": "机队 Ontology" }, "x": 380, "y": 460, "kind": "app", "app": "ontology", "note": { "en": "Aircraft, Defect, Part, Flight", "zh": "飞机、故障、零件、航班" } },
+      { "id": "sched", "label": { "en": "Dynamic Scheduling", "zh": "Dynamic Scheduling" }, "x": 600, "y": 140, "kind": "app", "app": "dynamic-scheduling", "note": { "en": "Overnight hangar slots", "zh": "夜间机库时段" } },
+      { "id": "aip", "label": { "en": "AIP: troubleshooting aid", "zh": "AIP：排故助手" }, "x": 600, "y": 300, "kind": "ai", "app": "agent-studio", "note": { "en": "Searches manuals and history", "zh": "检索手册与历史" } },
+      { "id": "ws", "label": { "en": "AOG recovery cockpit", "zh": "AOG 恢复驾驶舱" }, "x": 600, "y": 460, "kind": "app", "app": "workshop", "note": { "en": "Parts, engineers, flights", "zh": "零件、工程师、航班" } },
+      { "id": "mcc", "label": { "en": "Maintenance control acts", "zh": "维修控制中心行动" }, "x": 820, "y": 300, "kind": "user", "app": "action-types", "note": { "en": "Ship part, swap aircraft", "zh": "调运零件、更换飞机" } }
+    ],
+    "edges": [
+      { "from": "ahm", "to": "ts" },
+      { "from": "mro", "to": "ts" },
+      { "from": "ops", "to": "ont" },
+      { "from": "ts", "to": "ml", "label": { "en": "features", "zh": "特征" } },
+      { "from": "ml", "to": "ont", "label": { "en": "risk scores", "zh": "风险分" } },
+      { "from": "ts", "to": "ont", "dashed": true },
+      { "from": "ont", "to": "sched" },
+      { "from": "ont", "to": "aip" },
+      { "from": "ont", "to": "ws" },
+      { "from": "aip", "to": "ws", "label": { "en": "likely fix", "zh": "可能的修复方法" }, "dashed": true },
+      { "from": "sched", "to": "mcc", "label": { "en": "planned work", "zh": "计划工作" } },
+      { "from": "ws", "to": "mcc" }
+    ],
+    "groups": [
+      { "label": { "en": "Airline systems", "zh": "航空公司系统" }, "x": 50, "y": 70, "w": 200, "h": 460, "tone": "blue" },
+      { "label": { "en": "Predict and model", "zh": "预测与建模" }, "x": 280, "y": 70, "w": 200, "h": 460, "tone": "brand" },
+      { "label": { "en": "Plan and recover", "zh": "规划与恢复" }, "x": 500, "y": 70, "w": 430, "h": 460, "tone": "brand" }
+    ],
+    "steps": [
+      { "nodes": ["ahm", "mro", "ops"], "text": { "en": "Aircraft data, maintenance records and operations data start in separate systems.", "zh": "飞机数据、维修记录和运控数据起初分散在不同系统中。" } },
+      { "nodes": ["ts", "ml"], "text": { "en": "Component histories feed a model that predicts which parts are likely to fail soon.", "zh": "部件履历输入模型，预测哪些零件可能很快失效。" } },
+      { "nodes": ["ont"], "text": { "en": "The fleet Ontology links aircraft, defects, parts and flights, including risk scores.", "zh": "机队 Ontology 把飞机、故障、零件和航班（包括风险分）链接在一起。" } },
+      { "nodes": ["sched"], "text": { "en": "Planners place high-risk replacements into overnight slots before they cause an AOG.", "zh": "计划员在高风险部件导致 AOG 之前，把更换任务安排进夜间时段。" } },
+      { "nodes": ["aip", "ws"], "text": { "en": "If an AOG happens, the cockpit shows parts, engineers and passenger impact, with AIP suggesting likely fixes.", "zh": "一旦发生 AOG，驾驶舱展示零件、工程师和旅客影响，AIP 给出可能的修复建议。" } },
+      { "nodes": ["mcc"], "text": { "en": "Maintenance control ships a part or swaps aircraft with one governed action.", "zh": "维修控制中心用一个受治理的动作调运零件或更换执飞飞机。" } }
+    ]
+  },
+  "aip": { "en": "An AIP agent helps technicians troubleshoot: given a fault code, it searches past defects on the fleet, the maintenance manual excerpts loaded into the platform and the parts history to suggest the most likely fix, with citations. AIP Logic also classifies free-text tech log entries into ATA chapters and flags recurring defects. Airworthiness decisions remain with certified staff; the agent only proposes.", "zh": "AIP 智能体帮助技术员排故：给定一个故障代码，它会检索机队过往的故障记录、已加载到平台中的维修手册摘录和零件历史，给出最可能的修复方法并附上引用。AIP Logic 还会把自由文本的技术记录本条目归类到 ATA 章节，并标记重复性故障。适航决定始终由持证人员做出；智能体只负责提出建议。" },
+  "outcomes": [
+    { "en": "Fewer unplanned removals as risky components are replaced in planned slots.", "zh": "高风险部件在计划时段内被更换，非计划拆换减少。" },
+    { "en": "AOG recovery time shortens because parts and engineers are found in minutes.", "zh": "零件和工程师能在几分钟内找到，AOG 恢复时间缩短。" },
+    { "en": "Recurring defects are surfaced automatically across the fleet.", "zh": "重复性故障在全机队范围内被自动发现。" },
+    { "en": "Operations and maintenance share one picture of passenger impact.", "zh": "运控与维修共享同一张旅客影响全景图。" }
+  ],
+  "elsewhere": {
+    "databricks": { "en": "Databricks is strong for processing large sensor datasets and training failure models with MLflow. What is harder: slot planning, the AOG cockpit and actions such as shipping a part need a custom application and integration back into MRO and ops systems.", "zh": "Databricks 擅长处理大规模传感器数据，并用 MLflow 训练失效模型。更难的部分是：时段规划、AOG 驾驶舱以及调运零件之类的动作，需要定制应用并回接 MRO 和运控系统。" },
+    "uipath": { "en": "UiPath can automate creating work orders in the MRO system or raising parts requests from emails. What is harder: it does not predict failures or give a fleet-wide view, so it suits execution steps after a decision.", "zh": "UiPath 可以自动化在 MRO 系统中创建工单，或根据邮件发起零件申请。更难的部分是：它无法预测失效，也无法提供全机队视图，因此适合决策之后的执行步骤。" },
+    "others": { "en": "Aircraft manufacturers and MRO vendors offer predictive maintenance services tied to their fleets or systems. AWS (SageMaker, IoT services) can host custom predictive models, but the operational planning layer still has to be built.", "zh": "飞机制造商和 MRO 厂商提供与其机型或系统绑定的预测性维护服务。AWS（SageMaker、IoT 服务）可以承载定制的预测模型，但运营规划层仍需自建。" }
+  },
+  "apps": ["data-connection", "transforms", "model-studio", "ontology-manager", "dynamic-scheduling", "workshop", "agent-studio", "aip-logic", "action-types", "quiver"]
+}

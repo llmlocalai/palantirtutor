@@ -1,0 +1,140 @@
+{
+  "id": "ontology-sdk",
+  "name": "Ontology SDK (OSDK)",
+  "zh": "Ontology SDK（OSDK，本体软件开发工具包）",
+  "category": "devtools",
+  "status": "ga",
+  "level": 2,
+  "audience": ["developer", "app-builder"],
+  "tagline": {
+    "en": "A generated, type-safe library (TypeScript, Python, Java, or any language via OpenAPI) that lets your own code read and write the Ontology as if it were a local backend.",
+    "zh": "一个自动生成、强类型的代码库（TypeScript、Python、Java，或通过 OpenAPI 支持任意语言），让你自己的代码像调用本地后端一样读写 Ontology。"
+  },
+  "analogy": {
+    "en": "Think of the Ontology as a well-run hotel and the OSDK as a personalised key card printed just for your app. The card opens only the rooms (object types, actions, functions) you asked for, and the front desk still checks who is holding it (the user's own permissions). Instead of shouting requests through the lobby (raw REST calls), you swipe and walk in. The analogy stops working in one place: the key card cannot protect what you carry out of the room. Once data is in your app, keeping it safe is your job.",
+    "zh": "把 Ontology 想象成一家管理良好的酒店，而 OSDK 就是专门为你的应用打印的一张定制房卡。这张卡只能打开你申请过的房间（对象类型、Action、Function），而且前台仍会核对持卡人是谁（用户自身的权限）。你不必在大堂里大声喊话（直接调用原始 REST 接口），刷卡就能进门。这个类比只有一处不成立：房卡无法保护你从房间里带出去的东西。数据一旦进入你的应用，保护它就是你自己的责任。"
+  },
+  "what": {
+    "en": "The **Ontology SDK (OSDK)** gives developers access to the Ontology directly from their own development environment. It is published through **npm** (TypeScript), **pip or Conda** (Python), **Maven** (Java), and as an **OpenAPI spec** for any other language.\n\nThe SDK is *generated from your Ontology*: you pick the object types, link types, action types and functions your application needs, and Foundry produces types and methods for exactly that subset. Property names and descriptions travel with the generated code, so you can explore your Ontology from inside your editor with autocomplete.\n\nWith the OSDK, Foundry becomes the backend of a custom application: you query objects at scale, apply actions to write back, call functions and, on AIP-enabled enrollments, run AIP Logic functions. Applications authenticate through OAuth as a public or confidential client.\n\nYou create and manage OSDK applications in **Developer Console**. Typical users are professional developers building React frontends, Python services or Java integrations. The OSDK can also be used inside compute modules to work with ontology objects from a container.",
+    "zh": "**Ontology SDK（OSDK）**让开发者可以直接在自己的开发环境中访问 Ontology。它通过 **npm**（TypeScript）、**pip 或 Conda**（Python）、**Maven**（Java）发布，其他任何语言则可使用 **OpenAPI 规范**。\n\n这个 SDK 是*根据你的 Ontology 生成的*：你挑选应用需要的对象类型、链接类型、Action 类型和 Function，Foundry 就只为这一子集生成类型和方法。属性名称和描述会随生成的代码一起带过来，因此你可以在编辑器里借助自动补全来浏览 Ontology。\n\n借助 OSDK，Foundry 就成了定制应用的后端：你可以大规模查询对象、执行 Action 进行回写、调用 Function，在启用了 AIP 的环境中还可以运行 AIP Logic 函数。应用通过 OAuth 以公共客户端或机密客户端的身份进行认证。\n\n你在 **Developer Console** 中创建和管理 OSDK 应用。典型用户是构建 React 前端、Python 服务或 Java 集成的专业开发者。OSDK 也可以在 compute modules 中使用，让容器内的程序操作本体对象。"
+  },
+  "how": {
+    "en": "Key ideas: the SDK is **scoped** (only the ontology entities you add), **typed** (generated from Ontology metadata) and **governed** (a scoped token plus the user's own permissions).\n\n1. **Create an application** in Developer Console and add the object types, actions and functions it needs.\n2. **Generate and install** the SDK package for your language (npm, pip/Conda, Maven) using the setup page and the auto-generated API documentation.\n3. **Bootstrap** a project with the TypeScript, Python or Java guide, or add the OSDK to an existing TypeScript app.\n4. **Write code** against the generated types. A minimal TypeScript read looks like this:\n\n```ts\nimport { createClient } from \"@osdk/client\";\nimport { Employee } from \"@your-generated-sdk\";\n\nconst client = createClient(foundryUrl, ontologyRid, auth);\nconst result = await client(Employee).fetchPage();\nconst employees = result.data;\n```\n\n5. **Write back** by applying action types, which keep validation, permissions and history inside Foundry.\n6. **Ship**: host the frontend on Foundry through Developer Console, or run it elsewhere; when the Ontology changes, publish a new SDK version and upgrade.\n\nIf you define your Ontology in code, a **SuperRepo** (beta) generates the OSDK locally and regenerates it as definitions change, so you skip republishing an SDK version for every edit. Real-time updates are possible through TypeScript subscriptions or WebSocket subscriptions.",
+    "zh": "核心概念：SDK 是**有范围的**（只包含你添加的本体实体）、**强类型的**（由 Ontology 元数据生成）、**受治理的**（一个限定范围的令牌加上用户自身的权限）。\n\n1. 在 Developer Console 中**创建应用**，添加它需要的对象类型、Action 和 Function。\n2. 借助设置页面和自动生成的 API 文档，为你的语言**生成并安装** SDK 包（npm、pip/Conda、Maven）。\n3. 按照 TypeScript、Python 或 Java 指南**初始化**项目，或把 OSDK 加入已有的 TypeScript 应用。\n4. 基于生成的类型**编写代码**。一个最简单的 TypeScript 读取示例如下：\n\n```ts\nimport { createClient } from \"@osdk/client\";\nimport { Employee } from \"@your-generated-sdk\";\n\nconst client = createClient(foundryUrl, ontologyRid, auth);\nconst result = await client(Employee).fetchPage();\nconst employees = result.data;\n```\n\n5. 通过执行 Action 类型进行**回写**，这样校验、权限和历史记录都保留在 Foundry 内部。\n6. **发布上线**：通过 Developer Console 把前端托管在 Foundry 上，或部署在其他地方；当 Ontology 变化时，发布新的 SDK 版本并升级。\n\n如果你用代码定义 Ontology，**SuperRepo**（beta）会在本地生成 OSDK，并在定义变化时自动重新生成，因此不必每改一次就重新发布 SDK 版本。如需实时更新，可以使用 TypeScript 订阅或 WebSocket 订阅。"
+  },
+  "features": [
+    { "en": "Packages for TypeScript (npm), Python (pip/Conda), Java (Maven), plus an OpenAPI spec for other languages", "zh": "提供 TypeScript（npm）、Python（pip/Conda）、Java（Maven）包，其他语言可用 OpenAPI 规范" },
+    { "en": "Types and methods generated only for the ontology subset your application uses", "zh": "只为应用实际使用的本体子集生成类型和方法" },
+    { "en": "Read objects at scale, apply actions to write back, and call functions and AIP Logic", "zh": "大规模读取对象、执行 Action 回写，并调用 Function 和 AIP Logic" },
+    { "en": "Scoped token combined with the user's own permissions; row and column controls enforced at read time", "zh": "限定范围的令牌与用户自身权限叠加；行级和列级控制在读取时强制执行" },
+    { "en": "Ontology metadata (property names, descriptions) visible in your editor via autocomplete", "zh": "Ontology 元数据（属性名、描述）可在编辑器中通过自动补全查看" },
+    { "en": "Subscriptions to Ontology changes via TypeScript OSDK or WebSocket", "zh": "可通过 TypeScript OSDK 或 WebSocket 订阅 Ontology 变化" },
+    { "en": "Usable inside compute modules and React apps hosted on Foundry", "zh": "可在 compute modules 以及托管在 Foundry 上的 React 应用中使用" }
+  ],
+  "useWhen": {
+    "en": "Use the OSDK when you need a fully custom experience that Workshop cannot give you: a branded React app, a mobile or public-facing frontend, a backend service in Python or Java, or an integration that must read and write ontology objects with Foundry's governance intact.",
+    "zh": "当你需要 Workshop 无法提供的完全定制化体验时，就用 OSDK：例如带品牌风格的 React 应用、移动端或面向公众的前端、用 Python 或 Java 编写的后端服务，或者需要在保留 Foundry 治理能力的前提下读写本体对象的集成。"
+  },
+  "notWhen": {
+    "en": "If a point-and-click app is enough, build it in workshop; it is faster and needs no code maintenance. For bulk data movement (copying whole tables) use data-connection or the dataset APIs instead of looping over objects. For server-side business logic that runs inside Foundry, write functions. To let an outside AI agent use the Ontology, consider ontology-mcp rather than hand-coding a tool layer.",
+    "zh": "如果点选式应用就够用，请在 workshop 中构建，速度更快，也无需维护代码。批量搬运数据（复制整张表）应使用 data-connection 或数据集 API，而不是逐个遍历对象。需要在 Foundry 内部运行的服务端业务逻辑，请编写 functions。若要让外部 AI 智能体使用 Ontology，可以考虑 ontology-mcp，而不是手写一层工具代码。"
+  },
+  "related": [
+    { "id": "developer-console", "why": { "en": "Where you create the application, choose resources and generate the SDK.", "zh": "在这里创建应用、选择资源并生成 SDK。" } },
+    { "id": "osdk-react", "why": { "en": "The most common way to use the TypeScript OSDK: React apps on Foundry.", "zh": "TypeScript OSDK 最常见的用法：基于 Foundry 的 React 应用。" } },
+    { "id": "action-types", "why": { "en": "The governed way the OSDK writes data back to the Ontology.", "zh": "OSDK 向 Ontology 回写数据时所走的受治理通道。" } },
+    { "id": "functions", "why": { "en": "Server-side logic your SDK can call.", "zh": "SDK 可调用的服务端逻辑。" } },
+    { "id": "ontology-mcp", "why": { "en": "Exposes the same application resources to AI agents instead of code.", "zh": "把同一应用的资源开放给 AI 智能体，而不是给代码。" } },
+    { "id": "compute-modules", "why": { "en": "Containers can use the OSDK to work with ontology objects.", "zh": "容器可以用 OSDK 操作本体对象。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "The Databricks SDKs and REST APIs (plus Databricks Connect) give programmatic access to workspaces, jobs, tables and SQL warehouses, and Databricks Apps can host a frontend. The key difference: Databricks SDKs are generic and table-oriented, so your code works with schemas and SQL. The OSDK is generated from *your* business objects, so code reads `Employee` or `Shipment` with typed properties and writes back through governed actions rather than SQL updates.",
+      "zh": "Databricks SDK 和 REST API（以及 Databricks Connect）提供对工作区、作业、表和 SQL 仓库的编程访问，Databricks Apps 则可以托管前端。关键区别在于：Databricks SDK 是通用的、面向表的，代码处理的是表结构和 SQL；而 OSDK 是根据*你自己的*业务对象生成的，代码直接读取带类型属性的 `Employee` 或 `Shipment`，并通过受治理的 Action 回写，而不是执行 SQL 更新。"
+    },
+    "others": {
+      "en": "It resembles an ORM or a generated GraphQL client (for example Prisma or Apollo codegen) pointed at a governed semantic layer, or the Salesforce SDKs that expose typed sObjects. Unlike a plain ORM over Snowflake or Postgres, permissions, markings and action validation are enforced by the platform, not by your code.",
+      "zh": "它类似于指向受治理语义层的 ORM 或自动生成的 GraphQL 客户端（例如 Prisma 或 Apollo codegen），也像暴露强类型 sObject 的 Salesforce SDK。与直接基于 Snowflake 或 Postgres 的普通 ORM 不同，权限、标记（marking）和 Action 校验由平台强制执行，而不是靠你的代码。"
+    }
+  },
+  "example": {
+    "title": { "en": "A courier app for Northwind Freight", "zh": "Northwind Freight 的快递员应用" },
+    "story": {
+      "en": "**Northwind Freight**, a regional logistics firm, already models `Shipment`, `Driver` and `Depot` in its Ontology, and dispatchers use a Workshop app. Drivers, however, need a fast, mobile-friendly web page. A two-person team creates an application in Developer Console, adds only those three object types plus the action `Mark delivered`, and installs the generated TypeScript package.\n\nIn a day they have a React page that lists a driver's shipments with autocomplete-checked property names. Tapping **Delivered** applies the action, so the same validation and audit history that dispatchers rely on apply to the mobile flow. When the Ontology team later adds a `signatureRequired` property, the developers publish a new SDK version and the compiler shows every place that needs updating.",
+      "zh": "区域物流公司 **Northwind Freight** 已经在 Ontology 中建模了 `Shipment`、`Driver` 和 `Depot`，调度员使用的是一个 Workshop 应用。但司机需要一个快速、适合手机的网页。一个两人小组在 Developer Console 中创建了应用，只添加这三个对象类型和 Action `Mark delivered`，然后安装了生成的 TypeScript 包。\n\n一天之内，他们就做出了一个 React 页面，列出司机名下的运单，属性名都经过自动补全校验。点击 **Delivered** 就会执行这个 Action，因此调度员依赖的校验和审计历史同样适用于手机端流程。后来本体团队新增了 `signatureRequired` 属性，开发者发布新的 SDK 版本后，编译器会指出所有需要修改的地方。"
+    }
+  },
+  "aip": {
+    "en": "On AIP-enabled enrollments the OSDK can run AIP Logic functions, so a custom app can call LLM-powered logic with the same typed interface. Palantir MCP can also help AI coding assistants find the right objects and generate OSDK code.",
+    "zh": "在启用了 AIP 的环境中，OSDK 可以运行 AIP Logic 函数，让定制应用用同样的强类型接口调用由 LLM 驱动的逻辑。Palantir MCP 也可以帮助 AI 编程助手找到合适的对象并生成 OSDK 代码。"
+  },
+  "pitfalls": [
+    { "en": "Assuming read-time security follows the data. Row and column controls filter what users can read, but not what your app does with the payload afterwards; pair them with markings for downstream protection.", "zh": "以为读取时的安全控制会跟着数据走。行级和列级控制只过滤用户能读到的内容，管不到你的应用拿到数据之后怎么处理；需要配合标记（marking）来保护下游数据。" },
+    { "en": "Forgetting to publish a new SDK version after the Ontology changes, then wondering why a new property is missing. Regenerate and upgrade the package (or use a SuperRepo for local regeneration).", "zh": "Ontology 变化后忘了发布新的 SDK 版本，然后奇怪为什么新属性不见了。需要重新生成并升级包（或使用 SuperRepo 在本地自动重新生成）。" },
+    { "en": "Writing to backing datasets directly instead of applying actions, which bypasses validation and audit history. Write back through action types.", "zh": "直接写入底层数据集而不是执行 Action，从而绕过了校验和审计历史。应通过 Action 类型回写。" }
+  ],
+  "diagram": {
+    "title": { "en": "Where the OSDK sits", "zh": "OSDK 所处的位置" },
+    "caption": { "en": "Developer Console generates a scoped SDK from the Ontology; your app uses it to read objects and apply actions.", "zh": "Developer Console 从 Ontology 生成限定范围的 SDK；你的应用用它读取对象、执行 Action。" },
+    "nodes": [
+      { "id": "ont", "label": { "en": "Ontology objects & actions", "zh": "本体对象与 Action" }, "x": 140, "y": 300, "kind": "data", "app": "ontology" },
+      { "id": "dc", "label": { "en": "Developer Console", "zh": "Developer Console" }, "x": 380, "y": 160, "kind": "app", "app": "developer-console" },
+      { "id": "sdk", "label": { "en": "Generated OSDK package", "zh": "生成的 OSDK 包" }, "x": 380, "y": 420, "kind": "app", "app": "ontology-sdk" },
+      { "id": "app", "label": { "en": "Your React / Python app", "zh": "你的 React / Python 应用" }, "x": 620, "y": 300, "kind": "app", "app": "osdk-react" },
+      { "id": "user", "label": { "en": "End users", "zh": "最终用户" }, "x": 860, "y": 300, "kind": "user" }
+    ],
+    "edges": [
+      { "from": "ont", "to": "dc", "label": { "en": "pick resources", "zh": "选择资源" } },
+      { "from": "dc", "to": "sdk", "label": { "en": "generate", "zh": "生成" } },
+      { "from": "sdk", "to": "app", "label": { "en": "import", "zh": "导入" } },
+      { "from": "app", "to": "ont", "label": { "en": "read / apply action", "zh": "读取 / 执行 Action" }, "dashed": true },
+      { "from": "user", "to": "app", "label": { "en": "use", "zh": "使用" } }
+    ],
+    "steps": [
+      { "nodes": ["ont", "dc"], "text": { "en": "Choose the object types, actions and functions your app needs in Developer Console.", "zh": "在 Developer Console 中选择应用所需的对象类型、Action 和 Function。" } },
+      { "nodes": ["sdk"], "text": { "en": "Foundry generates a typed SDK for just that subset.", "zh": "Foundry 只为这一子集生成强类型 SDK。" } },
+      { "nodes": ["app"], "text": { "en": "Your code imports the package and gets autocomplete for objects and properties.", "zh": "你的代码导入这个包，获得对象和属性的自动补全。" } },
+      { "nodes": ["user", "app", "ont"], "text": { "en": "Users act in the app; reads respect their permissions and writes go through actions.", "zh": "用户在应用中操作；读取遵循他们的权限，写入则通过 Action。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/ontology-sdk/osdk-overview.png", "caption": { "en": "The Application SDK overview panel in Developer Console.", "zh": "Developer Console 中的应用 SDK 概览面板。" } },
+    { "src": "foundry/ontology-sdk/osdk-demo-app.png", "caption": { "en": "The demo app setup page with example code and documentation.", "zh": "示例应用设置页面，包含示例代码和文档。" } }
+  ],
+  "cards": [
+    { "id": "ontology-sdk-c1", "front": { "en": "What makes the OSDK \"type-safe\"?", "zh": "OSDK 为什么是“类型安全”的？" }, "back": { "en": "Its types and functions are generated from your Ontology's metadata for just the subset your app uses, so the compiler and editor know every object and property.", "zh": "它的类型和函数是根据 Ontology 元数据、只针对应用所用的子集生成的，因此编译器和编辑器知道每一个对象和属性。" } },
+    { "id": "ontology-sdk-c2", "front": { "en": "Which package managers deliver the OSDK?", "zh": "OSDK 通过哪些包管理器发布？" }, "back": { "en": "npm (TypeScript), pip or Conda (Python), Maven (Java), and an OpenAPI spec for any other language.", "zh": "npm（TypeScript）、pip 或 Conda（Python）、Maven（Java），其他语言可用 OpenAPI 规范。" } },
+    { "id": "ontology-sdk-c3", "front": { "en": "Two layers of security on every OSDK call?", "zh": "每次 OSDK 调用都有哪两层安全控制？" }, "back": { "en": "A token scoped to the app's chosen ontology entities, plus the signed-in user's own data permissions.", "zh": "一个仅限于应用所选本体实体的令牌，加上已登录用户自身的数据权限。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A team needs a public-facing, fully branded web app that reads ontology objects and lets users submit changes. Which approach fits best?", "zh": "某团队需要一个面向公众、完全品牌化的网页应用，读取本体对象并允许用户提交修改。哪种方式最合适？" },
+      "options": [
+        { "en": "Build a Contour analysis and share the link", "zh": "构建一个 Contour 分析并分享链接" },
+        { "en": "Build a custom frontend with the OSDK and write back through action types", "zh": "用 OSDK 构建定制前端，并通过 Action 类型回写" },
+        { "en": "Export the backing datasets nightly with Data Connection", "zh": "每晚用 Data Connection 导出底层数据集" },
+        { "en": "Use Palantir MCP to edit object types", "zh": "用 Palantir MCP 编辑对象类型" }
+      ],
+      "answer": 1,
+      "why": { "en": "The OSDK exists for custom apps that treat Foundry as a governed backend; actions keep writes validated and audited. Contour is for analysis, nightly exports lose governance and freshness, and Palantir MCP changes ontology structure, not data.", "zh": "OSDK 正是为把 Foundry 当作受治理后端的定制应用而设计的；Action 确保写入经过校验和审计。Contour 用于分析，夜间导出会丧失治理和时效，Palantir MCP 修改的是本体结构而不是数据。" }
+    },
+    {
+      "q": { "en": "Your OSDK app shows users only rows they may see. A colleague says the data is therefore protected everywhere downstream. What is the accurate response?", "zh": "你的 OSDK 应用只向用户展示他们有权查看的行。同事说数据因此在下游各处都受到保护。准确的回答是什么？" },
+      "options": [
+        { "en": "Correct; object security policies follow the data into any system", "zh": "没错；对象安全策略会跟着数据进入任何系统" },
+        { "en": "Correct, as long as the app is hosted on Foundry", "zh": "没错，只要应用托管在 Foundry 上" },
+        { "en": "Only if the SDK was generated in Python", "zh": "只有当 SDK 是用 Python 生成时才成立" },
+        { "en": "Not quite; read-time controls filter reads, so pair them with markings for downstream protection", "zh": "不完全对；读取时控制只过滤读取，需要配合标记（marking）来保护下游" }
+      ],
+      "answer": 3,
+      "why": { "en": "The docs state that row and column controls are read-time enforcement only; they do not extend to the response payload or what the app does with it. Markings or classification-based controls protect data as it flows on.", "zh": "文档明确指出行级和列级控制只在读取时强制执行，不会延伸到响应载荷或应用对数据的后续处理。标记或基于分级的访问控制才能在数据继续流动时保护它。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/ontology-sdk/overview/",
+  "sources": [
+    { "title": "Ontology SDK overview", "url": "https://www.palantir.com/docs/foundry/ontology-sdk/overview/" },
+    { "title": "Developer toolchain overview", "url": "https://www.palantir.com/docs/foundry/dev-toolchain/overview/" },
+    { "title": "Developer Console overview", "url": "https://www.palantir.com/docs/foundry/developer-console/overview/" },
+    { "title": "SuperRepo overview", "url": "https://www.palantir.com/docs/foundry/superrepo/overview/" }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "energy-grid",
+  "industry": { "en": "Utilities and energy", "zh": "公用事业与能源" },
+  "title": { "en": "Grid outage response and vegetation risk", "zh": "电网停电应对与植被风险" },
+  "summary": { "en": "An electric utility combines grid assets, outage events, weather forecasts and satellite vegetation data on one map to prioritize tree trimming, pre-position crews before storms and restore power faster, with work orders flowing back to the work management system.", "zh": "一家电力公司把电网资产、停电事件、天气预报和卫星植被数据放在一张地图上，用来确定修剪树木的优先级、在风暴前预先部署抢修队伍并更快恢复供电，工单再回流到工作管理系统。" },
+  "problem": {
+    "en": "**Valley Power & Light** serves 1.2 million customers across forested terrain. Trees contacting lines are the leading cause of outages and a wildfire risk.\n\n- Asset data lives in **GIS**, outages in the **outage management system (OMS)**, work in the **work management system**, and vegetation inspections in contractor spreadsheets.\n- Trimming cycles are calendar-based, so crews trim low-risk spans while high-risk spans wait.\n- Before storms, crew staging is based on experience rather than predicted damage.\n\nRegulators want evidence that vegetation spending is risk-based, and customers want faster restoration.",
+    "zh": "**Valley Power & Light** 在林区为 120 万用户供电。树木触碰线路是停电的首要原因，也是山火隐患。\n\n- 资产数据在 **GIS** 中，停电记录在**停电管理系统（OMS）**中，工作在**工作管理系统**中，植被巡检则在承包商的电子表格里。\n- 修剪周期按日历执行，于是队伍在修剪低风险线段，而高风险线段却在排队等待。\n- 风暴来临前，抢修队伍的部署依靠经验，而不是基于预测的损害。\n\n监管机构希望看到植被管理支出是基于风险的证据，用户则希望更快恢复供电。"
+  },
+  "data": [
+    { "name": { "en": "Poles, conductors, spans, circuits", "zh": "电杆、导线、档距、线路" }, "system": "GIS", "via": "data-connection" },
+    { "name": { "en": "Outage events and customer counts", "zh": "停电事件与受影响用户数" }, "system": "Outage management system", "via": "data-connection" },
+    { "name": { "en": "Work orders and crew assignments", "zh": "工单与队伍派工" }, "system": "Work management system", "via": "data-connection" },
+    { "name": { "en": "Satellite and LiDAR vegetation encroachment", "zh": "卫星与激光雷达植被侵入数据" }, "system": "Imagery vendor", "via": "data-connection" },
+    { "name": { "en": "Weather forecasts (wind, precipitation)", "zh": "天气预报（风、降水）" }, "system": "Weather API", "via": "data-connection" }
+  ],
+  "objects": [
+    { "name": "Span", "props": ["circuit", "vegetation clearance", "risk score"], "links": ["Circuit", "Inspection", "Work Order"], "actions": ["Create trim work order"] },
+    { "name": "Circuit", "props": ["customers served", "critical facilities"], "links": ["Span", "Outage"], "actions": [] },
+    { "name": "Outage", "props": ["start", "customers out", "cause", "ETR"], "links": ["Circuit", "Crew"], "actions": ["Assign crew", "Update ETR"] },
+    { "name": "Crew", "props": ["type", "location", "available"], "links": ["Work Order", "Outage"], "actions": ["Stage crew"] },
+    { "name": "Work Order", "props": ["type", "priority", "status"], "links": ["Span", "Crew"], "actions": ["Reprioritize", "Complete work order"] },
+    { "name": "Storm Event", "props": ["forecast wind", "arrival", "predicted outages"], "links": ["Circuit"], "actions": ["Activate storm plan"] }
+  ],
+  "steps": [
+    { "app": "data-connection", "title": { "en": "Connect grid and external data", "zh": "连接电网与外部数据" }, "body": { "en": "Sync GIS, OMS and work management, and pull imagery-derived encroachment and weather forecasts on a schedule.", "zh": "同步 GIS、OMS 和工作管理系统，并按计划拉取基于影像的侵入数据和天气预报。" } },
+    { "app": "transforms", "title": { "en": "Geospatial joins", "zh": "地理空间关联" }, "body": { "en": "Transforms intersect vegetation polygons with conductor spans and attach outage history and wind exposure to each span.", "zh": "Transforms 将植被多边形与导线档距求交，并为每个档距附加停电历史和风暴露程度。" } },
+    { "app": "modeling-objectives", "title": { "en": "Score risk", "zh": "风险评分" }, "body": { "en": "A risk model combining encroachment, species growth, outage history and wind predicts probability of a tree-caused outage per span; it is managed and released through a modeling objective.", "zh": "一个综合侵入程度、树种生长、停电历史和风力的风险模型，预测每个档距发生树木导致停电的概率；通过 modeling objective 进行管理和发布。" } },
+    { "app": "map", "title": { "en": "Risk map", "zh": "风险地图" }, "body": { "en": "The Map application layers spans colored by risk, live outages, crew locations and the storm track so planners see everything geographically.", "zh": "Map 应用把按风险着色的档距、实时停电、队伍位置和风暴路径叠加在一起，让计划员从地理上纵览全局。" } },
+    { "app": "workshop", "title": { "en": "Trim planning and storm apps", "zh": "修剪规划与风暴应对应用" }, "body": { "en": "Vegetation managers create trim work orders for the riskiest spans within budget; during storms, the operations app stages crews near predicted damage and updates estimated restoration times.", "zh": "植被管理人员在预算范围内为风险最高的档距创建修剪工单；风暴期间，运营应用把队伍部署到预测受损区域附近，并更新预计恢复时间。" } },
+    { "app": "automate", "title": { "en": "Trigger storm mode", "zh": "触发风暴模式" }, "body": { "en": "When forecast gusts exceed a threshold over high-risk circuits, Automate creates a Storm Event and notifies operations leaders.", "zh": "当高风险线路上空的预报阵风超过阈值时，Automate 会创建一个 Storm Event 并通知运营负责人。" } }
+  ],
+  "diagram": {
+    "title": { "en": "Risk-based vegetation and storm response", "zh": "基于风险的植被管理与风暴应对" },
+    "caption": { "en": "Grid, imagery and weather data become risk-scored spans on a map; planners trim the riskiest spans and stage crews before storms.", "zh": "电网、影像和天气数据变成地图上带风险评分的档距；计划员优先修剪风险最高的档距，并在风暴前部署队伍。" },
+    "nodes": [
+      { "id": "gis", "label": { "en": "GIS and OMS", "zh": "GIS 与 OMS" }, "x": 150, "y": 140, "kind": "data", "app": "data-connection", "note": { "en": "Assets and outages", "zh": "资产与停电" } },
+      { "id": "img", "label": { "en": "Satellite and LiDAR", "zh": "卫星与激光雷达" }, "x": 150, "y": 300, "kind": "external", "app": "data-connection", "note": { "en": "Vegetation encroachment", "zh": "植被侵入" } },
+      { "id": "wx", "label": { "en": "Weather forecasts", "zh": "天气预报" }, "x": 150, "y": 460, "kind": "external", "app": "data-connection", "note": { "en": "Wind and rain", "zh": "风与降雨" } },
+      { "id": "geo", "label": { "en": "Geospatial transforms", "zh": "地理空间 transforms" }, "x": 380, "y": 140, "kind": "app", "app": "transforms", "note": { "en": "Vegetation x span joins", "zh": "植被与档距关联" } },
+      { "id": "risk", "label": { "en": "Span risk model", "zh": "档距风险模型" }, "x": 380, "y": 300, "kind": "ai", "app": "modeling-objectives", "note": { "en": "Outage probability", "zh": "停电概率" } },
+      { "id": "ont", "label": { "en": "Grid Ontology", "zh": "电网 Ontology" }, "x": 380, "y": 460, "kind": "app", "app": "ontology", "note": { "en": "Span, Circuit, Outage, Crew", "zh": "档距、线路、停电、队伍" } },
+      { "id": "map", "label": { "en": "Map: risk and outages", "zh": "Map：风险与停电" }, "x": 600, "y": 200, "kind": "app", "app": "map", "note": { "en": "Layers and storm track", "zh": "图层与风暴路径" } },
+      { "id": "ws", "label": { "en": "Trim and storm apps", "zh": "修剪与风暴应用" }, "x": 600, "y": 400, "kind": "app", "app": "workshop", "note": { "en": "Plan within budget", "zh": "在预算内规划" } },
+      { "id": "mgr", "label": { "en": "Planner stages crews", "zh": "计划员部署队伍" }, "x": 820, "y": 220, "kind": "user", "app": "action-types", "note": { "en": "Create work, stage crews", "zh": "创建工作、部署队伍" } },
+      { "id": "wms", "label": { "en": "Work management system", "zh": "工作管理系统" }, "x": 820, "y": 420, "kind": "external", "note": { "en": "Receives work orders", "zh": "接收工单" } }
+    ],
+    "edges": [
+      { "from": "gis", "to": "geo" },
+      { "from": "img", "to": "geo" },
+      { "from": "wx", "to": "risk", "label": { "en": "wind", "zh": "风力" } },
+      { "from": "geo", "to": "risk", "label": { "en": "features", "zh": "特征" } },
+      { "from": "risk", "to": "ont", "label": { "en": "risk scores", "zh": "风险分" } },
+      { "from": "geo", "to": "ont", "dashed": true },
+      { "from": "ont", "to": "map" },
+      { "from": "ont", "to": "ws" },
+      { "from": "map", "to": "mgr" },
+      { "from": "ws", "to": "mgr" },
+      { "from": "mgr", "to": "wms", "label": { "en": "work orders", "zh": "工单" } }
+    ],
+    "groups": [
+      { "label": { "en": "Utility and external data", "zh": "电力公司与外部数据" }, "x": 50, "y": 70, "w": 200, "h": 460, "tone": "blue" },
+      { "label": { "en": "Score and model", "zh": "评分与建模" }, "x": 280, "y": 70, "w": 200, "h": 460, "tone": "brand" },
+      { "label": { "en": "Plan and dispatch", "zh": "规划与派工" }, "x": 500, "y": 70, "w": 430, "h": 460, "tone": "brand" }
+    ],
+    "steps": [
+      { "nodes": ["gis", "img", "wx"], "text": { "en": "Internal grid data is combined with external imagery and weather.", "zh": "内部电网数据与外部影像和天气数据结合。" } },
+      { "nodes": ["geo", "risk"], "text": { "en": "Geospatial joins and a risk model give every span a probability of a tree-caused outage.", "zh": "地理空间关联和风险模型为每个档距给出树木导致停电的概率。" } },
+      { "nodes": ["ont", "map"], "text": { "en": "Spans, circuits, outages and crews become objects shown together on a map.", "zh": "档距、线路、停电和队伍成为对象，并在地图上一同呈现。" } },
+      { "nodes": ["ws", "mgr"], "text": { "en": "Planners pick the riskiest spans within budget and stage crews ahead of storms.", "zh": "计划员在预算内挑选风险最高的档距，并在风暴前部署队伍。" } },
+      { "nodes": ["wms"], "text": { "en": "Work orders flow to the work management system for execution in the field.", "zh": "工单流转到工作管理系统，由现场执行。" } }
+    ]
+  },
+  "aip": { "en": "AIP agents summarize contractor inspection notes and photos into structured findings attached to spans, and during storms draft customer and regulator updates from live Outage objects. An AIP-powered assistant in the storm app answers \"which critical facilities are still out on circuit 14 and when is the crew arriving?\". Planners still approve every work order and crew move.", "zh": "AIP 智能体把承包商的巡检记录和照片总结成附加在档距上的结构化发现，并在风暴期间根据实时 Outage 对象起草给用户和监管机构的更新通报。风暴应用中由 AIP 驱动的助手可以回答「14 号线路上还有哪些关键设施停电，抢修队伍什么时候到？」。每一个工单和队伍调动仍需计划员批准。" },
+  "outcomes": [
+    { "en": "Trim budget goes to the spans most likely to cause outages, with evidence for regulators.", "zh": "修剪预算投向最可能导致停电的档距，并为监管机构提供依据。" },
+    { "en": "Crews are staged before storms, shortening restoration times.", "zh": "风暴前完成队伍部署，缩短恢复时间。" },
+    { "en": "One shared map for vegetation, operations and customer communications.", "zh": "植被管理、运营和客户沟通共享同一张地图。" },
+    { "en": "Faster, more accurate estimated restoration times.", "zh": "预计恢复时间更快、更准确。" }
+  ],
+  "elsewhere": {
+    "databricks": { "en": "Databricks handles large imagery-derived and geospatial datasets well (with spatial SQL and Spark) and is a good place to train the risk model. What is harder: the interactive operations map with actions, work order creation and storm workflows require a separate GIS or custom app.", "zh": "Databricks 擅长处理大规模影像衍生数据和地理空间数据（借助空间 SQL 和 Spark），也是训练风险模型的好地方。更难的部分是：带动作的交互式运营地图、工单创建和风暴应对工作流需要单独的 GIS 或定制应用。" },
+    "uipath": { "en": "UiPath can automate creating work orders from approved lists and copying outage updates into customer notification tools. What is harder: it does not provide geospatial risk analysis or the planning view.", "zh": "UiPath 可以根据批准的清单自动创建工单，并把停电更新复制到客户通知工具中。更难的部分是：它不提供地理空间风险分析或规划视图。" },
+    "others": { "en": "GIS platforms such as Esri ArcGIS excel at mapping and spatial analysis and are often connected to Foundry. Specialist vegetation management vendors provide risk models. Power BI can show maps, but cannot run the dispatch workflow.", "zh": "Esri ArcGIS 等 GIS 平台擅长制图和空间分析，常与 Foundry 对接。专业植被管理厂商提供风险模型。Power BI 能展示地图，但无法运行派工工作流。" }
+  },
+  "apps": ["data-connection", "transforms", "modeling-objectives", "map", "ontology-manager", "workshop", "automate", "action-types", "agent-studio"]
+}

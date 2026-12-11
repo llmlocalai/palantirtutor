@@ -1,0 +1,139 @@
+{
+  "id": "functions",
+  "name": "Functions",
+  "zh": "Functions（函数）",
+  "category": "ontology",
+  "status": "ga",
+  "level": 2,
+  "audience": ["developer", "app-builder", "data-scientist"],
+  "tagline": {
+    "en": "Server-side TypeScript or Python logic that reads objects, follows links, computes answers and makes Ontology edits, fast enough to run live inside apps.",
+    "zh": "服务器端的 TypeScript 或 Python 逻辑：读取对象、遍历链接、计算结果并执行 Ontology 编辑，速度足以在应用中实时运行。"
+  },
+  "analogy": {
+    "en": "If objects are the nouns and actions the verbs, functions are the brain that does the thinking in between. Picture a hospital pharmacist: given a patient (an object) and their linked prescriptions, she calculates a safe dose, flags interactions, or prepares a set of changes for the doctor to approve. The analogy stops working because a function answers in milliseconds, on demand, every time an app asks, and the same function can power a table column, a chart, an action and an AI agent.",
+    "zh": "如果说对象是名词、操作是动词，那么函数就是在两者之间进行思考的大脑。想象一位医院药剂师：拿到一位病人（一个对象）及其关联的处方后，她会计算安全剂量、标记药物相互作用，或者准备一组改动供医生批准。这个比喻的局限在于：函数能在毫秒级按需响应，每次应用请求时都会运行，而且同一个函数可以同时支撑表格列、图表、操作和 AI 智能体。"
+  },
+  "what": {
+    "en": "**Functions** let code authors write logic that runs quickly in operational contexts such as dashboards and applications. The code runs **server-side in an isolated environment**, and it has first-class support for the Ontology: reading properties of object types, traversing links, and making Ontology edits.\n\nSupported languages are **TypeScript** (v1 and v2) and **Python**. There is also **Ontology SQL** for reusable, parameterized, read-only queries over objects.\n\nCommon uses from the docs:\n\n- Return object sets or variable values to **Workshop**.\n- Compute **function-backed columns** in a Workshop object table.\n- Aggregate values for **charts** in Workshop or custom metrics in **Quiver**.\n- Express a complex edit that updates many objects through a **function-backed action**.\n- Query external systems to enrich objects (external functions).\n- **Stream** results incrementally, for example from language models.\n- Run Python functions as a sidecar in **Pipeline Builder**.\n\nFunctions are written in Code Repositories (or VS Code workspaces), published with versions, and appear in Ontology Manager as function types that apps reference.",
+    "zh": "**Functions（函数）** 让代码作者编写可以在仪表盘、应用等运营场景中快速执行的逻辑。代码在 **服务器端的隔离环境** 中运行，并对 Ontology 提供一流支持：读取对象类型的属性、遍历链接以及执行 Ontology 编辑。\n\n支持的语言有 **TypeScript**（v1 和 v2）和 **Python**。此外还有 **Ontology SQL**，用于编写可复用、带参数、只读的对象查询。\n\n文档中列出的常见用途：\n\n- 向 **Workshop** 返回对象集或变量值。\n- 在 Workshop 对象表中计算 **function-backed column（函数支撑列）**。\n- 为 Workshop **图表** 聚合数值，或在 **Quiver** 中计算自定义指标。\n- 通过 **function-backed action（函数支撑的操作）** 表达更新大量对象的复杂编辑。\n- 查询外部系统以丰富对象（external functions）。\n- 以 **流式** 方式逐步返回结果，例如来自语言模型的输出。\n- 在 **Pipeline Builder** 中以 sidecar 方式运行 Python 函数。\n\n函数在 Code Repositories（或 VS Code workspaces）中编写，带版本发布，并以 function type 的形式出现在 Ontology Manager 中，供各个应用引用。"
+  },
+  "how": {
+    "en": "Think of three kinds of function by what they return:\n\n- **Read functions** return a value, a table of values or an object set (for example 'the five riskiest suppliers').\n- **Edit functions** (Ontology edit functions) return a set of proposed edits: create, update or delete objects and links. They only take effect when run through a **function-backed action**, which keeps edits governed.\n- **Query-style functions** such as Ontology SQL are read-only by design.\n\nTypical workflow:\n\n1. **Create a functions repository** in Code Repositories (TypeScript or Python) and import the object types you need.\n2. **Write the logic**: search and filter object sets, traverse links (`order → customer`), aggregate, call a model or an external API.\n3. **Unit test** with stub objects and preview the function on real data.\n4. **Publish** a version. The function appears in Ontology Manager with its version history and the apps that use each version.\n5. **Use it**: bind it in Workshop (variables, function-backed columns, charts), back an action type, call it from Quiver, Slate, Automate, AIP Logic or the OSDK.\n6. **Monitor** usage and errors in the function's Observability tab and upgrade consumers when you release new versions.",
+    "zh": "可以按返回内容把函数分为三类：\n\n- **读取函数**：返回一个值、一组值或一个对象集（例如“风险最高的五家供应商”）。\n- **编辑函数**（Ontology edit function）：返回一组拟议的编辑——创建、更新或删除对象和链接。只有通过 **函数支撑的操作** 执行时，这些编辑才会生效，从而保证编辑受控。\n- **查询型函数**：例如 Ontology SQL，按设计就是只读的。\n\n典型工作流程：\n\n1. 在 Code Repositories 中 **创建函数仓库**（TypeScript 或 Python），并导入所需的对象类型。\n2. **编写逻辑**：搜索和筛选对象集，遍历链接（`order → customer`），做聚合，调用模型或外部 API。\n3. 用 stub 对象进行 **单元测试**，并在真实数据上预览函数结果。\n4. **发布** 一个版本。函数会出现在 Ontology Manager 中，附带版本历史以及每个版本被哪些应用使用。\n5. **使用它**：在 Workshop 中绑定（变量、函数支撑列、图表），作为操作类型的逻辑，或从 Quiver、Slate、Automate、AIP Logic 或 OSDK 调用。\n6. 在函数的 Observability 标签页中 **监控** 使用情况和错误，发布新版本后升级各个调用方。"
+  },
+  "features": [
+    { "en": "TypeScript v1, TypeScript v2 and Python, plus read-only Ontology SQL functions.", "zh": "支持 TypeScript v1、TypeScript v2 和 Python，以及只读的 Ontology SQL 函数。" },
+    { "en": "First-class Ontology APIs: search object sets, read properties, traverse links, aggregate.", "zh": "一流的 Ontology API：搜索对象集、读取属性、遍历链接、做聚合。" },
+    { "en": "Ontology edit functions that power function-backed actions across many objects.", "zh": "Ontology 编辑函数，可支撑跨大量对象的函数支撑操作。" },
+    { "en": "Function-backed columns and chart aggregations in Workshop.", "zh": "Workshop 中的函数支撑列和图表聚合。" },
+    { "en": "External calls to enrich objects and streaming outputs for LLM experiences.", "zh": "调用外部系统以丰富对象，并支持面向 LLM 体验的流式输出。" },
+    { "en": "Versioning, usage history and Observability metrics in Ontology Manager.", "zh": "在 Ontology Manager 中提供版本管理、使用历史和 Observability 指标。" },
+    { "en": "Unit testing with stub objects inside the repository.", "zh": "在仓库内使用 stub 对象进行单元测试。" }
+  ],
+  "useWhen": {
+    "en": "Use functions when an app needs logic computed live on objects (a risk score, a recommendation, a custom aggregation), when an edit is too complex for declarative action rules, or when you want one piece of business logic reused across Workshop, actions, Quiver and AI.",
+    "zh": "当应用需要在对象上实时计算逻辑（风险评分、推荐、自定义聚合），当编辑过于复杂、无法用声明式操作规则表达，或者你希望同一段业务逻辑在 Workshop、操作、Quiver 和 AI 之间复用时，就应该使用函数。"
+  },
+  "notWhen": {
+    "en": "Heavy batch processing of large datasets belongs in transforms or pipeline-builder, not in a function that runs per request. Simple edits are easier as declarative rules in action-types. If you want LLM logic without code, try aip-logic. For long-running containers in any language, consider compute-modules.",
+    "zh": "大规模数据集的重度批处理应放在 transforms 或 pipeline-builder 中，而不是放进按请求运行的函数里。简单的编辑用 action-types 中的声明式规则更容易。若想无代码地编写 LLM 逻辑，可以试试 aip-logic。若需要用任意语言运行长时间的容器，可以考虑 compute-modules。"
+  },
+  "related": [
+    { "id": "action-types", "why": { "en": "Function-backed actions apply edits a function computes.", "zh": "函数支撑的操作会应用函数计算出的编辑。" } },
+    { "id": "code-repositories", "why": { "en": "Where function code is written, tested and published.", "zh": "编写、测试和发布函数代码的地方。" } },
+    { "id": "workshop", "why": { "en": "Consumes functions as variables, columns and chart layers.", "zh": "以变量、列和图表层的形式消费函数。" } },
+    { "id": "aip-logic", "why": { "en": "No-code builder for LLM-powered functions.", "zh": "构建 LLM 驱动函数的无代码工具。" } },
+    { "id": "ontology-sdk", "why": { "en": "External apps can call published functions through the OSDK.", "zh": "外部应用可以通过 OSDK 调用已发布的函数。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Unity Catalog functions (SQL or Python UDFs registered in the catalog) are the closest match: governed, reusable logic. The difference is that Foundry functions natively take objects and object sets, traverse links, return edits for governed actions, and plug straight into apps. Databricks UDFs operate on tables and columns, and there is no built-in path from a UDF to a governed write-back action.",
+      "zh": "Unity Catalog functions（在目录中注册的 SQL 或 Python UDF）是最接近的对应物：受治理、可复用的逻辑。区别在于，Foundry 函数原生接受对象和对象集作为输入，可以遍历链接，可以为受控操作返回编辑，并能直接接入应用。Databricks UDF 作用于表和列，也没有从 UDF 到受控写回操作的内置路径。"
+    },
+    "others": {
+      "en": "Similar to AWS Lambda or Azure Functions (serverless code), but with the data model, security and app bindings already wired in. Salesforce Apex and ServiceNow script includes are closer in spirit, as server-side logic over platform records. Snowflake UDFs and stored procedures run over tables rather than business objects.",
+      "zh": "类似 AWS Lambda 或 Azure Functions（无服务器代码），但数据模型、安全和应用绑定都已预先接好。Salesforce Apex 和 ServiceNow script include 在理念上更接近，都是基于平台记录的服务器端逻辑。Snowflake 的 UDF 和存储过程作用于表，而不是业务对象。"
+    }
+  },
+  "example": {
+    "title": { "en": "A live supplier risk score", "zh": "实时的供应商风险评分" },
+    "story": {
+      "en": "**Northwind Electronics** procurement analysts wanted each `Supplier` ranked by risk while they browsed. A developer wrote a TypeScript function that takes an object set of suppliers, follows links to their `Purchase Orders` and `Quality Incidents`, and returns a score per supplier. In Workshop it became a function-backed column, sortable like any property. A second edit function, *Place Supplier on Watch*, creates a `Watch Item` object and updates the supplier's status; the team exposed it through a function-backed action so it is validated and logged. When the scoring formula changed, the developer published a new version and upgraded the app from the usage history in Ontology Manager.",
+      "zh": "**Northwind Electronics** 的采购分析师希望在浏览时就能看到每个 `Supplier（供应商）` 的风险排名。一位开发者编写了一个 TypeScript 函数：输入供应商对象集，沿链接找到它们的 `Purchase Orders（采购订单）` 和 `Quality Incidents（质量事件）`，为每个供应商返回一个评分。在 Workshop 中，它成为一个函数支撑列，可以像普通属性一样排序。第二个编辑函数 *Place Supplier on Watch（将供应商列入观察）* 会创建一个 `Watch Item` 对象并更新供应商状态；团队通过函数支撑的操作发布它，从而保证校验和日志记录。评分公式调整后，开发者发布了新版本，并通过 Ontology Manager 中的使用历史升级了应用。"
+    }
+  },
+  "aip": {
+    "en": "Functions can call language models through supported integrations and stream results for chat-like experiences. AIP Logic produces no-code LLM-powered functions that behave like other functions, and AIP agents can use functions as tools.",
+    "zh": "函数可以通过受支持的集成调用语言模型，并以流式方式返回结果，用于类聊天体验。AIP Logic 可以无代码地生成由 LLM 驱动的函数，其行为与其他函数一致；AIP 智能体也可以把函数当作工具使用。"
+  },
+  "pitfalls": [
+    { "en": "Expecting an edit function to change data on its own. Edits only apply when the function backs an action that a user, automation or agent submits.", "zh": "以为编辑函数自己就能修改数据。只有当函数支撑的操作被用户、自动化或智能体提交时，编辑才会生效。" },
+    { "en": "Loading huge object sets into memory in a function. Filter and aggregate with the object set APIs instead, so the backend does the heavy lifting.", "zh": "在函数中把巨大的对象集加载到内存里。应使用对象集 API 进行筛选和聚合，让后端承担繁重计算。" },
+    { "en": "Publishing a new version and assuming apps pick it up. Consumers reference specific versions; use the usage history to upgrade them.", "zh": "发布新版本后就以为应用会自动采用。调用方引用的是特定版本；请通过使用历史来升级它们。" },
+    { "en": "Rebuilding pipeline logic in functions. Precompute heavy, stable values in a pipeline and keep functions for live, contextual logic.", "zh": "在函数中重建管道逻辑。繁重且稳定的值应在管道中预先计算，函数留给实时、依赖上下文的逻辑。" }
+  ],
+  "diagram": {
+    "title": { "en": "One function, many consumers", "zh": "一个函数，多个调用方" },
+    "caption": { "en": "Functions read the Ontology and serve apps, actions and AI.", "zh": "函数读取 Ontology，并为应用、操作和 AI 提供服务。" },
+    "nodes": [
+      { "id": "repo", "label": { "en": "Code Repositories", "zh": "Code Repositories" }, "x": 120, "y": 300, "kind": "app", "app": "code-repositories", "note": { "en": "Write, test, publish versions.", "zh": "编写、测试、发布版本。" } },
+      { "id": "fn", "label": { "en": "Published function", "zh": "已发布的函数" }, "x": 360, "y": 300, "kind": "app", "app": "functions", "note": { "en": "Runs server-side, isolated.", "zh": "在服务器端隔离运行。" } },
+      { "id": "onto", "label": { "en": "Objects and links", "zh": "对象与链接" }, "x": 360, "y": 120, "kind": "data", "app": "ontology", "note": { "en": "Read properties, traverse links.", "zh": "读取属性、遍历链接。" } },
+      { "id": "ws", "label": { "en": "Workshop columns, charts", "zh": "Workshop 列和图表" }, "x": 640, "y": 160, "kind": "app", "app": "workshop" },
+      { "id": "act", "label": { "en": "Function-backed action", "zh": "函数支撑的操作" }, "x": 640, "y": 300, "kind": "app", "app": "action-types", "note": { "en": "Applies the edits it returns.", "zh": "应用函数返回的编辑。" } },
+      { "id": "ai", "label": { "en": "AIP agents and Logic", "zh": "AIP 智能体与 Logic" }, "x": 640, "y": 440, "kind": "ai", "app": "aip-logic" }
+    ],
+    "edges": [
+      { "from": "repo", "to": "fn", "label": { "en": "publish", "zh": "发布" } },
+      { "from": "onto", "to": "fn", "label": { "en": "reads", "zh": "读取" } },
+      { "from": "fn", "to": "ws", "label": { "en": "values", "zh": "数值" } },
+      { "from": "fn", "to": "act", "label": { "en": "edits", "zh": "编辑" } },
+      { "from": "fn", "to": "ai", "label": { "en": "tool", "zh": "工具" } }
+    ],
+    "steps": [
+      { "nodes": ["repo"], "text": { "en": "Write and unit-test the logic in a functions repository.", "zh": "在函数仓库中编写逻辑并进行单元测试。" } },
+      { "nodes": ["fn", "onto"], "text": { "en": "The published function reads objects and follows links on demand.", "zh": "已发布的函数按需读取对象并遍历链接。" } },
+      { "nodes": ["ws"], "text": { "en": "Workshop shows its results as columns, charts or object sets.", "zh": "Workshop 以列、图表或对象集的形式展示结果。" } },
+      { "nodes": ["act"], "text": { "en": "Edit functions change data only through a function-backed action.", "zh": "编辑函数只能通过函数支撑的操作来修改数据。" } },
+      { "nodes": ["ai"], "text": { "en": "AI agents and AIP Logic can call the same function as a tool.", "zh": "AI 智能体和 AIP Logic 可以把同一个函数当作工具调用。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/ontology-manager/oma-user-interface-function-type.png", "caption": { "en": "The function type view in Ontology Manager, with versions and usage history.", "zh": "Ontology Manager 中的 function type 视图，显示版本和使用历史。" } }
+  ],
+  "cards": [
+    { "id": "functions-c1", "front": { "en": "Which languages can Foundry functions be written in?", "zh": "Foundry 函数可以用哪些语言编写？" }, "back": { "en": "TypeScript (v1 and v2) and Python; Ontology SQL for read-only queries.", "zh": "TypeScript（v1 和 v2）和 Python；只读查询可用 Ontology SQL。" } },
+    { "id": "functions-c2", "front": { "en": "How does an Ontology edit function actually change data?", "zh": "Ontology 编辑函数如何真正修改数据？" }, "back": { "en": "It returns edits that are applied when a function-backed action is submitted.", "zh": "它返回一组编辑，在函数支撑的操作被提交时才会应用。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A Workshop table of maintenance tickets needs an 'Urgency' column calculated live from each ticket's linked asset and SLA. What is the best fit?", "zh": "某 Workshop 维修工单表需要一个“紧急程度”列，根据每张工单关联的资产和 SLA 实时计算。最合适的方案是什么？" },
+      "options": [
+        { "en": "A new property added by editing the backing dataset by hand", "zh": "手工编辑底层数据集来添加一个新属性" },
+        { "en": "A Foundry Rules rule that writes a static category nightly", "zh": "用 Foundry Rules 规则每晚写入一个静态分类" },
+        { "en": "An Object Explorer saved exploration", "zh": "Object Explorer 中保存的一次探索" },
+        { "en": "A function-backed column powered by a function", "zh": "由函数支撑的函数支撑列" }
+      ],
+      "answer": 3,
+      "why": { "en": "Function-backed columns compute derived values on the fly from objects and links. Editing datasets by hand is ungoverned, a nightly rule is not live, and a saved exploration does not add columns to a Workshop table.", "zh": "函数支撑列可以根据对象和链接即时计算派生值。手工编辑数据集不受治理，每晚运行的规则不是实时的，而保存的探索也不会给 Workshop 表添加列。" }
+    },
+    {
+      "q": { "en": "Which job is a poor fit for a function?", "zh": "下列哪项工作不适合用函数来做？" },
+      "options": [
+        { "en": "Returning the top ten at-risk customers to a dashboard", "zh": "向仪表盘返回风险最高的十位客户" },
+        { "en": "Nightly joining and cleaning of billions of raw sensor rows", "zh": "每晚对数十亿行原始传感器数据进行连接和清洗" },
+        { "en": "Computing the edits for a complex multi-object action", "zh": "为一个复杂的多对象操作计算编辑" },
+        { "en": "Calling an external API to enrich an object on demand", "zh": "按需调用外部 API 来丰富某个对象" }
+      ],
+      "answer": 1,
+      "why": { "en": "Functions are built for quick, operational logic per request. Large batch transformations belong in pipelines (Pipeline Builder or transforms). The other three are documented function use cases.", "zh": "函数是为按请求快速执行的运营逻辑而设计的。大规模批量转换应放在管道中（Pipeline Builder 或 transforms）。其余三项都是文档列出的函数用例。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/functions/overview/",
+  "sources": [
+    { "title": "Functions overview", "url": "https://www.palantir.com/docs/foundry/functions/overview/" },
+    { "title": "Ontology core concepts", "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/" },
+    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+  ]
+}

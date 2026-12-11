@@ -1,0 +1,131 @@
+{
+  "id": "data-lineage",
+  "name": "Data Lineage",
+  "zh": "Data Lineage（数据血缘）",
+  "category": "data",
+  "status": "ga",
+  "level": 1,
+  "audience": ["data-engineer", "analyst", "business", "admin"],
+  "tagline": {
+    "en": "An interactive map of how data flows through Foundry: see where any dataset comes from, what depends on it, and whether the pipeline is healthy and up to date.",
+    "zh": "展示数据如何在 Foundry 中流动的交互式地图：看清任意 dataset 从哪里来、谁依赖它，以及管道是否健康、是否最新。"
+  },
+  "analogy": {
+    "en": "Data Lineage is a subway map for your data. Each station is a dataset, each line is the logic that carries data from one station to the next, and you can trace any journey back to where it began or forward to every stop it reaches. You can recolor the map to show which stations are delayed. Unlike a printed subway map, this one redraws itself automatically every time a pipeline changes, because it is generated from the builds themselves rather than drawn by hand.",
+    "zh": "Data Lineage 就是数据的地铁线路图。每个车站是一个 dataset，每条线路是把数据从一站运到下一站的逻辑，你可以把任何一段旅程向前追溯到起点，或向后追踪到它经过的每一站。你还可以给地图重新着色，显示哪些车站晚点了。与印刷的地铁图不同，这张图会在管道每次变化时自动重绘，因为它由构建本身生成，而不是靠人手工绘制。"
+  },
+  "what": {
+    "en": "**Data Lineage** is an interactive tool that gives a holistic view of how data flows through the Foundry platform. It draws a graph where nodes are datasets and other resources and edges show which logic produced what.\n\nWith it you can:\n- **Find and discover** datasets by searching Project, table and column names, or by clicking through Projects.\n- **Explore pipelines**: expand or hide ancestors and descendants, view attributes of a group of tables at once, and **color** the graph, for example to highlight out-of-date tables or health check status.\n- **Drill into details** such as schema, when a dataset was last built, and the code that generated it.\n- **Collaborate** by saving **pipeline snapshots** to share with teammates.\n\nBecause Foundry's build system records every input and output of every transform, lineage is captured automatically rather than documented by hand. Data engineers use it daily to debug and plan changes, analysts use it to understand where a number came from, and governance teams use it for impact analysis, for example seeing the effect of marking changes. Data Lineage covers the data layer; Workflow Lineage plays a similar role for Ontology and AIP workflows.",
+    "zh": "**Data Lineage** 是一个交互式工具，全面展示数据如何在 Foundry 平台中流动。它绘制一张图：节点是 dataset 及其他资源，边表示哪段逻辑产出了什么。\n\n借助它你可以：\n- **查找和发现** dataset：按 Project、表名和列名搜索，或逐层点击浏览 Project。\n- **探索管道**：展开或隐藏上游和下游，一次查看一组表的属性，并为图 **着色**，例如突出显示过期的表或 health check 状态。\n- **深入查看细节**，例如结构、最近一次构建的时间，以及生成该数据的代码。\n- **协作**：保存 **管道快照（pipeline snapshot）** 分享给同事。\n\n由于 Foundry 的构建系统会记录每个 transform 的所有输入和输出，血缘是自动捕获的，而不是靠人手工记录。数据工程师每天用它调试和规划变更，分析师用它弄清某个数字从何而来，治理团队用它做影响分析，例如查看 marking 变更带来的影响。Data Lineage 覆盖的是数据层；对 Ontology 和 AIP 工作流，Workflow Lineage 承担类似的角色。"
+  },
+  "how": {
+    "en": "A typical session:\n1. **Search** for a dataset by name or column, or open Data Lineage from a dataset's page.\n2. **Expand** ancestors to walk upstream toward the raw synced data, or descendants to walk downstream toward Ontology objects and applications.\n3. **Color** nodes by a property, such as staleness (out-of-date compared to inputs), last build status or health check status, to spot trouble at a glance.\n4. **Select a node** to see its schema, last build time and the code or Pipeline Builder logic that produced it.\n5. **Act on a selection**: select several datasets (Ctrl or Cmd click), right-click and choose **Add health check** to apply one check to all of them; trigger builds; or open a schedule and view **Metrics > Health**.\n6. **Turn on the Data Health tab** at the bottom (in Settings) to list checks and statuses for all datasets on the graph.\n7. **Save a snapshot** of the graph to share a specific view of the pipeline with your team, for example during an incident review.\n\nTwo questions lineage answers well: **impact analysis** (if I change this column, what breaks downstream?) and **root cause analysis** (this dashboard number looks wrong; which upstream step changed?).",
+    "zh": "典型的使用过程：\n1. 按名称或列名 **搜索** dataset，或从 dataset 页面打开 Data Lineage。\n2. **展开** 上游，向原始同步数据方向回溯；或展开下游，向 Ontology 对象和应用方向追踪。\n3. 按某个属性给节点 **着色**，例如是否过期（相对输入已过时）、最近构建状态或 health check 状态，一眼发现问题。\n4. **选中节点**，查看其结构、最近构建时间以及产生它的代码或 Pipeline Builder 逻辑。\n5. **对选中项操作**：选中多个 dataset（按住 Ctrl 或 Cmd 点击），右键选择 **Add health check**，把同一个检查应用到所有选中项；触发构建；或打开某个 schedule 查看 **Metrics > Health**。\n6. 在设置中 **打开底部的 Data Health 标签页**，列出图中所有 dataset 的检查及其状态。\n7. **保存快照**，与团队分享管道的某个特定视图，例如在事故复盘时使用。\n\n血缘最擅长回答两个问题：**影响分析**（如果我修改这一列，下游哪些地方会出问题？）和 **根因分析**（这个看板数字看起来不对，是上游哪一步发生了变化？）。"
+  },
+  "features": [
+    { "en": "Search datasets by Project, table and column names, or browse Projects", "zh": "按 Project、表名和列名搜索 dataset，或浏览 Project" },
+    { "en": "Expand or hide ancestors and descendants of any dataset", "zh": "展开或隐藏任意 dataset 的上游和下游" },
+    { "en": "Color the graph by properties such as out-of-date status or health", "zh": "按过期状态、健康状况等属性为图着色" },
+    { "en": "Drill into schema, last build time and the code that produced a dataset", "zh": "深入查看结构、最近构建时间以及产出 dataset 的代码" },
+    { "en": "View attributes of a group of tables at once", "zh": "一次查看一组表的属性" },
+    { "en": "Bulk-add the same health check to many selected datasets", "zh": "为多个选中的 dataset 批量添加同一个 health check" },
+    { "en": "Share pipeline snapshots with teammates", "zh": "与同事分享管道快照" }
+  ],
+  "useWhen": {
+    "en": "Use Data Lineage when you need to understand a pipeline end to end: tracing a wrong number to its source, checking what a schema change will break, finding stale datasets, onboarding to an unfamiliar project, or proving to auditors how a figure was produced.",
+    "zh": "当你需要端到端理解一条管道时使用 Data Lineage：把错误数字追溯到源头、检查结构变更会影响哪些地方、找出过期的 dataset、熟悉一个陌生项目，或者向审计人员证明某个数字是如何得出的。"
+  },
+  "notWhen": {
+    "en": "For a single dataset's rows, history and logs, dataset-preview is more direct. To be alerted automatically when something breaks, set up data-health checks rather than watching the graph. For tracing Ontology functions, actions and AIP executions, Workflow Lineage (part of the observability tools) is the better fit.",
+    "zh": "如果只看单个 dataset 的行、历史和日志，dataset-preview 更直接。若想在出问题时自动收到告警，应设置 data-health 检查，而不是盯着血缘图。若要追踪 Ontology function、action 和 AIP 的执行，Workflow Lineage（属于可观测性工具）更合适。"
+  },
+  "related": [
+    { "id": "dataset-preview", "why": { "en": "Zoom in from a node to one dataset's details.", "zh": "从某个节点放大到单个 dataset 的详情。" } },
+    { "id": "data-health", "why": { "en": "Color by health and bulk-add checks from the graph.", "zh": "按健康状况着色，并可在图上批量添加检查。" } },
+    { "id": "pipeline-builder", "why": { "en": "Produces many of the datasets and logic shown on the graph.", "zh": "图中许多 dataset 和逻辑都由它产出。" } },
+    { "id": "markings", "why": { "en": "Lineage shows the impact of marking changes as they propagate downstream.", "zh": "血缘可显示 marking 变更向下游传播时的影响。" } },
+    { "id": "data-lifetime", "why": { "en": "Uses lineage to apply retention policies to datasets and their derivatives.", "zh": "利用血缘对 dataset 及其派生数据应用保留策略。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Comparable to **Unity Catalog lineage**, which captures table and column lineage automatically from queries, notebooks and jobs and shows it in Catalog Explorer. Foundry's lineage is built from its own build system, so it ties each dataset to the exact code version, schedule and health checks, and you can act on the graph (build, add checks, snapshot) rather than only view it.",
+      "zh": "可类比 **Unity Catalog lineage**，它从查询、notebook 和 job 中自动捕获表级和列级血缘，并在 Catalog Explorer 中展示。Foundry 的血缘来自其自身的构建系统，因此能把每个 dataset 关联到确切的代码版本、调度和 health check，而且你可以直接在图上操作（构建、添加检查、保存快照），而不只是查看。"
+    },
+    "others": {
+      "en": "Similar to **Microsoft Purview** lineage, **Informatica** data catalog lineage, or the lineage graph in **dbt docs**. Those catalogs often stitch lineage together from many tools via scanners; in Foundry, lineage is native because pipelines, builds and permissions all run in one platform.",
+      "zh": "类似 **Microsoft Purview** 的血缘、**Informatica** 数据目录的血缘，或 **dbt docs** 中的血缘图。这些目录通常要靠扫描器从多种工具中拼接血缘；在 Foundry 中，血缘是原生的，因为管道、构建和权限都运行在同一个平台上。"
+    }
+  },
+  "example": {
+    "title": { "en": "A retailer traces a revenue dip to a renamed column", "zh": "一家零售商把营收下跌追溯到一次列重命名" },
+    "story": {
+      "en": "The finance team at **Brightmart Stores** sees weekly revenue drop 12 percent in an executive dashboard, but sales staff insist nothing changed. A data engineer opens **Data Lineage** on the revenue dataset and **expands ancestors**. Coloring by **out-of-date status** shows one regional sales dataset has not refreshed for four days. Drilling into its upstream sync reveals the source team renamed a column, and the downstream transform has been failing quietly. She fixes the mapping, rebuilds, and then selects all six regional datasets and **bulk-adds a freshness health check**. Finally she saves a **snapshot** of the graph for the incident review.",
+      "zh": "**Brightmart Stores** 的财务团队在高管看板上看到周营收下降了 12%，但销售人员坚称一切如常。一位数据工程师在营收 dataset 上打开 **Data Lineage**，并 **展开上游**。按 **过期状态** 着色后，发现某个区域销售 dataset 已经四天没有刷新。深入查看其上游同步，原来源系统团队重命名了一列，下游 transform 一直在悄悄失败。她修正了映射并重新构建，然后选中全部六个区域 dataset，**批量添加数据新鲜度 health check**。最后，她保存了一张图的 **快照**，供事故复盘使用。"
+    }
+  },
+  "pitfalls": [
+    { "en": "Expecting lineage to explain logic outside Foundry. Fix: lineage starts at the sync; preprocessing done before ingestion is invisible, which is why Foundry ingests raw.", "zh": "期望血缘能解释 Foundry 之外的逻辑。解决办法：血缘从同步开始；摄取前在外部做的预处理是看不到的，这也是 Foundry 坚持原样摄取的原因。" },
+    { "en": "Expanding everything at once and getting lost. Fix: expand one level at a time, hide irrelevant branches, and color by a single property.", "zh": "一次展开全部节点而迷失方向。解决办法：一次只展开一层，隐藏无关分支，并只按一个属性着色。" },
+    { "en": "Using lineage as an alerting system. Fix: pair it with health checks so problems come to you.", "zh": "把血缘当作告警系统。解决办法：配合 health check 使用，让问题主动找到你。" }
+  ],
+  "diagram": {
+    "title": { "en": "What lineage traces", "zh": "血缘追踪的范围" },
+    "caption": { "en": "Walk upstream for root cause, downstream for impact.", "zh": "向上游走做根因分析，向下游走做影响分析。" },
+    "nodes": [
+      { "id": "sync", "label": { "en": "Raw synced dataset", "zh": "原始同步 dataset" }, "x": 120, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Where lineage begins.", "zh": "血缘的起点。" } },
+      { "id": "clean", "label": { "en": "Cleaned dataset", "zh": "清洗后的 dataset" }, "x": 340, "y": 300, "kind": "data", "app": "pipeline-builder", "note": { "en": "Produced by a pipeline or transform.", "zh": "由管道或 transform 产出。" } },
+      { "id": "joined", "label": { "en": "Joined revenue table", "zh": "关联后的营收表" }, "x": 560, "y": 300, "kind": "data", "note": { "en": "Click to see schema, last build and code.", "zh": "点击查看结构、最近构建和代码。" } },
+      { "id": "obj", "label": { "en": "Object type / app", "zh": "Object type / 应用" }, "x": 800, "y": 300, "kind": "app", "app": "ontology-manager", "note": { "en": "Downstream consumers affected by changes.", "zh": "受变更影响的下游使用者。" } },
+      { "id": "eng", "label": { "en": "Data engineer", "zh": "数据工程师" }, "x": 340, "y": 480, "kind": "user", "app": "data-lineage", "note": { "en": "Colors by staleness, adds checks, saves snapshots.", "zh": "按过期状态着色、添加检查、保存快照。" } }
+    ],
+    "edges": [
+      { "from": "sync", "to": "clean" },
+      { "from": "clean", "to": "joined" },
+      { "from": "joined", "to": "obj" },
+      { "from": "eng", "to": "clean", "label": { "en": "inspect", "zh": "检查" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["sync", "clean", "joined", "obj"], "text": { "en": "Every hop is recorded automatically by the build system.", "zh": "每一跳都由构建系统自动记录。" } },
+      { "nodes": ["joined", "clean", "sync"], "text": { "en": "Root cause: walk upstream from a wrong number to the step that changed.", "zh": "根因分析：从错误数字向上游走，找到发生变化的那一步。" } },
+      { "nodes": ["obj"], "text": { "en": "Impact: walk downstream to see who is affected by a change.", "zh": "影响分析：向下游走，看看变更会影响谁。" } },
+      { "nodes": ["eng"], "text": { "en": "Act on the graph: color, add health checks, share a snapshot.", "zh": "在图上操作：着色、添加 health check、分享快照。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/data-lineage/data-lineage-flow.gif", "caption": { "en": "Exploring a pipeline in Data Lineage.", "zh": "在 Data Lineage 中探索一条管道。" } }
+  ],
+  "cards": [
+    { "id": "data-lineage-c1", "front": { "en": "Two classic questions Data Lineage answers?", "zh": "Data Lineage 能回答的两个经典问题？" }, "back": { "en": "Impact analysis (what breaks downstream if I change this?) and root cause analysis (where did this wrong number come from?).", "zh": "影响分析（改了这里下游哪里会出问题？）和根因分析（这个错误数字从哪里来？）。" } },
+    { "id": "data-lineage-c2", "front": { "en": "Why is Foundry lineage automatic?", "zh": "为什么 Foundry 的血缘是自动的？" }, "back": { "en": "The build system records every transform's inputs and outputs, so the graph comes from real builds, not manual documentation.", "zh": "构建系统记录每个 transform 的输入和输出，因此这张图来自真实构建，而非人工文档。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "You must add the same freshness check to 20 datasets in one pipeline. What is the fastest way?", "zh": "你需要为同一条管道中的 20 个 dataset 添加同样的新鲜度检查。最快的方法是什么？" },
+      "options": [
+        { "en": "Open each dataset in Dataset Preview and add the check one by one", "zh": "在 Dataset Preview 中逐个打开 dataset 并逐一添加检查" },
+        { "en": "Select them in Data Lineage, right-click and choose Add health check", "zh": "在 Data Lineage 中选中它们，右键选择 Add health check" },
+        { "en": "Create a Linter rule preset for freshness", "zh": "为新鲜度创建一个 Linter 规则预设" },
+        { "en": "Add a webhook in Data Connection", "zh": "在 Data Connection 中添加一个 webhook" }
+      ],
+      "answer": 1,
+      "why": { "en": "Data Lineage supports multi-select and bulk-adding a health check to all selected datasets. One by one works but is slow; Linter and webhooks do not create health checks.", "zh": "Data Lineage 支持多选，并能为所有选中的 dataset 批量添加 health check。逐个添加也行但很慢；Linter 和 webhook 都不会创建 health check。" }
+    },
+    {
+      "q": { "en": "An auditor asks how a reported figure was produced from source data. Which app best shows this?", "zh": "审计人员询问某个报表数字是如何从源数据得出的。哪个应用最能说明这一点？" },
+      "options": [
+        { "en": "Dataset Preview's Columns panel", "zh": "Dataset Preview 的 Columns 面板" },
+        { "en": "Linter", "zh": "Linter" },
+        { "en": "Data Lineage, walking ancestors back to the raw synced data", "zh": "Data Lineage，沿上游一路回溯到原始同步数据" },
+        { "en": "HyperAuto", "zh": "HyperAuto" }
+      ],
+      "answer": 2,
+      "why": { "en": "Lineage shows every upstream step and the code that produced each dataset. The Columns panel describes one dataset only, Linter gives optimization advice, and HyperAuto generates pipelines.", "zh": "血缘能显示每个上游步骤以及产出每个 dataset 的代码。Columns 面板只描述单个 dataset，Linter 提供优化建议，HyperAuto 则负责生成管道。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/data-lineage/overview/",
+  "sources": [
+    { "title": "Data Lineage overview", "url": "https://www.palantir.com/docs/foundry/data-lineage/overview/" },
+    { "title": "Health checks overview", "url": "https://www.palantir.com/docs/foundry/health-checks/overview/" },
+    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+  ]
+}

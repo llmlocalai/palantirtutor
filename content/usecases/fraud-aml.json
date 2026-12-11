@@ -1,0 +1,87 @@
+{
+  "id": "fraud-aml",
+  "industry": { "en": "Banking", "zh": "银行" },
+  "title": { "en": "Anti-money-laundering investigations", "zh": "反洗钱调查" },
+  "summary": { "en": "A bank turns noisy transaction-monitoring alerts into entity-centric cases: investigators see the customer, accounts, counterparties and network in one place, AIP drafts the narrative, and decisions (close, escalate, file a suspicious activity report) are recorded with full audit.", "zh": "银行把嘈杂的交易监控告警转化为以实体为中心的案件：调查员在一个地方看到客户、账户、交易对手和关系网络，AIP 起草调查叙述，决策（关闭、升级、提交可疑活动报告）连同完整审计记录一起保存。" },
+  "problem": {
+    "en": "**Harbor Bank** generates thousands of AML alerts per month from its rules-based transaction monitoring system, and over 90 percent turn out to be false positives.\n\n- Investigators open five to eight systems per alert: core banking, KYC, card data, wire messages, negative news, previous cases.\n- Alerts on the same customer are reviewed separately by different analysts.\n- Writing the case narrative for a suspicious activity report (SAR) takes hours, and quality varies.\n- Regulators expect consistent, explainable and auditable decisions.\n\nThe bank needs higher throughput without lowering the bar.",
+    "zh": "**Harbor Bank** 基于规则的交易监控系统每月产生数千条反洗钱告警，其中超过 90% 最终被证实为误报。\n\n- 调查员每处理一条告警都要打开五到八个系统：核心银行、KYC、银行卡数据、电汇报文、负面新闻、历史案件。\n- 同一客户的多条告警被不同分析员分别审查。\n- 为可疑活动报告（SAR）撰写案件叙述要花几个小时，质量参差不齐。\n- 监管机构要求决策一致、可解释、可审计。\n\n银行需要在不降低标准的前提下提高处理效率。"
+  },
+  "data": [
+    { "name": { "en": "Transactions, accounts, balances", "zh": "交易、账户、余额" }, "system": "Core banking", "via": "data-connection" },
+    { "name": { "en": "Alerts and scenarios", "zh": "告警与场景" }, "system": "Transaction monitoring system", "via": "data-connection" },
+    { "name": { "en": "Customer KYC and risk ratings", "zh": "客户 KYC 与风险评级" }, "system": "KYC / CRM", "via": "data-connection" },
+    { "name": { "en": "Wire messages (SWIFT) and counterparties", "zh": "电汇报文（SWIFT）与交易对手" }, "system": "Payments hub", "via": "data-connection" },
+    { "name": { "en": "Negative news and sanctions lists", "zh": "负面新闻与制裁名单" }, "system": "External data providers", "via": "data-connection" }
+  ],
+  "objects": [
+    { "name": "Customer", "props": ["risk rating", "segment", "KYC refresh date"], "links": ["Account", "Case", "Counterparty"], "actions": ["Request KYC refresh"] },
+    { "name": "Account", "props": ["type", "opened", "balance"], "links": ["Customer", "Transaction"], "actions": ["Place restriction"] },
+    { "name": "Transaction", "props": ["amount", "channel", "country"], "links": ["Account", "Counterparty"], "actions": [] },
+    { "name": "Alert", "props": ["scenario", "score", "status"], "links": ["Customer", "Case"], "actions": ["Merge into case", "Close as false positive"] },
+    { "name": "Case", "props": ["priority", "stage", "narrative", "due date"], "links": ["Customer", "Alert"], "actions": ["Escalate case", "Approve SAR filing", "Close case"] },
+    { "name": "Counterparty", "props": ["name", "country", "sanctions hit"], "links": ["Transaction", "Customer"], "actions": [] }
+  ],
+  "steps": [
+    { "app": "data-connection", "title": { "en": "Bring in monitoring and context data", "zh": "接入监控与上下文数据" }, "body": { "en": "Sync alerts, transactions, KYC and payments data; markings and Cipher protect personal data so only authorized investigators see it in clear text.", "zh": "同步告警、交易、KYC 和支付数据；markings 和 Cipher 保护个人数据，只有授权调查员才能看到明文。" } },
+    { "app": "pipeline-builder", "title": { "en": "Resolve entities", "zh": "实体解析" }, "body": { "en": "Match customers and counterparties across systems (names, addresses, identifiers) so all alerts on the same real person attach to one entity.", "zh": "跨系统匹配客户和交易对手（姓名、地址、标识符），让同一真实个人的所有告警都归属到同一个实体。" } },
+    { "app": "ontology-manager", "title": { "en": "Model customers, alerts and cases", "zh": "为客户、告警和案件建模" }, "body": { "en": "Object types and links make the network explorable; action types implement the case lifecycle with required fields and four-eyes approval for SAR filing.", "zh": "对象类型和链接让关系网络可被探索；动作类型实现案件生命周期，包括必填字段和 SAR 提交所需的双人审批。" } },
+    { "app": "vertex", "title": { "en": "Explore the network", "zh": "探索关系网络" }, "body": { "en": "Investigators use Vertex graphs to see how money moved between accounts and counterparties and spot circular flows or mule networks.", "zh": "调查员使用 Vertex 关系图查看资金如何在账户和交易对手之间流动，发现循环资金流或「钱骡」网络。" } },
+    { "app": "workshop", "title": { "en": "Investigator workbench", "zh": "调查员工作台" }, "body": { "en": "A Workshop app groups alerts into cases, shows a customer profile, timeline, network graph and the AIP draft narrative, with buttons to close, escalate or approve filing.", "zh": "Workshop 应用把告警归并为案件，展示客户画像、时间线、关系图和 AIP 起草的叙述，并提供关闭、升级或批准提交的按钮。" } },
+    { "app": "aip-evals", "title": { "en": "Govern the AI", "zh": "治理 AI" }, "body": { "en": "AIP Evals test the narrative function against reviewed historical cases before release; model risk management signs off on the results.", "zh": "在发布前，AIP Evals 用已审结的历史案件测试叙述生成函数；模型风险管理部门对结果签字确认。" } }
+  ],
+  "diagram": {
+    "title": { "en": "From alert to case decision", "zh": "从告警到案件决策" },
+    "caption": { "en": "Alerts and context data are resolved into entities; investigators work cases with network views and AIP narratives, and every decision is audited.", "zh": "告警和上下文数据被解析为实体；调查员借助关系网络视图和 AIP 叙述处理案件，每个决策都可审计。" },
+    "nodes": [
+      { "id": "tms", "label": { "en": "Monitoring alerts", "zh": "监控告警" }, "x": 150, "y": 140, "kind": "data", "app": "data-connection", "note": { "en": "Rules-based scenarios", "zh": "基于规则的场景" } },
+      { "id": "core", "label": { "en": "Core banking and payments", "zh": "核心银行与支付" }, "x": 150, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Transactions, wires", "zh": "交易、电汇" } },
+      { "id": "kyc", "label": { "en": "KYC and external lists", "zh": "KYC 与外部名单" }, "x": 150, "y": 460, "kind": "external", "app": "data-connection", "note": { "en": "Risk ratings, sanctions, news", "zh": "风险评级、制裁、新闻" } },
+      { "id": "er", "label": { "en": "Entity resolution", "zh": "实体解析" }, "x": 380, "y": 220, "kind": "app", "app": "pipeline-builder", "note": { "en": "One customer, many records", "zh": "一个客户，多条记录" } },
+      { "id": "ont", "label": { "en": "AML Ontology", "zh": "反洗钱 Ontology" }, "x": 380, "y": 400, "kind": "app", "app": "ontology", "note": { "en": "Customer, Alert, Case", "zh": "客户、告警、案件" } },
+      { "id": "vx", "label": { "en": "Vertex network graph", "zh": "Vertex 关系图" }, "x": 600, "y": 140, "kind": "app", "app": "vertex", "note": { "en": "Money flows, mule rings", "zh": "资金流、钱骡团伙" } },
+      { "id": "aip", "label": { "en": "AIP narrative draft", "zh": "AIP 叙述草稿" }, "x": 600, "y": 300, "kind": "ai", "app": "aip-logic", "note": { "en": "Summarizes evidence", "zh": "汇总证据" } },
+      { "id": "ws", "label": { "en": "Investigator workbench", "zh": "调查员工作台" }, "x": 600, "y": 460, "kind": "app", "app": "workshop", "note": { "en": "Cases, timeline, actions", "zh": "案件、时间线、动作" } },
+      { "id": "inv", "label": { "en": "Investigator decides", "zh": "调查员决策" }, "x": 820, "y": 300, "kind": "decision", "app": "action-types", "note": { "en": "Close, escalate, file SAR", "zh": "关闭、升级、提交 SAR" } },
+      { "id": "aud", "label": { "en": "Audit log for regulators", "zh": "面向监管的审计日志" }, "x": 820, "y": 460, "kind": "external", "app": "audit-explorer", "note": { "en": "Who, what, when, why", "zh": "谁、什么、何时、为何" } }
+    ],
+    "edges": [
+      { "from": "tms", "to": "er" },
+      { "from": "core", "to": "er" },
+      { "from": "kyc", "to": "er" },
+      { "from": "er", "to": "ont", "label": { "en": "entities", "zh": "实体" } },
+      { "from": "ont", "to": "vx" },
+      { "from": "ont", "to": "aip" },
+      { "from": "ont", "to": "ws" },
+      { "from": "vx", "to": "ws", "dashed": true },
+      { "from": "aip", "to": "ws", "label": { "en": "draft", "zh": "草稿" } },
+      { "from": "ws", "to": "inv" },
+      { "from": "inv", "to": "aud", "label": { "en": "recorded", "zh": "记录" } }
+    ],
+    "groups": [
+      { "label": { "en": "Bank systems", "zh": "银行系统" }, "x": 50, "y": 70, "w": 200, "h": 460, "tone": "blue" },
+      { "label": { "en": "Resolve and model", "zh": "解析与建模" }, "x": 280, "y": 70, "w": 200, "h": 460, "tone": "brand" },
+      { "label": { "en": "Investigate and decide", "zh": "调查与决策" }, "x": 500, "y": 70, "w": 430, "h": 460, "tone": "brand" }
+    ],
+    "steps": [
+      { "nodes": ["tms", "core", "kyc"], "text": { "en": "Alerts arrive without context; the context lives in many other systems.", "zh": "告警到来时缺乏上下文；上下文分散在许多其他系统中。" } },
+      { "nodes": ["er", "ont"], "text": { "en": "Entity resolution joins every record about the same person, and the Ontology links customers, alerts and cases.", "zh": "实体解析把关于同一个人的所有记录合并，Ontology 把客户、告警和案件链接起来。" } },
+      { "nodes": ["vx"], "text": { "en": "Network graphs reveal how money moved and who is connected.", "zh": "关系图揭示资金如何流动以及谁与谁有关联。" } },
+      { "nodes": ["aip", "ws"], "text": { "en": "AIP drafts the case narrative from the evidence; the investigator reviews it in the workbench.", "zh": "AIP 根据证据起草案件叙述；调查员在工作台中审阅。" } },
+      { "nodes": ["inv", "aud"], "text": { "en": "The decision is an action with required fields and approvals, logged for regulators.", "zh": "决策是一个带必填字段和审批的动作，并为监管机构记录在案。" } }
+    ]
+  },
+  "aip": { "en": "AIP Logic gathers the case evidence (transaction patterns, KYC profile, counterparties, prior cases, negative news) and drafts a structured narrative in the bank's SAR style, citing the objects it used. It can also suggest whether an alert looks like a known false-positive pattern. AIP Evals compare outputs with investigator-approved narratives, and the investigator remains the decision maker; nothing is filed without a human approval action.", "zh": "AIP Logic 汇集案件证据（交易模式、KYC 画像、交易对手、历史案件、负面新闻），按银行的 SAR 风格起草结构化叙述，并引用所用到的对象。它还能提示某条告警是否像已知的误报模式。AIP Evals 把输出与调查员批准过的叙述进行对比，调查员始终是决策者；没有人工审批动作，任何报告都不会被提交。" },
+  "outcomes": [
+    { "en": "Alerts on the same customer are reviewed once, as one case.", "zh": "同一客户的多条告警作为一个案件只审查一次。" },
+    { "en": "Investigator time per case drops as context and narrative are prepared automatically.", "zh": "上下文和叙述自动准备，每个案件所需的调查员时间下降。" },
+    { "en": "More consistent decisions and narratives across the team.", "zh": "团队内的决策和叙述更加一致。" },
+    { "en": "Complete, regulator-ready audit trail for every decision.", "zh": "每个决策都有完整、可供监管检查的审计轨迹。" }
+  ],
+  "elsewhere": {
+    "databricks": { "en": "Databricks is well suited to entity resolution at scale, graph features and training better alert-scoring models. What is harder: the case management workflow, four-eyes approvals and investigator UI usually come from a separate case management product or custom app.", "zh": "Databricks 很适合大规模实体解析、图特征计算以及训练更好的告警评分模型。更难的部分是：案件管理工作流、双人审批和调查员界面通常要来自单独的案件管理产品或定制应用。" },
+    "uipath": { "en": "UiPath robots are often used to gather evidence from many screens (KYC systems, news searches) and paste it into the case tool. What is harder: robots speed up collection but do not resolve entities, show networks or keep a unified model; they can still execute steps such as filing forms after approval.", "zh": "UiPath 机器人常被用来从多个界面（KYC 系统、新闻搜索）收集证据并粘贴到案件工具中。更难的部分是：机器人能加快收集速度，却无法解析实体、展示关系网络或维护统一模型；不过仍可在审批后执行诸如提交表单等步骤。" },
+    "others": { "en": "Specialist AML vendors provide monitoring and case management with regulatory content. Salesforce or ServiceNow can host case workflows but lack the data integration and network analysis.", "zh": "专业反洗钱厂商提供带监管内容的监控和案件管理。Salesforce 或 ServiceNow 可以承载案件工作流，但缺少数据集成和关系网络分析能力。" }
+  },
+  "apps": ["data-connection", "pipeline-builder", "cipher", "ontology-manager", "vertex", "workshop", "aip-logic", "aip-evals", "action-types", "audit-explorer", "markings"]
+}

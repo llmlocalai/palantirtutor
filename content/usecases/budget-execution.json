@@ -1,0 +1,91 @@
+{
+  "id": "budget-execution",
+  "industry": { "en": "Public sector finance", "zh": "公共部门财务" },
+  "title": { "en": "Budget execution and audit readiness", "zh": "预算执行与审计就绪" },
+  "summary": { "en": "A defense-style financial management office tracks every dollar from appropriation to obligation to expenditure, finds stale and unmatched obligations, reconciles budgetary and proprietary accounts and assembles audit evidence (FIAR-style) as a by-product of daily work.", "zh": "一个国防式的财务管理办公室追踪每一美元从拨款到债务（obligation）再到支出（expenditure）的全过程，发现陈旧和未匹配的债务，核对预算会计与权责会计账户，并把审计证据（FIAR 式）作为日常工作的副产品自动汇集起来。" },
+  "problem": {
+    "en": "The comptroller of a notional defense agency, **Agency Delta**, must answer two questions every week: *\"Are we executing our budget on plan?\"* and *\"Can we prove our numbers to an auditor?\"*\n\n- Funds flow through stages: **appropriation → apportionment → allotment → commitment → obligation → expenditure (disbursement)**. Each stage is recorded in different systems: an accounting ERP, contract writing, and disbursing.\n- Contracts and line-of-accounting data rarely match perfectly, so analysts reconcile thousands of transactions in spreadsheets.\n- **Unliquidated obligations (ULOs)** sit idle: money obligated on old contracts that will never be spent but could be de-obligated and reused before it expires.\n- Auditors ask for sample-level evidence (the contract, the receiving report, the invoice, the payment) and pulling each sample takes days.\n\nThe agency loses expiring funds, struggles with audit findings and spends analyst time on matching instead of decisions.",
+    "zh": "一家虚构国防机构 **Agency Delta** 的主计长每周都要回答两个问题：*「我们的预算执行是否符合计划？」* 以及 *「我们能向审计师证明这些数字吗？」*\n\n- 资金按阶段流转：**拨款（appropriation）→ 分配（apportionment）→ 下达（allotment）→ 承诺（commitment）→ 债务（obligation）→ 支出/付款（expenditure/disbursement）**。每个阶段都记录在不同系统中：会计 ERP、合同编写系统和付款系统。\n- 合同数据和会计科目行（line of accounting）数据很少能完全匹配，分析员只能在电子表格里核对成千上万笔交易。\n- **未清偿债务（ULO）**闲置：旧合同上已形成债务但永远不会被花掉的资金，本可以在过期前解除债务（de-obligate）并重新使用。\n- 审计师要求提供样本级证据（合同、验收报告、发票、付款记录），每抽取一个样本都要花好几天。\n\n结果是，机构损失即将过期的资金，疲于应付审计发现，分析员的时间都花在匹配上而不是决策上。"
+  },
+  "data": [
+    { "name": { "en": "General ledger, commitments, obligations, expenditures (USSGL)", "zh": "总账、承诺、债务、支出（USSGL）" }, "system": "Financial ERP (for example GFEBS or SAP)", "via": "data-connection" },
+    { "name": { "en": "Contracts, modifications, line items", "zh": "合同、修改、合同行项目" }, "system": "Contract writing system", "via": "data-connection" },
+    { "name": { "en": "Invoices, receiving reports, payments", "zh": "发票、验收报告、付款" }, "system": "Invoicing and disbursing systems", "via": "data-connection" },
+    { "name": { "en": "Budget plan and spend plans by program", "zh": "按项目的预算计划与支出计划" }, "system": "Budget formulation spreadsheets", "via": "data-connection" },
+    { "name": { "en": "Contract PDFs and supporting documents", "zh": "合同 PDF 与支持性文件" }, "system": "Document repository", "via": "document-intelligence" }
+  ],
+  "objects": [
+    { "name": "Appropriation", "props": ["fiscal year", "expiration date", "amount"], "links": ["Allotment"], "actions": [] },
+    { "name": "Allotment", "props": ["organization", "amount", "available balance"], "links": ["Appropriation", "Obligation"], "actions": ["Reallocate funds"] },
+    { "name": "Obligation", "props": ["amount", "liquidated", "unliquidated", "last activity"], "links": ["Contract", "Expenditure", "Allotment"], "actions": ["Flag for de-obligation", "Validate obligation"] },
+    { "name": "Contract", "props": ["number", "vendor", "period of performance"], "links": ["Obligation", "Supporting Document"], "actions": ["Request closeout"] },
+    { "name": "Expenditure", "props": ["amount", "paid date", "SLOA"], "links": ["Obligation", "Invoice"], "actions": [] },
+    { "name": "Reconciliation Exception", "props": ["type", "difference", "status", "owner"], "links": ["Obligation", "Expenditure"], "actions": ["Assign exception", "Resolve with evidence"] },
+    { "name": "Audit Sample", "props": ["sample id", "status", "evidence complete"], "links": ["Expenditure", "Supporting Document"], "actions": ["Attach evidence", "Submit to auditor"] }
+  ],
+  "steps": [
+    { "app": "data-connection", "title": { "en": "Connect financial systems", "zh": "连接财务系统" }, "body": { "en": "Sync the accounting ERP, contract writing and disbursing systems into raw datasets with markings that restrict data to authorized financial staff.", "zh": "把会计 ERP、合同编写和付款系统同步为原始数据集，并用 markings 将数据限制在授权财务人员范围内。" } },
+    { "app": "pipeline-builder", "title": { "en": "Standardize the line of accounting", "zh": "统一会计科目行" }, "body": { "en": "Parse every transaction into standard line-of-accounting (SLOA) elements, map to USSGL accounts and build a Universe of Transactions that links commitment, obligation and expenditure records.", "zh": "把每笔交易解析为标准会计科目行（SLOA）要素，映射到 USSGL 科目，并构建一个把承诺、债务和支出记录连接起来的交易全集（Universe of Transactions）。" } },
+    { "app": "data-health", "title": { "en": "Reconcile automatically", "zh": "自动对账" }, "body": { "en": "Health checks and reconciliation transforms compare budgetary and proprietary balances and match obligations to contracts and payments; every mismatch becomes a Reconciliation Exception.", "zh": "健康检查和对账 transforms 比较预算会计与权责会计余额，并把债务与合同和付款进行匹配；每个不匹配项都成为一个 Reconciliation Exception。" } },
+    { "app": "ontology-manager", "title": { "en": "Model the funds lifecycle", "zh": "对资金生命周期建模" }, "body": { "en": "Object types for Appropriation, Allotment, Obligation, Contract, Expenditure, Exception and Audit Sample are linked so anyone can trace a dollar end to end, with actions for de-obligation flags and evidence attachment.", "zh": "Appropriation、Allotment、Obligation、Contract、Expenditure、Exception 和 Audit Sample 对象类型相互链接，任何人都能端到端追踪一美元，并配有标记解除债务和附加证据的动作。" } },
+    { "app": "workshop", "title": { "en": "Budget execution and ULO review app", "zh": "预算执行与 ULO 审查应用" }, "body": { "en": "Program managers see obligation and expenditure rates against plan; fund managers work a ranked list of dormant ULOs and flag candidates for de-obligation during the triannual review.", "zh": "项目经理查看债务率和支出率与计划的对比；资金经理处理一个按优先级排序的休眠 ULO 列表，并在每年三次的审查中标记可解除债务的候选项。" } },
+    { "app": "aip-logic", "title": { "en": "AIP reads the contract", "zh": "AIP 阅读合同" }, "body": { "en": "For each dormant obligation, AIP Logic reads the contract and recent invoices, checks whether the period of performance has ended and drafts a justification memo for de-obligation or validation.", "zh": "对于每笔休眠债务，AIP Logic 阅读合同和近期发票，检查履约期是否已结束，并起草解除债务或确认有效的说明备忘录。" } },
+    { "app": "approvals", "title": { "en": "Audit evidence package", "zh": "审计证据包" }, "body": { "en": "Auditor samples link to the contract, receiving report, invoice and payment automatically; reviewers approve the package and the full change history comes from action logs.", "zh": "审计样本自动关联到合同、验收报告、发票和付款；审核人批准证据包，完整的变更历史来自动作日志。" } }
+  ],
+  "diagram": {
+    "title": { "en": "From appropriation to audit evidence", "zh": "从拨款到审计证据" },
+    "caption": { "en": "Transactions from ERP, contracting and disbursing become a linked funds lifecycle; reconciliation creates exceptions, AIP drafts memos, and actions produce audit evidence.", "zh": "来自 ERP、合同和付款系统的交易变成相互链接的资金生命周期；对账产生异常，AIP 起草备忘录，动作产出审计证据。" },
+    "nodes": [
+      { "id": "erp", "label": { "en": "Financial ERP (USSGL)", "zh": "财务 ERP（USSGL）" }, "x": 150, "y": 140, "kind": "data", "app": "data-connection", "note": { "en": "GL, obligations, expenditures", "zh": "总账、债务、支出" } },
+      { "id": "cw", "label": { "en": "Contract writing system", "zh": "合同编写系统" }, "x": 150, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Contracts and modifications", "zh": "合同与修改" } },
+      { "id": "pay", "label": { "en": "Invoices and disbursing", "zh": "发票与付款" }, "x": 150, "y": 460, "kind": "data", "app": "data-connection", "note": { "en": "Receiving reports, payments", "zh": "验收报告、付款" } },
+      { "id": "uot", "label": { "en": "Universe of Transactions", "zh": "交易全集（UoT）" }, "x": 380, "y": 140, "kind": "app", "app": "pipeline-builder", "note": { "en": "SLOA parsing and linking", "zh": "SLOA 解析与关联" } },
+      { "id": "rec", "label": { "en": "Reconciliation checks", "zh": "对账检查" }, "x": 380, "y": 300, "kind": "decision", "app": "data-health", "note": { "en": "Budgetary vs proprietary", "zh": "预算会计对比权责会计" } },
+      { "id": "ont", "label": { "en": "Funds lifecycle Ontology", "zh": "资金生命周期 Ontology" }, "x": 380, "y": 460, "kind": "app", "app": "ontology", "note": { "en": "Appropriation to expenditure", "zh": "从拨款到支出" } },
+      { "id": "logic", "label": { "en": "AIP Logic: ULO memo", "zh": "AIP Logic：ULO 备忘录" }, "x": 600, "y": 140, "kind": "ai", "app": "aip-logic", "note": { "en": "Reads contract, drafts memo", "zh": "阅读合同、起草备忘录" } },
+      { "id": "ws", "label": { "en": "Workshop execution app", "zh": "Workshop 执行应用" }, "x": 600, "y": 380, "kind": "app", "app": "workshop", "note": { "en": "Execution rates, ULO queue", "zh": "执行率、ULO 队列" } },
+      { "id": "fm", "label": { "en": "Fund manager decides", "zh": "资金经理决策" }, "x": 820, "y": 220, "kind": "user", "app": "action-types", "note": { "en": "De-obligate or validate", "zh": "解除债务或确认有效" } },
+      { "id": "audit", "label": { "en": "Audit evidence package", "zh": "审计证据包" }, "x": 820, "y": 420, "kind": "external", "app": "approvals", "note": { "en": "Samples with full history", "zh": "附带完整历史的样本" } }
+    ],
+    "edges": [
+      { "from": "erp", "to": "uot" },
+      { "from": "cw", "to": "uot" },
+      { "from": "pay", "to": "uot" },
+      { "from": "uot", "to": "rec", "label": { "en": "match", "zh": "匹配" } },
+      { "from": "rec", "to": "ont", "label": { "en": "exceptions", "zh": "异常" } },
+      { "from": "uot", "to": "ont", "dashed": true },
+      { "from": "ont", "to": "logic", "label": { "en": "dormant ULOs", "zh": "休眠 ULO" } },
+      { "from": "ont", "to": "ws" },
+      { "from": "logic", "to": "ws", "label": { "en": "draft memo", "zh": "备忘录草稿" } },
+      { "from": "ws", "to": "fm" },
+      { "from": "fm", "to": "audit", "label": { "en": "action log = evidence", "zh": "动作日志即证据" } },
+      { "from": "fm", "to": "erp", "label": { "en": "de-obligation request", "zh": "解除债务请求" }, "dashed": true }
+    ],
+    "groups": [
+      { "label": { "en": "Systems of record", "zh": "记录系统" }, "x": 50, "y": 70, "w": 200, "h": 460, "tone": "blue" },
+      { "label": { "en": "Integrate and reconcile", "zh": "集成与对账" }, "x": 280, "y": 70, "w": 200, "h": 460, "tone": "brand" },
+      { "label": { "en": "Decide and prove", "zh": "决策与举证" }, "x": 500, "y": 70, "w": 430, "h": 460, "tone": "brand" }
+    ],
+    "steps": [
+      { "nodes": ["erp", "cw", "pay"], "text": { "en": "Each stage of the funds lifecycle is recorded in a different system of record.", "zh": "资金生命周期的每个阶段都记录在不同的记录系统中。" } },
+      { "nodes": ["uot"], "text": { "en": "Pipelines parse lines of accounting and link commitments, obligations and expenditures into one universe of transactions.", "zh": "管道解析会计科目行，把承诺、债务和支出连接成一个交易全集。" } },
+      { "nodes": ["rec", "ont"], "text": { "en": "Reconciliation compares budgetary and proprietary views; mismatches become exception objects with owners.", "zh": "对账比较预算会计与权责会计视图；不匹配项成为有负责人的异常对象。" } },
+      { "nodes": ["logic"], "text": { "en": "AIP reads contracts behind dormant obligations and drafts de-obligation or validation memos.", "zh": "AIP 阅读休眠债务背后的合同，起草解除债务或确认有效的备忘录。" } },
+      { "nodes": ["ws", "fm"], "text": { "en": "Fund managers review execution and the ULO queue and decide with one action.", "zh": "资金经理审阅执行情况和 ULO 队列，并通过一个动作做出决定。" } },
+      { "nodes": ["audit"], "text": { "en": "Because every decision is an audited action linked to source documents, audit evidence assembles itself.", "zh": "由于每个决策都是一条与源文件关联、可审计的动作，审计证据会自动汇集起来。" } }
+    ]
+  },
+  "aip": { "en": "AIP Logic reviews dormant obligations by reading the contract PDF (via Document Intelligence), recent invoices and the obligation history, then drafts a memo recommending de-obligation or validation with citations. An AIP agent answers questions such as \"which expiring appropriations have more than 10 percent unobligated balance?\" from Ontology data. AIP never posts to the general ledger; a fund manager reviews the memo and applies the action, which creates the audit trail.", "zh": "AIP Logic 通过阅读合同 PDF（借助 Document Intelligence）、近期发票和债务历史来审查休眠债务，然后起草一份附带引用的备忘录，建议解除债务或确认有效。AIP 智能体基于 Ontology 数据回答诸如「哪些即将过期的拨款还有超过 10% 未形成债务的余额？」之类的问题。AIP 从不直接过账到总账；由资金经理审阅备忘录并执行动作，从而形成审计轨迹。" },
+  "outcomes": [
+    { "en": "Expiring funds are recovered by finding dormant obligations months earlier.", "zh": "提前数月发现休眠债务，挽回即将过期的资金。" },
+    { "en": "Reconciliation moves from spreadsheet matching to working a short exception list.", "zh": "对账从电子表格匹配转变为处理一份简短的异常清单。" },
+    { "en": "Audit sample turnaround drops from days to hours, with complete document chains.", "zh": "审计样本的响应时间从数天缩短到数小时，并附带完整的文件链。" },
+    { "en": "Leaders see execution against plan by program every week.", "zh": "领导每周都能按项目查看预算执行与计划的对比。" }
+  ],
+  "elsewhere": {
+    "databricks": { "en": "Databricks (often in an Advana-style enterprise data platform) is well suited to building the universe of transactions in Delta tables and running reconciliation SQL at scale. What is harder: the exception workflow, de-obligation decisions, evidence attachment and the immutable who-did-what record need a separate app layer and careful custom audit design.", "zh": "Databricks（常常位于 Advana 式的企业数据平台中）非常适合在 Delta 表中构建交易全集并大规模运行对账 SQL。更难的部分是：异常处理工作流、解除债务决策、证据附加以及不可篡改的「谁做了什么」记录，需要一个单独的应用层和精心设计的定制审计机制。" },
+    "uipath": { "en": "UiPath is common in government finance for pulling documents from legacy systems, filling forms and posting routine journal entries. What is harder: it does not provide the integrated funds model or reconciliation engine, so robots work best as executors of decisions made elsewhere (for example entering an approved de-obligation in the ERP).", "zh": "UiPath 在政府财务中很常见，用于从老旧系统中提取文档、填写表单和过账常规凭证。更难的部分是：它不提供一体化的资金模型或对账引擎，因此机器人最适合作为别处所做决策的执行者（例如在 ERP 中录入一笔已批准的解除债务）。" },
+    "others": { "en": "Power BI dashboards on a warehouse can show execution rates but not drive the decisions. ERP-native tools handle postings within one system but not cross-system reconciliation. Alteryx is popular for reconciliation prep but outputs remain files outside a governed workflow.", "zh": "基于数仓的 Power BI 仪表盘可以展示执行率，但无法驱动决策。ERP 原生工具能处理单一系统内的过账，却无法做跨系统对账。Alteryx 常用于对账前的数据准备，但输出仍是游离于受治理工作流之外的文件。" }
+  },
+  "apps": ["data-connection", "pipeline-builder", "data-health", "data-lineage", "ontology-manager", "workshop", "aip-logic", "document-intelligence", "action-types", "approvals", "markings", "audit-explorer"]
+}

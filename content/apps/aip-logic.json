@@ -1,0 +1,141 @@
+{
+  "id": "aip-logic",
+  "name": "AIP Logic",
+  "zh": "AIP Logic（无代码 LLM 函数）",
+  "category": "aip",
+  "status": "ga",
+  "level": 2,
+  "audience": ["app-builder", "analyst", "data-engineer", "developer"],
+  "tagline": {
+    "en": "A no-code workbench for building LLM-powered functions that read from the Ontology, reason over it, and return answers or propose governed Ontology edits.",
+    "zh": "一个无代码工作台，用来构建由 LLM 驱动的函数：从 Ontology 读取数据、在其上推理，然后返回答案或提出受治理的 Ontology 编辑。"
+  },
+  "analogy": {
+    "en": "AIP Logic is like writing a recipe card for a talented but literal-minded sous-chef. You list the ingredients it receives (inputs such as a customer email and an order object), the steps it must follow (blocks: ask the LLM, look up past orders, apply an action), and exactly what to plate up (a typed output or an Ontology edit). The kitchen's rules still apply: the sous-chef can only open the fridges you are allowed to open. Where the analogy breaks: a sous-chef learns over time, whereas a Logic function only changes when you edit and republish it.",
+    "zh": "AIP Logic 就像给一位能干但很“照字面执行”的副厨写菜谱卡。你写明它会拿到哪些食材（输入，例如一封客户邮件和一个订单对象）、必须遵循哪些步骤（块：询问 LLM、查找历史订单、执行动作），以及最后要端出什么（一个有类型的输出或一次 Ontology 编辑）。厨房规则依然有效：副厨只能打开你有权打开的冰箱。比喻不成立的地方在于：真正的副厨会随着时间学习，而 Logic 函数只有在你修改并重新发布后才会改变。"
+  },
+  "what": {
+    "en": "AIP Logic is a **no-code development environment for building, testing and releasing functions powered by LLMs**. A Logic function takes inputs (Ontology objects, strings and other types), runs a sequence of **blocks**, and either returns an output (objects and/or strings) or makes **edits to the Ontology**.\n\nThe central block is **Use LLM**, where you write instructions and a task prompt, insert variables, choose a model, give the LLM **tools** (for example *Query objects* on a specific object type with selected properties, calling functions, or running actions) and define a typed output such as a struct. Other blocks apply Ontology actions, call functions, or transform values.\n\nTypical jobs: turning unstructured text (emails, PDF reports) into structured Ontology data, classifying and routing requests, recommending solutions based on past resolutions, resolving scheduling conflicts, and reacting to supply chain disruptions.\n\nApplication builders and analysts are the main users. Because a Logic function is a Foundry function, it can be called from Workshop, wrapped in an action, run by **Automate**, tested with **AIP Evals**, developed on a branch, and monitored with metrics.",
+    "zh": "AIP Logic 是一个**用于构建、测试和发布由 LLM 驱动的函数的无代码开发环境**。Logic 函数接收输入（Ontology 对象、字符串及其他类型），执行一系列**块**（block），然后返回输出（对象和/或字符串）或对 **Ontology 进行编辑**。\n\n核心块是 **Use LLM**：你在其中编写指令和任务提示词、插入变量、选择模型、为 LLM 提供**工具**（例如针对某个对象类型及选定属性的 *Query objects*、调用函数或执行动作），并定义有类型的输出，比如结构体（struct）。其他块可以执行 Ontology 动作、调用函数或转换数值。\n\n典型任务：把非结构化文本（邮件、PDF 报告）转为结构化的 Ontology 数据，对请求进行分类和分派，根据历史处理方案推荐解决办法，解决排班冲突，以及应对供应链中断。\n\n主要用户是应用构建者和分析师。由于 Logic 函数本身就是一个 Foundry 函数，它可以在 Workshop 中调用、被包装进动作、由 **Automate** 运行、用 **AIP Evals** 测试、在分支上开发，并通过指标进行监控。"
+  },
+  "how": {
+    "en": "A typical build, following the pattern in Palantir's speedrun courses:\n\n1. **Create** a new AIP Logic file in your project folder and name it after the decision it makes (for example *Review Patient for Clinical Trial*).\n2. **Define inputs**, such as a `patient` object and a `clinicalTrial` object.\n3. **Add a Use LLM block.** Write the system instructions and a task prompt, inserting object properties as variables with `/`. Choose a **prompting strategy**: a single completion for one-shot answers, or a chain-of-thought style mode where the LLM decides which tools to call and in what order.\n4. **Grant tools deliberately**, for example *Query objects* on past incident reports limited to the properties it needs. The LLM only gets what you give it, and only what the running user may read.\n5. **Type the output**, for example a struct with `decision` and `reasoning` strings, so downstream steps receive predictable data.\n6. **Add an action block** that maps LLM outputs to the parameters of an existing action type, so AI and humans edit the Ontology through the same governed action.\n7. **Preview and debug.** Run on sample inputs; the debugger shows each step, tool call and proposed edit.\n8. **Evaluate** with an AIP Evals suite on known cases, and compare models.\n9. **Operationalize**: call it from Workshop, wrap it in an action, or attach it to **Automate** so edits are applied automatically or **staged for human review**. Use branching to develop changes in isolation and metrics to watch success, failure and duration.",
+    "zh": "下面是一个典型的构建流程，沿用 Palantir speedrun 课程中的模式：\n\n1. **创建**：在项目文件夹中新建一个 AIP Logic 文件，并按它要做的决策命名（例如 *Review Patient for Clinical Trial*）。\n2. **定义输入**：例如一个 `patient` 对象和一个 `clinicalTrial` 对象。\n3. **添加 Use LLM 块**：编写系统指令和任务提示词，用 `/` 把对象属性作为变量插入。选择**提示策略**：单次补全（single completion）适合一次性回答；思维链（chain-of-thought）类模式则由 LLM 自行决定调用哪些工具以及调用顺序。\n4. **有意识地授予工具**：例如对历史事故报告使用 *Query objects*，并只开放它需要的属性。LLM 只能获得你给它的东西，而且只能读取当前运行用户有权读取的内容。\n5. **为输出定义类型**：例如包含 `decision` 和 `reasoning` 两个字符串的结构体，让下游步骤收到可预期的数据。\n6. **添加动作块**：把 LLM 输出映射到某个现有动作类型的参数上，这样 AI 和人类就通过同一个受治理的动作来编辑 Ontology。\n7. **预览和调试**：用样例输入运行；调试器会展示每一步、每次工具调用以及拟议的编辑。\n8. **评估**：用 AIP Evals 测试套件在已知案例上评估，并比较不同模型。\n9. **投入运营**：在 Workshop 中调用、包装进动作，或挂到 **Automate** 上，使编辑被自动应用或**暂存等待人工审核**。用分支隔离开发变更，用指标观察成功、失败次数和执行时长。"
+  },
+  "features": [
+    { "en": "Block-based, no-code editor with the Use LLM block at its centre", "zh": "基于块的无代码编辑器，以 Use LLM 块为核心" },
+    { "en": "LLM tools such as Query objects, functions and actions, scoped to chosen object types and properties", "zh": "提供 Query objects、函数、动作等 LLM 工具，并限定在所选对象类型和属性上" },
+    { "en": "Typed inputs and outputs (objects, strings, structs) so results plug into other functions and apps", "zh": "有类型的输入和输出（对象、字符串、结构体），结果可以接入其他函数和应用" },
+    { "en": "Ontology edits through action blocks, applied automatically or staged for human review via Automate", "zh": "通过动作块进行 Ontology 编辑，可经由 Automate 自动应用或暂存待人工审核" },
+    { "en": "Debugger showing each step, tool call and proposed edit during preview runs", "zh": "预览运行时，调试器展示每一步、每次工具调用和拟议的编辑" },
+    { "en": "Built-in path to AIP Evals, plus AI FDE suggestions for failing test cases", "zh": "内置通往 AIP Evals 的入口，并可由 AI FDE 针对失败测试用例给出建议" },
+    { "en": "Foundry Branching for isolated development and metrics for success, failure and duration", "zh": "支持 Foundry Branching 隔离开发，并提供成功、失败次数与执行时长等指标" }
+  ],
+  "useWhen": {
+    "en": "Choose AIP Logic when an LLM step should be a repeatable, testable function: classify each new incident, extract fields from each email, recommend a resolution for each ticket, or decide eligibility for each applicant, especially when the result must become an Ontology edit that people can review.",
+    "zh": "当某个 LLM 步骤应该成为一个可重复、可测试的函数时，选择 AIP Logic：为每个新事故分类、从每封邮件中提取字段、为每张工单推荐解决方案、判断每位申请人是否符合条件，尤其是当结果必须变成可供人工审核的 Ontology 编辑时。"
+  },
+  "notWhen": {
+    "en": "For open-ended conversation with users, build an assistant in AIP Chatbot Studio (agent-studio) or an Agent Stack agent in Agent Builder (agent-builder). For running one prompt over millions of dataset rows, the Use LLM node in Pipeline Builder (pipeline-builder) fits better. For complex code, custom libraries or unit-tested logic, write a TypeScript or Python function (functions) or a pro-code agent with the Agent SDK (agent-sdk). For one-off questions about data, use AIP Analyst (aip-analyst).",
+    "zh": "如果需要与用户进行开放式对话，请在 AIP Chatbot Studio（agent-studio）中构建助手，或在 Agent Builder（agent-builder）中构建 Agent Stack 智能体。如果要对数百万行数据集逐行运行同一个提示词，Pipeline Builder（pipeline-builder）中的 Use LLM 节点更合适。如果需要复杂代码、自定义库或带单元测试的逻辑，请编写 TypeScript 或 Python 函数（functions），或用 Agent SDK（agent-sdk）编写代码型智能体。对数据的一次性提问，请用 AIP Analyst（aip-analyst）。"
+  },
+  "related": [
+    { "id": "action-types", "why": { "en": "Logic proposes Ontology edits through the same action types humans use.", "zh": "Logic 通过与人类相同的动作类型来提出 Ontology 编辑。" } },
+    { "id": "automate", "why": { "en": "Runs Logic functions on triggers and can stage edits for human review.", "zh": "按触发条件运行 Logic 函数，并可把编辑暂存待人工审核。" } },
+    { "id": "aip-evals", "why": { "en": "Tests Logic functions against known cases and compares models.", "zh": "在已知案例上测试 Logic 函数并比较模型。" } },
+    { "id": "workshop", "why": { "en": "Where users trigger Logic and review its proposals.", "zh": "用户在这里触发 Logic 并审核其提议。" } },
+    { "id": "functions", "why": { "en": "The code-based alternative; Logic functions are Foundry functions too.", "zh": "基于代码的替代方案；Logic 函数本身也是 Foundry 函数。" } },
+    { "id": "aip-observability", "why": { "en": "Metrics, run history and traces for Logic executions.", "zh": "提供 Logic 执行的指标、运行历史和追踪。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest are **AI Functions** such as `ai_query` for prompt-per-row work, **Agent Bricks** for declarative task agents (for example information extraction), and the **Mosaic AI Agent Framework** with Unity Catalog functions as tools for code-built agents. The key difference is the output: AIP Logic is designed to end in typed results and Ontology edits through governed action types, optionally staged for human approval, rather than in rows written to a table that a separate app must interpret.",
+      "zh": "最接近的是用于逐行调用提示词的 **AI Functions**（如 `ai_query`）、用于声明式任务智能体（例如信息抽取）的 **Agent Bricks**，以及以 Unity Catalog 函数作为工具、用代码构建智能体的 **Mosaic AI Agent Framework**。关键区别在于产出：AIP Logic 的设计目标是以有类型的结果和通过受治理动作类型执行的 Ontology 编辑收尾，并可暂存等待人工批准；而不是把行写入一张表，再由另一个应用去解读。"
+    },
+    "others": {
+      "en": "Comparable low-code LLM step builders include Microsoft Power Automate with AI Builder prompts, UiPath Agentic Automation, AWS Bedrock Flows and Salesforce Agentforce prompt templates in Prompt Builder. These connect LLMs to app workflows; AIP Logic's distinction is that the LLM's context and write-back both go through the Ontology's typed objects, permissions and actions.",
+      "zh": "类似的低代码 LLM 步骤构建工具包括带 AI Builder 提示词的 Microsoft Power Automate、UiPath Agentic Automation、AWS Bedrock Flows，以及 Salesforce Agentforce 在 Prompt Builder 中的提示词模板。这些工具把 LLM 接入应用流程；AIP Logic 的不同之处在于，LLM 的上下文和回写都经过 Ontology 的有类型对象、权限和动作。"
+    }
+  },
+  "example": {
+    "title": { "en": "Prioritizing safety incidents at Northwind Regional Airways", "zh": "Northwind Regional Airways 为安全事故排定优先级" },
+    "story": {
+      "en": "Northwind Regional Airways receives dozens of incident reports a week as PDFs. Safety analysts used to read each one to decide which needed urgent attention. The team built an AIP Logic function: a first Use LLM block summarizes the parsed report text, a second classifies priority from that summary, and an action block calls the existing *Apply Priority Classification* action on the Incident Report object.\n\nThey built an AIP Evals suite from past reports where analysts had already agreed on a priority, compared two models, and kept the cheaper one that scored as well. An Automate automation now runs the function on each new report, and a Workshop app lets analysts approve or edit the suggested priority and resolution. Analysts now spend their time on the hard cases instead of triage.",
+      "zh": "Northwind Regional Airways 每周会收到几十份 PDF 格式的事故报告。过去，安全分析师要逐份阅读，判断哪些需要紧急处理。团队构建了一个 AIP Logic 函数：第一个 Use LLM 块总结解析后的报告文本，第二个根据摘要判断优先级，然后一个动作块在 Incident Report 对象上调用现有的 *Apply Priority Classification* 动作。\n\n他们用分析师早已达成一致优先级的历史报告建立了 AIP Evals 测试套件，比较了两个模型，并保留了得分相同但更便宜的那个。现在，一个 Automate 自动化会对每份新报告运行该函数，分析师则在 Workshop 应用中批准或修改建议的优先级和处理方案。分析师因此把时间花在疑难案例上，而不是初筛。"
+    }
+  },
+  "aip": {
+    "en": "AIP Logic is AIP's core builder for turning a prompt into production logic. Security travels with it: the model can only read what the running user can read. Note that row and column controls (restricted views, object and property security policies) are enforced at read time only; they do not automatically protect the model's output or the edits it composes, so pair them with markings or classification-based controls on downstream data.",
+    "zh": "AIP Logic 是 AIP 中把提示词变成生产逻辑的核心构建工具。安全控制会随之生效：模型只能读取当前运行用户可读取的数据。需要注意的是，行列级控制（受限视图、对象和属性安全策略）只在读取时生效；它们不会自动保护模型的输出或它编写的编辑，因此需要在下游数据上搭配标记（marking）或基于分级的访问控制。"
+  },
+  "pitfalls": [
+    { "en": "Letting the LLM write to the Ontology directly without review. Route edits through an action and, for consequential decisions, stage them for human approval in Automate.", "zh": "让 LLM 未经审核直接写入 Ontology。应通过动作来执行编辑，对于影响重大的决策，在 Automate 中暂存待人工批准。" },
+    { "en": "Returning free text when downstream steps need fields. Define a struct output so actions and apps receive predictable values.", "zh": "下游步骤需要字段时却返回自由文本。应定义结构体输出，让动作和应用收到可预期的值。" },
+    { "en": "Giving the LLM every property 'just in case'. Limit Query objects tools to the properties needed; it improves answers, cost and security.", "zh": "“以防万一”把所有属性都给 LLM。应把 Query objects 工具限制在需要的属性上，这样回答更好、成本更低、也更安全。" },
+    { "en": "Assuming read-time row and property policies protect the output. They do not extend to generated text or edits; mark downstream data appropriately.", "zh": "以为读取时的行级和属性策略会保护输出。这些策略不覆盖生成的文本或编辑；需要对下游数据进行适当标记。" }
+  ],
+  "diagram": {
+    "title": { "en": "An AIP Logic function from trigger to reviewed edit", "zh": "AIP Logic 函数：从触发到审核后的编辑" },
+    "caption": { "en": "Logic reads Ontology context, asks an LLM, and proposes an edit through a governed action.", "zh": "Logic 读取 Ontology 上下文，询问 LLM，并通过受治理的动作提出编辑。" },
+    "nodes": [
+      { "id": "trigger", "label": { "en": "New incident object", "zh": "新的事故对象" }, "x": 140, "y": 300, "kind": "data", "app": "automate" },
+      { "id": "logic", "label": { "en": "AIP Logic function", "zh": "AIP Logic 函数" }, "x": 380, "y": 300, "kind": "app", "app": "aip-logic" },
+      { "id": "llm", "label": { "en": "Use LLM block + tools", "zh": "Use LLM 块 + 工具" }, "x": 380, "y": 130, "kind": "ai", "app": "llm-models" },
+      { "id": "onto", "label": { "en": "Ontology (past incidents)", "zh": "Ontology（历史事故）" }, "x": 640, "y": 130, "kind": "data", "app": "ontology" },
+      { "id": "action", "label": { "en": "Action: apply priority", "zh": "动作：应用优先级" }, "x": 640, "y": 300, "kind": "app", "app": "action-types" },
+      { "id": "human", "label": { "en": "Analyst reviews in Workshop", "zh": "分析师在 Workshop 中审核" }, "x": 860, "y": 450, "kind": "user", "app": "workshop" }
+    ],
+    "edges": [
+      { "from": "trigger", "to": "logic", "label": { "en": "input", "zh": "输入" } },
+      { "from": "logic", "to": "llm", "label": { "en": "prompt", "zh": "提示词" } },
+      { "from": "llm", "to": "onto", "label": { "en": "query objects", "zh": "查询对象" } },
+      { "from": "logic", "to": "action", "label": { "en": "typed output", "zh": "有类型输出" } },
+      { "from": "action", "to": "human", "label": { "en": "staged edit", "zh": "暂存编辑" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["trigger", "logic"], "text": { "en": "A new incident object is passed to the Logic function as input.", "zh": "新的事故对象作为输入传给 Logic 函数。" } },
+      { "nodes": ["llm", "onto"], "text": { "en": "The Use LLM block reasons and queries similar past incidents through its tools.", "zh": "Use LLM 块进行推理，并通过工具查询相似的历史事故。" } },
+      { "nodes": ["action"], "text": { "en": "The typed output fills the parameters of a governed action.", "zh": "有类型的输出填入受治理动作的参数。" } },
+      { "nodes": ["human"], "text": { "en": "The edit is staged so an analyst can approve or correct it.", "zh": "编辑被暂存，由分析师批准或修正。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/logic/block-use-llm-prompt.png", "caption": { "en": "A Use LLM block with a prompt and a Query objects tool.", "zh": "带有提示词和 Query objects 工具的 Use LLM 块。" } },
+    { "src": "foundry/logic/logic-overview.png", "caption": { "en": "The AIP Logic landing page.", "zh": "AIP Logic 首页。" } }
+  ],
+  "cards": [
+    { "id": "aip-logic-c1", "front": { "en": "What can a Logic function produce?", "zh": "Logic 函数可以产出什么？" }, "back": { "en": "An output (objects and/or strings, including structs) or edits to the Ontology, typically via an action block.", "zh": "一个输出（对象和/或字符串，包括结构体），或对 Ontology 的编辑，通常通过动作块完成。" } },
+    { "id": "aip-logic-c2", "front": { "en": "How do you keep a human in the loop for Logic edits?", "zh": "如何让 Logic 的编辑保留人工把关？" }, "back": { "en": "Run it from Automate with edits staged for human review instead of applied automatically.", "zh": "通过 Automate 运行，并把编辑设为暂存待人工审核，而不是自动应用。" } },
+    { "id": "aip-logic-c3", "front": { "en": "Do restricted views and object security policies protect a Logic function's output?", "zh": "受限视图和对象安全策略会保护 Logic 函数的输出吗？" }, "back": { "en": "No. They filter what the model reads (read time only); protect outputs with markings or classification-based controls.", "zh": "不会。它们只过滤模型读取的内容（仅读取时生效）；输出需要用标记或基于分级的控制来保护。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A team wants each new warranty claim email to be classified and a 'Set claim category' action applied, but a supervisor must approve every change. Which design fits best?", "zh": "某团队希望每封新的保修索赔邮件都被分类并执行“设置索赔类别”动作，但每次变更都必须由主管批准。哪种设计最合适？" },
+      "options": [
+        { "en": "An AIP Threads conversation where the supervisor pastes each email", "zh": "在 AIP Threads 对话中，由主管逐封粘贴邮件" },
+        { "en": "AIP Assist with the claims dataset added as a custom source", "zh": "把索赔数据集作为自定义内容源加入 AIP Assist" },
+        { "en": "A Pipeline Builder Use LLM node writing categories to a dataset", "zh": "用 Pipeline Builder 的 Use LLM 节点把类别写入数据集" },
+        { "en": "An AIP Logic function with an action block, run by Automate with edits staged for review", "zh": "一个带动作块的 AIP Logic 函数，由 Automate 运行，并把编辑暂存待审核" }
+      ],
+      "answer": 3,
+      "why": { "en": "Logic can call the existing action, and Automate can stage those Ontology edits for human review before they are applied.", "zh": "Logic 可以调用现有动作，而 Automate 可以在应用之前把这些 Ontology 编辑暂存供人工审核。" }
+    },
+    {
+      "q": { "en": "In a Use LLM block, why give the Query objects tool access to only three properties of the Incident object type?", "zh": "在 Use LLM 块中，为什么只给 Query objects 工具开放 Incident 对象类型的三个属性？" },
+      "options": [
+        { "en": "Logic tools can never read more than three properties", "zh": "Logic 工具最多只能读取三个属性" },
+        { "en": "It limits the LLM to what the task needs, improving focus, cost and data exposure", "zh": "它把 LLM 限制在任务所需的范围内，提升专注度、降低成本并减少数据暴露" },
+        { "en": "It bypasses the user's object permissions so the query runs faster", "zh": "它绕过用户的对象权限，让查询运行得更快" },
+        { "en": "It is required before AIP Evals can run", "zh": "这是运行 AIP Evals 的前提条件" }
+      ],
+      "answer": 1,
+      "why": { "en": "Platform controls grant the LLM only what is necessary. Scoping tools narrows context and exposure; it never bypasses the user's own permissions.", "zh": "平台控制只给 LLM 必要的访问权限。限定工具范围可以收窄上下文和暴露面，但绝不会绕过用户自身的权限。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/logic/overview/",
+  "sources": [
+    { "title": "AIP Logic overview", "url": "https://www.palantir.com/docs/foundry/logic/overview/" },
+    { "title": "AIP features", "url": "https://www.palantir.com/docs/foundry/aip/aip-features/" },
+    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+  ]
+}

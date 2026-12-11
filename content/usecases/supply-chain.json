@@ -1,0 +1,616 @@
+{
+  "id": "supply-chain",
+  "industry": {
+    "en": "Manufacturing",
+    "zh": "制造业"
+  },
+  "title": {
+    "en": "Supplier disruption response for a manufacturer",
+    "zh": "制造企业的供应商中断应对"
+  },
+  "summary": {
+    "en": "When a supplier, port or plant is disrupted, planners see within minutes which customer orders are at risk, compare mitigation options (alternate supplier, expedite, reallocate stock) and push the chosen fix back into SAP, with an AIP agent drafting the options.",
+    "zh": "当供应商、港口或工厂发生中断时，计划员在几分钟内就能看到哪些客户订单面临风险，比较各种缓解方案（替代供应商、加急、调拨库存），并把选定的方案写回 SAP，由 AIP 智能体起草备选方案。"
+  },
+  "problem": {
+    "en": "**Northwind Components** builds industrial pumps in six plants from roughly 4,000 purchased parts. When a typhoon closes a port or a key supplier announces a shortage, the answer to *\"which orders are we going to miss?\"* takes a week of spreadsheet work:\n\n- Purchase orders and inventory live in **SAP S/4HANA**, shipments in a **logistics portal**, supplier risk news in email and a **risk feed**.\n- The bill of materials links a missing part to finished goods, but nobody can traverse it quickly across plants.\n- Once a fix is chosen, buyers re-key changes into SAP by hand, and there is no record of *why* a decision was made.\n\nThe result: expediting costs too much, customers learn about delays late, and the same firefight repeats every quarter.",
+    "zh": "**Northwind Components** 在六家工厂用大约 4,000 种外购零件生产工业泵。一旦台风关闭港口，或者关键供应商宣布缺货，要回答*「我们会错过哪些订单？」*就得花一周时间做电子表格：\n\n- 采购订单和库存在 **SAP S/4HANA** 中，货运信息在**物流门户**里，供应商风险新闻在邮件和**风险资讯源**里。\n- 物料清单（BOM）能把缺失零件和成品关联起来，但没人能跨工厂快速追溯。\n- 方案选定后，采购员要手工把变更重新录入 SAP，而且没有任何记录说明*为什么*做出这个决定。\n\n结果是：加急费用过高，客户很晚才得知延误，同样的「救火」每个季度都在重演。"
+  },
+  "data": [
+    {
+      "name": {
+        "en": "Purchase orders, inventory, BOMs, sales orders",
+        "zh": "采购订单、库存、物料清单、销售订单"
+      },
+      "system": "SAP S/4HANA",
+      "via": "data-connection"
+    },
+    {
+      "name": {
+        "en": "In-transit shipments and carrier ETAs",
+        "zh": "在途货运与承运商预计到达时间"
+      },
+      "system": "Logistics portal (REST API)",
+      "via": "data-connection"
+    },
+    {
+      "name": {
+        "en": "Supplier risk events and news",
+        "zh": "供应商风险事件与新闻"
+      },
+      "system": "Third-party risk feed",
+      "via": "data-connection"
+    },
+    {
+      "name": {
+        "en": "Supplier contracts and allocation letters (PDF)",
+        "zh": "供应商合同与配额函（PDF）"
+      },
+      "system": "SharePoint",
+      "via": "document-intelligence"
+    }
+  ],
+  "objects": [
+    {
+      "name": "Supplier",
+      "props": [
+        "risk score",
+        "region",
+        "lead time"
+      ],
+      "links": [
+        "Part",
+        "Purchase Order"
+      ],
+      "actions": [
+        "Flag supplier at risk"
+      ]
+    },
+    {
+      "name": "Part",
+      "props": [
+        "on hand",
+        "safety stock",
+        "days of cover"
+      ],
+      "links": [
+        "Supplier",
+        "Plant",
+        "Finished Good"
+      ],
+      "actions": [
+        "Reallocate stock"
+      ]
+    },
+    {
+      "name": "Purchase Order",
+      "props": [
+        "due date",
+        "quantity",
+        "status"
+      ],
+      "links": [
+        "Supplier",
+        "Shipment"
+      ],
+      "actions": [
+        "Expedite PO",
+        "Switch to alternate supplier"
+      ]
+    },
+    {
+      "name": "Shipment",
+      "props": [
+        "ETA",
+        "status",
+        "port"
+      ],
+      "links": [
+        "Purchase Order",
+        "Plant"
+      ],
+      "actions": [
+        "Reroute shipment"
+      ]
+    },
+    {
+      "name": "Customer Order",
+      "props": [
+        "promise date",
+        "revenue",
+        "priority"
+      ],
+      "links": [
+        "Finished Good",
+        "Plant"
+      ],
+      "actions": [
+        "Update promise date"
+      ]
+    },
+    {
+      "name": "Disruption",
+      "props": [
+        "type",
+        "start",
+        "severity"
+      ],
+      "links": [
+        "Supplier",
+        "Shipment"
+      ],
+      "actions": [
+        "Open disruption",
+        "Close disruption"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "app": "data-connection",
+      "title": {
+        "en": "Connect the sources",
+        "zh": "连接数据源"
+      },
+      "body": {
+        "en": "Use the SAP connector and a REST source to sync POs, inventory, BOMs and shipments on a schedule; the risk feed lands as a streaming or hourly dataset.",
+        "zh": "使用 SAP 连接器和 REST 数据源按计划同步采购订单、库存、物料清单和货运数据；风险资讯以流式或每小时一次的数据集形式落地。"
+      }
+    },
+    {
+      "app": "pipeline-builder",
+      "title": {
+        "en": "Clean and explode the BOM",
+        "zh": "清洗并展开物料清单"
+      },
+      "body": {
+        "en": "Standardize plant and part codes, join shipments to POs and compute a multi-level BOM explosion so every part knows which finished goods and customer orders depend on it.",
+        "zh": "统一工厂和零件编码，把货运与采购订单关联，并计算多层级 BOM 展开，让每个零件都知道有哪些成品和客户订单依赖它。"
+      }
+    },
+    {
+      "app": "ontology-manager",
+      "title": {
+        "en": "Model the supply network",
+        "zh": "对供应网络建模"
+      },
+      "body": {
+        "en": "Create object types (Supplier, Part, Purchase Order, Shipment, Customer Order, Disruption), link them, and define action types such as Expedite PO and Reroute shipment with validation rules.",
+        "zh": "创建对象类型（Supplier、Part、Purchase Order、Shipment、Customer Order、Disruption），建立链接，并定义带校验规则的动作类型，例如 Expedite PO 和 Reroute shipment。"
+      }
+    },
+    {
+      "app": "functions",
+      "title": {
+        "en": "Compute impact and options",
+        "zh": "计算影响与方案"
+      },
+      "body": {
+        "en": "A TypeScript function walks the links from a disrupted supplier to affected customer orders, estimates revenue at risk and scores mitigation options by cost and recovery date.",
+        "zh": "一个 TypeScript 函数沿链接从受影响的供应商追溯到受影响的客户订单，估算风险收入，并按成本和恢复日期为各缓解方案打分。"
+      }
+    },
+    {
+      "app": "aip-logic",
+      "title": {
+        "en": "Let AIP draft the response",
+        "zh": "让 AIP 起草应对方案"
+      },
+      "body": {
+        "en": "An AIP Logic function reads the disruption news, calls the impact function as a tool and drafts a ranked set of options with reasoning; planners review rather than start from a blank page.",
+        "zh": "一个 AIP Logic 函数读取中断新闻，把影响分析函数当作工具调用，并起草一组带推理说明的排序方案；计划员只需审阅，而不必从零开始。"
+      }
+    },
+    {
+      "app": "workshop",
+      "title": {
+        "en": "Build the control tower",
+        "zh": "搭建控制塔"
+      },
+      "body": {
+        "en": "A Workshop app shows open disruptions on a map, the affected order list, the AIP suggestions and buttons for each action. Choosing an option writes back to SAP through a webhook.",
+        "zh": "Workshop 应用在地图上显示未关闭的中断事件、受影响的订单列表、AIP 建议以及每个动作对应的按钮。选择某个方案后，会通过 webhook 写回 SAP。"
+      }
+    },
+    {
+      "app": "automate",
+      "title": {
+        "en": "Watch continuously",
+        "zh": "持续监控"
+      },
+      "body": {
+        "en": "An Automate rule opens a Disruption object and notifies the commodity owner whenever a supplier risk score crosses a threshold or a shipment ETA slips more than three days.",
+        "zh": "当供应商风险评分越过阈值，或货运预计到达时间延误超过三天时，Automate 规则会创建一个 Disruption 对象并通知对应品类负责人。"
+      }
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Supplier disruption control tower",
+      "zh": "供应商中断控制塔"
+    },
+    "caption": {
+      "en": "Data from SAP, logistics and risk feeds becomes a linked supply network in the Ontology; AIP drafts options and planners act, writing back to SAP.",
+      "zh": "来自 SAP、物流和风险资讯的数据在 Ontology 中变成相互链接的供应网络；AIP 起草方案，计划员采取行动并写回 SAP。"
+    },
+    "nodes": [
+      {
+        "id": "sap",
+        "label": {
+          "en": "SAP S/4HANA",
+          "zh": "SAP S/4HANA"
+        },
+        "x": 150,
+        "y": 140,
+        "kind": "data",
+        "app": "data-connection",
+        "note": {
+          "en": "POs, inventory, BOMs, sales orders",
+          "zh": "采购订单、库存、BOM、销售订单"
+        }
+      },
+      {
+        "id": "log",
+        "label": {
+          "en": "Logistics portal",
+          "zh": "物流门户"
+        },
+        "x": 150,
+        "y": 300,
+        "kind": "data",
+        "app": "data-connection",
+        "note": {
+          "en": "Shipments and ETAs via REST",
+          "zh": "通过 REST 获取货运与 ETA"
+        }
+      },
+      {
+        "id": "risk",
+        "label": {
+          "en": "Risk feed and contracts",
+          "zh": "风险资讯与合同"
+        },
+        "x": 150,
+        "y": 460,
+        "kind": "external",
+        "app": "document-intelligence",
+        "note": {
+          "en": "News events and PDF contracts",
+          "zh": "新闻事件与 PDF 合同"
+        }
+      },
+      {
+        "id": "pb",
+        "label": {
+          "en": "Pipeline Builder",
+          "zh": "Pipeline Builder"
+        },
+        "x": 380,
+        "y": 140,
+        "kind": "app",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Clean codes, explode BOM",
+          "zh": "清洗编码、展开 BOM"
+        }
+      },
+      {
+        "id": "ont",
+        "label": {
+          "en": "Supply network Ontology",
+          "zh": "供应网络 Ontology"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "ontology",
+        "note": {
+          "en": "Supplier, Part, PO, Shipment, Order",
+          "zh": "供应商、零件、采购订单、货运、订单"
+        }
+      },
+      {
+        "id": "fn",
+        "label": {
+          "en": "Impact function",
+          "zh": "影响分析函数"
+        },
+        "x": 380,
+        "y": 460,
+        "kind": "app",
+        "app": "functions",
+        "note": {
+          "en": "Revenue at risk, option scores",
+          "zh": "风险收入、方案评分"
+        }
+      },
+      {
+        "id": "logic",
+        "label": {
+          "en": "AIP Logic: draft options",
+          "zh": "AIP Logic：起草方案"
+        },
+        "x": 600,
+        "y": 140,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "Reads news, ranks mitigations",
+          "zh": "阅读新闻、对缓解方案排序"
+        }
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop control tower",
+          "zh": "Workshop 控制塔"
+        },
+        "x": 600,
+        "y": 300,
+        "kind": "app",
+        "app": "workshop",
+        "note": {
+          "en": "Map, order list, action buttons",
+          "zh": "地图、订单列表、动作按钮"
+        }
+      },
+      {
+        "id": "planner",
+        "label": {
+          "en": "Supply planner decides",
+          "zh": "供应计划员决策"
+        },
+        "x": 820,
+        "y": 220,
+        "kind": "user",
+        "note": {
+          "en": "Approves expedite or switch",
+          "zh": "批准加急或更换供应商"
+        }
+      },
+      {
+        "id": "wb",
+        "label": {
+          "en": "Write-back to SAP",
+          "zh": "写回 SAP"
+        },
+        "x": 820,
+        "y": 400,
+        "kind": "external",
+        "app": "action-types",
+        "note": {
+          "en": "Action type with webhook",
+          "zh": "带 webhook 的动作类型"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "sap",
+        "to": "pb",
+        "label": {
+          "en": "sync",
+          "zh": "同步"
+        }
+      },
+      {
+        "from": "log",
+        "to": "pb",
+        "label": {
+          "en": "sync",
+          "zh": "同步"
+        }
+      },
+      {
+        "from": "risk",
+        "to": "ont",
+        "label": {
+          "en": "events",
+          "zh": "事件"
+        }
+      },
+      {
+        "from": "pb",
+        "to": "ont",
+        "label": {
+          "en": "backing datasets",
+          "zh": "支撑数据集"
+        }
+      },
+      {
+        "from": "ont",
+        "to": "fn",
+        "label": {
+          "en": "traverse links",
+          "zh": "遍历链接"
+        }
+      },
+      {
+        "from": "fn",
+        "to": "logic",
+        "label": {
+          "en": "tool call",
+          "zh": "工具调用"
+        },
+        "dashed": true
+      },
+      {
+        "from": "ont",
+        "to": "ws"
+      },
+      {
+        "from": "logic",
+        "to": "ws",
+        "label": {
+          "en": "suggestions",
+          "zh": "建议"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "planner"
+      },
+      {
+        "from": "planner",
+        "to": "wb",
+        "label": {
+          "en": "apply action",
+          "zh": "执行动作"
+        }
+      },
+      {
+        "from": "wb",
+        "to": "sap",
+        "label": {
+          "en": "update PO",
+          "zh": "更新采购订单"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [
+      {
+        "label": {
+          "en": "Source systems",
+          "zh": "源系统"
+        },
+        "x": 50,
+        "y": 70,
+        "w": 200,
+        "h": 460,
+        "tone": "blue"
+      },
+      {
+        "label": {
+          "en": "Foundry: integrate and model",
+          "zh": "Foundry：集成与建模"
+        },
+        "x": 280,
+        "y": 70,
+        "w": 200,
+        "h": 460,
+        "tone": "brand"
+      },
+      {
+        "label": {
+          "en": "Decide and act",
+          "zh": "决策与行动"
+        },
+        "x": 500,
+        "y": 70,
+        "w": 430,
+        "h": 460,
+        "tone": "brand"
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "sap",
+          "log",
+          "risk"
+        ],
+        "text": {
+          "en": "Three kinds of sources: transactional ERP data, live logistics data and unstructured risk signals.",
+          "zh": "三类数据源：ERP 交易数据、实时物流数据和非结构化风险信号。"
+        }
+      },
+      {
+        "nodes": [
+          "pb"
+        ],
+        "text": {
+          "en": "Pipeline Builder cleans codes and explodes the BOM so parts connect to finished goods.",
+          "zh": "Pipeline Builder 清洗编码并展开 BOM，让零件与成品关联起来。"
+        }
+      },
+      {
+        "nodes": [
+          "ont",
+          "fn"
+        ],
+        "text": {
+          "en": "The Ontology turns rows into linked objects; a function walks those links to compute revenue at risk.",
+          "zh": "Ontology 把数据行变成相互链接的对象；函数沿着这些链接计算风险收入。"
+        }
+      },
+      {
+        "nodes": [
+          "logic"
+        ],
+        "text": {
+          "en": "When a disruption opens (triggered by Automate rules on thresholds), AIP Logic drafts ranked mitigation options.",
+          "zh": "当中断事件被创建（由 Automate 规则在阈值触发时创建）后，AIP Logic 起草排序后的缓解方案。"
+        }
+      },
+      {
+        "nodes": [
+          "ws",
+          "planner"
+        ],
+        "text": {
+          "en": "The planner reviews impact and suggestions in one Workshop screen and picks an option.",
+          "zh": "计划员在一个 Workshop 界面中审阅影响和建议，并选择一个方案。"
+        }
+      },
+      {
+        "nodes": [
+          "wb",
+          "sap"
+        ],
+        "text": {
+          "en": "The action writes back to SAP and records who decided what and why, closing the loop.",
+          "zh": "动作写回 SAP，并记录谁、因为什么做出了什么决定，从而形成闭环。"
+        }
+      }
+    ]
+  },
+  "aip": {
+    "en": "AIP Logic summarizes incoming risk news into structured Disruption objects, calls the impact function as a tool and proposes ranked mitigations with reasoning. An AIP agent in the Workshop app answers questions such as \"which orders for customer Acme are affected and what does expediting cost?\" using only data the planner is allowed to see. Proposals are staged as action suggestions, so a human approves every change to SAP.",
+    "zh": "AIP Logic 把接收到的风险新闻总结成结构化的 Disruption 对象，把影响分析函数当作工具调用，并提出附带推理的排序缓解方案。Workshop 应用中的 AIP 智能体可以回答诸如「客户 Acme 的哪些订单受影响，加急要花多少钱？」这样的问题，且只使用计划员有权查看的数据。方案以动作建议的形式暂存，因此每一次对 SAP 的变更都由人来批准。"
+  },
+  "outcomes": [
+    {
+      "en": "Time to quantify a disruption drops from about a week to under an hour.",
+      "zh": "量化一次中断影响的时间从大约一周缩短到一小时以内。"
+    },
+    {
+      "en": "Expedite spend falls because cheaper options (stock reallocation) are visible first.",
+      "zh": "由于更便宜的方案（库存调拨）最先被看到，加急费用下降。"
+    },
+    {
+      "en": "Customers get earlier, accurate promise-date updates.",
+      "zh": "客户能更早获得准确的承诺交期更新。"
+    },
+    {
+      "en": "Every mitigation decision is recorded with its reasoning for later review.",
+      "zh": "每一次缓解决策都连同其理由被记录下来，便于事后复盘。"
+    }
+  ],
+  "elsewhere": {
+    "databricks": {
+      "en": "You would ingest SAP and logistics data with Lakeflow Connect, model the BOM explosion in Delta tables, and could train ETA-delay models with MLflow. Genie lets planners ask questions. What is harder: there is no object model with actions, so the planner app (Databricks Apps), the write-back to SAP, validation rules and the decision audit trail all have to be designed and coded by your team.",
+      "zh": "你可以用 Lakeflow Connect 接入 SAP 和物流数据，在 Delta 表中实现 BOM 展开，并用 MLflow 训练 ETA 延误模型。Genie 让计划员可以直接提问。更难的部分是：没有带动作的对象模型，因此计划员应用（Databricks Apps）、回写 SAP、校验规则和决策审计轨迹都必须由你的团队自行设计和编码。"
+    },
+    "uipath": {
+      "en": "UiPath robots can scrape the logistics portal, read supplier emails with Document Understanding and update POs in SAP GUI. What is harder: there is no place to join the whole network and compute revenue at risk across plants, so robots execute steps well but cannot tell you which steps matter most. A common pattern is Foundry for the decision and UiPath for executing changes in screens without APIs.",
+      "zh": "UiPath 机器人可以抓取物流门户数据，用 Document Understanding 读取供应商邮件，并在 SAP GUI 中更新采购订单。更难的部分是：没有一个地方能把整个网络串起来、跨工厂计算风险收入，所以机器人很擅长执行步骤，却无法告诉你哪些步骤最重要。常见模式是用 Foundry 做决策，用 UiPath 在没有 API 的界面中执行变更。"
+    },
+    "others": {
+      "en": "Snowflake or Fabric can host the data and Power BI can show at-risk orders, but write-back needs Power Apps or Streamlit plus custom logic. Packaged supply chain planning suites (for example SAP IBP or Kinaxis) offer planning engines but are less flexible for combining unstructured risk signals and custom actions.",
+      "zh": "Snowflake 或 Fabric 可以承载数据，Power BI 可以展示风险订单，但回写需要 Power Apps 或 Streamlit 加上自定义逻辑。打包的供应链计划套件（例如 SAP IBP 或 Kinaxis）提供计划引擎，但在结合非结构化风险信号和自定义动作方面灵活性较低。"
+    }
+  },
+  "apps": [
+    "data-connection",
+    "pipeline-builder",
+    "document-intelligence",
+    "ontology-manager",
+    "functions",
+    "aip-logic",
+    "workshop",
+    "automate",
+    "action-types",
+    "map"
+  ]
+}

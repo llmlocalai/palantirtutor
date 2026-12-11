@@ -1,0 +1,88 @@
+{
+  "id": "hospital-ops",
+  "industry": { "en": "Healthcare", "zh": "医疗健康" },
+  "title": { "en": "Hospital bed and staffing capacity command center", "zh": "医院床位与人员容量指挥中心" },
+  "summary": { "en": "A health system sees beds, patients waiting, expected discharges and nurse staffing in one live picture, predicts tomorrow's crunch and acts (move a patient, approve overtime, open surge beds) from the same screen.", "zh": "一个医疗系统在同一张实时画面中看到床位、候床患者、预计出院和护士排班，预测明天的紧张程度，并在同一个界面里直接采取行动（转运患者、批准加班、开放应急床位）。" },
+  "problem": {
+    "en": "**Riverside Health** runs four hospitals. Every morning, bed managers phone each unit to ask how many patients will go home, while the emergency department boards patients in hallways.\n\n- Admissions, transfers and discharges (ADT) live in the **EHR** (for example Epic or Oracle Health), staffing in a **workforce system**, and environmental services (bed cleaning) in a third tool.\n- Capacity huddles rely on whiteboards and spreadsheets that are stale by noon.\n- Decisions such as transferring a patient to a sister hospital or calling in agency nurses are made with partial information and are hard to audit.\n\nThe cost: long ED waits, cancelled elective surgeries and expensive last-minute staffing.",
+    "zh": "**Riverside Health** 运营四家医院。每天早上，床位管理员都要逐个打电话给各病区，询问有多少患者能出院，而急诊科的患者却只能在走廊里等床。\n\n- 入院、转科和出院（ADT）数据在**电子病历系统（EHR）**中（例如 Epic 或 Oracle Health），排班在**人力管理系统**中，保洁（床位清洁）又在第三个工具里。\n- 容量晨会依赖白板和电子表格，到中午就已经过时。\n- 诸如把患者转到兄弟医院或者调用外派护士这样的决定，是在信息不全的情况下做出的，事后也很难审计。\n\n代价是：急诊等待时间长、择期手术被取消、临时人力成本高昂。"
+  },
+  "data": [
+    { "name": { "en": "ADT events, orders, discharge plans", "zh": "ADT 事件、医嘱、出院计划" }, "system": "EHR via HL7/FHIR feed", "via": "data-connection" },
+    { "name": { "en": "Shifts, skills, overtime, agency staff", "zh": "班次、技能、加班、外派人员" }, "system": "Workforce management system", "via": "data-connection" },
+    { "name": { "en": "Bed cleaning requests and status", "zh": "床位清洁请求与状态" }, "system": "Environmental services tool", "via": "data-connection" },
+    { "name": { "en": "Historical census for forecasting", "zh": "用于预测的历史在院人数" }, "system": "Data warehouse", "via": "data-connection" }
+  ],
+  "objects": [
+    { "name": "Bed", "props": ["unit", "status", "isolation capable"], "links": ["Unit", "Patient"], "actions": ["Mark bed clean", "Block bed"] },
+    { "name": "Patient Encounter", "props": ["acuity", "expected discharge", "waiting since"], "links": ["Bed", "Unit"], "actions": ["Assign bed", "Request transfer"] },
+    { "name": "Unit", "props": ["census", "staffed beds", "nurse ratio"], "links": ["Hospital", "Shift"], "actions": ["Open surge beds"] },
+    { "name": "Shift", "props": ["role", "start", "filled"], "links": ["Unit", "Staff Member"], "actions": ["Approve overtime", "Request agency nurse"] },
+    { "name": "Staff Member", "props": ["skills", "hours this week"], "links": ["Shift"], "actions": [] },
+    { "name": "Capacity Forecast", "props": ["date", "predicted census", "confidence"], "links": ["Unit"], "actions": [] }
+  ],
+  "steps": [
+    { "app": "data-connection", "title": { "en": "Stream ADT events", "zh": "流式接入 ADT 事件" }, "body": { "en": "Connect the EHR integration feed and workforce system so bed and staffing changes arrive within minutes; sensitive data is marked with markings at ingestion.", "zh": "连接 EHR 集成数据流和人力系统，使床位和排班变化在几分钟内到达；敏感数据在接入时就打上 markings。" } },
+    { "app": "transforms", "title": { "en": "Build a current-state census", "zh": "构建当前在院状态" }, "body": { "en": "Python transforms turn the event stream into the current state of every bed and encounter, and compute staffed beds per unit from shifts.", "zh": "Python transforms 把事件流转换成每张床位和每次就诊的当前状态，并根据班次计算各病区的可用（有人员配备的）床位。" } },
+    { "app": "model-studio", "title": { "en": "Forecast census", "zh": "预测在院人数" }, "body": { "en": "A forecasting model trained on historical census predicts admissions and discharges for the next 72 hours per unit; predictions are written to Capacity Forecast objects.", "zh": "基于历史在院人数训练的预测模型，预测未来 72 小时各病区的入院和出院人数；预测结果写入 Capacity Forecast 对象。" } },
+    { "app": "ontology-manager", "title": { "en": "Model beds, patients and shifts", "zh": "为床位、患者和班次建模" }, "body": { "en": "Define object types, links and actions (Assign bed, Request transfer, Approve overtime). Object permissioning restricts patient details to care teams.", "zh": "定义对象类型、链接和动作（Assign bed、Request transfer、Approve overtime）。对象权限把患者详情限制在医护团队范围内。" } },
+    { "app": "workshop", "title": { "en": "Command center app", "zh": "指挥中心应用" }, "body": { "en": "A Workshop module shows each hospital's census against staffed capacity, the ED boarding list, pending discharges and the forecast, with action buttons on every row.", "zh": "Workshop 模块展示各医院在院人数与可用容量的对比、急诊滞留列表、待出院患者和预测结果，每一行都带有动作按钮。" } },
+    { "app": "automate", "title": { "en": "Escalate early", "zh": "提前升级" }, "body": { "en": "Automate notifies the house supervisor when forecast occupancy exceeds 95 percent or when a cleaned bed sits unassigned for more than 30 minutes.", "zh": "当预测占用率超过 95%，或者已清洁的床位超过 30 分钟仍未分配时，Automate 会通知院区值班主管。" } }
+  ],
+  "diagram": {
+    "title": { "en": "Capacity command center flow", "zh": "容量指挥中心流程" },
+    "caption": { "en": "Live EHR and staffing data become bed, patient and shift objects; a forecast and AIP help supervisors act before the crunch.", "zh": "实时的 EHR 和排班数据变成床位、患者和班次对象；预测模型和 AIP 帮助主管在紧张到来之前采取行动。" },
+    "nodes": [
+      { "id": "ehr", "label": { "en": "EHR ADT feed", "zh": "EHR ADT 数据流" }, "x": 150, "y": 140, "kind": "data", "app": "data-connection", "note": { "en": "Admissions, transfers, discharges", "zh": "入院、转科、出院" } },
+      { "id": "wfm", "label": { "en": "Workforce system", "zh": "人力管理系统" }, "x": 150, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Shifts and skills", "zh": "班次与技能" } },
+      { "id": "evs", "label": { "en": "Bed cleaning tool", "zh": "床位清洁工具" }, "x": 150, "y": 460, "kind": "data", "app": "data-connection", "note": { "en": "Cleaning status", "zh": "清洁状态" } },
+      { "id": "tr", "label": { "en": "Transforms: current state", "zh": "Transforms：当前状态" }, "x": 380, "y": 200, "kind": "app", "app": "transforms", "note": { "en": "Event stream to bed status", "zh": "事件流转为床位状态" } },
+      { "id": "fc", "label": { "en": "Census forecast model", "zh": "在院人数预测模型" }, "x": 380, "y": 400, "kind": "ai", "app": "model-studio", "note": { "en": "72-hour prediction per unit", "zh": "各病区 72 小时预测" } },
+      { "id": "ont", "label": { "en": "Capacity Ontology", "zh": "容量 Ontology" }, "x": 600, "y": 200, "kind": "app", "app": "ontology", "note": { "en": "Bed, Encounter, Unit, Shift", "zh": "床位、就诊、病区、班次" } },
+      { "id": "agent", "label": { "en": "AIP agent: huddle brief", "zh": "AIP 智能体：晨会简报" }, "x": 600, "y": 400, "kind": "ai", "app": "agent-studio", "note": { "en": "Summarizes risks, suggests moves", "zh": "总结风险、建议调配" } },
+      { "id": "ws", "label": { "en": "Workshop command center", "zh": "Workshop 指挥中心" }, "x": 820, "y": 140, "kind": "app", "app": "workshop", "note": { "en": "Census vs staffed beds", "zh": "在院人数对比可用床位" } },
+      { "id": "sup", "label": { "en": "House supervisor", "zh": "院区值班主管" }, "x": 820, "y": 300, "kind": "user", "note": { "en": "Assigns beds, approves overtime", "zh": "分配床位、批准加班" } },
+      { "id": "act", "label": { "en": "Actions and alerts", "zh": "动作与告警" }, "x": 820, "y": 460, "kind": "decision", "app": "automate", "note": { "en": "Transfer, surge beds, notify", "zh": "转院、应急床位、通知" } }
+    ],
+    "edges": [
+      { "from": "ehr", "to": "tr" },
+      { "from": "wfm", "to": "tr" },
+      { "from": "evs", "to": "tr" },
+      { "from": "tr", "to": "ont", "label": { "en": "objects", "zh": "对象" } },
+      { "from": "tr", "to": "fc", "label": { "en": "history", "zh": "历史数据" } },
+      { "from": "fc", "to": "ont", "label": { "en": "forecasts", "zh": "预测结果" } },
+      { "from": "ont", "to": "agent", "dashed": true },
+      { "from": "ont", "to": "ws" },
+      { "from": "agent", "to": "ws", "label": { "en": "brief", "zh": "简报" } },
+      { "from": "ws", "to": "sup" },
+      { "from": "sup", "to": "act", "label": { "en": "decide", "zh": "决策" } },
+      { "from": "act", "to": "ont", "label": { "en": "update objects", "zh": "更新对象" }, "dashed": true }
+    ],
+    "groups": [
+      { "label": { "en": "Clinical and workforce systems", "zh": "临床与人力系统" }, "x": 50, "y": 70, "w": 200, "h": 460, "tone": "blue" },
+      { "label": { "en": "Foundry and AIP", "zh": "Foundry 与 AIP" }, "x": 280, "y": 70, "w": 420, "h": 460, "tone": "brand" },
+      { "label": { "en": "Operate", "zh": "运营" }, "x": 720, "y": 70, "w": 210, "h": 460, "tone": "brand" }
+    ],
+    "steps": [
+      { "nodes": ["ehr", "wfm", "evs"], "text": { "en": "Three operational feeds describe patients, staff and beds; none of them alone shows capacity.", "zh": "三个运营数据流分别描述患者、员工和床位；任何一个单独都无法展示容量全貌。" } },
+      { "nodes": ["tr"], "text": { "en": "Transforms replay events into the current state of every bed and compute staffed capacity.", "zh": "Transforms 重放事件，得出每张床位的当前状态，并计算有人员配备的容量。" } },
+      { "nodes": ["fc"], "text": { "en": "A forecast model predicts census for the next 72 hours so problems are visible a day early.", "zh": "预测模型预测未来 72 小时的在院人数，让问题提前一天显现。" } },
+      { "nodes": ["ont", "agent"], "text": { "en": "The Ontology links it all; an AIP agent writes the morning huddle brief from live objects.", "zh": "Ontology 把一切链接起来；AIP 智能体基于实时对象撰写晨会简报。" } },
+      { "nodes": ["ws", "sup"], "text": { "en": "Supervisors see census against staffed beds and act from the same screen.", "zh": "主管看到在院人数与可用床位的对比，并在同一界面中采取行动。" } },
+      { "nodes": ["act"], "text": { "en": "Actions update objects (and source systems where integrated), and Automate escalates threshold breaches.", "zh": "动作更新对象（并在已集成的情况下更新源系统），Automate 对超阈值情况进行升级。" } }
+    ]
+  },
+  "aip": { "en": "An AIP agent built in Agent Studio prepares the capacity huddle brief: which units will be over capacity tomorrow, which discharges are delayed and why (reading discharge-planning notes), and suggested transfers. Supervisors can ask \"where can I place an isolation patient in the next two hours?\" and get an answer grounded in live Bed objects. Markings ensure the agent never shows patient details to users outside the care team, and every suggested move still requires a human click on an action.", "zh": "在 Agent Studio 中构建的 AIP 智能体负责准备容量晨会简报：哪些病区明天会超负荷、哪些出院被延迟以及原因（通过阅读出院计划记录），以及建议的转运方案。主管可以问「接下来两小时我能把一位隔离患者安置在哪里？」，并得到基于实时 Bed 对象的回答。Markings 确保智能体绝不会向医护团队之外的用户展示患者详情，而且每一个建议的调配仍需人点击动作来确认。" },
+  "outcomes": [
+    { "en": "Capacity huddles start with a shared, current picture instead of phone calls.", "zh": "容量晨会以一张共享、实时的画面开场，而不再靠打电话。" },
+    { "en": "ED boarding hours fall as cleaned beds are assigned faster.", "zh": "已清洁床位分配更快，急诊滞留时长随之下降。" },
+    { "en": "Agency staffing spend drops because shortages are seen a day earlier.", "zh": "人员短缺提前一天被发现，外派人力费用下降。" },
+    { "en": "Transfers and overtime approvals are logged with who, when and why.", "zh": "转院和加班审批都记录了谁、何时以及为什么。" }
+  ],
+  "elsewhere": {
+    "databricks": { "en": "Databricks handles the streaming ADT data well (structured streaming, Lakeflow) and is a strong place to train the census forecast. What is harder: the operational command center, bed assignment actions, row-level patient permissions in an app and an auditable action log must be custom-built, typically with Databricks Apps plus a transactional store.", "zh": "Databricks 很擅长处理流式 ADT 数据（structured streaming、Lakeflow），也是训练在院人数预测模型的好地方。更难的部分是：运营指挥中心、床位分配动作、应用中的患者行级权限以及可审计的动作日志都必须定制开发，通常需要 Databricks Apps 加一个事务型存储。" },
+    "uipath": { "en": "UiPath can automate repetitive steps such as entering transfer requests in the EHR or posting open shifts in the workforce tool. What is harder: robots do not provide the forecast, the cross-system capacity picture or the decision screen, so they complement rather than replace a command center.", "zh": "UiPath 可以自动化重复性步骤，例如在 EHR 中录入转院申请，或者在人力工具中发布空缺班次。更难的部分是：机器人不提供预测、跨系统的容量全貌或决策界面，因此它是指挥中心的补充而不是替代。" },
+    "others": { "en": "EHR vendors offer capacity modules that work well inside their own system but struggle to include staffing, cleaning and sister-hospital data. Power BI dashboards show the picture but cannot assign a bed; ServiceNow can route cleaning tasks but not forecast census.", "zh": "EHR 厂商提供容量模块，在自身系统内运行良好，但难以纳入排班、保洁和兄弟医院的数据。Power BI 仪表盘能展示全貌，却无法分配床位；ServiceNow 可以派发保洁任务，但无法预测在院人数。" }
+  },
+  "apps": ["data-connection", "transforms", "model-studio", "ontology-manager", "object-permissioning", "workshop", "automate", "agent-studio", "markings"]
+}

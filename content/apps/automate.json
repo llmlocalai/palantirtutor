@@ -1,0 +1,142 @@
+{
+  "id": "automate",
+  "name": "Automate",
+  "zh": "Automate（业务自动化）",
+  "category": "apps",
+  "status": "ga",
+  "level": 1,
+  "audience": ["app-builder", "business", "analyst"],
+  "tagline": {
+    "en": "The single entry point for business automation: define conditions (a schedule, an Ontology data change or a dataset update) and the effects that run automatically when they are met.",
+    "zh": "业务自动化的统一入口：定义条件（时间计划、Ontology 数据变化或数据集更新），以及条件满足时自动执行的效果。"
+  },
+  "analogy": {
+    "en": "Automate is the smart-home hub of your operation. Sensors and clocks are the conditions ('every Monday at 9 AM', 'a new high-priority alert appears'); the responses are the effects (turn on the lights = run an Action, call the electrician = send a notification, ask the smart assistant to decide = run AIP Logic). Like a good smart home, you also decide which responses need a human to confirm first. The analogy stops at scale: Automate watches whole object sets, not one room, so efficient conditions matter.",
+    "zh": "Automate 就像你业务运营中的智能家居中枢。传感器和时钟就是条件（「每周一上午 9 点」「出现一条新的高优先级告警」）；响应就是效果（开灯 = 执行 Action，叫电工 = 发送通知，让智能助手来判断 = 运行 AIP Logic）。和好的智能家居一样，你还可以决定哪些响应需要人先确认。这个类比在规模上会失效：Automate 监控的是整个对象集，而不是一个房间，因此条件是否高效非常重要。"
+  },
+  "what": {
+    "en": "**Automate** is the application for business automation in Foundry. It replaces **Object Monitoring** (and is fully backwards-compatible with it) as the single entry point for all business automation.\n\nAn automation has two halves:\n- **Conditions**, checked continuously or on a schedule:\n  - *Time-based*: 'trigger every Monday at 9 AM'.\n  - *Object data*: built on the Ontology, for example 'when a new `Alert` object with priority `high` is added'.\n  - *Combined* time and object conditions.\n  - *Dataset*: 'when a dataset is updated'.\n- **Effects**, executed automatically when conditions are met:\n  - Submit **Foundry Actions**.\n  - Trigger **AIP Logic** functions.\n  - Execute **Foundry Functions**.\n  - Send **platform and email notifications**, with attachments.\n\nEffects support fallback effects and execution settings. Common uses are scheduled reports and digests (attaching PDFs from Notepad, Notepad templates or Contour dashboards), data alerting, workflow automation (remediating anomalies, auto-applying suggestions, calling external systems via webhooks through Actions) and watched searches. Automate supports **Global Branching**, so automations can be built and tested on a branch. It is for business logic; for pipeline and connection health, use Health checks in Data Health.",
+    "zh": "**Automate** 是 Foundry 中用于业务自动化的应用。它取代 **Object Monitoring**（并与之完全向后兼容），成为所有业务自动化的统一入口。\n\n一个自动化由两部分组成：\n- **条件（Conditions）**，持续检查或按计划检查：\n  - *基于时间*：「每周一上午 9 点触发」。\n  - *对象数据*：基于 Ontology，例如「当新增一个优先级为 `high` 的 `Alert` 对象时」。\n  - 时间与对象条件的*组合*。\n  - *数据集*：「当某个数据集更新时」。\n- **效果（Effects）**，在条件满足时自动执行：\n  - 提交 **Foundry Action**。\n  - 触发 **AIP Logic** 函数。\n  - 执行 **Foundry Function**。\n  - 发送带附件的**平台通知和邮件通知**。\n\n效果支持后备效果（fallback effects）和执行设置。常见用途包括定时报告与摘要（自动附上来自 Notepad、Notepad 模板或 Contour 仪表板的 PDF）、数据告警、工作流自动化（修复异常、自动应用建议、通过 Action 借助 webhook 调用外部系统）以及监视搜索（watched searches）。Automate 支持 **Global Branching**，因此可以在分支上构建和测试自动化。它面向业务逻辑；数据管道和连接的健康监控请使用 Data Health 中的 Health checks。"
+  },
+  "how": {
+    "en": "Think 'when X, do Y, as identity Z, with a safety net'.\n\nTypical steps:\n1. **Plan first.** The docs ask you to document each automation's purpose, data scope, execution identity and potential impact, decide whether consequential changes should be **staged for human review**, and include a recovery path.\n2. **Open Automate** from the navigation sidebar and create an automation.\n3. **Define the condition**: a schedule, an object set condition (objects added, removed or modified, or an aggregate crossing a threshold), a combination, or a dataset update.\n4. **Add effects**: an Action, an AIP Logic function, a Function, or a notification. Configure fallback effects and execution settings, for example how to handle many matching objects.\n5. **For AI steps**, connect AIP Logic and, where appropriate, use staged-write Logic functions so a person reviews proposed edits before they apply.\n6. **Test on a branch** with Global Branching, then merge to `main`.\n7. **Operate**: follow the performance best practices to minimise compute, and monitor executions.\n\nA classic pattern from Palantir's agentic AIP course: when a new `Patient` object enters the pipeline, an automation triggers an AIP Logic agent that reviews eligibility and records its assessment in the Ontology, while edge cases still go to a human reviewer.",
+    "zh": "可以这样理解：「当 X 发生时，以身份 Z 执行 Y，并留有安全网」。\n\n典型步骤：\n1. **先做规划。** 文档要求你记录每个自动化的目的、数据范围、执行身份和潜在影响，决定重要变更是否应**暂存供人工审核**，并准备好恢复路径。\n2. 从导航侧边栏**打开 Automate**，创建一个自动化。\n3. **定义条件**：时间计划、对象集条件（对象新增、移除或修改，或某个聚合值越过阈值）、组合条件，或数据集更新。\n4. **添加效果**：Action、AIP Logic 函数、Function 或通知。配置后备效果和执行设置，例如如何处理大量匹配的对象。\n5. **对于 AI 步骤**，连接 AIP Logic，并在合适的情况下使用暂存写入（staged-write）的 Logic 函数，让人在修改生效前进行审核。\n6. 借助 Global Branching **在分支上测试**，然后合并到 `main`。\n7. **运行维护**：遵循性能最佳实践以减少计算消耗，并监控执行情况。\n\nPalantir 智能体 AIP 课程中的经典模式：当一个新的 `Patient` 对象进入流程时，自动化触发一个 AIP Logic 智能体审查其资格，并把评估结果记录到 Ontology 中，而边缘案例仍交给人工审核。"
+  },
+  "features": [
+    { "en": "Time-based, object data, combined and dataset-update conditions", "zh": "基于时间、对象数据、组合以及数据集更新的条件" },
+    { "en": "Effects: submit Actions, run AIP Logic, execute Functions, send notifications", "zh": "效果：提交 Action、运行 AIP Logic、执行 Function、发送通知" },
+    { "en": "Email notifications with PDF attachments from Notepad or Contour dashboards", "zh": "邮件通知可附带来自 Notepad 或 Contour 仪表板的 PDF" },
+    { "en": "Fallback effects and execution settings for robust runs", "zh": "后备效果与执行设置，让运行更稳健" },
+    { "en": "Staged-write AIP Logic for human review of consequential edits", "zh": "暂存写入的 AIP Logic，让重要修改先经人工审核" },
+    { "en": "Watched searches and aggregate thresholds across object sets", "zh": "监视搜索以及跨对象集的聚合阈值" },
+    { "en": "Global Branching support to build and test automations safely", "zh": "支持 Global Branching，可安全地构建和测试自动化" },
+    { "en": "Replaces and is backwards-compatible with Object Monitoring", "zh": "取代 Object Monitoring 并与之向后兼容" }
+  ],
+  "useWhen": {
+    "en": "Use Automate whenever something should happen without a person clicking: scheduled report emails, alerts when business data crosses a threshold, running an Action or AIP Logic on every new or changed object, and periodic checks that remediate data anomalies.",
+    "zh": "只要某件事应该在无人点击的情况下发生，就使用 Automate：定时发送报告邮件、业务数据越过阈值时告警、对每个新增或变更的对象运行 Action 或 AIP Logic，以及定期检查并修复数据异常。"
+  },
+  "notWhen": {
+    "en": "For monitoring pipeline builds, data freshness and connection health, use Health checks in Data Health (data-health) and monitoring views (monitoring-views). For scheduling dataset builds, use pipeline build schedules rather than Automate. For multi-step, branching LLM workflows that you want to watch object by object, look at Workflow Builder (workflow-builder). For logic that needs a human decision in a screen, build a Workshop (workshop) app.",
+    "zh": "如果要监控管道构建、数据新鲜度和连接健康，请使用 Data Health（data-health）中的 Health checks 以及 monitoring views（monitoring-views）。如果要调度数据集构建，请使用管道的构建计划，而不是 Automate。对于多步骤、有分支、希望逐个对象观察的 LLM 工作流，可以看看 Workflow Builder（workflow-builder）。如果逻辑需要人在界面上做决定，请构建 Workshop（workshop）应用。"
+  },
+  "related": [
+    { "id": "action-types", "why": { "en": "The most common effect: submitting an Action automatically.", "zh": "最常见的效果：自动提交 Action。" } },
+    { "id": "aip-logic", "why": { "en": "Automate triggers AIP Logic functions, including staged-write reviews.", "zh": "Automate 触发 AIP Logic 函数，包括暂存写入审核。" } },
+    { "id": "notepad", "why": { "en": "Notepad documents and templates can be attached as PDFs to scheduled emails.", "zh": "Notepad 文档和模板可以作为 PDF 附在定时邮件中。" } },
+    { "id": "data-health", "why": { "en": "The right tool for pipeline health, as opposed to business automation.", "zh": "管道健康监控的正确工具，与业务自动化相对。" } },
+    { "id": "workflow-builder", "why": { "en": "A visual, multi-step workflow canvas for more complex automated use cases.", "zh": "面向更复杂自动化场景的可视化多步骤工作流画布。" } },
+    { "id": "global-branching", "why": { "en": "Build and test automations on a branch before merging.", "zh": "合并前在分支上构建和测试自动化。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Databricks covers parts of this with **Lakeflow Jobs triggers** (scheduled, file-arrival and table-update triggers that run notebooks or pipelines) and **Databricks SQL alerts** (a query result crossing a threshold sends a notification). Those operate on files, tables and queries. Automate's conditions are expressed on business objects (for example 'a new high-priority Alert') and its effects are governed Ontology Actions or AIP Logic, not just jobs and messages.",
+      "zh": "Databricks 用 **Lakeflow Jobs 触发器**（定时、文件到达和表更新触发，用来运行 notebook 或管道）和 **Databricks SQL alerts**（查询结果越过阈值时发送通知）覆盖了其中一部分。它们作用于文件、数据表和查询。而 Automate 的条件是在业务对象上表达的（例如「一条新的高优先级 Alert」），其效果是受治理的 Ontology Action 或 AIP Logic，而不只是作业和消息。"
+    },
+    "others": {
+      "en": "Closest to **Microsoft Power Automate** (scheduled and data-triggered flows), **Salesforce record-triggered Flows**, **ServiceNow Flow Designer** and **Zapier** (if this, then that across SaaS apps). UiPath Orchestrator triggers start robots on schedules or queue events. Automate's difference is that triggers and actions live on the same governed Ontology that apps use, with branching, execution identity and optional human review.",
+      "zh": "最接近 **Microsoft Power Automate**（定时和数据触发的流程）、**Salesforce 记录触发的 Flow**、**ServiceNow Flow Designer** 以及 **Zapier**（跨 SaaS 应用的「如果这样，就那样」）。UiPath Orchestrator 的触发器则按计划或队列事件启动机器人。Automate 的不同之处在于，触发条件和动作都建立在应用所用的同一个受治理 Ontology 之上，并具备分支、执行身份和可选的人工审核。"
+    }
+  },
+  "example": {
+    "title": { "en": "Cold-chain alerts at FreshLane Grocers", "zh": "FreshLane Grocers 的冷链告警" },
+    "story": {
+      "en": "FreshLane Grocers streams freezer temperatures into `Freezer` objects across 300 stores. The operations team built three automations. First, an object data condition: when any freezer's temperature property rises above -15 °C, run a **Create maintenance ticket** Action and notify the store manager. Second, a watched search: if more than ten freezers in one region are warm at once, email the regional director, because it may be a power issue. Third, a schedule: every Monday at 8 AM, email a Notepad-template PDF summarising last week's incidents. All three were built and tested on a branch before merging, and the ticket Action is executed under a dedicated identity documented in the automation plan.",
+      "zh": "FreshLane Grocers 把 300 家门店的冷柜温度实时写入 `Freezer` 对象。运营团队构建了三个自动化。第一个是对象数据条件：任何冷柜的温度属性高于 -15 °C 时，运行 **Create maintenance ticket（创建维修工单）** Action 并通知门店经理。第二个是监视搜索：如果同一区域有超过十台冷柜同时升温，就给区域总监发邮件，因为可能是停电。第三个是时间计划：每周一上午 8 点，发送一份由 Notepad 模板生成、汇总上周事件的 PDF。三个自动化都先在分支上构建和测试，再合并；工单 Action 以自动化计划中记录的专用身份执行。"
+    }
+  },
+  "aip": {
+    "en": "Automate is how AIP runs without a human starting it: an automation can trigger an AIP Logic function on new or changed objects or on a schedule. For consequential changes, staged-write Logic functions let the LLM propose edits that a person reviews before they apply.",
+    "zh": "Automate 是 AIP 在无人启动的情况下运行的方式：自动化可以在对象新增、变更时或按计划触发 AIP Logic 函数。对于重要变更，暂存写入的 Logic 函数让 LLM 先提出修改建议，由人审核后才会生效。"
+  },
+  "pitfalls": [
+    { "en": "Using Automate for pipeline health monitoring. Use Health checks and monitoring views for builds and freshness; Automate is for business automation.", "zh": "用 Automate 监控管道健康。构建和新鲜度请用 Health checks 和 monitoring views；Automate 用于业务自动化。" },
+    { "en": "Letting AI make consequential edits unattended. Stage writes for human review and define a recovery path.", "zh": "让 AI 无人值守地做出重要修改。应把写入暂存供人工审核，并定义恢复路径。" },
+    { "en": "Writing broad conditions that fire constantly on huge object sets. Follow performance best practices to scope conditions and limit compute.", "zh": "编写过于宽泛的条件，在庞大的对象集上频繁触发。遵循性能最佳实践，限定条件范围、控制计算消耗。" },
+    { "en": "Not knowing which identity an automation runs as. Document the execution identity and its permissions up front.", "zh": "不清楚自动化以哪个身份运行。应提前记录执行身份及其权限。" }
+  ],
+  "diagram": {
+    "title": { "en": "Conditions in, effects out", "zh": "条件输入，效果输出" },
+    "caption": { "en": "Automate watches time, Ontology data or datasets and runs governed effects.", "zh": "Automate 监视时间、Ontology 数据或数据集，并执行受治理的效果。" },
+    "nodes": [
+      { "id": "time", "label": { "en": "Schedule", "zh": "时间计划" }, "x": 120, "y": 140, "kind": "external", "note": { "en": "Every Monday at 9 AM.", "zh": "每周一上午 9 点。" } },
+      { "id": "obj", "label": { "en": "Ontology object change", "zh": "Ontology 对象变化" }, "x": 120, "y": 300, "kind": "data", "app": "ontology", "note": { "en": "New high-priority Alert.", "zh": "新增高优先级 Alert。" } },
+      { "id": "ds", "label": { "en": "Dataset update", "zh": "数据集更新" }, "x": 120, "y": 460, "kind": "data", "app": "dataset-preview" },
+      { "id": "auto", "label": { "en": "Automate", "zh": "Automate" }, "x": 380, "y": 300, "kind": "app", "app": "automate", "note": { "en": "Conditions, effects, settings.", "zh": "条件、效果、设置。" } },
+      { "id": "eff", "label": { "en": "Action, Function or Logic", "zh": "Action、Function 或 Logic" }, "x": 640, "y": 200, "kind": "ai", "app": "aip-logic", "note": { "en": "Can stage writes for review.", "zh": "可暂存写入以供审核。" } },
+      { "id": "notify", "label": { "en": "Notification or email", "zh": "通知或邮件" }, "x": 640, "y": 400, "kind": "external", "note": { "en": "With PDF attachments.", "zh": "可附带 PDF。" } },
+      { "id": "human", "label": { "en": "Reviewer", "zh": "审核人" }, "x": 880, "y": 200, "kind": "user", "note": { "en": "Approves staged edits.", "zh": "批准暂存的修改。" } }
+    ],
+    "edges": [
+      { "from": "time", "to": "auto" },
+      { "from": "obj", "to": "auto" },
+      { "from": "ds", "to": "auto" },
+      { "from": "auto", "to": "eff", "label": { "en": "runs", "zh": "执行" } },
+      { "from": "auto", "to": "notify", "label": { "en": "sends", "zh": "发送" } },
+      { "from": "eff", "to": "human", "label": { "en": "staged", "zh": "暂存" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["time", "obj", "ds"], "text": { "en": "Pick a condition: a schedule, an object data change, a combination, or a dataset update.", "zh": "选择条件：时间计划、对象数据变化、两者组合或数据集更新。" } },
+      { "nodes": ["auto"], "text": { "en": "Automate checks the condition continuously or on schedule.", "zh": "Automate 持续或按计划检查条件。" } },
+      { "nodes": ["eff", "notify"], "text": { "en": "When met, it runs effects: Actions, Functions, AIP Logic or notifications.", "zh": "条件满足时执行效果：Action、Function、AIP Logic 或通知。" } },
+      { "nodes": ["human"], "text": { "en": "Consequential AI edits can be staged for a human to review first.", "zh": "重要的 AI 修改可以先暂存，由人审核。" } }
+    ]
+  },
+  "images": [],
+  "cards": [
+    { "id": "automate-c1", "front": { "en": "The two halves of every automation?", "zh": "每个自动化的两个组成部分？" }, "back": { "en": "Conditions (time, object data, combined, dataset) and effects (Actions, AIP Logic, Functions, notifications).", "zh": "条件（时间、对象数据、组合、数据集）和效果（Action、AIP Logic、Function、通知）。" } },
+    { "id": "automate-c2", "front": { "en": "Which older product does Automate replace?", "zh": "Automate 取代了哪个旧产品？" }, "back": { "en": "Object Monitoring; Automate is fully backwards-compatible with it.", "zh": "Object Monitoring；Automate 与它完全向后兼容。" } },
+    { "id": "automate-c3", "front": { "en": "Automate or Health checks for a failing pipeline build?", "zh": "管道构建失败该用 Automate 还是 Health checks？" }, "back": { "en": "Health checks (Data Health). Automate is for business automation.", "zh": "Health checks（Data Health）。Automate 用于业务自动化。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "Whenever a new Claim object arrives with priority 'high', an LLM should draft a triage note, but a supervisor must approve the edit before it applies. What is the best setup?", "zh": "每当有一个优先级为「high」的新 Claim 对象到达时，LLM 应起草一份分诊说明，但主管必须先批准修改才能生效。最佳配置是什么？" },
+      "options": [
+        { "en": "A Pipeline Builder schedule that reruns an LLM transform hourly", "zh": "一个每小时重跑 LLM transform 的 Pipeline Builder 计划" },
+        { "en": "A Health check on the Claim dataset", "zh": "对 Claim 数据集配置一个 Health check" },
+        { "en": "An Automate object data condition that triggers a staged-write AIP Logic function", "zh": "一个 Automate 对象数据条件，触发暂存写入的 AIP Logic 函数" },
+        { "en": "A Carbon workspace that shows new claims on its landing page", "zh": "一个在落地页显示新索赔的 Carbon 工作区" }
+      ],
+      "answer": 2,
+      "why": { "en": "Automate watches object data conditions and can trigger AIP Logic; staged writes put a human review step before consequential edits apply. Health checks monitor data health, a pipeline schedule does not react to objects, and Carbon only presents apps.", "zh": "Automate 监视对象数据条件并可触发 AIP Logic；暂存写入会在重要修改生效前加入人工审核步骤。Health checks 监控数据健康，管道计划不会对对象作出响应，而 Carbon 只负责呈现应用。" }
+    },
+    {
+      "q": { "en": "Which of these is NOT an effect type that Automate offers?", "zh": "下列哪一项不是 Automate 提供的效果类型？" },
+      "options": [
+        { "en": "Submitting a Foundry Action", "zh": "提交 Foundry Action" },
+        { "en": "Rebuilding a Workshop module's layout", "zh": "重建 Workshop 模块的布局" },
+        { "en": "Triggering an AIP Logic function", "zh": "触发 AIP Logic 函数" },
+        { "en": "Sending an email notification with an attachment", "zh": "发送带附件的邮件通知" }
+      ],
+      "answer": 1,
+      "why": { "en": "Effects are Actions, AIP Logic functions, Functions and platform or email notifications. Changing an app's layout is something a builder does in Workshop.", "zh": "效果包括 Action、AIP Logic 函数、Function 以及平台或邮件通知。修改应用布局是构建者在 Workshop 中做的事。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/automate/overview/",
+  "sources": [
+    { "title": "Automate overview", "url": "https://www.palantir.com/docs/foundry/automate/overview/" },
+    { "title": "Automate effects", "url": "https://www.palantir.com/docs/foundry/automate/effects/" },
+    { "title": "AIP Logic integration with Automate (staged writes)", "url": "https://www.palantir.com/docs/foundry/logic/aip-logic-integration-automate/" },
+    { "title": "Use case development (workflow building)", "url": "https://www.palantir.com/docs/foundry/app-building/overview/" }
+  ]
+}

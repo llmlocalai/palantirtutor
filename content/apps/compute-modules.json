@@ -1,0 +1,135 @@
+{
+  "id": "compute-modules",
+  "name": "Compute Modules",
+  "zh": "Compute Modules（计算模块）",
+  "category": "devtools",
+  "status": "ga",
+  "level": 3,
+  "audience": ["developer", "data-engineer", "data-scientist"],
+  "tagline": {
+    "en": "Run your own Docker containers inside Foundry, in any language, as scalable functions, data-sync pipelines, or hosted models that Workshop and other apps can call.",
+    "zh": "在 Foundry 内部运行你自己的 Docker 容器，不限语言，可作为可伸缩的函数、数据同步管道或托管模型，供 Workshop 等应用调用。"
+  },
+  "analogy": {
+    "en": "Compute modules are like a commercial kitchen that rents stations to guest chefs. You arrive with your own recipes and tools packed in a box (a Docker image); the kitchen supplies power, hygiene rules and waiters who bring orders (requests from Workshop or pipelines). When the restaurant gets busy it opens more identical stations (replicas); when it is quiet it closes some. The analogy stops working on oversized orders: each station has a fixed size you choose in advance, so a single gigantic order does not get a bigger station automatically.",
+    "zh": "Compute modules 就像一间把灶台出租给客座厨师的商用厨房。你带着装在箱子里的自家菜谱和工具（Docker 镜像）到场；厨房提供电力、卫生规范，以及把订单送过来的服务员（来自 Workshop 或管道的请求）。餐厅忙的时候会开放更多一模一样的灶台（副本），闲的时候就关掉一些。这个类比在超大订单上不成立：每个灶台的大小是你事先选定的，一份特别巨大的订单不会自动得到更大的灶台。"
+  },
+  "what": {
+    "en": "**Compute modules** let you deploy interactive containers on the Palantir platform. You bring an existing code base, regardless of language, package it as a Docker image, and run it as a serverless compute module that scales horizontally with load from frontend applications such as Workshop and Slate.\n\nThe docs describe three main uses:\n\n- **Container-backed functions** that Workshop or Slate can query.\n- **Container-based data integration** that connects to arbitrary sources and writes into streams, datasets or media sets.\n- **Hosting custom or open-source models** and querying them interactively.\n\nCompute modules are Foundry's \"bring your own compute\" capability. They suit teams with business-critical code that is risky or expensive to rewrite, code in languages Foundry does not support natively, or workloads with varying request volume. They are also a code-based alternative for streaming syncs, streaming exports, change data capture syncs and webhooks. Access must be enabled by a platform administrator in Control Panel.",
+    "zh": "**Compute modules** 让你在 Palantir 平台上部署交互式容器。你把现有代码库（不论用什么语言）打包成 Docker 镜像，作为无服务器的计算模块运行，并根据 Workshop、Slate 等前端应用的负载进行水平伸缩。\n\n文档介绍了三类主要用途：\n\n- **容器支撑的函数**，可被 Workshop 或 Slate 查询。\n- **基于容器的数据集成**，连接任意数据源，写入流（stream）、数据集或媒体集（media set）。\n- **托管自定义或开源模型**，并以交互方式查询。\n\nCompute modules 是 Foundry 的“自带算力”能力。它适合以下团队：拥有重写风险高或代价大的关键业务代码；使用 Foundry 不原生支持的语言；或者请求量波动很大的工作负载。它也是流式同步、流式导出、变更数据捕获（CDC）同步和 webhook 的代码化替代方案。该功能需要平台管理员在 Control Panel 中开启访问权限。"
+  },
+  "how": {
+    "en": "Key concepts: **replicas**, **containers**, the **entry-point client**, and **execution modes** (security).\n\n- A compute module consists of a number of **replicas**; the count rises and falls with request volume, using current and historic load for dynamic, predictive scaling.\n- Each replica runs the same set of one or more isolated **containers**. One container is the **entry point** and must implement a client that forever polls for events to process. Other containers can hold anything, and containers in the same replica can talk over standard networking or shared volume mounts.\n- Containers cannot communicate across replicas, and you should not rely on state they accumulate.\n\nTypical steps:\n\n1. **Containerise** your code into a Docker image.\n2. Use Palantir's **Python or TypeScript SDK** to expose functions, or write a **custom client** that implements the compute module client specification for any other language.\n3. **Create the compute module** in Foundry and choose its resources (CPU and memory are allocated statically).\n4. **Choose the pattern**: a *function* module queried from Workshop or Slate, or a *pipeline* module that takes input resources and produces output resources (streams, datasets, media sets).\n5. **Configure security** via execution modes and, if needed, external connections.\n6. **Operate**: view logs on the compute module overview page and metrics on the Metrics tab; optionally use the OSDK from inside the container to read and write ontology objects.",
+    "zh": "核心概念：**副本（replica）**、**容器**、**入口客户端**和**执行模式**（安全相关）。\n\n- 一个计算模块由若干**副本**组成；副本数量随请求量增减，并利用当前和历史负载进行动态、预测性的伸缩。\n- 每个副本运行同一组一个或多个相互隔离的**容器**。其中一个容器是**入口**，必须实现一个永远轮询待处理事件的客户端。其他容器可以放任何东西，同一副本内的容器可以通过标准网络协议或共享卷挂载互相通信。\n- 容器之间不能跨副本通信，也不应依赖它们积累的状态。\n\n典型步骤：\n\n1. 把代码**容器化**为 Docker 镜像。\n2. 使用 Palantir 的 **Python 或 TypeScript SDK** 暴露函数；其他语言则编写实现计算模块客户端规范的**自定义客户端**。\n3. 在 Foundry 中**创建计算模块**并选择资源（CPU 和内存是静态分配的）。\n4. **选择模式**：可被 Workshop 或 Slate 查询的*函数*模块，或接收输入资源、产出输出资源（流、数据集、媒体集）的*管道*模块。\n5. 通过执行模式**配置安全**，如有需要再配置外部连接。\n6. **运维**：在计算模块概览页查看日志，在 Metrics 标签页查看指标；还可以在容器内使用 OSDK 读写本体对象。"
+  },
+  "features": [
+    { "en": "Run any containerisable code, in any language, as a serverless Docker image", "zh": "把任何可容器化的代码（不限语言）作为无服务器 Docker 镜像运行" },
+    { "en": "Dynamic and predictive horizontal scaling of replicas based on current and historic load", "zh": "基于当前和历史负载，对副本进行动态、预测性的水平伸缩" },
+    { "en": "Function modules callable from Workshop and Slate", "zh": "可被 Workshop 和 Slate 调用的函数模块" },
+    { "en": "Pipeline modules that ingest into streams, datasets or media sets", "zh": "写入流、数据集或媒体集的管道模块" },
+    { "en": "Host custom or open-source models for interactive queries", "zh": "托管自定义或开源模型以供交互式查询" },
+    { "en": "Python and TypeScript SDKs, or a custom client for other languages", "zh": "提供 Python 和 TypeScript SDK，其他语言可用自定义客户端" },
+    { "en": "Logs on the overview page and metrics for long-running workloads", "zh": "概览页提供日志，并为长时间运行的工作负载提供指标" }
+  ],
+  "useWhen": {
+    "en": "Choose compute modules when you must run existing code that would be costly to rewrite, need a language or runtime Foundry lacks, want to serve a custom model behind a Workshop button, or need a long-running connector to an unusual source system.",
+    "zh": "当你必须运行重写代价高昂的现有代码、需要 Foundry 不具备的语言或运行时、想在 Workshop 按钮背后提供自定义模型服务，或者需要连接冷门源系统的长时间运行连接器时，就选择 compute modules。"
+  },
+  "notWhen": {
+    "en": "Do not use them to replace features Foundry already offers natively: for standard ingestion use data-connection, for transformations use pipeline-builder or transforms, and for TypeScript or Python business logic use functions. Avoid them when a single request can vary hugely in size (for example 1 MB to 100 GB), because resources are static and vertical scaling is not automatic. For ML models trained in Foundry, model-studio and modeling-objectives may be simpler.",
+    "zh": "不要用它来替代 Foundry 原生已有的功能：标准数据接入用 data-connection，数据转换用 pipeline-builder 或 transforms，TypeScript 或 Python 业务逻辑用 functions。当单个请求的大小差异极大（例如从 1 MB 到 100 GB）时也应避免使用，因为资源是静态分配的，不会自动垂直扩展。对于在 Foundry 中训练的机器学习模型，model-studio 和 modeling-objectives 可能更简单。"
+  },
+  "related": [
+    { "id": "functions", "why": { "en": "The native way to write logic; compute modules can back functions with containers.", "zh": "编写逻辑的原生方式；compute modules 可以用容器来支撑函数。" } },
+    { "id": "workshop", "why": { "en": "A main consumer of container-backed functions.", "zh": "容器支撑函数的主要使用方。" } },
+    { "id": "data-connection", "why": { "en": "The standard ingestion tool; compute modules cover unusual sources.", "zh": "标准数据接入工具；compute modules 负责冷门数据源。" } },
+    { "id": "ontology-sdk", "why": { "en": "Lets a container read and write ontology objects.", "zh": "让容器读写本体对象。" } },
+    { "id": "vs-code-workspaces", "why": { "en": "Supports building and debugging Python compute modules.", "zh": "支持构建和调试 Python 计算模块。" } },
+    { "id": "model-studio", "why": { "en": "An alternative for models built inside Foundry.", "zh": "在 Foundry 内构建模型时的替代方案。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest are Databricks Model Serving with custom models or custom containers, and Databricks Apps for long-running services. Model Serving focuses on model endpoints; compute modules are more general (functions, data-sync pipelines and models) and plug straight into Workshop, streams, datasets and media sets under Foundry permissions.",
+      "zh": "最接近的是 Databricks Model Serving（支持自定义模型或自定义容器），以及用于长时间运行服务的 Databricks Apps。Model Serving 侧重模型端点；compute modules 更加通用（函数、数据同步管道和模型），并在 Foundry 权限之下直接接入 Workshop、流、数据集和媒体集。"
+    },
+    "others": {
+      "en": "Comparable to AWS ECS/Fargate or Lambda container images, Azure Container Apps or Azure Functions, Google Cloud Run, and Snowflake Snowpark Container Services. Unlike general cloud containers, compute modules inherit Foundry's governance and talk to the Ontology natively, but each replica's size is fixed rather than elastic per request.",
+      "zh": "可类比 AWS ECS/Fargate 或 Lambda 容器镜像、Azure Container Apps 或 Azure Functions、Google Cloud Run，以及 Snowflake Snowpark Container Services。与通用云容器不同，compute modules 继承 Foundry 的治理能力并原生对接 Ontology，但每个副本的规格是固定的，不会按单个请求弹性调整。"
+    }
+  },
+  "example": {
+    "title": { "en": "Helios Wind brings a Fortran forecast model", "zh": "Helios Wind 引入 Fortran 预测模型" },
+    "story": {
+      "en": "**Helios Wind**, a renewable energy operator, has a decades-old Fortran wake-effect model that predicts turbine output. Rewriting it would take a year and risk subtle errors. Instead, engineers wrap the binary in a Docker image with a small Python entry point built on Palantir's SDK and deploy it as a compute module.\n\nIn the operators' Workshop app, a **Forecast** button now calls the container-backed function with the selected turbines and wind data. On stormy mornings, when every operator clicks at once, the module scales out to more replicas and then scales back. Logs on the module's overview page help the team trace a bad input file within minutes.",
+      "zh": "可再生能源运营商 **Helios Wind** 有一个几十年前用 Fortran 编写的尾流效应模型，用来预测风机发电量。重写需要一年时间，还可能引入隐蔽错误。于是工程师把这个二进制程序封装进 Docker 镜像，用 Palantir SDK 写了一个小小的 Python 入口，并部署为计算模块。\n\n现在，运维人员的 Workshop 应用里有一个 **Forecast** 按钮，会把选中的风机和风况数据传给这个容器支撑的函数。在暴风雨的早晨，所有运维人员同时点击，模块会扩展出更多副本，之后再缩回去。模块概览页上的日志帮助团队在几分钟内找到了一个有问题的输入文件。"
+    }
+  },
+  "aip": {
+    "en": "Compute modules can host custom or open-source models, including models you want to query interactively from Foundry applications, alongside the commercial LLMs available through AIP.",
+    "zh": "Compute modules 可以托管自定义或开源模型，包括你希望从 Foundry 应用中交互式查询的模型，与通过 AIP 提供的商业 LLM 并行使用。"
+  },
+  "pitfalls": [
+    { "en": "Storing state in a container and expecting it later. Replicas come and go and cannot talk to each other; keep state in datasets, streams or the Ontology.", "zh": "把状态存在容器里并指望之后还能用。副本随时增减且彼此无法通信；状态应保存在数据集、流或 Ontology 中。" },
+    { "en": "Using a compute module for something Pipeline Builder or functions already do. The generality costs complexity; prefer native features.", "zh": "用计算模块去做 Pipeline Builder 或 functions 已经能做的事。通用性的代价是复杂度；应优先使用原生功能。" },
+    { "en": "Expecting automatic vertical scaling for wildly different request sizes. Resources are static; create differently sized tiers if necessary.", "zh": "指望面对差异极大的请求大小时自动垂直扩展。资源是静态的；必要时创建不同规格的分层。" },
+    { "en": "Forgetting that the feature must be enabled by an administrator in Control Panel.", "zh": "忘了这项功能需要管理员在 Control Panel 中开启。" }
+  ],
+  "diagram": {
+    "title": { "en": "A compute module behind a Workshop button", "zh": "Workshop 按钮背后的计算模块" },
+    "caption": { "en": "Requests reach a pool of identical replicas; the entry-point container polls for work.", "zh": "请求到达一组相同的副本；入口容器轮询待处理的工作。" },
+    "nodes": [
+      { "id": "img", "label": { "en": "Your Docker image", "zh": "你的 Docker 镜像" }, "x": 140, "y": 120, "kind": "external" },
+      { "id": "user", "label": { "en": "Operator in Workshop", "zh": "Workshop 中的运维人员" }, "x": 140, "y": 360, "kind": "user", "app": "workshop" },
+      { "id": "cm", "label": { "en": "Compute module", "zh": "计算模块" }, "x": 420, "y": 240, "kind": "app", "app": "compute-modules" },
+      { "id": "rep", "label": { "en": "Replicas (scale out / in)", "zh": "副本（扩展 / 收缩）" }, "x": 680, "y": 240, "kind": "app" },
+      { "id": "out", "label": { "en": "Datasets, streams, objects", "zh": "数据集、流、对象" }, "x": 680, "y": 440, "kind": "data" }
+    ],
+    "edges": [
+      { "from": "img", "to": "cm", "label": { "en": "deploy", "zh": "部署" } },
+      { "from": "user", "to": "cm", "label": { "en": "call function", "zh": "调用函数" } },
+      { "from": "cm", "to": "rep", "label": { "en": "route requests", "zh": "分发请求" } },
+      { "from": "rep", "to": "out", "label": { "en": "read / write", "zh": "读 / 写" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["img", "cm"], "text": { "en": "Package existing code as a Docker image and deploy it as a compute module.", "zh": "把现有代码打包成 Docker 镜像并部署为计算模块。" } },
+      { "nodes": ["user"], "text": { "en": "A Workshop action or button calls the container-backed function.", "zh": "Workshop 中的操作或按钮调用容器支撑的函数。" } },
+      { "nodes": ["rep"], "text": { "en": "Identical replicas poll for events; their number follows the load.", "zh": "相同的副本轮询事件；副本数量随负载变化。" } },
+      { "nodes": ["out"], "text": { "en": "Results return to the app, or pipeline modules write to datasets, streams or media sets.", "zh": "结果返回给应用，或由管道模块写入数据集、流或媒体集。" } }
+    ]
+  },
+  "cards": [
+    { "id": "compute-modules-c1", "front": { "en": "What must the entry-point container of a compute module do?", "zh": "计算模块的入口容器必须做什么？" }, "back": { "en": "Implement a client that forever polls for events to process (via Palantir's SDKs or a custom client).", "zh": "实现一个永远轮询待处理事件的客户端（使用 Palantir SDK 或自定义客户端）。" } },
+    { "id": "compute-modules-c2", "front": { "en": "Three main use cases for compute modules?", "zh": "Compute modules 的三大用途是什么？" }, "back": { "en": "Container-backed functions, container-based data integration, and hosting custom or open-source models.", "zh": "容器支撑的函数、基于容器的数据集成，以及托管自定义或开源模型。" } },
+    { "id": "compute-modules-c3", "front": { "en": "How do compute modules scale?", "zh": "Compute modules 如何伸缩？" }, "back": { "en": "Horizontally: the number of replicas goes up or down with current and historic load. Per-replica resources are static.", "zh": "水平伸缩：副本数量随当前和历史负载增减。每个副本的资源是静态的。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A bank has a proven risk engine written in C++ and wants analysts to run it from a Workshop app. What is the best fit?", "zh": "某银行有一个用 C++ 编写、久经验证的风险引擎，希望分析师能从 Workshop 应用中运行它。最合适的是什么？" },
+      "options": [
+        { "en": "Rewrite it in Pipeline Builder", "zh": "用 Pipeline Builder 重写" },
+        { "en": "Run it in a Jupyter Code Workspace on demand", "zh": "按需在 Jupyter Code Workspace 中运行" },
+        { "en": "Containerise it and deploy it as a compute module-backed function", "zh": "把它容器化，部署为计算模块支撑的函数" },
+        { "en": "Upload the binary to a dataset and call it from Contour", "zh": "把二进制文件上传到数据集，从 Contour 调用" }
+      ],
+      "answer": 2,
+      "why": { "en": "Compute modules exist to run existing code in any language as functions Workshop can call, with horizontal scaling. Rewriting is risky, a notebook is not a serving layer, and Contour cannot execute binaries.", "zh": "Compute modules 正是为了以函数形式运行任意语言的现有代码而设计的，Workshop 可以调用，还支持水平伸缩。重写风险高，笔记本不是服务层，Contour 也不能执行二进制程序。" }
+    },
+    {
+      "q": { "en": "Which workload do the docs say compute modules may handle poorly out of the box?", "zh": "文档指出 compute modules 在默认情况下可能处理不好哪类工作负载？" },
+      "options": [
+        { "en": "Many small requests arriving in bursts", "zh": "突发到来的大量小请求" },
+        { "en": "Code written in a language Foundry does not natively support", "zh": "使用 Foundry 不原生支持的语言编写的代码" },
+        { "en": "Ingesting data from an unusual external source into a stream", "zh": "把冷门外部数据源的数据接入到流中" },
+        { "en": "Single requests whose size varies from about 1 MB to 100 GB", "zh": "单个请求大小在约 1 MB 到 100 GB 之间变化" }
+      ],
+      "answer": 3,
+      "why": { "en": "Resources per replica are static, so dynamic vertical scaling is not automatic. Bursts are handled by horizontal scaling, and any-language code and custom ingestion are core use cases.", "zh": "每个副本的资源是静态的，因此不会自动进行动态垂直扩展。突发流量由水平伸缩处理，而任意语言代码和自定义数据接入正是核心用途。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/compute-modules/overview/",
+  "sources": [
+    { "title": "Compute modules overview", "url": "https://www.palantir.com/docs/foundry/compute-modules/overview/" },
+    { "title": "Developer toolchain overview", "url": "https://www.palantir.com/docs/foundry/dev-toolchain/overview/" },
+    { "title": "Observability overview", "url": "https://www.palantir.com/docs/foundry/observability/overview/" }
+  ]
+}

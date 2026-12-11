@@ -1,0 +1,86 @@
+{
+  "id": "insurance-claims",
+  "industry": { "en": "Insurance", "zh": "保险" },
+  "title": { "en": "Claims triage with AIP and document intelligence", "zh": "借助 AIP 与文档智能的理赔分诊" },
+  "summary": { "en": "An insurer extracts facts from claim documents and photos, triages every new claim by complexity and fraud risk, routes simple claims to fast-track and complex ones to experienced adjusters, and lets adjusters approve AIP-drafted decisions.", "zh": "保险公司从理赔文件和照片中抽取事实，按复杂度和欺诈风险对每一个新理赔进行分诊，把简单案件转入快速通道，把复杂案件分配给资深理赔员，并由理赔员批准 AIP 起草的处理决定。" },
+  "problem": {
+    "en": "**Meridian Mutual** receives 3,000 property and auto claims per week. First notice of loss (FNOL) arrives by web form, phone notes, emails and attachments: repair estimates, police reports, photos.\n\n- Adjusters spend the first hours of each claim reading documents and re-keying facts into the **claims system** (for example Guidewire ClaimCenter).\n- Simple claims wait in the same queue as complex ones.\n- Fraud indicators are spread across documents, prior claims and third-party data.\n\nCustomers wait days for a first decision and loss adjustment expense keeps rising.",
+    "zh": "**Meridian Mutual** 每周收到 3,000 件财产险和车险理赔。首次出险通知（FNOL）通过网页表单、电话记录、邮件和附件到达：维修报价、警方报告、照片等。\n\n- 理赔员在每个案件的最初几个小时都在阅读文件，并把事实重新录入**理赔系统**（例如 Guidewire ClaimCenter）。\n- 简单案件和复杂案件在同一个队列中排队。\n- 欺诈迹象分散在各类文件、历史理赔和第三方数据中。\n\n客户要等好几天才能得到第一个处理决定，理赔费用（loss adjustment expense）持续上升。"
+  },
+  "data": [
+    { "name": { "en": "Claims, policies, coverage, payments", "zh": "理赔、保单、保障范围、赔付" }, "system": "Claims and policy administration systems", "via": "data-connection" },
+    { "name": { "en": "Claim documents and photos", "zh": "理赔文件与照片" }, "system": "Document management / email intake", "via": "document-intelligence" },
+    { "name": { "en": "Prior claims and fraud indicators", "zh": "历史理赔与欺诈指标" }, "system": "Industry databases", "via": "data-connection" },
+    { "name": { "en": "Repair shop network and rates", "zh": "维修厂网络与费率" }, "system": "Vendor management", "via": "data-connection" }
+  ],
+  "objects": [
+    { "name": "Claim", "props": ["loss date", "type", "reserve", "triage segment", "fraud score"], "links": ["Policy", "Claimant", "Document", "Adjuster"], "actions": ["Fast-track approve", "Assign adjuster", "Refer to SIU"] },
+    { "name": "Policy", "props": ["coverage", "deductible", "limits"], "links": ["Claim"], "actions": [] },
+    { "name": "Claimant", "props": ["name", "prior claims count"], "links": ["Claim"], "actions": [] },
+    { "name": "Document", "props": ["type", "extracted fields", "confidence"], "links": ["Claim"], "actions": ["Confirm extraction"] },
+    { "name": "Adjuster", "props": ["skills", "authority limit", "open claims"], "links": ["Claim"], "actions": [] },
+    { "name": "Decision Draft", "props": ["recommendation", "rationale", "status"], "links": ["Claim"], "actions": ["Approve decision", "Edit and approve", "Reject draft"] }
+  ],
+  "steps": [
+    { "app": "data-connection", "title": { "en": "Connect claims and policy data", "zh": "连接理赔与保单数据" }, "body": { "en": "Sync claims, policy and payment tables, and land incoming documents and photos in a media set.", "zh": "同步理赔、保单和赔付表，并把接收到的文件和照片落地到 media set 中。" } },
+    { "app": "document-intelligence", "title": { "en": "Extract facts from documents", "zh": "从文件中抽取事实" }, "body": { "en": "AIP Document Intelligence compares extraction strategies on sample estimates and police reports, measures quality and token cost, and deploys the best one to extract fields at scale.", "zh": "AIP Document Intelligence 在样本维修报价和警方报告上比较不同抽取策略，衡量质量和 token 成本，并部署最优策略来大规模抽取字段。" } },
+    { "app": "ontology-manager", "title": { "en": "Model claims", "zh": "为理赔建模" }, "body": { "en": "Claim, Policy, Claimant, Document, Adjuster and Decision Draft object types, with actions for fast-track approval, assignment and SIU referral; submission criteria enforce authority limits.", "zh": "Claim、Policy、Claimant、Document、Adjuster 和 Decision Draft 对象类型，配有快速批准、分配和移交特调部门（SIU）的动作；提交条件强制执行审批权限上限。" } },
+    { "app": "aip-logic", "title": { "en": "Triage with AIP Logic", "zh": "用 AIP Logic 分诊" }, "body": { "en": "An AIP Logic function reads extracted facts, checks coverage against the policy, combines a fraud model score and assigns a triage segment (fast-track, standard, complex, SIU) with a rationale.", "zh": "AIP Logic 函数读取抽取出的事实，对照保单检查保障范围，结合欺诈模型分数，并给出附带理由的分诊类别（快速通道、标准、复杂、SIU）。" } },
+    { "app": "workshop", "title": { "en": "Adjuster inbox", "zh": "理赔员收件箱" }, "body": { "en": "Adjusters see claims routed to their skills, with extracted facts, document previews, the AIP decision draft and approve or edit buttons.", "zh": "理赔员看到按其技能分配的案件，附带抽取的事实、文件预览、AIP 决定草稿以及批准或编辑按钮。" } },
+    { "app": "aip-evals", "title": { "en": "Evaluate and monitor", "zh": "评估与监控" }, "body": { "en": "AIP Evals score the triage function against adjuster-labeled claims; approval and override rates are monitored to catch drift.", "zh": "AIP Evals 用理赔员标注过的案件为分诊函数打分；持续监控批准率和推翻率以发现漂移。" } }
+  ],
+  "diagram": {
+    "title": { "en": "AI-assisted claims triage", "zh": "AI 辅助理赔分诊" },
+    "caption": { "en": "Documents are turned into facts, AIP triages and drafts decisions, and adjusters approve within their authority, writing back to the claims system.", "zh": "文件被转化为事实，AIP 进行分诊并起草决定，理赔员在权限范围内批准，结果写回理赔系统。" },
+    "nodes": [
+      { "id": "fnol", "label": { "en": "FNOL documents and photos", "zh": "FNOL 文件与照片" }, "x": 150, "y": 140, "kind": "data", "app": "document-intelligence", "note": { "en": "Estimates, reports, emails", "zh": "报价、报告、邮件" } },
+      { "id": "cms", "label": { "en": "Claims and policy systems", "zh": "理赔与保单系统" }, "x": 150, "y": 300, "kind": "data", "app": "data-connection", "note": { "en": "Coverage, reserves", "zh": "保障、准备金" } },
+      { "id": "ext", "label": { "en": "Fraud and industry data", "zh": "欺诈与行业数据" }, "x": 150, "y": 460, "kind": "external", "app": "data-connection", "note": { "en": "Prior claims", "zh": "历史理赔" } },
+      { "id": "di", "label": { "en": "Document Intelligence", "zh": "Document Intelligence" }, "x": 380, "y": 140, "kind": "ai", "app": "document-intelligence", "note": { "en": "Extract fields at scale", "zh": "大规模抽取字段" } },
+      { "id": "ont", "label": { "en": "Claims Ontology", "zh": "理赔 Ontology" }, "x": 380, "y": 380, "kind": "app", "app": "ontology", "note": { "en": "Claim, Policy, Document", "zh": "理赔、保单、文件" } },
+      { "id": "logic", "label": { "en": "AIP Logic triage", "zh": "AIP Logic 分诊" }, "x": 600, "y": 140, "kind": "ai", "app": "aip-logic", "note": { "en": "Segment plus rationale", "zh": "类别加理由" } },
+      { "id": "evals", "label": { "en": "AIP Evals", "zh": "AIP Evals" }, "x": 600, "y": 300, "kind": "ai", "app": "aip-evals", "note": { "en": "Test against labeled claims", "zh": "用已标注案件测试" } },
+      { "id": "ws", "label": { "en": "Adjuster inbox", "zh": "理赔员收件箱" }, "x": 600, "y": 460, "kind": "app", "app": "workshop", "note": { "en": "Draft, documents, buttons", "zh": "草稿、文件、按钮" } },
+      { "id": "adj", "label": { "en": "Adjuster approves", "zh": "理赔员批准" }, "x": 820, "y": 300, "kind": "decision", "app": "action-types", "note": { "en": "Within authority limit", "zh": "在审批权限内" } },
+      { "id": "wb", "label": { "en": "Claims system update", "zh": "理赔系统更新" }, "x": 820, "y": 460, "kind": "external", "note": { "en": "Payment, reserve, notes", "zh": "赔付、准备金、备注" } }
+    ],
+    "edges": [
+      { "from": "fnol", "to": "di" },
+      { "from": "di", "to": "ont", "label": { "en": "extracted facts", "zh": "抽取的事实" } },
+      { "from": "cms", "to": "ont" },
+      { "from": "ext", "to": "ont" },
+      { "from": "ont", "to": "logic" },
+      { "from": "logic", "to": "evals", "label": { "en": "tested by", "zh": "被测试" }, "dashed": true },
+      { "from": "logic", "to": "ws", "label": { "en": "decision draft", "zh": "决定草稿" } },
+      { "from": "ont", "to": "ws" },
+      { "from": "ws", "to": "adj" },
+      { "from": "adj", "to": "wb", "label": { "en": "write back", "zh": "回写" } }
+    ],
+    "groups": [
+      { "label": { "en": "Intake and systems", "zh": "接收与系统" }, "x": 50, "y": 70, "w": 200, "h": 460, "tone": "blue" },
+      { "label": { "en": "Understand", "zh": "理解" }, "x": 280, "y": 70, "w": 200, "h": 460, "tone": "brand" },
+      { "label": { "en": "Triage and decide", "zh": "分诊与决策" }, "x": 500, "y": 70, "w": 430, "h": 460, "tone": "brand" }
+    ],
+    "steps": [
+      { "nodes": ["fnol", "cms", "ext"], "text": { "en": "Claims arrive as a mix of structured records and unstructured documents.", "zh": "理赔以结构化记录与非结构化文件混合的形式到达。" } },
+      { "nodes": ["di"], "text": { "en": "Document Intelligence turns estimates and reports into structured fields with confidence scores.", "zh": "Document Intelligence 把报价和报告转化为带置信度的结构化字段。" } },
+      { "nodes": ["ont", "logic"], "text": { "en": "AIP Logic reads the claim object, policy and fraud signals and proposes a triage segment.", "zh": "AIP Logic 读取理赔对象、保单和欺诈信号，并提出分诊类别。" } },
+      { "nodes": ["evals"], "text": { "en": "AIP Evals prove the triage logic against labeled history before and after release.", "zh": "AIP Evals 在发布前后用已标注的历史数据验证分诊逻辑。" } },
+      { "nodes": ["ws", "adj"], "text": { "en": "Adjusters review the draft and approve, edit or reject within their authority.", "zh": "理赔员审阅草稿，在权限范围内批准、编辑或驳回。" } },
+      { "nodes": ["wb"], "text": { "en": "Approved decisions write back to the claims system with a full audit trail.", "zh": "批准的决定连同完整的审计轨迹写回理赔系统。" } }
+    ]
+  },
+  "aip": { "en": "AIP is at the heart of this workflow: Document Intelligence extracts facts from documents; AIP Logic checks coverage, triages and drafts a decision letter with a rationale citing the policy and documents; AIP Evals measure accuracy before release and over time. The decision draft is an object, and only an adjuster action (with authority limits enforced by submission criteria) turns it into a real payment or denial.", "zh": "AIP 是这个工作流的核心：Document Intelligence 从文件中抽取事实；AIP Logic 检查保障范围、进行分诊，并起草一封引用保单和文件作为理由的决定函；AIP Evals 在发布前和长期运行中衡量准确性。决定草稿本身是一个对象，只有理赔员执行的动作（由提交条件强制执行审批权限上限）才能把它变成真正的赔付或拒赔。" },
+  "outcomes": [
+    { "en": "Simple claims get a decision the same day through the fast-track segment.", "zh": "简单案件通过快速通道当天就能得到处理决定。" },
+    { "en": "Adjusters spend time on judgment instead of re-keying documents.", "zh": "理赔员把时间花在判断上，而不是重新录入文件。" },
+    { "en": "More suspicious claims reach the special investigations unit early.", "zh": "更多可疑案件能更早送达特调部门。" },
+    { "en": "AI quality is measured continuously with evals and override rates.", "zh": "通过评估和推翻率持续衡量 AI 质量。" }
+  ],
+  "elsewhere": {
+    "databricks": { "en": "Databricks can parse documents (ai_parse_document), build extraction with Agent Bricks and train fraud models, with MLflow evaluation. What is harder: the adjuster inbox, authority-limit enforcement and write-back to the claims system need a custom app and integration.", "zh": "Databricks 可以解析文件（ai_parse_document），用 Agent Bricks 构建抽取能力并训练欺诈模型，用 MLflow 做评估。更难的部分是：理赔员收件箱、审批权限强制执行以及回写理赔系统需要定制应用和集成。" },
+    "uipath": { "en": "UiPath is a strong fit for the intake part: Document Understanding extracts fields and robots enter them into the claims system, with Action Center for human validation. What is harder: holistic triage across policy, history and fraud signals, and a shared model of claims for analytics, sit outside the automation.", "zh": "UiPath 非常适合接收环节：Document Understanding 抽取字段，机器人把它们录入理赔系统，并用 Action Center 进行人工核验。更难的部分是：跨保单、历史和欺诈信号的整体分诊，以及用于分析的共享理赔模型，都不在自动化流程的范围内。" },
+    "others": { "en": "Claims platforms (for example Guidewire) offer built-in rules and analytics add-ons; Salesforce Agentforce can handle customer-facing intake; AWS Textract and Bedrock can be assembled into a custom pipeline.", "zh": "理赔平台（例如 Guidewire）提供内置规则和分析插件；Salesforce Agentforce 可以处理面向客户的报案接收；AWS Textract 和 Bedrock 可以组装成定制管道。" }
+  },
+  "apps": ["data-connection", "document-intelligence", "ontology-manager", "aip-logic", "aip-evals", "workshop", "action-types", "model-studio"]
+}

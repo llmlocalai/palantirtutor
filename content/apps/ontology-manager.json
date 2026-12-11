@@ -1,0 +1,140 @@
+{
+  "id": "ontology-manager",
+  "name": "Ontology Manager",
+  "zh": "Ontology Manager（本体管理器）",
+  "category": "ontology",
+  "status": "ga",
+  "level": 1,
+  "audience": ["data-engineer", "app-builder", "analyst", "admin"],
+  "tagline": {
+    "en": "The workshop where you design your organization's digital twin: object types (nouns), link types (relationships) and action types (verbs) mapped onto real data.",
+    "zh": "设计组织“数字孪生”的工作台：在真实数据之上定义 object type（名词）、link type（关系）和 action type（动词）。"
+  },
+  "analogy": {
+    "en": "Think of Ontology Manager as the architect's office for a city. Datasets are the raw building materials piled in a yard; in Ontology Manager you draw the blueprints that say 'this pile becomes Hospitals, that pile becomes Ambulances, and every Ambulance is based at one Hospital', and you also write the city's rulebook of allowed changes ('dispatch an ambulance'). The analogy stops working because these blueprints are live: once saved, the buildings appear instantly and keep updating whenever the materials change.",
+    "zh": "可以把 Ontology Manager 想象成城市的建筑设计院。数据集是堆在仓库里的原材料；你在 Ontology Manager 里画蓝图，规定“这堆材料变成医院，那堆变成救护车，每辆救护车隶属于一家医院”，同时还要写下这座城市允许发生哪些变更的规则手册（例如“派遣救护车”）。这个比喻的局限在于：这些蓝图是“活的”——保存之后，建筑立刻出现，并且只要原材料变化，建筑就会随之自动更新。"
+  },
+  "what": {
+    "en": "**Ontology Manager** (also called the Ontology Management Application, or OMA) is where you build and maintain your organization's **Ontology**, the operational layer that maps datasets, virtual tables and models to the real-world things they describe.\n\nIn it you create:\n\n- **Object types**: the nouns, such as `Aircraft`, `Patient` or `Invoice`. Each object type is backed by a datasource; every row becomes one **object**.\n- **Properties**: the characteristics of an object type (each column becomes a property), including the **primary key** and the **title** property.\n- **Link types**: relationships between object types, such as `Flight → Aircraft`.\n- **Action types**: the verbs, the governed ways users may change objects.\n- It also shows **function types**, interfaces and shared properties.\n\nThe docs summarise it simply: a dataset is like an object type, a row like an object, a column like a property, and a join like a link type. Ontology Manager is used by data engineers and application builders who model the business; analysts and admins use it to understand what exists and who depends on it. Everything downstream, from Workshop apps to Object Explorer, Quiver, AIP agents and the Ontology SDK, reads the definitions you make here.",
+    "zh": "**Ontology Manager**（也称 Ontology Management Application，简称 OMA）是构建和维护组织 **Ontology（本体）** 的地方。Ontology 是一个运营层，它把数据集、虚拟表和模型映射到它们所描述的现实世界事物上。\n\n在这里你可以创建：\n\n- **Object type（对象类型）**：名词，例如 `Aircraft`、`Patient` 或 `Invoice`。每个对象类型都由一个数据源支撑；数据源中的每一行成为一个 **object（对象）**。\n- **Property（属性）**：对象类型的特征（每一列成为一个属性），其中包括 **primary key（主键）** 和 **title（标题）** 属性。\n- **Link type（链接类型）**：对象类型之间的关系，例如 `Flight → Aircraft`。\n- **Action type（操作类型）**：动词，即用户被允许以受控方式修改对象的途径。\n- 它还会显示 **function type**、interface（接口）和 shared property（共享属性）。\n\n官方文档给出一个简单的类比：数据集相当于对象类型，行相当于对象，列相当于属性，而 join（连接）相当于链接类型。Ontology Manager 的主要用户是为业务建模的数据工程师和应用构建者；分析师和管理员也会用它来了解有哪些对象、谁在依赖它们。下游的一切——Workshop 应用、Object Explorer、Quiver、AIP 智能体以及 Ontology SDK——读取的都是你在这里做出的定义。"
+  },
+  "how": {
+    "en": "Behind the scenes, the **Ontology Metadata Service** stores your definitions, and in Object Storage v2 the **Object Data Funnel** indexes the backing data (plus user edits from actions) into object databases and keeps them up to date as the data changes.\n\nA typical build looks like this:\n\n1. **Open the app** from the Workspace sidebar, by right-clicking an object type in Data Lineage and choosing *Configure object type*, or via `/workspace/ontology`.\n2. **Create an object type** from a clean datasource (usually a dataset produced by Pipeline Builder or a transform; restricted views and virtual tables also work). Pick the **primary key** (unique per row) and the **title** property (the display name).\n3. **Tune properties** in the property editor: display names, types, descriptions, formatting.\n4. **Add link types** between object types, choosing the cardinality (one-to-one, one-to-many, many-to-many through a join table) and the key columns.\n5. **Define action types** so users can change data safely (see the Action types page).\n6. **Save** your changes; the top bar also lets you work on **branches** so you can try changes before they reach everyone.\n7. **Watch it run**: each object type's Overview shows its properties, action types, link graph, **dependents**, data and **usage**; action and function views have an **Observability** tab with 30 days of near real-time metrics and monitoring rules.",
+    "zh": "在后台，**Ontology Metadata Service（OMS）** 存储你的定义；在 Object Storage v2 中，**Object Data Funnel** 会把底层数据（以及来自 action 的用户编辑）索引进对象数据库，并在数据变化时保持同步。\n\n典型的构建过程如下：\n\n1. **打开应用**：在 Workspace 侧边栏中点击，或在 Data Lineage 中右键某个对象类型选择 *Configure object type*，或在 URL 后加上 `/workspace/ontology`。\n2. **创建对象类型**：选择一个干净的数据源（通常是 Pipeline Builder 或 transform 产出的数据集；restricted view 和虚拟表也可以）。选定 **主键**（每行唯一）和 **标题属性**（显示名称）。\n3. **调整属性**：在属性编辑器中设置显示名称、类型、描述和格式。\n4. **添加链接类型**：在对象类型之间建立关系，选择基数（一对一、一对多、通过连接表实现的多对多）和关联键列。\n5. **定义操作类型**：让用户可以安全地修改数据（详见 Action types 页面）。\n6. **保存** 更改；顶部栏还支持在 **branch（分支）** 上工作，让你先试验改动，再推送给所有人。\n7. **观察运行情况**：每个对象类型的 Overview 页面会显示属性、操作类型、链接关系图、**dependents（依赖方）**、数据和 **usage（使用情况）**；action 和 function 视图有 **Observability** 标签页，展示过去 30 天近实时的指标以及监控规则。"
+  },
+  "features": [
+    { "en": "Create and edit object types, properties, link types, action types, interfaces and shared properties in one place.", "zh": "在同一处创建和编辑对象类型、属性、链接类型、操作类型、接口和共享属性。" },
+    { "en": "Discover view: customizable home with favorite and recently viewed object types and type groups.", "zh": "Discover 视图：可自定义的首页，展示收藏和最近浏览的对象类型以及类型分组。" },
+    { "en": "Object type Overview: metadata, properties, action types, link type graph, dependents, data and usage.", "zh": "对象类型 Overview：元数据、属性、操作类型、链接类型关系图、依赖方、数据和使用情况。" },
+    { "en": "Branching from the top bar to develop and test Ontology changes before they reach everyone.", "zh": "通过顶部栏使用分支，在改动影响所有人之前进行开发和测试。" },
+    { "en": "Observability tabs show 30 days of action and function usage plus monitoring rules.", "zh": "Observability 标签页展示过去 30 天 action 和 function 的使用情况以及监控规则。" },
+    { "en": "Function type view tracks versions and which applications use each version.", "zh": "Function type 视图跟踪各个版本，以及哪些应用在使用哪个版本。" },
+    { "en": "Jump from Data Lineage straight into configuring the object type built on a dataset.", "zh": "可以从 Data Lineage 直接跳转到基于某数据集的对象类型配置页面。" }
+  ],
+  "useWhen": {
+    "en": "Use it whenever you need to model a new business concept, connect a cleaned dataset to the Ontology, relate two concepts, define a governed way to change data, or check who depends on an object type before changing it.",
+    "zh": "当你需要为新的业务概念建模、把清洗好的数据集接入 Ontology、建立两个概念之间的关系、定义受控的数据修改方式，或在修改某个对象类型之前查看有哪些依赖方时，都应该使用它。"
+  },
+  "notWhen": {
+    "en": "It is not a data-cleaning tool: shape and join the data first in pipeline-builder or code-repositories. It is not where end users browse data (use object-explorer or object-views) or where you build screens (use workshop). The code of a function is written in code-repositories, not here.",
+    "zh": "它不是数据清洗工具：请先在 pipeline-builder 或 code-repositories 中整理和连接数据。它也不是最终用户浏览数据的地方（请用 object-explorer 或 object-views），更不是构建界面的地方（请用 workshop）。function 的代码在 code-repositories 中编写，而不是在这里。"
+  },
+  "related": [
+    { "id": "ontology", "why": { "en": "The concept Ontology Manager builds: semantic and kinetic elements of the digital twin.", "zh": "Ontology Manager 所构建的概念本身：数字孪生的语义元素与动态元素。" } },
+    { "id": "pipeline-builder", "why": { "en": "Produces the clean backing datasets that become object types.", "zh": "产出干净的底层数据集，这些数据集会成为对象类型。" } },
+    { "id": "action-types", "why": { "en": "Action types are defined and configured inside Ontology Manager.", "zh": "操作类型就是在 Ontology Manager 中定义和配置的。" } },
+    { "id": "object-permissioning", "why": { "en": "Controls who can edit the schema and who can see each object.", "zh": "控制谁能编辑模式（schema），以及谁能看到每个对象。" } },
+    { "id": "workshop", "why": { "en": "The main app builder that consumes the object types you define.", "zh": "主要的应用构建工具，消费你定义的对象类型。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "The closest pieces are Unity Catalog (tables, informational primary/foreign key constraints, tags, lineage) plus Unity Catalog metric views as a semantic layer of measures and dimensions. Those describe data for analytics. Ontology Manager goes further: it turns rows into business objects with links, display metadata and governed action types that write user decisions back. Databricks has no direct equivalent of action types; you would hand-build write-back with Databricks Apps, jobs and your own tables.",
+      "zh": "最接近的是 Unity Catalog（表、信息性主键/外键约束、标签、血缘）加上作为语义层的 Unity Catalog metric views（度量和维度）。它们是为分析而描述数据。Ontology Manager 更进一步：它把行变成带有链接和显示元数据的业务对象，并配有受控的操作类型，可以把用户决策写回。Databricks 没有与操作类型直接对应的功能；你需要用 Databricks Apps、作业和自建表手工实现写回。"
+    },
+    "others": {
+      "en": "Power BI / Microsoft Fabric semantic models and Snowflake semantic views define tables, relationships and metrics, but are read-only analytics layers. Salesforce Object Manager (custom objects, fields, relationships) is the closest in spirit because objects there are also edited by users, but it lives inside a CRM rather than over all enterprise data. ServiceNow's table dictionary is similar for IT workflows. Neo4j models nodes and relationships as a graph database, without the platform's apps, actions and security around it.",
+      "zh": "Power BI / Microsoft Fabric 的语义模型和 Snowflake semantic views 定义表、关系和指标，但它们是只读的分析层。Salesforce Object Manager（自定义对象、字段、关系）在理念上最接近，因为那里的对象也由用户编辑，但它局限在 CRM 内部，而不是覆盖全部企业数据。ServiceNow 的表字典在 IT 工作流领域类似。Neo4j 以图数据库的方式建模节点和关系，但没有平台围绕它提供的应用、操作和安全体系。"
+    }
+  },
+  "example": {
+    "title": { "en": "Modeling a regional airline", "zh": "为一家支线航空公司建模" },
+    "story": {
+      "en": "**Bluefin Air** had flight schedules in one system, aircraft in another and maintenance work orders in a third. A data engineer cleaned each into a dataset with Pipeline Builder, then opened Ontology Manager. She created `Flight`, `Aircraft` and `Work Order` object types, chose tail number as the primary key of `Aircraft`, and linked `Flight → Aircraft` (many-to-one) and `Aircraft → Work Order` (one-to-many). She added an action type, *Ground Aircraft*, that sets status to 'Grounded' and requires a reason. She tested everything on a branch, saved, and within minutes the operations team could open any aircraft, see its upcoming flights and open work orders, and ground it with one governed click.",
+      "zh": "**Bluefin Air** 的航班计划在一个系统里，飞机信息在另一个系统里，维修工单又在第三个系统里。一位数据工程师先用 Pipeline Builder 把它们分别清洗成数据集，然后打开 Ontology Manager。她创建了 `Flight`、`Aircraft` 和 `Work Order` 三个对象类型，把机尾号设为 `Aircraft` 的主键，并建立了 `Flight → Aircraft`（多对一）和 `Aircraft → Work Order`（一对多）的链接。她还添加了一个名为 *Ground Aircraft（停飞飞机）* 的操作类型，把状态设为“Grounded”并要求填写原因。她先在分支上测试，然后保存。几分钟后，运营团队就能打开任意一架飞机，看到它即将执行的航班和未完成的工单，并通过一次受控的点击将其停飞。"
+    }
+  },
+  "aip": {
+    "en": "AIP features build on what you define here: AIP Logic, agents and Ontology MCP read objects and call action types. Builders can also create Ontology types with AI help, for example through Pilot's Ontology generation or Palantir MCP's tools for building object, link and action types.",
+    "zh": "AIP 的各项能力都建立在你在这里定义的内容之上：AIP Logic、智能体和 Ontology MCP 读取对象并调用操作类型。构建者也可以借助 AI 创建 Ontology 类型，例如通过 Pilot 的 Ontology 生成功能，或通过 Palantir MCP 中用于构建对象、链接和操作类型的工具。"
+  },
+  "pitfalls": [
+    { "en": "Mapping a messy raw dataset straight to an object type. Clean, deduplicate and join in a pipeline first; the Ontology should model the business, not the source system's quirks.", "zh": "把杂乱的原始数据集直接映射成对象类型。应先在管道中清洗、去重和连接；Ontology 应该建模业务本身，而不是源系统的怪癖。" },
+    { "en": "Choosing a primary key that is not truly unique or stable (such as a name). Duplicate or changing keys break links and user edits; use a stable ID.", "zh": "选择不唯一或不稳定的主键（例如名称）。重复或变化的主键会破坏链接和用户编辑；应使用稳定的 ID。" },
+    { "en": "Changing or deleting a property without checking Dependents and Usage. Workshop apps, functions and actions may rely on it; check first and test on a branch.", "zh": "修改或删除属性前不查看 Dependents 和 Usage。Workshop 应用、function 和 action 可能依赖它；请先检查，并在分支上测试。" },
+    { "en": "Treating the Ontology as a table catalog. Model concepts people make decisions about (Aircraft, Order), with readable names and descriptions, not one object type per source table.", "zh": "把 Ontology 当作表目录。应该为人们需要做决策的概念（如 Aircraft、Order）建模，使用易读的名称和描述，而不是每张源表对应一个对象类型。" }
+  ],
+  "diagram": {
+    "title": { "en": "From dataset to digital twin", "zh": "从数据集到数字孪生" },
+    "caption": { "en": "Ontology Manager turns clean datasets into object, link and action types that every app reuses.", "zh": "Ontology Manager 把干净的数据集变成对象、链接和操作类型，供所有应用复用。" },
+    "nodes": [
+      { "id": "ds", "label": { "en": "Clean datasets", "zh": "干净的数据集" }, "x": 120, "y": 300, "kind": "data", "app": "pipeline-builder", "note": { "en": "Built in Pipeline Builder or transforms.", "zh": "在 Pipeline Builder 或 transform 中构建。" } },
+      { "id": "oma", "label": { "en": "Ontology Manager", "zh": "Ontology Manager" }, "x": 340, "y": 300, "kind": "app", "app": "ontology-manager", "note": { "en": "Define object, link and action types.", "zh": "定义对象、链接和操作类型。" } },
+      { "id": "obj", "label": { "en": "Objects and links", "zh": "对象与链接" }, "x": 560, "y": 200, "kind": "data", "app": "ontology", "note": { "en": "Indexed by Funnel into object storage.", "zh": "由 Funnel 索引进对象存储。" } },
+      { "id": "act", "label": { "en": "Action types", "zh": "操作类型" }, "x": 560, "y": 400, "kind": "app", "app": "action-types", "note": { "en": "Governed verbs that change objects.", "zh": "修改对象的受控动词。" } },
+      { "id": "apps", "label": { "en": "Workshop, Explorer, AIP", "zh": "Workshop、Explorer、AIP" }, "x": 800, "y": 300, "kind": "app", "app": "workshop", "note": { "en": "All apps reuse the same definitions.", "zh": "所有应用复用同一套定义。" } }
+    ],
+    "edges": [
+      { "from": "ds", "to": "oma", "label": { "en": "backs", "zh": "支撑" } },
+      { "from": "oma", "to": "obj", "label": { "en": "defines", "zh": "定义" } },
+      { "from": "oma", "to": "act", "label": { "en": "defines", "zh": "定义" } },
+      { "from": "obj", "to": "apps", "label": { "en": "read", "zh": "读取" } },
+      { "from": "apps", "to": "act", "label": { "en": "apply", "zh": "执行" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["ds"], "text": { "en": "Start from a clean, deduplicated dataset.", "zh": "从干净、去重后的数据集开始。" } },
+      { "nodes": ["oma"], "text": { "en": "In Ontology Manager, map it to an object type, pick a primary key and add links.", "zh": "在 Ontology Manager 中把它映射为对象类型，选择主键并添加链接。" } },
+      { "nodes": ["obj", "act"], "text": { "en": "Objects are indexed automatically; action types define how they may change.", "zh": "对象会被自动索引；操作类型规定它们可以如何被修改。" } },
+      { "nodes": ["apps"], "text": { "en": "Apps and AI read the objects and apply actions, closing the loop.", "zh": "应用和 AI 读取对象并执行操作，形成闭环。" } }
+    ]
+  },
+  "images": [
+    { "src": "foundry/ontology-manager/oma-user-interface-overview-annotated.png", "caption": { "en": "Object type Overview page: metadata, properties, action types, link graph, dependents, data and usage.", "zh": "对象类型 Overview 页面：元数据、属性、操作类型、链接图、依赖方、数据和使用情况。" } },
+    { "src": "foundry/ontology/airline-ontology.png", "caption": { "en": "An example aviation Ontology from the docs: object types connected by link types.", "zh": "文档中的航空业 Ontology 示例：由链接类型连接起来的对象类型。" } }
+  ],
+  "cards": [
+    { "id": "ontology-manager-c1", "front": { "en": "Dataset, row, column, join: what are their Ontology counterparts?", "zh": "数据集、行、列、join 在 Ontology 中分别对应什么？" }, "back": { "en": "Object type, object, property, link type.", "zh": "对象类型、对象、属性、链接类型。" } },
+    { "id": "ontology-manager-c2", "front": { "en": "What two properties must you pick when creating an object type?", "zh": "创建对象类型时必须选定哪两个属性？" }, "back": { "en": "The primary key (unique ID per object) and the title property (its display name).", "zh": "主键（每个对象唯一的 ID）和标题属性（显示名称）。" } },
+    { "id": "ontology-manager-c3", "front": { "en": "Where do you check what will break before changing an object type?", "zh": "修改对象类型之前，在哪里查看哪些东西会受影响？" }, "back": { "en": "The Dependents and Usage sections of its Overview page in Ontology Manager.", "zh": "Ontology Manager 中该对象类型 Overview 页面的 Dependents 和 Usage 部分。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A team has a cleaned `Shipments` dataset and wants shipments to appear as objects that Workshop apps can use. Where do they do this?", "zh": "某团队已有清洗好的 `Shipments` 数据集，希望让货运以对象形式出现，供 Workshop 应用使用。他们应该在哪里完成？" },
+      "options": [
+        { "en": "Pipeline Builder, by adding an output step called Ontology", "zh": "在 Pipeline Builder 中添加一个名为 Ontology 的输出步骤" },
+        { "en": "Ontology Manager, by creating an object type backed by the dataset", "zh": "在 Ontology Manager 中创建一个由该数据集支撑的对象类型" },
+        { "en": "Object Explorer, by saving an exploration of the dataset", "zh": "在 Object Explorer 中保存对该数据集的一次探索" },
+        { "en": "Workshop, by binding a table widget directly to the dataset", "zh": "在 Workshop 中把表格组件直接绑定到该数据集" }
+      ],
+      "answer": 1,
+      "why": { "en": "Object types are defined in Ontology Manager on top of a backing datasource. Object Explorer and Workshop consume objects that already exist. (Pipeline Builder can also output Ontology components, but the standard home for defining and maintaining object types is Ontology Manager.)", "zh": "对象类型是在 Ontology Manager 中基于底层数据源定义的。Object Explorer 和 Workshop 消费的是已经存在的对象。（Pipeline Builder 也能输出 Ontology 组件，但定义和维护对象类型的标准场所是 Ontology Manager。）" }
+    },
+    {
+      "q": { "en": "Which statement best describes the difference between the Ontology and a semantic model in Power BI?", "zh": "下列哪项最准确地描述了 Ontology 与 Power BI 语义模型的区别？" },
+      "options": [
+        { "en": "Only the Ontology can define relationships between tables", "zh": "只有 Ontology 能定义表之间的关系" },
+        { "en": "The Ontology stores data only as a graph database", "zh": "Ontology 只以图数据库的方式存储数据" },
+        { "en": "Power BI semantic models cannot define measures", "zh": "Power BI 语义模型不能定义度量" },
+        { "en": "The Ontology adds governed actions so users can write decisions back", "zh": "Ontology 增加了受控的操作，让用户可以把决策写回" }
+      ],
+      "answer": 3,
+      "why": { "en": "Both can model entities and relationships, and Power BI does define measures. The key difference is the kinetic layer: action types and functions let users change objects in a governed way, which analytic semantic models do not do.", "zh": "两者都能建模实体和关系，Power BI 也确实能定义度量。关键区别在于动态层：操作类型和 function 让用户以受控方式修改对象，而分析型语义模型做不到这一点。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/ontology-manager/overview/",
+  "sources": [
+    { "title": "Ontology Manager overview", "url": "https://www.palantir.com/docs/foundry/ontology-manager/overview/" },
+    { "title": "Ontology core concepts", "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/" },
+    { "title": "Ontology building overview", "url": "https://www.palantir.com/docs/foundry/ontology/overview/" },
+    { "title": "Ontology architecture", "url": "https://www.palantir.com/docs/foundry/object-backend/overview/" }
+  ]
+}
