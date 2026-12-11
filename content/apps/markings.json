@@ -1,0 +1,137 @@
+{
+  "id": "markings",
+  "name": "Markings, roles and organizations",
+  "zh": "Markings、角色与 Organization",
+  "category": "security",
+  "status": "ga",
+  "level": 1,
+  "audience": ["business", "analyst", "data-engineer", "app-builder", "admin"],
+  "tagline": {
+    "en": "Foundry's access model: mandatory controls (Markings, Classification-based Access Controls, Organizations) that travel with data through lineage, plus discretionary roles and row or column policies granted on individual resources.",
+    "zh": "Foundry 的访问模型：随数据沿血缘传递的强制控制（Markings、基于密级的访问控制、Organization），以及在单个资源上授予的自主控制（角色和行/列策略）。"
+  },
+  "analogy": {
+    "en": "A Marking works like a 'CONFIDENTIAL: HR ONLY' stamp on a document: every photocopy, excerpt or summary made from it carries the same stamp, and only people cleared for HR may read any of them. A role is more like a key to a particular room: it lets you into that Project, but it does not follow the paper when someone copies it to another room. Organizations are separate buildings. The analogy is imperfect only in that Foundry applies the stamps automatically through lineage; nobody has to remember to stamp the copy.",
+    "zh": "Marking 就像盖在文件上的“机密：仅限人力资源部”印章：由它复印、摘录或总结出来的每一份材料都带着同样的印章，只有获得人力资源授权的人才能阅读其中任何一份。角色则更像某个房间的钥匙：它让你进入那个 Project，但当有人把文件复制到另一个房间时，这把钥匙并不会跟着文件走。Organization 则是彼此独立的大楼。这个比喻唯一不完美的地方在于：Foundry 会通过血缘自动“盖章”，没有人需要记得给副本盖章。"
+  },
+  "what": {
+    "en": "Foundry security combines **authentication** (verifying who a user is, with SSO and mandatory MFA on Palantir's managed SaaS) and **authorization** (granting access based on a user's attributes and permissions). Authorization blends two kinds of control:\n\n**Mandatory controls** travel with each unit of data through derivation, using provenance and lineage:\n- **Markings**: applied to data or resources that need special protection (for example PII or financially sensitive data). Users need explicit membership to discover or access marked data, in addition to Organization membership.\n- **Classification-based Access Controls (CBAC)**: classification-style mandatory controls for environments that need them.\n- **Organizations**: strict silos between groups of users and resources; users of one Organization cannot access another's resources unless sharing is explicitly configured.\n\n**Discretionary controls** are granted on individual resources:\n- **Roles** on Projects and resources: **Owner, Editor, Viewer, Discoverer**\n- **Row and column filtering** through restricted views, object security policies and property security policies\n\nThe crucial difference: discretionary row and column controls filter what a user can read, but **do not extend to downstream outputs or exports**, while mandatory controls do. Data and resources live in **Projects**, the primary security boundary; users are organized in groups managed in the platform or synced from an identity provider.",
+    "zh": "Foundry 的安全体系结合了**认证（authentication）**（验证用户身份，Palantir 托管 SaaS 采用 SSO 和强制 MFA）与**授权（authorization）**（根据用户的属性和权限授予访问）。授权融合了两类控制：\n\n**强制控制（mandatory controls）**借助来源追踪和血缘，随每一份数据在派生过程中传递：\n- **Markings**：施加在需要特殊保护的数据或资源上（例如 PII 或财务敏感数据）。除了 Organization 成员资格之外，用户还必须拥有明确的成员资格，才能发现或访问带 Marking 的数据。\n- **基于密级的访问控制（CBAC）**：面向有此需要的环境的密级式强制控制。\n- **Organization**：在不同用户群体和资源之间建立严格隔离；除非明确配置了共享，否则一个 Organization 的用户无法访问另一个 Organization 的资源。\n\n**自主控制（discretionary controls）**在单个资源上授予：\n- Project 和资源上的**角色**：**Owner、Editor、Viewer、Discoverer**\n- 通过受限视图（restricted views）、对象安全策略（object security policies）和属性安全策略（property security policies）实现的**行列过滤**\n\n关键区别在于：自主的行列控制只过滤用户能读到的内容，**不会延伸到下游输出或导出**；而强制控制会。数据和资源存放在 **Project** 中，Project 是首要的安全边界；用户被组织成组，这些组可以在平台内管理，也可以从身份提供方同步。"
+  },
+  "how": {
+    "en": "1. **Set up identity**: administrators connect the identity provider (SAML 2.0 via Control Panel), enforce SSO and MFA, and sync groups.\n2. **Create Organizations** to silo user populations and resources, for example two business units or two customers.\n3. **Organize work in Projects** and grant **roles** to groups: Owner (manage), Editor (change), Viewer (read), Discoverer (know it exists).\n4. **Define Markings** for sensitive categories (PII, PHI, financial results before release) and decide who may manage each one.\n5. **Apply Markings** to the sensitive source datasets or resources. Everything derived from them inherits the Marking through lineage, including pipeline outputs, analyses and objects.\n6. **Grant membership** through Approvals: users request Marking access, and administrators with Manage permissions on the Marking approve.\n7. **Add fine-grained discretionary filters** where needed: restricted views, object security policies or property security policies, remembering they do not follow data downstream.\n8. **Check impact** before changing Markings (Data Lineage can show the impact of marking changes), and review access with audit logs.\n\nRule of thumb: protect a **category of sensitivity** with a Marking; give **access to a workspace** with roles; separate **populations** with Organizations.",
+    "zh": "1. **配置身份**：管理员通过 Control Panel 接入身份提供方（SAML 2.0），强制使用 SSO 和 MFA，并同步用户组。\n2. **创建 Organization**，隔离不同的用户群体和资源，例如两个业务部门或两个客户。\n3. **在 Project 中组织工作**，并给用户组授予**角色**：Owner（管理）、Editor（修改）、Viewer（读取）、Discoverer（知道其存在）。\n4. 为敏感类别（PII、PHI、尚未发布的财务结果）**定义 Marking**，并决定谁可以管理每一个 Marking。\n5. 把 Marking **施加**到敏感的源数据集或资源上。由它们派生出的一切——包括管道输出、分析和对象——都会通过血缘继承该 Marking。\n6. 通过 Approvals **授予成员资格**：用户申请 Marking 访问，由在该 Marking 上拥有 Manage permissions 的管理员审批。\n7. 在需要时**添加细粒度的自主过滤**：受限视图、对象安全策略或属性安全策略，但请记住它们不会随数据传递到下游。\n8. 在修改 Marking 之前**检查影响**（Data Lineage 可以显示 Marking 变更的影响），并通过审计日志审查访问情况。\n\n经验法则：用 Marking 保护**一类敏感信息**；用角色授予**对某个工作空间的访问**；用 Organization 隔离**不同人群**。"
+  },
+  "features": [
+    { "en": "Markings: mandatory controls that propagate to everything derived from marked data", "zh": "Markings：会传递到所有派生数据的强制控制" },
+    { "en": "Organizations: strict silos between user populations unless sharing is configured", "zh": "Organization：在用户群体之间建立严格隔离，除非配置了共享" },
+    { "en": "Classification-based Access Controls for classification-style environments", "zh": "基于密级的访问控制，适用于密级式环境" },
+    { "en": "Project roles: Owner, Editor, Viewer, Discoverer", "zh": "Project 角色：Owner、Editor、Viewer、Discoverer" },
+    { "en": "Row and column controls via restricted views, object and property security policies", "zh": "通过受限视图、对象和属性安全策略实现行列控制" },
+    { "en": "Marking access requests approved in Approvals by Marking managers", "zh": "Marking 访问申请在 Approvals 中由 Marking 管理者审批" },
+    { "en": "SSO, mandatory MFA on managed SaaS, and groups from external identity providers", "zh": "SSO、托管 SaaS 上的强制 MFA，以及来自外部身份提供方的用户组" }
+  ],
+  "useWhen": {
+    "en": "Use Markings when a category of data must stay restricted wherever it flows (PII, PHI, unreleased financials, classified data). Use roles to give teams access to their Projects. Use Organizations to separate populations that must never see each other's data by default.",
+    "zh": "当某类数据无论流向哪里都必须保持受限时（PII、PHI、未发布的财务数据、涉密数据），使用 Marking。用角色为团队授予其 Project 的访问权限。当不同人群默认绝不能看到彼此的数据时，用 Organization 加以隔离。"
+  },
+  "notWhen": {
+    "en": "For per-row or per-object rules (each manager sees only their region), use restricted views or **object-permissioning** policies rather than creating a Marking per row value. To obfuscate values while keeping analysis possible, use **cipher**. To collect a reason for an action, use **checkpoints**. To find unprotected sensitive data, use **sensitive-data-scanner**. To review access after the fact, use **audit-explorer**.",
+    "zh": "对于按行或按对象的规则（每位经理只能看到自己地区的数据），请使用受限视图或 **object-permissioning** 策略，而不是为每个行值都创建一个 Marking。若要在混淆数值的同时保留分析能力，请用 **cipher**。若要为某项操作收集理由，请用 **checkpoints**。若要找出未受保护的敏感数据，请用 **sensitive-data-scanner**。事后审查访问情况，请用 **audit-explorer**。"
+  },
+  "related": [
+    { "id": "object-permissioning", "why": { "en": "Row and property-level policies on Ontology objects.", "zh": "Ontology 对象上的行级和属性级策略。" } },
+    { "id": "approvals", "why": { "en": "Marking access and Project access requests are approved there.", "zh": "Marking 访问和 Project 访问申请在其中审批。" } },
+    { "id": "data-lineage", "why": { "en": "Markings propagate along lineage; you can preview the impact of marking changes.", "zh": "Marking 沿血缘传递；你可以预览 Marking 变更的影响。" } },
+    { "id": "control-panel", "why": { "en": "Organizations, identity providers and Marking administration are configured there.", "zh": "Organization、身份提供方和 Marking 管理都在其中配置。" } },
+    { "id": "projects-resources", "why": { "en": "Projects are the primary security boundary where roles are granted.", "zh": "Project 是授予角色的首要安全边界。" } },
+    { "id": "audit-explorer", "why": { "en": "Review who accessed marked data.", "zh": "审查谁访问过带 Marking 的数据。" } }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest to **Unity Catalog** privileges (GRANTs on catalogs, schemas and tables) for roles, and **ABAC** with governed tags, **row filters** and **column masks** for sensitivity-based control. The key difference is propagation: in Unity Catalog you tag and secure each derived table (or rely on tag inheritance within the catalog hierarchy), while a Foundry Marking automatically follows data through every derivation via lineage. Workspaces and metastores give some isolation, but Organizations are an explicit silo concept.",
+      "zh": "在角色方面最接近 **Unity Catalog** 的权限体系（对 catalog、schema 和表的 GRANT），在基于敏感度的控制方面最接近结合受治理标签（governed tags）的 **ABAC**、**row filters** 和 **column masks**。关键区别在于传递：在 Unity Catalog 中，你需要为每一张派生表打标签并加以保护（或依赖 catalog 层级内的标签继承）；而 Foundry 的 Marking 会通过血缘自动跟随数据经过每一次派生。workspace 和 metastore 能提供一定的隔离，但 Organization 是一个明确的隔离概念。"
+    },
+    "others": {
+      "en": "Comparable to **Microsoft Purview** sensitivity labels (which also travel with Office files), **Snowflake** object tags with tag-based masking and row access policies, and **Immuta** attribute-based policies. Government users will recognize classification markings on documents. Foundry's distinction is that mandatory controls propagate through data pipelines automatically.",
+      "zh": "可类比 **Microsoft Purview** 敏感度标签（同样会随 Office 文件一起流转）、**Snowflake** 的对象标签配合基于标签的脱敏和行访问策略，以及 **Immuta** 基于属性的策略。政府用户会联想到文件上的密级标识。Foundry 的独特之处在于强制控制会自动在数据管道中传递。"
+    }
+  },
+  "example": {
+    "title": { "en": "A defense finance command separates service data", "zh": "某国防财务司令部隔离各军种数据" },
+    "story": {
+      "en": "The fictional **Joint Military Finance Command** reconciles intragovernmental transactions between the Army and Navy in Foundry ahead of its financial statement audit. Each service's ledger is sensitive to the other until reconciled, so the platform team creates **ARMY-FIN** and **NAVY-FIN** Markings and applies them to each service's raw ledger datasets.\n\nThe reconciliation pipeline joins both ledgers, so its outputs automatically carry **both** Markings: only the joint reconciliation team, who hold both memberships, can see matched pairs. Army analysts get the Editor role on the Army Project and see only Army-marked data; a Contour analysis built on Army data inherits ARMY-FIN even when shared. A Navy auditor requesting Army access goes through Approvals, and the ARMY-FIN managers review the request. Year-end auditors later use audit logs to confirm the separation held.",
+      "zh": "虚构的 **Joint Military Finance Command（联合军事财务司令部）**在 Foundry 中对陆军和海军之间的政府内部交易进行对账，为财务报表审计做准备。在对账完成之前，每个军种的账簿对另一方都是敏感的，因此平台团队创建了 **ARMY-FIN** 和 **NAVY-FIN** 两个 Marking，并分别施加到各军种的原始账簿数据集上。\n\n对账管道会关联两份账簿，因此其输出会自动**同时**带上两个 Marking：只有同时拥有两项成员资格的联合对账团队才能看到匹配结果。陆军分析师在陆军 Project 上拥有 Editor 角色，只能看到带陆军 Marking 的数据；基于陆军数据构建的 Contour 分析即使被分享出去，也会继承 ARMY-FIN。海军审计员如需访问陆军数据，必须通过 Approvals 申请，由 ARMY-FIN 的管理者审核。年终时，审计人员再用审计日志确认这种隔离始终有效。"
+    }
+  },
+  "pitfalls": [
+    { "en": "Assuming a restricted view protects data everywhere. Fix: discretionary row and column controls do not extend to downstream outputs or exports; use Markings for protection that must travel.", "zh": "以为受限视图能在所有地方保护数据。解决办法：自主的行列控制不会延伸到下游输出或导出；需要随数据传递的保护请使用 Marking。" },
+    { "en": "Expecting a Project role to grant access to marked data. Fix: users need Marking membership in addition to roles and Organization membership.", "zh": "以为 Project 角色就能授予对带 Marking 数据的访问。解决办法：除角色和 Organization 成员资格外，用户还需要 Marking 成员资格。" },
+    { "en": "Creating a Marking for every region or customer. Fix: use Markings for sensitivity categories and row-level policies for per-row rules.", "zh": "为每个地区或每个客户都创建一个 Marking。解决办法：Marking 用于敏感类别，按行的规则用行级策略实现。" }
+  ],
+  "diagram": {
+    "title": { "en": "Mandatory vs discretionary controls", "zh": "强制控制与自主控制" },
+    "caption": { "en": "Markings follow data downstream; roles and row filters stay on the resource.", "zh": "Marking 跟随数据流向下游；角色和行过滤则停留在资源上。" },
+    "nodes": [
+      { "id": "src", "label": { "en": "Source dataset + Marking", "zh": "源数据集 + Marking" }, "x": 140, "y": 300, "kind": "data" },
+      { "id": "pipe", "label": { "en": "Pipeline output (inherits)", "zh": "管道输出（继承）" }, "x": 400, "y": 300, "kind": "data", "app": "data-lineage" },
+      { "id": "obj", "label": { "en": "Objects and analyses", "zh": "对象与分析" }, "x": 660, "y": 300, "kind": "app", "app": "ontology" },
+      { "id": "role", "label": { "en": "Project role (Viewer...)", "zh": "Project 角色（Viewer 等）" }, "x": 400, "y": 120, "kind": "decision", "app": "projects-resources" },
+      { "id": "mem", "label": { "en": "Marking membership", "zh": "Marking 成员资格" }, "x": 660, "y": 120, "kind": "decision", "app": "approvals" },
+      { "id": "user", "label": { "en": "User sees data", "zh": "用户看到数据" }, "x": 880, "y": 210, "kind": "user" },
+      { "id": "rv", "label": { "en": "Row/column policy (local)", "zh": "行/列策略（仅本地）" }, "x": 660, "y": 480, "kind": "decision", "app": "object-permissioning" }
+    ],
+    "edges": [
+      { "from": "src", "to": "pipe", "label": { "en": "Marking propagates", "zh": "Marking 传递" } },
+      { "from": "pipe", "to": "obj", "label": { "en": "propagates", "zh": "继续传递" } },
+      { "from": "role", "to": "user", "dashed": true },
+      { "from": "mem", "to": "user", "dashed": true },
+      { "from": "obj", "to": "user" },
+      { "from": "rv", "to": "obj", "label": { "en": "filters reads only", "zh": "仅过滤读取" }, "dashed": true }
+    ],
+    "steps": [
+      { "nodes": ["src"], "text": { "en": "A Marking is applied to a sensitive source.", "zh": "在敏感数据源上施加 Marking。" } },
+      { "nodes": ["pipe", "obj"], "text": { "en": "Everything derived from it inherits the Marking through lineage.", "zh": "由其派生的一切都通过血缘继承该 Marking。" } },
+      { "nodes": ["role", "mem", "user"], "text": { "en": "To see data, a user needs a role and Marking membership (and the right Organization).", "zh": "要看到数据，用户需要角色和 Marking 成员资格（以及正确的 Organization）。" } },
+      { "nodes": ["rv"], "text": { "en": "Row and column policies filter reads but do not travel downstream or into exports.", "zh": "行列策略只过滤读取，不会传递到下游或导出中。" } }
+    ]
+  },
+  "images": [],
+  "cards": [
+    { "id": "markings-c1", "front": { "en": "Name the three mandatory controls in Foundry.", "zh": "说出 Foundry 中的三种强制控制。" }, "back": { "en": "Markings, Classification-based Access Controls (CBAC) and Organizations. They travel with data through derivation.", "zh": "Markings、基于密级的访问控制（CBAC）和 Organization。它们会随数据在派生过程中传递。" } },
+    { "id": "markings-c2", "front": { "en": "The four resource roles?", "zh": "四种资源角色是什么？" }, "back": { "en": "Owner, Editor, Viewer, Discoverer (discretionary controls).", "zh": "Owner、Editor、Viewer、Discoverer（属于自主控制）。" } },
+    { "id": "markings-c3", "front": { "en": "Do restricted views protect downstream outputs?", "zh": "受限视图能保护下游输出吗？" }, "back": { "en": "No. Discretionary row and column controls filter reads but do not extend to downstream outputs or exports.", "zh": "不能。自主的行列控制只过滤读取，不会延伸到下游输出或导出。" } }
+  ],
+  "checks": [
+    {
+      "q": { "en": "A dataset containing employee salaries is joined into five downstream datasets and a Contour analysis. Which control ensures all of them stay restricted to HR without anyone re-securing each output?", "zh": "一个包含员工薪资的数据集被关联进五个下游数据集和一个 Contour 分析。哪种控制能确保它们全部仍仅限人力资源部访问，而无需逐个重新设置权限？" },
+      "options": [
+        { "en": "A restricted view on the salary dataset", "zh": "在薪资数据集上设置受限视图" },
+        { "en": "Viewer roles on the HR Project", "zh": "HR Project 上的 Viewer 角色" },
+        { "en": "A Marking on the salary dataset", "zh": "在薪资数据集上施加 Marking" },
+        { "en": "A Checkpoint on salary exports", "zh": "在薪资导出操作上设置检查点" }
+      ],
+      "answer": 2,
+      "why": { "en": "Markings are mandatory controls that travel with data through derivation. Restricted views and roles are discretionary and do not follow data downstream; Checkpoints only collect justifications.", "zh": "Marking 是会随数据在派生过程中传递的强制控制。受限视图和角色属于自主控制，不会跟随数据流向下游；Checkpoints 只收集理由。" }
+    },
+    {
+      "q": { "en": "A user has the Viewer role on a Project but sees nothing in a dataset marked PII. What is missing?", "zh": "某用户在一个 Project 上拥有 Viewer 角色，却在一个带 PII Marking 的数据集中什么也看不到。缺少什么？" },
+      "options": [
+        { "en": "The Owner role on the Project", "zh": "该 Project 的 Owner 角色" },
+        { "en": "A Cipher decrypt License", "zh": "Cipher 解密 License" },
+        { "en": "A completed Sensitive Data Scanner scan", "zh": "一次已完成的 Sensitive Data Scanner 扫描" },
+        { "en": "Membership of the PII Marking, which can be requested through Approvals", "zh": "PII Marking 的成员资格，可以通过 Approvals 申请" }
+      ],
+      "answer": 3,
+      "why": { "en": "Users must have special permission (Marking membership) to discover or access marked data, in addition to roles and Organization membership.", "zh": "除了角色和 Organization 成员资格之外，用户还必须拥有特殊权限（Marking 成员资格）才能发现或访问带 Marking 的数据。" }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/security/overview/",
+  "sources": [
+    { "title": "Security and governance overview", "url": "https://www.palantir.com/docs/foundry/security/overview/" },
+    { "title": "Markings", "url": "https://www.palantir.com/docs/foundry/security/markings/" },
+    { "title": "Access control propagation", "url": "https://www.palantir.com/docs/foundry/security/access-control-propagation/" },
+    { "title": "Approvals overview", "url": "https://www.palantir.com/docs/foundry/approvals/overview/" },
+    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+  ]
+}

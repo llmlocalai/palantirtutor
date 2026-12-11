@@ -1,0 +1,1667 @@
+{
+  "id": "p04",
+  "order": 4,
+  "title": {
+    "en": "Getting data in and shaping it",
+    "zh": "接入数据并加工"
+  },
+  "summary": {
+    "en": "Learn how data enters Palantir through Data Connection (sources, syncs, agents), how datasets and transactions work, when to use Pipeline Builder versus Code Repositories, how lineage and health checks build trust, what HyperAuto, branching and Linter add, how batch, incremental and streaming differ, and how all of this compares with a Databricks medallion architecture.",
+    "zh": "学习数据如何通过 Data Connection(数据源、同步、代理)进入 Palantir，数据集与事务如何运作，何时使用 Pipeline Builder 或 Code Repositories，血缘和健康检查如何建立信任，HyperAuto、分支和 Linter 带来什么，批处理、增量和流式的区别，以及这一切与 Databricks 奖牌架构的对比。"
+  },
+  "minutes": 35,
+  "objectives": [
+    {
+      "en": "Explain sources, connectors, workers, agents and sync types in Data Connection.",
+      "zh": "解释 Data Connection 中的数据源、连接器、执行器、代理和同步类型。"
+    },
+    {
+      "en": "Describe datasets and the four transaction types, and choose snapshot versus append.",
+      "zh": "描述数据集和四种事务类型，并在快照与追加之间做出选择。"
+    },
+    {
+      "en": "Choose between Pipeline Builder and Code Repositories for a given team and task.",
+      "zh": "针对给定团队和任务，在 Pipeline Builder 和 Code Repositories 之间做出选择。"
+    },
+    {
+      "en": "Use lineage, health checks and data expectations to keep pipelines trustworthy.",
+      "zh": "使用血缘、健康检查和数据期望让管道保持可信。"
+    },
+    {
+      "en": "Explain what HyperAuto, branching and Linter contribute.",
+      "zh": "解释 HyperAuto、分支和 Linter 各自的贡献。"
+    },
+    {
+      "en": "Pick batch, incremental or streaming, and map medallion layers to Palantir Projects.",
+      "zh": "在批处理、增量和流式之间做出选择，并把奖牌分层对应到 Palantir 项目。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-connect",
+      "heading": {
+        "en": "Data Connection: sources, syncs and agents",
+        "zh": "Data Connection：数据源、同步与代理"
+      },
+      "body": {
+        "en": "**Data Connection** is the application for bringing data in from external systems (and from other Palantir enrollments), and also for setting up outbound connections that write back to external systems through webhooks and exports.\n\n**Key concepts:**\n\n- **Source**: one connection to an external system, including where it is (typically a URL) and the **credentials** needed to authenticate. Credentials are encrypted; some sources authenticate without stored secrets (for example via OpenID Connect or a cloud identity).\n- **Connector** (source type): the pre-built integration for a system type: relational databases, S3, SFTP, HDFS, REST APIs, enterprise systems such as SAP, and a dedicated connector for other Foundry enrollments. For systems without a dedicated connector, a generic or REST API source can be used with code (external transforms, external functions, compute modules).\n- **Worker**: where the compute for a source runs. The **Foundry worker** (the default and preferred option) runs in Palantir's scalable containers. The **agent worker** runs on a **Data Connection agent**: software installed on a customer-provided host inside the customer's network, recommended only for specific cases such as on-premise systems not reachable from the internet with large file-based syncs.\n- **Networking**: how target systems are reached. Foundry worker sources use **egress policies**: direct connection to reachable systems, or an **agent proxy** to reach systems in another network.\n- **Sync**: the job that brings data in. Types include **batch syncs** (to datasets), **streaming syncs** (to streams), **change data capture (CDC) syncs** (streams with changelog metadata) and **media syncs** (to media sets). Syncs can be scheduled or run manually.\n- **Listeners** let external systems push data in (for example HTTPS webhooks into a stream).\n- **Virtual tables** point at data that stays in external platforms such as Databricks, Snowflake or BigQuery, with no copy.\n\n**A philosophy worth noticing:** Palantir recommends ingesting data **as-is**, as raw as possible, with no preprocessing outside the platform. Then the versioned, branched pipeline inside Palantir is the single record of every change between raw data and the Ontology, and issues can be traced and fixed in one place.\n\n**Who does what:** the Recommended Project structure doc describes an **Agent Administrator** who sets up agents (stored in a restricted Project), a **Datasource Owner** who knows the source, and **Datasource Developers** who configure syncs. A compliance officer often signs off on moving data out of the source.\n\n**Analogy:** the import docks of a port. Sources are the shipping lines you have contracts with, credentials are the access passes, agents are your own staff stationed at a supplier's warehouse when ships cannot reach it directly, and syncs are the scheduled deliveries.\n\n**Compared with Databricks:** Lakeflow Connect, Auto Loader and partner tools such as Fivetran play this role. Palantir bundles connection, scheduling, credentials, lineage and permissions in one governed application.",
+        "zh": "**Data Connection** 是把外部系统(以及其他 Palantir 租户)的数据接入平台的应用，同时也用于建立出站连接，通过 webhook 和导出把数据回写到外部系统。\n\n**关键概念：**\n\n- **数据源 (Source)**：与某个外部系统的一个连接，包括它在哪里(通常是一个 URL)以及认证所需的**凭据 (credentials)**。凭据经过加密；有些数据源无需存储密钥即可认证(例如通过 OpenID Connect 或云身份)。\n- **连接器 (Connector，即数据源类型)**：针对某类系统的预置集成：关系型数据库、S3、SFTP、HDFS、REST API、SAP 等企业系统，还有专门连接其他 Foundry 租户的连接器。对于没有专用连接器的系统，可以使用通用连接器或 REST API 数据源，配合代码(外部转换、外部函数、计算模块)。\n- **执行器 (Worker)**：数据源的计算在哪里运行。**Foundry worker**(默认且首选)在 Palantir 可伸缩的容器中运行。**Agent worker** 运行在 **Data Connection 代理 (agent)** 上：一种安装在客户网络内部、由客户提供的主机上的软件，仅推荐用于特定情况，例如无法从互联网访问、且涉及大量文件同步的本地系统。\n- **网络**：如何到达目标系统。Foundry worker 数据源使用**出站策略 (egress policy)**：直接连接可达的系统，或通过**代理转发 (agent proxy)** 到达另一个网络中的系统。\n- **同步 (Sync)**：把数据接入的作业。类型包括**批量同步**(写入数据集)、**流式同步**(写入数据流)、**变更数据捕获 (CDC) 同步**(带变更日志元数据的数据流)和**媒体同步**(写入媒体集)。同步可以按调度运行，也可以手动运行。\n- **监听器 (Listener)** 允许外部系统主动推送数据(例如通过 HTTPS webhook 写入数据流)。\n- **虚拟表 (Virtual table)** 指向保留在 Databricks、Snowflake 或 BigQuery 等外部平台中的数据，无需复制。\n\n**值得注意的理念：** Palantir 建议**原样 (as-is)** 接入数据，尽可能保持原始，不在平台外做预处理。这样，平台内带版本、带分支的管道就是从原始数据到 Ontology 之间每一处变化的唯一记录，问题可以在一个地方追溯和修复。\n\n**分工：** 推荐项目结构文档描述了几个角色：**代理管理员 (Agent Administrator)** 负责部署代理(存放在受限项目中)；**数据源所有者 (Datasource Owner)** 熟悉源系统；**数据源开发者 (Datasource Developer)** 配置同步。通常还需要合规官签字，批准把数据移出源系统。\n\n**类比：** 港口的进口码头。数据源是你签了合同的航运公司，凭据是通行证，代理是当船无法直接靠岸时你派驻在供应商仓库的员工，同步则是定期到港的货运。\n\n**与 Databricks 对比：** Lakeflow Connect、Auto Loader 以及 Fivetran 等合作伙伴工具承担这一角色。Palantir 把连接、调度、凭据、血缘和权限集成在一个受治理的应用中。"
+      }
+    },
+    {
+      "id": "s-datasets",
+      "heading": {
+        "en": "Datasets and transactions",
+        "zh": "数据集与事务"
+      },
+      "body": {
+        "en": "A **dataset** is a wrapper around a collection of files stored in the platform. It can be **structured** (tabular with a schema), **unstructured** (images, PDFs, video) or **semi-structured** (JSON, XML). Most of the time you will see it as a table in **Dataset Preview**, with columns, a preview of rows, build history, schedules and health.\n\nThe key idea is that datasets are **versioned through transactions**. Every sync or build that changes a dataset commits a transaction, and the dataset keeps the history. There are four transaction types:\n\n| Transaction | What it does | Typical use |\n|---|---|---|\n| **SNAPSHOT** | Replaces the dataset's current contents entirely | Full reloads; small or slowly changing tables |\n| **APPEND** | Adds new files without touching existing ones | Logs, events, sensor readings that only grow |\n| **UPDATE** | Adds new files and can overwrite existing files | Refreshing specific files in place |\n| **DELETE** | Removes files from the current view | Cleanup and retention |\n\nWhen you configure a sync, one of the most important choices is **snapshot versus append**. The Recommended Project structure doc calls this out explicitly: snapshot replaces the data on every sync, append adds cumulatively, and the choice shapes whether your downstream pipeline can be **incremental** (processing only new data) later.\n\nBecause history is kept, you can view the data as of an earlier transaction, see exactly which build produced which version, and even create a branch from a historical transaction in Dataset Preview. Retention policies (Data Lifetime) decide how long old transactions are kept.\n\n**Iceberg tables** are an alternative tabular resource type based on the open Apache Iceberg format. Foundry implements the Iceberg REST catalog, supports row-level DELETE, UPDATE and MERGE INTO operations, and lets external engines read and write the same tables. Not every dataset feature is supported for Iceberg yet, so check the docs before choosing.\n\n**Practical tips from the docs:** land source columns with tricky formats (dates, timestamps, some numerics) as **strings** in raw, then parse them carefully in the clean step, so a bad value does not break ingestion.\n\n**Analogy:** a dataset is a ledger book where every page is a transaction. A snapshot tears out all old pages and writes a fresh copy; an append adds new pages at the back. You can always flip back to see what the ledger said last Tuesday.\n\n**Compared with Databricks:** Delta tables also keep a transaction log with time travel and support MERGE. Palantir datasets add tight integration with builds, branches, lineage and markings; Iceberg tables in Foundry bring the open-format interoperability.",
+        "zh": "**数据集 (dataset)** 是对平台中一组文件的封装。它可以是**结构化的**(带模式的表格)、**非结构化的**(图片、PDF、视频)或**半结构化的**(JSON、XML)。大多数时候，你会在 **Dataset Preview** 中把它当作一张表来看，包括列、行预览、构建历史、调度和健康状况。\n\n关键在于，数据集**通过事务进行版本管理**。每次改变数据集的同步或构建都会提交一个事务，数据集保留全部历史。事务有四种类型：\n\n| 事务 | 作用 | 典型用途 |\n|---|---|---|\n| **SNAPSHOT(快照)** | 完全替换数据集的当前内容 | 全量重载；小表或变化缓慢的表 |\n| **APPEND(追加)** | 添加新文件，不改动已有文件 | 只增不减的日志、事件、传感器读数 |\n| **UPDATE(更新)** | 添加新文件，并可覆盖已有文件 | 原地刷新特定文件 |\n| **DELETE(删除)** | 从当前视图中移除文件 | 清理与数据保留 |\n\n配置同步时，最重要的选择之一就是**快照还是追加**。推荐项目结构文档特别强调了这一点：快照在每次同步时替换数据，追加则累积添加；这一选择决定了你的下游管道之后能否做成**增量的 (incremental)**(只处理新数据)。\n\n由于历史被保留，你可以查看某个早期事务时的数据，准确知道哪个构建产生了哪个版本，甚至可以在 Dataset Preview 中从历史事务创建分支。保留策略(Data Lifetime)决定旧事务保存多久。\n\n**Iceberg 表**是一种基于开源 Apache Iceberg 格式的替代表格资源类型。Foundry 实现了 Iceberg REST 目录，支持行级 DELETE、UPDATE 和 MERGE INTO 操作，并允许外部引擎读写同一张表。目前并非所有数据集功能都支持 Iceberg，选择前请查阅文档。\n\n**来自文档的实用建议：** 对格式棘手的源列(日期、时间戳、部分数值)，在原始层先以**字符串**落地，再在清洗步骤中仔细解析，这样一个坏值不会导致整个接入失败。\n\n**类比：** 数据集是一本账簿，每一页就是一个事务。快照会撕掉所有旧页，重新誊写一份；追加则在后面加新页。你随时可以往回翻，看看上周二账簿上写的是什么。\n\n**与 Databricks 对比：** Delta 表同样保留事务日志，支持时间旅行和 MERGE。Palantir 数据集的额外之处在于与构建、分支、血缘和标记的紧密集成；Foundry 中的 Iceberg 表则带来开放格式的互操作性。"
+      }
+    },
+    {
+      "id": "s-tools",
+      "heading": {
+        "en": "Pipeline Builder, Code Repositories and transforms",
+        "zh": "Pipeline Builder、Code Repositories 与转换"
+      },
+      "body": {
+        "en": "Once raw data lands, you shape it into clean, joined, trustworthy datasets. Palantir offers two main authoring paths that produce the same kind of output: versioned datasets with lineage.\n\n**Pipeline Builder** is, in the docs' words, Foundry's **primary application for data integration**. It is a point-and-click, graph-and-form interface where users who code and users who do not can collaborate. Highlights:\n\n- **Type-safe functions** that flag errors immediately instead of at build time.\n- **Strict output checks** that block builds which would break downstream consumers.\n- Joins, unions, casts and hundreds of transforms, plus **LLM transforms** (classification, extraction, summarization) and trained model inference.\n- **Batch, incremental and streaming** pipelines, with faster single-node execution powered by DataFusion.\n- Outputs to datasets, media sets, virtual tables, or **directly to Ontology object types and link types**.\n- Version control: drafts, branches, reverting, and reusable subgraphs.\n- **External pipelines** that push compute down to Databricks or Snowflake when using virtual table inputs and outputs from the same source.\n\nIts workflow is: **Inputs → Transform → Preview → Deliver → Outputs**.\n\n**Code Repositories** is a web-based IDE on top of Git for production-ready code: branches, commits, pull requests with review, IntelliSense, linting and CI checks. **Transforms** repositories hold data transformation logic in **Python** (the most full-featured: batch, incremental, unit tests, data expectations, external API calls, choice of Spark or single-node engines such as Pandas, Polars and DuckDB), **SQL** or **Java**. R transforms are available too. You can also edit in VS Code workspaces or locally with the Palantir VS Code extension.\n\n**Others you will hear about:** Code Workspaces (Jupyter, RStudio) for exploration; **Preparation**, which is in planned deprecation (migrate to Pipeline Builder); and **Code Workbook**, which is legacy.\n\n**How to choose:**\n\n| If... | Prefer |\n|---|---|\n| Mixed team, mostly joins/cleaning, want guardrails | Pipeline Builder |\n| Complex logic, reusable libraries, unit tests, heavy code review | Code Repositories (Python transforms) |\n| Need LLM-based enrichment in the pipeline without code | Pipeline Builder |\n| Team lives in Git and VS Code | Code Repositories / VS Code |\n\nBoth can coexist in one pipeline; lineage connects them.\n\n**Analogy:** Pipeline Builder is a modern kitchen with labeled stations and safety guards; Code Repositories is a professional chef's kitchen where you sharpen your own knives. Same dishes, different control and speed.\n\n**Compared with Databricks:** Pipeline Builder is closest to Lakeflow Designer or visual ETL tools like Alteryx; Code Repositories with Python transforms is closest to Lakeflow Declarative Pipelines or notebooks in Git folders.",
+        "zh": "原始数据落地后，你要把它加工成干净的、关联好的、可信的数据集。Palantir 提供两条主要的编写路径，产出同一类结果：带血缘的版本化数据集。\n\n**Pipeline Builder** 按文档的说法，是 Foundry **主要的数据集成应用**。它是一个点选式、基于图形和表单的界面，会写代码和不会写代码的用户可以协作。亮点包括：\n\n- **类型安全的函数**，立即标出错误，而不是等到构建时才发现。\n- **严格的输出检查**，阻止会破坏下游消费者的构建。\n- 连接、合并、类型转换等数百种变换，外加 **LLM 变换**(分类、抽取、摘要)和已训练模型的推理。\n- **批处理、增量和流式**管道，并有基于 DataFusion 的更快单节点执行。\n- 输出到数据集、媒体集、虚拟表，或**直接输出为 Ontology 的对象类型和链接类型**。\n- 版本控制：草稿、分支、回滚，以及可复用的子图。\n- **外部管道**：当输入和输出都是同一来源的虚拟表时，把计算下推到 Databricks 或 Snowflake。\n\n它的工作流程是：**输入 → 变换 → 预览 → 交付 → 输出**。\n\n**Code Repositories** 是基于 Git 的网页版 IDE，用于编写可投入生产的代码：分支、提交、带评审的 pull request、智能提示、代码检查和 CI 检查。**转换 (Transforms)** 仓库承载数据转换逻辑，可用 **Python**(功能最全：批处理、增量、单元测试、数据期望、调用外部 API，可选 Spark 或 Pandas、Polars、DuckDB 等单节点引擎)、**SQL** 或 **Java** 编写，也支持 R 转换。你还可以在 VS Code workspaces 中编辑，或使用 Palantir VS Code 扩展在本地编辑。\n\n**你还会听到的工具：** Code Workspaces(Jupyter、RStudio)用于探索；**Preparation** 处于计划弃用阶段(应迁移到 Pipeline Builder)；**Code Workbook** 属于 legacy。\n\n**如何选择：**\n\n| 如果…… | 优先选择 |\n|---|---|\n| 混合团队，以连接和清洗为主，需要护栏 | Pipeline Builder |\n| 逻辑复杂、需要可复用库、单元测试、严格代码评审 | Code Repositories(Python 转换) |\n| 需要在管道中无代码地做 LLM 增强 | Pipeline Builder |\n| 团队习惯 Git 和 VS Code | Code Repositories / VS Code |\n\n两者可以在同一条管道中共存，血缘会把它们连接起来。\n\n**类比：** Pipeline Builder 是一间有标识清楚的工位和安全护栏的现代厨房；Code Repositories 是专业大厨的厨房，刀要自己磨。菜品相同，掌控度和速度不同。\n\n**与 Databricks 对比：** Pipeline Builder 最接近 Lakeflow Designer 或 Alteryx 这类可视化 ETL 工具；带 Python 转换的 Code Repositories 最接近 Lakeflow 声明式管道或放在 Git 文件夹中的 notebook。"
+      }
+    },
+    {
+      "id": "s-quality",
+      "heading": {
+        "en": "Lineage and health checks: trusting your data",
+        "zh": "血缘与健康检查：让数据值得信赖"
+      },
+      "body": {
+        "en": "A pipeline nobody trusts is worse than no pipeline. Palantir gives you two big tools for trust: **lineage** to understand, and **health checks** to monitor.\n\n**Data Lineage** is an interactive graph of how data flows through the platform. Every dataset records which input datasets and which logic produced it, automatically, because builds are tracked by the platform. In Data Lineage you can:\n\n- Search datasets by Project, table and column names.\n- Expand ancestors (upstream) and descendants (downstream).\n- **Color** the graph, for example by out-of-date status or health check results.\n- Drill into a node's schema, last build time and the code that generated it.\n- Select several datasets and add the same health check to all of them.\n- Share pipeline snapshots with teammates.\n\nLineage answers the two questions every data team gets weekly: \"Where did this number come from?\" and \"If I change this table, what breaks?\"\n\n**Health checks** monitor datasets (and schedules and tables) for common issues: **status** (did the build fail?), **time** (is the data fresh?), **size** (did row count collapse?), **content** (nulls, ranges, uniqueness) and **schema** (did a column disappear?). You configure them on the **Health** tab in Dataset Preview, or for schedules in Data Lineage. When a check fails, you get in-platform notifications and email; alerts can also flow to tools like PagerDuty or Slack.\n\n**Data expectations** are assertions written in code (for example in Python transforms): \"this column is never null\", \"primary key is unique\". They can **block a build** if violated, which stops bad data before it reaches the Ontology. Pipeline Builder's strict output checks play a similar guardrail role.\n\n**Monitoring views** in the **Data Health** application scale monitoring across many resources using scope-based rules (a whole Project or folder), and cover more resource types, including functions, actions and automations.\n\n**Recommended minimum:** on every raw dataset, a freshness check; on every clean or Ontology-backing dataset, schema and primary-key uniqueness checks; on every schedule, a failure alert routed to the owning team.\n\n**Analogy:** lineage is the family tree of your data; health checks are the regular medical check-ups; data expectations are the vaccination certificate you must show before entering the building.\n\n**Compared with Databricks:** Unity Catalog lineage and Lakehouse Monitoring, plus Lakeflow expectations, cover similar ground. Palantir's lineage extends from raw sync through the Ontology into apps, and health checks sit next to the data in the same interface.",
+        "zh": "没人信任的管道比没有管道更糟糕。Palantir 为建立信任提供了两大工具：用于理解的**血缘**，以及用于监控的**健康检查**。\n\n**Data Lineage** 是一张展示数据如何在平台中流动的交互式图谱。由于构建由平台追踪，每个数据集都会自动记录是哪些输入数据集、哪些逻辑生成了它。在 Data Lineage 中你可以：\n\n- 按项目、表名和列名搜索数据集。\n- 展开祖先(上游)和后代(下游)。\n- 为图谱**着色**，例如按过时状态或健康检查结果。\n- 深入查看某个节点的模式、上次构建时间以及生成它的代码。\n- 选中多个数据集，一次性为它们添加同一个健康检查。\n- 与同事分享管道快照。\n\n血缘回答了每个数据团队每周都会被问到的两个问题：\"这个数字从哪来？\"以及\"如果我改了这张表，什么会坏掉？\"\n\n**健康检查 (health check)** 监控数据集(以及调度和表)的常见问题：**状态**(构建失败了吗？)、**时间**(数据新鲜吗？)、**规模**(行数是否骤降？)、**内容**(空值、取值范围、唯一性)和**模式**(是否有列消失了？)。你可以在 Dataset Preview 的 **Health** 标签中配置，调度的健康检查则在 Data Lineage 中配置。检查失败时，你会收到平台内通知和邮件；告警也可以推送到 PagerDuty 或 Slack 等工具。\n\n**数据期望 (data expectations)** 是用代码写的断言(例如在 Python 转换中)：\"这一列永远不为空\"\"主键唯一\"。一旦违反，可以**阻止构建**，在坏数据到达 Ontology 之前把它拦下。Pipeline Builder 的严格输出检查起着类似的护栏作用。\n\n**Data Health** 应用中的**监控视图 (monitoring views)** 使用基于范围的规则(整个项目或文件夹)在大量资源上扩展监控，并覆盖更多资源类型，包括函数、行动和自动化。\n\n**建议的最低配置：** 每个原始数据集都有新鲜度检查；每个干净数据集或支撑 Ontology 的数据集都有模式检查和主键唯一性检查；每个调度都有失败告警，发送给负责的团队。\n\n**类比：** 血缘是数据的家谱；健康检查是定期体检；数据期望则是进入大楼前必须出示的疫苗接种证明。\n\n**与 Databricks 对比：** Unity Catalog 血缘、Lakehouse Monitoring 以及 Lakeflow 的 expectations 覆盖了类似领域。Palantir 的血缘从原始同步一直延伸到 Ontology 再到应用，健康检查也与数据放在同一个界面中。"
+      }
+    },
+    {
+      "id": "s-accelerators",
+      "heading": {
+        "en": "HyperAuto, branching and Linter",
+        "zh": "HyperAuto、分支与 Linter"
+      },
+      "body": {
+        "en": "Three capabilities make data integration faster, safer and cheaper over time.\n\n**HyperAuto (Software-Defined Data Integration, SDDI)** provides end-to-end integration out of the box for the most common, mission-critical systems. Instead of hand-building syncs, joins and objects for an ERP with thousands of cryptic tables, HyperAuto can discover the source schema and automate syncs, pipelines and Ontology creation. Per the docs, **HyperAuto V2** (new experience, better performance, real-time streaming support) currently supports **SAP** only; **HyperAuto V1** supports a wider set of ERP and CRM sources, including **Salesforce** and **Oracle NetSuite**, with features such as Derived Elements and automated Ontology creation.\n\n*Analogy:* a flat-pack furniture kit with pre-drilled holes for the furniture everyone owns, compared with cutting your own wood.\n\n**Branching** applies to pipelines just as it does to apps (lesson 3). In Code Repositories you branch, build on the branch (which writes branch versions of datasets), open a pull request and merge. In Pipeline Builder you work on a branch and merge when ready. With **Global Branching**, you can change a pipeline's output and the object type it backs on the same branch and test the whole workflow before merging. The building pipelines docs recommend setting up a branching and release process as one of the first steps to make a pipeline robust.\n\n*Analogy:* a test kitchen where you can try a new recipe with real ingredients before it goes on the menu.\n\n**Linter** checks the state of your enrollment for **anti-patterns** and suggests improvements that reduce cost and increase stability. It runs regular **sweeps** over a resource scope with a set of **rules** (grouped in presets, for example pipeline cost rules) and produces **recommendations** sorted by estimated impact. Some recommendations come with **fix proposals**, such as a pull request that changes a compute profile, which you review and accept. You can tune Linter toward goals like speed, reliability, latency or cost as a use case matures. An administrator may need to enable it in Control Panel first.\n\n*Analogy:* a building inspector who walks the property every week and leaves a prioritized list: \"this pipe leaks, this light is always on, this door should lock\".\n\n**Compared with Databricks:** for SAP and Salesforce, Databricks typically relies on partner connectors and your own modeling; HyperAuto goes further by generating the Ontology. Databricks offers Git folders and cost dashboards and recommendations in various forms; Linter's distinctive feature is concrete fix proposals against platform resources.",
+        "zh": "有三项能力让数据集成随着时间推移更快、更安全、更省钱。\n\n**HyperAuto(软件定义数据集成，SDDI)** 为最常见、最关键的系统提供开箱即用的端到端集成。面对拥有数千张晦涩表的 ERP，你不必手工搭建同步、连接和对象；HyperAuto 可以发现源系统模式，并自动化同步、管道和 Ontology 的创建。根据文档，**HyperAuto V2**(全新体验、更高性能、支持实时流)目前仅支持 **SAP**；**HyperAuto V1** 支持更广泛的 ERP 和 CRM 数据源，包括 **Salesforce** 和 **Oracle NetSuite**，并具备派生元素 (Derived Elements) 和自动 Ontology 创建等功能。\n\n*类比：* 为家家都有的家具准备的、预先打好孔的组装套件，而不是自己锯木头。\n\n**分支**同样适用于管道，正如它适用于应用(第 3 课)。在 Code Repositories 中，你创建分支、在分支上构建(写入数据集的分支版本)、发起 pull request 并合并。在 Pipeline Builder 中，你在分支上工作，准备好后合并。借助 **Global Branching**，你可以在同一个分支上修改管道输出及其支撑的对象类型，并在合并前测试整个工作流。构建管道的文档建议，把建立分支和发布流程作为让管道健壮的首要步骤之一。\n\n*类比：* 一间试验厨房，新菜谱上菜单之前，先用真实食材试做。\n\n**Linter** 检查你的租户状态，找出**反模式 (anti-patterns)**，并给出降低成本、提升稳定性的改进建议。它在一个资源范围上定期执行**扫描 (sweep)**，使用一组**规则**(按预设分组，例如管道成本规则)，并按预估影响排序生成**建议 (recommendations)**。有些建议附带**修复提案 (fix proposal)**，例如一个修改计算配置的 pull request，由你审核并接受。随着业务场景成熟，你可以把 Linter 的目标调整为速度、可靠性、延迟或成本。可能需要管理员先在 Control Panel 中启用它。\n\n*类比：* 一位每周巡查物业的建筑检查员，留下一份按优先级排列的清单：\"这根管子漏水，这盏灯一直亮着，这扇门应该上锁\"。\n\n**与 Databricks 对比：** 对于 SAP 和 Salesforce，Databricks 通常依赖合作伙伴连接器和你自己的建模；HyperAuto 更进一步，直接生成 Ontology。Databricks 提供 Git 文件夹、成本仪表盘和各种形式的建议；Linter 的独特之处在于针对平台资源给出具体的修复提案。"
+      }
+    },
+    {
+      "id": "s-modes",
+      "heading": {
+        "en": "Batch, incremental and streaming",
+        "zh": "批处理、增量与流式"
+      },
+      "body": {
+        "en": "How fresh does the data need to be, and how much of it changes? That decides the processing mode.\n\n**Batch** pipelines fully recompute their outputs on each run. They are the simplest to write, reason about and debug. The docs recommend **starting with a batch pipeline** in most cases.\n\n**Incremental** pipelines process only rows or files that changed since the last build, rather than reprocessing everything. They reduce latency and compute cost for large, append-heavy datasets (event logs, transactions, sensor readings). The catch: they are **more complex** to write and maintain, especially around schema changes and backfills. The docs suggest you can usually begin with batch and switch to incremental later for performance, unless you know from the start that the volume of new data will be very high. Incremental pipelines work best when upstream syncs use **APPEND** transactions.\n\n**Streaming** pipelines process data in near real time using **Flink**. Use them when latency requirements are very low, for example live vehicle telemetry or fraud signals. Streaming sources include streaming syncs, CDC syncs and push-based listeners. The docs warn that streaming pipelines are only as fast as their slowest component, so design for target latency and throughput from the start. Pipeline Builder supports streaming, though it is not enabled on every environment.\n\n| Mode | Freshness | Complexity | Good for |\n|---|---|---|---|\n| Batch | Minutes to hours (per schedule) | Low | Most pipelines, small to medium data |\n| Incremental | Faster, cheaper on big appends | Medium to high | Large, growing event tables |\n| Streaming | Seconds | High | Real-time monitoring and alerts |\n\n**Analogy:** batch is washing every dish in the house each evening; incremental is washing only today's dishes; streaming is a dishwasher that cleans each plate the moment you put it down. The more immediate the method, the more plumbing you need.\n\n**A practical rule:** decide freshness from the **decision** the data supports. If dispatchers decide once a morning, nightly batch is fine. If an operator must respond to a sensor alarm within a minute, you need streaming, and the downstream actions and alerts must be just as fast.\n\n**Compared with Databricks:** Databricks offers batch jobs, incremental processing through Delta change data feed and Auto Loader, and Structured Streaming on Spark. Palantir uses Spark and single-node engines for batch and incremental, and Flink for streaming, all behind the same pipeline tools and lineage.",
+        "zh": "数据需要多新鲜？有多少数据在变化？这决定了处理模式。\n\n**批处理 (batch)** 管道每次运行都完全重新计算输出。它们最容易编写、理解和调试。文档建议在大多数情况下**从批处理管道开始**。\n\n**增量 (incremental)** 管道只处理自上次构建以来发生变化的行或文件，而不是重新处理全部数据。对于大型、以追加为主的数据集(事件日志、交易、传感器读数)，它们能降低延迟和计算成本。代价是：它们**更复杂**，编写和维护都更难，尤其在模式变更和数据回补方面。文档建议，通常可以先用批处理，之后为了性能再切换到增量；除非你一开始就知道新数据量会非常大。当上游同步使用 **APPEND** 事务时，增量管道效果最好。\n\n**流式 (streaming)** 管道使用 **Flink** 近实时地处理数据。当延迟要求非常低时使用，例如实时车辆遥测或欺诈信号。流式数据源包括流式同步、CDC 同步和推送式监听器。文档提醒，流式管道的速度取决于其中最慢的组件，因此要从一开始就按目标延迟和吞吐量来设计。Pipeline Builder 支持流式，但并非所有环境都已启用。\n\n| 模式 | 新鲜度 | 复杂度 | 适用场景 |\n|---|---|---|---|\n| 批处理 | 分钟到小时级(按调度) | 低 | 大多数管道，中小规模数据 |\n| 增量 | 更快，大量追加时更省钱 | 中到高 | 大型、持续增长的事件表 |\n| 流式 | 秒级 | 高 | 实时监控与告警 |\n\n**类比：** 批处理是每天晚上把家里所有碗都洗一遍；增量是只洗今天用过的碗；流式是一台洗碗机，你一放下盘子它就立刻洗干净。方法越即时，需要的管道设施就越多。\n\n**实用规则：** 根据数据所支撑的**决策**来确定新鲜度。如果调度员每天早上决策一次，夜间批处理就够了。如果操作员必须在一分钟内响应传感器告警，你就需要流式处理，而且下游的行动和告警也必须同样快。\n\n**与 Databricks 对比：** Databricks 提供批处理作业、通过 Delta change data feed 和 Auto Loader 实现的增量处理，以及基于 Spark 的 Structured Streaming。Palantir 用 Spark 和单节点引擎处理批处理与增量，用 Flink 处理流式，全部放在同一套管道工具和血缘之下。"
+      }
+    },
+    {
+      "id": "s-medallion",
+      "heading": {
+        "en": "Medallion thinking, the Palantir way",
+        "zh": "用 Palantir 的方式理解奖牌架构"
+      },
+      "body": {
+        "en": "If you come from Databricks, you know the **medallion architecture**: **bronze** (raw), **silver** (cleaned and conformed), **gold** (business-ready aggregates). Palantir's recommended Project structure maps onto it closely, with one important extra step.\n\n| Medallion layer | Palantir equivalent | What happens |\n|---|---|---|\n| Bronze | **Datasource Project /raw** | Syncs land data as-is, often with tricky columns as strings |\n| Silver (per source) | **Datasource Project /clean** | 1:1 with raw: consistent column names, correct types, nulls handled, PII removed, primary health checks |\n| Silver (integrated) | **Transform Project /output** | Joins across sources, lookups, normalization; canonical, reusable datasets |\n| Gold | **Ontology Project /ontology** | Datasets shaped as one row per object, backing object types and links |\n| (no direct equivalent) | **The Ontology itself** | Objects, links, actions and functions that apps and AI use |\n\n**The important difference is the last row.** In a medallion lakehouse, gold tables are usually the end of the data team's job; BI tools and apps query them. In Palantir, gold-level datasets exist to **back object types**. The consumer contract is the Ontology, not the table. That changes how you design gold: instead of wide reporting tables, you produce clean **entity** and **event** datasets with stable primary keys, ready to become objects that people can act on.\n\n**Design tip from the docs:** work **backwards from the Ontology**. Decide which objects, properties and links the use case needs, then determine which sources to connect and which transformations to build. This avoids the classic data-lake trap of ingesting everything and modeling nothing.\n\n**Treat outputs as APIs.** The docs ask you to think of clean and Ontology-backing datasets as APIs: logically organized, documented, stable over time, protected by health checks. Downstream teams depend on them.\n\n**Coexistence with Databricks:** many organizations run both. Palantir can read Databricks or Snowflake data through **virtual tables** without copying it, connect to Unity Catalog as an external Iceberg catalog, and push compute down with **external pipelines**. A common pattern is bronze and silver in the lakehouse, with Palantir taking curated data into the Ontology for operational workflows, though some teams do the whole chain in Palantir for end-to-end lineage and branching.\n\n**Analogy:** a medallion lakehouse is a well-run warehouse with sorted shelves. Palantir adds the shop floor where those goods are arranged by customer need and fitted with buttons to reorder, return or reroute.",
+        "zh": "如果你来自 Databricks，你一定了解**奖牌架构 (medallion architecture)**：**铜层**(原始)、**银层**(清洗并统一)、**金层**(面向业务的汇总)。Palantir 推荐的项目结构与之高度对应，只是多了重要的一步。\n\n| 奖牌层 | Palantir 对应 | 做什么 |\n|---|---|---|\n| 铜层 | **数据源项目 /raw** | 同步原样落地数据，棘手的列常以字符串存放 |\n| 银层(单一来源) | **数据源项目 /clean** | 与原始数据一一对应：统一列名、正确类型、处理空值、移除 PII、设置基础健康检查 |\n| 银层(集成) | **转换项目 /output** | 跨来源连接、查找补全、规范化；产出规范的、可复用的数据集 |\n| 金层 | **本体项目 /ontology** | 按\"每个对象一行\"整形的数据集，支撑对象类型和链接 |\n| (无直接对应) | **Ontology 本身** | 供应用和 AI 使用的对象、链接、行动和函数 |\n\n**关键差别在最后一行。** 在奖牌式湖仓中，金层表通常就是数据团队工作的终点；BI 工具和应用直接查询它们。在 Palantir 中，金层级别的数据集是为了**支撑对象类型**而存在的。消费方的契约是 Ontology，而不是表。这会改变你设计金层的方式：不是做宽大的报表表，而是产出带稳定主键的干净**实体**和**事件**数据集，准备好变成人们可以操作的对象。\n\n**来自文档的设计建议：** **从 Ontology 倒推**。先确定业务场景需要哪些对象、属性和链接，再决定要接入哪些数据源、构建哪些转换。这能避免经典的数据湖陷阱：什么都接进来，却什么都没建模。\n\n**把输出当作 API。** 文档要求把干净数据集和支撑 Ontology 的数据集看作 API：逻辑清晰、有文档、长期稳定、受健康检查保护。下游团队依赖它们。\n\n**与 Databricks 共存：** 许多组织两者都在用。Palantir 可以通过**虚拟表**读取 Databricks 或 Snowflake 的数据而无需复制，可以把 Unity Catalog 作为外部 Iceberg 目录连接，还可以用**外部管道**把计算下推过去。一种常见模式是铜层和银层放在湖仓里，Palantir 把精选数据带进 Ontology 用于运营工作流；也有团队为了端到端的血缘和分支，把整条链路都放在 Palantir 中完成。\n\n**类比：** 奖牌式湖仓是一座管理良好、货架分类整齐的仓库。Palantir 在此基础上增加了卖场：货物按顾客需求陈列，并配有补货、退货、改道的按钮。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Data Connection manages sources, credentials, workers (Foundry worker preferred, agent worker for special on-premise cases) and syncs (batch, streaming, CDC, media).",
+      "zh": "Data Connection 管理数据源、凭据、执行器(首选 Foundry worker，特殊本地场景用 agent worker)和同步(批量、流式、CDC、媒体)。"
+    },
+    {
+      "en": "Ingest raw data as-is; let the versioned pipeline in Palantir record every change.",
+      "zh": "原样接入原始数据；让 Palantir 中的版本化管道记录每一处变化。"
+    },
+    {
+      "en": "Datasets are versioned by SNAPSHOT, APPEND, UPDATE and DELETE transactions; snapshot versus append shapes later incremental options.",
+      "zh": "数据集通过 SNAPSHOT、APPEND、UPDATE 和 DELETE 事务进行版本管理；快照还是追加会影响之后能否做增量。"
+    },
+    {
+      "en": "Pipeline Builder is the primary, guardrailed point-and-click tool; Code Repositories gives Git-based Python, SQL and Java transforms.",
+      "zh": "Pipeline Builder 是首选的、带护栏的点选工具；Code Repositories 提供基于 Git 的 Python、SQL 和 Java 转换。"
+    },
+    {
+      "en": "Lineage is automatic; health checks and data expectations monitor and block bad data.",
+      "zh": "血缘是自动生成的；健康检查和数据期望负责监控并拦截坏数据。"
+    },
+    {
+      "en": "HyperAuto automates integration for SAP (V2) and other ERP/CRM systems (V1); Linter finds anti-patterns and proposes fixes.",
+      "zh": "HyperAuto 为 SAP(V2)和其他 ERP/CRM 系统(V1)自动化集成；Linter 找出反模式并提出修复方案。"
+    },
+    {
+      "en": "Start with batch; move to incremental for large appends; use streaming (Flink) only when the decision needs seconds.",
+      "zh": "从批处理开始；数据大量追加时转向增量；只有当决策需要秒级响应时才使用流式 (Flink)。"
+    },
+    {
+      "en": "Medallion bronze/silver/gold maps to Datasource, Transform and Ontology Projects, with the Ontology as the extra operational layer.",
+      "zh": "奖牌架构的铜/银/金对应数据源、转换和本体项目，Ontology 是额外的运营层。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Trap: \"Clean the data in the source system or a script before syncing.\" Palantir recommends landing raw data as-is so every transformation is versioned and traceable inside the platform.",
+      "zh": "误区：\"同步前先在源系统或脚本里把数据清洗好。\"Palantir 建议原样落地原始数据，让每一步转换都在平台内有版本、可追溯。"
+    },
+    {
+      "en": "Trap: \"Use an agent for every connection.\" The Foundry worker is the preferred default; agent workers are for specific on-premise cases and carry maintenance overhead.",
+      "zh": "误区：\"每个连接都用代理。\"Foundry worker 是首选默认项；agent worker 只用于特定的本地场景，并且有维护开销。"
+    },
+    {
+      "en": "Trap: \"Make everything incremental from day one for speed.\" Incremental pipelines are harder to maintain; start with batch unless volumes are known to be very high.",
+      "zh": "误区：\"为了速度，从第一天起就全做成增量。\"增量管道更难维护；除非已知数据量非常大，否则先从批处理开始。"
+    },
+    {
+      "en": "Trap: \"Pipeline Builder is only for non-coders.\" It is the primary integration tool, supports LLM transforms, streaming and Ontology outputs, and coders and non-coders collaborate in it.",
+      "zh": "误区：\"Pipeline Builder 只适合不会写代码的人。\"它是首选的集成工具，支持 LLM 变换、流式和 Ontology 输出，写代码和不写代码的人都在其中协作。"
+    },
+    {
+      "en": "Trap: \"Gold tables are the finish line.\" In Palantir, gold-level datasets exist to back object types; design them as clean entity and event datasets with stable keys.",
+      "zh": "误区：\"金层表就是终点。\"在 Palantir 中，金层级数据集是为了支撑对象类型而存在的；应把它们设计成带稳定主键的干净实体和事件数据集。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Pipeline Builder vs Code Repositories",
+        "zh": "Pipeline Builder 与 Code Repositories 对比"
+      },
+      "columns": [
+        {
+          "en": "Aspect",
+          "zh": "方面"
+        },
+        {
+          "en": "Pipeline Builder",
+          "zh": "Pipeline Builder"
+        },
+        {
+          "en": "Code Repositories (transforms)",
+          "zh": "Code Repositories(转换)"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Interface",
+              "zh": "界面"
+            },
+            {
+              "en": "Graph and forms, point-and-click",
+              "zh": "图形和表单，点选式"
+            },
+            {
+              "en": "Web IDE on Git; also VS Code",
+              "zh": "基于 Git 的网页 IDE；也可用 VS Code"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Languages",
+              "zh": "语言"
+            },
+            {
+              "en": "No code needed; type-safe expressions",
+              "zh": "无需代码；类型安全的表达式"
+            },
+            {
+              "en": "Python, SQL, Java (and R)",
+              "zh": "Python、SQL、Java(以及 R)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Guardrails",
+              "zh": "护栏"
+            },
+            {
+              "en": "Type checks, strict output checks",
+              "zh": "类型检查、严格输出检查"
+            },
+            {
+              "en": "Unit tests, data expectations, PR review, CI",
+              "zh": "单元测试、数据期望、PR 评审、CI"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Special strengths",
+              "zh": "特长"
+            },
+            {
+              "en": "LLM transforms, streaming, outputs straight to object types",
+              "zh": "LLM 变换、流式、直接输出为对象类型"
+            },
+            {
+              "en": "Reusable libraries, complex logic, external API calls",
+              "zh": "可复用库、复杂逻辑、调用外部 API"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Databricks closest",
+              "zh": "Databricks 最接近的"
+            },
+            {
+              "en": "Lakeflow Designer / visual ETL",
+              "zh": "Lakeflow Designer / 可视化 ETL"
+            },
+            {
+              "en": "Lakeflow Declarative Pipelines, notebooks in Git",
+              "zh": "Lakeflow 声明式管道、Git 中的 notebook"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Data integration across platforms",
+        "zh": "各平台的数据集成对比"
+      },
+      "columns": [
+        {
+          "en": "Job",
+          "zh": "任务"
+        },
+        {
+          "en": "Palantir",
+          "zh": "Palantir"
+        },
+        {
+          "en": "Databricks",
+          "zh": "Databricks"
+        },
+        {
+          "en": "Others",
+          "zh": "其他"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Ingest",
+              "zh": "接入"
+            },
+            {
+              "en": "Data Connection syncs, listeners, virtual tables",
+              "zh": "Data Connection 同步、监听器、虚拟表"
+            },
+            {
+              "en": "Lakeflow Connect, Auto Loader",
+              "zh": "Lakeflow Connect、Auto Loader"
+            },
+            {
+              "en": "Fivetran, Azure Data Factory",
+              "zh": "Fivetran、Azure Data Factory"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Transform",
+              "zh": "转换"
+            },
+            {
+              "en": "Pipeline Builder, Python/SQL/Java transforms",
+              "zh": "Pipeline Builder、Python/SQL/Java 转换"
+            },
+            {
+              "en": "Spark notebooks, Lakeflow pipelines, dbt",
+              "zh": "Spark notebook、Lakeflow 管道、dbt"
+            },
+            {
+              "en": "dbt, Alteryx, Fabric Dataflows",
+              "zh": "dbt、Alteryx、Fabric Dataflows"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Quality",
+              "zh": "质量"
+            },
+            {
+              "en": "Health checks, expectations, monitoring views",
+              "zh": "健康检查、数据期望、监控视图"
+            },
+            {
+              "en": "Lakeflow expectations, Lakehouse Monitoring",
+              "zh": "Lakeflow expectations、Lakehouse Monitoring"
+            },
+            {
+              "en": "Great Expectations, Monte Carlo",
+              "zh": "Great Expectations、Monte Carlo"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Lineage",
+              "zh": "血缘"
+            },
+            {
+              "en": "Automatic, raw sync through Ontology and apps",
+              "zh": "自动生成，从原始同步贯穿到 Ontology 和应用"
+            },
+            {
+              "en": "Unity Catalog lineage",
+              "zh": "Unity Catalog 血缘"
+            },
+            {
+              "en": "Purview, Collibra",
+              "zh": "Purview、Collibra"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "ERP accelerator",
+              "zh": "ERP 加速器"
+            },
+            {
+              "en": "HyperAuto (SAP V2; Salesforce, NetSuite V1)",
+              "zh": "HyperAuto(SAP V2；Salesforce、NetSuite V1)"
+            },
+            {
+              "en": "Partner connectors",
+              "zh": "合作伙伴连接器"
+            },
+            {
+              "en": "SAP Datasphere",
+              "zh": "SAP Datasphere"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Getting data in and shaping it",
+      "zh": "接入数据并加工"
+    },
+    "caption": {
+      "en": "From source system to Ontology-ready dataset, with checks and lineage at every step.",
+      "zh": "从源系统到可供 Ontology 使用的数据集，每一步都有检查和血缘。"
+    },
+    "nodes": [
+      {
+        "id": "src",
+        "label": {
+          "en": "Source system (SAP, DB...)",
+          "zh": "源系统(SAP、数据库等)"
+        },
+        "x": 140,
+        "y": 140,
+        "kind": "external"
+      },
+      {
+        "id": "dc",
+        "label": {
+          "en": "Data Connection sync",
+          "zh": "Data Connection 同步"
+        },
+        "x": 380,
+        "y": 140,
+        "kind": "app",
+        "app": "data-connection",
+        "note": {
+          "en": "Batch, streaming, CDC or media.",
+          "zh": "批量、流式、CDC 或媒体同步。"
+        }
+      },
+      {
+        "id": "raw",
+        "label": {
+          "en": "Raw dataset (/raw)",
+          "zh": "原始数据集 (/raw)"
+        },
+        "x": 620,
+        "y": 140,
+        "kind": "data",
+        "app": "dataset-preview",
+        "note": {
+          "en": "Landed as-is; transactions kept.",
+          "zh": "原样落地；保留事务。"
+        }
+      },
+      {
+        "id": "pb",
+        "label": {
+          "en": "Pipeline Builder",
+          "zh": "Pipeline Builder"
+        },
+        "x": 860,
+        "y": 260,
+        "kind": "app",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "cr",
+        "label": {
+          "en": "Code Repositories",
+          "zh": "Code Repositories"
+        },
+        "x": 620,
+        "y": 300,
+        "kind": "app",
+        "app": "code-repositories",
+        "note": {
+          "en": "Python, SQL or Java transforms.",
+          "zh": "Python、SQL 或 Java 转换。"
+        }
+      },
+      {
+        "id": "clean",
+        "label": {
+          "en": "Clean + canonical datasets",
+          "zh": "干净与规范数据集"
+        },
+        "x": 620,
+        "y": 450,
+        "kind": "data",
+        "app": "transforms"
+      },
+      {
+        "id": "hc",
+        "label": {
+          "en": "Health checks",
+          "zh": "健康检查"
+        },
+        "x": 380,
+        "y": 450,
+        "kind": "decision",
+        "app": "data-health"
+      },
+      {
+        "id": "onto",
+        "label": {
+          "en": "Ontology-backing dataset",
+          "zh": "支撑 Ontology 的数据集"
+        },
+        "x": 860,
+        "y": 450,
+        "kind": "data",
+        "app": "ontology-manager"
+      }
+    ],
+    "edges": [
+      {
+        "from": "src",
+        "to": "dc",
+        "label": {
+          "en": "connect",
+          "zh": "连接"
+        },
+        "dashed": false
+      },
+      {
+        "from": "dc",
+        "to": "raw",
+        "label": {
+          "en": "transaction",
+          "zh": "事务"
+        },
+        "dashed": false
+      },
+      {
+        "from": "raw",
+        "to": "pb",
+        "label": {
+          "en": "no-code path",
+          "zh": "无代码路径"
+        },
+        "dashed": false
+      },
+      {
+        "from": "raw",
+        "to": "cr",
+        "label": {
+          "en": "code path",
+          "zh": "代码路径"
+        },
+        "dashed": false
+      },
+      {
+        "from": "pb",
+        "to": "clean",
+        "label": {
+          "en": "build",
+          "zh": "构建"
+        },
+        "dashed": false
+      },
+      {
+        "from": "cr",
+        "to": "clean",
+        "label": {
+          "en": "build",
+          "zh": "构建"
+        },
+        "dashed": false
+      },
+      {
+        "from": "clean",
+        "to": "hc",
+        "label": {
+          "en": "monitored",
+          "zh": "监控"
+        },
+        "dashed": false
+      },
+      {
+        "from": "clean",
+        "to": "onto",
+        "label": {
+          "en": "one row per object",
+          "zh": "每对象一行"
+        },
+        "dashed": false
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "src",
+          "dc"
+        ],
+        "text": {
+          "en": "A source and sync in Data Connection pull data from the external system.",
+          "zh": "Data Connection 中的数据源和同步从外部系统拉取数据。"
+        }
+      },
+      {
+        "nodes": [
+          "raw"
+        ],
+        "text": {
+          "en": "Each sync commits a transaction to a raw dataset, landed as-is.",
+          "zh": "每次同步向原始数据集提交一个事务，数据原样落地。"
+        }
+      },
+      {
+        "nodes": [
+          "pb",
+          "cr"
+        ],
+        "text": {
+          "en": "Clean and join the data in Pipeline Builder or Code Repositories; both produce versioned outputs with lineage.",
+          "zh": "在 Pipeline Builder 或 Code Repositories 中清洗和连接数据；两者都产出带血缘的版本化输出。"
+        }
+      },
+      {
+        "nodes": [
+          "clean",
+          "hc"
+        ],
+        "text": {
+          "en": "Health checks and expectations watch freshness, schema and content.",
+          "zh": "健康检查和数据期望监控新鲜度、模式和内容。"
+        }
+      },
+      {
+        "nodes": [
+          "onto"
+        ],
+        "text": {
+          "en": "Final datasets are shaped one row per object, ready to back object types.",
+          "zh": "最终数据集按\"每个对象一行\"整形，准备支撑对象类型。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Choosing a processing mode",
+        "zh": "选择处理模式"
+      },
+      "caption": {
+        "en": "Let the decision's latency and the data volume drive the choice.",
+        "zh": "让决策所需的时效和数据量来决定选择。"
+      },
+      "nodes": [
+        {
+          "id": "q1",
+          "label": {
+            "en": "Decision needs seconds?",
+            "zh": "决策需要秒级响应?"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "decision"
+        },
+        {
+          "id": "stream",
+          "label": {
+            "en": "Streaming (Flink)",
+            "zh": "流式 (Flink)"
+          },
+          "x": 380,
+          "y": 140,
+          "kind": "app",
+          "app": "pipeline-builder",
+          "note": {
+            "en": "Streaming syncs, CDC or listeners in.",
+            "zh": "输入为流式同步、CDC 或监听器。"
+          }
+        },
+        {
+          "id": "q2",
+          "label": {
+            "en": "Huge, append-only volume?",
+            "zh": "海量且只追加?"
+          },
+          "x": 380,
+          "y": 420,
+          "kind": "decision"
+        },
+        {
+          "id": "inc",
+          "label": {
+            "en": "Incremental pipeline",
+            "zh": "增量管道"
+          },
+          "x": 620,
+          "y": 300,
+          "kind": "app",
+          "app": "transforms",
+          "note": {
+            "en": "Use APPEND syncs upstream.",
+            "zh": "上游使用 APPEND 同步。"
+          }
+        },
+        {
+          "id": "batch",
+          "label": {
+            "en": "Batch pipeline",
+            "zh": "批处理管道"
+          },
+          "x": 620,
+          "y": 520,
+          "kind": "app",
+          "app": "pipeline-builder",
+          "note": {
+            "en": "Start here in most cases.",
+            "zh": "大多数情况从这里开始。"
+          }
+        },
+        {
+          "id": "sched",
+          "label": {
+            "en": "Schedule + health checks",
+            "zh": "调度与健康检查"
+          },
+          "x": 860,
+          "y": 420,
+          "kind": "data",
+          "app": "data-health"
+        }
+      ],
+      "edges": [
+        {
+          "from": "q1",
+          "to": "stream",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q1",
+          "to": "q2",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q2",
+          "to": "inc",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q2",
+          "to": "batch",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        },
+        {
+          "from": "inc",
+          "to": "sched",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "batch",
+          "to": "sched",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "batch",
+          "to": "inc",
+          "label": {
+            "en": "later, for scale",
+            "zh": "之后为规模切换"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "q1",
+            "stream"
+          ],
+          "text": {
+            "en": "If the decision needs second-level freshness, design a streaming pipeline end to end.",
+            "zh": "如果决策需要秒级新鲜度，就端到端地设计流式管道。"
+          }
+        },
+        {
+          "nodes": [
+            "q2"
+          ],
+          "text": {
+            "en": "Otherwise, ask whether new data is very large and append-only.",
+            "zh": "否则，看新数据是否非常庞大且只追加。"
+          }
+        },
+        {
+          "nodes": [
+            "inc"
+          ],
+          "text": {
+            "en": "If so, an incremental pipeline saves time and compute.",
+            "zh": "如果是，增量管道能节省时间和计算资源。"
+          }
+        },
+        {
+          "nodes": [
+            "batch"
+          ],
+          "text": {
+            "en": "If not, start with batch; you can switch to incremental later.",
+            "zh": "如果不是，就从批处理开始；之后可以切换到增量。"
+          }
+        },
+        {
+          "nodes": [
+            "sched"
+          ],
+          "text": {
+            "en": "Either way, add schedules and health checks.",
+            "zh": "无论哪种，都要加上调度和健康检查。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Medallion layers mapped to Palantir Projects",
+        "zh": "奖牌分层与 Palantir 项目的对应"
+      },
+      "caption": {
+        "en": "Bronze, silver and gold map to Project stages; the Ontology is the extra operational layer.",
+        "zh": "铜、银、金分别对应项目阶段；Ontology 是额外的运营层。"
+      },
+      "nodes": [
+        {
+          "id": "bronze",
+          "label": {
+            "en": "Bronze: /raw",
+            "zh": "铜层：/raw"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "data",
+          "app": "data-connection"
+        },
+        {
+          "id": "silver1",
+          "label": {
+            "en": "Silver: /clean",
+            "zh": "银层：/clean"
+          },
+          "x": 360,
+          "y": 180,
+          "kind": "data",
+          "app": "pipeline-builder",
+          "note": {
+            "en": "Datasource Project, 1:1 with source.",
+            "zh": "数据源项目，与源一一对应。"
+          }
+        },
+        {
+          "id": "silver2",
+          "label": {
+            "en": "Silver: Transform output",
+            "zh": "银层：转换输出"
+          },
+          "x": 580,
+          "y": 180,
+          "kind": "data",
+          "app": "code-repositories",
+          "note": {
+            "en": "Joined, canonical datasets.",
+            "zh": "已连接的规范数据集。"
+          }
+        },
+        {
+          "id": "gold",
+          "label": {
+            "en": "Gold: Ontology datasets",
+            "zh": "金层：本体数据集"
+          },
+          "x": 800,
+          "y": 300,
+          "kind": "data",
+          "app": "transforms"
+        },
+        {
+          "id": "onto",
+          "label": {
+            "en": "Ontology objects + actions",
+            "zh": "Ontology 对象与行动"
+          },
+          "x": 580,
+          "y": 440,
+          "kind": "data",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "apps",
+          "label": {
+            "en": "Apps and AI",
+            "zh": "应用与 AI"
+          },
+          "x": 360,
+          "y": 440,
+          "kind": "app",
+          "app": "workshop"
+        }
+      ],
+      "edges": [
+        {
+          "from": "bronze",
+          "to": "silver1",
+          "label": {
+            "en": "clean",
+            "zh": "清洗"
+          },
+          "dashed": false
+        },
+        {
+          "from": "silver1",
+          "to": "silver2",
+          "label": {
+            "en": "integrate",
+            "zh": "集成"
+          },
+          "dashed": false
+        },
+        {
+          "from": "silver2",
+          "to": "gold",
+          "label": {
+            "en": "shape per object",
+            "zh": "按对象整形"
+          },
+          "dashed": false
+        },
+        {
+          "from": "gold",
+          "to": "onto",
+          "label": {
+            "en": "back object types",
+            "zh": "支撑对象类型"
+          },
+          "dashed": false
+        },
+        {
+          "from": "onto",
+          "to": "apps",
+          "label": {
+            "en": "act",
+            "zh": "操作"
+          },
+          "dashed": false
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "bronze"
+          ],
+          "text": {
+            "en": "Raw data lands as-is: the bronze layer.",
+            "zh": "原始数据原样落地：铜层。"
+          }
+        },
+        {
+          "nodes": [
+            "silver1",
+            "silver2"
+          ],
+          "text": {
+            "en": "Cleaning per source and integrating across sources make up the silver layer.",
+            "zh": "按来源清洗和跨来源集成构成银层。"
+          }
+        },
+        {
+          "nodes": [
+            "gold"
+          ],
+          "text": {
+            "en": "Gold datasets are shaped one row per object with stable keys.",
+            "zh": "金层数据集按每个对象一行整形，并带有稳定的主键。"
+          }
+        },
+        {
+          "nodes": [
+            "onto",
+            "apps"
+          ],
+          "text": {
+            "en": "Palantir adds the Ontology on top, which apps and AI use to act.",
+            "zh": "Palantir 在其上加入 Ontology，供应用和 AI 用来执行操作。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Cobalt Foods builds its supplier pipeline",
+      "zh": "Cobalt Foods 构建供应商数据管道"
+    },
+    "context": {
+      "en": "Cobalt Foods is a fictional food manufacturer. Purchase orders live in SAP, supplier quality scores in a PostgreSQL database inside the factory network, and truck GPS pings arrive every few seconds from a telematics provider. The goal: an Ontology of Suppliers, Purchase Orders and Shipments to power a late-delivery app.",
+      "zh": "Cobalt Foods 是一家虚构的食品制造商。采购订单在 SAP 中，供应商质量评分在工厂内网的 PostgreSQL 数据库中，卡车 GPS 定位每隔几秒从车载信息服务商传来。目标：构建一个由供应商、采购订单和发货组成的 Ontology，支撑延迟交付应用。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Work backwards.** The team lists the objects the app needs (Supplier, Purchase Order, Shipment) and the properties for each, then decides which sources feed them.",
+        "zh": "**倒推需求。** 团队列出应用需要的对象(Supplier、Purchase Order、Shipment)及各自的属性，再决定由哪些数据源提供数据。"
+      },
+      {
+        "en": "**Connect SAP fast.** Because SAP is supported by HyperAuto V2, they use it to discover the relevant SAP tables and automate syncs and a starting Ontology for purchase orders.",
+        "zh": "**快速接入 SAP。** 由于 HyperAuto V2 支持 SAP，他们用它发现相关的 SAP 表，并自动生成同步和采购订单的初始 Ontology。"
+      },
+      {
+        "en": "**Reach the factory database.** The PostgreSQL server is not reachable from the internet, so the Agent Administrator sets up an agent proxy; Datasource Developers configure a nightly SNAPSHOT sync of the small quality table.",
+        "zh": "**接入工厂数据库。** PostgreSQL 服务器无法从互联网访问，于是代理管理员配置了代理转发；数据源开发者为这张小型质量表配置了每晚一次的 SNAPSHOT 同步。"
+      },
+      {
+        "en": "**Stream the trucks.** GPS pings arrive through a streaming sync into a stream, processed by a Pipeline Builder streaming pipeline that computes each shipment's latest position and ETA.",
+        "zh": "**流式接入卡车数据。** GPS 定位通过流式同步进入数据流，由 Pipeline Builder 流式管道处理，计算每批货的最新位置和预计到达时间。"
+      },
+      {
+        "en": "**Clean and join.** A data engineer writes Python transforms in Code Repositories to standardize supplier IDs across SAP and PostgreSQL, with data expectations that block builds if supplier IDs are not unique.",
+        "zh": "**清洗与连接。** 一位数据工程师在 Code Repositories 中编写 Python 转换，统一 SAP 和 PostgreSQL 之间的供应商 ID，并设置数据期望：若供应商 ID 不唯一则阻止构建。"
+      },
+      {
+        "en": "**Protect and tune.** They add freshness checks on raw datasets and schema checks on Ontology-backing datasets, route failures to the team channel, and a month later accept a Linter fix proposal that shrinks an oversized compute profile.",
+        "zh": "**保护与调优。** 他们为原始数据集添加新鲜度检查，为支撑 Ontology 的数据集添加模式检查，把失败告警发到团队频道；一个月后，他们接受了 Linter 的一个修复提案，缩小了一个过大的计算配置。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "p04-c1",
+      "front": {
+        "en": "What is a source in Data Connection?",
+        "zh": "Data Connection 中的数据源是什么？"
+      },
+      "back": {
+        "en": "One connection to an external system, including its location and the credentials needed to authenticate.",
+        "zh": "与某个外部系统的一个连接，包括其位置和认证所需的凭据。"
+      }
+    },
+    {
+      "id": "p04-c2",
+      "front": {
+        "en": "Foundry worker vs agent worker?",
+        "zh": "Foundry worker 与 agent worker 有何区别？"
+      },
+      "back": {
+        "en": "Foundry worker (preferred) runs in Palantir's scalable containers; agent worker runs on a customer host via an agent for specific on-premise cases.",
+        "zh": "Foundry worker(首选)在 Palantir 可伸缩的容器中运行；agent worker 通过代理运行在客户主机上，用于特定本地场景。"
+      }
+    },
+    {
+      "id": "p04-c3",
+      "front": {
+        "en": "Name four sync types.",
+        "zh": "说出四种同步类型。"
+      },
+      "back": {
+        "en": "Batch syncs, streaming syncs, CDC syncs and media syncs.",
+        "zh": "批量同步、流式同步、CDC 同步和媒体同步。"
+      }
+    },
+    {
+      "id": "p04-c4",
+      "front": {
+        "en": "What are the four dataset transaction types?",
+        "zh": "数据集的四种事务类型是什么？"
+      },
+      "back": {
+        "en": "SNAPSHOT, APPEND, UPDATE and DELETE.",
+        "zh": "SNAPSHOT、APPEND、UPDATE 和 DELETE。"
+      }
+    },
+    {
+      "id": "p04-c5",
+      "front": {
+        "en": "What is Pipeline Builder's workflow?",
+        "zh": "Pipeline Builder 的工作流程是什么？"
+      },
+      "back": {
+        "en": "Inputs, Transform, Preview, Deliver, Outputs.",
+        "zh": "输入、变换、预览、交付、输出。"
+      }
+    },
+    {
+      "id": "p04-c6",
+      "front": {
+        "en": "Which language is the most full-featured for transforms?",
+        "zh": "哪种语言编写转换的功能最全？"
+      },
+      "back": {
+        "en": "Python: batch and incremental, unit tests, data expectations, external calls, Spark or single-node engines.",
+        "zh": "Python：批处理与增量、单元测试、数据期望、外部调用、Spark 或单节点引擎。"
+      }
+    },
+    {
+      "id": "p04-c7",
+      "front": {
+        "en": "What five things can health checks monitor?",
+        "zh": "健康检查可以监控哪五类问题？"
+      },
+      "back": {
+        "en": "Status, time (freshness), size, content and schema.",
+        "zh": "状态、时间(新鲜度)、规模、内容和模式。"
+      }
+    },
+    {
+      "id": "p04-c8",
+      "front": {
+        "en": "What can a data expectation do when violated?",
+        "zh": "数据期望被违反时会怎样？"
+      },
+      "back": {
+        "en": "Block the build, stopping bad data from flowing downstream.",
+        "zh": "阻止构建，防止坏数据流向下游。"
+      }
+    },
+    {
+      "id": "p04-c9",
+      "front": {
+        "en": "Which systems does HyperAuto support?",
+        "zh": "HyperAuto 支持哪些系统？"
+      },
+      "back": {
+        "en": "V2 supports SAP only; V1 supports a wider set including Salesforce and Oracle NetSuite.",
+        "zh": "V2 仅支持 SAP；V1 支持更广泛的系统，包括 Salesforce 和 Oracle NetSuite。"
+      }
+    },
+    {
+      "id": "p04-c10",
+      "front": {
+        "en": "What is a Linter fix proposal?",
+        "zh": "什么是 Linter 修复提案？"
+      },
+      "back": {
+        "en": "A suggested change (for example a pull request) that implements a recommendation without altering resources until a user accepts it.",
+        "zh": "一个实现建议的修改方案(例如一个 pull request)，在用户接受之前不会改动资源。"
+      }
+    },
+    {
+      "id": "p04-c11",
+      "front": {
+        "en": "Which engine powers streaming pipelines?",
+        "zh": "流式管道由哪个引擎驱动？"
+      },
+      "back": {
+        "en": "Flink.",
+        "zh": "Flink。"
+      }
+    },
+    {
+      "id": "p04-c12",
+      "front": {
+        "en": "What is the Palantir equivalent of the medallion gold layer?",
+        "zh": "Palantir 中与奖牌架构金层对应的是什么？"
+      },
+      "back": {
+        "en": "Ontology Project datasets that back object types; the Ontology itself is the extra operational layer above.",
+        "zh": "支撑对象类型的本体项目数据集；Ontology 本身是其上额外的运营层。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A plant database is on a private network not reachable from the internet, and you need large file-based syncs from it. What is the appropriate setup?",
+        "zh": "某工厂数据库位于无法从互联网访问的私有网络中，你需要从中进行大量基于文件的同步。合适的配置是什么？"
+      },
+      "options": [
+        {
+          "en": "Ask the plant to email CSV files every day.",
+          "zh": "让工厂每天发邮件发送 CSV 文件。"
+        },
+        {
+          "en": "A Data Connection agent on a customer host (agent worker or agent proxy) that can reach the database.",
+          "zh": "在能访问该数据库的客户主机上部署 Data Connection 代理(agent worker 或 agent proxy)。"
+        },
+        {
+          "en": "A Workshop app that queries the database directly.",
+          "zh": "一个直接查询该数据库的 Workshop 应用。"
+        },
+        {
+          "en": "HyperAuto V2, which supports every database.",
+          "zh": "支持所有数据库的 HyperAuto V2。"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Agents are installed inside the customer network for systems not reachable from the internet; HyperAuto V2 currently supports SAP only.",
+        "zh": "对于无法从互联网访问的系统，代理安装在客户网络内部；HyperAuto V2 目前仅支持 SAP。"
+      }
+    },
+    {
+      "q": {
+        "en": "You sync a sensor log that only ever grows by millions of rows a day, and later want an incremental pipeline. Which sync transaction type fits best?",
+        "zh": "你同步一份每天只增长数百万行的传感器日志，之后还想做增量管道。哪种同步事务类型最合适？"
+      },
+      "options": [
+        {
+          "en": "SNAPSHOT",
+          "zh": "SNAPSHOT"
+        },
+        {
+          "en": "DELETE",
+          "zh": "DELETE"
+        },
+        {
+          "en": "APPEND",
+          "zh": "APPEND"
+        },
+        {
+          "en": "A manual upload each day",
+          "zh": "每天手动上传"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "APPEND adds new data cumulatively, which suits growing logs and enables incremental downstream processing.",
+        "zh": "APPEND 累积添加新数据，适合持续增长的日志，也便于下游做增量处理。"
+      }
+    },
+    {
+      "q": {
+        "en": "A mixed team of analysts and engineers needs to clean and join datasets quickly, add an LLM classification step and output directly to an object type. Which tool fits best?",
+        "zh": "一个由分析师和工程师组成的混合团队需要快速清洗和连接数据集，加入 LLM 分类步骤，并直接输出为对象类型。哪个工具最合适？"
+      },
+      "options": [
+        {
+          "en": "Code Workbook",
+          "zh": "Code Workbook"
+        },
+        {
+          "en": "Preparation",
+          "zh": "Preparation"
+        },
+        {
+          "en": "Contour",
+          "zh": "Contour"
+        },
+        {
+          "en": "Pipeline Builder",
+          "zh": "Pipeline Builder"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Pipeline Builder supports coders and non-coders, LLM transforms and Ontology outputs. Code Workbook is legacy, Preparation is in planned deprecation, and Contour is for analysis.",
+        "zh": "Pipeline Builder 同时支持写代码和不写代码的用户、LLM 变换和 Ontology 输出。Code Workbook 是 legacy，Preparation 处于计划弃用阶段，Contour 用于分析。"
+      }
+    },
+    {
+      "q": {
+        "en": "A business user asks why a KPI changed overnight. What is the fastest way to find which upstream dataset or code change caused it?",
+        "zh": "一位业务用户问为什么某个 KPI 一夜之间变了。最快找出是哪个上游数据集或代码变更导致的方法是什么？"
+      },
+      "options": [
+        {
+          "en": "Open Data Lineage, expand ancestors, and check recent builds and code for each node.",
+          "zh": "打开 Data Lineage，展开祖先节点，查看每个节点最近的构建和代码。"
+        },
+        {
+          "en": "Ask AIP Assist to read the KPI dataset and explain it.",
+          "zh": "让 AIP Assist 读取 KPI 数据集并解释。"
+        },
+        {
+          "en": "Rebuild every dataset in the enrollment.",
+          "zh": "重新构建租户中的所有数据集。"
+        },
+        {
+          "en": "Check Resource Management for compute spikes.",
+          "zh": "在 Resource Management 中查看计算峰值。"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Data Lineage shows ancestors with their schemas, last build times and generating code, which is exactly what root-cause analysis needs.",
+        "zh": "Data Lineage 显示祖先节点及其模式、上次构建时间和生成代码，正是根因分析所需。"
+      }
+    },
+    {
+      "q": {
+        "en": "Coming from Databricks, how should you think about gold tables in Palantir?",
+        "zh": "从 Databricks 转过来，你应该如何看待 Palantir 中的金层表？"
+      },
+      "options": [
+        {
+          "en": "They are the final product that dashboards query, so make them wide reporting tables.",
+          "zh": "它们是仪表盘查询的最终产品，所以应该做成宽报表。"
+        },
+        {
+          "en": "They exist to back object types, so shape them as clean entity and event datasets with stable primary keys.",
+          "zh": "它们是为支撑对象类型而存在的，所以应整形为带稳定主键的干净实体和事件数据集。"
+        },
+        {
+          "en": "They are unnecessary because the Ontology reads raw data directly.",
+          "zh": "它们没有必要，因为 Ontology 直接读取原始数据。"
+        },
+        {
+          "en": "They must be stored in Databricks; Palantir cannot hold them.",
+          "zh": "它们必须存放在 Databricks 中；Palantir 无法存储。"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "In Palantir the consumer contract is the Ontology, so gold-level datasets are designed one row per object to back object types.",
+        "zh": "在 Palantir 中，消费方的契约是 Ontology，因此金层级数据集按每个对象一行设计，用来支撑对象类型。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Data Connection",
+        "zh": "Data Connection"
+      },
+      "def": {
+        "en": "App for sources, syncs and outbound writeback connections",
+        "zh": "管理数据源、同步和出站回写连接的应用"
+      }
+    },
+    {
+      "term": {
+        "en": "Agent",
+        "zh": "代理 (Agent)"
+      },
+      "def": {
+        "en": "Software on a customer host that reaches systems inside the customer network",
+        "zh": "安装在客户主机上、用于访问客户网络内部系统的软件"
+      }
+    },
+    {
+      "term": {
+        "en": "APPEND transaction",
+        "zh": "APPEND 事务"
+      },
+      "def": {
+        "en": "Adds new files without changing existing ones",
+        "zh": "添加新文件而不改动已有文件"
+      }
+    },
+    {
+      "term": {
+        "en": "Pipeline Builder",
+        "zh": "Pipeline Builder"
+      },
+      "def": {
+        "en": "Primary point-and-click pipeline tool with type safety and output checks",
+        "zh": "带类型安全和输出检查的首选点选式管道工具"
+      }
+    },
+    {
+      "term": {
+        "en": "Data expectation",
+        "zh": "数据期望"
+      },
+      "def": {
+        "en": "Code assertion that can block a build when violated",
+        "zh": "违反时可阻止构建的代码断言"
+      }
+    },
+    {
+      "term": {
+        "en": "HyperAuto",
+        "zh": "HyperAuto"
+      },
+      "def": {
+        "en": "Software-defined integration for systems like SAP",
+        "zh": "面向 SAP 等系统的软件定义集成"
+      }
+    },
+    {
+      "term": {
+        "en": "Linter",
+        "zh": "Linter"
+      },
+      "def": {
+        "en": "Sweeps for anti-patterns and proposes fixes",
+        "zh": "扫描反模式并提出修复方案"
+      }
+    },
+    {
+      "term": {
+        "en": "Streaming pipeline",
+        "zh": "流式管道"
+      },
+      "def": {
+        "en": "Near real-time processing on Flink",
+        "zh": "基于 Flink 的近实时处理"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Today is plumbing day, right? How data actually gets into Palantir.",
+      "zh": "今天是\"管道日\"对吧？讲数据到底怎么进入 Palantir。"
+    },
+    {
+      "speaker": "B",
+      "en": "Plumbing day. It starts in an app called Data Connection.",
+      "zh": "没错，管道日。一切从一个叫 Data Connection 的应用开始。"
+    },
+    {
+      "speaker": "A",
+      "en": "Which connects to, what, databases?",
+      "zh": "它连接什么，数据库吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Databases, S3 buckets, SFTP servers, REST APIs, SAP, even other Palantir enrollments. Each connection is called a source, with its credentials stored encrypted.",
+      "zh": "数据库、S3 存储桶、SFTP 服务器、REST API、SAP，甚至其他 Palantir 租户。每个连接叫一个数据源，凭据加密存储。"
+    },
+    {
+      "speaker": "A",
+      "en": "My company's factory database is locked inside the plant network. Palantir is in the cloud. How does that work?",
+      "zh": "我们公司的工厂数据库锁在厂区内网里，Palantir 在云上。这怎么连？"
+    },
+    {
+      "speaker": "B",
+      "en": "That is what agents are for. You install a Data Connection agent on a machine inside your network, and it reaches the database for you.",
+      "zh": "这就是代理的用途。你在内网的一台机器上安装 Data Connection 代理，由它替你访问数据库。"
+    },
+    {
+      "speaker": "A",
+      "en": "So every connection needs an agent?",
+      "zh": "所以每个连接都需要代理？"
+    },
+    {
+      "speaker": "B",
+      "en": "No, and that is a common mistake. The default is the Foundry worker, which runs inside Palantir. Agents are for special cases, mostly on-premise systems you cannot reach otherwise.",
+      "zh": "不，这是个常见误区。默认的是 Foundry worker，它运行在 Palantir 内部。代理用于特殊情况，主要是用别的方法连不上的本地系统。"
+    },
+    {
+      "speaker": "A",
+      "en": "Then the data lands where?",
+      "zh": "然后数据落在哪里？"
+    },
+    {
+      "speaker": "B",
+      "en": "In a dataset, through a sync. Palantir recommends landing it as raw as possible. Do not clean it in the source.",
+      "zh": "通过同步落到一个数据集中。Palantir 建议尽可能原样落地，不要在源系统里清洗。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why? Cleaning early sounds efficient.",
+      "zh": "为什么？早点清洗听起来更高效。"
+    },
+    {
+      "speaker": "B",
+      "en": "Because then every change between raw and final lives in one versioned, branched pipeline. If a number looks wrong, you can trace it all the way back.",
+      "zh": "因为这样从原始到最终的每一处变化都在一条带版本、带分支的管道里。如果某个数字看起来不对，你可以一路追溯回去。"
+    },
+    {
+      "speaker": "A",
+      "en": "Versioned how? Like Git for data?",
+      "zh": "怎么做版本管理？像数据版的 Git？"
+    },
+    {
+      "speaker": "B",
+      "en": "Close. Every sync or build commits a transaction. Snapshot replaces everything, append adds new files, update can overwrite files, delete removes them.",
+      "zh": "差不多。每次同步或构建都会提交一个事务。快照替换全部内容，追加添加新文件，更新可以覆盖文件，删除则移除文件。"
+    },
+    {
+      "speaker": "A",
+      "en": "Which should I pick?",
+      "zh": "我该选哪个？"
+    },
+    {
+      "speaker": "B",
+      "en": "Small tables that change: snapshot. Logs that only grow: append. And append makes incremental pipelines possible later.",
+      "zh": "会变化的小表：快照。只增长的日志：追加。而且追加让以后做增量管道成为可能。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay, data is in. Now I need to clean it. I keep hearing Pipeline Builder and Code Repositories.",
+      "zh": "好，数据进来了。现在要清洗。我老听到 Pipeline Builder 和 Code Repositories。"
+    },
+    {
+      "speaker": "B",
+      "en": "Pipeline Builder is the primary integration tool, point and click, with type checks that catch errors before you build, and output checks that stop you breaking downstream users.",
+      "zh": "Pipeline Builder 是首选的集成工具，点选式操作，有类型检查在构建前发现错误，还有输出检查防止你破坏下游用户。"
+    },
+    {
+      "speaker": "A",
+      "en": "So it is for people who cannot code.",
+      "zh": "所以是给不会写代码的人用的。"
+    },
+    {
+      "speaker": "B",
+      "en": "Not only. It does LLM transforms, streaming, and can output straight to object types. Engineers use it a lot.",
+      "zh": "不只是。它能做 LLM 变换、流式处理，还能直接输出为对象类型。工程师也经常用。"
+    },
+    {
+      "speaker": "A",
+      "en": "And Code Repositories?",
+      "zh": "那 Code Repositories 呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "A web IDE on Git. Python, SQL or Java transforms, pull requests, unit tests, data expectations. Python is the most full featured.",
+      "zh": "一个基于 Git 的网页 IDE。Python、SQL 或 Java 转换，pull request，单元测试，数据期望。Python 功能最全。"
+    },
+    {
+      "speaker": "A",
+      "en": "How do I know my pipeline is healthy?",
+      "zh": "我怎么知道我的管道是健康的？"
+    },
+    {
+      "speaker": "B",
+      "en": "Two tools. Data Lineage shows where every dataset came from, automatically. Health checks watch status, freshness, size, content and schema, and alert you.",
+      "zh": "两个工具。Data Lineage 自动显示每个数据集从哪来。健康检查监控状态、新鲜度、规模、内容和模式，并向你发出告警。"
+    },
+    {
+      "speaker": "A",
+      "en": "And data expectations are different?",
+      "zh": "数据期望又不一样？"
+    },
+    {
+      "speaker": "B",
+      "en": "Expectations are assertions in code, like primary key is unique, that can block the build entirely. Bad data never reaches the Ontology.",
+      "zh": "数据期望是代码里的断言，比如主键唯一，可以直接阻止构建。坏数据永远到不了 Ontology。"
+    },
+    {
+      "speaker": "A",
+      "en": "We run SAP. Please tell me there is a shortcut.",
+      "zh": "我们用的是 SAP。请告诉我有捷径。"
+    },
+    {
+      "speaker": "B",
+      "en": "HyperAuto. It discovers the SAP schema and automates syncs, pipelines and even a starting Ontology. Version two supports SAP; version one covers others like Salesforce and NetSuite.",
+      "zh": "HyperAuto。它能发现 SAP 的模式，自动生成同步、管道，甚至初始的 Ontology。第二版支持 SAP；第一版覆盖 Salesforce、NetSuite 等其他系统。"
+    },
+    {
+      "speaker": "A",
+      "en": "And Linter, is that code style?",
+      "zh": "Linter 是检查代码风格的吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "It is broader. It sweeps the platform for anti-patterns, like oversized compute, and gives prioritized recommendations, sometimes with a ready-made fix proposal you just accept.",
+      "zh": "范围更广。它扫描平台中的反模式，比如过大的计算配置，给出按优先级排列的建议，有时还附带现成的修复提案，你接受就行。"
+    },
+    {
+      "speaker": "A",
+      "en": "Batch or streaming? Everyone wants real time.",
+      "zh": "批处理还是流式？大家都想要实时。"
+    },
+    {
+      "speaker": "B",
+      "en": "Ask what the decision needs. If a dispatcher decides each morning, nightly batch is perfect. Start with batch, move to incremental when volumes get big, and use streaming on Flink only when seconds matter.",
+      "zh": "先问决策需要什么。如果调度员每天早上做决策，夜间批处理就很完美。从批处理开始，数据量大了改用增量，只有在秒级时效很重要时才用基于 Flink 的流式。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last one. I come from Databricks. Bronze, silver, gold. Where does that go?",
+      "zh": "最后一个问题。我来自 Databricks，铜、银、金这些放在哪？"
+    },
+    {
+      "speaker": "B",
+      "en": "Bronze is the raw folder in a Datasource Project, silver is clean and transform outputs, gold is the Ontology Project datasets. Then Palantir adds one more layer, the Ontology itself.",
+      "zh": "铜层是数据源项目里的 raw 文件夹，银层是清洗和转换的输出，金层是本体项目的数据集。然后 Palantir 再加一层，就是 Ontology 本身。"
+    },
+    {
+      "speaker": "A",
+      "en": "So gold is not the finish line.",
+      "zh": "所以金层不是终点。"
+    },
+    {
+      "speaker": "B",
+      "en": "Right. Gold exists to back objects that people can act on. Next lesson, we build those objects.",
+      "zh": "对。金层是为了支撑人们可以操作的对象而存在的。下一课，我们来构建这些对象。"
+    }
+  ],
+  "apps": [
+    "data-connection",
+    "dataset-preview",
+    "pipeline-builder",
+    "code-repositories",
+    "transforms",
+    "data-lineage",
+    "data-health",
+    "hyperauto",
+    "linter",
+    "global-branching",
+    "iceberg-tables",
+    "preparation"
+  ],
+  "sources": [
+    {
+      "title": "Data connectivity and integration overview",
+      "url": "https://www.palantir.com/docs/foundry/data-integration/overview/"
+    },
+    {
+      "title": "Data Connection overview",
+      "url": "https://www.palantir.com/docs/foundry/data-connection/overview/"
+    },
+    {
+      "title": "Building pipelines overview",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/overview/"
+    },
+    {
+      "title": "Recommended Project and team structure",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/recommended-project-structure/"
+    },
+    {
+      "title": "Pipeline Builder overview",
+      "url": "https://www.palantir.com/docs/foundry/pipeline-builder/overview/"
+    },
+    {
+      "title": "Code Repositories overview",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/overview/"
+    },
+    {
+      "title": "Python transforms overview",
+      "url": "https://www.palantir.com/docs/foundry/transforms-python/overview/"
+    },
+    {
+      "title": "Data Lineage overview",
+      "url": "https://www.palantir.com/docs/foundry/data-lineage/overview/"
+    },
+    {
+      "title": "Health checks overview",
+      "url": "https://www.palantir.com/docs/foundry/health-checks/overview/"
+    },
+    {
+      "title": "HyperAuto overview",
+      "url": "https://www.palantir.com/docs/foundry/hyperauto/overview/"
+    },
+    {
+      "title": "Linter overview",
+      "url": "https://www.palantir.com/docs/foundry/linter/overview/"
+    },
+    {
+      "title": "Iceberg tables overview",
+      "url": "https://www.palantir.com/docs/foundry/iceberg/overview/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    }
+  ]
+}
