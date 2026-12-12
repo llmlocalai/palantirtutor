@@ -1,0 +1,812 @@
+{
+  "id": "07-05",
+  "part": "a7",
+  "order": 47,
+  "kind": "boss",
+  "title": {
+    "en": "Boss story: defense logistics",
+    "zh": "Boss 故事：国防后勤"
+  },
+  "covers": [
+    "uc:defense-logistics"
+  ],
+  "companion": "/usecases/defense-logistics/",
+  "en": [
+    {
+      "v": "n",
+      "t": "This is the boss story for Part 7, the security desk and the shipping dock. A boss story takes everything from the building and uses it on one hard, realistic case. Today the case is military equipment readiness and spare parts."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can walk the whole build floor by floor, and explain how it stays secure across classification levels and ships to a site with no reliable network."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A forward site loses its satellite link for two days. Can its logisticians still move parts?"
+    },
+    {
+      "v": "n",
+      "t": "And what happens when the link comes back?"
+    },
+    {
+      "v": "n",
+      "t": "Three things to listen for. First, the problem and the data. Second, the build, floor by floor."
+    },
+    {
+      "v": "n",
+      "t": "Third, how it's governed and shipped, which is this part's own lesson."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "First, the problem. Meet Task Force Granite. It's notional, invented for teaching."
+    },
+    {
+      "v": "n",
+      "t": "It must keep a fleet of ground vehicles and helicopters mission capable, across several bases and one forward operating site."
+    },
+    {
+      "v": "n",
+      "t": "The data sits in three systems and a library. Work orders, faults and maintenance actions live in a maintenance management system. Requisitions, inventory by location and shipments live in a logistics system, an enterprise resource planning system, often called ERP."
+    },
+    {
+      "v": "n",
+      "t": "The equipment list and which unit holds what live in a property accountability system. And technical manuals and parts catalogs are PDFs."
+    },
+    {
+      "v": "l",
+      "t": "Four sources. Does each one need its own route in?"
+    },
+    {
+      "v": "n",
+      "t": "Three of them are systems that can be synced. The fourth is a library of documents that has to be read. Hold that thought."
+    },
+    {
+      "v": "n",
+      "t": "Today, unit readiness reports are assembled weekly, in slides. Parts decisions happen by phone and email."
+    },
+    {
+      "v": "l",
+      "t": "Isn't that just a reporting problem? Build a better dashboard and you're done."
+    },
+    {
+      "v": "n",
+      "t": "That's the tempting answer, and it's wrong. Here's the painful fact. A single missing part can ground an aircraft, while that exact part sits in another unit's warehouse two hundred kilometers away, and nobody can see it."
+    },
+    {
+      "v": "n",
+      "t": "The problem isn't the chart. It's that the decision, move this part from there to here, can't be made fast."
+    },
+    {
+      "v": "n",
+      "t": "Two more constraints make it a boss. Forward sites have intermittent connectivity. And the data spans several classification levels."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Readiness is a join across systems, and the decision is a transfer, not a slide."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Second idea: the build, floor by floor. We start in the basement plant room."
+    },
+    {
+      "v": "n",
+      "t": "Data Connection syncs the maintenance, supply and property systems through agents running inside the network. Each source arrives carrying markings for its classification and need to know. That detail matters later."
+    },
+    {
+      "v": "n",
+      "t": "Then Pipeline Builder harmonizes. It normalizes National Stock Numbers, the standard identifiers for supply items, often called NSNs. It maps equipment serial numbers across systems, and it flags work orders waiting on parts."
+    },
+    {
+      "v": "l",
+      "t": "Why normalize stock numbers in the pipeline? Couldn't the app clean them up?"
+    },
+    {
+      "v": "n",
+      "t": "Because links join on exact key values. Remember the Part 2 incident where a source switch changed the key format and Search Around returned nothing? The fix belongs in the pipeline that feeds the object type, so every app sees the same clean key."
+    },
+    {
+      "v": "n",
+      "t": "The manuals go a different route. AIP Document Intelligence extracts interchangeable part numbers from the technical manuals, so the sourcing logic can consider substitutes."
+    },
+    {
+      "v": "n",
+      "t": "Now the ground floor, the Ontology. Six object types. Equipment, with readiness status, hours and location."
+    },
+    {
+      "v": "n",
+      "t": "Work Order, with its fault, its open date and whether it's awaiting parts. Part, with its stock number, criticality and lead time."
+    },
+    {
+      "v": "l",
+      "t": "Why a separate Inventory Position? Why not a stock count on Part?"
+    },
+    {
+      "v": "n",
+      "t": "Because one part sits in many places, each with its own counts, and the transfer moves stock between those places. So, Inventory Position, with site, on hand and reserved. Part Requisition, with priority, status and required by date."
+    },
+    {
+      "v": "n",
+      "t": "And Unit, with its mission and readiness rate. Links tie them together: equipment to unit and work orders, work orders to requisitions, parts to inventory positions."
+    },
+    {
+      "v": "n",
+      "t": "And the verbs, the action types. Update readiness status. Close work order."
+    },
+    {
+      "v": "n",
+      "t": "Transfer stock between sites. Raise priority. Cancel requisition."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A logistician wants to move ten filters from one depot to the forward site. Should the app write that change straight into the inventory dataset?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "No. It should apply the Transfer stock between sites action. Actions validate the change, check who may make it, and leave a history."
+    },
+    {
+      "v": "n",
+      "t": "Writing straight to data bypasses all three."
+    },
+    {
+      "v": "n",
+      "t": "First floor, logic. A function ranks every place a needed part could come from: local stock, another unit, the depot, or a cannibalization candidate, meaning a part taken from another grounded machine. It ranks them by time to arrive and by readiness impact."
+    },
+    {
+      "v": "n",
+      "t": "Second floor, the offices. In Workshop, commanders see readiness by unit on a map. Logisticians work a queue of equipment that isn't mission capable, each row showing the recommended part source and a one click transfer action."
+    },
+    {
+      "v": "n",
+      "t": "Third floor, the assistants. An AIP Logic function reads open work orders and maintainer notes, and explains in plain language why each machine is down and what would bring it back fastest."
+    },
+    {
+      "v": "l",
+      "t": "So the AI decides which part to move?"
+    },
+    {
+      "v": "n",
+      "t": "No. The function ranks the options. The AI explains in plain words."
+    },
+    {
+      "v": "n",
+      "t": "A person presses the transfer action. That split is the same rule we use in the air carrier rebuild: models plan, explain and draft; code computes and gates."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Functions rank the options; people press the action; every action leaves a trail."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Third idea, and this part's own lesson: governing it and shipping it."
+    },
+    {
+      "v": "n",
+      "t": "Start with the security desk. Every source arrived with markings. Because markings travel through lineage, they follow the data into every derived dataset, object and answer."
+    },
+    {
+      "v": "n",
+      "t": "The use case says it plainly: because AIP respects markings, an analyst on a lower classification network only sees answers built from data they are cleared for."
+    },
+    {
+      "v": "l",
+      "t": "Couldn't we just build one app per classification level?"
+    },
+    {
+      "v": "n",
+      "t": "You could, and you'd maintain several copies of the same logic forever. Within an environment, markings and classification based access controls let people with different clearances share one build, each seeing only what they're cleared for. Separate networks are a different matter, and that's where the shipping dock comes in."
+    },
+    {
+      "v": "l",
+      "t": "And when someone asks, months later, who moved that part?"
+    },
+    {
+      "v": "n",
+      "t": "That's the audit trail. Every transfer and every priority change is an action, so each one is recorded on its object, with who did it and when. That's one of the stated outcomes: every transfer and priority change is auditable."
+    },
+    {
+      "v": "n",
+      "t": "Now the shipping dock, and our opening question. Apollo deploys the same applications to the forward site. The site keeps working when disconnected, and synchronizes when the link returns."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why is Apollo, not Foundry DevOps, the tool named for the forward site?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because Apollo delivers the platform software itself to environments like edge sites and classified networks, under each one's constraints. DevOps packages your own workflow as a product. Getting the platform running at the edge is Apollo's job."
+    },
+    {
+      "v": "n",
+      "t": "Lesson 10 adds a sequel, with a different fictional agency, the Meridian Defense Logistics Agency. It built a spare parts readiness use case for one regional command, and five more commands want it. Listen for how every governance tool from this part shows up."
+    },
+    {
+      "v": "n",
+      "t": "First, the governance lead runs Sensitive Data Scanner on incoming maintenance logs, and finds service numbers hiding in a free text field. The team applies a personnel marking at the source dataset. Every derived dataset and the technician objects inherit it."
+    },
+    {
+      "v": "n",
+      "t": "Second, service numbers are obfuscated with Cipher for the readiness dashboards. A small personnel team holds a License to reveal single values when truly needed."
+    },
+    {
+      "v": "l",
+      "t": "The lesson says hashed. But you can't decrypt a hash, can you?"
+    },
+    {
+      "v": "n",
+      "t": "Good catch. Apply the Cipher rule: if anyone must ever get the original back, choose encryption, not hashing. Hash only when nobody will ever need the real value."
+    },
+    {
+      "v": "l",
+      "t": "How do you stop one command seeing another's depots?"
+    },
+    {
+      "v": "n",
+      "t": "Two layers. Each command gets its own organization and projects. Object security policies make sure planners see only their own command's parts and depots."
+    },
+    {
+      "v": "n",
+      "t": "Fourth, exports from the Workshop app trigger a Checkpoint asking for a justification. The inspector general reviews the checkpoint records monthly."
+    },
+    {
+      "v": "n",
+      "t": "Fifth, the team packages the Ontology, pipelines, Workshop app and AIP Logic function as a Foundry DevOps product. Each command installs it from Marketplace with its own inputs, and new versions go to a test channel first."
+    },
+    {
+      "v": "n",
+      "t": "And sixth, on the classified network, Apollo keeps the platform current under that environment's change management rules. So the command gets the same product versions without a separate upgrade project."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Mark at the source, hash what nobody needs, package once, and let Apollo carry it to the edge."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "Is Databricks simply the wrong tool here?"
+    },
+    {
+      "v": "n",
+      "t": "Not wrong, but stretched. The use case is fair about it. Databricks could join maintenance and supply data and train failure prediction models in a government cloud region."
+    },
+    {
+      "v": "n",
+      "t": "What's harder is disconnected or classified on premises networks and edge sites, which sit outside its managed cloud model. The parts board, transfer actions and classification aware permissions would be custom work."
+    },
+    {
+      "v": "n",
+      "t": "UiPath robots could type requisitions into legacy screens and compile readiness reports. But they don't unify the data or find the best part source. Classified cloud regions from AWS or Google could host a custom build, C3 AI offers readiness applications, and ERP modules track inventory."
+    },
+    {
+      "v": "n",
+      "t": "Rarely do they give commanders a cross system, map based readiness view that also runs at the edge."
+    },
+    {
+      "v": "l",
+      "t": "So what did Task Force Granite actually gain?"
+    },
+    {
+      "v": "n",
+      "t": "Four outcomes. Readiness is visible daily instead of in a weekly deck. Non mission capable time shortens, because parts already in theater are found first."
+    },
+    {
+      "v": "n",
+      "t": "Forward sites keep operating through connectivity gaps. And every transfer and priority change is auditable."
+    },
+    {
+      "v": "n",
+      "t": "Notice the echo with the air carrier rebuild. Both are defense work on a governed enrollment. Both turn PDFs into structured facts."
+    },
+    {
+      "v": "n",
+      "t": "Both keep decisions in actions, with a named group allowed to make them. And both scale the same way: a product with inputs, so the next command, or the next carrier program, supplies data, not software."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round."
+    },
+    {
+      "v": "n",
+      "t": "One. Planners at one command can see another command's depots. Which control is missing?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Object security policies on the depot and inventory objects, filtering rows by command. Separate organizations and projects per command help too."
+    },
+    {
+      "v": "n",
+      "t": "Two. The inspector general asks who exported readiness data last month, and why. Where's the answer?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "In the checkpoint records from the export Checkpoint, and in the audit logs for who did what."
+    },
+    {
+      "v": "n",
+      "t": "Three, from Part 1. A planner's upstream fix landed, but the schedule never fired. Where do you look first?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "At which branch the fix landed on. Transactions on a feature branch never satisfy a trigger that watches the main branch."
+    },
+    {
+      "v": "n",
+      "t": "Four, from Part 3. The transfer action rejects the very logisticians it was built for. The rule checks group membership with equals."
+    },
+    {
+      "v": "n",
+      "t": "What's wrong?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Group membership is a list, so the condition needs includes, not equals."
+    },
+    {
+      "v": "n",
+      "t": "Five, from earlier in Part 7. A new command wants the product. Do you copy the resources into their projects?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "No. Install the DevOps product from Marketplace, and map its inputs to their data."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Back to the opening question. The forward site loses its link for two days. Can logisticians still move parts?"
+    },
+    {
+      "v": "n",
+      "t": "Yes. Apollo deployed the same applications to the site, which keeps working when disconnected, and synchronizes when the link returns."
+    },
+    {
+      "v": "n",
+      "t": "The key sentences, once more. Readiness is a join across systems, and the decision is a transfer, not a slide. Functions rank the options; people press the action; every action leaves a trail."
+    },
+    {
+      "v": "n",
+      "t": "Mark at the source, hash what nobody needs, package once, and let Apollo carry it to the edge."
+    },
+    {
+      "v": "n",
+      "t": "The diagram of this build, and its object model, are on the site, on the defense logistics use case page."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "这是第七部分，安保台和发货码头的 Boss 故事。Boss 故事会把整栋楼学过的东西，全部用在一个又难又真实的案例上。今天的案例是军用装备战备和备件。"
+    },
+    {
+      "v": "n",
+      "t": "听完以后，你能一层一层走完整个构建，还能讲清楚它怎样在不同密级之间保持安全，又怎样送到一个网络不可靠的站点。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一个前沿站点的卫星链路断了两天。站点的后勤人员还能调拨备件吗？"
+    },
+    {
+      "v": "n",
+      "t": "链路恢复的时候，又会发生什么？"
+    },
+    {
+      "v": "n",
+      "t": "请注意听三件事。第一，问题和数据。第二，一层一层的构建。"
+    },
+    {
+      "v": "n",
+      "t": "第三，它怎样被治理、怎样被交付，这正是本部分自己的课题。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先说问题。认识一下花岗岩特遣队，Task Force Granite。这是虚构的教学案例。"
+    },
+    {
+      "v": "n",
+      "t": "它要让一支由地面车辆和直升机组成的装备队伍，在几个基地和一个前沿作战站点之间，始终保持能执行任务的状态。"
+    },
+    {
+      "v": "n",
+      "t": "数据分散在三个系统和一个文档库里。工单、故障和维修记录，在维修管理系统里。请领单、各地库存和运输，在后勤系统里，也就是企业资源计划系统，常说的 ERP。"
+    },
+    {
+      "v": "n",
+      "t": "装备清单和哪个单位持有什么，在资产责任系统里。还有技术手册和零件目录，都是 PDF。"
+    },
+    {
+      "v": "l",
+      "t": "四个来源，每个都要单独一条路接进来？"
+    },
+    {
+      "v": "n",
+      "t": "三个是系统，可以同步。第四个是一堆文档，需要“读”。这个先记着。"
+    },
+    {
+      "v": "n",
+      "t": "现在，各单位的战备报告每周靠幻灯片拼一次。备件的决定，靠打电话、发邮件。"
+    },
+    {
+      "v": "l",
+      "t": "这不就是个报表问题吗？做个更好的看板不就完了？"
+    },
+    {
+      "v": "n",
+      "t": "这个答案很诱人，但不对。痛点是这样的：缺一个零件，就能让一架飞机停飞；而那个零件可能就躺在两百公里外另一个单位的仓库里，谁也看不见。问题不在图表，而在于那个决定，把零件从那里调到这里，做不快。"
+    },
+    {
+      "v": "n",
+      "t": "还有两个约束，让它成了 Boss。前沿站点的网络时断时续。数据还横跨好几个密级。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：战备是跨系统的关联，决策是一次调拨，不是一页幻灯片。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个要点：一层一层地构建。先从地下室的机房开始。"
+    },
+    {
+      "v": "n",
+      "t": "Data Connection 通过部署在网络内部的代理程序，同步维修、补给和资产三个系统。每个数据源进来时，都带着代表它密级和知悉范围的 marking。这个细节后面很重要。"
+    },
+    {
+      "v": "n",
+      "t": "接着 Pipeline Builder 做统一。它把国家库存编号规范化，这是补给物资的标准编号，英文缩写 NSN。它把各系统里的装备序列号对上，还标出哪些工单在等零件。"
+    },
+    {
+      "v": "l",
+      "t": "为什么要在管道里规范库存编号？应用里清洗一下不行吗？"
+    },
+    {
+      "v": "n",
+      "t": "因为链接是按键值精确匹配的。还记得第二部分那个事故吗？数据源一换，键的格式变了，Search Around 什么都查不到。"
+    },
+    {
+      "v": "n",
+      "t": "修复应该放在给对象类型供数的管道里，这样每个应用看到的都是同一个干净的键。"
+    },
+    {
+      "v": "n",
+      "t": "手册走另一条路。AIP Document Intelligence 从技术手册里提取可互换的零件编号，这样寻源逻辑就能考虑替代件。"
+    },
+    {
+      "v": "n",
+      "t": "现在到一楼，Ontology。六个对象类型。装备，带战备状态、工作小时和位置。"
+    },
+    {
+      "v": "n",
+      "t": "工单，带故障、开单日期，以及是否在等零件。零件，带库存编号、关键程度和交货周期。"
+    },
+    {
+      "v": "l",
+      "t": "为什么要单独有个库存位置对象？在零件上记个库存数不行吗？"
+    },
+    {
+      "v": "n",
+      "t": "因为同一种零件放在很多地方，每个地方都有自己的数量，而调拨就是在这些地方之间搬库存。所以有库存位置，带站点、在手数量和已预留数量。还有零件请领单，带优先级、状态和需要日期。"
+    },
+    {
+      "v": "n",
+      "t": "以及单位，带任务和战备率。"
+    },
+    {
+      "v": "n",
+      "t": "链接把它们串起来：装备连单位和工单，工单连请领单，零件连库存位置。"
+    },
+    {
+      "v": "n",
+      "t": "然后是动词，也就是动作类型。更新战备状态。关闭工单。"
+    },
+    {
+      "v": "n",
+      "t": "在站点之间调拨库存。提高优先级。取消请领。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一位后勤人员想把十个滤芯从一个仓库调到前沿站点。应用应该直接把这个改动写进库存数据集吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "不应该。应该执行“在站点之间调拨库存”这个动作。动作会校验改动、检查谁有权做、并留下历史。"
+    },
+    {
+      "v": "n",
+      "t": "直接写数据，这三样全都绕过去了。"
+    },
+    {
+      "v": "n",
+      "t": "二楼，规则与双手。一个函数把所需零件所有可能的来源排个序：本地库存、其他单位、仓库，或者拆配候选，也就是从另一台已经停用的装备上拆下来的零件。排序依据是到货时间和对战备的影响。"
+    },
+    {
+      "v": "n",
+      "t": "三楼的办公室。在 Workshop 里，指挥官在地图上按单位看战备情况。后勤人员处理一个队列，里面是不能执行任务的装备，每一行都显示推荐的零件来源，以及一键调拨的动作。"
+    },
+    {
+      "v": "n",
+      "t": "再往上到四楼，助手们。一个 AIP Logic 函数读取未关闭的工单和维修员的备注，用大白话解释每台装备为什么停着，以及怎样最快让它恢复。"
+    },
+    {
+      "v": "l",
+      "t": "所以是 AI 决定调哪个零件？"
+    },
+    {
+      "v": "n",
+      "t": "不是。函数负责给选项排序。AI 负责用人话解释。"
+    },
+    {
+      "v": "n",
+      "t": "按下调拨动作的，是人。这个分工，和航母重建项目里用的是同一条规则：模型负责规划、解释和起草；代码负责计算和把关。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：函数给选项排序；人按下动作；每个动作都留下痕迹。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三个要点，也是本部分自己的课题：治理和交付。"
+    },
+    {
+      "v": "n",
+      "t": "先看安保台。每个数据源进来时都带着 marking。marking 顺着血缘走，会跟着数据进入每一个派生数据集、每一个对象、每一个回答。"
+    },
+    {
+      "v": "n",
+      "t": "用例里说得很明白：因为 AIP 尊重 marking，低密级网络上的分析师，只能看到由他有权看的数据生成的回答。"
+    },
+    {
+      "v": "l",
+      "t": "那干脆每个密级各做一个应用，不行吗？"
+    },
+    {
+      "v": "n",
+      "t": "可以，但你就得永远维护好几份一样的逻辑。在同一个环境里，marking 和基于密级的访问控制，能让不同权限的人共用一套构建，每人只看到自己有权看的部分。不同的网络是另一回事，那就要靠发货码头了。"
+    },
+    {
+      "v": "l",
+      "t": "几个月以后有人问，那个零件是谁调走的？"
+    },
+    {
+      "v": "n",
+      "t": "那就看审计痕迹。每一次调拨、每一次优先级调整，都是一个动作，所以都记录在对应的对象上，谁做的、什么时候做的，一清二楚。这也是用例写明的成效之一：每次调拨和优先级变更都可审计。"
+    },
+    {
+      "v": "n",
+      "t": "现在到发货码头，也回到开头的问题。Apollo 把同一套应用部署到前沿站点。站点断网时照常工作，链路恢复后再同步。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。为什么前沿站点用的是 Apollo，而不是 Foundry DevOps？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为 Apollo 负责把平台软件本身，按每个环境的约束，交付到边缘站点和涉密网络这样的地方。DevOps 打包的是你自己的工作流。让平台在前沿跑起来，是 Apollo 的活。"
+    },
+    {
+      "v": "n",
+      "t": "第十课还有一个续集，换了一个虚构机构，子午线国防后勤局，Meridian Defense Logistics Agency。它为一个地区司令部做了备件战备用例，又有五个司令部想要。注意听，本部分的每一个治理工具都会出场。"
+    },
+    {
+      "v": "n",
+      "t": "第一，治理负责人用 Sensitive Data Scanner 扫描进来的维修日志，发现自由文本字段里藏着军籍号。团队在源数据集上打了一个人员 marking。所有派生数据集和技师对象都继承了它。"
+    },
+    {
+      "v": "n",
+      "t": "第二，战备看板上的军籍号，用 Cipher 做了混淆。一个小小的人事团队持有 License，确有需要时可以还原单个值。"
+    },
+    {
+      "v": "l",
+      "t": "课文里说的是哈希。可哈希是还原不了的吧？"
+    },
+    {
+      "v": "n",
+      "t": "问得好。用 Cipher 那条规则来判断：只要有人将来需要拿回原值，就要选加密，不能选哈希。只有谁都永远用不到原值时，才用哈希。"
+    },
+    {
+      "v": "l",
+      "t": "那怎么防止一个司令部看到另一个司令部的仓库？"
+    },
+    {
+      "v": "n",
+      "t": "两层。每个司令部有自己的组织和项目。对象安全策略再保证，计划员只能看到本司令部的零件和仓库。"
+    },
+    {
+      "v": "n",
+      "t": "第四，从 Workshop 应用导出数据时，会弹出一个 Checkpoint，要求填写理由。监察长每月审阅这些检查点记录。"
+    },
+    {
+      "v": "n",
+      "t": "第五，团队把 Ontology、管道、Workshop 应用和 AIP Logic 函数打包成一个 Foundry DevOps 产品。每个司令部从 Marketplace 安装，接上自己的输入，新版本先发到测试渠道。"
+    },
+    {
+      "v": "n",
+      "t": "第六，在涉密网络上，Apollo 按那个环境的变更管理规则，让平台保持最新。所以那个司令部拿到的是同样的产品版本，不需要单独搞一个升级项目。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：在源头打标记，用不到原值的就哈希掉，打包一次，让 Apollo 把它送到前沿。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "Databricks 在这里就是用错工具了吗？"
+    },
+    {
+      "v": "n",
+      "t": "不算错，但很吃力。用例说得很公道。Databricks 可以在政府云区域里关联维修和补给数据，训练故障预测模型。"
+    },
+    {
+      "v": "n",
+      "t": "难的是断网的、涉密的本地网络和边缘站点，那些都在它托管云模式之外。零件看板、调拨动作、按密级控制的应用权限，都得自己定制开发。"
+    },
+    {
+      "v": "n",
+      "t": "UiPath 机器人可以把请领单录进老系统的界面，也能汇总战备报告。但它们不会统一数据，也找不出最佳零件来源。AWS 或 Google 的涉密云区域可以托管一个定制方案，C3 AI 有战备应用，ERP 模块能管库存。"
+    },
+    {
+      "v": "n",
+      "t": "但它们很少能给指挥官一个跨系统、基于地图、还能在边缘运行的战备视图。"
+    },
+    {
+      "v": "l",
+      "t": "那花岗岩特遣队到底得到了什么？"
+    },
+    {
+      "v": "n",
+      "t": "四个成效。战备情况每天可见，不再靠每周一份幻灯片。不能执行任务的时间缩短了，因为战区里现成的零件先被找到。"
+    },
+    {
+      "v": "n",
+      "t": "前沿站点在断网期间照常运转。每一次调拨和优先级变更都可审计。"
+    },
+    {
+      "v": "n",
+      "t": "注意它和航母重建项目的呼应。两个都是受管控环境里的国防工作。两个都要把 PDF 变成结构化的事实。"
+    },
+    {
+      "v": "n",
+      "t": "两个都把决定放在动作里，并指定一个有权做决定的用户组。扩展方式也一样：做成带输入的产品，下一个司令部、或者下一个航母项目，提供的是数据，不是软件。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆练习。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。一个司令部的计划员能看到另一个司令部的仓库。缺了哪个控制？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "缺仓库和库存对象上的对象安全策略，按司令部过滤行。每个司令部分开的组织和项目也有帮助。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。监察长问：上个月谁导出了战备数据，为什么？答案在哪儿？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "在导出检查点留下的检查点记录里，以及记录谁做了什么的审计日志里。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自第一部分。计划员上游的修复已经落地，可调度一直没触发。先查哪里？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "先查修复落在了哪个分支上。功能分支上的事务，永远满足不了盯着主分支的触发条件。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第三部分。调拨动作拒绝了它本来要服务的后勤人员。规则用“等于”去判断用户组成员身份。"
+    },
+    {
+      "v": "n",
+      "t": "错在哪？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "用户组成员身份是一个列表，条件要用“包含”，不能用“等于”。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第七部分前面。一个新司令部想要这个产品。要把资源复制到他们的项目里吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "不要。从 Marketplace 安装 DevOps 产品，把输入映射到他们自己的数据。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头的问题。前沿站点断网两天，后勤人员还能调拨零件吗？能。"
+    },
+    {
+      "v": "n",
+      "t": "Apollo 已经把同一套应用部署到站点，断网时照常工作，链路恢复后再同步。"
+    },
+    {
+      "v": "n",
+      "t": "最后把要点再说一遍。战备是跨系统的关联，决策是一次调拨，不是一页幻灯片。函数给选项排序；人按下动作；每个动作都留下痕迹。"
+    },
+    {
+      "v": "n",
+      "t": "在源头打标记，用不到原值的就哈希掉，打包一次，让 Apollo 把它送到前沿。"
+    },
+    {
+      "v": "n",
+      "t": "这个构建的示意图和对象模型，都在网站国防后勤用例的页面上。"
+    }
+  ]
+}

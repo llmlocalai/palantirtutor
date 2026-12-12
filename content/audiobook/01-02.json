@@ -1,0 +1,847 @@
+{
+  "id": "01-02",
+  "part": "a1",
+  "order": 8,
+  "kind": "chapter",
+  "title": {
+    "en": "Shaping data: pipelines and transforms",
+    "zh": "塑造数据：管道与转换"
+  },
+  "covers": [
+    "p04",
+    "b02",
+    "app:pipeline-builder",
+    "app:transforms",
+    "app:preparation",
+    "app:iceberg-tables"
+  ],
+  "companion": "/quest/a1/",
+  "en": [
+    {
+      "v": "n",
+      "t": "We are in Part One, the basement plant room. Last chapter we stood at the loading dock. Now we follow the raw material onto the conveyor lines and into the machine shop, where it is cut, cleaned and joined."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can lay out a pipeline's layers as projects, pick the right authoring tool with a reason you could defend, and decide when a pipeline should go incremental."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A new team says: \"We'll make every pipeline incremental from day one, so it's fast.\" What do you tell them?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, layers: raw, clean and modeled, laid out as projects."
+    },
+    {
+      "v": "n",
+      "t": "Second, the tools: Pipeline Builder, code transforms, and two you should know about, Preparation and Iceberg tables. Third, rhythm: batch, incremental, streaming, schedules and branches."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "First idea: the layers."
+    },
+    {
+      "v": "n",
+      "t": "A spine needs layers, so that each one has a single job and a single owner. Palantir expresses the layers as projects, and because projects are also the permission boundary, the structure does double duty. It organizes logic and it organizes access."
+    },
+    {
+      "v": "n",
+      "t": "Four kinds of project, in order. A datasource project, one per source system, where syncs land data in a raw folder, and a one-to-one cleaning step writes a clean folder: consistent names, correct types, nulls handled, and personal information removed early."
+    },
+    {
+      "v": "n",
+      "t": "A transform project, which joins clean data from several sources into canonical, reusable datasets. An Ontology project, which produces the datasets behind object types, one row per object. And a workflow project, which uses the Ontology for one outcome: an app, an analysis, a model."
+    },
+    {
+      "v": "l",
+      "t": "That sounds like the medallion layers I know from Databricks. Bronze, silver, gold?"
+    },
+    {
+      "v": "n",
+      "t": "Very close. Bronze is the raw folder. Silver is the clean folder, and then the integrated transform outputs."
+    },
+    {
+      "v": "n",
+      "t": "Gold is the Ontology project's datasets. But there is one extra layer with no medallion equivalent: the Ontology itself."
+    },
+    {
+      "v": "n",
+      "t": "That changes how you design gold. In a lakehouse, gold tables are often the finish line, and dashboards query them."
+    },
+    {
+      "v": "n",
+      "t": "Here, gold-level datasets exist to back object types. So instead of wide reporting tables, you produce clean entity and event datasets with stable primary keys."
+    },
+    {
+      "v": "n",
+      "t": "Naming pays off early. Let the folder carry the layer, so no \"raw underscore\" prefixes."
+    },
+    {
+      "v": "n",
+      "t": "Use the business noun for datasets behind objects: work order, not \"wo header version two final\". And give each one a description with its key and grain: one row per work order, keyed by work order ID."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: resist the one-big-project shortcut. The first time you must share sensor data with a vendor without exposing work-order costs, you will be untangling permissions file by file."
+    },
+    {
+      "v": "n",
+      "t": "For the air carrier, the layers are already clear. The PDFs and contract records sit raw in the datasource project. Pages, tables and cells are built in a transform project."
+    },
+    {
+      "v": "n",
+      "t": "Facts, gaps and documents become Ontology datasets. The analysts' front end lives in a workflow project."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. In this platform, what are gold-level datasets for, that they are not for in a typical lakehouse?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "They exist to back object types. The consumer contract is the Ontology, not the table, so they are clean entity datasets with stable keys."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. Split projects where access differs, not where it is merely convenient."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: the tools."
+    },
+    {
+      "v": "n",
+      "t": "Both main tools produce the same thing: versioned datasets with lineage, built by the same build system. The choice is about who maintains the logic, and how it will change."
+    },
+    {
+      "v": "n",
+      "t": "The first is Pipeline Builder. Its hook: Pipeline Builder equals an assembly line you draw. Its launcher icon is teal pipes joining and splitting."
+    },
+    {
+      "v": "n",
+      "t": "Picture a factory planner laying out a line on a whiteboard: stations for cutting, joining and painting. Before any machine starts, a foreman walks the plan and flags parts that will not fit, like a text column fed into a number slot. Only a plan that passes inspection is allowed to run."
+    },
+    {
+      "v": "n",
+      "t": "You read a pipeline left to right: inputs, transform boards in the middle, outputs on the right. The workflow is inputs, transform, preview, deliver, outputs. And nothing that is not connected to an output gets built."
+    },
+    {
+      "v": "n",
+      "t": "Its guardrails are the point. Type checks run while you edit, so schema errors appear before you spend a single build."
+    },
+    {
+      "v": "n",
+      "t": "Strict output checks block builds that would break downstream consumers. It has unit tests, reusable subgraphs, branches, and boards that call a language model to classify, extract or summarize."
+    },
+    {
+      "v": "n",
+      "t": "And its outputs can be datasets, media sets, or Ontology object types and link types directly. The docs call it Foundry's primary application for data integration."
+    },
+    {
+      "v": "l",
+      "t": "So Pipeline Builder is the tool for people who can't code?"
+    },
+    {
+      "v": "n",
+      "t": "That is the trap. It is the primary integration tool for everyone. Analysts assemble boards with forms, and engineers review branches, add tests and tune performance, on the same pipeline."
+    },
+    {
+      "v": "n",
+      "t": "Four pitfalls. The preview is a sample, so build and check the real output. Language model output left as free text is a mess, so ask for a fixed format and parse it into columns."
+    },
+    {
+      "v": "n",
+      "t": "Do not edit a shared pipeline on main. And do not build one enormous graph; split it along clear dataset boundaries."
+    },
+    {
+      "v": "n",
+      "t": "The second tool is code transforms, written in Code Repositories, a web IDE on top of Git. Its hook: a transform equals a function from datasets to datasets. A transform declares its inputs and outputs, and the build system runs it, versions it and records its lineage."
+    },
+    {
+      "v": "n",
+      "t": "Think of a recipe card above a kitchen station. It names the ingredients, the dish, and the steps. The kitchen manager knows every card, cooks them in the right order when ingredients change, and labels each dish with the card version that made it."
+    },
+    {
+      "v": "n",
+      "t": "The languages differ. Python is the richest: batch and incremental, unit tests, data expectations, shared libraries, files and media, and a choice of engines. SQL is good for filtering and aggregating, but it cannot be incremental."
+    },
+    {
+      "v": "n",
+      "t": "Java offers batch and incremental too. R runs on a single node in Code Workspaces."
+    },
+    {
+      "v": "n",
+      "t": "Pick the engine by data size. Single-node engines like Polars, Pandas and DuckDB first, because they are often faster and cheaper for small and medium data. Spark only when the data is truly big."
+    },
+    {
+      "v": "l",
+      "t": "So how do I actually choose between them?"
+    },
+    {
+      "v": "n",
+      "t": "One case at a time. Cleaning and joining with a mixed team of analysts and engineers: Pipeline Builder, because the people who know the data can review the graph."
+    },
+    {
+      "v": "n",
+      "t": "Heavy business logic, shared libraries and many unit tests: Code Repositories. Language model classification inside the pipeline, without code: Pipeline Builder."
+    },
+    {
+      "v": "n",
+      "t": "Fine-grained incremental logic or unusual file parsing: Python. A team that already lives in Git and VS Code: Code Repositories."
+    },
+    {
+      "v": "n",
+      "t": "At Harbor Line, the clean steps live in Pipeline Builder, because the ERP analysts who understand the cryptic status codes review the mapping themselves. The asset health join lives in Python with unit tests, because engineers keep changing the scoring."
+    },
+    {
+      "v": "l",
+      "t": "Isn't mixing two tools messy?"
+    },
+    {
+      "v": "n",
+      "t": "Mixing is normal; lineage connects both kinds in one graph. The real anti-pattern is tool drift, where every developer picks a favourite and nobody can maintain the result. Write the rule down per layer."
+    },
+    {
+      "v": "n",
+      "t": "For the air carrier, both tools appear. In Pipeline Builder, the documented no-code path takes the PDF media set, adds a board to get media references, then a text extraction board, so each page becomes a row with its document, page number and text. That is the page dataset, and the Act One lab builds it."
+    },
+    {
+      "v": "n",
+      "t": "The exact arithmetic goes to Python. Store numbers as text plus an exact decimal type, never floating point, keep the printed string next to the parsed value, and port the tie-out checks as a Python transform. A data expectation can then block the build if, for example, the ship's subject total stops equalling thirteen thousand four hundred nine point nine seven million."
+    },
+    {
+      "v": "n",
+      "t": "Now two more tools you should recognize. Preparation is a legacy point-and-click cleaning tool. Its hook: Preparation equals the old prep counter; Pipeline Builder replaces it."
+    },
+    {
+      "v": "l",
+      "t": "Is it broken, then?"
+    },
+    {
+      "v": "n",
+      "t": "No, it is still supported, but it is in planned deprecation, with a date of May the fourth, twenty twenty-seven. Do not start new work there. If you inherit one, its ordered changelog of changes is your specification: rebuild the steps in Pipeline Builder, and compare old and new outputs before you repoint anyone."
+    },
+    {
+      "v": "n",
+      "t": "Iceberg tables are the other. Apache Iceberg is an open table format, and Foundry offers it next to classic datasets. Its hook: Iceberg equals the shipping container every engine lifts."
+    },
+    {
+      "v": "l",
+      "t": "Why would I pick Iceberg over a normal dataset?"
+    },
+    {
+      "v": "n",
+      "t": "Because Foundry speaks the Iceberg REST catalog standard, outside engines like Spark, Snowflake or Trino can read and write the same table with no copy. Iceberg also supports row-level deletes, updates and merges. Managed tables live in Foundry's catalog; virtual ones stay in an external catalog such as Unity or Glue."
+    },
+    {
+      "v": "n",
+      "t": "Two cautions. Not every dataset feature is supported for Iceberg yet, so check the comparison in the docs before migrating a pipeline."
+    },
+    {
+      "v": "n",
+      "t": "And keep tables that back objects on the default copy-on-write mode. People can also query tables, and objects, with plain SQL from SQL Studio."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. ERP analysts who understand cryptic status codes must review the cleaning logic themselves. Where should that clean step live?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder. Its visual, type-checked graph lets the people who know the data review it, whether or not they code."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. Choose the tool by who maintains the logic; two tools with a rule beat five tools without one."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: rhythm."
+    },
+    {
+      "v": "n",
+      "t": "Two questions decide a pipeline's rhythm: how fresh must the data be, and how much work should each run do?"
+    },
+    {
+      "v": "n",
+      "t": "Freshness comes from the decision. If dispatchers decide once a morning, a nightly batch is fine. If an operator must react to a sensor alarm within a minute, you need streaming, and the actions and alerts downstream must be just as fast."
+    },
+    {
+      "v": "n",
+      "t": "Three modes, with a dishwashing picture. Batch is washing every dish in the house each evening: it recomputes everything, and it is the easiest to reason about, backfill and debug. Incremental is washing only today's dishes: it processes just what changed, which saves time and compute on big, growing tables."
+    },
+    {
+      "v": "n",
+      "t": "Streaming is a dishwasher that cleans each plate the moment you put it down. It runs on Flink, in seconds."
+    },
+    {
+      "v": "n",
+      "t": "The docs warn that a streaming pipeline is only as fast as its slowest part, so design it for latency from the start. And streaming in Pipeline Builder is not enabled on every enrollment."
+    },
+    {
+      "v": "l",
+      "t": "But incremental is always cheaper, so why not start there?"
+    },
+    {
+      "v": "n",
+      "t": "Because it is much harder to maintain. The docs say that in most cases you begin with batch, and introduce incremental later for performance, unless you already know the volume of new data will be very high."
+    },
+    {
+      "v": "n",
+      "t": "Three caveats for incremental. Joins: joining an incremental input to a fully read reference table is safe, but reading both sides incrementally needs special handling."
+    },
+    {
+      "v": "n",
+      "t": "Preview: the Code Repositories preview always runs non-incrementally, while the VS Code preview respects incremental behaviour. And upstream shape: incremental logic is happiest on appended data, so corrections and deletes need a plan."
+    },
+    {
+      "v": "n",
+      "t": "Schedules make data flow. A schedule runs a set of builds on a recurring basis, at set times or when upstream data updates. Practice advice from the playbook: one schedule per freshness tier, and build the whole chain from clean to Ontology outputs in one schedule, so nobody sees new work orders joined to yesterday's assets."
+    },
+    {
+      "v": "n",
+      "t": "And every change happens on a branch. In Code Repositories you branch, build on the branch, open a pull request and merge."
+    },
+    {
+      "v": "n",
+      "t": "In Pipeline Builder you work on a branch and propose. With Global Branching, a pipeline's output and the object type it backs change on one branch, and are tested together."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: before you convert a dataset to incremental, measure. If a full rebuild takes minutes, the complexity is not worth it yet."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. You join an incremental table of sensor events to a small reference table of assets that you read in full. Safe, or special handling?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Safe. Joining an incremental input to a fully read reference table is fine. Reading both sides of a join incrementally is what needs special handling."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. Start with batch, measure, and go incremental only when the numbers justify it."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots of a Pipeline Builder graph and a transforms repository are on the Act One quest page, with the labs that build the air carrier's page dataset and its tested Python transform."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions, two from earlier chapters."
+    },
+    {
+      "v": "n",
+      "t": "Question one. Someone wants an incremental SQL transform. What do you say?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Foundry does not support incremental SQL transforms. Use Python or Java for incremental logic."
+    },
+    {
+      "v": "n",
+      "t": "Question two. A new cleaning workflow is about to be built in Preparation, because the analyst likes it. What do you recommend?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Build it in Pipeline Builder. Preparation is in planned deprecation, with a date in May twenty twenty-seven."
+    },
+    {
+      "v": "n",
+      "t": "Question three. Your Snowflake team and your Foundry pipelines need the same big table without nightly copies. What fits?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A managed Iceberg table. Foundry pipelines write it, and Snowflake reads the same table through Foundry's Iceberg REST catalog."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from the last chapter. A nightly sync crashed halfway. What did it commit?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Nothing. Batch syncs are transactional, so the failed run's transaction was aborted."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from the lobby. Your pipeline change touches an output schema, its object type and an app. How do you keep users from seeing a half-finished state?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Global Branching: one branch spanning all three, tested end to end, merged after approvals."
+    },
+    {
+      "v": "n",
+      "t": "Now the question you held. A team wants every pipeline incremental from day one. Tell them to start with batch, because incremental pipelines are much harder to maintain, and to switch when measurements show a full rebuild is too slow or the new-data volume is very high."
+    },
+    {
+      "v": "n",
+      "t": "The takeaways, word for word."
+    },
+    {
+      "v": "n",
+      "t": "Split projects where access differs, not where it is merely convenient."
+    },
+    {
+      "v": "n",
+      "t": "Choose the tool by who maintains the logic; two tools with a rule beat five tools without one."
+    },
+    {
+      "v": "n",
+      "t": "Start with batch, measure, and go incremental only when the numbers justify it."
+    },
+    {
+      "v": "n",
+      "t": "And the plant room's mnemonic once more: \"One Artifact, two Builds, three Codes, three Datas, then Hey Jude, Play Rock To Victory.\" Next, we stay in the basement and keep the data healthy: builds, schedules, lineage and health."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "我们在第一部分，地下设备层。上一章我们站在装卸码头。现在跟着原材料走上传送带，进入加工车间，在这里它被切割、清洗、拼接。"
+    },
+    {
+      "v": "n",
+      "t": "听完以后，你能把一条管道的各层按 Project 排好，能挑对开发工具并说出站得住的理由，还能判断一条管道什么时候该改成增量。"
+    },
+    {
+      "v": "n",
+      "t": "先带着一个问题。一个新团队说：\"我们从第一天起，所有管道都做成增量的，这样快。\"你怎么跟他们说？"
+    },
+    {
+      "v": "n",
+      "t": "请留意三件事。第一，分层：原始、清洗、建模，按 Project 来布局。"
+    },
+    {
+      "v": "n",
+      "t": "第二，工具：Pipeline Builder、代码转换，以及另外两个你应该认识的，Preparation 和 Iceberg 表。第三，节奏：批量、增量、流式，还有排程和分支。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一件事：分层。"
+    },
+    {
+      "v": "n",
+      "t": "数据主干需要分层，这样每一层只干一件事、只有一个负责人。Palantir 用 Project 来表达这些层，而 Project 同时也是权限边界，所以这套结构一举两得：既组织了逻辑，也组织了访问权限。"
+    },
+    {
+      "v": "n",
+      "t": "四类 Project，按顺序来。数据源 Project，每个源系统一个，同步把数据落在原始文件夹里，再由一步一一对应的清洗写进清洗文件夹：统一命名、修正类型、处理空值，并且尽早去掉个人信息。"
+    },
+    {
+      "v": "n",
+      "t": "转换 Project，把多个数据源的干净数据，整合成规范、可复用的数据集。本体 Project，产出支撑对象类型的数据集，一个对象一行。工作流 Project，使用 Ontology 来服务一个具体目标：一个应用、一项分析，或者一个模型。"
+    },
+    {
+      "v": "l",
+      "t": "这听起来很像我在 Databricks 里熟悉的奖牌架构，青铜、白银、黄金？"
+    },
+    {
+      "v": "n",
+      "t": "非常像。青铜就是原始文件夹。白银是清洗文件夹，以及转换 Project 里整合后的输出。"
+    },
+    {
+      "v": "n",
+      "t": "黄金是本体 Project 里的数据集。但这里多了一层，奖牌架构里没有对应：Ontology 本身。"
+    },
+    {
+      "v": "n",
+      "t": "这会改变你设计黄金层的方式。在湖仓里，黄金表往往就是终点，仪表盘直接查它。"
+    },
+    {
+      "v": "n",
+      "t": "而在这里，黄金级的数据集存在的目的，是支撑对象类型。所以要产出的不是宽宽的报表，而是干净的实体和事件数据集，带着稳定的主键。"
+    },
+    {
+      "v": "n",
+      "t": "命名越早规范越划算。让文件夹来表达层级，就不用再加\"raw 下划线\"这样的前缀。"
+    },
+    {
+      "v": "n",
+      "t": "支撑对象的数据集，用业务名词命名：叫\"工单\"，别叫\"wo 表头 第二版 最终版\"。每个数据集都写一段描述，说明主键和粒度：每个工单一行，以工单编号为键。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：别贪图\"一个大 Project 装所有\"的捷径。第一次需要把传感器数据共享给供应商、又不能暴露工单成本的时候，你就得一个文件一个文件地拆权限了。"
+    },
+    {
+      "v": "n",
+      "t": "航母项目的分层已经很清楚了。PDF 和合同记录以原始形态放在数据源 Project 里。页面、表格和单元格在转换 Project 里生成。"
+    },
+    {
+      "v": "n",
+      "t": "事实、缺口和文档变成本体数据集。分析师用的前端放在工作流 Project 里。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。在这个平台上，黄金级的数据集是用来做什么的？这和典型的湖仓有什么不同？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "它们是用来支撑对象类型的。消费方的契约是 Ontology，而不是表，所以它们是带稳定主键的干净实体数据集。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：按访问权限的差异拆分 Project，而不是图一时方便。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是三件事里的第一件。下面是第二件：工具。"
+    },
+    {
+      "v": "n",
+      "t": "两个主力工具产出的是同一种东西：带血缘、有版本的数据集，由同一套构建系统来构建。怎么选，取决于谁来维护这段逻辑，以及它以后会怎么变。"
+    },
+    {
+      "v": "n",
+      "t": "第一个是 Pipeline Builder，管道构建器。它的口诀：Pipeline Builder 等于画出来的装配线。它在启动器里的图标，是汇合又分开的青色管道。"
+    },
+    {
+      "v": "n",
+      "t": "想象一位工厂规划师在白板上布置一条生产线：切割、拼接、喷漆的工位。在任何机器开动之前，一位工长会把图纸走一遍，把装不上的零件标出来，比如把一个文本列接进了数字槽。只有通过检查的方案，才允许开工。"
+    },
+    {
+      "v": "n",
+      "t": "读一条管道要从左往右：左边是输入，中间是转换节点，右边是输出。它的流程是：输入、转换、预览、交付、输出。没有连到输出的路径，一律不会被构建。"
+    },
+    {
+      "v": "n",
+      "t": "它的护栏才是重点。类型检查在你编辑的时候就在跑，所以结构错误在你花掉任何一次构建之前就暴露了。"
+    },
+    {
+      "v": "n",
+      "t": "严格的输出检查，会拦下会弄坏下游的构建。它还有单元测试、可复用的子图、分支，以及调用大语言模型做分类、抽取或摘要的节点。"
+    },
+    {
+      "v": "n",
+      "t": "它的输出可以是数据集、媒体集，也可以直接是 Ontology 的对象类型和链接类型。文档称它是 Foundry 数据集成的首要应用。"
+    },
+    {
+      "v": "l",
+      "t": "所以 Pipeline Builder 是给不会写代码的人用的？"
+    },
+    {
+      "v": "n",
+      "t": "这就是那个坑。它是所有人的首要集成工具。分析师用表单拼装节点，工程师审查分支、加测试、调性能，大家在同一条管道上协作。"
+    },
+    {
+      "v": "n",
+      "t": "四个坑。预览只是抽样，要真正构建，再检查实际输出。大语言模型的输出如果是自由文本，会一团乱，要让它按固定格式输出，再解析成列。"
+    },
+    {
+      "v": "n",
+      "t": "不要在共享管道的主分支上直接改。也不要把所有东西塞进一张巨大的图里，要沿着清晰的数据集边界拆开。"
+    },
+    {
+      "v": "n",
+      "t": "第二个工具是代码转换，写在 Code Repositories 里，这是一个架在 Git 之上的网页版开发环境。它的口诀：Transform 等于从 dataset 到 dataset 的函数。一个转换会声明自己的输入和输出，构建系统负责运行它、给它做版本管理，并记录血缘。"
+    },
+    {
+      "v": "n",
+      "t": "想象厨房工位上方钉着的一张菜谱卡。上面写着要哪些食材、做出什么菜、中间几个步骤。厨房经理认识每一张卡，食材一变就按正确顺序开火，还在每道菜上贴上做它的那张卡的版本号。"
+    },
+    {
+      "v": "n",
+      "t": "几种语言能力不同。Python 最全面：批量和增量、单元测试、数据期望、共享库、文件和媒体，还能选引擎。SQL 适合过滤和聚合，但不能做增量。"
+    },
+    {
+      "v": "n",
+      "t": "Java 也支持批量和增量。R 在 Code Workspaces 里，跑在单节点上。"
+    },
+    {
+      "v": "n",
+      "t": "按数据量选引擎。先用 Polars、Pandas、DuckDB 这样的单节点引擎，因为对中小数据来说，它们往往更快也更省。只有数据真的很大，才用 Spark。"
+    },
+    {
+      "v": "l",
+      "t": "那我到底该怎么在两者之间选？"
+    },
+    {
+      "v": "n",
+      "t": "一种情况一种情况地说。清洗和联接，团队里分析师和工程师都有：用 Pipeline Builder，因为懂数据的人能直接审查那张图。"
+    },
+    {
+      "v": "n",
+      "t": "业务逻辑很重、有共享库、要写很多单元测试：用 Code Repositories。在管道里用大语言模型做分类，又不想写代码：用 Pipeline Builder。"
+    },
+    {
+      "v": "n",
+      "t": "精细的增量逻辑，或者奇特的文件解析：用 Python。团队本来就天天在 Git 和 VS Code 里：用 Code Repositories。"
+    },
+    {
+      "v": "n",
+      "t": "在 Harbor Line，清洗步骤放在 Pipeline Builder 里，因为懂那些晦涩状态码的 ERP 分析师可以自己审查映射。资产健康度的联接放在带单元测试的 Python 里，因为工程师会不停地调整评分规则。"
+    },
+    {
+      "v": "l",
+      "t": "两种工具混着用，不会很乱吗？"
+    },
+    {
+      "v": "n",
+      "t": "混用很正常，血缘会把两种转换连在同一张图里。真正的反模式是\"工具漂移\"：每个开发者挑自己喜欢的，最后谁都维护不了。要按层把规则写下来。"
+    },
+    {
+      "v": "n",
+      "t": "航母项目两种工具都会用到。在 Pipeline Builder 里，文档给出的零代码路径是：拿 PDF 媒体集，加一个获取媒体引用的节点，再加一个文本抽取节点，这样每一页都变成一行，带着文档、页码和文字。这就是页面数据集，第一幕的实验会把它搭出来。"
+    },
+    {
+      "v": "n",
+      "t": "精确的算术交给 Python。数字以文本加精确十进制类型来存，绝不用浮点数；印刷出来的原始字符串，和解析后的数值放在一起；核对逻辑移植成一个 Python 转换。这样，一条数据期望就能在出问题时拦下构建，比如这艘船的总造价，不再等于一百三十四亿零九百九十七万美元的时候。"
+    },
+    {
+      "v": "n",
+      "t": "再说两个你应该认得的工具。Preparation 是一个遗留的点选式清洗工具。它的口诀：Preparation 等于旧备菜台，Pipeline Builder 取而代之。"
+    },
+    {
+      "v": "l",
+      "t": "那它是坏了吗？"
+    },
+    {
+      "v": "n",
+      "t": "没坏，目前仍然有完整支持，但它处于计划弃用阶段，日期是二零二七年五月四日。不要在里面开始新工作。如果你接手了一个，它那份按顺序记录的修改日志就是你的规格说明：在 Pipeline Builder 里把步骤重建出来，切换使用方之前，先对比新旧输出。"
+    },
+    {
+      "v": "n",
+      "t": "另一个是 Iceberg 表。Apache Iceberg 是一种开放的表格式，Foundry 把它作为经典数据集之外的另一种选择。它的口诀：Iceberg 等于任何引擎都能吊装的标准集装箱。"
+    },
+    {
+      "v": "l",
+      "t": "我为什么要选 Iceberg，而不是普通的数据集？"
+    },
+    {
+      "v": "n",
+      "t": "因为 Foundry 实现了 Iceberg REST Catalog 标准，Spark、Snowflake、Trino 这些外部引擎可以直接读写同一张表，不用复制。Iceberg 还支持按行删除、更新和合并。托管表放在 Foundry 自己的目录里；虚拟表则留在 Unity 或 Glue 这样的外部目录里。"
+    },
+    {
+      "v": "n",
+      "t": "有两点要小心。不是每个数据集功能都已经支持 Iceberg，迁移管道之前先看文档里的对比。"
+    },
+    {
+      "v": "n",
+      "t": "支撑对象的表，要保持默认的 copy-on-write 模式。另外，大家还可以在 SQL Studio 里用普通 SQL 查询表，甚至查询对象。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。懂那些晦涩状态码的 ERP 分析师，必须亲自审查清洗逻辑。这一步清洗应该放在哪儿？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder。它那张可视化、带类型检查的图，让懂数据的人不管会不会写代码，都能审查。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：按谁来维护逻辑选工具；两个工具加一条规则，胜过五个工具没有规则。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第二件事。下面是第三件：节奏。"
+    },
+    {
+      "v": "n",
+      "t": "决定一条管道节奏的，是两个问题：数据要多新，每次运行要干多少活？"
+    },
+    {
+      "v": "n",
+      "t": "新鲜度由决策决定。调度员每天早上决定一次，那每晚跑一次批量就够了。如果操作员必须在一分钟内响应传感器报警，你就需要流式处理，而且下游的动作和告警也得一样快。"
+    },
+    {
+      "v": "n",
+      "t": "三种模式，用洗碗来理解。批量，是每天晚上把家里所有碗都洗一遍：每次全部重算，最容易理解、补数和排错。增量，是只洗今天用过的碗：只处理变化的部分，在又大又不断增长的表上，省时间也省算力。"
+    },
+    {
+      "v": "n",
+      "t": "流式，是一台洗碗机，碗一放下就立刻洗干净。它跑在 Flink 上，延迟是秒级。"
+    },
+    {
+      "v": "n",
+      "t": "文档提醒，流式管道的速度取决于最慢的那一环，所以从一开始就要按延迟来设计。另外，Pipeline Builder 的流式功能，不是每个环境都开通了。"
+    },
+    {
+      "v": "l",
+      "t": "可增量总是更省啊，为什么不一开始就用？"
+    },
+    {
+      "v": "n",
+      "t": "因为它维护起来难得多。文档说，大多数情况下先从批量开始，以后为了性能再引入增量，除非你一开始就知道新数据量会非常大。"
+    },
+    {
+      "v": "n",
+      "t": "增量有三个注意点。联接：增量输入去联接一张全量读取的参照表，是安全的；但联接两边都按增量读，就需要特殊处理。"
+    },
+    {
+      "v": "n",
+      "t": "预览：Code Repositories 的预览永远按非增量运行，而 VS Code 的预览会遵循增量行为。上游的形态：增量逻辑最适合追加型的数据，所以源头的更正和删除需要提前规划。"
+    },
+    {
+      "v": "n",
+      "t": "排程让数据流动起来。排程按固定时间，或者在上游数据更新时，反复运行一组构建。手册里的实践建议：每个新鲜度档位一个排程，而且从清洗到本体输出的整条链放在同一个排程里构建，这样就没人会看到新工单联接着昨天的资产数据。"
+    },
+    {
+      "v": "n",
+      "t": "每一次改动都在分支上进行。在 Code Repositories 里，你建分支、在分支上构建、提合并请求，然后合并。"
+    },
+    {
+      "v": "n",
+      "t": "在 Pipeline Builder 里，你在分支上工作，然后提出提案。有了 Global Branching，管道的输出和它支撑的对象类型，可以在同一个分支上一起改、一起测。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：把一个数据集改成增量之前，先量一量。如果全量重建只要几分钟，这点复杂度还不值得。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。你把一张增量的传感器事件表，联接到一张全量读取的小型资产参照表上。是安全的，还是需要特殊处理？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "安全。增量输入联接全量读取的参照表没有问题。联接两边都按增量读，才需要特殊处理。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：先用批量，先测量，数字证明值得了，再改成增量。"
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder 管道图和转换代码仓库的截图，在网站第一幕的任务页上，那里还有搭建航母项目页面数据集和带测试的 Python 转换的实验。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆练习。五个问题，其中两个来自前面的章节。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。有人想写一个增量的 SQL 转换。你怎么说？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Foundry 不支持增量的 SQL 转换。增量逻辑请用 Python 或 Java。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。有人正准备在 Preparation 里搭一个新的清洗流程，因为分析师喜欢用它。你建议怎么做？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "在 Pipeline Builder 里搭。Preparation 处于计划弃用阶段，日期在二零二七年五月。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。你们的 Snowflake 团队和 Foundry 管道需要同一张大表，又不想每晚复制一遍。什么合适？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "托管的 Iceberg 表。Foundry 管道负责写，Snowflake 通过 Foundry 的 Iceberg REST 目录读同一张表。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自上一章。一次夜间同步跑到一半崩了。它提交了什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "什么也没提交。批量同步是事务性的，失败那次的事务被作废了。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自大堂。你的管道改动同时牵涉一个输出结构、它的对象类型和一个应用。怎么才能不让用户看到改了一半的状态？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "用 Global Branching：一个分支横跨三者，端到端测试，审批通过后合并。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。一个团队想从第一天起就把所有管道做成增量的。告诉他们先从批量开始，因为增量管道维护起来难得多；等测量结果显示全量重建太慢，或者新数据量确实非常大，再切换。"
+    },
+    {
+      "v": "n",
+      "t": "最后，要点一字不差再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "按访问权限的差异拆分 Project，而不是图一时方便。"
+    },
+    {
+      "v": "n",
+      "t": "按谁来维护逻辑选工具；两个工具加一条规则，胜过五个工具没有规则。"
+    },
+    {
+      "v": "n",
+      "t": "先用批量，先测量，数字证明值得了，再改成增量。"
+    },
+    {
+      "v": "n",
+      "t": "再说一遍地下设备层的口诀：\"一件制品，两个构建，三个代码，三个数据，最后六兄弟：超、朱、管、R、时、VS。\"下一章，我们还在地下室，学习怎么让数据保持健康：构建、排程、血缘和健康检查。"
+    }
+  ]
+}

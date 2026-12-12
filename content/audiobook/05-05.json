@@ -1,0 +1,886 @@
+{
+  "id": "05-05",
+  "part": "a5",
+  "order": 36,
+  "kind": "boss",
+  "title": {
+    "en": "Boss story: fraud and money laundering",
+    "zh": "关卡故事：欺诈与洗钱"
+  },
+  "covers": [
+    "uc:fraud-aml"
+  ],
+  "companion": "/usecases/fraud-aml/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part Five, the third floor. Time for the boss story of this part. A boss story takes everything on the floor and throws it at one hard, real-shaped problem."
+    },
+    {
+      "v": "n",
+      "t": "Our problem today is money laundering. AML for short, which means anti-money laundering: the work banks do to spot criminals moving dirty money through ordinary accounts."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can walk the whole build through the building, from basement to third floor, and explain exactly where the AI helps and where a person must decide."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. More than ninety percent of this bank's alerts turn out to be false alarms. Before any AI is added, which single modelling change cuts the most work?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, how alerts become cases about real people. Second, the investigator's workbench and the AI's draft."
+    },
+    {
+      "v": "n",
+      "t": "Third, the controls a regulator will ask about."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Meet Harbor Bank. It is fictional, but its problem is very real."
+    },
+    {
+      "v": "n",
+      "t": "Its transaction monitoring system runs rules over every payment. When a rule fires, it raises an alert. Thousands of alerts a month."
+    },
+    {
+      "v": "n",
+      "t": "And more than nine in ten are false positives: innocent activity that only looked odd."
+    },
+    {
+      "v": "n",
+      "t": "Now picture one investigator. Let us call her Dana. She opens an alert."
+    },
+    {
+      "v": "n",
+      "t": "To judge it, she must open five to eight systems. Core banking for the transactions. The KYC system, which means know your customer, for the customer's profile and risk rating."
+    },
+    {
+      "v": "n",
+      "t": "Card data. Wire messages. Negative news."
+    },
+    {
+      "v": "n",
+      "t": "Previous cases."
+    },
+    {
+      "v": "n",
+      "t": "Then the next alert arrives. It is about the same customer. But it lands with a different analyst, who opens the same eight systems again."
+    },
+    {
+      "v": "n",
+      "t": "And when an alert really is suspicious, Dana must write a narrative for a suspicious activity report, a SAR. That takes hours, and quality varies from person to person."
+    },
+    {
+      "v": "n",
+      "t": "Above all of this sits the regulator, who expects decisions that are consistent, explainable and auditable."
+    },
+    {
+      "v": "l",
+      "t": "So the bank wants AI to clear the false alarms faster?"
+    },
+    {
+      "v": "n",
+      "t": "That is the tempting reading, and it is incomplete. The bank needs higher throughput without lowering the bar. Speed that the regulator cannot audit is worse than no speed at all."
+    },
+    {
+      "v": "n",
+      "t": "So let us build it the Foundry way, floor by floor. And keep the house rule of the third floor in mind. Models draft and explain."
+    },
+    {
+      "v": "n",
+      "t": "Code computes. Humans decide."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "First idea: from alerts to cases about real people. We start in the basement plant room."
+    },
+    {
+      "v": "n",
+      "t": "Five feeds come in through Data Connection. Transactions, accounts and balances from core banking. Alerts and their scenarios from the monitoring system."
+    },
+    {
+      "v": "n",
+      "t": "Customer KYC and risk ratings from the customer system. Wire messages and counterparties from the payments hub. And negative news and sanctions lists from outside providers."
+    },
+    {
+      "v": "n",
+      "t": "This is personal financial data. So from the first sync, markings and Cipher protect it. Cipher is Foundry's tool for encrypting or obscuring sensitive values."
+    },
+    {
+      "v": "n",
+      "t": "Only authorised investigators see names and account numbers in clear text."
+    },
+    {
+      "v": "n",
+      "t": "Next, still in the basement, comes the step that changes everything. Entity resolution, built in Pipeline Builder."
+    },
+    {
+      "v": "l",
+      "t": "Entity resolution? That sounds like a data engineer's chore, not a breakthrough."
+    },
+    {
+      "v": "n",
+      "t": "It is the breakthrough. The same real person appears in the core banking system as one record, in the KYC system as another, and in a wire message as a third, with a slightly different spelling and address. Entity resolution matches names, addresses and identifiers, so all of them attach to one entity."
+    },
+    {
+      "v": "n",
+      "t": "Once that is done, every alert about the same real person attaches to one Customer. And that is the answer forming to our opening question."
+    },
+    {
+      "v": "l",
+      "t": "Once the entities are resolved, what do we actually model?"
+    },
+    {
+      "v": "n",
+      "t": "Now we climb to the ground floor, the Ontology. In Ontology Manager, six object types. Customer, with a risk rating, a segment and a KYC refresh date."
+    },
+    {
+      "v": "n",
+      "t": "Account. Transaction, with amount, channel and country. Alert, with its scenario, score and status."
+    },
+    {
+      "v": "n",
+      "t": "Case, with priority, stage, narrative and due date. And Counterparty, with a name, a country and a sanctions hit flag."
+    },
+    {
+      "v": "n",
+      "t": "The links make the network explorable. Customer to Account. Account to Transaction."
+    },
+    {
+      "v": "n",
+      "t": "Transaction to Counterparty. Alert to Customer and to Case."
+    },
+    {
+      "v": "n",
+      "t": "Then the verbs. Actions on the first floor. An alert can be merged into a case, or closed as a false positive."
+    },
+    {
+      "v": "n",
+      "t": "A case can be escalated, closed, or approved for SAR filing. An account can have a restriction placed. A customer can have a KYC refresh requested."
+    },
+    {
+      "v": "n",
+      "t": "Notice something. Each Action has required fields. Closing a case demands a reason."
+    },
+    {
+      "v": "n",
+      "t": "And approving a SAR filing needs four eyes: a second person must approve. That rule lives in the Action itself, so every app inherits it."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this section. Resolve the entity first: one real person, one case, every alert attached."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why does entity resolution belong in the pipeline, before the Ontology, rather than being fixed inside the app?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because one row must equal one object. If the same person exists as three Customers, every app and every AI step inherits the split. Fix it once in the pipeline and every floor above benefits."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first idea. Here is the second: the workbench and the AI's draft. We climb to the second floor, the offices and the studio."
+    },
+    {
+      "v": "n",
+      "t": "Dana now opens one app, a Workshop module. It groups alerts into cases. For the case in front of her, it shows the customer profile, a timeline of activity, a network graph, and a draft narrative."
+    },
+    {
+      "v": "l",
+      "t": "Why a graph? Couldn't Dana just filter the transactions table?"
+    },
+    {
+      "v": "n",
+      "t": "She could, slowly. The network graph comes from Vertex. Vertex lets investigators see how money moved between accounts and counterparties."
+    },
+    {
+      "v": "n",
+      "t": "Circular flows, where money goes round and comes back. Mule networks, where many accounts pass money along for someone else. These patterns are hard to see in a table and obvious in a graph."
+    },
+    {
+      "v": "l",
+      "t": "And where does the AI finally come in?"
+    },
+    {
+      "v": "n",
+      "t": "Now the third floor joins in. An AIP Logic function gathers the evidence for the case. Transaction patterns."
+    },
+    {
+      "v": "n",
+      "t": "The KYC profile. Counterparties. Prior cases."
+    },
+    {
+      "v": "n",
+      "t": "Negative news."
+    },
+    {
+      "v": "n",
+      "t": "It drafts a structured narrative in the bank's own SAR style. And it cites the objects it used, so Dana can click from any sentence to the transaction or the news item behind it."
+    },
+    {
+      "v": "n",
+      "t": "It can also suggest whether an alert looks like a known false-positive pattern. A suggestion, not a closure."
+    },
+    {
+      "v": "l",
+      "t": "If the draft is good, why not let the AI file the report? Dana could go home early."
+    },
+    {
+      "v": "n",
+      "t": "Because filing is a decision with legal weight, and the bank must be able to say who decided and why. So the investigator remains the decision maker. Nothing is filed without a human approval Action, and for a SAR, two humans."
+    },
+    {
+      "v": "n",
+      "t": "Look at where this sits on the ladder from earlier in this part. The narrative is level one, suggest. The false-positive hint is level one too."
+    },
+    {
+      "v": "n",
+      "t": "Some low-risk closures might one day be staged for one-click approval, but only on evidence. Filing a SAR never climbs the ladder."
+    },
+    {
+      "v": "n",
+      "t": "You have heard this pattern before. It is the air carrier rebuild in a different suit. There, the Brief Composer drafts a brief from Validated Facts and cited chunks, and only the owning role decides."
+    },
+    {
+      "v": "n",
+      "t": "Here, the Logic function drafts a narrative from cited objects, and the investigator decides."
+    },
+    {
+      "v": "n",
+      "t": "Same shape. Evidence in, cited draft out, a human with authority signs. Models draft and explain."
+    },
+    {
+      "v": "n",
+      "t": "Code computes. Humans decide."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this section. The AI gathers and drafts; the investigator decides; the filing is an Action with four eyes."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. In this build, which tool shows a mule network, and which tool drafts the narrative?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Vertex shows the network as a graph. An AIP Logic function drafts the narrative, citing the objects it used."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: the controls a regulator will ask about. We are near the security desk now."
+    },
+    {
+      "v": "n",
+      "t": "Control one: test the AI before release. AIP Evals runs the narrative function against reviewed historical cases, comparing its drafts with investigator-approved narratives. The bank's model risk management team signs off on the results."
+    },
+    {
+      "v": "n",
+      "t": "Then every prompt or model change reruns the suite."
+    },
+    {
+      "v": "l",
+      "t": "How do you score a narrative? It's free text, not a yes or no."
+    },
+    {
+      "v": "n",
+      "t": "Good question. Use exact checks where you can, for example whether the draft names the right counterparties and amounts. For the prose itself, a more flexible evaluator, such as a language model acting as a judge, compares it with the approved narrative."
+    },
+    {
+      "v": "n",
+      "t": "And run each case more than once, because the drafts vary."
+    },
+    {
+      "v": "n",
+      "t": "Control two: protect the data. Markings and Cipher from the first sync. And remember the trap from our first chapter in this part."
+    },
+    {
+      "v": "n",
+      "t": "Row-level controls filter what the model reads; they do not protect what it writes. The draft narrative contains personal details, so the Case data that holds it must carry the right markings."
+    },
+    {
+      "v": "l",
+      "t": "What will the regulator actually ask to see?"
+    },
+    {
+      "v": "n",
+      "t": "Control three: record everything. Every merge, closure, escalation and filing is an Action, with who, when and why. Audit Explorer lets the bank answer the regulator's favourite question: show me how this decision was made."
+    },
+    {
+      "v": "l",
+      "t": "Did it work? What did the bank actually get?"
+    },
+    {
+      "v": "n",
+      "t": "Four outcomes. Alerts on the same customer are reviewed once, as one case. Investigator time per case drops, because context and narrative are prepared."
+    },
+    {
+      "v": "n",
+      "t": "Decisions and narratives become more consistent across the team. And there is a complete, regulator-ready audit trail."
+    },
+    {
+      "v": "l",
+      "t": "We already have Databricks. Why not build all of this there?"
+    },
+    {
+      "v": "n",
+      "t": "Fair question. Databricks is well suited to entity resolution at scale, graph features and training better alert-scoring models. What is harder there is the case workflow, the four-eyes approvals and the investigator's screen; those usually come from a separate case product or a custom app."
+    },
+    {
+      "v": "n",
+      "t": "UiPath robots are often used to gather evidence from many screens and paste it into the case tool. They speed up collection, but they do not resolve entities or keep one model. They can still run steps such as filing forms after approval."
+    },
+    {
+      "v": "n",
+      "t": "Specialist AML vendors bring monitoring and regulatory content. Salesforce or ServiceNow can host case workflows, but lack the data integration and network analysis."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this section. Evals before release, markings on the data, and an audit trail for every decision."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. The narrative function passed its evals last quarter. The vendor just moved its model to sunset."
+    },
+    {
+      "v": "n",
+      "t": "What happens before the new model goes live?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Rerun the suite against the investigator-approved narratives, with repeated runs, compare case by case, and get model risk management to sign off again."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions."
+    },
+    {
+      "v": "n",
+      "t": "One. Name the two Actions an Alert can take in this build."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Merge into case, and close as false positive."
+    },
+    {
+      "v": "n",
+      "t": "Two. Why is SAR filing an Action with four-eyes approval rather than a button in the app?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because the rule then lives in the Ontology, so every app and every AI inherits it, and each filing is recorded with two approvers."
+    },
+    {
+      "v": "n",
+      "t": "Three. From the AI tour. An investigator wants to ask quick questions about a long sanctions policy PDF, with no build."
+    },
+    {
+      "v": "n",
+      "t": "Which room?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "AIP Threads, the reading room with a librarian. And open the citation."
+    },
+    {
+      "v": "n",
+      "t": "Four, from Part One, the basement. The KYC feed turned green but shows last week's risk ratings. What kind of check would have caught it?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A freshness check on a source timestamp, not just \"time since last updated\", which stays green on an empty or unchanged transaction."
+    },
+    {
+      "v": "n",
+      "t": "Five, from Part Four, the second floor. Why is the workbench built in Workshop rather than as a custom React app?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because Workshop is the default for operational apps: faster, safer, and its writes go through Actions. Go pro-code only with a clear reason and a team to maintain it."
+    },
+    {
+      "v": "n",
+      "t": "Now the opening question. Which single modelling change cuts the most work before any AI? Entity resolution."
+    },
+    {
+      "v": "n",
+      "t": "When every alert about the same real person attaches to one Customer and one Case, the bank reviews each person once instead of many times."
+    },
+    {
+      "v": "n",
+      "t": "The recap. Resolve the entity first: one real person, one case, every alert attached. The AI gathers and drafts; the investigator decides; the filing is an Action with four eyes."
+    },
+    {
+      "v": "n",
+      "t": "Evals before release, markings on the data, and an audit trail for every decision."
+    },
+    {
+      "v": "n",
+      "t": "The diagrams for Harbor Bank are on the site, on the fraud and money laundering use case page. Next, we talk through the hands-on labs for this floor."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第五部分，四楼。到了这一部分的关卡故事。关卡故事，就是把这一层学到的东西，全部砸到一个又难、又像真事的问题上。"
+    },
+    {
+      "v": "n",
+      "t": "今天的问题是洗钱。英文缩写叫 AML，反洗钱：银行要在普通账户里，找出那些在转移黑钱的犯罪分子。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能把整个系统从地下室一直走到四楼，并且准确说出：AI 在哪里帮忙，哪里必须由人来做决定。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。这家银行的预警里，超过百分之九十最后都是虚惊一场。在加任何 AI 之前，哪一个建模上的改动，能砍掉最多的工作量？"
+    },
+    {
+      "v": "n",
+      "t": "这一章听三件事。第一，预警怎么变成关于真实的人的案件。第二，调查员的工作台，和 AI 起草的初稿。"
+    },
+    {
+      "v": "n",
+      "t": "第三，监管机构一定会问到的那些控制措施。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "认识一下 Harbor Bank，港湾银行。银行是虚构的，可它的问题非常真实。"
+    },
+    {
+      "v": "n",
+      "t": "它的交易监控系统，用一套规则扫过每一笔支付。某条规则一触发，就产生一条预警。一个月几千条。"
+    },
+    {
+      "v": "n",
+      "t": "其中十条里有九条以上是误报：其实是正常的交易，只是看着有点怪。"
+    },
+    {
+      "v": "n",
+      "t": "现在想象一位调查员，我们叫她 Dana。她打开一条预警。为了判断它，她得打开五到八个系统：核心银行系统看交易；KYC 系统，也就是\"了解你的客户\"，看客户资料和风险评级；还有银行卡数据、电汇报文、负面新闻、以前的案件。"
+    },
+    {
+      "v": "n",
+      "t": "接着下一条预警来了，说的是同一个客户。可它分到了另一位分析员手里，他又把那八个系统重新打开一遍。"
+    },
+    {
+      "v": "n",
+      "t": "如果一条预警真的可疑，Dana 还得为可疑活动报告，也就是 SAR，写一份案情叙述。这要花好几个小时，而且每个人写出来的质量都不一样。"
+    },
+    {
+      "v": "n",
+      "t": "这一切之上，还坐着监管机构。监管要求每个决定都一致、可解释、可审计。"
+    },
+    {
+      "v": "l",
+      "t": "那银行要的，就是用 AI 更快地把误报清掉？"
+    },
+    {
+      "v": "n",
+      "t": "这么理解很诱人，但不完整。银行要的是在不降低标准的前提下，处理得更多。监管审计不了的速度，比没有速度还糟糕。"
+    },
+    {
+      "v": "n",
+      "t": "所以我们用 Foundry 的方式，一层一层来搭。心里记着四楼的楼规：模型负责起草和解释，代码负责计算，人来做决定。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个想法：从预警，到关于真实的人的案件。我们从地下室的机房开始。"
+    },
+    {
+      "v": "n",
+      "t": "五路数据通过 Data Connection，数据连接，接进来：核心银行系统的交易、账户和余额；监控系统的预警和触发场景；客户系统的 KYC 资料和风险评级；支付中心的电汇报文和交易对手；还有外部供应商提供的负面新闻和制裁名单。"
+    },
+    {
+      "v": "n",
+      "t": "这些都是个人金融数据。所以从第一次同步开始，就用标记和 Cipher 保护起来。Cipher 是 Foundry 里用来加密或者遮蔽敏感值的工具。"
+    },
+    {
+      "v": "n",
+      "t": "只有经过授权的调查员，才能看到明文的姓名和账号。"
+    },
+    {
+      "v": "n",
+      "t": "接下来，还是在地下室，有一步改变了一切：实体解析，在 Pipeline Builder 里做。"
+    },
+    {
+      "v": "l",
+      "t": "实体解析？听着像数据工程师的杂活，算不上什么突破吧。"
+    },
+    {
+      "v": "n",
+      "t": "它就是突破。同一个真实的人，在核心银行系统里是一条记录，在 KYC 系统里是另一条，在一份电汇报文里又是第三条，拼写和地址还都略有不同。实体解析把姓名、地址和各种编号匹配起来，让它们都挂到同一个实体上。"
+    },
+    {
+      "v": "n",
+      "t": "做完这一步，关于同一个真实的人的每一条预警，都挂到同一个 Customer，同一个客户对象上。开头那个问题的答案，就在这儿慢慢浮出来了。"
+    },
+    {
+      "v": "l",
+      "t": "实体解析好之后，我们到底要建模些什么？"
+    },
+    {
+      "v": "n",
+      "t": "现在上到一楼，Ontology。在 Ontology Manager 里建六个对象类型。客户，带风险评级、客户分群和 KYC 更新日期。"
+    },
+    {
+      "v": "n",
+      "t": "账户。交易，带金额、渠道和国家。预警，带触发场景、分数和状态。"
+    },
+    {
+      "v": "n",
+      "t": "案件，带优先级、阶段、案情叙述和截止日期。还有交易对手，带名字、国家和是否命中制裁名单。"
+    },
+    {
+      "v": "n",
+      "t": "链接让整张网络可以顺着走：客户到账户，账户到交易，交易到交易对手，预警连到客户，也连到案件。"
+    },
+    {
+      "v": "n",
+      "t": "然后是动词，二楼的 Action。一条预警可以并入案件，或者作为误报关闭。一个案件可以升级、关闭，或者批准提交 SAR。"
+    },
+    {
+      "v": "n",
+      "t": "一个账户可以加限制。一个客户可以发起 KYC 更新。"
+    },
+    {
+      "v": "n",
+      "t": "注意一点。每个 Action 都有必填字段。关闭案件必须写理由。"
+    },
+    {
+      "v": "n",
+      "t": "批准提交 SAR 需要\"四只眼睛\"，也就是必须有第二个人批准。这条规则就写在 Action 本身里，所以每个应用都会继承它。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：先把实体解析好。一个真实的人，一个案件，所有预警都挂上去。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：为什么实体解析要放在管道里、在 Ontology 之前做，而不是在应用里修？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为一行必须等于一个对象。如果同一个人变成了三个客户对象，每个应用、每一步 AI 都会继承这个分裂。在管道里修一次，楼上每一层都受益。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个想法讲完了。下面是第二个：工作台，和 AI 的初稿。我们上到三楼，办公室和工作室。"
+    },
+    {
+      "v": "n",
+      "t": "现在 Dana 只需要打开一个应用，一个 Workshop 模块。它把预警归并成案件。对眼前这个案件，它显示客户资料、一条活动时间线、一张网络图，还有一份案情叙述的初稿。"
+    },
+    {
+      "v": "l",
+      "t": "为什么要用图？Dana 直接筛一下交易表不行吗？"
+    },
+    {
+      "v": "n",
+      "t": "行，就是慢。网络图来自 Vertex。Vertex 让调查员看到钱是怎么在账户和交易对手之间流动的。"
+    },
+    {
+      "v": "n",
+      "t": "比如循环流动：钱转了一圈又回来了。再比如\"钱骡\"网络：很多账户替别人一手一手地把钱传下去。这些模式，在表格里很难看出来，在图上一眼就看到了。"
+    },
+    {
+      "v": "l",
+      "t": "那 AI 到底什么时候出场？"
+    },
+    {
+      "v": "n",
+      "t": "现在四楼加入进来。一个 AIP Logic 函数，为这个案件收集证据：交易模式、KYC 资料、交易对手、以前的案件、负面新闻。"
+    },
+    {
+      "v": "n",
+      "t": "它按照银行自己的 SAR 格式，起草一份结构化的案情叙述。而且它会标出用到了哪些对象，Dana 可以从任何一句话点进去，看到背后的那笔交易或那条新闻。"
+    },
+    {
+      "v": "n",
+      "t": "它还可以提示：这条预警看着像不像一种已知的误报模式。只是提示，不是关案。"
+    },
+    {
+      "v": "l",
+      "t": "既然初稿写得好，为什么不让 AI 直接把报告提交了？Dana 还能早点下班。"
+    },
+    {
+      "v": "n",
+      "t": "因为提交是一个有法律分量的决定，银行必须说得出是谁决定的、为什么。所以调查员始终是做决定的人。没有一个人工审批的 Action，什么都不会提交；SAR 的话，还得是两个人。"
+    },
+    {
+      "v": "n",
+      "t": "对照一下这一部分前面讲的阶梯。案情初稿是第一级，建议。误报提示也是第一级。"
+    },
+    {
+      "v": "n",
+      "t": "将来，某些低风险的关案，也许可以暂存起来、一键批准，但前提是有证据。提交 SAR，永远不往上爬。"
+    },
+    {
+      "v": "n",
+      "t": "这个模式你听过。它就是换了一身衣服的航母重建项目。那里，简报撰写员根据已验证的 Fact 和带引用的文字块起草简报，只有负责的那个角色能拍板。"
+    },
+    {
+      "v": "n",
+      "t": "这里，Logic 函数根据带引用的对象起草案情，调查员来拍板。"
+    },
+    {
+      "v": "n",
+      "t": "形状完全一样：证据进去，带引用的初稿出来，有权的人签字。模型负责起草和解释，代码负责计算，人来做决定。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：AI 负责收集和起草；调查员负责决定；提交是一个需要四只眼睛的 Action。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：在这个系统里，哪个工具显示钱骡网络？哪个工具起草案情叙述？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Vertex 用图显示网络。一个 AIP Logic 函数起草案情叙述，并标出用到的对象。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个想法讲完了。下面是第三个：监管一定会问的那些控制措施。我们已经走到安保台附近了。"
+    },
+    {
+      "v": "n",
+      "t": "控制一：上线之前先测 AI。AIP Evals 拿审核过的历史案件来跑这个起草函数，把它的初稿和调查员批准过的叙述做对比。银行的模型风险管理团队要对结果签字。"
+    },
+    {
+      "v": "n",
+      "t": "之后每改一次提示词、换一次模型，都要重跑评测集。"
+    },
+    {
+      "v": "l",
+      "t": "一份叙述怎么打分？它是自由文字，不是对错题。"
+    },
+    {
+      "v": "n",
+      "t": "问得好。能精确核对的地方就精确核对，比如初稿里交易对手和金额写对了没有。至于文字本身，用一个更灵活的评分器，比如让一个语言模型当裁判，拿它跟批准过的叙述比。"
+    },
+    {
+      "v": "n",
+      "t": "而且每个案例都要跑不止一遍，因为每次起草出来的都不一样。"
+    },
+    {
+      "v": "n",
+      "t": "控制二：保护数据。从第一次同步起就有标记和 Cipher。还要记得这一部分第一章讲的那个坑：行级控制过滤的是模型读什么，不保护模型写什么。"
+    },
+    {
+      "v": "n",
+      "t": "案情初稿里有个人信息，所以存放它的案件数据，必须打上正确的标记。"
+    },
+    {
+      "v": "l",
+      "t": "监管到底会要求看什么？"
+    },
+    {
+      "v": "n",
+      "t": "控制三：什么都记下来。每一次并案、关案、升级、提交，都是一个 Action，谁、什么时候、为什么，全有记录。Audit Explorer，审计浏览器，让银行能回答监管最爱问的那句话：给我看看，这个决定是怎么做出来的。"
+    },
+    {
+      "v": "l",
+      "t": "效果怎么样？银行到底得到了什么？"
+    },
+    {
+      "v": "n",
+      "t": "四个结果。同一个客户的预警，作为一个案件只审一次。每个案件花的调查时间下降了，因为背景资料和叙述都提前准备好了。"
+    },
+    {
+      "v": "n",
+      "t": "整个团队的决定和叙述更一致了。还有一条完整的、经得起监管检查的审计记录。"
+    },
+    {
+      "v": "l",
+      "t": "我们已经有 Databricks 了。为什么不全在那上面搭？"
+    },
+    {
+      "v": "n",
+      "t": "问得在理。Databricks 很适合做大规模的实体解析、图特征，以及训练更好的预警打分模型。它难一点的地方，是案件流程、四只眼睛的审批，还有调查员的界面；这些通常要靠另外一个案件管理产品，或者自己开发的应用。"
+    },
+    {
+      "v": "n",
+      "t": "UiPath 的机器人，常常被用来从很多界面上收集证据，再粘贴到案件工具里。它们让收集变快了，但不会做实体解析，也不维护一个统一的模型。不过，审批之后填表提交这种步骤，它们还是可以执行的。"
+    },
+    {
+      "v": "n",
+      "t": "专业的反洗钱厂商提供监控和监管方面的内容。Salesforce 或 ServiceNow 可以承载案件流程，但缺少数据整合和网络分析。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：上线前先评测，数据上打标记，每个决定都留审计记录。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：起草函数上个季度通过了评测。现在厂商把它用的模型放进了日落状态。新模型上线之前要做什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "拿调查员批准过的叙述重跑评测集，每个案例跑多遍，逐个案例对比，再请模型风险管理团队重新签字。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。在这个系统里，一条预警能执行哪两个 Action？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "并入案件，以及作为误报关闭。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。为什么提交 SAR 要做成一个带四只眼睛审批的 Action，而不是应用里的一个按钮？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为这样规则就住在 Ontology 里，每个应用、每个 AI 都会继承它，而且每一次提交都记下了两位审批人。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自 AI 应用之旅。一位调查员想就一份很长的制裁政策 PDF 快速问几个问题，什么都不想搭。去哪个房间？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "AIP Threads，有馆员的阅览室。记得点开引用核对。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第一部分，地下室。KYC 数据流显示绿色，可里面还是上周的风险评级。什么样的检查本来能发现它？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "基于源头时间戳的新鲜度检查，而不只是\"距上次更新多久\"。后者在空事务或者没变化的事务上，照样是绿色。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第四部分，三楼。为什么工作台用 Workshop 搭，而不是做成一个定制的 React 应用？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为 Workshop 是业务应用的默认选择：更快、更安全，写操作都走 Action。只有理由充分、有团队维护的时候，才去写代码。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。加任何 AI 之前，哪一个建模改动能砍掉最多的工作量？实体解析。"
+    },
+    {
+      "v": "n",
+      "t": "当关于同一个真实的人的所有预警，都挂到同一个客户、同一个案件上，银行对每个人只需要审一次，而不是审很多次。"
+    },
+    {
+      "v": "n",
+      "t": "回顾一下。先把实体解析好：一个真实的人，一个案件，所有预警都挂上去。AI 负责收集和起草；调查员负责决定；提交是一个需要四只眼睛的 Action。"
+    },
+    {
+      "v": "n",
+      "t": "上线前先评测，数据上打标记，每个决定都留审计记录。"
+    },
+    {
+      "v": "n",
+      "t": "港湾银行的示意图都在网站上，在欺诈与洗钱用例的页面。下一章，我们把这一层的动手实验，先用耳朵过一遍。"
+    }
+  ]
+}

@@ -1,0 +1,937 @@
+{
+  "id": "08-03",
+  "part": "a8",
+  "order": 52,
+  "kind": "chapter",
+  "title": {
+    "en": "Reverse-engineer any build in an hour",
+    "zh": "一小时逆向读懂任何构建"
+  },
+  "covers": [
+    "b13",
+    "fieldguide"
+  ],
+  "companion": "/playbook/b13/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part Eight, chapter three. We are on the roof, the expert's view of the whole city. This chapter gives you the most useful habit an expert has: reading a build you did not write."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can take any production build in your enrollment and, in about an hour, turn it into a one-page architecture note a new teammate could use."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A record in a production app changes overnight, and nobody clicked anything. Where do you look first?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the method: outside in, five layers, one hour, three rules. Second, how to recognise which app built a resource, from its type, its icon and its resource ID."
+    },
+    {
+      "v": "n",
+      "t": "Third, what to write down, so the hour becomes an asset."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea: the method. Picture a mechanic handed an unfamiliar car."
+    },
+    {
+      "v": "n",
+      "t": "She does not start by unbolting the engine. She sits in the driver's seat, looks at the dashboard and presses the pedals. Then she lifts the bonnet and follows the hoses back to the tank."
+    },
+    {
+      "v": "n",
+      "t": "In Foundry the dashboard is the app. The pedals and switches are the actions. The engine is the Ontology and its logic."
+    },
+    {
+      "v": "n",
+      "t": "The hoses are lineage. And the tank is the source data."
+    },
+    {
+      "v": "n",
+      "t": "So the method has five layers, always from what users see toward where data comes from. Here is the order to memorise: Screen, Ontology, Data, AI, Owners."
+    },
+    {
+      "v": "l",
+      "t": "Screen, Ontology, Data, AI, Owners. And roughly how long on each?"
+    },
+    {
+      "v": "n",
+      "t": "About ten minutes on the screen. Ten to fifteen on the Ontology. Ten to fifteen on the data."
+    },
+    {
+      "v": "n",
+      "t": "Five to ten on AI and automation, and five to ten on operations and owners. Then keep the last five to ten minutes to write the note."
+    },
+    {
+      "v": "n",
+      "t": "Three rules keep the hour honest. First, read, do not change. Open editors in view mode where you can, and never save in a production module or pipeline while exploring."
+    },
+    {
+      "v": "n",
+      "t": "If you want to experiment, use a branch or a copy in your own project."
+    },
+    {
+      "v": "n",
+      "t": "Second, follow resource IDs, not names."
+    },
+    {
+      "v": "l",
+      "t": "Why not names? They are right there on the screen."
+    },
+    {
+      "v": "n",
+      "t": "Because old estates are full of misleading names. Copy the IDs into your notes instead. Third, stop at the project boundary unless you must cross it."
+    },
+    {
+      "v": "n",
+      "t": "A file reference tells you the upstream contract; you do not need to read every upstream transform."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: time-box each layer. Most people burn the whole hour inside one transform. The goal is a map that is about eighty percent right, with the unknowns written down."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this part. Go outside in: Screen, Ontology, Data, AI, Owners."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the second idea. Before you can follow a build, you must know which app made each piece. You have four clues."
+    },
+    {
+      "v": "n",
+      "t": "Clue one is the resource type column. Every project's file list shows a resource type. Sort by resource type and the architecture falls out."
+    },
+    {
+      "v": "n",
+      "t": "Repositories and pipelines are the data stage. Object types and action types are the Ontology. Modules and workspaces are the apps."
+    },
+    {
+      "v": "n",
+      "t": "Logic files and chatbots are the AI."
+    },
+    {
+      "v": "n",
+      "t": "Clue two is Quicksearch. Its Apps filter returns things built with application tools: Workshop modules, Carbon workspaces and Slate documents. Its Objects filter returns object types, with links to edit them or view their lineage."
+    },
+    {
+      "v": "n",
+      "t": "Clue three is the resource ID, the RID. Every RID starts with ri dot, and then names the service. Read it out loud and it tells you which app to open."
+    },
+    {
+      "v": "n",
+      "t": "A RID that starts ri dot workshop dot main dot module is a Workshop module. Ri dot foundry dot main dot dataset is a dataset. Ri dot ontology dot main is an object, link or action type, so open Ontology Manager."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. You find a RID that starts ri dot mio dot main dot media set. What is it, and how did it get there?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "It is a media set. That is where raw files live, such as PDFs, images and audio, and it came from file ingestion. In the air carrier rebuild, the thirty-four cost PDFs would sit in exactly this kind of resource."
+    },
+    {
+      "v": "n",
+      "t": "Clue four is the icon. Learn each app's launcher icon once, and a glance at a file list tells you the stage. Here are the ones you will meet most, said as in the launcher chapters."
+    },
+    {
+      "v": "n",
+      "t": "Workshop is a purple screen split into panels on a stand. Carbon is a grey monitor showing a window with a menu bar. Slate is purple bars and a circle laid out freely, a hand-arranged page."
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder is teal pipes joining and splitting. Code Repositories is a white folder with angle brackets. Data Lineage is an orange block branching into grey blocks."
+    },
+    {
+      "v": "n",
+      "t": "Ontology Manager is a blue cube. Workflow Lineage is tan and red boxes joined by a bent line. AIP Logic is a blue diamond branching to two boxes."
+    },
+    {
+      "v": "n",
+      "t": "AIP Chatbot Studio is a teal robot head. And Automate is a yellow lightning bolt."
+    },
+    {
+      "v": "n",
+      "t": "Inside the lineage tools there are icons too, with a legend. Workflow Lineage gives each node type its own symbol, and Data Lineage colours nodes by resource type."
+    },
+    {
+      "v": "l",
+      "t": "So if I see a module, a pipeline and a Logic file, I already know three apps to open?"
+    },
+    {
+      "v": "n",
+      "t": "Exactly. Module means Workshop. Pipeline means Pipeline Builder."
+    },
+    {
+      "v": "n",
+      "t": "Logic file means AIP Logic. An analysis means Contour or Quiver, a graph means Data Lineage, and a Notepad document means Notepad."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this part. The resource type, the RID prefix and the icon tell you which app to open."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now the third idea: walking the five layers. Layer one, the screen."
+    },
+    {
+      "v": "n",
+      "t": "Open the app the way its users do, and use it for two minutes. Then open it in the editor."
+    },
+    {
+      "v": "l",
+      "t": "Do I need edit rights for that?"
+    },
+    {
+      "v": "n",
+      "t": "No. With a viewer role you can still use the module and often read its structure."
+    },
+    {
+      "v": "n",
+      "t": "The docs describe an inbox as three things: a set of alerts you can filter, a detailed view of each one, and action types that let users decide. Their example is a Flight Alert inbox, with a filter list on the left, a table of alerts in the middle and buttons to escalate or de-escalate."
+    },
+    {
+      "v": "n",
+      "t": "For each widget, write down three things. Its input object set: which object type, with which filters. Its outputs: a filter list outputs a filter, a table outputs an active object that a details panel can show."
+    },
+    {
+      "v": "n",
+      "t": "And its actions: which action type each button runs."
+    },
+    {
+      "v": "n",
+      "t": "Those variables are the wiring diagram of the app. Practice advice: read the variable list instead of clicking every widget. A handful of object set variables usually explain the whole screen."
+    },
+    {
+      "v": "n",
+      "t": "Layer two, the Ontology. Open each object type in Ontology Manager, the blueprint office for your digital twin. Its left tabs are your checklist."
+    },
+    {
+      "v": "n",
+      "t": "Properties tell you keys, titles, embeddings and time series. A vector property means semantic search is in play. Datasources gives you the backing dataset; copy its RID, because it is your door into layer three."
+    },
+    {
+      "v": "n",
+      "t": "Security tells you how objects are protected. Automations lists the Automate rules on this type, a common hidden source of side effects. And Usage shows who used the type in the last thirty days."
+    },
+    {
+      "v": "n",
+      "t": "For each action type, read its parameters, its rules and its submission criteria. This is where the business rules hide: only the owning analyst can promote, or status must be Open."
+    },
+    {
+      "v": "n",
+      "t": "Now the shortcut. Open the object type in Workflow Lineage. Builder lays the track; Lineage draws the map."
+    },
+    {
+      "v": "n",
+      "t": "It puts objects, actions, functions, Logic functions, models and Workshop apps on one graph, and for a single property it lists every downstream use."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. You must rename the property Last Updated, and you want every place it is used. Which tool is fastest?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Workflow Lineage. In the docs' Outage Alert example, hovering that one property shows seven usages. That is exactly the impact list you need before you change it."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: for layer two, write one line per object type. Object, backing dataset RID, actions, functions. That line is the spine of your note."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Layer three, the data. Paste the backing dataset RID into Data Lineage, the subway map of your data."
+    },
+    {
+      "v": "n",
+      "t": "Expand the ancestors one level at a time. At each project boundary, note the project name; tags such as Datasource, Transform and Ontology tell you the stage, if the builders followed the convention."
+    },
+    {
+      "v": "n",
+      "t": "Colour the graph by resource type to see which steps are Python, SQL, Pipeline Builder or syncs. Colour it by out-of-date status to spot stale data. Then select a node and read its tabs: preview, history, code, data health and build timeline."
+    },
+    {
+      "v": "n",
+      "t": "When the code points to a repository, read the inputs and outputs first, then the logic. When it points to a pipeline, read the graph from outputs back to inputs."
+    },
+    {
+      "v": "l",
+      "t": "How far back do I follow the hoses?"
+    },
+    {
+      "v": "n",
+      "t": "Until you reach a sync or an upload. That is the source."
+    },
+    {
+      "v": "n",
+      "t": "Layer four, the AI and the automation. Workflow Lineage counts the Logic functions and the language models. Open each Logic function: read its inputs, its blocks and which tools it may call, including actions."
+    },
+    {
+      "v": "n",
+      "t": "Look for chatbots in the file list; a chatbot that can run actions is a write path. Check Automate for conditions and effects. And note whether any evals exist."
+    },
+    {
+      "v": "n",
+      "t": "No evals at all is a finding worth writing down."
+    },
+    {
+      "v": "n",
+      "t": "In the docs' Outage Alert example, three Logic functions show up. One summarises an alert, and its output is written back through a human-run action called Add AI Generated Summary. So the AI proposes; a person writes."
+    },
+    {
+      "v": "n",
+      "t": "Layer five, operations and owners. Find the schedules, through the lineage helper or Build Schedules. Find the health checks."
+    },
+    {
+      "v": "n",
+      "t": "Then find the people: the project's point of contact, who holds the Owner role, and the activity log for who changed what."
+    },
+    {
+      "v": "n",
+      "t": "One free gift: the Check access panel on a Workshop module lists every object type, link type and action type the module needs. It is a dependency list the platform writes for you."
+    },
+    {
+      "v": "l",
+      "t": "The Usage tab on one object type says no usage in thirty days. But the app clearly uses it. Is the tab wrong?"
+    },
+    {
+      "v": "n",
+      "t": "Probably not wrong, just switched off. Usage needs the Ontology metrics setting in Control Panel. An empty graph can simply mean it is not configured, so do not read it as nobody uses this."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this part. Automations and Logic functions that call actions are the hidden write paths; always list them."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The last idea: the note, and a second use of the same map."
+    },
+    {
+      "v": "n",
+      "t": "Everything goes on one page, with the same template every time. Ten parts. Name and purpose."
+    },
+    {
+      "v": "n",
+      "t": "Entry points. Screen inventory. Ontology lines."
+    },
+    {
+      "v": "n",
+      "t": "AI and automation. Data path. Operations."
+    },
+    {
+      "v": "n",
+      "t": "Security. Owners. And unknowns and risks."
+    },
+    {
+      "v": "n",
+      "t": "Could a new teammate answer five questions from your page alone? Where does this number come from? What happens when I click this button?"
+    },
+    {
+      "v": "n",
+      "t": "What runs on a schedule? What does the AI write? Who do I call?"
+    },
+    {
+      "v": "n",
+      "t": "Here is how that looks in our running story. Another team built a Contract Obligation Inbox, and you want its patterns for the CVN-79 cost variance work. You have a viewer role and one hour."
+    },
+    {
+      "v": "n",
+      "t": "Ten minutes on the module: three object set variables, two filter outputs, three buttons. Fifteen in Workflow Lineage: four actions, two functions and one Logic function that matches obligations to budget lines, with submission criteria on Approve Match. Fifteen in Data Lineage, back to a contract records sync in a datasource project."
+    },
+    {
+      "v": "n",
+      "t": "Ten more on schedules, health and the Logic function's tools, where you find one Automate rule that notifies a group when a match is approved. The last ten write the note, with two unknowns: no evals on the Logic function, and an upstream project you could not open."
+    },
+    {
+      "v": "n",
+      "t": "Now you know what to reuse, the action set and the inbox layout, and what to do better in your own build: evals and a deterministic gate."
+    },
+    {
+      "v": "l",
+      "t": "And when a build breaks, is that a different method?"
+    },
+    {
+      "v": "n",
+      "t": "Same map, calmer order. Open the dataset in Data Lineage and colour by out-of-date to see where staleness starts. Check the branch, because you may be looking at a different branch from the schedule."
+    },
+    {
+      "v": "n",
+      "t": "Read the history and the code for changed inputs or recent commits. Check the schedule: paused, failed or missing? Check data health, and check permissions, because a marking that breaks a project's constraints stops a build."
+    },
+    {
+      "v": "n",
+      "t": "Then rebuild deliberately, only what you need, and in production ask the owner first."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this part. End every reading with one page, linked by RID, with the unknowns written down."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Time for the recall round. Five questions. Answer out loud first."
+    },
+    {
+      "v": "n",
+      "t": "Question one. Say the five layers in order."
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "Screen, Ontology, Data, AI, Owners. Outside in, from what users see to where data comes from."
+    },
+    {
+      "v": "n",
+      "t": "Question two. A project file list shows a Workspace, a Repository and a Logic file. Which three apps built them?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Carbon, Code Repositories and AIP Logic."
+    },
+    {
+      "v": "n",
+      "t": "Question three, from Part One, the plant room. A dataset in your lineage is stale, and the schedule looks fine. Name the first two checks."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Colour the graph by out-of-date status to see where staleness starts, and check the branch, because the schedule may run on a different branch from the one you are viewing."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part Three, the rules and hands. A colleague wants an Automate rule that alerts the team when the nightly build fails. Right tool?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "No. Automate is for business automation. Pipeline and connection health belong to health checks on the data."
+    },
+    {
+      "v": "n",
+      "t": "Question five. You must explore a live production module and want to try a change. What do you do?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Read, do not change. Explore in view mode, and try the change on a branch or in a copy in your own project."
+    },
+    {
+      "v": "n",
+      "t": "Now, the question from the start. A record changed overnight, and nobody clicked anything. Where do you look first?"
+    },
+    {
+      "v": "n",
+      "t": "At the automations. Check the Automations tab on the object type and the rules in Automate, then any scheduled Logic run. Automations and Logic functions that call actions are the hidden write paths; always list them."
+    },
+    {
+      "v": "n",
+      "t": "Here are the chapter's four takeaways once more. Go outside in: Screen, Ontology, Data, AI, Owners. The resource type, the RID prefix and the icon tell you which app to open."
+    },
+    {
+      "v": "n",
+      "t": "Automations and Logic functions that call actions are the hidden write paths; always list them. End every reading with one page, linked by RID, with the unknowns written down."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots, including the Outage Alert lineage graph and the numbered Data Lineage layout, are on the site, on Playbook chapter thirteen. Next on the roof: how forward-deployed engineers learn and work."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第八部分，第三章。我们在楼顶，用专家的眼光看整座城市。这一章要教给你专家最有用的一个习惯：读懂一个不是你写的构建。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能拿起企业环境里任何一个生产构建，用一个小时左右，把它整理成一页架构笔记，新同事拿过去就能用。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一个生产应用里的某条记录，半夜自己变了，谁都没点过任何按钮。你第一个该去哪儿找？"
+    },
+    {
+      "v": "n",
+      "t": "这一章听三件事。第一，方法：由外向内，五层，一小时，三条规矩。第二，怎么从资源类型、图标和资源编号，认出一个资源是用哪个应用做的。"
+    },
+    {
+      "v": "n",
+      "t": "第三，要写下什么，让这一小时变成一份能反复用的资产。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先说第一件事：方法。想象一位修车师傅，接手一辆她从没见过的车。"
+    },
+    {
+      "v": "n",
+      "t": "她不会一上来就拆发动机。她先坐进驾驶座，看仪表盘，踩踩踏板。然后才掀开引擎盖，顺着管子一路摸到油箱。"
+    },
+    {
+      "v": "n",
+      "t": "在 Foundry 里，仪表盘就是应用。踏板和开关是 Action。发动机是 Ontology 和它的逻辑。"
+    },
+    {
+      "v": "n",
+      "t": "管子是血缘。油箱是源数据。"
+    },
+    {
+      "v": "n",
+      "t": "所以这个方法分五层，永远从用户看到的东西，走向数据的来处。请记住这个顺序：界面、Ontology、数据、AI、负责人。"
+    },
+    {
+      "v": "l",
+      "t": "界面、Ontology、数据、AI、负责人。那每一层大概花多久？"
+    },
+    {
+      "v": "n",
+      "t": "界面大约十分钟。Ontology 十到十五分钟。数据十到十五分钟。"
+    },
+    {
+      "v": "n",
+      "t": "AI 和自动化五到十分钟，运维和负责人五到十分钟。最后留五到十分钟写笔记。"
+    },
+    {
+      "v": "n",
+      "t": "有三条规矩，让这一小时不走样。第一，只读，不改。能用查看模式打开编辑器就用查看模式；探索的时候，绝不在生产模块或者生产管道里点保存。"
+    },
+    {
+      "v": "n",
+      "t": "想做试验，就在分支上做，或者复制一份到你自己的项目里做。"
+    },
+    {
+      "v": "n",
+      "t": "第二，认资源编号，不认名字。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不看名字？名字明明就写在屏幕上。"
+    },
+    {
+      "v": "n",
+      "t": "因为老系统里，误导人的名字到处都是。把资源编号抄进笔记里。第三，能不跨项目边界就不跨。"
+    },
+    {
+      "v": "n",
+      "t": "一个文件引用，已经告诉了你上游的约定；你不需要把上游每一个转换都读一遍。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：每一层都给自己限时。很多人一整个小时都耗在一个转换里。目标是一张大约八成准确的地图，把不知道的东西写下来就行。"
+    },
+    {
+      "v": "n",
+      "t": "这一部分的要点是：由外向内：界面、Ontology、数据、AI、负责人。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二件事。要顺着一个构建往下走，你得先知道每一块是用哪个应用做的。你有四条线索。"
+    },
+    {
+      "v": "n",
+      "t": "线索一，资源类型那一列。每个项目的文件列表里，都有资源类型。按资源类型排个序，整个架构就自己浮出来了。"
+    },
+    {
+      "v": "n",
+      "t": "代码仓库和管道，是数据那一段。对象类型和动作类型，是 Ontology。模块和工作区，是应用。"
+    },
+    {
+      "v": "n",
+      "t": "Logic 文件和聊天机器人，是 AI。"
+    },
+    {
+      "v": "n",
+      "t": "线索二，Quicksearch，也就是快速搜索。它的“应用”筛选，会返回用应用搭建工具做出来的东西：Workshop 模块、Carbon 工作区、Slate 文档。它的“对象”筛选，会返回对象类型，还附带编辑它或者查看它血缘的链接。"
+    },
+    {
+      "v": "n",
+      "t": "线索三，资源编号，英文缩写 RID。每个 RID 都以 ri 点开头，后面紧跟着服务的名字。念出来，它就告诉你该打开哪个应用。"
+    },
+    {
+      "v": "n",
+      "t": "以 ri 点 workshop 点 main 点 module 开头的，是一个 Workshop 模块。ri 点 foundry 点 main 点 dataset，是一个数据集。ri 点 ontology 点 main 开头的，是对象类型、链接类型或者动作类型，那就打开 Ontology Manager。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：你看到一个 RID，开头是 ri 点 mio 点 main 点 media set。这是什么？它是怎么来的？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "这是一个媒体集，英文叫 media set。原始文件就放在这里，比如 PDF、图片、音频，它来自文件导入。在航母项目的重建里，那三十四份成本 PDF，放的就是这种资源。"
+    },
+    {
+      "v": "n",
+      "t": "线索四，图标。每个应用在启动器里的图标，记一次就够了，之后扫一眼文件列表，就知道这是哪一段。下面是你最常碰到的几个，说法和启动器那几章一样。"
+    },
+    {
+      "v": "n",
+      "t": "Workshop 是支架上一块分成多个面板的紫色屏幕。Carbon 是灰色显示器里有一个带菜单栏的窗口。Slate 是自由摆放的紫色横条和圆形，一个手工排布的页面。"
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder 是青色管道汇合又分开。Code Repositories 是带尖括号的白色文件夹。Data Lineage 是橙色方块分叉连到灰色方块。"
+    },
+    {
+      "v": "n",
+      "t": "Ontology Manager 是蓝色立方体。Workflow Lineage 是用折线连接的棕色和红色方框。AIP Logic 是蓝色菱形分出两个方框。"
+    },
+    {
+      "v": "n",
+      "t": "AIP Chatbot Studio 是青色机器人头像。Automate 是黄色闪电。"
+    },
+    {
+      "v": "n",
+      "t": "血缘工具里面也有图标，还配了图例。Workflow Lineage 给每一种节点一个专门的符号，Data Lineage 则按资源类型给节点上色。"
+    },
+    {
+      "v": "l",
+      "t": "所以我要是看到一个模块、一条管道、一个 Logic 文件，就已经知道该打开哪三个应用了？"
+    },
+    {
+      "v": "n",
+      "t": "没错。模块，就是 Workshop。管道，就是 Pipeline Builder。"
+    },
+    {
+      "v": "n",
+      "t": "Logic 文件，就是 AIP Logic。分析，是 Contour 或者 Quiver；血缘图，是 Data Lineage；Notepad 文档，就是 Notepad。"
+    },
+    {
+      "v": "n",
+      "t": "这一部分的要点是：资源类型、RID 前缀和图标，告诉你该打开哪个应用。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三件事：一层一层走。第一层，界面。"
+    },
+    {
+      "v": "n",
+      "t": "先像用户那样打开应用，用上两分钟。然后在编辑器里打开它。"
+    },
+    {
+      "v": "l",
+      "t": "那得有编辑权限才行吧？"
+    },
+    {
+      "v": "n",
+      "t": "不用。只有查看者角色，你照样能用这个模块，往往还能看到它的结构。"
+    },
+    {
+      "v": "n",
+      "t": "文档把一个收件箱拆成三样东西：一组可以筛选的提醒，每条提醒的详细视图，还有让用户做决定的动作类型。文档里的例子是航班提醒收件箱：左边一个筛选列表，中间一张提醒表格，旁边是升级和降级的按钮。"
+    },
+    {
+      "v": "n",
+      "t": "每个小部件，记三样东西。它的输入对象集：哪个对象类型，加了哪些筛选。它的输出：筛选列表输出一个筛选条件，表格输出一个当前选中的对象，详情面板拿来显示。"
+    },
+    {
+      "v": "n",
+      "t": "还有它的动作：每个按钮运行的是哪个动作类型。"
+    },
+    {
+      "v": "n",
+      "t": "这些变量，就是这个应用的接线图。实践建议：直接看变量列表，比一个一个点小部件快得多。通常几个对象集变量，就能把整个界面解释清楚。"
+    },
+    {
+      "v": "n",
+      "t": "第二层，Ontology。把每个对象类型在 Ontology Manager 里打开，它是数字孪生的蓝图设计室。左边那一排标签页，就是你的检查清单。"
+    },
+    {
+      "v": "n",
+      "t": "属性页告诉你哪些是主键、标题、向量嵌入和时间序列。看到向量属性，就说明用上了语义搜索。数据源页给出背后的数据集；把它的 RID 抄下来，这是你进入第三层的门。"
+    },
+    {
+      "v": "n",
+      "t": "安全页告诉你对象是怎么被保护的。自动化页列出挂在这个类型上的 Automate 规则，这里常常藏着意想不到的副作用。使用情况页显示最近三十天谁用过这个类型。"
+    },
+    {
+      "v": "n",
+      "t": "每个动作类型，读它的参数、规则和提交条件。业务规则就藏在这里，比如“只有负责的分析师才能提升”，或者“状态必须是打开”。"
+    },
+    {
+      "v": "n",
+      "t": "再说捷径。把对象类型放到 Workflow Lineage 里打开。Builder 铺轨道，Lineage 画地图。"
+    },
+    {
+      "v": "n",
+      "t": "它把对象、动作、函数、Logic 函数、模型和 Workshop 应用画在一张图上；选中某一个属性，它还能列出下游所有用到它的地方。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：你要给“最后更新时间”这个属性改名，想知道它被用在了哪些地方。哪个工具最快？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Workflow Lineage。在文档的停电提醒例子里，把鼠标停在这一个属性上，就显示出七处用法。改它之前，你要的正是这张影响清单。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：第二层，每个对象类型写一行。对象，背后数据集的 RID，动作，函数。这一行，就是你整份笔记的脊梁。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三层，数据。把背后数据集的 RID 粘贴到 Data Lineage 里，它是数据的地铁线路图。"
+    },
+    {
+      "v": "n",
+      "t": "一层一层地展开上游。每到一个项目边界，记下项目名；如果搭建的人守规矩，项目上会有“数据源”“转换”“Ontology”这样的标签，告诉你现在在哪一段。"
+    },
+    {
+      "v": "n",
+      "t": "按资源类型给图上色，就能看出哪些步骤是 Python、SQL、Pipeline Builder，哪些是同步。按“是否过期”上色，就能找出陈旧的数据。再选中一个节点，读它的几个标签页：预览、历史、代码、数据健康、构建时间线。"
+    },
+    {
+      "v": "n",
+      "t": "如果代码指向一个代码仓库，先读输入和输出，再读逻辑。如果指向一条管道，就从输出往回读到输入。"
+    },
+    {
+      "v": "l",
+      "t": "管子要顺着摸到多远？"
+    },
+    {
+      "v": "n",
+      "t": "一直摸到一个同步任务或者一次上传为止。那就是源头。"
+    },
+    {
+      "v": "n",
+      "t": "第四层，AI 和自动化。Workflow Lineage 会数出有几个 Logic 函数、几个语言模型。逐个打开 Logic 函数，读它的输入、它的积木块，以及它能调用哪些工具，包括动作。"
+    },
+    {
+      "v": "n",
+      "t": "在文件列表里找聊天机器人；能运行动作的聊天机器人，就是一条写入路径。去 Automate 里看条件和效果。再看看有没有评测。"
+    },
+    {
+      "v": "n",
+      "t": "一个评测都没有，本身就是值得写下来的发现。"
+    },
+    {
+      "v": "n",
+      "t": "文档的停电提醒例子里，出现了三个 Logic 函数。其中一个负责给提醒写摘要，它的输出通过一个由人来运行的动作，叫“添加 AI 生成的摘要”，写回对象。也就是说，AI 提建议，人来落笔。"
+    },
+    {
+      "v": "n",
+      "t": "第五层，运维和负责人。通过血缘工具里的调度助手，或者 Build Schedules，找到调度。找到健康检查。"
+    },
+    {
+      "v": "n",
+      "t": "然后找人：项目联系人，谁持有所有者角色，还有活动日志，看谁改过什么。"
+    },
+    {
+      "v": "n",
+      "t": "还有一份免费的礼物：Workshop 模块上的“检查访问权限”面板，会列出这个模块需要的每一个对象类型、链接类型和动作类型。这是平台替你写好的依赖清单。"
+    },
+    {
+      "v": "l",
+      "t": "有个对象类型的使用情况页，写着三十天内没人用。可应用明明在用它。是这个页面错了吗？"
+    },
+    {
+      "v": "n",
+      "t": "多半不是错了，只是没打开。使用情况需要在 Control Panel 里打开 Ontology 指标的开关。图是空的，可能只是没配置，别把它理解成“没人在用”。"
+    },
+    {
+      "v": "n",
+      "t": "这一部分的要点是：调用 Action 的自动化和 Logic 函数，是隐藏的写入路径；一定要把它们列出来。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后一件事：笔记，以及这张地图的第二种用法。"
+    },
+    {
+      "v": "n",
+      "t": "所有发现都写在一页纸上，每次用同一个模板。一共十部分。名称和用途。"
+    },
+    {
+      "v": "n",
+      "t": "入口。界面清单。Ontology 每类一行。"
+    },
+    {
+      "v": "n",
+      "t": "AI 和自动化。数据路径。运维。"
+    },
+    {
+      "v": "n",
+      "t": "安全。负责人。还有未知项和风险。"
+    },
+    {
+      "v": "n",
+      "t": "写完问自己：新同事光看这一页，能不能回答五个问题？这个数字从哪儿来？点这个按钮会发生什么？"
+    },
+    {
+      "v": "n",
+      "t": "什么东西在按时自动运行？AI 会写入什么？出了事找谁？"
+    },
+    {
+      "v": "n",
+      "t": "放到我们的故事里看看。另一个团队做了一个“合同债务收件箱”，你想把它的做法借到 CVN-79 成本差异的工作里。你只有查看者角色，只有一个小时。"
+    },
+    {
+      "v": "n",
+      "t": "花十分钟看模块：三个对象集变量，两个筛选输出，三个按钮。花十五分钟看 Workflow Lineage：四个动作，两个函数，一个把债务匹配到预算行的 Logic 函数，“批准匹配”这个动作上还有提交条件。再花十五分钟在 Data Lineage 里往回走，一直走到一个数据源项目里的合同记录同步。"
+    },
+    {
+      "v": "n",
+      "t": "再用十分钟看调度、健康检查和 Logic 函数的工具，发现一条 Automate 规则：匹配一旦被批准，就通知一个用户组。最后十分钟写笔记，写下两个未知项：Logic 函数没有评测；有一个上游项目你打不开。"
+    },
+    {
+      "v": "n",
+      "t": "现在你知道哪些可以直接借用，比如那套动作和收件箱布局，也知道自己的构建该在哪里做得更好：加上评测，加上确定性的闸门。"
+    },
+    {
+      "v": "l",
+      "t": "那要是一个构建坏了，是另一套方法吗？"
+    },
+    {
+      "v": "n",
+      "t": "同一张地图，换一个更冷静的顺序。在 Data Lineage 里打开数据集，按“是否过期”上色，看陈旧是从哪里开始的。检查分支，因为你看的分支，可能和调度跑的不是同一个。"
+    },
+    {
+      "v": "n",
+      "t": "读历史和代码，看输入有没有变，最近有没有提交。查调度：是暂停了、失败了，还是根本没有？查数据健康，再查权限，因为一个违反项目约束的 marking，会让构建直接停下。"
+    },
+    {
+      "v": "n",
+      "t": "然后有针对性地重建，只建需要的部分；在生产环境里，先问负责人。"
+    },
+    {
+      "v": "n",
+      "t": "这一部分的要点是：每次阅读都以一页纸收尾，用 RID 链接，把未知项写下来。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题，请先大声回答。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。按顺序说出五层。"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "界面、Ontology、数据、AI、负责人。由外向内，从用户看到的东西，走到数据的来处。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。一个项目的文件列表里有一个工作区、一个代码仓库、一个 Logic 文件。它们分别是哪三个应用做的？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Carbon、Code Repositories 和 AIP Logic。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自第一部分，地下机房。血缘图里有一个数据集过期了，调度看起来却一切正常。说出你最先做的两项检查。"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "按“是否过期”给图上色，看陈旧从哪里开始；再检查分支，因为调度跑的分支，可能不是你正在看的那个。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第三部分，规则和双手那一层。一位同事想建一条 Automate 规则，在夜间构建失败时提醒团队。这个工具用对了吗？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "不对。Automate 是做业务自动化的。管道和连接的健康，归数据上的健康检查管。"
+    },
+    {
+      "v": "n",
+      "t": "第五题。你要探索一个正在运行的生产模块，还想试一个改动。怎么做？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "只读，不改。用查看模式探索；改动放到分支上试，或者复制一份到你自己的项目里试。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。一条记录半夜自己变了，谁都没点按钮。你第一个该去哪儿找？"
+    },
+    {
+      "v": "n",
+      "t": "去找自动化。先看对象类型上的自动化页和 Automate 里的规则，再看有没有按时运行的 Logic。调用 Action 的自动化和 Logic 函数，是隐藏的写入路径；一定要把它们列出来。"
+    },
+    {
+      "v": "n",
+      "t": "最后，把这一章的四个要点再说一遍。由外向内：界面、Ontology、数据、AI、负责人。资源类型、RID 前缀和图标，告诉你该打开哪个应用。"
+    },
+    {
+      "v": "n",
+      "t": "调用 Action 的自动化和 Logic 函数，是隐藏的写入路径；一定要把它们列出来。每次阅读都以一页纸收尾，用 RID 链接，把未知项写下来。"
+    },
+    {
+      "v": "n",
+      "t": "截图，包括停电提醒的血缘图和标了编号的 Data Lineage 布局，都在网站的行动手册第十三章。楼顶的下一章：前线部署工程师是怎么学习和工作的。"
+    }
+  ]
+}

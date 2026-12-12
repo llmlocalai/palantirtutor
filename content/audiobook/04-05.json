@@ -1,0 +1,788 @@
+{
+  "id": "04-05",
+  "part": "a4",
+  "order": 29,
+  "kind": "boss",
+  "title": {
+    "en": "Boss story: the hospital",
+    "zh": "Boss 故事：医院"
+  },
+  "covers": [
+    "uc:hospital-ops"
+  ],
+  "companion": "/usecases/hospital-ops/",
+  "en": [
+    {
+      "v": "n",
+      "t": "This is the boss story for Part Four. We stand on the second floor, at the window of the offices, and watch one whole build come together through every floor of the building."
+    },
+    {
+      "v": "n",
+      "t": "The case is a hospital command center. By the end, you can walk through the build from raw events to a decision screen, and name the app and the floor for each step."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. In the finished system, an AI assistant suggests which patient should move to which bed. Why must a person still click a button to make the move, and what would break if the assistant could move patients itself?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the problem and the data, down in the basement. Second, the map and the screen, on the ground floor and up here in the offices."
+    },
+    {
+      "v": "n",
+      "t": "Third, the early warnings, the assistant, and why other tools struggle with this job."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots and the diagram for this case are on the site, on the hospital use case page."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The first idea: the problem, and the data that feeds the fix."
+    },
+    {
+      "v": "n",
+      "t": "Riverside Health is a fictional health system with four hospitals. Every morning, bed managers phone each unit to ask how many patients will go home today. Meanwhile, the emergency department boards patients in hallways, waiting for beds."
+    },
+    {
+      "v": "n",
+      "t": "The information exists, but it is scattered across three systems. Admissions, discharges and transfers live in the electronic health record, the EHR. Staff shifts and skills live in a workforce system."
+    },
+    {
+      "v": "n",
+      "t": "Bed cleaning lives in an environmental services tool. A fourth source, the data warehouse, holds years of historical census."
+    },
+    {
+      "v": "n",
+      "t": "So capacity huddles run on whiteboards and spreadsheets that are stale by noon. Big decisions, like moving a patient to a sister hospital or calling in agency nurses, are made with partial information, and are hard to audit afterwards."
+    },
+    {
+      "v": "n",
+      "t": "The cost is long emergency waits, cancelled elective surgeries, and expensive last-minute staffing."
+    },
+    {
+      "v": "l",
+      "t": "So the first job is to build a dashboard of all the beds?"
+    },
+    {
+      "v": "n",
+      "t": "Not first. Remember the decision brief. The decision is \"where does each patient go, and do we have the staff for it\", made many times a day by bed managers and the house supervisor."
+    },
+    {
+      "v": "n",
+      "t": "The data work serves that decision."
+    },
+    {
+      "v": "n",
+      "t": "Step one, in the basement plant room. Data Connection streams admission, discharge and transfer events from the EHR's integration feed, and pulls shifts from the workforce system and cleaning status from the third tool. Changes arrive within minutes."
+    },
+    {
+      "v": "n",
+      "t": "And one detail matters from the very first minute. Sensitive data is marked with markings at ingestion. A marking is a label from the security desk that travels with the data through lineage, so anything derived from patient records stays restricted."
+    },
+    {
+      "v": "n",
+      "t": "Step two, still in the basement. Python transforms turn the stream of events into the current state of every bed and every patient encounter. They also compute staffed beds per unit, from the shifts."
+    },
+    {
+      "v": "n",
+      "t": "This is a key move. Events tell you what happened. The census tells you where things stand now."
+    },
+    {
+      "v": "n",
+      "t": "Raw events in, current state out: the census is built, not typed."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why mark the patient data at ingestion, instead of adding restrictions later on the app?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because markings propagate along lineage. Every dataset, object and app built from that data inherits the restriction. Add it late, and copies made in between can leak."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The second idea: the map and the screen."
+    },
+    {
+      "v": "n",
+      "t": "Step three happens in the lab at the back of the building. A forecasting model, trained on the historical census, predicts admissions and discharges for the next seventy-two hours, for each unit."
+    },
+    {
+      "v": "l",
+      "t": "A forecast sounds like a report. Why not just email it every morning?"
+    },
+    {
+      "v": "n",
+      "t": "Because then nobody can act on it in place. The predictions are written as Capacity Forecast objects, linked to their Unit. So the forecast is part of the map, sits next to today's census on the screen, and can trigger an alert."
+    },
+    {
+      "v": "n",
+      "t": "Step four is on the ground floor. In Ontology Manager, the team defines six object types. Listen for the nouns a bed manager would point at."
+    },
+    {
+      "v": "n",
+      "t": "A Bed, with its unit, status and whether it can take isolation patients. A Patient Encounter, with acuity, expected discharge, and how long the patient has been waiting. A Unit, with census, staffed beds and nurse ratio."
+    },
+    {
+      "v": "n",
+      "t": "A Shift, with role, start time and whether it is filled. A Staff Member, with skills and hours this week. And a Capacity Forecast, with a date, a predicted census and a confidence."
+    },
+    {
+      "v": "n",
+      "t": "Then the verbs, as action types. On a Bed: Mark bed clean, and Block bed. On a Patient Encounter: Assign bed, and Request transfer."
+    },
+    {
+      "v": "n",
+      "t": "On a Unit: Open surge beds. On a Shift: Approve overtime, and Request agency nurse."
+    },
+    {
+      "v": "n",
+      "t": "And the security desk adds object permissioning, so patient details are visible only to the care team. The same Ontology serves everyone, but not everyone sees every patient."
+    },
+    {
+      "v": "l",
+      "t": "Why model the encounter, and not just the patient?"
+    },
+    {
+      "v": "n",
+      "t": "Because decisions attach to events. Part Two called this out: model events as objects, not only things. A bed is assigned to this stay, with this acuity, waiting since this time."
+    },
+    {
+      "v": "n",
+      "t": "The encounter carries the decision."
+    },
+    {
+      "v": "n",
+      "t": "Step five brings us home, to the second floor. A Workshop module becomes the command center. It shows each hospital's census against staffed capacity, the emergency boarding list, pending discharges and the forecast."
+    },
+    {
+      "v": "n",
+      "t": "And every row has action buttons."
+    },
+    {
+      "v": "n",
+      "t": "Run it against the patterns from this part. The top of the screen is a common operating picture: four hospitals, how full, how staffed. The boarding list is an inbox: patients arrive in a stream, and each needs a verdict."
+    },
+    {
+      "v": "n",
+      "t": "Selecting a patient can open a detail panel, ideally the encounter's Object View panel, with the few facts a supervisor needs."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice, not part of the use case: the shift side of this problem is the kind of job the Dynamic Scheduling widgets were built for, the rules-aware magnetic planning board from the tour."
+    },
+    {
+      "v": "n",
+      "t": "Every row carries a verb. That is the difference between this screen and the stale whiteboard. A bed manager does not read the board and then phone someone."
+    },
+    {
+      "v": "n",
+      "t": "She clicks Assign bed, and the edit is recorded with who, when and why."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Name two action types on the command center, and the object type each one acts on."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Any two of these. Assign bed and Request transfer act on a Patient Encounter. Mark bed clean and Block bed act on a Bed."
+    },
+    {
+      "v": "n",
+      "t": "Open surge beds acts on a Unit. Approve overtime and Request agency nurse act on a Shift."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The third idea: warnings, the assistant, and the other tools."
+    },
+    {
+      "v": "l",
+      "t": "The supervisor cannot stare at the screen all day. How does she hear about trouble?"
+    },
+    {
+      "v": "n",
+      "t": "Step six uses Automate, which we met on the first floor. It notifies the house supervisor in two cases. When forecast occupancy goes above ninety-five percent."
+    },
+    {
+      "v": "n",
+      "t": "And when a cleaned bed has sat unassigned for more than thirty minutes."
+    },
+    {
+      "v": "n",
+      "t": "Notice both conditions are about the decision, not the plumbing. If the nightly feed fails, that is a job for health checks down in the basement, not for Automate."
+    },
+    {
+      "v": "n",
+      "t": "Now the third floor joins in. An AIP agent, built in Agent Studio, prepares the capacity huddle brief. Which units will be over capacity tomorrow."
+    },
+    {
+      "v": "n",
+      "t": "Which discharges are delayed, and why, by reading discharge-planning notes. And which transfers it suggests."
+    },
+    {
+      "v": "n",
+      "t": "A supervisor can also ask it, in plain words, \"Where can I place an isolation patient in the next two hours?\" The answer is grounded in live Bed objects, not in a guess."
+    },
+    {
+      "v": "l",
+      "t": "If the assistant is that good, why not let it assign the beds itself? It would be faster."
+    },
+    {
+      "v": "n",
+      "t": "Two reasons, both from the case. First, markings make sure the agent never shows patient details to users outside the care team. Second, every suggested move still requires a human click on an action."
+    },
+    {
+      "v": "n",
+      "t": "The assistant drafts; the action, with its permissions and audit, is the gate."
+    },
+    {
+      "v": "n",
+      "t": "The AI suggests; a person clicks the action."
+    },
+    {
+      "v": "n",
+      "t": "What came out of it? The site lists four outcomes. Huddles start from one shared, current picture instead of phone calls."
+    },
+    {
+      "v": "n",
+      "t": "Emergency boarding hours fall, because cleaned beds are assigned faster. Agency staffing spend drops, because shortages are seen a day earlier. And transfers and overtime approvals are logged with who, when and why."
+    },
+    {
+      "v": "n",
+      "t": "Could another stack do this? The site is fair about it. Databricks handles the streaming data well and is a strong place to train the forecast."
+    },
+    {
+      "v": "n",
+      "t": "What is harder there is the operational command center, the bed assignment actions, row-level patient permissions in an app, and an auditable action log. Those must be custom-built, typically with Databricks Apps plus a transactional store."
+    },
+    {
+      "v": "n",
+      "t": "Robotic process automation, like UiPath, can automate steps such as entering transfer requests. But robots do not give you the forecast, the cross-system picture or the decision screen. EHR vendors have capacity modules that work well inside their own system, but struggle to include staffing, cleaning and sister hospitals."
+    },
+    {
+      "v": "n",
+      "t": "Power BI can show the picture, but cannot assign a bed. And ServiceNow can route cleaning tasks, but cannot forecast the census."
+    },
+    {
+      "v": "n",
+      "t": "Now hold the hospital next to our running story, the air carrier rebuild. The shape is the same."
+    },
+    {
+      "v": "n",
+      "t": "Raw events become current state: PDF pages become cells and candidate Facts. A queue needs verdicts: the reviewer's inbox of Facts and Gaps. Automate raises the alarm: a new variance above the floor starts a reconciliation run."
+    },
+    {
+      "v": "n",
+      "t": "And an agent drafts, but only the owning role clicks the action that changes a Fact."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A nightly EHR sync fails. Should Automate notify the house supervisor?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "No. Automate is for business conditions, like forecast occupancy or an idle clean bed. Pipeline and sync failures belong to health checks in the basement, owned by the data team."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions, some from earlier floors."
+    },
+    {
+      "v": "n",
+      "t": "One. The command center shows census against staffed beds. Where is \"staffed beds\" computed, and from what?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "In the Python transforms in the basement, from the shifts in the workforce system. It is built, not typed."
+    },
+    {
+      "v": "n",
+      "t": "Two. A nurse in one unit opens the command center. Why can she not see the details of patients in another unit's care team?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Object permissioning on the patient data, with markings applied at ingestion. Seeing is governed by data permissions."
+    },
+    {
+      "v": "n",
+      "t": "Three. The forecast lives as which object type, and which floor of the building trained it?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Capacity Forecast objects. The model was trained in the lab at the back, from historical census."
+    },
+    {
+      "v": "n",
+      "t": "Four, from Part Two on the ground floor. A colleague suggests a separate \"Restricted Patient\" object type for sensitive users. What is the better design?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "One object type, with row-level and column-level policies. Duplicated schemas drift apart."
+    },
+    {
+      "v": "n",
+      "t": "Five, from Part One in the basement. Should the team clean the ADT events inside the EHR feed before they land?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "No. Land the raw data as it is, and clean it in versioned, reviewable transforms, so every change is traceable."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Back to the opening question. Why must a person click the action, instead of the assistant moving patients itself?"
+    },
+    {
+      "v": "n",
+      "t": "Because the action is the gate. It checks who may do this, records who did it, when and why, and keeps patient details inside the care team. An assistant that edits directly would bypass all of that."
+    },
+    {
+      "v": "n",
+      "t": "The assistant drafts the move. The person owns it."
+    },
+    {
+      "v": "n",
+      "t": "The takeaways, word for word."
+    },
+    {
+      "v": "n",
+      "t": "Raw events in, current state out: the census is built, not typed."
+    },
+    {
+      "v": "n",
+      "t": "Every row carries a verb."
+    },
+    {
+      "v": "n",
+      "t": "The AI suggests; a person clicks the action."
+    },
+    {
+      "v": "n",
+      "t": "Next, we prepare for the hands-on work of this part: the apps labs, talked through."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "这是第四部分的 Boss 故事。我们站在三楼办公室的窗边，看一整套方案怎样穿过这栋楼的每一层，最后拼在一起。"
+    },
+    {
+      "v": "n",
+      "t": "案例是一家医院的指挥中心。听完以后，你能从原始事件一路讲到决策界面，并且说出每一步用的是哪个应用、在哪一层楼。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。在做好的系统里，有一个 AI 助手会建议：哪位病人应该转到哪张床。为什么仍然必须由一个人点按钮来完成转床？"
+    },
+    {
+      "v": "n",
+      "t": "如果让助手自己动手转病人，会坏掉什么？"
+    },
+    {
+      "v": "n",
+      "t": "请留意三件事。第一，问题本身和数据，在地下室的机房里。第二，地图和界面，在一楼，以及我们所在的三楼办公室。"
+    },
+    {
+      "v": "n",
+      "t": "第三，预警、AI 助手，以及为什么别的工具很难干好这份活。"
+    },
+    {
+      "v": "n",
+      "t": "这个案例的截图和示意图在网站上，在医院用例的页面里。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一件事：问题本身，以及为解决它供数的数据。"
+    },
+    {
+      "v": "n",
+      "t": "Riverside Health 是一个虚构的医疗集团，旗下有四家医院。每天早上，床位经理要给每个病区打电话，问今天有多少病人能出院。与此同时，急诊科只能让病人在走廊里等床位。"
+    },
+    {
+      "v": "n",
+      "t": "信息其实都有，只是散落在三个系统里。入院、出院和转科，在电子病历系统里，英文缩写 EHR。员工排班和技能，在人力排班系统里。"
+    },
+    {
+      "v": "n",
+      "t": "床位清洁，在环境服务的工具里。还有第四个来源，数据仓库，存着多年的历史住院人数。"
+    },
+    {
+      "v": "n",
+      "t": "所以，床位协调会靠的是白板和电子表格，到中午就已经过时了。那些大决定，比如把病人转到兄弟医院，或者临时叫外包护士，都是在信息不全的情况下做的，事后也很难审计。"
+    },
+    {
+      "v": "n",
+      "t": "代价是什么？急诊等待时间长，择期手术被取消，临时调人的花费很高。"
+    },
+    {
+      "v": "l",
+      "t": "那第一件事，就是做一个显示所有床位的仪表板吧？"
+    },
+    {
+      "v": "n",
+      "t": "不急。还记得决策简报吗？这里的决定是：每位病人去哪里，我们有没有足够的人手。"
+    },
+    {
+      "v": "n",
+      "t": "床位经理和值班总管，一天要做很多次这样的决定。数据工作是为这个决定服务的。"
+    },
+    {
+      "v": "n",
+      "t": "第一步，在地下室的机房。Data Connection 从电子病历的集成接口，持续接入入院、出院和转科事件；同时从排班系统拉取班次，从第三个工具拉取清洁状态。变化几分钟之内就能到达。"
+    },
+    {
+      "v": "n",
+      "t": "有一个细节，从第一分钟起就很重要：敏感数据在接入时就打上 markings。marking 是安保台发的一种标签，它会顺着数据血缘一路跟着走，所以凡是从病人记录派生出来的东西，都会保持受限。"
+    },
+    {
+      "v": "n",
+      "t": "第二步，还在地下室。Python 写的数据转换，把一连串事件，变成每张床、每次就诊的当前状态。它们还会根据班次，算出每个病区实际有人手的床位数。"
+    },
+    {
+      "v": "n",
+      "t": "这是关键的一步。事件告诉你发生过什么，住院人数告诉你此刻的状况。原始事件进，当前状态出：住院人数是算出来的，不是手填的。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，请回答。为什么要在接入时就给病人数据打上 marking，而不是等到应用里再加限制？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为 marking 会沿着血缘传递。用这些数据做出来的每一个数据集、对象和应用，都会继承这个限制。如果加得太晚，中间做出来的副本就可能泄露。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二件事：地图和界面。"
+    },
+    {
+      "v": "n",
+      "t": "第三步，在大楼后面的实验室里进行。一个用历史住院人数训练出来的预测模型，按病区预测未来七十二小时的入院和出院。"
+    },
+    {
+      "v": "l",
+      "t": "预测听起来就是一份报告。为什么不每天早上发一封邮件就好？"
+    },
+    {
+      "v": "n",
+      "t": "因为那样，大家没法就地采取行动。预测结果会写成 Capacity Forecast 对象，也就是容量预测对象，并且链接到它所属的病区。这样，预测就成了地图的一部分，和今天的住院人数并排显示在屏幕上，还能触发预警。"
+    },
+    {
+      "v": "n",
+      "t": "第四步，在一楼。团队在 Ontology Manager 里定义了六个对象类型。请留意那些床位经理会用手指着说的名词。"
+    },
+    {
+      "v": "n",
+      "t": "床位，带着它所在的病区、状态，以及能不能收隔离病人。就诊，英文是 Patient Encounter，带着病情严重程度、预计出院时间，以及病人已经等了多久。病区，带着住院人数、有人手的床位数和护患比。"
+    },
+    {
+      "v": "n",
+      "t": "班次，带着岗位、开始时间，以及有没有排满。员工，带着技能和本周已工作的小时数。还有容量预测，带着日期、预测的住院人数和置信度。"
+    },
+    {
+      "v": "n",
+      "t": "然后是动词，也就是动作类型。床位上有：标记已清洁，封锁床位。就诊上有：分配床位，申请转院。"
+    },
+    {
+      "v": "n",
+      "t": "病区上有：开放应急床位。班次上有：批准加班，申请外包护士。"
+    },
+    {
+      "v": "n",
+      "t": "安保台再加上对象级权限，让病人的详细信息只对护理团队可见。所有人共用同一个 Ontology，但不是每个人都能看到每一位病人。"
+    },
+    {
+      "v": "l",
+      "t": "为什么要给“就诊”建模，而不是只给“病人”建模？"
+    },
+    {
+      "v": "n",
+      "t": "因为决定是挂在事件上的。第二部分专门讲过：事件也要建成对象，而不只是建模“东西”。一张床，是分配给这一次住院的，带着这一次的病情、从这个时间开始等待。"
+    },
+    {
+      "v": "n",
+      "t": "承载决定的，是这次就诊。"
+    },
+    {
+      "v": "n",
+      "t": "第五步，我们回到自己的楼层，三楼。一个 Workshop 模块成了指挥中心。它显示每家医院的住院人数和有人手的容量对比，急诊滞留名单，待出院名单，以及预测。"
+    },
+    {
+      "v": "n",
+      "t": "而且每一行都有动作按钮。"
+    },
+    {
+      "v": "n",
+      "t": "用这一部分学过的模式来看它。屏幕上方是通用作战图：四家医院，各自有多满、人手够不够。滞留名单是一个收件箱：病人一个接一个进来，每一位都需要一个结论。"
+    },
+    {
+      "v": "n",
+      "t": "选中一位病人，可以打开一个详情面板，最好就是这次就诊的 Object View 面板，只放值班总管需要的那几个信息。"
+    },
+    {
+      "v": "n",
+      "t": "下面这句是实践建议，不是用例原文：排班那一半的问题，正是 Dynamic Scheduling 部件擅长的事，也就是参观时讲过的那块懂规则的磁性排班板。"
+    },
+    {
+      "v": "n",
+      "t": "每一行都带着一个动词。这就是这块屏幕和那块过时白板的区别。床位经理不是看完板子再去打电话，而是直接点“分配床位”，这次修改就连同是谁、什么时候、为什么，一起被记录下来。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，请回答。说出指挥中心上的两个动作类型，以及它们各自作用在哪个对象类型上。"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "下面任意两个都对。分配床位和申请转院，作用在就诊上。标记已清洁和封锁床位，作用在床位上。"
+    },
+    {
+      "v": "n",
+      "t": "开放应急床位，作用在病区上。批准加班和申请外包护士，作用在班次上。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三件事：预警、助手，以及其他工具。"
+    },
+    {
+      "v": "l",
+      "t": "值班总管不可能整天盯着屏幕。她怎么知道哪里出了问题？"
+    },
+    {
+      "v": "n",
+      "t": "第六步用的是 Automate，我们在二楼见过它。它会在两种情况下通知值班总管。第一，预测占用率超过百分之九十五。"
+    },
+    {
+      "v": "n",
+      "t": "第二，一张已经清洁好的床，超过三十分钟还没有分配出去。"
+    },
+    {
+      "v": "n",
+      "t": "注意，这两个条件说的都是业务上的决定，而不是数据管道。如果夜间的数据同步失败了，那是地下室健康检查的事，不归 Automate 管。"
+    },
+    {
+      "v": "n",
+      "t": "现在四楼也加入进来了。一个用 Agent Studio 搭建的 AIP 智能体，负责准备床位协调会的简报：明天哪些病区会超员；哪些出院被耽搁了，原因是什么，它会去读出院计划的记录；以及它建议做哪些转院。"
+    },
+    {
+      "v": "n",
+      "t": "值班总管还可以直接用大白话问它：“接下来两个小时，我能把一位隔离病人安排到哪里？”它的回答依据的是实时的床位对象，而不是猜测。"
+    },
+    {
+      "v": "l",
+      "t": "既然助手这么能干，为什么不让它自己分配床位？那样更快啊。"
+    },
+    {
+      "v": "n",
+      "t": "有两个理由，都来自这个案例。第一，markings 确保智能体绝不会把病人的详细信息，展示给护理团队以外的人。第二，每一个建议的调动，仍然需要一个人点击动作按钮。"
+    },
+    {
+      "v": "n",
+      "t": "助手负责起草；而带着权限和审计记录的动作，才是那道关卡。"
+    },
+    {
+      "v": "n",
+      "t": "AI 负责建议，人来点击动作。"
+    },
+    {
+      "v": "n",
+      "t": "结果怎么样？网站列了四个成果。协调会从一张共享的、实时的全景图开始，不再靠打电话。"
+    },
+    {
+      "v": "n",
+      "t": "急诊滞留的时间下降了，因为清洁好的床分配得更快。外包护士的开支下降了，因为人手短缺提前一天就能看到。而转院和加班审批，都记录了是谁、什么时候、为什么。"
+    },
+    {
+      "v": "n",
+      "t": "别的技术栈能做到吗？网站说得很公道。Databricks 处理流式数据很强，也是训练预测模型的好地方。"
+    },
+    {
+      "v": "n",
+      "t": "在那里比较难的，是运营指挥中心、分配床位的动作、应用里行级别的病人权限，以及可审计的动作日志。这些都得自己定制开发，通常要用 Databricks Apps 再加一个事务型数据库。"
+    },
+    {
+      "v": "n",
+      "t": "像 UiPath 这样的流程自动化机器人，可以自动完成一些步骤，比如在病历系统里录入转院申请。但机器人给不了预测，给不了跨系统的全景，也给不了决策界面。电子病历厂商的容量模块，在自己的系统里很好用，可很难把排班、清洁和兄弟医院都纳进来。"
+    },
+    {
+      "v": "n",
+      "t": "Power BI 能把全景画出来，却不能分配一张床。ServiceNow 能派发清洁任务，却不能预测住院人数。"
+    },
+    {
+      "v": "n",
+      "t": "现在把医院放到我们的主线故事旁边，也就是航母项目的重建。两者的形状是一样的。"
+    },
+    {
+      "v": "n",
+      "t": "原始事件变成当前状态：PDF 页面变成单元格和候选 Fact。一个队列需要逐条下结论：审核人的 Fact 和缺口收件箱。Automate 负责拉响警报：出现一个超过阈值的新差异，就启动一次对账。"
+    },
+    {
+      "v": "n",
+      "t": "智能体负责起草，但只有负责的角色，才能点下那个修改 Fact 的动作。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，请回答。电子病历的夜间同步失败了。Automate 应该去通知值班总管吗？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "不应该。Automate 管的是业务条件，比如预测占用率，或者一张闲置的干净床位。管道和同步的失败，属于地下室的健康检查，由数据团队负责。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "进入回忆环节。五个问题，有几道来自前面的楼层。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。指挥中心显示住院人数和有人手的床位数对比。“有人手的床位数”是在哪里算出来的？"
+    },
+    {
+      "v": "n",
+      "t": "用的是什么数据？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "在地下室的 Python 数据转换里，用的是排班系统里的班次。它是算出来的，不是手填的。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。一位病区护士打开指挥中心。为什么她看不到另一个护理团队负责的病人详情？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为病人数据上有对象级权限，而且在接入时就打上了 markings。能不能看，由数据权限决定。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。预测结果存成了哪种对象类型？它是在大楼的哪一层训练出来的？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "存成容量预测对象，Capacity Forecast。模型是在大楼后面的实验室里，用历史住院人数训练出来的。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第二部分，一楼的地图。一位同事建议，给敏感用户单独建一个“受限病人”对象类型。更好的设计是什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "只用一个对象类型，配上行级别和列级别的策略。复制出来的结构，迟早会对不上。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第一部分，地下室的机房。团队应不应该先在电子病历的接口里把事件清洗干净，再接入？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "不应该。原始数据原样接入，再在有版本、可审查的数据转换里清洗，这样每一处修改都能追溯。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头的问题。为什么必须由一个人点击动作，而不是让助手自己去转病人？"
+    },
+    {
+      "v": "n",
+      "t": "因为动作就是那道关卡。它检查谁有权做这件事，记录是谁做的、什么时候、为什么，还把病人信息限制在护理团队之内。一个直接修改数据的助手，会绕过这一切。"
+    },
+    {
+      "v": "n",
+      "t": "助手起草调动方案，由人来为它负责。"
+    },
+    {
+      "v": "n",
+      "t": "最后，把要点一字不差再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "原始事件进，当前状态出：住院人数是算出来的，不是手填的。"
+    },
+    {
+      "v": "n",
+      "t": "每一行都带着一个动词。"
+    },
+    {
+      "v": "n",
+      "t": "AI 负责建议，人来点击动作。"
+    },
+    {
+      "v": "n",
+      "t": "下一章，我们为这一部分的动手练习做准备：应用实验课，边听边讲。"
+    }
+  ]
+}

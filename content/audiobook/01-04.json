@@ -1,0 +1,985 @@
+{
+  "id": "01-04",
+  "part": "a1",
+  "order": 10,
+  "kind": "chapter",
+  "title": {
+    "en": "Documents and time series: PDFs to pages, sensors to series",
+    "zh": "文档与时间序列：从 PDF 到页面，从传感器到序列"
+  },
+  "covers": [
+    "app:document-intelligence",
+    "app:time-series-catalog"
+  ],
+  "companion": "/quest/a1/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part one, chapter four. We are still in the basement plant room. So far, the raw material on the conveyor lines has been tables: rows and columns from source systems."
+    },
+    {
+      "v": "n",
+      "t": "This chapter is about two kinds of raw material that do not arrive as neat tables. Documents, like PDFs and scans. And time series, meaning long streams of readings over time."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can explain how a pile of PDFs becomes one row per page, how to choose an extraction method with evidence instead of a guess, and how a stream of readings becomes a series attached to an object."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. You have about forty thousand pages. Some are crisp digital PDFs."
+    },
+    {
+      "v": "n",
+      "t": "Some are faded scans with hand-drawn tables. How do you choose the extraction method before you write any pipeline?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, how documents enter the plant room, and the no-code path from PDF to page."
+    },
+    {
+      "v": "n",
+      "t": "Second, Document Intelligence, where you audition extractors before hiring one. Third, the Time Series Catalog, and the one key that makes a series show up."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea. Documents are raw material too, and they have their own container."
+    },
+    {
+      "v": "n",
+      "t": "In Foundry, a pile of files like PDFs or images lives in a media set. Think of a media set as a filing cabinet for files, next to the datasets that hold tables."
+    },
+    {
+      "v": "l",
+      "t": "Why not just put the PDFs in a normal dataset?"
+    },
+    {
+      "v": "n",
+      "t": "Because a media set knows it holds media. Each file gets a media reference, a pointer that apps can use to open the original page, show it in a viewer, or send it to a model."
+    },
+    {
+      "v": "n",
+      "t": "Now the no-code path, from the docs' document processing recipe. You import the PDFs as a media set. You add the media set to Pipeline Builder."
+    },
+    {
+      "v": "n",
+      "t": "You use a step called Get Media References. Then you add a Text Extraction board."
+    },
+    {
+      "v": "n",
+      "t": "That board takes the media reference, a start and end page, and a choice between raw text and OCR. OCR stands for optical character recognition: reading text from an image of a page."
+    },
+    {
+      "v": "n",
+      "t": "The result is a dataset with one row per page: the document's ID, the page number and the page text. That page dataset is the foundation of everything that comes later in this book: chunks, facts, search and agents."
+    },
+    {
+      "v": "l",
+      "t": "Does raw text work on every PDF?"
+    },
+    {
+      "v": "n",
+      "t": "No, and this rule is worth saying slowly. Raw text extraction only works on PDFs that were generated electronically. On a scan, there is no text layer, so raw text comes back empty."
+    },
+    {
+      "v": "l",
+      "t": "So I should just use OCR on everything, to be safe?"
+    },
+    {
+      "v": "n",
+      "t": "Not necessarily. OCR is slower, and plain OCR can scramble tables."
+    },
+    {
+      "v": "n",
+      "t": "The right answer depends on your documents. And that is exactly why the next app exists."
+    },
+    {
+      "v": "n",
+      "t": "Before we move on, one more option from the docs. Document Intelligence offers two document-to-text operations."
+    },
+    {
+      "v": "n",
+      "t": "One reads the embedded text. The other is layout-aware: it returns blocks for paragraphs, headers and tables."
+    },
+    {
+      "v": "n",
+      "t": "Each can run in three modes. Electronic, which reads embedded text. Scan, which uses OCR."
+    },
+    {
+      "v": "n",
+      "t": "And Auto, which decides page by page, at a small extra cost. The output can be plain text, Markdown or HTML."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. A media set holds the files; a page dataset holds one row per page, and everything later stands on it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first idea. Here is the second: Document Intelligence."
+    },
+    {
+      "v": "n",
+      "t": "Its full name in the launcher is AIP Document Intelligence, and it sits in the Models section, not in Data integration. Its icon is a purple page with branches to small boxes: one document split into structured parts."
+    },
+    {
+      "v": "n",
+      "t": "The memory hook is: Document Intelligence: audition extractors, hire the best."
+    },
+    {
+      "v": "n",
+      "t": "Picture a tasting kitchen. Before hiring a chef, you audition several on the same basket of ingredients. One chef is raw text."
+    },
+    {
+      "v": "n",
+      "t": "One is OCR. One is layout-aware OCR. One is a vision language model, a model that reads the page as an image."
+    },
+    {
+      "v": "n",
+      "t": "Each chef cooks the same documents. You taste the results side by side."
+    },
+    {
+      "v": "n",
+      "t": "A judge scores them. And you check how long each took and what it cost."
+    },
+    {
+      "v": "l",
+      "t": "Who is the judge? A person?"
+    },
+    {
+      "v": "n",
+      "t": "The app can score results with a language model acting as a judge. The production advice is that a person still spot-checks the scores on sample pages. A judge you never check is just another guess."
+    },
+    {
+      "v": "n",
+      "t": "So you judge every strategy on three numbers. Quality score, execution time, and tokens, which is the unit language models are billed in."
+    },
+    {
+      "v": "n",
+      "t": "Then you hire the winner. When you deploy, the app generates a Python transforms repository that repeats the exact strategy you tested, on every new document. The recipe is written down as code, so the production line is repeatable and reviewable."
+    },
+    {
+      "v": "l",
+      "t": "Can't I just keep the winning settings saved in the app?"
+    },
+    {
+      "v": "n",
+      "t": "The app can save configurations, but the production checklist says the winning configuration must live in the generated repository, not only in saved settings in your browser. Code is what gets reviewed, versioned and scheduled."
+    },
+    {
+      "v": "n",
+      "t": "Three pitfalls, one by one. First, choosing raw text for scanned documents. It returns nothing useful."
+    },
+    {
+      "v": "n",
+      "t": "Second, picking the highest quality strategy without looking at cost. Multiply the tokens per page by the size of your archive before the first full build. Third, testing on easy samples."
+    },
+    {
+      "v": "n",
+      "t": "Put the hardest pages in the test set: scans, tables, handwriting, multi-column layouts."
+    },
+    {
+      "v": "l",
+      "t": "When would I skip Document Intelligence?"
+    },
+    {
+      "v": "n",
+      "t": "For a small, quick extraction inside an existing pipeline, Pipeline Builder's text extraction may be enough. For a chat that answers questions over documents, you look at the AI apps later in the book. And if your data is already structured tables, you need no document extraction at all."
+    },
+    {
+      "v": "n",
+      "t": "One caveat. Document Intelligence is part of AIP, so whether you have it depends on what your enrollment has enabled."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. Judge every extractor on quality, time and tokens, then deploy the winner as code."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A team picks raw text extraction because it was fastest and cheapest on their test set."
+    },
+    {
+      "v": "n",
+      "t": "In production, a third of the pages come back empty. What went wrong?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Those pages were scans, and raw text only works on electronically generated PDFs. The test set was not representative. It needed the hardest document types in it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Let's place this in the running story: rebuilding the CVN-79 air carrier cost analysis on Foundry."
+    },
+    {
+      "v": "n",
+      "t": "The original build on Databricks parsed thirty-four public PDFs, about seventy-eight hundred pages of budget exhibits and contract documents, into pages, tables and cells."
+    },
+    {
+      "v": "n",
+      "t": "In the rebuild, those PDFs land as a media set in the datasource project. The first pipeline makes one row per page."
+    },
+    {
+      "v": "n",
+      "t": "Scanned pages come back empty with raw text. You note them, rather than ignore them."
+    },
+    {
+      "v": "n",
+      "t": "Then you take a sample to Document Intelligence. You include the ugliest pages: the scanned exhibits and the dense cost tables. You compare layout-aware OCR with a vision model, check tokens per page against seventy-eight hundred pages, and deploy the winner as a Python transform."
+    },
+    {
+      "v": "l",
+      "t": "And the tables? Do they just become text like everything else?"
+    },
+    {
+      "v": "n",
+      "t": "That is an important design choice for later. The practice advice in the knowledge product chapter is that tables are not chunks."
+    },
+    {
+      "v": "n",
+      "t": "A table split across two chunks loses its header and its unit scale. So tables go to their own table and cell records, and the text around them carries the story."
+    },
+    {
+      "v": "n",
+      "t": "We will build that properly on the ground floor, in Part two. For now, remember that the plant room's job is clean pages and clean tables, with every page traceable to its document."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: time series, and the Time Series Catalog."
+    },
+    {
+      "v": "l",
+      "t": "What exactly counts as a time series?"
+    },
+    {
+      "v": "n",
+      "t": "It is a long list of readings over time, for one thing. Vibration on a pump, every second."
+    },
+    {
+      "v": "n",
+      "t": "Production per hour. Or, in our story, obligations on a contract, month by month."
+    },
+    {
+      "v": "n",
+      "t": "The memory hook is: Time Series Catalog is the index card drawer for every sensor."
+    },
+    {
+      "v": "n",
+      "t": "Picture a library of measuring instruments. Each instrument writes readings onto a long paper tape."
+    },
+    {
+      "v": "n",
+      "t": "The tapes are stored in one fast archive. And each instrument has an index card on the shelf of the thing it belongs to."
+    },
+    {
+      "v": "n",
+      "t": "In the launcher, it sits in Data integration. Its icon is a blue book with a wave on its cover: a catalogue of signals."
+    },
+    {
+      "v": "n",
+      "t": "Two parts make a time series usable. The first is a time series sync: the fast archive of readings, with three columns. A series ID, a timestamp, and a value."
+    },
+    {
+      "v": "n",
+      "t": "The second is a time series object type: an object, like a pump or a contract, that carries a time series property. That property is the index card pointing to its tape."
+    },
+    {
+      "v": "l",
+      "t": "How does the card know which tape is its own?"
+    },
+    {
+      "v": "n",
+      "t": "Through the series ID. That is the join key. The object's backing data has a column with a series ID."
+    },
+    {
+      "v": "n",
+      "t": "The sync has rows with the same series ID. If they match exactly, the property fills with readings."
+    },
+    {
+      "v": "n",
+      "t": "And that gives you the number one pitfall. If the series ID on the object does not exactly match the series ID in the sync, the property shows nothing. No error, just an empty chart."
+    },
+    {
+      "v": "n",
+      "t": "A third feature is worth knowing: derived series. A derived series is a formula, like a rolling average or the difference between two sensors, saved once and computed on the fly for every object."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. The series ID is the join key: object, then series ID, then rows in the sync."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A team builds a time series property on their Pump object type."
+    },
+    {
+      "v": "n",
+      "t": "The chart is blank for every pump, and there is no error. What is the first thing you check?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Whether the series ID in the pump's backing dataset exactly matches the series ID in the sync. A small format difference, like a prefix or a case change, is enough to break the link."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now, when should something not be a time series?"
+    },
+    {
+      "v": "l",
+      "t": "I have an invoice table with an invoice date. Is that a time series?"
+    },
+    {
+      "v": "n",
+      "t": "No. A date on a record is just a date property."
+    },
+    {
+      "v": "n",
+      "t": "A time series is for many readings per object. If each contract has one award date, that is an ordinary property, modeled in Ontology Manager, and analyzed in Contour or Object Explorer."
+    },
+    {
+      "v": "n",
+      "t": "Two more boundaries. For moving things with latitude and longitude, the docs note a geotemporal series may fit better, and that belongs with the Map app."
+    },
+    {
+      "v": "n",
+      "t": "And the catalog is not where you chart. You read and chart series in Quiver, Workshop or Vertex."
+    },
+    {
+      "v": "n",
+      "t": "And one modelling habit from the Ontology design chapter. Model the pump as the object and attach its readings as a time series property."
+    },
+    {
+      "v": "n",
+      "t": "Do not make thousands of reading objects. Create an event object, like an alert or a work order, only when a reading crosses into something a person must decide."
+    },
+    {
+      "v": "l",
+      "t": "Anything else that bites people in production?"
+    },
+    {
+      "v": "n",
+      "t": "A few cautions, briefly. Keep all values for one series ID in one sync. Leave \"build on input update\" switched on so syncs stay current, and watch their builds like any other pipeline."
+    },
+    {
+      "v": "n",
+      "t": "A sync inherits the markings of its input dataset, so viewers need access to every backing sync. If a pipeline created the sync, change the pipeline, not the mappings in the catalog, or the pipeline overwrites you. And categorical series have a limit of ten thousand unique values."
+    },
+    {
+      "v": "n",
+      "t": "Past it, the series errors."
+    },
+    {
+      "v": "n",
+      "t": "Back to the air carrier. Analysts keep asking how obligations on each CVN-79 contract moved month by month. The data engineer shapes the public contract transaction records into a sync: series ID is the contract plus the measure, the timestamp is the action date, the value is the obligated amount."
+    },
+    {
+      "v": "n",
+      "t": "He adds a series ID column to the Contract object's backing data, creates the sync in the catalog, and the Contract gets an obligations property. An analyst then saves one derived series, cumulative obligations, and every contract has it."
+    },
+    {
+      "v": "l",
+      "t": "So the series replaces the ledger tie-out?"
+    },
+    {
+      "v": "n",
+      "t": "No, and the source is explicit about it. This is practice advice: keep the authoritative tie-outs, exact to the cent, in the ledger datasets. The series is for reading trends, not for reconciliation."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions."
+    },
+    {
+      "v": "n",
+      "t": "Question one. What three numbers do you use to judge each extraction strategy in Document Intelligence?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Quality score, execution time, and tokens."
+    },
+    {
+      "v": "n",
+      "t": "Question two. What does deploying the winning strategy produce?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A Python transforms repository that repeats the exact tested strategy on every new document."
+    },
+    {
+      "v": "n",
+      "t": "Question three. What are the three columns of a time series sync?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Series ID, timestamp and value."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from the last chapter. Your schedule run says Succeeded, but the page dataset has not changed since Monday. What does Succeeded actually prove?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Only that a build started. To know if data is fresh, check freshness on the data's own timestamp, and open Builds to see what ran."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from the lobby. Why does Foundry ask you to land raw data as it is, without cleaning it first?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "So every transformation happens inside the platform, versioned and traceable in lineage. Anything done before ingestion is invisible."
+    },
+    {
+      "v": "n",
+      "t": "And now the opening question. Forty thousand pages, some crisp, some scanned with hand-drawn tables. How do you choose the extraction method before writing any pipeline?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "You load a representative sample, including the hardest scans and tables, into Document Intelligence. You run several strategies on the same pages. You compare quality, time and tokens, multiply the cost by the full archive, have a person spot-check the scores, then deploy the winner as a Python transform."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here are the three takeaways once more, word for word."
+    },
+    {
+      "v": "n",
+      "t": "A media set holds the files; a page dataset holds one row per page, and everything later stands on it."
+    },
+    {
+      "v": "n",
+      "t": "Judge every extractor on quality, time and tokens, then deploy the winner as code."
+    },
+    {
+      "v": "n",
+      "t": "The series ID is the join key: object, then series ID, then rows in the sync."
+    },
+    {
+      "v": "n",
+      "t": "Screenshots of the Text Extraction board, Document Intelligence and the Time Series Catalog are on the site, on the Act 1 quest page and the two app pages. Next, we climb out of theory for a boss story: a manufacturer's supply chain, when a port closes."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第一部分，第四章。我们还在地下室机房。到目前为止，传送带上的原材料都是表格，也就是从源系统来的一行一行、一列一列的数据。"
+    },
+    {
+      "v": "n",
+      "t": "这一章讲两种不是以整齐表格形式到来的原材料。一种是文档，比如 PDF 和扫描件。另一种是时间序列，也就是随着时间不断产生的一长串读数。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能讲清楚：一堆 PDF 怎么变成每页一行的数据；怎么靠证据、而不是靠猜，来选文字提取的方法；以及一串读数怎么变成挂在某个对象上的序列。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。你手上大约有四万页文档。"
+    },
+    {
+      "v": "n",
+      "t": "有的是清晰的电子版 PDF，有的是褪了色的扫描件，里面还有手画的表格。在写任何管道之前，你怎么选提取方法？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，文档怎么进入机房，以及从 PDF 到页面的零代码路径。"
+    },
+    {
+      "v": "n",
+      "t": "第二，Document Intelligence，在这里你先让几种提取方法试工，再决定用谁。第三，Time Series Catalog，以及让序列显示出来的那一个关键字段。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先讲第一个观点。文档也是原材料，而且有自己专用的容器。"
+    },
+    {
+      "v": "n",
+      "t": "在 Foundry 里，一堆 PDF 或图片这样的文件，放在 media set 里，也就是媒体集。可以把媒体集想成专门放文件的档案柜，就摆在存表格的数据集旁边。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不直接把 PDF 放进普通的数据集？"
+    },
+    {
+      "v": "n",
+      "t": "因为媒体集知道自己装的是媒体文件。每个文件都有一个 media reference，也就是媒体引用。应用可以靠这个指针打开原始页面、在查看器里显示，或者把它交给模型。"
+    },
+    {
+      "v": "n",
+      "t": "下面是零代码路径，来自官方文档里的文档处理流程。先把 PDF 导入成媒体集。再把媒体集加到 Pipeline Builder 里。"
+    },
+    {
+      "v": "n",
+      "t": "用一个叫 Get Media References 的步骤。然后加一个 Text Extraction 文字提取板块。"
+    },
+    {
+      "v": "n",
+      "t": "这个板块需要媒体引用、起始页和结束页，还要你在 raw text 和 OCR 之间二选一。raw text 是直接读出文件里自带的文字。OCR 是光学字符识别，也就是从页面图像里把字认出来。"
+    },
+    {
+      "v": "n",
+      "t": "结果是一个数据集，每页一行：文档编号、页码、页面文字。这个页面数据集，是本书后面所有内容的地基，包括切块、事实、搜索和智能体。"
+    },
+    {
+      "v": "l",
+      "t": "raw text 对所有 PDF 都管用吗？"
+    },
+    {
+      "v": "n",
+      "t": "不是，这条规则值得慢慢说。raw text 只对电子生成的 PDF 有效。扫描件根本没有文字层，所以 raw text 读出来是空的。"
+    },
+    {
+      "v": "l",
+      "t": "那为了保险，全部都用 OCR 不就行了？"
+    },
+    {
+      "v": "n",
+      "t": "不一定。OCR 更慢，而且普通 OCR 可能把表格弄乱。"
+    },
+    {
+      "v": "n",
+      "t": "正确答案取决于你的文档长什么样。下一个应用，正是为这个问题而存在的。"
+    },
+    {
+      "v": "n",
+      "t": "往下讲之前，再说一个文档里提到的选项。Document Intelligence 提供两种把文档转成文字的操作。"
+    },
+    {
+      "v": "n",
+      "t": "一种读取文件里嵌入的文字。另一种能识别版面，会返回段落、标题和表格这样的块。"
+    },
+    {
+      "v": "n",
+      "t": "每种操作都有三种模式。Electronic，读取嵌入文字。Scan，使用 OCR。"
+    },
+    {
+      "v": "n",
+      "t": "Auto，逐页自动判断，会多一点点开销。输出可以是纯文本、Markdown 或 HTML。"
+    },
+    {
+      "v": "n",
+      "t": "第一个观点的要点是：媒体集存放文件，页面数据集每页一行，后面的一切都建在它上面。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个观点讲完了。下面是第二个：Document Intelligence，文档智能。"
+    },
+    {
+      "v": "n",
+      "t": "它在启动器里的全名是 AIP Document Intelligence，放在 Models 模型分区，而不是数据集成分区。它的图标是一张紫色页面，分出几条线连到小方框，意思是一份文档被拆成结构化的部分。"
+    },
+    {
+      "v": "n",
+      "t": "记忆口诀是：Document Intelligence，先让提取器试工，再雇最好的那个。"
+    },
+    {
+      "v": "n",
+      "t": "想象一间试菜厨房。雇厨师之前，你让几位厨师用同一篮食材试做。一位是 raw text，一位是 OCR，一位是能识别版面的 OCR，还有一位是视觉语言模型，也就是把页面当成图片来读的模型。"
+    },
+    {
+      "v": "n",
+      "t": "每位厨师做同一批文档。你把结果并排尝一尝。"
+    },
+    {
+      "v": "n",
+      "t": "有一位评委来打分。你还要看每位厨师花了多长时间、花了多少钱。"
+    },
+    {
+      "v": "l",
+      "t": "评委是谁？是人吗？"
+    },
+    {
+      "v": "n",
+      "t": "这个应用可以让一个大语言模型来当评委打分。生产上的建议是，仍然要有人在样本页上抽查这些分数。从来不核对的评委，不过是另一种猜测。"
+    },
+    {
+      "v": "n",
+      "t": "所以每种策略都看三个数字：质量分、执行时间，还有 token 数，token 是大模型计费的单位。"
+    },
+    {
+      "v": "n",
+      "t": "然后，雇用胜出者。部署的时候，应用会生成一个 Python transforms 代码仓库，在每一份新文档上，原样重复你测试过的那套策略。配方被写成了代码，所以生产线可以重复，也可以审查。"
+    },
+    {
+      "v": "l",
+      "t": "我不能把最佳设置直接存在应用里吗？"
+    },
+    {
+      "v": "n",
+      "t": "应用确实可以保存配置。但生产清单要求，胜出的配置必须落在生成的代码仓库里，而不能只存在你浏览器里的保存设置中。代码才是会被审查、有版本、能被调度的东西。"
+    },
+    {
+      "v": "n",
+      "t": "三个坑，一个一个说。第一，对扫描件用 raw text，结果什么有用的都读不出来。第二，只挑质量最高的策略，不看成本。"
+    },
+    {
+      "v": "n",
+      "t": "第一次全量构建之前，先把每页的 token 数乘以整个档案的页数。第三，用简单的样本测试。要把最难的页面放进测试集：扫描件、表格、手写、多栏排版。"
+    },
+    {
+      "v": "l",
+      "t": "什么时候可以不用 Document Intelligence？"
+    },
+    {
+      "v": "n",
+      "t": "如果只是在现有管道里做一次小而快的提取，Pipeline Builder 的文字提取可能就够了。如果想要一个能就文档回答问题的对话，本书后面会讲 AI 相关的应用。如果你的数据本来就是结构化表格，根本不需要文档提取。"
+    },
+    {
+      "v": "n",
+      "t": "还有一个前提。Document Intelligence 属于 AIP，所以你有没有这个功能，取决于你的 enrollment 开通了什么。"
+    },
+    {
+      "v": "n",
+      "t": "第二个观点的要点是：每种提取器都按质量、时间和 token 来评判，然后把胜出者以代码的形式部署。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一个团队选了 raw text，因为它在测试集上最快、最便宜。"
+    },
+    {
+      "v": "n",
+      "t": "到了生产环境，三分之一的页面读出来是空的。哪里出了问题？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "那些页面是扫描件，而 raw text 只对电子生成的 PDF 有效。测试集没有代表性，里面应该放进最难处理的文档类型。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "把这些放进我们的主线故事：在 Foundry 上重建 CVN-79 航母成本分析。"
+    },
+    {
+      "v": "n",
+      "t": "原来在 Databricks 上的版本，解析了三十四份公开 PDF，大约七千八百页预算展示文件和合同文件，拆成页面、表格和单元格。"
+    },
+    {
+      "v": "n",
+      "t": "在重建中，这些 PDF 先作为媒体集，落在数据源项目里。第一条管道生成每页一行。"
+    },
+    {
+      "v": "n",
+      "t": "扫描页用 raw text 读出来是空的。你要把它们记下来，而不是视而不见。"
+    },
+    {
+      "v": "n",
+      "t": "然后你挑一批样本放进 Document Intelligence。样本里要有最难看的页面：扫描的展示文件，还有密密麻麻的成本表。你对比能识别版面的 OCR 和视觉模型，把每页 token 数乘以七千八百页来核算成本，再把胜出者部署成 Python 转换。"
+    },
+    {
+      "v": "l",
+      "t": "那表格呢？也和其他内容一样，直接变成文字吗？"
+    },
+    {
+      "v": "n",
+      "t": "这是后面一个很重要的设计选择。知识产品那一章里的实践建议是：表格不是文本块。"
+    },
+    {
+      "v": "n",
+      "t": "一张表如果被切到两个块里，就会丢掉表头和单位量级。所以表格要单独存成表格和单元格记录，表格周围的文字负责讲来龙去脉。"
+    },
+    {
+      "v": "n",
+      "t": "这部分我们会在第二部分、也就是一楼，好好搭建。现在只要记住，机房的任务，是产出干净的页面和干净的表格，并且每一页都能追溯到它的文档。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个观点讲完了。下面是第三个：时间序列，以及 Time Series Catalog，时间序列目录。"
+    },
+    {
+      "v": "l",
+      "t": "到底什么才算时间序列？"
+    },
+    {
+      "v": "n",
+      "t": "它是某一个东西随时间产生的一长串读数。比如一台泵每秒的振动，每小时的产量，或者在我们的故事里，一份合同每个月的债务额。"
+    },
+    {
+      "v": "n",
+      "t": "记忆口诀是：Time Series Catalog 是每个传感器的索引卡抽屉。"
+    },
+    {
+      "v": "n",
+      "t": "想象一座测量仪器图书馆。每台仪器把读数写在一条长长的纸带上。"
+    },
+    {
+      "v": "n",
+      "t": "所有纸带存放在一个快速档案库里。每台仪器还有一张索引卡，放在它所属的那个东西的架子上。"
+    },
+    {
+      "v": "n",
+      "t": "在启动器里，它放在数据集成分区。图标是一本封面画着波形的蓝色书，意思是信号目录。"
+    },
+    {
+      "v": "n",
+      "t": "一个时间序列要能用，需要两部分。第一部分是 time series sync，时间序列同步，也就是那个快速档案库。它有三列：序列编号、时间戳、数值。"
+    },
+    {
+      "v": "n",
+      "t": "第二部分是时间序列对象类型。也就是一个对象，比如一台泵或一份合同，它身上带着一个时间序列属性。这个属性就是那张指向纸带的索引卡。"
+    },
+    {
+      "v": "l",
+      "t": "索引卡怎么知道哪条纸带是自己的？"
+    },
+    {
+      "v": "n",
+      "t": "靠序列编号，也就是 series ID。它是连接的钥匙。"
+    },
+    {
+      "v": "n",
+      "t": "对象的底层数据里有一列序列编号，同步里的行也有同样的序列编号。两边完全一致，属性里才会填上读数。"
+    },
+    {
+      "v": "n",
+      "t": "这就引出了头号陷阱。如果对象上的序列编号和同步里的序列编号不完全一致，属性就什么都不显示。不报错，只是一张空图。"
+    },
+    {
+      "v": "n",
+      "t": "第三个功能值得了解：derived series，派生序列。派生序列是一个公式，比如滚动平均，或者两个传感器之间的差值。保存一次，每个对象都会实时算出来。"
+    },
+    {
+      "v": "n",
+      "t": "第三个观点的要点是：序列编号就是连接钥匙，从对象，到序列编号，再到同步里的行。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一个团队给 Pump 泵对象类型加了时间序列属性。"
+    },
+    {
+      "v": "n",
+      "t": "每台泵的图都是空的，也没有任何报错。你第一件事查什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "查泵的底层数据集里的序列编号，是否和同步里的序列编号完全一致。哪怕只是多了一个前缀，或者大小写不同，都足以让连接断掉。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "那么，什么时候不该用时间序列？"
+    },
+    {
+      "v": "l",
+      "t": "我有一张发票表，上面有开票日期。这算时间序列吗？"
+    },
+    {
+      "v": "n",
+      "t": "不算。记录上的一个日期，就是一个普通的日期属性。"
+    },
+    {
+      "v": "n",
+      "t": "时间序列是给一个对象的很多次读数用的。如果每份合同只有一个授予日期，那就是普通属性，在 Ontology Manager 里建模，在 Contour 或 Object Explorer 里分析。"
+    },
+    {
+      "v": "n",
+      "t": "还有两条边界。对于带经纬度的移动物体，文档提到地理时间序列可能更合适，这属于 Map 地图应用。"
+    },
+    {
+      "v": "n",
+      "t": "另外，目录不是画图的地方。读序列、画图，要在 Quiver、Workshop 或 Vertex 里做。"
+    },
+    {
+      "v": "n",
+      "t": "还有一个来自本体设计那一章的建模习惯。把泵建成对象，把它的读数作为时间序列属性挂上去。"
+    },
+    {
+      "v": "n",
+      "t": "不要建几千个读数对象。只有当某个读数越过了界限、需要人来做决定时，才创建一个事件对象，比如一条告警或一张工单。"
+    },
+    {
+      "v": "l",
+      "t": "生产环境里还有什么容易踩的坑？"
+    },
+    {
+      "v": "n",
+      "t": "简单说几条。同一个序列编号的所有数值，放在同一个同步里。保持输入更新就构建的选项开启，让同步保持最新，并像对待其他管道一样盯着它们的 build。"
+    },
+    {
+      "v": "n",
+      "t": "同步会继承输入数据集的标记，所以查看者需要拥有每一个底层同步的访问权。如果同步是管道创建的，就去改管道，而不要在目录里改映射，否则管道下次运行会把你的修改覆盖掉。分类序列有一万个不同取值的上限，超过就会出错。"
+    },
+    {
+      "v": "n",
+      "t": "回到航母项目。分析师总在问：每一份 CVN-79 合同的债务额，每个月是怎么变化的？数据工程师把公开的合同交易记录整理成一个同步：序列编号是合同号加上度量名称，时间戳是交易日期，数值是债务金额。"
+    },
+    {
+      "v": "n",
+      "t": "他在 Contract 合同对象的底层数据里加上序列编号这一列，在目录里创建同步，于是每份合同都有了一个债务额属性。接着，一位分析师保存了一个派生序列，叫累计债务额，每份合同就都有了它。"
+    },
+    {
+      "v": "l",
+      "t": "那这个序列能代替账本的对账吗？"
+    },
+    {
+      "v": "n",
+      "t": "不能，资料里写得很明确。这是一条实践建议：权威的对账结果，精确到分的那种，要留在账本数据集里。序列是用来看趋势的，不是用来对账的。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。在 Document Intelligence 里，你用哪三个数字来评判每一种提取策略？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "质量分、执行时间和 token 数。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。部署胜出的策略，会产出什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "一个 Python transforms 代码仓库，在每一份新文档上原样重复测试过的策略。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。时间序列同步的三列是什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "序列编号、时间戳、数值。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自上一章。你的调度显示 Succeeded，可页面数据集从周一起就没变过。Succeeded 到底证明了什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "只证明一次 build 启动了。要知道数据新不新，要按数据自己的时间戳去查新鲜度，再打开 Builds 看看到底跑了什么。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自大堂部分。为什么 Foundry 要求你按原样落地原始数据，而不是先清洗？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "这样每一次转换都发生在平台里面，有版本，能在血缘里追溯。进平台之前做的任何处理，都是看不见的。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。四万页文档，有的清晰，有的是带手画表格的扫描件。在写任何管道之前，你怎么选提取方法？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "挑一批有代表性的样本放进 Document Intelligence，里面一定要有最难的扫描件和表格。在同样的页面上跑几种策略，对比质量、时间和 token，把成本乘以整个档案的规模，请人抽查评分，然后把胜出者部署成 Python 转换。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后，把三个要点原样再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "媒体集存放文件，页面数据集每页一行，后面的一切都建在它上面。"
+    },
+    {
+      "v": "n",
+      "t": "每种提取器都按质量、时间和 token 来评判，然后把胜出者以代码的形式部署。"
+    },
+    {
+      "v": "n",
+      "t": "序列编号就是连接钥匙，从对象，到序列编号，再到同步里的行。"
+    },
+    {
+      "v": "n",
+      "t": "文字提取板块、Document Intelligence 和时间序列目录的截图，都在网站的第一幕任务页面和这两个应用的页面上。下一章，我们走出理论，进入一个关卡故事：当一个港口关闭时，一家制造商的供应链会怎样。"
+    }
+  ]
+}

@@ -1,0 +1,544 @@
+{
+  "id": "06-L",
+  "part": "a6",
+  "order": 41,
+  "kind": "labs",
+  "title": {
+    "en": "Model labs talked through",
+    "zh": "模型实验，边听边讲"
+  },
+  "covers": [
+    "labs:a6"
+  ],
+  "companion": "/quest/a6/",
+  "en": [
+    {
+      "v": "n",
+      "t": "These are the Act Six labs, talked through before you do them. We are in the lab at the back of the building, the observatory. Here you choose and govern the models the evidence product depends on, and you show the evidence for every choice."
+    },
+    {
+      "v": "n",
+      "t": "One caveat up front. Several of these tools depend on your enrollment: AIP Document Intelligence, Model Studio, and which language models are enabled. If one is missing, note it, and do the rest."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A nightly job that calls a language model fails on three nights out of four with model unavailable errors."
+    },
+    {
+      "v": "n",
+      "t": "Nothing in the job changed. What do you check?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for four labs. First, picking a document extraction strategy by evidence. Second, training a forecast in Model Studio."
+    },
+    {
+      "v": "n",
+      "t": "Third, judging candidates in a Modeling Objective. Fourth, choosing the language model behind the fact proposer from eval results."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab one, about ninety minutes. AIP Document Intelligence: pick an extraction strategy by evidence."
+    },
+    {
+      "v": "n",
+      "t": "Back in Act One, raw text extraction failed on some pages. Dense budget tables and scans came out scrambled. This lab fixes that, with a bake-off."
+    },
+    {
+      "v": "n",
+      "t": "Build a small media set of five to ten of your hardest pages: ruled budget tables, a multi-column page, and one scanned page. Open it in Document Intelligence."
+    },
+    {
+      "v": "n",
+      "t": "On the Configuration tab, run the traditional strategies: raw text, optical character recognition, called OCR, and layout-aware OCR. Then run a generative AI strategy, with Preprocess document turned on, if it is available."
+    },
+    {
+      "v": "n",
+      "t": "Now the slow part, and the important one. On the Extraction result tab, compare each table against the printed page, digit for digit. If Evaluate results is available, note the score, the time and the tokens for each strategy."
+    },
+    {
+      "v": "n",
+      "t": "Then preview Chunk on the winner, and on the Deployment tab choose Create transform repository."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. A comparison table covering at least two strategies, with digit errors, time and tokens."
+    },
+    {
+      "v": "n",
+      "t": "A chosen strategy with the fewest digit errors on tables, or a note explaining the trade-off. And a generated transforms repository in your folder."
+    },
+    {
+      "v": "l",
+      "t": "Why count digit errors, if the AI strategy gets a better overall score?"
+    },
+    {
+      "v": "n",
+      "t": "Because in this product, one wrong digit in a budget table is a wrong fact. A strategy can read prose beautifully and still drop a decimal. Judge it on the pages and the digits that matter to you."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway for lab one. Choose the extraction strategy by digit errors on your hardest pages, not by habit."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab two, about ninety minutes. Model Studio: forecast monthly obligations."
+    },
+    {
+      "v": "n",
+      "t": "The goal is the workflow, not accuracy. You will train a model without writing training code, read its experiment, and know where the model asset lives."
+    },
+    {
+      "v": "n",
+      "t": "First, in Pipeline Builder, aggregate your clean contract actions to one row per month, with the total obligation. Then, in a models folder, create a new Model Studio and choose Time series forecasting."
+    },
+    {
+      "v": "n",
+      "t": "On the Inputs step, map the monthly dataset, the time column and the target column. Keep the default training configuration, set where the output model goes, and launch."
+    },
+    {
+      "v": "n",
+      "t": "When the run finishes, open the experiment and record the metrics. Then change one parameter, launch again, and compare the two runs on the home page."
+    },
+    {
+      "v": "n",
+      "t": "Done means: two training runs exist with different configuration versions; you can name the metric you used and which run was better; and the model asset sits in your models folder."
+    },
+    {
+      "v": "n",
+      "t": "What usually goes wrong? Two things. First, the test data."
+    },
+    {
+      "v": "n",
+      "t": "If you map no test set, twenty percent of the training data is held out automatically. For a forecast, map the most recent months instead, because time order matters."
+    },
+    {
+      "v": "n",
+      "t": "Second, markings. Remember the on-call incident where planners lost the forecast."
+    },
+    {
+      "v": "n",
+      "t": "A new feature came from a Commercial Sensitive dataset, and the marking flowed onto the model and its predictions. Before adding any feature, ask who must see the output."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. You change one parameter and retrain, but the data also refreshed overnight. Can you blame the metric change on your parameter alone?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Not with certainty. A run always uses the latest configuration, and the same configuration can still give a different model when the input data changes. Compare runs on the same data before you credit the parameter."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway for lab two. Map the test period on purpose, and treat every new feature as a new access requirement."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab three, about an hour. A Modeling Objective: judge candidates the same way."
+    },
+    {
+      "v": "n",
+      "t": "One model is a guess. An objective is a governed process. In the models folder, create a new Modeling Objective, and name it after the problem, not after a model."
+    },
+    {
+      "v": "n",
+      "t": "Write the brief in its header: the goal, the data, the target variable, and how success is measured. From each model's page, submit it to the objective, with a clear submission name and an owner."
+    },
+    {
+      "v": "n",
+      "t": "Configure automatic evaluation on a held-out period, and add one check, such as an error ceiling. Compare the submissions, and set up a batch deployment for the one that passes."
+    },
+    {
+      "v": "n",
+      "t": "Done means: both submissions are evaluated on the same data and metric; the check visibly passes or fails for each; and a batch deployment writes an output dataset."
+    },
+    {
+      "v": "l",
+      "t": "Isn't this overkill for a learning exercise with two models?"
+    },
+    {
+      "v": "n",
+      "t": "It is the point of the exercise. Six months from now, someone will ask which model produced last quarter's numbers and who approved it. The objective answers that after you have left the project."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway for lab three. Same data, same metric, a check, then deploy."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab four, about forty-five minutes. Choose the language model for the fact proposer by eval results."
+    },
+    {
+      "v": "n",
+      "t": "Open Model Catalog and list the language models available to you, with any deprecation notices. Pick two candidates your organization allows for this data."
+    },
+    {
+      "v": "n",
+      "t": "Save a version of your Logic function with each model, or compare published versions. Run your Act Five eval suite on both, with at least three iterations each, and compare the runs."
+    },
+    {
+      "v": "n",
+      "t": "Then write a five-line model decision record: the candidates, their pass rates, the time per run, your choice, and a review date. Done means both models ran the same suite with the same iterations, the record names a review date and the chosen model's lifecycle status, and the Logic function now uses the chosen model."
+    },
+    {
+      "v": "n",
+      "t": "What goes wrong here is on the on-call page. In one incident, a triage function's output fields were renamed overnight, though nobody had published a new version."
+    },
+    {
+      "v": "n",
+      "t": "The model behind it was in the experimental stage, and the provider had updated it. Production belongs on stable models, with typed outputs."
+    },
+    {
+      "v": "n",
+      "t": "In the other, a nightly extraction job failed at random. Every failure fell inside a published brownout window, because the model was deprecated and its migration date had passed."
+    },
+    {
+      "v": "n",
+      "t": "Retries only postpone it. Check Upgrade Assistant, migrate to the recommended stable replacement, and run your labelled examples against it first."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why does the decision record need a review date?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because models move through lifecycle stages and get deprecated. The review date makes someone recheck the choice before a brownout makes the decision for you."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway for lab four. Pick the model by eval evidence, prefer stable, and write down when to look again."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "A short recall. Question one. In lab one, what is the deciding measure between extraction strategies?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Digit errors on your hardest table pages, with time and tokens as the trade-off."
+    },
+    {
+      "v": "n",
+      "t": "Question two, from Part Five. Your eval pass rate falls from ninety-four to seventy-one percent after a prompt rewrite."
+    },
+    {
+      "v": "n",
+      "t": "The author calls it noise. What do you do?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Treat it as evidence. Repeat the runs and diff against the accepted run before releasing."
+    },
+    {
+      "v": "n",
+      "t": "And the opening question. A nightly language model job fails on three nights out of four, and nothing changed."
+    },
+    {
+      "v": "n",
+      "t": "Check Upgrade Assistant: failures that match published windows are a deprecation brownout. Migrate with an evaluation."
+    },
+    {
+      "v": "n",
+      "t": "The four takeaways once more. Choose the extraction strategy by digit errors on your hardest pages, not by habit. Map the test period on purpose, and treat every new feature as a new access requirement."
+    },
+    {
+      "v": "n",
+      "t": "Same data, same metric, a check, then deploy. Pick the model by eval evidence, prefer stable, and write down when to look again."
+    },
+    {
+      "v": "n",
+      "t": "The steps and evidence boxes are on the site, on the Act 6 quest page. Then come back for the recall round."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "这是第六幕的实验，在你动手之前先边听边讲一遍。我们在大楼后面的实验室，也就是“观测站”。在这里，你要挑选并治理证据产品所依赖的模型，并且为每个选择拿出证据。"
+    },
+    {
+      "v": "n",
+      "t": "先说一个前提。这里有几个工具是否可用，取决于你的环境：AIP Document Intelligence、Model Studio，以及开通了哪些大模型。缺了哪个，就记下来，其余照做。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一个调用大模型的夜间任务，四个晚上有三个晚上报“模型不可用”而失败。"
+    },
+    {
+      "v": "n",
+      "t": "任务本身什么都没改。你该查什么？"
+    },
+    {
+      "v": "n",
+      "t": "请留意四个实验。第一，靠证据挑选文档提取策略。第二，在 Model Studio 里训练一个预测模型。"
+    },
+    {
+      "v": "n",
+      "t": "第三，在建模目标里评判候选模型。第四，根据评估结果，为事实提议器挑选背后的大模型。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验一，大约九十分钟。AIP Document Intelligence：靠证据挑选提取策略。"
+    },
+    {
+      "v": "n",
+      "t": "在第一幕里，原始文本提取在一些页面上失败了。密密麻麻的预算表和扫描页，提出来乱成一团。这个实验用一场比拼来解决它。"
+    },
+    {
+      "v": "n",
+      "t": "用五到十页最难的页面建一个小的 media set：带表格线的预算表、一页多栏排版，再加一页扫描件。在 Document Intelligence 里打开它。"
+    },
+    {
+      "v": "n",
+      "t": "在 Configuration 页签上，先跑传统策略：原始文本、光学字符识别也就是 OCR，以及版面感知 OCR。如果有的话，再跑一个生成式 AI 策略，并打开 Preprocess document。"
+    },
+    {
+      "v": "n",
+      "t": "接下来是慢活，也是最要紧的活。在 Extraction result 页签上，把每张表和印刷页面逐位数字对照。如果有 Evaluate results，就记下每种策略的得分、耗时和 token 数。"
+    },
+    {
+      "v": "n",
+      "t": "然后在胜出的策略上预览 Chunk，再到 Deployment 页签选择 Create transform repository。"
+    },
+    {
+      "v": "n",
+      "t": "做完是这个样子：一张对比表，至少覆盖两种策略，列出数字错误、耗时和 token。选定的策略在表格上的数字错误最少，或者附一段说明讲清取舍。你的文件夹里出现一个自动生成的转换仓库。"
+    },
+    {
+      "v": "l",
+      "t": "如果 AI 策略的总分更高，为什么还要数数字错误？"
+    },
+    {
+      "v": "n",
+      "t": "因为在这个产品里，预算表上错一个数字，就是一个错误的事实。一个策略可以把正文读得很漂亮，却照样丢掉一个小数点。要拿对你真正重要的页面和数字来评判它。"
+    },
+    {
+      "v": "n",
+      "t": "实验一的要点是：按最难页面上的数字错误来选提取策略，而不是凭习惯。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验二，大约九十分钟。Model Studio：预测每月的合同义务金额。"
+    },
+    {
+      "v": "n",
+      "t": "目标是走通流程，而不是追求准确率。你要在不写训练代码的情况下训练一个模型，读懂它的实验记录，并知道模型资产放在哪里。"
+    },
+    {
+      "v": "n",
+      "t": "先在 Pipeline Builder 里，把清洗好的合同动作汇总成每月一行，带上当月义务总额。然后在一个模型文件夹里，新建一个 Model Studio，选择 Time series forecasting。"
+    },
+    {
+      "v": "n",
+      "t": "在 Inputs 这一步，映射月度数据集、时间列和目标列。保留默认的训练配置，设好输出模型的位置，然后启动。"
+    },
+    {
+      "v": "n",
+      "t": "训练跑完后，打开实验，记下指标。然后改一个参数，再跑一次，在首页上比较两次运行。"
+    },
+    {
+      "v": "n",
+      "t": "做完的标准是：有两次训练运行，配置版本不同；你说得出用的是哪个指标、哪一次更好；模型资产就在你的模型文件夹里。"
+    },
+    {
+      "v": "n",
+      "t": "通常会在哪里出错？两处。第一，测试数据。"
+    },
+    {
+      "v": "n",
+      "t": "如果你没有映射测试集，系统会自动留出百分之二十的训练数据。做预测时，要改为映射最近几个月，因为时间顺序很重要。"
+    },
+    {
+      "v": "n",
+      "t": "第二，标记。还记得那个计划员看不到预测的值班事故吗？"
+    },
+    {
+      "v": "n",
+      "t": "一个新特征来自带“商业敏感”标记的数据集，这个标记就流到了模型和它的预测上。加任何特征之前，先问一句：谁必须看到输出？"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。你改了一个参数后重新训练，可数据也在昨晚刷新了。指标的变化能全算在这个参数头上吗？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "不能肯定。每次运行都用最新的配置，而即使配置不变，输入数据变了，训练出的模型也会不同。要在同样的数据上比较两次运行，才能把功劳记给这个参数。"
+    },
+    {
+      "v": "n",
+      "t": "实验二的要点是：有意识地指定测试时段，并把每一个新特征都当作一项新的访问要求。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验三，大约一个小时。建模目标：用同样的方式评判候选模型。"
+    },
+    {
+      "v": "n",
+      "t": "一个模型只是一次猜测。一个建模目标，是一套受治理的流程。在模型文件夹里新建一个建模目标，按问题来命名，而不是按某个模型。"
+    },
+    {
+      "v": "n",
+      "t": "在它的标题区写好简介：目标、数据、目标变量，以及怎样衡量成功。从每个模型的页面，把它提交到这个建模目标，写清提交名称和负责人。"
+    },
+    {
+      "v": "n",
+      "t": "在一段留出的时间上配置自动评估，再加一条检查，比如误差上限。比较各个提交，为通过检查的那个设置批量部署。"
+    },
+    {
+      "v": "n",
+      "t": "做完的标准是：两个提交在同样的数据和指标上完成评估；检查项对每个提交是通过还是失败，一目了然；有一个批量部署在写出输出数据集。"
+    },
+    {
+      "v": "l",
+      "t": "就两个模型的练习，搞这么正式不是小题大做吗？"
+    },
+    {
+      "v": "n",
+      "t": "这恰恰是练习的目的。半年后，会有人问：上个季度的数字是哪个模型算的？"
+    },
+    {
+      "v": "n",
+      "t": "谁批准的？你离开项目以后，建模目标还能回答这个问题。"
+    },
+    {
+      "v": "n",
+      "t": "实验三的要点是：同样的数据，同样的指标，一条检查，然后部署。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验四，大约四十五分钟。根据评估结果，为事实提议器挑选大模型。"
+    },
+    {
+      "v": "n",
+      "t": "打开 Model Catalog，列出你能用的大模型，以及所有弃用通知。挑两个你们组织允许用于这类数据的候选。"
+    },
+    {
+      "v": "n",
+      "t": "为每个模型各保存一个 Logic 函数版本，或者比较已发布的版本。在两者上运行你第五幕的评估套件，每个至少迭代三次，然后比较结果。"
+    },
+    {
+      "v": "n",
+      "t": "然后写一份五行的模型决策记录：候选模型、各自通过率、每次运行耗时、你的选择，以及复查日期。做完的标准是：两个模型跑了同一套评估、迭代次数相同；记录里写了复查日期和所选模型的生命周期状态；Logic 函数现在用的是选中的模型。"
+    },
+    {
+      "v": "n",
+      "t": "这里会出的错，都在值班页上。一个事故里，分诊函数输出的字段一夜之间被改了名，可谁也没发布过新版本。"
+    },
+    {
+      "v": "n",
+      "t": "原来它背后的模型处于实验阶段，供应商更新了它。生产环境应该用稳定阶段的模型，并且输出要有类型。"
+    },
+    {
+      "v": "n",
+      "t": "另一个事故里，一个夜间提取任务随机失败。每次失败都落在一个已公布的限流降级窗口里，因为这个模型已被弃用，迁移截止日期也过了。"
+    },
+    {
+      "v": "n",
+      "t": "重试只是往后拖。去查 Upgrade Assistant，迁移到推荐的稳定替代模型，先用你已标注的样例跑一遍。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。为什么决策记录需要一个复查日期？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为模型会经历不同的生命周期阶段，也会被弃用。有了复查日期，就有人会在限流降级替你做决定之前，重新检查这个选择。"
+    },
+    {
+      "v": "n",
+      "t": "实验四的要点是：靠评估证据挑模型，优先选稳定阶段的，并写下什么时候再看一次。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "一个简短的回顾。第一题。在实验一里，决定选哪种提取策略的关键指标是什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "最难的表格页面上的数字错误，再用耗时和 token 来权衡。"
+    },
+    {
+      "v": "n",
+      "t": "第二题，来自第五部分。改写提示词之后，评估通过率从百分之九十四掉到了七十一。"
+    },
+    {
+      "v": "n",
+      "t": "作者说这是噪声。你怎么办？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "把它当作证据。先重复运行，再和之前认可的那次结果逐项对比，然后才能谈发布。"
+    },
+    {
+      "v": "n",
+      "t": "再回到开头的问题。一个调用大模型的夜间任务，四晚有三晚失败，而什么都没改。"
+    },
+    {
+      "v": "n",
+      "t": "去查 Upgrade Assistant：和已公布窗口吻合的失败，就是弃用前的限流降级。带着评估去迁移。"
+    },
+    {
+      "v": "n",
+      "t": "四个要点再说一遍。按最难页面上的数字错误来选提取策略，而不是凭习惯。有意识地指定测试时段，并把每一个新特征都当作一项新的访问要求。"
+    },
+    {
+      "v": "n",
+      "t": "同样的数据，同样的指标，一条检查，然后部署。靠评估证据挑模型，优先选稳定阶段的，并写下什么时候再看一次。"
+    },
+    {
+      "v": "n",
+      "t": "具体步骤和证据框都在网站的第六幕任务页上。做完再回来听回顾环节。"
+    }
+  ]
+}

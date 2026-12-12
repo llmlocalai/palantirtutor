@@ -1,0 +1,892 @@
+{
+ "id": "04-03",
+ "part": "a4",
+ "order": 27,
+ "kind": "chapter",
+ "title": {
+  "en": "Analysis: asking questions of the Ontology",
+  "zh": "分析：向 Ontology 提问"
+ },
+ "covers": [
+  "p07"
+ ],
+ "companion": "/quest/a4/",
+ "en": [
+  {
+   "v": "n",
+   "t": "We stay on the second floor, but we cross the hall. The offices were for doing work. This half is the analysts' studio, where people ask questions of the data."
+  },
+  {
+   "v": "n",
+   "t": "By the end of this chapter, you can pick the right analysis tool for a question in a few seconds, and explain how an analysis can end in a real decision instead of a slide."
+  },
+  {
+   "v": "n",
+   "t": "Hold this question. In the air carrier rebuild, an analyst brings you two questions. First, total contract obligations by fiscal year, from a big cleaned contract table that is not in the Ontology."
+  },
+  {
+   "v": "n",
+   "t": "Second, how the ship's total cost estimate changed from one budget version to the next, using the Fact objects. Which tool for each, and why?"
+  },
+  {
+   "v": "n",
+   "t": "Listen for three things. First, the two questions you ask before opening any tool. Second, the tools themselves, in three neighbourhoods: table land, object land, and the last mile."
+  },
+  {
+   "v": "n",
+   "t": "Third, the loop that turns analysis into action."
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "The first idea: ask two questions before you open anything."
+  },
+  {
+   "v": "n",
+   "t": "Think of a carpenter. She does not own one cutting tool. She owns a table saw for long boards, a jigsaw for curves and a chisel for fine detail."
+  },
+  {
+   "v": "n",
+   "t": "Foundry's analysis suite works the same way. It is a family of tools, not one business intelligence product."
+  },
+  {
+   "v": "n",
+   "t": "The first question is the most useful one. Is my data a table, or a set of objects?"
+  },
+  {
+   "v": "n",
+   "t": "If it is a raw or curated dataset that is not mapped to the Ontology, or it is very large, you are in table land. If it is modeled in the Ontology as object types with links, you are in object land. The tools there understand links, so you never write a join or hunt for a key."
+  },
+  {
+   "v": "n",
+   "t": "The second question: who will consume the answer, and how? A one-off answer for yourself, a dashboard for a team, a monthly report, a spreadsheet model, or a chart inside a Workshop app. Each points to a different tool."
+  },
+  {
+   "v": "n",
+   "t": "And one idea makes Foundry different from a classic dashboard stack. Analysis here is designed to go beyond read-only. Results can become new datasets or object sets, and several tools can run actions that write a decision back into the Ontology."
+  },
+  {
+   "v": "n",
+   "t": "Where the carpenter picture stops working: in a real workshop each tool is separate. Here, the tools share the same data, permissions and lineage, so you can start in one and continue in another without exporting files."
+  },
+  {
+   "v": "n",
+   "t": "The takeaway for this section. First ask: is my data a table or a set of objects?"
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "The second idea is the tools. We start in table land, with one tool: Contour."
+  },
+  {
+   "v": "n",
+   "t": "Contour's hook is: a spreadsheet that records its recipe. Imagine a huge, patient spreadsheet that never runs out of rows, where every step is a recipe card, in order, top to bottom. \"Start with all contract actions."
+  },
+  {
+   "v": "n",
+   "t": "Keep only this program. Sum by fiscal year. Draw a bar chart.\""
+  },
+  {
+   "v": "n",
+   "t": "In Contour that chain is called an analytical path, and each step is a board. Change a board, and everything below it re-runs. Anyone can read the path top to bottom and see exactly how a number was made."
+  },
+  {
+   "v": "n",
+   "t": "In the launcher, Contour sits in the Analytics and Operations section. Its icon is orange stacked bars narrowing like a funnel: filter big data step by step."
+  },
+  {
+   "v": "l",
+   "t": "So what can I actually do in a path?"
+  },
+  {
+   "v": "n",
+   "t": "Filter, join, pivot and chart without code. Use parameters, so a viewer can switch region or year without rebuilding anything. Build interactive dashboards."
+  },
+  {
+   "v": "n",
+   "t": "Save the result as a new dataset other tools can use. And use an expression language for harder calculations."
+  },
+  {
+   "v": "l",
+   "t": "And when is Contour the default, rather than an object tool?"
+  },
+  {
+   "v": "n",
+   "t": "When some of the data is not in the Ontology, when the tables are very large, or when the answer should become a dataset. The docs give examples of scale, like joins on more than a hundred thousand objects, or aggregations over fifty thousand rows, where object tools may be slower or capped."
+  },
+  {
+   "v": "n",
+   "t": "A typical journey goes like this. An analyst prototypes a new metric in Contour and shares a dashboard for feedback. Once the logic is agreed, a data engineer moves it into Pipeline Builder or Code Repositories, so it runs on a schedule with health checks."
+  },
+  {
+   "v": "l",
+   "t": "But the Contour path already saves a dataset every day. Why rebuild it? Isn't that the pipeline?"
+  },
+  {
+   "v": "n",
+   "t": "That is the trap. A saved Contour dataset has no schedule discipline, no review and no health checks around it. Once others depend on the logic, rebuild it as a real pipeline down in the basement."
+  },
+  {
+   "v": "n",
+   "t": "A saved Contour dataset is a prototype, not a pipeline."
+  },
+  {
+   "v": "n",
+   "t": "Pause and answer. A dataset of fuel purchases has never been modeled as objects. It has tens of millions of rows."
+  },
+  {
+   "v": "n",
+   "t": "You need a join and a pivot. Which tool?"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Contour. The data is a table, not objects, and it is large. And if the answer should be shared, Contour can save it as a new dataset."
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "Now we walk into object land. Three tools live here, and one picture helps."
+  },
+  {
+   "v": "n",
+   "t": "If Contour is a spreadsheet, the object tools are a city map. You do not look up row four thousand of the roads table. You click a street, see the buildings on it, and walk to the next street."
+  },
+  {
+   "v": "n",
+   "t": "Links between object types are the roads."
+  },
+  {
+   "v": "n",
+   "t": "The first object tool is Object Explorer. Its hook is: a search engine for your business. Think of an online shopping site for your organization's things."
+  },
+  {
+   "v": "n",
+   "t": "Type a keyword, tick filters on the left, see charts of what you found, and click one result for its full page."
+  },
+  {
+   "v": "n",
+   "t": "Object Explorer is the front door of the Ontology. It needs almost no setup, and it suits less technical users. From a result set you can compare sets, export them, open them in Quiver, or run a bulk action on all of them."
+  },
+  {
+   "v": "n",
+   "t": "Use it when you do not yet know what data exists, or you need to find one thing."
+  },
+  {
+   "v": "l",
+   "t": "And when I already know which objects matter, and want to dig?"
+  },
+  {
+   "v": "n",
+   "t": "Then the second tool, Insight. Its hook is: a detective's evidence board for objects. You start with a set, pin a filter, follow a string to linked objects, group and count."
+  },
+  {
+   "v": "n",
+   "t": "Every pin and string stays on the board in order, with a count at every step."
+  },
+  {
+   "v": "n",
+   "t": "The docs describe Insight as a Contour-style analysis experience on the Ontology. It can combine sets with union, intersection and subtraction, and it can create or update objects from results through actions."
+  },
+  {
+   "v": "n",
+   "t": "The third is Quiver. Its hook is: a lab bench wired to the Ontology. Pick a turbine, and its sensors, its maintenance history and its wind farm are one click away."
+  },
+  {
+   "v": "n",
+   "t": "Quiver is the multimodal workbench for objects and time series. It has a time series library with signal-processing functions, so it is the natural home for sensor and equipment data. Its dashboards embed in Workshop apps, its charts embed in Notepad documents, and it can write decisions back through actions."
+  },
+  {
+   "v": "n",
+   "t": "Here is the rule of thumb, worth saying slowly. Find in Object Explorer. Investigate relationships in Insight."
+  },
+  {
+   "v": "n",
+   "t": "Analyze time series, or build an object dashboard, in Quiver."
+  },
+  {
+   "v": "l",
+   "t": "My data is already modeled as linked objects, but I know Contour well. Can I just export the tables and re-join them there?"
+  },
+  {
+   "v": "n",
+   "t": "You can, but you lose what the Ontology gives you. The links are already there. Re-joining tables invites mistakes about keys."
+  },
+  {
+   "v": "n",
+   "t": "Use Insight or Quiver and follow the links."
+  },
+  {
+   "v": "n",
+   "t": "Pause and answer. A reliability engineer wants to see whether brake pressure drifts in the two weeks before each locomotive failure. Which tool?"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Quiver. It is time series on objects, and Quiver has the signal-processing library. If she then wants that chart inside a Workshop app, a Quiver dashboard embeds there."
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "l",
+   "t": "Once I have an answer, how do I get it to the people who need it?"
+  },
+  {
+   "v": "n",
+   "t": "That is the last neighbourhood, the last mile. Five stops, quickly."
+  },
+  {
+   "v": "n",
+   "t": "Stop one, Notepad. Its hook is: a document with live data windows. Think of a shared Word document where the charts are not pasted pictures, but windows onto live data."
+  },
+  {
+   "v": "n",
+   "t": "You can embed charts and objects from Contour, Quiver and Object Explorer."
+  },
+  {
+   "v": "n",
+   "t": "You can freeze content to keep a point-in-time snapshot, like photocopying the report on the last day of the month. You can make templates that generate one document per site each month. But Notepad has no dynamic filtering."
+  },
+  {
+   "v": "n",
+   "t": "Notepad tells the story; it is not a dashboard."
+  },
+  {
+   "v": "n",
+   "t": "Stop two, Fusion. Its hook is: a spreadsheet that writes back to Foundry. Picture Excel that lives inside the data warehouse."
+  },
+  {
+   "v": "n",
+   "t": "Cells can look up governed datasets, and a table region can be written back as a dataset. One steer from the docs: if you are adding data to the Ontology, use actions instead, because actions carry validation, permissions and history."
+  },
+  {
+   "v": "n",
+   "t": "Stop three, Reports, which is sunset. Old reports stay readable. For new work, Contour-driven content moves to Contour dashboards, object and time series content to Quiver dashboards, and cross-product reports to Notepad."
+  },
+  {
+   "v": "n",
+   "t": "Stop four, Code Workbook, which is legacy. It still works, with Python, R and SQL. For new code-first exploration, the modern home is Code Workspaces, and production logic belongs in Pipeline Builder or Code Repositories."
+  },
+  {
+   "v": "n",
+   "t": "Stop five, the service window to other tools. Foundry has connectors for Power BI and Tableau, plus Excel, Microsoft Report Builder, Qlik Sense and MicroStrategy. There are also ODBC and JDBC drivers, REST APIs, and Python and R SDKs."
+  },
+  {
+   "v": "l",
+   "t": "Our executives live in Power BI. Do we have to move them into Foundry?"
+  },
+  {
+   "v": "n",
+   "t": "No. The BI tool wins when executives already live in Power BI or Tableau. Foundry wins when the analysis needs links, time series functions, or writeback through actions."
+  },
+  {
+   "v": "n",
+   "t": "A healthy pattern: Foundry curates and governs the data, BI tools read the curated outputs, and decisions happen in Foundry apps."
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "The third idea is the deepest one: the analysis-to-action loop."
+  },
+  {
+   "v": "l",
+   "t": "What does that loop look like in a real case?"
+  },
+  {
+   "v": "n",
+   "t": "The site tells the story of Harbor Rail Freight, a fictional rail operator. Locomotive failures are rising. The reliability manager, Priya, wants to act this month."
+  },
+  {
+   "v": "n",
+   "t": "She opens Object Explorer, searches for locomotives that failed in the last ninety days, and finds thirty-seven. A chart shows most belong to two depots. She opens the set in Insight, follows the link to work orders, and finds one depot closing most brake orders without replacing parts."
+  },
+  {
+   "v": "n",
+   "t": "An engineer checks brake pressure in Quiver and sees a drift two weeks before each failure. Fuel purchases are not in the Ontology, so an analyst uses Contour to rule out a fuel supplier change."
+  },
+  {
+   "v": "n",
+   "t": "Then the key move. Back in Insight, Priya selects the fourteen drifting locomotives and runs the action \"Schedule brake inspection\". Work orders are created with her reason attached."
+  },
+  {
+   "v": "n",
+   "t": "She writes the monthly report in Notepad from a template, and finance keeps reading failure costs in Power BI."
+  },
+  {
+   "v": "n",
+   "t": "See what happened. The conclusion did not die in a slide. It became data that an app, an automation and next month's dashboard can all use."
+  },
+  {
+   "v": "n",
+   "t": "A doctor does not only read the X-ray. She writes the prescription into the record, so the pharmacy can act. Writeback is the prescription."
+  },
+  {
+   "v": "n",
+   "t": "In the air carrier rebuild, the same loop applies. An analyst in Insight filters Facts whose tie-out failed, and runs an Open Gap action on them. Each gap then lands in the reviewer's Workshop inbox, in the office across the hall."
+  },
+  {
+   "v": "n",
+   "t": "Two cautions. First, when the target is the Ontology, writeback goes through actions, not ad hoc dataset edits. Second, tools evolve, so check the status label, generally available, legacy or sunset, before you standardize a team on one."
+  },
+  {
+   "v": "n",
+   "t": "A good analysis ends in a decision captured as data."
+  },
+  {
+   "v": "n",
+   "t": "Pause and answer. Why is it better to run an action from Insight than to paste the list of fourteen locomotives into an email?"
+  },
+  {
+   "pause": 7
+  },
+  {
+   "v": "n",
+   "t": "Because the action captures the decision as governed data, with validation, permissions and an audit trail. Apps and automations can act on it, and you can later measure whether it worked. An email leaves no structured trace."
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "Recall round. Five questions. Answer before I do."
+  },
+  {
+   "v": "n",
+   "t": "One. A manager wants a monthly report with live charts, commentary, and a frozen March version for the board pack. Which tool?"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Notepad, from a template, with the March version frozen."
+  },
+  {
+   "v": "n",
+   "t": "Two. A team is about to build a new report in the Reports app, copying an old one. What do you tell them?"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Reports is sunset. Rebuild in a Contour dashboard, a Quiver dashboard, or Notepad, depending on what drives the content."
+  },
+  {
+   "v": "n",
+   "t": "Three. You do not know which object types hold supplier data. Where do you start?"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Object Explorer. Find first. Then investigate relationships in Insight."
+  },
+  {
+   "v": "n",
+   "t": "Four, from Part One in the basement. A dataset's \"time since last updated\" check stays green, but the numbers are a week old. Why can that happen?"
+  },
+  {
+   "pause": 7
+  },
+  {
+   "v": "n",
+   "t": "An empty or unchanged transaction keeps that check green. Use a data freshness or sync freshness check on a timestamp from the source."
+  },
+  {
+   "v": "n",
+   "t": "Five, from Part Three on the first floor. Experts want to tune the alert threshold for a failing tie-out every month, without an engineering ticket. Where should that threshold live?"
+  },
+  {
+   "pause": 7
+  },
+  {
+   "v": "n",
+   "t": "In Foundry Rules, where experts own and adjust the rule themselves, not hard-coded in a function."
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "Now the opening question. Obligations by fiscal year, from a big contract table outside the Ontology: that is Contour, because it is table land. The cost estimate by budget version, from Fact objects: that is Quiver, because it is object land, and its chart can embed beside the inbox."
+  },
+  {
+   "v": "n",
+   "t": "The takeaways, word for word."
+  },
+  {
+   "v": "n",
+   "t": "First ask: is my data a table or a set of objects?"
+  },
+  {
+   "v": "n",
+   "t": "A saved Contour dataset is a prototype, not a pipeline."
+  },
+  {
+   "v": "n",
+   "t": "Find in Object Explorer. Investigate relationships in Insight. Analyze time series, or build an object dashboard, in Quiver."
+  },
+  {
+   "v": "n",
+   "t": "Notepad tells the story; it is not a dashboard."
+  },
+  {
+   "v": "n",
+   "t": "A good analysis ends in a decision captured as data."
+  },
+  {
+   "v": "n",
+   "t": "Next, we tour every room in the studio, one by one."
+  }
+ ],
+ "zh": [
+  {
+   "v": "n",
+   "t": "我们还在三楼，不过要穿过走廊。办公室那一半是用来干活的。这一半是分析师工作室，大家在这里向数据提问。"
+  },
+  {
+   "v": "n",
+   "t": "听完这一章，你能在几秒钟里，为一个问题挑出合适的分析工具；还能讲清楚，一次分析怎样落到一个真正的决定上，而不是停在一页幻灯片里。"
+  },
+  {
+   "v": "n",
+   "t": "先记住一个问题。在航母项目的重建里，一位分析师带来两个问题。第一，按财年汇总的合同义务金额，数据来自一张很大的、清洗过的合同表，这张表没有进 Ontology。"
+  },
+  {
+   "v": "n",
+   "t": "第二，舰船总成本估算在不同预算版本之间是怎么变化的，数据来自 Fact 对象。两个问题，各用什么工具？为什么？"
+  },
+  {
+   "v": "n",
+   "t": "请留意三件事。第一，打开任何工具之前要问的两个问题。第二，工具本身，分在三个街区：表格区、对象区，以及最后一公里。"
+  },
+  {
+   "v": "n",
+   "t": "第三，把分析变成行动的那个闭环。"
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "第一件事：打开任何东西之前，先问两个问题。"
+  },
+  {
+   "v": "n",
+   "t": "想象一位木匠。她不会只有一把“切割工具”。长木板用台锯，曲线用曲线锯，精细活用凿子。"
+  },
+  {
+   "v": "n",
+   "t": "Foundry 的分析工具也是这样，它是一整个工具家族，而不是一个商业智能产品。"
+  },
+  {
+   "v": "n",
+   "t": "第一个问题最有用：我的数据是一张表，还是一组对象？"
+  },
+  {
+   "v": "n",
+   "t": "如果是原始或清洗过的数据集，还没有映射到 Ontology，或者数据量非常大，你就在表格区。如果数据已经在 Ontology 里建模成带链接的对象类型，你就在对象区。那里的工具本身就懂链接，你不用写关联，也不用到处找外键。"
+  },
+  {
+   "v": "n",
+   "t": "第二个问题：谁来用这个答案，怎么用？是给自己的一次性答案，给团队的仪表板，每月的报告，一个电子表格模型，还是 Workshop 应用里的一张图？每一种都指向不同的工具。"
+  },
+  {
+   "v": "n",
+   "t": "还有一点，让 Foundry 和传统的仪表板工具不一样。这里的分析，从设计上就不止是只读。结果可以变成新的数据集或对象集，好几个工具还能运行动作，把一个决定写回 Ontology。"
+  },
+  {
+   "v": "n",
+   "t": "木匠的比喻在这里就不够用了：真实的木工房里，每件工具都是分开的。而在这里，工具共享同一份数据、同一套权限和同一条血缘，你可以在一个工具里开始，在另一个工具里接着做，不用导出文件。"
+  },
+  {
+   "v": "n",
+   "t": "这一节的要点：先问，我的数据是一张表，还是一组对象？"
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "第二件事是工具本身。我们从表格区开始，这里只有一个工具：Contour。"
+  },
+  {
+   "v": "n",
+   "t": "Contour 的记忆钩子是：会自己写配方的电子表格。想象一张巨大又耐心的电子表格，行数永远用不完，而且你的每一步都写成一张配方卡，从上到下按顺序排好。“从全部合同行为开始，只保留这个项目，按财年求和，画一张柱状图。”"
+  },
+  {
+   "v": "n",
+   "t": "在 Contour 里，这样一条链叫分析路径，每一步叫一个 board。改动其中一个 board，它下面的一切都会重新运行。任何人都可以从上往下读这条路径，看清一个数字是怎么算出来的。"
+  },
+  {
+   "v": "n",
+   "t": "在应用启动器里，Contour 位于“分析与运营”分区。它的图标是一层层收窄、像漏斗一样的橙色横条：一步步过滤大数据。"
+  },
+  {
+   "v": "l",
+   "t": "那在一条路径里，我具体能做些什么？"
+  },
+  {
+   "v": "n",
+   "t": "不写代码就能筛选、关联、透视和画图。可以加参数，让看的人切换地区或年份，而不用重做分析。可以做交互式仪表板。"
+  },
+  {
+   "v": "n",
+   "t": "可以把结果另存为新的数据集，给其他工具用。更复杂的计算，还可以用它的表达式语言。"
+  },
+  {
+   "v": "l",
+   "t": "那什么时候默认用 Contour，而不是对象类工具？"
+  },
+  {
+   "v": "n",
+   "t": "当一部分数据不在 Ontology 里，当表非常大，或者答案应该变成一个数据集的时候。文档举过规模上的例子：比如关联超过十万个对象，或者对超过五万行做聚合，这时候对象类工具可能会更慢，或者有上限。"
+  },
+  {
+   "v": "n",
+   "t": "一条典型的路线是这样的。分析师在 Contour 里做出一个新指标的原型，分享一个仪表板收集反馈。逻辑一旦定下来，数据工程师就把它搬进 Pipeline Builder 或 Code Repositories，让它按计划运行，并配上健康检查。"
+  },
+  {
+   "v": "l",
+   "t": "可是 Contour 的路径本来就每天保存一个数据集。为什么还要重建？它不就是管道吗？"
+  },
+  {
+   "v": "n",
+   "t": "这正是那个陷阱。保存下来的 Contour 数据集，没有调度纪律，没有审查，也没有健康检查。一旦别人开始依赖这段逻辑，就把它重建成地下室机房里一条真正的管道。"
+  },
+  {
+   "v": "n",
+   "t": "保存下来的 Contour 数据集是原型，不是管道。"
+  },
+  {
+   "v": "n",
+   "t": "停一下，请回答。有一份燃油采购数据，从来没有建模成对象，有几千万行。你需要做关联和透视。"
+  },
+  {
+   "v": "n",
+   "t": "用哪个工具？"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Contour。数据是表，不是对象，而且量很大。如果答案需要共享，Contour 还能把它另存为新的数据集。"
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "现在走进对象区。这里住着三个工具，先给一幅画面。"
+  },
+  {
+   "v": "n",
+   "t": "如果说 Contour 是电子表格，那么对象类工具就是一张城市地图。你不会去查“道路表的第四千行”。你点一条街，看见街边的楼，再走到下一条街。"
+  },
+  {
+   "v": "n",
+   "t": "对象类型之间的链接，就是道路。"
+  },
+  {
+   "v": "n",
+   "t": "第一个对象工具是 Object Explorer，对象浏览器。它的记忆钩子是：企业自己的搜索引擎。想象一个专门卖你们组织里各种“东西”的购物网站。"
+  },
+  {
+   "v": "n",
+   "t": "输入关键词，在左边勾选筛选条件，看看结果的统计图，再点开一个结果看它的完整页面。"
+  },
+  {
+   "v": "n",
+   "t": "Object Explorer 是 Ontology 的大门。它几乎不用配置，适合技术背景不深的用户。拿到一组结果，你可以比较不同的集合，导出，在 Quiver 里打开，或者对整组结果批量运行一个动作。"
+  },
+  {
+   "v": "n",
+   "t": "当你还不知道有哪些数据，或者只想找到某一个东西时，就用它。"
+  },
+  {
+   "v": "l",
+   "t": "如果我已经知道哪些对象重要，想往深里挖呢？"
+  },
+  {
+   "v": "n",
+   "t": "那就用第二个工具，Insight。它的记忆钩子是：侦探的对象证据板。你从一组对象开始，钉上一个筛选条件，顺着一根线走到关联的对象，再分组、计数。"
+  },
+  {
+   "v": "n",
+   "t": "每一枚图钉、每一根线，都按顺序留在板上，每一步都显示数量。"
+  },
+  {
+   "v": "n",
+   "t": "文档把 Insight 描述为在 Ontology 上的、类似 Contour 的分析体验。它能用并集、交集和差集来组合对象集，也能通过动作，从结果里直接创建或更新对象。"
+  },
+  {
+   "v": "n",
+   "t": "第三个是 Quiver。它的记忆钩子是：接入本体的分析师实验台。选中一台风机，它的传感器、维修历史和所属的风电场，都只差一次点击。"
+  },
+  {
+   "v": "n",
+   "t": "Quiver 是面向对象和时间序列的多模态工作台。它有一个带信号处理函数的时间序列库，所以传感器和设备数据天然适合放在这里。它的仪表板可以嵌进 Workshop 应用，它的图表可以嵌进 Notepad 文档，它也能通过动作把决定写回去。"
+  },
+  {
+   "v": "n",
+   "t": "这条经验法则值得慢慢说一遍。找东西，用 Object Explorer。查关系，用 Insight。"
+  },
+  {
+   "v": "n",
+   "t": "分析时间序列，或者做对象仪表板，用 Quiver。"
+  },
+  {
+   "v": "l",
+   "t": "我的数据已经建模成带链接的对象了，可我最熟的是 Contour。能不能把表导出来，在 Contour 里重新关联一遍？"
+  },
+  {
+   "v": "n",
+   "t": "可以，但你会丢掉 Ontology 已经给你的东西。链接本来就在那里，重新关联表，很容易在键上出错。用 Insight 或 Quiver，顺着链接走就好。"
+  },
+  {
+   "v": "n",
+   "t": "停一下，请回答。一位可靠性工程师想看看，每台机车故障前两周，刹车压力有没有漂移。用哪个工具？"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Quiver。这是对象上的时间序列，而 Quiver 有信号处理的函数库。如果她还想把这张图放进 Workshop 应用，Quiver 仪表板可以直接嵌进去。"
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "l",
+   "t": "有了答案之后，怎么送到需要它的人手里？"
+  },
+  {
+   "v": "n",
+   "t": "这就是最后一个街区，最后一公里。一共五站，我们快速走一遍。"
+  },
+  {
+   "v": "n",
+   "t": "第一站，Notepad。它的记忆钩子是：开着数据实时窗口的文档。想象一份共享的 Word 文档，里面的图表不是贴上去的图片，而是通向实时数据的窗口。"
+  },
+  {
+   "v": "n",
+   "t": "你可以把 Contour、Quiver 和 Object Explorer 里的图表和对象嵌进来。"
+  },
+  {
+   "v": "n",
+   "t": "你可以冻结内容，保留某个时间点的快照，就像在月底最后一天把报告复印一份。你可以做模板，每个月为每个站点自动生成一份文档。但是 Notepad 没有动态筛选。"
+  },
+  {
+   "v": "n",
+   "t": "Notepad 负责讲故事，它不是仪表板。"
+  },
+  {
+   "v": "n",
+   "t": "第二站，Fusion。它的记忆钩子是：能写回 Foundry 的电子表格。想象一个住在数据仓库里的 Excel。"
+  },
+  {
+   "v": "n",
+   "t": "单元格可以查找受治理的数据集，一块表格区域还能写回成数据集。文档还给了一个提醒：如果你要往 Ontology 里加数据，请改用动作，因为动作带着校验、权限和历史记录。"
+  },
+  {
+   "v": "n",
+   "t": "第三站，Reports，已经进入 sunset 阶段。旧报告仍然可以阅读。新的工作里，由 Contour 驱动的内容改用 Contour 仪表板，对象和时间序列的内容改用 Quiver 仪表板，跨产品的报告改用 Notepad。"
+  },
+  {
+   "v": "n",
+   "t": "第四站，Code Workbook，属于 legacy。它仍然能用 Python、R 和 SQL。新的、以代码为主的探索，现代的去处是 Code Workspaces；生产逻辑则属于 Pipeline Builder 或 Code Repositories。"
+  },
+  {
+   "v": "n",
+   "t": "第五站，通往其他工具的服务窗口。Foundry 有给 Power BI 和 Tableau 的连接器，还支持 Excel、Microsoft Report Builder、Qlik Sense 和 MicroStrategy。另外还有 ODBC 和 JDBC 驱动、REST 接口，以及 Python 和 R 的开发包。"
+  },
+  {
+   "v": "l",
+   "t": "我们的高管都在用 Power BI。是不是得把他们搬进 Foundry？"
+  },
+  {
+   "v": "n",
+   "t": "不用。当高管已经习惯用 Power BI 或 Tableau 时，就让 BI 工具来展示。当分析需要链接、时间序列函数，或者要通过动作写回时，就留在 Foundry。"
+  },
+  {
+   "v": "n",
+   "t": "健康的模式是：Foundry 整理并治理数据，BI 工具读取整理好的结果，而真正的决定在 Foundry 的应用里做。"
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "第三件事是最深的一点：从分析到行动的闭环。"
+  },
+  {
+   "v": "l",
+   "t": "这个闭环放到真实案例里是什么样子？"
+  },
+  {
+   "v": "n",
+   "t": "网站讲了一个 Harbor Rail Freight 的故事，这是一家虚构的铁路货运公司。机车故障越来越多，可靠性经理 Priya 想在这个月就采取行动。"
+  },
+  {
+   "v": "n",
+   "t": "她打开 Object Explorer，搜索过去九十天出过故障的机车，找到三十七台。一张图显示，大多数属于两个车辆段。她在 Insight 里打开这组机车，顺着链接走到工单，发现其中一个车辆段，大部分刹车工单都没换零件就关闭了。"
+  },
+  {
+   "v": "n",
+   "t": "一位工程师在 Quiver 里查看刹车压力，发现每次故障前两周都有漂移。燃油采购记录不在 Ontology 里，于是一位分析师用 Contour 排除了燃油供应商变更的可能。"
+  },
+  {
+   "v": "n",
+   "t": "接着是关键一步。回到 Insight，Priya 选中那十四台出现漂移的机车，运行“安排刹车检查”这个动作。系统创建了工单，还附上了她的理由。"
+  },
+  {
+   "v": "n",
+   "t": "她用模板在 Notepad 里写月度报告，财务团队继续在 Power BI 里看故障成本。"
+  },
+  {
+   "v": "n",
+   "t": "看看发生了什么。结论没有死在一页幻灯片里，而是变成了数据，应用、自动化和下个月的仪表板都能用上它。医生不只是看 X 光片，她会把处方写进病历，药房才能照着办。"
+  },
+  {
+   "v": "n",
+   "t": "写回，就是那张处方。"
+  },
+  {
+   "v": "n",
+   "t": "航母项目的重建里也是同一个闭环。分析师在 Insight 里筛出核对没通过的 Fact，对它们运行 Open Gap 这个动作。每一个缺口随后就出现在审核人的 Workshop 收件箱里，就在走廊对面的办公室。"
+  },
+  {
+   "v": "n",
+   "t": "两个提醒。第一，当目标是 Ontology 时，写回要通过动作，而不是临时去改数据集。第二，工具在不断演进，在让整个团队统一用某个工具之前，先看看它的状态标签：正式可用、legacy 还是 sunset。"
+  },
+  {
+   "v": "n",
+   "t": "好的分析，最终会落成一个被记录为数据的决定。"
+  },
+  {
+   "v": "n",
+   "t": "停一下，请回答。为什么在 Insight 里运行一个动作，比把那十四台机车的清单贴进一封邮件更好？"
+  },
+  {
+   "pause": 7
+  },
+  {
+   "v": "n",
+   "t": "因为动作把决定记录成受治理的数据，带着校验、权限和审计记录。应用和自动化可以接着处理它，之后你还能衡量这个决定是否奏效。一封邮件，留不下任何结构化的痕迹。"
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "进入回忆环节。五个问题，请抢在我前面回答。"
+  },
+  {
+   "v": "n",
+   "t": "第一题。一位经理想要一份月度报告：有实时图表，有文字评论，还要为董事会材料冻结一份三月版本。用哪个工具？"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Notepad，用模板生成，再把三月版本冻结起来。"
+  },
+  {
+   "v": "n",
+   "t": "第二题。一个团队正准备照着一份旧报告，在 Reports 里新建一份报告。你怎么跟他们说？"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Reports 已经 sunset。根据内容的来源，在 Contour 仪表板、Quiver 仪表板或者 Notepad 里重建。"
+  },
+  {
+   "v": "n",
+   "t": "第三题。你不知道供应商数据在哪些对象类型里。从哪里开始？"
+  },
+  {
+   "pause": 6
+  },
+  {
+   "v": "n",
+   "t": "Object Explorer。先找到，再到 Insight 里查关系。"
+  },
+  {
+   "v": "n",
+   "t": "第四题，来自第一部分，地下室的机房。一个数据集的“距上次更新时间”检查一直是绿色，可数字已经是一周前的了。为什么会这样？"
+  },
+  {
+   "pause": 7
+  },
+  {
+   "v": "n",
+   "t": "一次空的或者没有变化的事务，也会让这个检查保持绿色。应该用基于源头时间戳的数据新鲜度或同步新鲜度检查。"
+  },
+  {
+   "v": "n",
+   "t": "第五题，来自第三部分，二楼的规则和双手。专家们想每个月自己调整“核对失败”的告警阈值，不想每次都找工程师提工单。这个阈值应该放在哪里？"
+  },
+  {
+   "pause": 7
+  },
+  {
+   "v": "n",
+   "t": "放在 Foundry Rules 里，让专家自己拥有并调整这条规则，而不是写死在函数里。"
+  },
+  {
+   "chime": true
+  },
+  {
+   "v": "n",
+   "t": "现在回答开头的问题。按财年汇总义务金额，数据来自 Ontology 之外的一张大合同表：用 Contour，因为这是表格区。按预算版本看成本估算，数据来自 Fact 对象：用 Quiver，因为这是对象区，而且它的图表可以嵌在收件箱旁边。"
+  },
+  {
+   "v": "n",
+   "t": "最后，把要点一字不差再说一遍。"
+  },
+  {
+   "v": "n",
+   "t": "先问，我的数据是一张表，还是一组对象？"
+  },
+  {
+   "v": "n",
+   "t": "保存下来的 Contour 数据集是原型，不是管道。"
+  },
+  {
+   "v": "n",
+   "t": "找东西，用 Object Explorer。查关系，用 Insight。分析时间序列，或者做对象仪表板，用 Quiver。"
+  },
+  {
+   "v": "n",
+   "t": "Notepad 负责讲故事，它不是仪表板。"
+  },
+  {
+   "v": "n",
+   "t": "好的分析，最终会落成一个被记录为数据的决定。"
+  },
+  {
+   "v": "n",
+   "t": "下一章，我们一间一间参观工作室里的每个房间。"
+  }
+ ]
+}

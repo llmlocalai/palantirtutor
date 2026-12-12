@@ -1,0 +1,684 @@
+{
+  "id": "07-L",
+  "part": "a7",
+  "order": 48,
+  "kind": "labs",
+  "title": {
+    "en": "Govern and ship labs talked through",
+    "zh": "治理与交付实验讲解"
+  },
+  "covers": [
+    "labs:a7"
+  ],
+  "companion": "/quest/a7/",
+  "en": [
+    {
+      "v": "n",
+      "t": "This is the labs talk-through for Part 7, the security desk and the shipping dock. You won't click anything while listening. The goal is to know, before you sit down, what you'll build, why, what done looks like, and what usually goes wrong."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. In the first lab you must prove that only the reviewer group can promote a fact. What counts as proof?"
+    },
+    {
+      "v": "n",
+      "t": "Four labs, in this order. First, audit who can see and change your sandbox. Second, ship one change across pipeline, Ontology and app on a single global branch."
+    },
+    {
+      "v": "n",
+      "t": "Third, reach the Ontology from your own code. Fourth, package the whole build and walk the go-live checklist."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab one: a permissions audit of your sandbox. You're playing the security reviewer before anything ships. The sandbox is your evidence build from the earlier labs, with its Fact and Gap object types and its Promote Fact action."
+    },
+    {
+      "v": "n",
+      "t": "The story goes like this. You open the project's Access graph and write down every group and role that applies. Then you open References, and for each input from another project, you note its markings and what they demand of a viewer."
+    },
+    {
+      "v": "l",
+      "t": "Why look at references in a permissions audit?"
+    },
+    {
+      "v": "n",
+      "t": "Because inputs from other projects bring their markings with them. Markings propagate through derivation. So your project's real audience is limited by every upstream marking, not just your own roles."
+    },
+    {
+      "v": "l",
+      "t": "How do I test what one person can actually do?"
+    },
+    {
+      "v": "n",
+      "t": "With the documented permission check, Check access, on one dataset and one object type, for a chosen user or group. Then you list who can submit Promote Fact, and confirm it's the reviewer group only."
+    },
+    {
+      "v": "n",
+      "t": "Finally, you map three groups to Viewer, Editor and Owner, the pattern from the go-live card, and apply them if you own the project. And you note whether a Checkpoint applies to exports in your organization."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. A table of every group, role and marking, each with its source. Proof that Promote Fact is limited to reviewers."
+    },
+    {
+      "v": "n",
+      "t": "And one gap found and fixed, or a note saying why there was none."
+    },
+    {
+      "v": "n",
+      "t": "What goes wrong? The big one is changing markings or roles you don't own. Don't."
+    },
+    {
+      "v": "n",
+      "t": "Ask the owner. The other is trusting a tag as security; tags only help people find things."
+    },
+    {
+      "v": "n",
+      "t": "The lab's key sentence. An audit is a table with a source for every row."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Check access says a user passes the organization and role, but sees nothing. What's left to check?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "The markings. Access is an and: organization, role, and every marking on the data."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab two: one change across pipeline, Ontology and app, on one global branch. The change is small on purpose: a budget version filter. A new column in the pipeline, a new property on Fact, and a new filter in the Workshop inbox."
+    },
+    {
+      "v": "l",
+      "t": "Where do I even start?"
+    },
+    {
+      "v": "n",
+      "t": "With a list. You list the three resources and confirm each one supports Global Branching. You create the branch and add the pipeline first."
+    },
+    {
+      "v": "n",
+      "t": "You add the column and build on the branch."
+    },
+    {
+      "v": "n",
+      "t": "Then you open Ontology Manager on the same branch and add the property to Fact. Then the Workshop module, still on the branch, gets its filter. Finally, a proposal with a clear written description."
+    },
+    {
+      "v": "n",
+      "t": "Each resource is reviewed by its own owner, the checks clear, and you merge, choosing what to build."
+    },
+    {
+      "v": "l",
+      "t": "Why not just edit the three things on main? It's a tiny change."
+    },
+    {
+      "v": "n",
+      "t": "Because production must stay unchanged until the merge, and that's one of the acceptance criteria. Small cross app changes are exactly the ones that break a live inbox when the column lands before the property."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. Production unchanged until the merge. One proposal holding the pipeline, Ontology and Workshop changes."
+    },
+    {
+      "v": "n",
+      "t": "And after the merge, the inbox filters by budget version in production."
+    },
+    {
+      "v": "n",
+      "t": "What goes wrong? Three things. A resource type that isn't supported on branches."
+    },
+    {
+      "v": "n",
+      "t": "A deletion made while on the branch, which can reach main for non Ontology resources. And a branch left idle for weeks, which goes inactive and must be reactivated before it builds again."
+    },
+    {
+      "v": "n",
+      "t": "The lab's key sentence. One change, one branch, one proposal, every owner."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab three: pro code, the Ontology from your own code. A forward deployed engineer must reach the Ontology from outside the browser."
+    },
+    {
+      "v": "l",
+      "t": "Do I always create a new application?"
+    },
+    {
+      "v": "n",
+      "t": "Not always. In Developer Console, you first check whether a suitable application already exists. If not, you create one with a clear name."
+    },
+    {
+      "v": "n",
+      "t": "You add only three resources: Fact, Gap and the Promote Fact action. On the OAuth and restrictions page, you keep it Restricted."
+    },
+    {
+      "v": "n",
+      "t": "You generate an SDK version and follow its generated documentation, in Python or TypeScript. Then you write a small script. It fetches open Gaps, filters them by office, prints them, and applies Promote Fact to one test Fact."
+    },
+    {
+      "v": "n",
+      "t": "Then comes the best moment of the lab. You try to promote a fact that's already promoted, from the script. The submission criteria still block it, and you get the action's failure message."
+    },
+    {
+      "v": "l",
+      "t": "So code can't sneak around the rules the app enforces?"
+    },
+    {
+      "v": "n",
+      "t": "Exactly. The rules live on the action, not in the screen, so they hold for Workshop, for scripts and for agents. Optionally, you can bootstrap an OSDK React app and render the open Gaps list."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. A Restricted application holding only the listed resources. A script that reads Gaps and applies one action."
+    },
+    {
+      "v": "n",
+      "t": "The blocked submission's failure message. And no token in any file you saved or shared."
+    },
+    {
+      "v": "n",
+      "t": "What goes wrong? Tokens. Store them like any secret and never commit them."
+    },
+    {
+      "v": "n",
+      "t": "Also, creating a legacy OAuth client instead of an application, and hunting for the Restricted switch in the creation wizard instead of after creation."
+    },
+    {
+      "v": "n",
+      "t": "The lab's key sentence. The rule lives on the action, so code obeys it too."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why is the blocked submission the most important result of lab three?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because it proves the business rule lives on the action itself. Whatever calls the action, a person, a script or an agent, the same criteria apply."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab four: package the build and run the go-live checklist. The idea is plug and play: a new program supplies data, not software."
+    },
+    {
+      "v": "n",
+      "t": "The story. First you draw your environments, development, test and production, and write what differs in each. Then in DevOps you choose or create a store and start a product with a clear title."
+    },
+    {
+      "v": "l",
+      "t": "Do I add the raw documents first, since they come first?"
+    },
+    {
+      "v": "n",
+      "t": "The opposite. You add outputs downstream first: the Workshop module, the Logic function, the object and action types. DevOps surfaces the inputs."
+    },
+    {
+      "v": "n",
+      "t": "For each one, you decide whether it stays an input, like the media set of documents and the contract data, or gets packaged inside."
+    },
+    {
+      "v": "n",
+      "t": "You add documentation and publish a version. If your permissions allow, you install it into a test space. Then you walk the go-live checklist and mark every line done, missing or not applicable."
+    },
+    {
+      "v": "l",
+      "t": "What's on that checklist?"
+    },
+    {
+      "v": "n",
+      "t": "The field guide card has nine lines. Layout, with stages in separate projects. Documentation, including a saved lineage graph."
+    },
+    {
+      "v": "n",
+      "t": "Access, with three groups per project and Check access as a test user. Actions, with submission criteria. Quality, with health checks and monitoring views."
+    },
+    {
+      "v": "n",
+      "t": "Schedules, with a named person for failures. AI, with evals, and a human action deciding. Release, through branches and reviews."
+    },
+    {
+      "v": "n",
+      "t": "And ownership, with a point of contact."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. A product whose inputs a new program would replace, with nothing program specific hard coded. A published version with documentation."
+    },
+    {
+      "v": "n",
+      "t": "And a status on every checklist line, with a named owner for every missing item."
+    },
+    {
+      "v": "n",
+      "t": "What goes wrong? Packaging the production data source as an output instead of an input. Adding every upstream resource by hand."
+    },
+    {
+      "v": "n",
+      "t": "And skipping lines silently. Installing into a second space depends on your permissions, but the checklist dry run never does."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier rebuild, this lab is a rehearsal for the real thing: a program cost evidence product that the next carrier installs by supplying its own documents and contract data."
+    },
+    {
+      "v": "n",
+      "t": "The lab's key sentence. A new program supplies data, not software."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "A quick recall before you start."
+    },
+    {
+      "v": "n",
+      "t": "One. In lab two, which resource do you add to the branch first?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "The pipeline, then the Ontology change, then the Workshop module, in the order data flows."
+    },
+    {
+      "v": "n",
+      "t": "Two. In lab four, is the contract dataset an input or a packaged output?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "An input. Anything a new program would replace stays an input."
+    },
+    {
+      "v": "n",
+      "t": "Three, from Part 2. Fact objects stop updating after a join was added upstream. What's the likely cause?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Duplicate primary keys. The join fanned out rows. Fix the grain in the pipeline instead of inventing a new key."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Back to the opening question. What proves that only the reviewer group can promote a fact? Two things together."
+    },
+    {
+      "v": "n",
+      "t": "The audit showing the action's submission criteria name the reviewer group, and lab three's blocked submission showing the rule holds even from code."
+    },
+    {
+      "v": "n",
+      "t": "The four key sentences, once more. An audit is a table with a source for every row. One change, one branch, one proposal, every owner."
+    },
+    {
+      "v": "n",
+      "t": "The rule lives on the action, so code obeys it too. A new program supplies data, not software."
+    },
+    {
+      "v": "n",
+      "t": "The lab briefs, steps and acceptance checks are on the site, on the Act 7 quest page."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "这是第七部分，安保台和发货码头的实验讲解。边听边不用点任何东西。目标是在你坐下动手之前，就知道要做什么、为什么做、做完是什么样子，以及通常会在哪里出错。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。第一个实验里，你要证明只有审核组能提升一条事实。什么才算证据？"
+    },
+    {
+      "v": "n",
+      "t": "四个实验，按这个顺序。第一，审计谁能看、谁能改你的沙盒。第二，在一个全局分支上，把一次改动同时做到管道、Ontology 和应用里。"
+    },
+    {
+      "v": "n",
+      "t": "第三，用你自己的代码访问 Ontology。第四，把整套构建打包，再过一遍上线检查清单。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验一：给沙盒做一次权限审计。这次你扮演发布前的安全审核员。沙盒就是你在前面几个实验里做出来的证据构建，里面有 Fact 和 Gap 两个对象类型，还有 Promote Fact 这个动作。"
+    },
+    {
+      "v": "n",
+      "t": "过程是这样的。你打开项目的 Access graph，把适用的每个用户组和角色都记下来。然后打开引用，对每一个来自别的项目的输入，记下它的 marking，以及这些 marking 对查看者有什么要求。"
+    },
+    {
+      "v": "l",
+      "t": "权限审计为什么要看引用？"
+    },
+    {
+      "v": "n",
+      "t": "因为别的项目进来的输入，会把它们的 marking 一起带进来。marking 会顺着派生关系往下传。所以你项目真正的受众，不只取决于你自己的角色，还受每一个上游 marking 的限制。"
+    },
+    {
+      "v": "l",
+      "t": "怎么测出某一个人到底能做什么？"
+    },
+    {
+      "v": "n",
+      "t": "用文档里的权限检查，也就是 Check access，挑一个用户或用户组，在一个数据集和一个对象类型上查一遍。然后列出谁能提交 Promote Fact，确认只有审核组。"
+    },
+    {
+      "v": "n",
+      "t": "最后，按上线卡片的建议，把三个用户组分别对应 Viewer、Editor 和 Owner，如果项目归你，就真正设置好。再记下你们组织里，导出这个项目的数据时有没有检查点。"
+    },
+    {
+      "v": "n",
+      "t": "做完是什么样子？一张表，列出每个用户组、角色和 marking，每一项都注明来源。证明 Promote Fact 只限审核组。"
+    },
+    {
+      "v": "n",
+      "t": "至少发现并修好一个缺口，或者写明为什么没有缺口。"
+    },
+    {
+      "v": "n",
+      "t": "会在哪里出错？最大的坑是去改不归你管的 marking 或角色。别改，去问负责人。"
+    },
+    {
+      "v": "n",
+      "t": "另一个坑是把标签当成安全措施，标签只是帮人找东西。"
+    },
+    {
+      "v": "n",
+      "t": "这个实验的要点是：审计就是一张表，每一行都注明来源。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。Check access 显示某个用户组织和角色都通过了，却什么也看不到。还剩什么要查？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "查 marking。访问权限是“并且”：组织、角色，再加上数据上的每一个 marking。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验二：在一个全局分支上，把一次改动同时做到管道、Ontology 和应用里。改动故意选得很小：一个预算版本筛选。管道里加一列，Fact 上加一个属性，Workshop 收件箱里加一个筛选。"
+    },
+    {
+      "v": "l",
+      "t": "从哪儿开始？"
+    },
+    {
+      "v": "n",
+      "t": "从一张清单开始。先列出要动的三个资源，确认每个都支持 Global Branching。建好分支，先把管道加进去。"
+    },
+    {
+      "v": "n",
+      "t": "加上这一列，在分支上构建。"
+    },
+    {
+      "v": "n",
+      "t": "然后在同一个分支上打开 Ontology Manager，给 Fact 加上属性。接着还是在分支上，给 Workshop 模块加筛选。最后发起一个提案，写清楚描述。"
+    },
+    {
+      "v": "n",
+      "t": "每个资源由它自己的负责人审，检查全部通过，然后合并，并选好要构建什么。"
+    },
+    {
+      "v": "l",
+      "t": "改动这么小，直接在主线上改这三样不行吗？"
+    },
+    {
+      "v": "n",
+      "t": "不行，因为合并之前生产环境必须保持不变，这本身就是验收标准之一。恰恰是这种跨应用的小改动，最容易在列先上线、属性还没跟上的时候，把正在用的收件箱弄坏。"
+    },
+    {
+      "v": "n",
+      "t": "做完是什么样子？合并前生产环境原封不动。一个提案里同时装着管道、Ontology 和 Workshop 的改动。"
+    },
+    {
+      "v": "n",
+      "t": "合并之后，生产环境的收件箱可以按预算版本筛选。"
+    },
+    {
+      "v": "n",
+      "t": "会在哪里出错？三处。某种资源类型不支持分支。"
+    },
+    {
+      "v": "n",
+      "t": "在分支上删了东西，对非 Ontology 资源来说，这会直接影响主线。还有分支放了好几周没动，变成不活跃，要先重新激活才能再构建。"
+    },
+    {
+      "v": "n",
+      "t": "这个实验的要点是：一次改动，一个分支，一个提案，每位负责人都审。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验三：写代码，用你自己的代码访问 Ontology。前沿部署工程师，必须能在浏览器之外接到 Ontology。"
+    },
+    {
+      "v": "l",
+      "t": "每次都要新建一个应用吗？"
+    },
+    {
+      "v": "n",
+      "t": "不一定。在 Developer Console 里，先看看有没有合适的现成应用。没有的话，就新建一个，起个清楚的名字。"
+    },
+    {
+      "v": "n",
+      "t": "资源只加三个：Fact、Gap 和 Promote Fact 动作。在 OAuth 与限制页面上，保持 Restricted 受限。"
+    },
+    {
+      "v": "n",
+      "t": "生成一个 SDK 版本，照着它自动生成的文档，用 Python 或 TypeScript 来写。然后写一个小脚本。它取出所有未解决的 Gap，按办公室筛选，打印出来，再对一条测试用的 Fact 执行 Promote Fact。"
+    },
+    {
+      "v": "n",
+      "t": "接下来是这个实验最精彩的时刻。你在脚本里，去提升一条已经被提升过的事实。提交条件照样把它挡住，你会收到这个动作的失败提示。"
+    },
+    {
+      "v": "l",
+      "t": "也就是说，代码也绕不过应用里的那些规则？"
+    },
+    {
+      "v": "n",
+      "t": "没错。规则住在动作上，不在界面上，所以对 Workshop、对脚本、对智能体都一样有效。还有一个可选步骤：用模板快速搭一个 OSDK React 应用，把未解决的 Gap 列表显示出来。"
+    },
+    {
+      "v": "n",
+      "t": "做完是什么样子？一个受限的应用，只包含列出的那几个资源。一个能读取 Gap、成功执行一次动作的脚本。"
+    },
+    {
+      "v": "n",
+      "t": "被挡住的那次提交的失败提示。还有，你保存或分享的任何文件里，都没有令牌。"
+    },
+    {
+      "v": "n",
+      "t": "会在哪里出错？令牌。要像任何密钥一样保管，永远不要提交到代码里。"
+    },
+    {
+      "v": "n",
+      "t": "还有，建成了旧式的 OAuth 客户端而不是应用；以及在创建向导里找受限开关，其实它在创建之后的页面上。"
+    },
+    {
+      "v": "n",
+      "t": "这个实验的要点是：规则住在动作上，所以代码也得遵守。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。为什么被挡住的那次提交，是实验三最重要的结果？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为它证明了业务规则就在动作本身上。不管是谁来调用这个动作，人也好、脚本也好、智能体也好，同样的条件都适用。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验四：把构建打包，再过一遍上线检查清单。核心思想是即插即用：新项目提供的是数据，不是软件。"
+    },
+    {
+      "v": "n",
+      "t": "过程是这样的。先画出你的几套环境，开发、测试和生产，写下每一套有什么不同。然后在 DevOps 里选一个或新建一个商店，开一个标题清楚的产品。"
+    },
+    {
+      "v": "l",
+      "t": "原始文档最先进来，是不是最先加？"
+    },
+    {
+      "v": "n",
+      "t": "正好相反。先加下游的输出：Workshop 模块、Logic 函数、对象类型和动作类型。DevOps 会把输入列出来。"
+    },
+    {
+      "v": "n",
+      "t": "每一个输入，你都要决定：是保持为输入，比如文档媒体集和合同数据；还是打包进产品里面。"
+    },
+    {
+      "v": "n",
+      "t": "加上文档，发布一个版本。如果权限允许，就装到一个测试空间里。然后过一遍上线检查清单，每一行都标上完成、缺失或不适用。"
+    },
+    {
+      "v": "l",
+      "t": "清单上都有什么？"
+    },
+    {
+      "v": "n",
+      "t": "实地指南的卡片上有九行。布局：各阶段分在不同项目里。文档：包括存好的血缘图。"
+    },
+    {
+      "v": "n",
+      "t": "访问：每个项目三个用户组，并用测试用户跑一遍 Check access。动作：有提交条件。质量：有健康检查和监控视图。"
+    },
+    {
+      "v": "n",
+      "t": "调度：失败时通知一个具体的人。AI：有评测，由人通过动作来拍板。发布：走分支和审阅。"
+    },
+    {
+      "v": "n",
+      "t": "负责人：项目上设好联系人。"
+    },
+    {
+      "v": "n",
+      "t": "做完是什么样子？一个产品，它的输入正好是新项目要替换的东西，里面没有写死任何项目专属的内容。一个带文档的已发布版本。"
+    },
+    {
+      "v": "n",
+      "t": "清单每一行都有状态，每个缺失项都有一个具体的负责人。"
+    },
+    {
+      "v": "n",
+      "t": "会在哪里出错？把生产数据源当作输出打包，而不是当作输入。把每个上游资源都手动加进去。"
+    },
+    {
+      "v": "n",
+      "t": "还有悄悄跳过某几行。能不能装进第二个空间，取决于你的权限；但清单的演练，什么权限都不需要。"
+    },
+    {
+      "v": "n",
+      "t": "在航母重建项目里，这个实验就是正式版的彩排：一个项目成本证据产品，下一艘航母只要提供自己的文档和合同数据，就能装起来。"
+    },
+    {
+      "v": "n",
+      "t": "这个实验的要点是：新项目提供的是数据，不是软件。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "动手之前，快速回忆一下。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。实验二里，第一个加到分支上的是哪个资源？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "管道。然后是 Ontology 的改动，再然后是 Workshop 模块，顺着数据流动的方向。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。实验四里，合同数据集是输入，还是打包进去的输出？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "是输入。凡是新项目要替换的东西，都保持为输入。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自第二部分。上游加了一个关联之后，对象就不再更新了。最可能的原因是什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "主键重复。关联把行放大了。要在管道里把粒度修好，而不是另造一个新键。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头的问题。什么能证明只有审核组能提升事实？要两样东西合在一起。"
+    },
+    {
+      "v": "n",
+      "t": "审计显示这个动作的提交条件写的是审核组；实验三里被挡住的提交，又证明这条规则连代码也绕不过去。"
+    },
+    {
+      "v": "n",
+      "t": "四个要点再说一遍。审计就是一张表，每一行都注明来源。一次改动，一个分支，一个提案，每位负责人都审。"
+    },
+    {
+      "v": "n",
+      "t": "规则住在动作上，所以代码也得遵守。新项目提供的是数据，不是软件。"
+    },
+    {
+      "v": "n",
+      "t": "实验的说明、步骤和验收标准，都在网站第七幕的闯关页面上。"
+    }
+  ]
+}

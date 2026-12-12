@@ -1,0 +1,866 @@
+{
+  "id": "03-01",
+  "part": "a3",
+  "order": 20,
+  "kind": "chapter",
+  "title": {
+    "en": "The verbs: actions and functions",
+    "zh": "动词：动作类型与函数"
+  },
+  "covers": [
+    "p05",
+    "app:action-types",
+    "app:functions"
+  ],
+  "companion": "/quest/a3/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Welcome to Part Three. We climb one flight of stairs, from the ground floor map to the first floor. The first floor holds the rules and the hands: the logic that decides, and the actions that change things."
+    },
+    {
+      "v": "n",
+      "t": "By the end of this chapter you can design an action type with all four of its parts. You will also know when a function should do the thinking, and what a function can and cannot change on its own."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A developer runs an edit function in the functions helper. She sees a neat list of proposed edits, and she tells the team the objects are now updated."
+    },
+    {
+      "v": "n",
+      "t": "Is she right? Keep your answer. We settle it at the end."
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, what an action type is, and its four parts."
+    },
+    {
+      "v": "n",
+      "t": "Second, how to design a good action, so it is safe in every app. Third, what functions are, the three shapes they come in, and the one fact about edit functions that catches everybody."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea. On the ground floor you built nouns: object types, their properties, and the links between them."
+    },
+    {
+      "v": "n",
+      "t": "A map of nouns is useful, but it cannot change anything. Nothing gets approved, assigned or closed."
+    },
+    {
+      "v": "n",
+      "t": "Actions are the verbs. An action is one transaction that changes one or more objects, based on logic you defined. An action type is the definition of that set of edits, plus what happens around it."
+    },
+    {
+      "v": "n",
+      "t": "Picture a bank's official deposit slip. You cannot walk into the vault and rearrange the cash yourself. You fill in a standard form, the teller checks you are allowed and that the numbers make sense, the ledger is updated in one go, and you get a receipt."
+    },
+    {
+      "v": "n",
+      "t": "That slip maps onto the four parts of every action type. First, parameters: the inputs a person provides, such as an object, a dropdown choice or a short note. Second, rules: the edits the action makes, like creating an object, changing a property, or adding a link."
+    },
+    {
+      "v": "n",
+      "t": "Third, submission criteria: the conditions that must hold before anyone may submit. They cover both business logic and permissions. Fourth, side effects: notifications to people, and webhooks that call an outside system, plus optional rules that trigger a schedule build."
+    },
+    {
+      "v": "n",
+      "t": "Here is the memory line, and I will say it the same way every time. Parameters are the inputs, rules are the edits, submission criteria are the gate."
+    },
+    {
+      "v": "l",
+      "t": "So the gate is checked before the edits happen?"
+    },
+    {
+      "v": "n",
+      "t": "Yes. On submit, the platform checks permissions and criteria first, then computes the edits, then commits them as one transaction."
+    },
+    {
+      "v": "l",
+      "t": "So why not just let the app write straight to the dataset? It seems simpler."
+    },
+    {
+      "v": "n",
+      "t": "It looks simpler, and it is a trap. A write that bypasses the action bypasses the permissions, the criteria, the single transaction and the audit trail. User edits live in the Ontology, layered on top of the backing data, and they are captured in the object type's writeback dataset."
+    },
+    {
+      "v": "n",
+      "t": "There is a second reason. The same action type works everywhere: in Workshop, in Object Explorer, in apps built on the Ontology SDK, and as a tool for an AI agent. You design the checks once and they are enforced in every one of those places."
+    },
+    {
+      "v": "n",
+      "t": "And every applied action is recorded: who, when, and with which values. That is how a dashboard becomes an operational product."
+    },
+    {
+      "v": "n",
+      "t": "Let's place this in our running story, the rebuild of the air carrier cost analysis on Foundry. On the ground floor you made a Fact object type, one row per verified figure. On this floor the Fact gets its first verbs: Promote Fact and Dispute Fact."
+    },
+    {
+      "v": "n",
+      "t": "Promote Fact moves a Candidate fact to Promoted, and records who promoted it and why. Only a reviewer group may do it, and only for facts still in the Candidate state. That is the human decision step that every later agent in the build will feed."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Name the four parts of an action type, in order."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Parameters, rules, submission criteria and side effects. Parameters are the inputs, rules are the edits, submission criteria are the gate, and side effects tell people and other systems."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this first idea. An action type is the official form for changing reality: inputs, edits, a gate, and a receipt."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: how to design a good action."
+    },
+    {
+      "v": "n",
+      "t": "Start from the decision, not from the data. Write one sentence: who decides, about which object, and what changes."
+    },
+    {
+      "v": "n",
+      "t": "For example: a supervisor closes an in-progress work order with a completion note, and the depot is told. If you cannot write that sentence, you are not ready to build the action."
+    },
+    {
+      "v": "n",
+      "t": "Rule one. One business verb, one action type."
+    },
+    {
+      "v": "n",
+      "t": "Name it the way the shop floor talks: Open work order, Assign crew, Close work order. Resist a generic Edit work order with twenty optional fields."
+    },
+    {
+      "v": "l",
+      "t": "But one big action is less work to build, isn't it?"
+    },
+    {
+      "v": "n",
+      "t": "Less work today, more pain every day after. With one giant action you cannot say who may change the due date but not the priority."
+    },
+    {
+      "v": "n",
+      "t": "The action log becomes unreadable. And you hand an AI agent a blunt instrument instead of a precise tool."
+    },
+    {
+      "v": "n",
+      "t": "Rule two. Parameters are the contract. Give people the minimum they need."
+    },
+    {
+      "v": "n",
+      "t": "Default the object parameter to the object they clicked, and hide it, so nobody edits the wrong record by accident. Replace free text with dropdowns of valid values wherever you can."
+    },
+    {
+      "v": "n",
+      "t": "Rule three. Submission criteria hold the business rules, each with a human-readable reason."
+    },
+    {
+      "v": "n",
+      "t": "Criteria can check the user, such as membership of the maintenance supervisors group. They can check parameters and objects, such as: only if the work order status is Open."
+    },
+    {
+      "v": "n",
+      "t": "Each condition gets a failure message, the sentence a blocked user reads. Write it like a helpful colleague."
+    },
+    {
+      "v": "n",
+      "t": "The docs' own example says: You can only change open Tickets. A blocked user should know exactly what to fix."
+    },
+    {
+      "v": "n",
+      "t": "Rule four. Keep the edit small and the intent obvious. One submission is one transaction: all its edits land, or none do."
+    },
+    {
+      "v": "n",
+      "t": "On the current object storage, a single action can edit up to about ten thousand objects by default. Treat that as a safety margin, not a target."
+    },
+    {
+      "v": "n",
+      "t": "Rule five. Side effects carry the decision out of the building: notify the people affected, and call a system of record with a webhook from the action itself."
+    },
+    {
+      "v": "n",
+      "t": "A story from the site. A cold-chain food distributor replaced emails and three spreadsheets with one Reroute Shipment action."
+    },
+    {
+      "v": "n",
+      "t": "The shipment parameter is hidden and defaults to the selected one. The new warehouse is a dropdown, filtered to warehouses with free cold storage."
+    },
+    {
+      "v": "n",
+      "t": "Only the Planners group may submit, and only for shipments not yet delivered, with the message: Delivered shipments cannot be rerouted. A side effect notifies the receiving warehouse."
+    },
+    {
+      "v": "n",
+      "t": "One more point, a classic misunderstanding: seeing and changing are governed separately."
+    },
+    {
+      "v": "l",
+      "t": "Wait. If I can see an invoice, can't I edit it?"
+    },
+    {
+      "v": "n",
+      "t": "No. Viewing is governed by the data's permissions and by object security policies."
+    },
+    {
+      "v": "n",
+      "t": "Editing is governed by the action's own permissions and submission criteria. A finance analyst may see every invoice in her unit, while only finance managers may apply Approve invoice."
+    },
+    {
+      "v": "n",
+      "t": "And hiding a button in one app is not enforcement. The action can still be called from another app, from the API, or by an agent. Only submission criteria hold everywhere."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. An insurer wants only senior adjusters to approve claims above fifty thousand dollars."
+    },
+    {
+      "v": "n",
+      "t": "They might approve in Workshop, through the API, or through an AI agent. Where does that rule live?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "In the submission criteria of the approve action: a user condition on the senior adjusters group, and a parameter condition on the amount. Because the rule lives on the action, it holds in Workshop, in the API and for the agent alike."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. Put the rule in submission criteria, not in the app, so it holds everywhere."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: functions."
+    },
+    {
+      "v": "n",
+      "t": "If objects are the nouns and actions are the verbs, a function is the brain between nouns and verbs. Picture a hospital pharmacist. Given a patient and their linked prescriptions, she calculates a safe dose, flags interactions, or prepares a set of changes for the doctor to sign."
+    },
+    {
+      "v": "n",
+      "t": "She never changes the chart herself. The doctor's signature, the action, does that."
+    },
+    {
+      "v": "n",
+      "t": "Technically, a function is code that runs quickly on the server, in an isolated environment, whenever something calls it. It has first-class access to the Ontology. It can read properties, follow links, aggregate across sets of objects, and propose edits, without writing any database queries."
+    },
+    {
+      "v": "l",
+      "t": "Do I have to write functions in TypeScript?"
+    },
+    {
+      "v": "n",
+      "t": "No. There are four options. TypeScript version two runs on Node with Ontology SDK support."
+    },
+    {
+      "v": "n",
+      "t": "TypeScript version one still has a few features version two lacks, such as webhooks and functions on models. Python is the only function language you can use inside Pipeline Builder. And Ontology SQL gives read-only, parameterized queries over objects."
+    },
+    {
+      "v": "n",
+      "t": "Functions come in three shapes. First, read functions return a value, a table or a set of objects. They power function-backed columns in a Workshop table, the numbers behind a chart, and custom metrics in Quiver."
+    },
+    {
+      "v": "n",
+      "t": "Second, edit functions return Ontology edits: creates, updates, deletes and link changes. They power function-backed actions, for edits too complex for simple rules. For example, reassign every open work order from a crew that called in sick, balancing by distance."
+    },
+    {
+      "v": "n",
+      "t": "Third, external functions call another system live, to enrich objects with data from outside."
+    },
+    {
+      "v": "n",
+      "t": "Now the one fact that catches everybody. Running an edit function changes nothing."
+    },
+    {
+      "v": "n",
+      "t": "When you run it in the functions helper, the helper shows a result like this: ran in about seven hundred milliseconds, loaded about one hundred eighty objects, and then a list of proposed edits. Nothing has been written."
+    },
+    {
+      "v": "n",
+      "t": "The only way to apply those edits is an action that uses the function, a function-backed action, submitted by someone who passes its criteria. That is a feature. You can try an edit function on real inputs as often as you like, safely."
+    },
+    {
+      "v": "n",
+      "t": "Here is the memory line for functions. Read functions return answers; edit functions only propose edits."
+    },
+    {
+      "v": "l",
+      "t": "Anything else about edit functions that bites people?"
+    },
+    {
+      "v": "n",
+      "t": "Two caveats. First, a search inside a function sees the old world."
+    },
+    {
+      "v": "n",
+      "t": "If you edit a value and then search or filter on it in the same run, you get the pre-edit results. Fetching the object you edited by its primary key does show the new value."
+    },
+    {
+      "v": "n",
+      "t": "Second, Automate does not apply edits returned by a function used directly as an effect. If an automation must change objects, point it at a function-backed action. We meet Automate properly in the next chapter."
+    },
+    {
+      "v": "l",
+      "t": "Okay. And when I publish version one point one of my function, every app picks it up straight away?"
+    },
+    {
+      "v": "n",
+      "t": "No, and this one bites teams in production. Apps call a specific published version."
+    },
+    {
+      "v": "n",
+      "t": "Publishing a new one does not upgrade them. Ontology Manager shows which app uses which version, so you upgrade consumers deliberately, one at a time, after testing."
+    },
+    {
+      "v": "n",
+      "t": "Functions live in Code Repositories and are published as versions. You test them with unit tests and preview them in the functions helper; after release, an observability tab shows successes, failures and duration."
+    },
+    {
+      "v": "n",
+      "t": "Keep each function small, handle missing values on purpose, and remember it runs with the calling user's permissions, so results respect security."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier rebuild, functions are where arithmetic lives. One read function returns the open Gaps for an Office. Another, a number-check function, says whether a figure in a draft sentence matches a Promoted Fact, comparing exact decimals."
+    },
+    {
+      "v": "n",
+      "t": "Thirteen thousand four hundred and nine point nine seven zero must equal point nine seven, but not point nine. That function is what keeps language models from doing arithmetic later in the book."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A Workshop table must show a live risk score for each supplier, computed when an analyst opens the screen. Pipeline, action or function?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A read function, used as a function-backed column. A pipeline computes facts for every row on a schedule."
+    },
+    {
+      "v": "n",
+      "t": "An action changes data. A live score for the rows on screen is a function's job."
+    },
+    {
+      "v": "n",
+      "t": "Finally, how do you choose between a simple action and a function-backed one? Use declarative rules, built point and click in Ontology Manager, for setting a few properties, creating one object or adding a link. Use a function-backed action when the edit needs logic, lookups or many objects."
+    },
+    {
+      "v": "n",
+      "t": "Either way, the action still gets its parameters, its submission criteria, its side effects and its single transaction. The function computes; the action commits."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. Read functions return answers; edit functions only propose edits."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Time for the recall round. Answer out loud if you can. Question one."
+    },
+    {
+      "v": "n",
+      "t": "A planner says: let's have one Edit work order action with twenty optional fields. What is the main problem?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Permissions, criteria and the audit trail can no longer express distinct business verbs. One verb per action type keeps permissions precise, failure messages meaningful and the log readable."
+    },
+    {
+      "v": "n",
+      "t": "Question two. You hide the Approve button from everyone except managers in Workshop. Is approval now protected?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "No. The action can still be called from other apps, the API or an agent. Only submission criteria are enforced wherever the action is called."
+    },
+    {
+      "v": "n",
+      "t": "Question three, from Part Two. A team wants to use the customer's name as the primary key of the Customer object type. What do you say?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Names change and repeat. A primary key must be unique and stable, because links and user edits attach to it. Choose a stable business identifier before the first app ships."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part One. A colleague wants to clean the source data in a script before syncing it into Foundry. What is the recommended practice?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Land raw data as it is. Do the cleaning in a versioned, reviewable transform inside the platform, so every change is traceable."
+    },
+    {
+      "v": "n",
+      "t": "Now the question from the start. The developer ran an edit function in the helper, saw proposed edits, and said the objects are updated. Was she right?"
+    },
+    {
+      "v": "n",
+      "t": "She was not. Running an edit function in the helper applies nothing."
+    },
+    {
+      "v": "n",
+      "t": "Edits apply only when a function-backed action is submitted by someone who passes its criteria. The helper is a safe preview."
+    },
+    {
+      "v": "n",
+      "t": "Here are the three takeaways once more. An action type is the official form for changing reality: inputs, edits, a gate, and a receipt."
+    },
+    {
+      "v": "n",
+      "t": "Put the rule in submission criteria, not in the app, so it holds everywhere. Read functions return answers; edit functions only propose edits."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots for this chapter are on the site, on the Act 3 quest page. Next, we stay on the first floor and ask where every other piece of logic should live."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "欢迎来到第三部分。我们从本体那一层往上走一段楼梯，来到二楼。二楼放的是规则和双手：负责做判断的逻辑，以及真正动手改变事物的动作。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能把一个动作类型的四个组成部分完整设计出来。你还会知道，什么时候该让函数来思考，以及函数自己能改什么、不能改什么。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一位开发者在 functions helper 里运行了一个编辑类函数。屏幕上出现一串整齐的拟议修改，她就跟团队说：对象已经更新好了。"
+    },
+    {
+      "v": "n",
+      "t": "她说得对吗？先把答案留着，章末我们揭晓。"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，什么是动作类型，它由哪四部分组成。"
+    },
+    {
+      "v": "n",
+      "t": "第二，怎样设计一个好动作，让它在任何应用里都安全。第三，函数是什么，有哪三种形态，以及编辑类函数那个人人都会踩的坑。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先说第一件事。在一楼，你搭好了名词：对象类型、属性，还有对象之间的链接。"
+    },
+    {
+      "v": "n",
+      "t": "一张全是名词的地图很有用，但它改变不了任何东西。没有审批，没有分派，也没有关闭。"
+    },
+    {
+      "v": "n",
+      "t": "动作就是动词。一次动作，是按照你定义好的逻辑，一次性修改一个或多个对象的事务。动作类型，英文叫 action type，是对这组修改以及周边配套的定义。"
+    },
+    {
+      "v": "n",
+      "t": "想象银行的标准存款单。你不能走进金库自己挪动现金。你要填一张标准表单，柜员核对你有没有权限、数字合不合理，账本一次性更新，最后你拿到一张回执。"
+    },
+    {
+      "v": "n",
+      "t": "这张存款单正好对应动作类型的四个部分。第一，参数：人提供的输入，比如一个对象、一个下拉选项、一段简短说明。第二，规则：动作做出的修改，比如新建一个对象、改一个属性、加一条链接。"
+    },
+    {
+      "v": "n",
+      "t": "第三，提交条件：在任何人提交之前必须满足的条件，既包括业务逻辑，也包括权限。第四，副作用：给人发通知，用 webhook 调用外部系统，还可以选择触发一次计划构建。"
+    },
+    {
+      "v": "n",
+      "t": "这里有一句记忆口诀，我每次都会用同样的说法。参数是输入，规则是修改，提交条件是闸门。"
+    },
+    {
+      "v": "l",
+      "t": "所以闸门是在修改发生之前检查的？"
+    },
+    {
+      "v": "n",
+      "t": "对。一提交，平台先检查权限和提交条件，再算出修改，最后作为一个事务一次性提交。"
+    },
+    {
+      "v": "l",
+      "t": "那为什么不干脆让应用直接写数据集呢？看起来更简单啊。"
+    },
+    {
+      "v": "n",
+      "t": "看起来简单，其实是个陷阱。绕过动作的写入，就绕过了权限、提交条件、单一事务和审计记录。用户的修改存在本体里，叠在底层数据之上，并且会被记录到这个对象类型的 writeback 数据集中。"
+    },
+    {
+      "v": "n",
+      "t": "还有第二个原因。同一个动作类型到处都能用：在 Workshop 里，在 Object Explorer 里，在基于本体 SDK 写的应用里，也可以作为 AI 智能体的工具。检查逻辑只设计一次，在所有这些地方都同样生效。"
+    },
+    {
+      "v": "n",
+      "t": "而且每次执行动作，系统都会记下来：谁、什么时候、填了什么值。仪表盘就是这样变成运营产品的。"
+    },
+    {
+      "v": "n",
+      "t": "放到我们贯穿全书的故事里看看：把航母成本分析系统搬到 Foundry 上重建。在一楼，你建了一个 Fact 对象类型，每一行是一个经过核实的数字。到了二楼，Fact 有了它的第一批动词：Promote Fact 和 Dispute Fact。"
+    },
+    {
+      "v": "n",
+      "t": "Promote Fact 把一个候选状态的事实变成已晋升状态，并记录是谁晋升的、为什么。只有审阅人组可以操作，而且只能针对仍处于候选状态的事实。后面每一个智能体，最终都要把结果交到这个人工决策步骤上。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。按顺序说出动作类型的四个组成部分。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "参数、规则、提交条件、副作用。参数是输入，规则是修改，提交条件是闸门，副作用负责通知人和其他系统。"
+    },
+    {
+      "v": "n",
+      "t": "第一件事的要点是：动作类型，就是改变现实的官方表单：有输入，有修改，有闸门，还有回执。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "三件事讲完了第一件。下面是第二件：怎样设计一个好动作。"
+    },
+    {
+      "v": "n",
+      "t": "从决策出发，而不是从数据出发。先写一句话：谁来决定，针对哪个对象，改变什么。"
+    },
+    {
+      "v": "n",
+      "t": "比如：主管在填写完工说明后关闭一张进行中的工单，并通知车辆段。如果这句话写不出来，说明你还没准备好建这个动作。"
+    },
+    {
+      "v": "n",
+      "t": "第一条，一个业务动词，对应一个动作类型。用一线人员的说法来命名：开工单、派班组、关工单。别做一个笼统的“编辑工单”，带二十个可选字段。"
+    },
+    {
+      "v": "l",
+      "t": "可是做一个大动作，开发量更小吧？"
+    },
+    {
+      "v": "n",
+      "t": "今天省事，以后天天受罪。一个大而全的动作，你没法表达“谁能改截止日期但不能改优先级”。"
+    },
+    {
+      "v": "n",
+      "t": "动作日志也会变得没法读。而且你交给 AI 智能体的是一把钝器，不是一件精确的工具。"
+    },
+    {
+      "v": "n",
+      "t": "第二条，参数就是契约。只让人填最少的东西。"
+    },
+    {
+      "v": "n",
+      "t": "对象参数默认取用户刚点中的那个对象，并且隐藏起来，免得有人改错记录。能用合法值下拉列表的地方，就别用自由文本。"
+    },
+    {
+      "v": "n",
+      "t": "第三条，提交条件承载业务规则，而且每条都要有人能看懂的理由。条件可以检查用户，比如是否属于维修主管组。也可以检查参数和对象，比如：只有工单状态为“未关闭”时才可以提交。"
+    },
+    {
+      "v": "n",
+      "t": "每个条件都有一条失败提示，也就是被拦下的用户看到的那句话。要写得像一位热心同事。"
+    },
+    {
+      "v": "n",
+      "t": "官方文档的例子是：“你只能修改未关闭的工单。”被拦下的人应该一眼看出该改什么。"
+    },
+    {
+      "v": "n",
+      "t": "第四条，修改要小，意图要明确。一次提交就是一个事务：所有修改要么全部生效，要么全部不生效。"
+    },
+    {
+      "v": "n",
+      "t": "在当前的对象存储上，一次动作默认最多可以修改大约一万个对象。把它当作安全余量，而不是设计目标。"
+    },
+    {
+      "v": "n",
+      "t": "第五条，副作用把决策带出这栋楼：通知受影响的人，并在动作里直接用 webhook 调用业务主系统。"
+    },
+    {
+      "v": "n",
+      "t": "讲一个网站上的故事。一家冷链食品配送商，用一个 Reroute Shipment，也就是“货运改道”动作，取代了邮件和三张表格。"
+    },
+    {
+      "v": "n",
+      "t": "货运这个参数是隐藏的，默认取当前选中的那一单。新仓库是下拉框，只列出还有冷藏空位的仓库。"
+    },
+    {
+      "v": "n",
+      "t": "只有计划员组可以提交，而且只针对尚未送达的货运，失败提示写着：“已送达的货运不能改道。”还有一个副作用，通知接收仓库。"
+    },
+    {
+      "v": "n",
+      "t": "再说一个经典误解：能看和能改，是分开管的。"
+    },
+    {
+      "v": "l",
+      "t": "等等，我能看到一张发票，难道不能改吗？"
+    },
+    {
+      "v": "n",
+      "t": "不能。能不能看，由数据本身的权限和对象安全策略决定。"
+    },
+    {
+      "v": "n",
+      "t": "能不能改，由动作自己的权限和提交条件决定。一位财务分析师可以看到她部门的所有发票，但只有财务经理才能执行“批准发票”。"
+    },
+    {
+      "v": "n",
+      "t": "还有，在某个应用里把按钮藏起来，并不算管控。这个动作照样可以从别的应用、从 API、从智能体那里被调用。只有提交条件在任何地方都生效。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。一家保险公司希望，只有高级理赔员才能批准五万美元以上的理赔。"
+    },
+    {
+      "v": "n",
+      "t": "审批可能发生在 Workshop 里，也可能通过 API，或者通过 AI 智能体。这条规则应该放在哪里？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "放在“批准”动作的提交条件里：一个针对高级理赔员组的用户条件，加一个针对金额的参数条件。规则长在动作上，所以在 Workshop、API 和智能体那里都同样成立。"
+    },
+    {
+      "v": "n",
+      "t": "第二件事的要点是：把规则写进提交条件，而不是写在应用里，这样它在任何地方都成立。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二件讲完了。下面是第三件：函数。"
+    },
+    {
+      "v": "n",
+      "t": "如果对象是名词、动作是动词，那么函数，英文叫 function，就是名词与动词之间的大脑。想象一位医院药剂师。拿到一位病人和关联的处方，她会算出安全剂量，标出药物相互作用，或者准备一组修改请医生签字。"
+    },
+    {
+      "v": "n",
+      "t": "她从不亲自改病历。医生的签字，也就是动作，才会去改。"
+    },
+    {
+      "v": "n",
+      "t": "从技术上说，函数是在服务器端、隔离环境里运行的代码，只要应用或动作一调用，它就很快给出结果。它对本体有一等公民级的访问能力：读属性、顺着链接走、对一组对象做聚合、提出修改，都不用自己写数据库查询。"
+    },
+    {
+      "v": "l",
+      "t": "函数必须用 TypeScript 写吗？"
+    },
+    {
+      "v": "n",
+      "t": "不必，有四种选择。TypeScript 第二版运行在 Node 上，支持本体 SDK。TypeScript 第一版还保留几个第二版没有的功能，比如 webhook 和基于模型的函数。"
+    },
+    {
+      "v": "n",
+      "t": "Python 是唯一能在 Pipeline Builder 里使用的函数语言。还有 Ontology SQL，提供只读、带参数的对象查询。"
+    },
+    {
+      "v": "n",
+      "t": "函数有三种形态。第一种是读取类函数，返回一个值、一张表或一组对象。Workshop 表格里的函数计算列、图表背后的数字、Quiver 里的自定义指标，靠的都是它。"
+    },
+    {
+      "v": "n",
+      "t": "第二种是编辑类函数，返回本体修改：新建、更新、删除和链接变更。它们支撑函数驱动的动作，处理简单规则搞不定的复杂修改。比如：某个班组请病假了，把它所有未完成的工单按距离均衡地重新分派。"
+    },
+    {
+      "v": "n",
+      "t": "第三种是外部调用函数，实时调用别的系统，用外部数据充实对象。"
+    },
+    {
+      "v": "n",
+      "t": "下面这个事实，几乎人人都会踩坑。运行一个编辑类函数，什么都不会改变。"
+    },
+    {
+      "v": "n",
+      "t": "你在 functions helper 里运行它，会看到类似这样的结果：运行了大约七百毫秒，加载了大约一百八十个对象，然后是一串拟议修改。实际上一条都没写进去。"
+    },
+    {
+      "v": "n",
+      "t": "让这些修改生效的唯一办法，是一个使用这个函数的动作，也就是函数驱动的动作，并且由一个满足提交条件的人来提交。这其实是好事。你可以拿真实数据反复试跑编辑类函数，完全安全。"
+    },
+    {
+      "v": "n",
+      "t": "函数的记忆口诀是：读取类函数返回答案；编辑类函数只提出修改建议。"
+    },
+    {
+      "v": "l",
+      "t": "编辑类函数还有别的坑吗？"
+    },
+    {
+      "v": "n",
+      "t": "还有两个注意事项。第一，函数内部的搜索看到的是旧世界。"
+    },
+    {
+      "v": "n",
+      "t": "如果你在同一次运行里改了一个值，又按这个值去搜索或筛选，拿到的是修改前的结果。但如果按主键直接取你改过的那个对象，看到的是新值。"
+    },
+    {
+      "v": "n",
+      "t": "第二，如果把函数直接当作 Automate 的效果来运行，它返回的修改不会被应用。自动化要改对象，就让它去提交一个函数驱动的动作。下一章我们会正式认识 Automate。"
+    },
+    {
+      "v": "l",
+      "t": "明白了。那我发布了函数的 1.1 版，所有应用马上就用上新版了吧？"
+    },
+    {
+      "v": "n",
+      "t": "不会，这一点在生产环境里经常咬人。应用调用的是某一个已发布的版本。"
+    },
+    {
+      "v": "n",
+      "t": "发布新版本并不会自动升级它们。Ontology Manager 会显示哪个应用在用哪个版本，你要在测试之后，有意识地一个一个升级。"
+    },
+    {
+      "v": "n",
+      "t": "函数写在 Code Repositories 里，以版本的形式发布。用单元测试来测，用 functions helper 预览；上线后，可观测性页签会显示成功、失败和耗时。"
+    },
+    {
+      "v": "n",
+      "t": "每个函数保持小巧，缺失值要专门处理。还要记住，函数以调用者的权限运行，所以结果天然遵守安全规则。"
+    },
+    {
+      "v": "n",
+      "t": "在航母项目的重建里，算术就住在函数里。一个读取类函数，返回某个办公室所有未关闭的缺口。另一个是数字核对函数，判断草稿句子里的某个数字，是否和一个已晋升的 Fact 一致，用精确小数比较。"
+    },
+    {
+      "v": "n",
+      "t": "一万三千四百零九点九七零，必须等于一万三千四百零九点九七，但不能等于一万三千四百零九点九。正是这个函数，让本书后面出场的大模型永远不用自己做算术。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。一张 Workshop 表格要为每个供应商显示一个实时风险分，在分析师打开页面时现算。该用管道、动作，还是函数？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "用读取类函数，做成函数计算列。管道是按计划为每一行算事实的；动作是用来改数据的；为屏幕上这些行现算一个分数，正是函数的活。"
+    },
+    {
+      "v": "n",
+      "t": "最后，简单动作和函数驱动的动作怎么选？如果只是改几个属性、建一个对象、加一条链接，就用声明式规则，在 Ontology Manager 里点选配置。如果修改需要逻辑判断、查找，或者涉及很多对象，就用函数驱动的动作。"
+    },
+    {
+      "v": "n",
+      "t": "不管哪种，动作照样有参数、有提交条件、有副作用、是一个事务。函数负责计算，动作负责提交。"
+    },
+    {
+      "v": "n",
+      "t": "第三件事的要点是：读取类函数返回答案；编辑类函数只提出修改建议。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "进入回顾环节。能出声回答就出声回答。第一题。"
+    },
+    {
+      "v": "n",
+      "t": "一位计划员说：我们做一个“编辑工单”动作，带二十个可选字段吧。主要问题是什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "权限、提交条件和审计记录，都没法再区分不同的业务动词了。一个动词一个动作类型，权限才精确，失败提示才有意义，日志才读得懂。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。你在 Workshop 里把“批准”按钮藏起来，只给经理看。审批这就安全了吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "不安全。这个动作照样能从别的应用、API 或智能体那里被调用。只有提交条件在任何调用方那里都生效。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自第二部分。团队想用客户姓名做 Customer 对象类型的主键。你怎么说？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "名字会变，也会重名。主键必须唯一而且稳定，因为链接和用户修改都挂在它上面。在第一个应用上线之前，就选好一个稳定的业务标识。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第一部分。同事想在同步进 Foundry 之前，先用脚本把源数据清洗一遍。推荐做法是什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "原始数据原样落地。清洗放在平台里一个有版本、可审阅的转换步骤里做，这样每一处改动都能追溯。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。那位开发者在 helper 里运行了编辑类函数，看到了拟议修改，就说对象已经更新了。她说得对吗？"
+    },
+    {
+      "v": "n",
+      "t": "不对。在 helper 里运行编辑类函数，什么都不会生效。"
+    },
+    {
+      "v": "n",
+      "t": "只有当一个满足提交条件的人，提交了函数驱动的动作，修改才会真正写入。helper 只是一个安全的预览。"
+    },
+    {
+      "v": "n",
+      "t": "最后把三个要点再说一遍。动作类型，就是改变现实的官方表单：有输入，有修改，有闸门，还有回执。"
+    },
+    {
+      "v": "n",
+      "t": "把规则写进提交条件，而不是写在应用里，这样它在任何地方都成立。读取类函数返回答案；编辑类函数只提出修改建议。"
+    },
+    {
+      "v": "n",
+      "t": "这一章的截图在网站的第三幕任务页上。下一章我们还在二楼，问一个问题：其余每一段逻辑，到底该住在哪里。"
+    }
+  ]
+}

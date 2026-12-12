@@ -1,0 +1,710 @@
+{
+  "id": "05-L",
+  "part": "a5",
+  "order": 37,
+  "kind": "labs",
+  "title": {
+    "en": "AI labs talked through",
+    "zh": "AI 实验，先用耳朵走一遍"
+  },
+  "covers": [
+    "labs:a5"
+  ],
+  "companion": "/quest/a5/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part Five, the third floor. This is the labs talk-through. Four hands-on labs wait for you on the Act 5 quest page."
+    },
+    {
+      "v": "n",
+      "t": "This chapter primes them, so your hands know the story before they start."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you will know what each lab builds, why it matters for the air carrier rebuild, what \"done\" looks like, and what usually goes wrong."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. Your first AI function works perfectly on three pages. Why is that not yet evidence?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things in each lab. What you build. What done looks like."
+    },
+    {
+      "v": "n",
+      "t": "And the trap that catches people."
+    },
+    {
+      "v": "n",
+      "t": "One caveat first. These labs need AIP enabled on your enrollment or developer tier. The chatbot lab needs Chatbot Studio, and the last lab needs AI FDE."
+    },
+    {
+      "v": "n",
+      "t": "If something is missing, ask your administrator."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab one: an AIP Logic function that proposes Fact candidates from a page."
+    },
+    {
+      "v": "n",
+      "t": "This is the first agentic piece of the capstone, and it runs in suggest mode. Given one Page, the function finds the figures on it and proposes Facts. But it can only propose."
+    },
+    {
+      "v": "n",
+      "t": "The model never writes a promoted Fact."
+    },
+    {
+      "v": "l",
+      "t": "So I open AIP Logic first?"
+    },
+    {
+      "v": "n",
+      "t": "Not yet. You start on the first floor. On a branch, you create an Action type called Create Fact Candidate."
+    },
+    {
+      "v": "n",
+      "t": "Its status is fixed to Candidate, and a source page is required. This Action is the only door the model will be given."
+    },
+    {
+      "v": "n",
+      "t": "Then you create a new AIP Logic file in your project folder, with one typed input: a Page object. You add a Use LLM block. You give it a role and a task, the page text as context, and a typed output: a list of label, value, unit and fiscal year."
+    },
+    {
+      "v": "n",
+      "t": "Then the key move. You add an Apply actions tool, limited to Create Fact Candidate. So the model can only reach the world through that one door."
+    },
+    {
+      "v": "l",
+      "t": "Why does it return the value as a string? Wouldn't a number be cleaner?"
+    },
+    {
+      "v": "n",
+      "t": "That is the hint for this lab, and it carries the house rule. Ask the model for the printed string, then parse it into a decimal with a function. The model reads; code converts."
+    },
+    {
+      "v": "n",
+      "t": "You run it on three pages in the Run panel and read the Debugger: the prompt, each tool call, the reasoning, the tokens. Then you check every proposed value against the page by eye, and count correct, wrong and missed."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. The function cannot create a Fact with any status but Candidate. You have honest counts for your three pages."
+    },
+    {
+      "v": "n",
+      "t": "And a reviewer can promote one proposed Fact from your Workshop inbox, through a button you added."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. In lab one, what stops the model from creating a Validated Fact?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The only write tool it has is Create Fact Candidate, and that Action fixes the status to Candidate. Promotion is a separate Action that a person runs."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab two: AIP Evals, to prove the proposer before anyone relies on it."
+    },
+    {
+      "v": "n",
+      "t": "A model that worked on three pages is a demo. That is the answer to our opening question. So you build a suite of at least ten pages with known figures."
+    },
+    {
+      "v": "n",
+      "t": "You open the Evals panel inside the Logic function. You can set up tests by hand, or let AI FDE generate a first draft, and then review every case. Include two pages with no figures at all, and one scanned page."
+    },
+    {
+      "v": "l",
+      "t": "Can't I just let a language model grade everything?"
+    },
+    {
+      "v": "n",
+      "t": "Not first. You add a deterministic evaluator, an exact or pattern match on the value, wherever you can. Only if needed, add a language model acting as a judge, for labels with a clear condition."
+    },
+    {
+      "v": "n",
+      "t": "Then the setting people forget. In the run settings, set iterations to at least three. Run the suite."
+    },
+    {
+      "v": "n",
+      "t": "Change exactly one thing, the prompt wording or the model, run again, and compare the two runs with the diff view."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. Ten or more cases, including empty and scanned pages. Each case ran at least three times."
+    },
+    {
+      "v": "n",
+      "t": "And you can point at two compared runs and say which change caused the difference."
+    },
+    {
+      "v": "l",
+      "t": "And if the new prompt scores lower, but I'm sure it's better?"
+    },
+    {
+      "v": "n",
+      "t": "Here is a real incident from this act. A suite dropped from ninety-four to seventy-one percent after a prompt rewrite. The author called it noise."
+    },
+    {
+      "v": "n",
+      "t": "But the new run used one iteration, and the diff showed twenty-three of twenty-seven new failures were the same: the model now said \"Needs escalation\" instead of the exact label the downstream automation expected."
+    },
+    {
+      "v": "n",
+      "t": "The fix was not a fuzzier evaluator or a lower threshold. It was to keep the accepted prompt live, make the new prompt return the exact labels, and rerun with at least three iterations against the accepted run. A drop after a prompt change is evidence until repeated runs say otherwise."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab three: an \"Ask the evidence\" chatbot, grounded in your Chunks."
+    },
+    {
+      "v": "n",
+      "t": "Analysts want to ask in plain words and get answers that cite pages. You open AIP Chatbot Studio, create a new chatbot, and save it in your workflow folder."
+    },
+    {
+      "v": "n",
+      "t": "You pick a model and write the instructions. Answer only from retrieved Chunks. Cite document and page."
+    },
+    {
+      "v": "n",
+      "t": "Say \"I do not know\" when unsure. Never compute figures."
+    },
+    {
+      "v": "l",
+      "t": "How does it find the right Chunks in the first place?"
+    },
+    {
+      "v": "n",
+      "t": "You add retrieval context, attaching your Chunk object set. You add the check figure function as a tool for any figure an answer quotes. Then you test five real questions, open the reasoning steps, and tighten the instructions wherever answers drift."
+    },
+    {
+      "v": "n",
+      "t": "Finally you publish it as a widget beside your inbox."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. Every answer to your five questions cites at least one document and page. A question with no answer in the documents gets \"I do not know\", not a guess."
+    },
+    {
+      "v": "n",
+      "t": "And it works from the Workshop module."
+    },
+    {
+      "v": "n",
+      "t": "Now the trap, from another incident in this act. A maintenance chatbot told a technician a seal torque of forty-five, citing the part. The real value was sixty-five."
+    },
+    {
+      "v": "n",
+      "t": "Everyone blamed last Friday's model switch."
+    },
+    {
+      "v": "n",
+      "t": "But retrieval passed only the selected properties, and only the legacy torque was selected. The new property was never sent. The model faithfully cited the only torque it saw."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Your Ask the evidence chatbot confidently quotes an old figure. Before blaming the model, what do you check?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Which properties retrieval actually passes to the model. A model cannot use a value it never receives. Then add the bad cases to the chatbot's eval suite."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab four: brief AI FDE, and review its proposal."
+    },
+    {
+      "v": "n",
+      "t": "You use AI FDE the way a lead uses a capable contractor. You write an outcome prompt, for example: add a Gap detail page to my Workshop module, showing the Gap, its Office and its linked Facts, with an Open Gap Action."
+    },
+    {
+      "v": "n",
+      "t": "You add only the context it needs from the ribbon: the module, the Gap and Fact object types, and the Action type. You open the tools menu and keep only what the task needs, with approvals left on for changes."
+    },
+    {
+      "v": "n",
+      "t": "As it works, you answer its approvals and its clarifying questions, and you stop it if it wanders off scope. Then you review the branch proposal: names, wiring, Actions. Anything you would not accept from a colleague, you fix or reject."
+    },
+    {
+      "v": "n",
+      "t": "Then you merge."
+    },
+    {
+      "v": "l",
+      "t": "Do I have to repeat my naming rules in every session?"
+    },
+    {
+      "v": "n",
+      "t": "No. Last, you write one AIP skill with your naming rule, and run a second short session to see it applied."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. The change arrived as a branch proposal, not a direct edit to Main. Your review note lists at least one thing you changed or rejected, or says why nothing needed changing."
+    },
+    {
+      "v": "n",
+      "t": "And in the second session, the names followed your rule."
+    },
+    {
+      "v": "l",
+      "t": "What if it hits a permission error halfway?"
+    },
+    {
+      "v": "n",
+      "t": "Then remember the fourth incident of this act. A developer asked for Editor rights for \"AI FDE's service account\". There is no such account."
+    },
+    {
+      "v": "n",
+      "t": "AI FDE always acts as you. The right fix is to request the role for the person, then work on a feature branch and open a pull request for the owners."
+    },
+    {
+      "v": "n",
+      "t": "One more incident worth knowing. Some analysts' AI requests were suddenly rejected after an administrator allowed only certain markings for models. Their data was fine."
+    },
+    {
+      "v": "n",
+      "t": "But the policy checks the markings on the session, not the data. They held an unrelated HR marking. A scoped session that dropped it let the requests through."
+    },
+    {
+      "v": "n",
+      "t": "Before the labs, Palantir's official speedruns help too: Your First AIP Workflow, Your First Agentic AIP Workflow, PDFs for RAG, and AIP Agent. Search those titles on Palantir's learning site."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions."
+    },
+    {
+      "v": "n",
+      "t": "One. In lab one, who converts the printed figure into a decimal?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A function. The model reads; code converts."
+    },
+    {
+      "v": "n",
+      "t": "Two. In lab two, what is the minimum number of iterations per case, and why?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Three. LLMs vary, so you judge the spread, not one lucky run."
+    },
+    {
+      "v": "n",
+      "t": "Three. In lab four, what must be true of how the change arrived?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "It arrived as a branch proposal, reviewed by you, never a direct edit to Main."
+    },
+    {
+      "v": "n",
+      "t": "Four, from Part Three, the first floor. Why is Create Fact Candidate a separate Action from Promote Fact?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because each Action is one business verb with its own criteria and permissions. Anyone may propose; only the owning group may promote."
+    },
+    {
+      "v": "n",
+      "t": "Five, from Part Two, the ground floor. Why must your chatbot use the same embedding model for questions as for chunks?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because vectors from different models do not live in the same space. Mix them and search quietly breaks."
+    },
+    {
+      "v": "n",
+      "t": "Now the opening question. Why are three perfect pages not evidence? Because three pages is a demo."
+    },
+    {
+      "v": "n",
+      "t": "Evidence is a suite of ten or more cases, including empty and scanned pages, each run at least three times, compared against the version you accepted."
+    },
+    {
+      "v": "n",
+      "t": "The step-by-step instructions and the evidence forms are on the site, on the Act 5 quest page. Then comes the recall round for the whole third floor."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第五部分，四楼。这一章是实验讲解。第五幕的任务页上，有四个动手实验在等你。"
+    },
+    {
+      "v": "n",
+      "t": "这一章先替你热热身，让你的手在开工之前，就知道整个故事。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你会知道每个实验搭的是什么，为什么它对航母重建项目要紧，\"做完\"是什么样子，以及最常在哪儿出错。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。你的第一个 AI 函数，在三页上表现完美。为什么这还不算证据？"
+    },
+    {
+      "v": "n",
+      "t": "每个实验都听三件事：搭什么；做完是什么样子；大家常掉进去的那个坑。"
+    },
+    {
+      "v": "n",
+      "t": "先提醒一句。这些实验需要你的 enrollment 或者开发者试用环境启用了 AIP。聊天机器人那个实验需要 Chatbot Studio，最后一个实验需要 AI FDE。"
+    },
+    {
+      "v": "n",
+      "t": "缺什么，就去问管理员。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验一：一个 AIP Logic 函数，从一页内容里提议候选事实。"
+    },
+    {
+      "v": "n",
+      "t": "这是综合项目里第一个带智能体味道的部件，而且跑在建议模式下。给它一页，函数找出这一页上的数字，提议成 Fact。但它只能提议。"
+    },
+    {
+      "v": "n",
+      "t": "模型永远不会写出一条已晋升的 Fact。"
+    },
+    {
+      "v": "l",
+      "t": "那我先打开 AIP Logic？"
+    },
+    {
+      "v": "n",
+      "t": "先别急，先去二楼。在一个分支上，建一个 Action 类型，叫 Create Fact Candidate，创建候选事实。它的状态固定为\"候选\"，来源页是必填。"
+    },
+    {
+      "v": "n",
+      "t": "这个 Action，就是你要交给模型的唯一一扇门。"
+    },
+    {
+      "v": "n",
+      "t": "然后在项目文件夹里新建一个 AIP Logic 文件，只放一个有类型的输入：一个 Page，页面对象。加一个 Use LLM 积木块，给它一个角色、一个任务，把页面文字当作上下文，再定一个有类型的输出：一个列表，每项包括名称、数值、单位、财年。"
+    },
+    {
+      "v": "n",
+      "t": "然后是关键的一步。加一个 Apply actions 工具，只允许用 Create Fact Candidate。这样模型要碰现实世界，只能走这一扇门。"
+    },
+    {
+      "v": "l",
+      "t": "为什么数值要作为字符串返回？直接返回数字不是更干净吗？"
+    },
+    {
+      "v": "n",
+      "t": "这正是这个实验的提示，里面藏着四楼的楼规。让模型返回印在纸上的那串字符，再用一个函数把它解析成小数。模型负责读，代码负责转换。"
+    },
+    {
+      "v": "n",
+      "t": "你在运行面板里拿三页来跑，看调试器：提示词、每一次工具调用、推理过程、token 用量。然后把每一个提议的数值，跟页面用肉眼对一遍，数一数对了几个、错了几个、漏了几个。"
+    },
+    {
+      "v": "n",
+      "t": "做完是这个样子：这个函数没法创建\"候选\"以外任何状态的 Fact；三页的对错漏，你都老老实实数清楚了；审核人能在你的 Workshop 收件箱里，通过你加的一个按钮，把一条提议的 Fact 晋升。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：在实验一里，是什么挡住了模型，让它没法创建一条已验证的 Fact？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "它唯一的写工具是 Create Fact Candidate，而这个 Action 把状态固定成了\"候选\"。晋升是另一个 Action，由人来执行。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验二：用 AIP Evals，在任何人依赖这个函数之前，先证明它。"
+    },
+    {
+      "v": "n",
+      "t": "一个在三页上表现良好的模型，只是一个演示。这就是开头那个问题的答案。所以你要建一个评测集，至少十页，每页上的数字都是已知的。"
+    },
+    {
+      "v": "n",
+      "t": "在 Logic 函数里打开评测面板。你可以手动建测试，也可以让 AI FDE 先生成一个初稿，然后每个用例都亲自审一遍。里面要有两页完全没有数字的，还要有一页是扫描件。"
+    },
+    {
+      "v": "l",
+      "t": "不能干脆让语言模型给所有东西打分吗？"
+    },
+    {
+      "v": "n",
+      "t": "别先用它。能用确定性评分器的地方，就用：对数值做精确匹配或者模式匹配。只有真的需要时，才加一个让语言模型当裁判的评分器，用来判那些条件清楚的标签。"
+    },
+    {
+      "v": "n",
+      "t": "接着是大家最容易忘的那个设置。在运行设置里，把迭代次数设成至少三次。跑一遍评测集。"
+    },
+    {
+      "v": "n",
+      "t": "然后只改一个地方，提示词的措辞或者模型，再跑一遍，用差异视图对比这两次运行。"
+    },
+    {
+      "v": "n",
+      "t": "做完是这个样子：十个以上的用例，包括空白页和扫描页；每个用例至少跑了三遍；你能指着两次对比过的运行，说清楚是哪个改动造成了差别。"
+    },
+    {
+      "v": "l",
+      "t": "那如果新提示词分数低了，可我确定它更好呢？"
+    },
+    {
+      "v": "n",
+      "t": "这一幕里有一个真实的事故。一次提示词重写之后，评测通过率从百分之九十四掉到了百分之七十一。作者说这是噪声。"
+    },
+    {
+      "v": "n",
+      "t": "可新的那次只跑了一遍，而且差异视图显示，二十七个新失败里有二十三个一模一样：模型现在输出的是\"Needs escalation\"，而不是下游自动化要的那个精确标签。"
+    },
+    {
+      "v": "n",
+      "t": "修法不是换一个更宽松的评分器，也不是降低门槛。而是：让已经通过的旧提示词继续在线上跑，把新提示词改到输出精确的标签，再至少跑三遍，跟已通过的那次对比。提示词一改，分数就掉，那就是证据，除非多次运行证明不是。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验三：一个\"问证据\"聊天机器人，用你的文字块来打底。"
+    },
+    {
+      "v": "n",
+      "t": "分析师想用大白话提问，拿到标出页码的答案。你打开 AIP Chatbot Studio，新建一个聊天机器人，存到你的工作流文件夹里。"
+    },
+    {
+      "v": "n",
+      "t": "挑一个模型，写指令：只根据检索到的文字块回答；标出文档和页码；不确定就说\"我不知道\"；绝不自己算数字。"
+    },
+    {
+      "v": "l",
+      "t": "它一开始是怎么找到对的文字块的？"
+    },
+    {
+      "v": "n",
+      "t": "加上检索上下文，挂上你的文字块对象集。把核对数字的函数作为一个工具加进去，答案里引用的任何数字都要过它。然后拿五个真实问题来试，展开推理步骤，哪里答案跑偏了，就把指令收紧。"
+    },
+    {
+      "v": "n",
+      "t": "最后发布，作为一个小组件放在你的收件箱旁边。"
+    },
+    {
+      "v": "n",
+      "t": "做完是这个样子：五个问题的每个答案，都至少引用了一份文档和一个页码；文档里没有答案的问题，得到的是\"我不知道\"，而不是瞎猜；而且在 Workshop 模块里能直接用。"
+    },
+    {
+      "v": "n",
+      "t": "再说坑，也是这一幕里的一个事故。一个维修聊天机器人告诉技师，某个密封件的扭矩是四十五，还引用了那个零件。真实的值是六十五。"
+    },
+    {
+      "v": "n",
+      "t": "大家都怪上周五换了模型。"
+    },
+    {
+      "v": "n",
+      "t": "可是检索只把选中的属性传给模型，而选中的只有旧的那个扭矩值。新属性根本没传过去。模型忠实地引用了它唯一看到的那个扭矩。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：你的\"问证据\"聊天机器人，很自信地报出了一个过时的数字。怪模型之前，你先查什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "先查检索实际传给模型的是哪些属性。模型用不了它从没收到的值。然后把这些出错的案例，加进聊天机器人的评测集。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验四：给 AI FDE 写任务说明，并审它交来的提案。"
+    },
+    {
+      "v": "n",
+      "t": "你要像一个项目负责人使唤一位能干的包工头那样用 AI FDE。写一条描述结果的提示词，比如：在我的 Workshop 模块里加一个缺口详情页，显示这个缺口、它所属的办公室和链接的 Fact，再加一个打开缺口的 Action。"
+    },
+    {
+      "v": "n",
+      "t": "从输入框上方那一排，只加它需要的上下文：这个模块、缺口和 Fact 两个对象类型、那个 Action 类型。打开工具菜单，只留任务需要的工具，涉及修改的审批一律开着。"
+    },
+    {
+      "v": "n",
+      "t": "它干活的时候，你回答它的审批请求和澄清问题；它要是跑题了，就叫停。然后审分支提案：命名、连线、Action。凡是你不会从同事手里接受的，就改掉或者驳回。"
+    },
+    {
+      "v": "n",
+      "t": "然后合并。"
+    },
+    {
+      "v": "l",
+      "t": "我的命名规则，每个会话都得重复说一遍吗？"
+    },
+    {
+      "v": "n",
+      "t": "不用。最后，写一个 AIP 技能，写上你的命名规则，再开一个短会话，看它有没有照着用。"
+    },
+    {
+      "v": "n",
+      "t": "做完是这个样子：改动是以分支提案的形式来的，而不是直接改了主分支；你的审查记录里，至少写了一处你改了或驳回的地方，或者写明为什么什么都不用改；在第二个会话里，命名遵守了你的规则。"
+    },
+    {
+      "v": "l",
+      "t": "要是它干到一半，报了一个权限错误呢？"
+    },
+    {
+      "v": "n",
+      "t": "那就想想这一幕的第四个事故。一位开发者要求给\"AI FDE 的服务账号\"开编辑权限。根本没有这个账号。"
+    },
+    {
+      "v": "n",
+      "t": "AI FDE 永远以你的身份干活。正确的修法，是给这个人申请角色，然后在功能分支上干活，给负责人提一个拉取请求。"
+    },
+    {
+      "v": "n",
+      "t": "还有一个事故值得知道。管理员设置成只允许某些标记的数据给模型用之后，一部分分析师的 AI 请求突然被拒了。他们的数据没问题。"
+    },
+    {
+      "v": "n",
+      "t": "可这条策略检查的是会话身上的标记，不是数据身上的。他们恰好有一个不相关的人事标记。开一个去掉这个标记的受限会话，请求就过了。"
+    },
+    {
+      "v": "n",
+      "t": "动手之前，Palantir 官方的速通课程也很有帮助：Your First AIP Workflow、Your First Agentic AIP Workflow、PDFs for RAG，还有 AIP Agent。在 Palantir 的学习网站上搜这些标题就行。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。在实验一里，是谁把印出来的数字转换成小数？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "一个函数。模型负责读，代码负责转换。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。在实验二里，每个用例最少跑几遍？为什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "三遍。LLM 会波动，要看分布，而不是看一次碰巧对了。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。在实验四里，改动必须以什么形式到来？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "以分支提案的形式，由你来审，永远不能直接改主分支。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第三部分，二楼。为什么\"创建候选事实\"和\"晋升事实\"要做成两个不同的 Action？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为每个 Action 是一个业务动词，有自己的条件和权限。谁都可以提议；只有负责的用户组可以晋升。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第二部分，一楼。为什么聊天机器人给问题做嵌入，必须用和文字块同一个嵌入模型？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为不同模型产生的向量不在同一个空间里。混着用，搜索会悄悄失灵。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。为什么三页完美还不算证据？因为三页只是一个演示。"
+    },
+    {
+      "v": "n",
+      "t": "证据是一个十个以上用例的评测集，包括空白页和扫描页，每个至少跑三遍，再跟你已经接受的版本做对比。"
+    },
+    {
+      "v": "n",
+      "t": "一步一步的操作说明和提交证据的表格，都在网站上的第五幕任务页。接下来，是整个四楼的回忆环节。"
+    }
+  ]
+}

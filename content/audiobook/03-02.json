@@ -1,0 +1,800 @@
+{
+  "id": "03-02",
+  "part": "a3",
+  "order": 21,
+  "kind": "chapter",
+  "title": {
+    "en": "Where logic lives: rules, automations, processes, workflows",
+    "zh": "逻辑住在哪里：规则、自动化、流程与工作流"
+  },
+  "covers": [
+    "b04",
+    "app:foundry-rules",
+    "app:automate",
+    "app:machinery",
+    "app:workflow-builder"
+  ],
+  "companion": "/playbook/b04/",
+  "en": [
+    {
+      "v": "n",
+      "t": "We are still on the first floor of the building, the floor of rules and hands. Last chapter gave you the two core tools, actions and functions. This chapter gives every other piece of logic an address."
+    },
+    {
+      "v": "n",
+      "t": "By the end you can take any sentence of business logic, split it into pieces, and place each piece in the right home with a reason."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A planner at a freight railway says: if a wheel bearing runs hot three readings in a row, open a work order, assign the nearest crew and tell the depot. How many pieces of logic hide in that one sentence, and where does each one live?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the six homes for logic and the three questions that pick one."
+    },
+    {
+      "v": "n",
+      "t": "Second, the two homes for experts and for clocks: Foundry Rules and Automate. Third, processes and workflows: Machinery, Workflow Builder and Workflow Lineage, and how to keep all of this logic honest in production."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea. The platform gives you six homes for logic. I will name them one by one."
+    },
+    {
+      "v": "n",
+      "t": "First, pipelines, built in Pipeline Builder or Python transforms. They compute facts in batch, for every row, with lineage. Second, functions."
+    },
+    {
+      "v": "n",
+      "t": "They compute answers on demand, close to the user. Third, action types, the governed way to change the Ontology and reach outside systems."
+    },
+    {
+      "v": "n",
+      "t": "Fourth, Foundry Rules, where experts manage conditions without code. Fifth, Automate, which watches for conditions and fires effects without anyone clicking."
+    },
+    {
+      "v": "n",
+      "t": "Sixth, AIP Logic, which wraps a language model in a no-code function made of blocks. We visit AIP Logic properly on the third floor."
+    },
+    {
+      "v": "n",
+      "t": "To pick a home, ask three questions. Question one: does this logic change the world, or only describe it?"
+    },
+    {
+      "v": "n",
+      "t": "A score, a flag or a forecast only describes. Anything that changes a property, a link or an outside system must end in an action, because actions are where permissions, validation and the audit trail live."
+    },
+    {
+      "v": "n",
+      "t": "Question two: when does it need to be true? If the answer is by tomorrow morning, for every row, precompute it in a pipeline."
+    },
+    {
+      "v": "n",
+      "t": "If it is the moment a user opens the screen, write a function. If it is whenever a condition becomes true, even at three in the morning, it is an automation."
+    },
+    {
+      "v": "n",
+      "t": "Question three: who will change it next? If the people who tune it are reliability engineers or compliance analysts, give them Foundry Rules rather than a code repository. If the logic is judgment over messy text, like a technician's free-text note, that is where a language model in AIP Logic earns its place."
+    },
+    {
+      "v": "l",
+      "t": "That's a lot to hold in my head while building."
+    },
+    {
+      "v": "n",
+      "t": "So don't hold it in your head. Practice advice from the playbook: write each piece of logic on a sticky note, ask the three questions, and place the note before you build anything."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Using the three questions, where does this live: a nightly calculation of each wagon's age and mileage?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "In a pipeline. It only describes, it must be true by the morning for every row, and data engineers own it. No person decided it, so nothing here needs an action."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. If logic changes data or an outside system, it ends in an action; if it only describes, it lives in a pipeline or a function."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: the homes for experts and for clocks. On the building's directory, both sit in the Ontology section of the app launcher."
+    },
+    {
+      "v": "n",
+      "t": "Its memory sentence is: Two Autos Find Objects; Our Values Work. That stands for Automate, Autopilot, Foundry Rules, Object Explorer, Ontology Manager, Value Types and Workflow Lineage."
+    },
+    {
+      "v": "n",
+      "t": "Foundry Rules first. Its job in one sentence: a point-and-click rule book that business experts write and change themselves, over datasets, objects and time series."
+    },
+    {
+      "v": "n",
+      "t": "It used to be called Taurus. Think of the email filter settings of a whole business: if this, flag that, picked from menus, without asking IT."
+    },
+    {
+      "v": "n",
+      "t": "The icon is a window with a blue diamond and orange branches, a decision rule on screen. The memory hook: Foundry Rules is business-owned if-then rules, peer-reviewed."
+    },
+    {
+      "v": "n",
+      "t": "A rule is a set of conditions that together pick out rows. Conditions range from simple filters to aggregations and joins."
+    },
+    {
+      "v": "n",
+      "t": "The outputs are alerts or categories that people then work through. Typical uses are anti-money laundering, equipment monitoring and grouping customers into cohorts."
+    },
+    {
+      "v": "n",
+      "t": "Every change is a proposal. An expert edits in the Rule Editor, and a reviewer approves the difference in the Proposal Reviewer, like a pull request. Under the hood, rules and proposals are ordinary objects changed by actions, so the review flow can be shaped to your regulator."
+    },
+    {
+      "v": "n",
+      "t": "When not to open it: for one or two fixed conditions that should notify someone, Automate is simpler. The classic pitfall is letting authors approve their own proposals. Shape the approval action so a second person reviews every sensitive change."
+    },
+    {
+      "v": "l",
+      "t": "So thresholds should just live in code, where the developers can test them properly?"
+    },
+    {
+      "v": "n",
+      "t": "That is the trap. If the person who knows the right number is not a developer, the number does not belong in code."
+    },
+    {
+      "v": "n",
+      "t": "At the railway, a reliability engineer writes: above eighty-five degrees on three consecutive readings, on a wagon older than ten years. Next month she changes eighty-five to eighty-two, without filing a ticket."
+    },
+    {
+      "v": "n",
+      "t": "Now Automate. Its job: the when-this-happens-do-that engine for the Ontology. Picture a smart-home hub."
+    },
+    {
+      "v": "n",
+      "t": "Sensors and clocks are the conditions; lights and locks are the effects. The icon is a yellow lightning bolt: something fires automatically. The memory hook: Automate is a watchful assistant with a rulebook."
+    },
+    {
+      "v": "n",
+      "t": "Conditions come in four kinds: time, like every Monday at nine; object data, like a new high-priority Alert appears; the two combined; and a dataset being updated. Effects come in four kinds too: submit an action, run an AIP Logic function, run a function, and send platform or email notifications."
+    },
+    {
+      "v": "n",
+      "t": "On the Overview tab, owned automations say executed on your behalf. An automation acts with an identity, so ownership is a design decision, not paperwork."
+    },
+    {
+      "v": "n",
+      "t": "Use this template: when X, do Y, as identity Z, with a safety net. Document the purpose, the data scope, the identity, the impact and a recovery path."
+    },
+    {
+      "v": "l",
+      "t": "Great, then I'll use Automate to alert us when the nightly build fails."
+    },
+    {
+      "v": "n",
+      "t": "That is the second trap. Automate is for business automation."
+    },
+    {
+      "v": "n",
+      "t": "Pipeline builds, data freshness and connection health belong to health checks in Data Health. And one more boundary from last chapter: if an automation must change objects, its effect must be a function-backed action, not a bare edit function."
+    },
+    {
+      "v": "n",
+      "t": "Automate also works with Global Branching, so you can build and test an automation on a branch. Never let its first real test be production, with real crews getting real notifications at three in the morning."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier rebuild, these two homes have clear jobs. The ordered gate that routes every claim, promote, review, gap or hold as a lead, stays in code, versioned and tested."
+    },
+    {
+      "v": "n",
+      "t": "Foundry Rules fits the analyst-maintained flags, such as: a variance above the floor opens a Variance object. Automate starts the reconciler agent when such a Variance appears, and reminds an office when a gap has been open too long."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Reliability engineers want to change a temperature threshold every few weeks without asking developers. Where should the threshold live, and what stops a careless change?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "In Foundry Rules. Their change becomes a proposal that a second person reviews in the Proposal Reviewer before it takes effect."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. If the person who knows the right number is not a developer, the number does not belong in code."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: processes and workflows, and keeping logic honest."
+    },
+    {
+      "v": "n",
+      "t": "Machinery first. Its job: a process map that runs on live Ontology objects. Think of an airport departures board for paperwork."
+    },
+    {
+      "v": "n",
+      "t": "Every claim, order or patient is a passenger moving through gates: filed, checked, approved, paid. The icon is blue boxes on a vertical track inside a window. The memory hook: Machinery is the departures board for your paperwork."
+    },
+    {
+      "v": "n",
+      "t": "A process is an object type with one state property. Each object is in exactly one state at a time, and actions are the arrows between states. Back the state property with an enumeration value type, so the data and the graph cannot drift apart."
+    },
+    {
+      "v": "n",
+      "t": "The object knows only its current state. The history mining needs lives in a separate log object type. With it, Machinery mines the real process from event logs, measures time in each state, and shows loops and skipped steps."
+    },
+    {
+      "v": "n",
+      "t": "On the launcher, Machinery sits in Application development, not in Ontology, because it puts processes in front of operational users. Its memory line: draw the ideal process, mine the real one, and manage the gap with automations and humans."
+    },
+    {
+      "v": "n",
+      "t": "A story from the site. An insurer knew claims were slow but not why."
+    },
+    {
+      "v": "n",
+      "t": "Mining showed about thirty percent of claims looping back from assessed to documents received, usually over a missing form. An AI step that flags missing items at filing, plus a supervision app for adjusters, halved that loop within a quarter."
+    },
+    {
+      "v": "n",
+      "t": "When not to open Machinery: for a single when-X-do-Y rule, use Automate. For cause and effect across a network of assets, use Vertex."
+    },
+    {
+      "v": "n",
+      "t": "Now two tools that share a name history. Workflow Lineage used to be called Workflow Builder."
+    },
+    {
+      "v": "n",
+      "t": "Today's Workflow Builder is a separate, newer tool, in beta. The memory hook: Builder lays the track; Lineage draws the map."
+    },
+    {
+      "v": "l",
+      "t": "So if an older guide says Workflow Builder, which tool does it mean?"
+    },
+    {
+      "v": "n",
+      "t": "Usually today's Workflow Lineage. Check the date of the guide before you follow it."
+    },
+    {
+      "v": "n",
+      "t": "Workflow Lineage is the wiring diagram behind the walls: which switch drives which light, before you cut a wire. Its icon is tan and red boxes joined by a bent line. It shows every object, action, function, app and model behind a workflow, down to which column each one uses."
+    },
+    {
+      "v": "n",
+      "t": "Use it before you change a property, an action or a model. One fictional insurer learned that a language model used by fourteen Logic functions was being retired."
+    },
+    {
+      "v": "n",
+      "t": "In Workflow Lineage they found every dependent function and app, and bulk-replaced the model on a branch before merging. Do not confuse it with Data Lineage, which covers datasets and builds."
+    },
+    {
+      "v": "n",
+      "t": "Workflow Builder starts with a trigger and passes each object through nodes: a language model step, a logic block, a fork, a loop, an action. You preview with a real object and watch its exact path. Because it is beta, confirm it is enabled on your enrollment; if not, Automate is the fallback."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A team wants to know how claims really flow, where they get stuck, and how long each step takes. Machinery, Automate or Workflow Lineage?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Machinery. It models the process as states and transitions, mines the real path from the logs, and measures time in each state. Automate fires single effects; Workflow Lineage maps dependencies."
+    },
+    {
+      "v": "l",
+      "t": "Do point-and-click rules and automations really need tests too?"
+    },
+    {
+      "v": "n",
+      "t": "They do. Every home has its own instruments. Pipelines have unit tests, data expectations and health checks."
+    },
+    {
+      "v": "n",
+      "t": "Functions have unit tests, the helper preview and an observability tab. Actions are applied on a branch with test objects, and watched in the action log and metrics."
+    },
+    {
+      "v": "n",
+      "t": "Foundry Rules are run against known historical cases and watched for alert volume. Automate is built on a branch and watched in the failures table on its Overview. AIP Logic is previewed in a debugger and scored with AIP Evals."
+    },
+    {
+      "v": "n",
+      "t": "Write the negative tests first. A closed work order must not close again."
+    },
+    {
+      "v": "n",
+      "t": "A technician must not approve her own deferral. Submission criteria exist to say no, so prove that they do."
+    },
+    {
+      "v": "n",
+      "t": "Then keep one register of every action, function, rule, automation and Logic function, each with an owner and a place to look. The first failure an operator reports should never be the first failure you knew about."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. Draw the ideal process, mine the real one, and manage the gap with automations and humans."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Question one."
+    },
+    {
+      "v": "n",
+      "t": "An automation should reassign open work orders when a crew calls in sick. Which effect is correct?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Submit a function-backed action. Automate does not apply edits returned by a function used directly as an effect."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Your team wants an email when last night's pipeline build fails. Automate or something else?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Something else: health checks in Data Health. Automate is for business automation."
+    },
+    {
+      "v": "n",
+      "t": "Question three, from the last chapter. A developer publishes version two of a function. Do the Workshop apps now use it?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "No. Apps call a pinned version. Upgrade them deliberately, using the usage history in Ontology Manager."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part Two. Why model an Inspection as its own object, instead of adding inspection columns to the asset?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because decisions usually attach to events. An Inspection object can carry its own properties, links and actions, and many inspections can link to one asset."
+    },
+    {
+      "v": "n",
+      "t": "Now the opening question. If a wheel bearing runs hot three readings in a row, open a work order, assign the nearest crew and tell the depot. At least four pieces: a calculation, is it hot; a rule, three in a row; a decision, open a work order; and a side effect, tell the depot."
+    },
+    {
+      "v": "n",
+      "t": "The temperatures come from a pipeline. The three-in-a-row threshold lives in Foundry Rules, so engineers can tune it. Open work order is a function-backed action that picks the nearest crew."
+    },
+    {
+      "v": "n",
+      "t": "Telling the depot is a side effect of that action. And Automate can watch for new critical alerts and stage a proposal for a supervisor to accept."
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more. If logic changes data or an outside system, it ends in an action; if it only describes, it lives in a pipeline or a function."
+    },
+    {
+      "v": "n",
+      "t": "If the person who knows the right number is not a developer, the number does not belong in code. Draw the ideal process, mine the real one, and manage the gap with automations and humans."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots, including the Automate Overview tab, are on the site, on the playbook chapter called Where logic lives. Next comes a boss story: insurance claims."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "我们还在大楼的二楼，规则与双手这一层。上一章给了你两件核心工具：动作类型和函数。这一章，要给其余每一段逻辑都安排一个住址。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能把任何一句业务逻辑拆成几块，并给每一块找到合适的家，还说得出理由。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一家货运铁路公司的计划员说：如果轮对轴承连续三次读数过热，就开一张工单，派最近的班组，并通知车辆段。"
+    },
+    {
+      "v": "n",
+      "t": "这一句话里藏着几段逻辑？每一段又该住在哪里？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，逻辑的六个家，以及帮你选家的三个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第二，留给专家和留给时钟的两个家：Foundry Rules 和 Automate。第三，流程和工作流：Machinery、Workflow Builder 和 Workflow Lineage，以及上线后怎样让这些逻辑始终靠得住。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先说第一件事。平台给逻辑准备了六个家，我一个一个说。"
+    },
+    {
+      "v": "n",
+      "t": "第一，管道，用 Pipeline Builder 或 Python 转换来建。它们批量地、为每一行计算事实，并且带血缘。"
+    },
+    {
+      "v": "n",
+      "t": "第二，函数，按需计算答案，离用户最近。第三，动作类型，这是修改本体、触达外部系统的受治理通道。"
+    },
+    {
+      "v": "n",
+      "t": "第四，Foundry Rules，专家不用写代码就能管理条件。第五，Automate，盯着条件，没人点按钮也会触发效果。"
+    },
+    {
+      "v": "n",
+      "t": "第六，AIP Logic，把大模型包装成由积木块组成的无代码函数。AIP Logic 我们到四楼再细看。"
+    },
+    {
+      "v": "n",
+      "t": "选家时问三个问题。第一问：这段逻辑是在改变世界，还是只是描述世界？"
+    },
+    {
+      "v": "n",
+      "t": "一个分数、一个标记、一个预测，都只是描述。凡是要改属性、改链接、改外部系统的，必须以动作收尾，因为权限、校验和审计记录都在动作里。"
+    },
+    {
+      "v": "n",
+      "t": "第二问：它需要在什么时候成立？如果答案是“明早之前，每一行都要有”，就在管道里预先算好。"
+    },
+    {
+      "v": "n",
+      "t": "如果是“用户打开页面的那一刻”，就写函数。如果是“只要条件一成立，哪怕凌晨三点”，那就是自动化。"
+    },
+    {
+      "v": "n",
+      "t": "第三问：下一个改它的人是谁？如果调参数的是可靠性工程师或合规分析师，就给他们 Foundry Rules，而不是代码仓库。如果这段逻辑是对杂乱文本的判断，比如技术员随手写的维修备注，那正是 AIP Logic 里大模型的用武之地。"
+    },
+    {
+      "v": "l",
+      "t": "一边搭建一边记这么多，脑子不够用啊。"
+    },
+    {
+      "v": "n",
+      "t": "那就别靠脑子记。手册里的实践建议是：把每段逻辑写在一张便利贴上，问这三个问题，先把便利贴贴到位，再动手搭建。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。用这三个问题判断：每晚计算每节车厢的车龄和里程，该住在哪里？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "住在管道里。它只是描述，要在早上之前为每一行算好，归数据工程师管。这里没有任何人做决策，所以不需要动作。"
+    },
+    {
+      "v": "n",
+      "t": "第一件事的要点是：逻辑如果要改数据或外部系统，就以动作收尾；如果只是描述，就住在管道或函数里。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "三件事讲完了第一件。下面是第二件：留给专家和留给时钟的家。在大楼的总目录，也就是应用启动器里，这两个应用都在 Ontology 分区。"
+    },
+    {
+      "v": "n",
+      "t": "这个分区的记忆口诀是：两辆车按规则找对象，本体经理定价值，画流程血缘。对应 Automate、Autopilot、Foundry Rules、Object Explorer、Ontology Manager、Value Types 和 Workflow Lineage。"
+    },
+    {
+      "v": "n",
+      "t": "先看 Foundry Rules。一句话说清它的活：一本点选式的规则手册，由业务专家自己编写、自己修改，作用在数据集、对象和时间序列上。"
+    },
+    {
+      "v": "n",
+      "t": "它以前叫 Taurus。可以把它想成整个企业的邮件过滤设置：如果这样，就标记那个，全靠菜单点选，不用找 IT。"
+    },
+    {
+      "v": "n",
+      "t": "它的图标是一个窗口，里面有蓝色菱形和橙色分支，像屏幕上的一条决策规则。记忆钩子是：Foundry Rules，就是业务自管、同行审阅的 if-then 规则。"
+    },
+    {
+      "v": "n",
+      "t": "一条规则是一组条件，合起来筛出特定的数据行。条件可以是简单筛选，也可以是聚合和关联。"
+    },
+    {
+      "v": "n",
+      "t": "输出是告警或类别，再由人去逐条处理。典型用途有反洗钱、设备监测，以及给客户分群。"
+    },
+    {
+      "v": "n",
+      "t": "每次修改都是一份提案。专家在 Rule Editor 里编辑，审阅人在 Proposal Reviewer 里批准这次差异，就像代码合并请求一样。在底层，规则和提案都是普通对象，由动作来修改，所以审批流程可以按监管要求来定制。"
+    },
+    {
+      "v": "n",
+      "t": "什么时候别用它：如果只是一两个固定条件，触发一条通知，用 Automate 更简单。经典的坑是让作者自己批准自己的提案。要把审批动作设计成：每次敏感修改都必须由第二个人审阅。"
+    },
+    {
+      "v": "l",
+      "t": "那阈值干脆写在代码里不好吗？开发者还能好好测试。"
+    },
+    {
+      "v": "n",
+      "t": "这就是陷阱。如果知道正确数字的人不是开发者，这个数字就不该写在代码里。"
+    },
+    {
+      "v": "n",
+      "t": "在那家铁路公司，一位可靠性工程师写下规则：车龄超过十年的车厢，连续三次读数超过八十五度。下个月她把八十五改成八十二，不用提任何工单。"
+    },
+    {
+      "v": "n",
+      "t": "再看 Automate。它的活是：本体的“一旦发生这个，就做那个”引擎。想象一个智能家居中枢：传感器和时钟是条件，灯和门锁是效果。"
+    },
+    {
+      "v": "n",
+      "t": "图标是一道黄色闪电，表示有东西被自动触发。记忆钩子是：Automate，就是手握规则手册、时刻盯梢的助手。"
+    },
+    {
+      "v": "n",
+      "t": "条件有四种：时间，比如每周一上午九点；对象数据，比如出现一条新的高优先级告警；两者结合；以及某个数据集被更新。效果也有四种：提交一个动作，运行一个 AIP Logic 函数，运行一个函数，发送平台通知或邮件。"
+    },
+    {
+      "v": "n",
+      "t": "在 Overview 页签上，你拥有的自动化写着“代表你执行”。自动化是带着身份行动的，所以归属是一个设计决定，不是走过场。"
+    },
+    {
+      "v": "n",
+      "t": "用这个模板：当 X 发生，做 Y，以身份 Z 执行，并且有一张安全网。写清用途、数据范围、执行身份、影响，以及出了问题怎么恢复。"
+    },
+    {
+      "v": "l",
+      "t": "太好了，那我用 Automate 在夜间构建失败时给我们发提醒。"
+    },
+    {
+      "v": "n",
+      "t": "这是第二个陷阱。Automate 是做业务自动化的。"
+    },
+    {
+      "v": "n",
+      "t": "管道构建、数据新鲜度和连接健康，归 Data Health 里的健康检查管。还有上一章讲过的边界：自动化如果要改对象，它的效果必须是一个函数驱动的动作，而不是一个光秃秃的编辑类函数。"
+    },
+    {
+      "v": "n",
+      "t": "Automate 也支持 Global Branching，所以你可以在分支上搭建和测试自动化。千万别让它的第一次真实测试发生在生产环境，让真实的班组在凌晨三点收到真实的通知。"
+    },
+    {
+      "v": "n",
+      "t": "在航母项目的重建里，这两个家分工很清楚。给每条结论分流的那道有序闸门，也就是晋升、人工复核、缺口、或者先当线索保留，它留在代码里，有版本、有测试。"
+    },
+    {
+      "v": "n",
+      "t": "Foundry Rules 适合分析师自己维护的标记规则，比如：差异超过下限，就生成一个 Variance 对象。出现这样的 Variance 时，由 Automate 启动对账智能体；某个缺口拖得太久，也由它提醒相应的办公室。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。可靠性工程师希望每隔几周调整一次温度阈值，又不想找开发者。"
+    },
+    {
+      "v": "n",
+      "t": "阈值该放在哪里？又是什么防止了草率的修改？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "放在 Foundry Rules 里。他们的修改会变成一份提案，必须由第二个人在 Proposal Reviewer 里审阅通过，才会生效。"
+    },
+    {
+      "v": "n",
+      "t": "第二件事的要点是：如果知道正确数字的人不是开发者，这个数字就不该写在代码里。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二件讲完了。下面是第三件：流程和工作流，以及让逻辑始终靠得住。"
+    },
+    {
+      "v": "n",
+      "t": "先看 Machinery。它的活是：一张跑在实时本体对象上的流程图。想象机场的航班信息屏，只不过追踪的是各种业务事项。"
+    },
+    {
+      "v": "n",
+      "t": "每一份理赔、订单或每一位病人都是一位旅客，依次经过各个登机口：提交、审核、批准、付款。图标是窗口里竖排轨道上的蓝色方框。记忆钩子是：Machinery，就是文书工作的航班动态屏。"
+    },
+    {
+      "v": "n",
+      "t": "一个流程，就是一个带有状态属性的对象类型。每个对象任何时刻只处于一个状态，动作就是状态之间的箭头。状态属性最好用一个枚举型的 value type 来支撑，这样数据和流程图就不会对不上。"
+    },
+    {
+      "v": "n",
+      "t": "对象只知道自己的当前状态。流程挖掘需要的历史，保存在单独的日志对象类型里。有了它，Machinery 就能从事件日志里挖出真实流程，测出每个状态停留多久，并找出回环和跳步。"
+    },
+    {
+      "v": "n",
+      "t": "在启动器里，Machinery 放在 Application development 分区，而不是 Ontology 分区，因为它是把流程摆到一线用户面前的。它的记忆口诀是：画出理想流程，挖掘真实流程，再用自动化和人工来管理两者之间的差距。"
+    },
+    {
+      "v": "n",
+      "t": "网站上的一个故事。一家保险公司知道理赔很慢，但不知道慢在哪。"
+    },
+    {
+      "v": "n",
+      "t": "流程挖掘显示，大约百分之三十的理赔从“已评估”又绕回“已收材料”，多半是缺了一张表。他们在立案时加了一个 AI 步骤，自动标出缺失材料，再给理赔员一个监督应用，一个季度内这个回环减少了一半。"
+    },
+    {
+      "v": "n",
+      "t": "什么时候别用 Machinery：如果只是一条“当 X 就做 Y”的规则，用 Automate。如果要看一张资产网络里的因果连锁，用 Vertex。"
+    },
+    {
+      "v": "n",
+      "t": "接下来是两个名字有渊源的工具。Workflow Lineage 以前叫 Workflow Builder。"
+    },
+    {
+      "v": "n",
+      "t": "如今的 Workflow Builder 是另一个更新的独立工具，还在 beta 阶段。记忆钩子是：Builder 铺轨道，Lineage 画地图。"
+    },
+    {
+      "v": "l",
+      "t": "那要是一份旧教程里写着 Workflow Builder，它指的是哪个？"
+    },
+    {
+      "v": "n",
+      "t": "多半是如今的 Workflow Lineage。照着做之前，先看看教程的日期。"
+    },
+    {
+      "v": "n",
+      "t": "Workflow Lineage 就像墙后的接线图：动手剪线之前，先看清哪个开关控制哪盏灯。它的图标是用折线连起来的棕色和红色方框。它能显示一条工作流背后的每个对象、动作、函数、应用和模型，细到每一个用到了哪一列。"
+    },
+    {
+      "v": "n",
+      "t": "在修改属性、动作或模型之前，先打开它。网站上有一家虚构的保险公司，得知十四个 Logic 函数在用的一个大模型即将退役。"
+    },
+    {
+      "v": "n",
+      "t": "他们在 Workflow Lineage 里找出所有依赖的函数和应用，在分支上批量替换了模型，再合并上线。别把它和 Data Lineage 搞混，后者管的是数据集和构建。"
+    },
+    {
+      "v": "n",
+      "t": "Workflow Builder 从一个触发器开始，让每个对象依次经过各个节点：大模型步骤、逻辑块、分叉、循环、动作。你可以用一个真实对象预览，看它走过的确切路径。因为它是 beta，先确认你的环境开通了；没开通的话，就退回用 Automate。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。一个团队想知道理赔实际上是怎么流转的，卡在哪里，每一步花多久。该用 Machinery、Automate，还是 Workflow Lineage？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "用 Machinery。它把流程建模成状态和转换，从日志里挖出真实路径，并测出每个状态的停留时间。Automate 只负责触发单个效果；Workflow Lineage 画的是依赖关系。"
+    },
+    {
+      "v": "l",
+      "t": "点选出来的规则和自动化，也需要测试吗？"
+    },
+    {
+      "v": "n",
+      "t": "需要。每个家都有自己的仪表。管道有单元测试、数据预期和健康检查。"
+    },
+    {
+      "v": "n",
+      "t": "函数有单元测试、helper 预览和可观测性页签。动作在分支上用测试对象来执行，上线后看动作日志和指标。"
+    },
+    {
+      "v": "n",
+      "t": "Foundry Rules 先拿已知的历史案例来跑，上线后看告警量。Automate 在分支上搭建，上线后看 Overview 上的失败列表。AIP Logic 在调试器里预览，用 AIP Evals 打分。"
+    },
+    {
+      "v": "n",
+      "t": "先写反向测试。一张已关闭的工单，不能再关一次。"
+    },
+    {
+      "v": "n",
+      "t": "一位技术员，不能批准自己的延期申请。提交条件存在的意义就是说“不”，那就证明它真的会说“不”。"
+    },
+    {
+      "v": "n",
+      "t": "然后维护一张登记表，列出每个动作、函数、规则、自动化和 Logic 函数，每一项都有负责人，也写明去哪里看指标。一线人员报告的第一个故障，绝不应该是你知道的第一个故障。"
+    },
+    {
+      "v": "n",
+      "t": "第三件事的要点是：画出理想流程，挖掘真实流程，再用自动化和人工来管理两者之间的差距。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回顾环节。第一题。"
+    },
+    {
+      "v": "n",
+      "t": "某个班组请病假时，一个自动化要把他们未完成的工单重新分派。效果该怎么配？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "提交一个函数驱动的动作。把函数直接当作效果来运行时，Automate 不会应用它返回的修改。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。团队希望昨晚的管道构建失败时收到邮件。用 Automate，还是别的？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "用别的：Data Health 里的健康检查。Automate 是做业务自动化的。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自上一章。开发者发布了某个函数的第二版。Workshop 应用现在就用上它了吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "没有。应用调用的是固定的版本。要借助 Ontology Manager 里的使用记录，有意识地去升级。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第二部分。为什么要把“检查”建成单独的对象，而不是在设备上加几列检查字段？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为决策通常挂在事件上。一个 Inspection 对象可以有自己的属性、链接和动作，而且一台设备可以链接很多次检查。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。轴承连续三次读数过热，就开工单、派最近的班组、通知车辆段。这里至少有四段逻辑：一个计算，是否过热；一条规则，连续三次；一个决策，开工单；一个副作用，通知车辆段。"
+    },
+    {
+      "v": "n",
+      "t": "温度来自管道。“连续三次”这个阈值住在 Foundry Rules 里，工程师可以自己调。“开工单”是一个函数驱动的动作，由它挑出最近的班组。"
+    },
+    {
+      "v": "n",
+      "t": "通知车辆段，是这个动作的副作用。再由 Automate 盯着新的严重告警，把建议暂存起来，等主管确认。"
+    },
+    {
+      "v": "n",
+      "t": "三个要点再说一遍。逻辑如果要改数据或外部系统，就以动作收尾；如果只是描述，就住在管道或函数里。"
+    },
+    {
+      "v": "n",
+      "t": "如果知道正确数字的人不是开发者，这个数字就不该写在代码里。画出理想流程，挖掘真实流程，再用自动化和人工来管理两者之间的差距。"
+    },
+    {
+      "v": "n",
+      "t": "截图，包括 Automate 的 Overview 页签，都在网站上名为“逻辑住在哪里”的手册章节里。下一章是一场 Boss 战：保险理赔。"
+    }
+  ]
+}

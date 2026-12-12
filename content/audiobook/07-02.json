@@ -1,0 +1,916 @@
+{
+  "id": "07-02",
+  "part": "a7",
+  "order": 44,
+  "kind": "chapter",
+  "title": {
+    "en": "Shipping to production",
+    "zh": "交付到生产环境"
+  },
+  "covers": [
+    "b07",
+    "app:global-branching",
+    "app:foundry-devops",
+    "app:marketplace",
+    "app:apollo",
+    "app:upgrade-assistant",
+    "app:monitoring-views",
+    "app:aip-observability",
+    "app:linter"
+  ],
+  "companion": "/playbook/b07/",
+  "en": [
+    {
+      "v": "n",
+      "t": "This is Part 7, the security desk and the shipping dock. Last chapter we stood at the desk. Now we walk to the dock, where finished work is packed, labelled and sent out."
+    },
+    {
+      "v": "n",
+      "t": "By the end of this chapter, you can tell a prototype from a product, choose the right way to ship a change, and set up the alarms that warn you before your users do."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. Your Workshop module has five beta users today and three hundred users tomorrow. In Foundry there is often no separate deployment step."
+    },
+    {
+      "v": "n",
+      "t": "So where does the safety come from?"
+    },
+    {
+      "v": "n",
+      "t": "Three things to listen for. First, the five properties of a production product. Second, the three ways change travels: branches, packaged products, and Apollo underneath."
+    },
+    {
+      "v": "n",
+      "t": "Third, how a live product stays alive: tests, monitoring, upgrades and a checklist."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea. A prototype is something you show. A production product is something people depend on."
+    },
+    {
+      "v": "n",
+      "t": "When it is wrong, slow or down, real decisions go wrong."
+    },
+    {
+      "v": "l",
+      "t": "Isn't production just the moment we deploy?"
+    },
+    {
+      "v": "n",
+      "t": "In classic software, often. In Foundry, the module your beta users clicked yesterday is the very same resource your three hundred users click tomorrow. That makes the platform fast, and it makes discipline your job."
+    },
+    {
+      "v": "n",
+      "t": "The playbook names five properties, as practice advice. Say them as a chain: correct, safe, observable, changeable, owned. Once more."
+    },
+    {
+      "v": "n",
+      "t": "Correct, safe, observable, changeable, owned."
+    },
+    {
+      "v": "n",
+      "t": "Correct means the data is fresh, the logic does what the business agreed, and the AI parts have measured quality. Safe means only the right people see and change the right things, and consequential actions are recorded."
+    },
+    {
+      "v": "n",
+      "t": "Observable means the owner learns about a failure before the users do. Changeable means you can ship a fix this afternoon, and roll back if you were wrong. Owned means every resource has a named owner, documentation, and a plan for platform upgrades."
+    },
+    {
+      "v": "n",
+      "t": "Production is also a gradient. A thin slice used by five planners needs owners, health checks and permissions, but perhaps not three environments. A product installed at forty sites needs packaging, release channels and a fleet view."
+    },
+    {
+      "v": "n",
+      "t": "Scale the machinery to the blast radius, and write down which level you are at."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Production is five properties you build in from week one, not a ceremony at the end."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: how change travels. There are three vehicles, and people mix them up constantly."
+    },
+    {
+      "v": "n",
+      "t": "The first vehicle is Global Branching. Its hook is a parallel copy of production. Picture renovating a house while the family keeps living in it."
+    },
+    {
+      "v": "n",
+      "t": "You get a full parallel copy where you rewire the electrics, move the plumbing and redesign the kitchen together, and test that the lights still work when the taps run."
+    },
+    {
+      "v": "l",
+      "t": "What can actually go on one branch?"
+    },
+    {
+      "v": "n",
+      "t": "Changes across many apps at once. A Pipeline Builder pipeline, a dataset, an object type in Ontology Manager, a function, a Workshop module. You build datasets on the branch, so production data stays untouched."
+    },
+    {
+      "v": "n",
+      "t": "You can even run actions on the branch, to rehearse a real workflow without writing edits back to main."
+    },
+    {
+      "v": "n",
+      "t": "When the work is ready, you open a proposal. It shows every branched resource, its checks and its approvals in one place. Each resource follows its own approval policy, so the pipeline owner approves the pipeline and the Ontology owner approves the Ontology change."
+    },
+    {
+      "v": "n",
+      "t": "Then it all merges together."
+    },
+    {
+      "v": "l",
+      "t": "So nothing I do on a branch can reach main until the proposal merges?"
+    },
+    {
+      "v": "n",
+      "t": "Edits can't. But here is a real incident. A developer tidying up on a branch deleted a Workshop module, and dispatchers on main got resource not found."
+    },
+    {
+      "v": "n",
+      "t": "Branches isolate edits, not the creation or deletion of non Ontology resources. The fix was to restore the module from the project's Trash."
+    },
+    {
+      "v": "n",
+      "t": "Two more branch facts. A global branch must be based on main, not on another branch. And a branch left alone for weeks goes inactive."
+    },
+    {
+      "v": "n",
+      "t": "It isn't broken, it's asleep: you reactivate it, reindex it, re-publish its job specs from the repository, then unpause its schedules."
+    },
+    {
+      "v": "n",
+      "t": "The second vehicle is Foundry DevOps. Its hook is the shipping container for a workflow. The app chapter's analogy is a franchise kitchen's recipe book plus a delivery schedule."
+    },
+    {
+      "v": "n",
+      "t": "Headquarters writes the recipe once, numbers each revision, and decides which restaurants get the new menu first."
+    },
+    {
+      "v": "n",
+      "t": "In Foundry terms, you package any mix of resources as a product: pipelines, object types, actions, Workshop modules, models, data connections, even a whole use case. Anything that differs per installation becomes an input, such as the source dataset or the notification group. Each version is published with a changelog and tagged to a release channel."
+    },
+    {
+      "v": "l",
+      "t": "And where does each installed copy live?"
+    },
+    {
+      "v": "n",
+      "t": "Each installation lives in its own space. It maps the inputs to its own data, accepts new versions in its maintenance window, and can roll back to an earlier release."
+    },
+    {
+      "v": "l",
+      "t": "Do I add every upstream dataset to the product by hand?"
+    },
+    {
+      "v": "n",
+      "t": "No. Add the furthest downstream resource first, and DevOps finds the dependencies. Hand picking creates duplicates and confusion."
+    },
+    {
+      "v": "n",
+      "t": "The other half of DevOps is Marketplace. Its hook is an app store that installs whole workflows. You browse, install, and map the inputs to your own data."
+    },
+    {
+      "v": "n",
+      "t": "Unlike a phone app, installing creates real datasets, object types and apps in your project, which you own and can inspect."
+    },
+    {
+      "v": "n",
+      "t": "Three Marketplace pitfalls. After installing, objects appear only once the installation is fully built and indexed, and users need permission to see them. If you install twice into one Ontology, use a prefix, or names collide."
+    },
+    {
+      "v": "n",
+      "t": "And don't hand edit a production installation, because the next upgrade will fight your edits."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A hotfix inside one environment, versus one proven workflow for forty sites, each with its own data. Which vehicle for each?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The hotfix travels on a global branch with a proposal. It's light, fast and cheap. The forty sites need a DevOps product installed through Marketplace, with inputs, release channels and rollback."
+    },
+    {
+      "v": "n",
+      "t": "The documentation's common combination is both: build on a branch, merge into development, then promote a product version to test and production."
+    },
+    {
+      "v": "n",
+      "t": "The third vehicle is one you rarely touch. Apollo. Its hook is air traffic control for software releases."
+    },
+    {
+      "v": "n",
+      "t": "Every environment is an airport, every release is a flight, and release channels are the approved routes."
+    },
+    {
+      "v": "n",
+      "t": "Apollo delivers Palantir's own platform software, continuously, to commercial clouds, customer data centers, classified networks and edge devices. Bad releases can be recalled. Sensitive environments can require human approvers."
+    },
+    {
+      "v": "l",
+      "t": "So I'd use Apollo to ship our cost app to another command?"
+    },
+    {
+      "v": "n",
+      "t": "No, that's the classic mix up. Apollo ships the platform. Your own workflows ship with DevOps and Marketplace."
+    },
+    {
+      "v": "n",
+      "t": "And an air gapped network isn't frozen, because Apollo keeps it current under its change controls."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Branch to change inside one environment; package to promote across environments; Apollo delivers the platform underneath."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now the third idea: how a live product stays alive. Four parts. Tests, monitoring, upgrades and the checklist."
+    },
+    {
+      "v": "l",
+      "t": "Where do tests fit, if there's no deployment step?"
+    },
+    {
+      "v": "n",
+      "t": "Everywhere. A Foundry product has five layers of logic, and each has a tool. Data: expectations in Python transforms that fail the build, and unit tests in Pipeline Builder."
+    },
+    {
+      "v": "n",
+      "t": "Code: checks on every commit in Code Repositories, and functions unit tested with stub objects."
+    },
+    {
+      "v": "n",
+      "t": "Ontology and actions: rehearse submission criteria on a branch, as users who should and should not pass. AI: AIP Evals suites, where a failing eval blocks the release like a failing unit test. Workflow: user acceptance testing, called UAT, with real people in a test space."
+    },
+    {
+      "v": "n",
+      "t": "Test first what protects money, safety or compliance. Then the data feeding those rules. Then the AI steps that propose consequential edits."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Every incident should leave behind a new test."
+    },
+    {
+      "v": "n",
+      "t": "Monitoring next. The app is called monitoring views, and its hook is smoke detectors for a whole building. Instead of hanging one detector in one room, you declare: cover every room on floors three to five."
+    },
+    {
+      "v": "n",
+      "t": "New rooms are covered automatically."
+    },
+    {
+      "v": "l",
+      "t": "Where do I set those up?"
+    },
+    {
+      "v": "n",
+      "t": "Monitoring views live in the Data Health app. A rule picks a resource type and a scope. A dynamic scope, such as a folder, a project or a Workshop module, keeps up as resources are added."
+    },
+    {
+      "v": "n",
+      "t": "Alerts come at low, medium or high severity, by email, in Foundry, or through a webhook to tools like Slack or PagerDuty."
+    },
+    {
+      "v": "n",
+      "t": "Two pitfalls. Subscribers need Viewer on the view and on the resources, or they hear nothing. And a green Workflow Lineage graph isn't proof of health, because some nodes simply say no monitors configured."
+    },
+    {
+      "v": "l",
+      "t": "If the pipeline is green, isn't the workflow fine?"
+    },
+    {
+      "v": "n",
+      "t": "Not necessarily. Data can be fresh while an action fails for every user. That's why the operational layer has its own tool: Ontology and AIP observability."
+    },
+    {
+      "v": "n",
+      "t": "Its hook is the black box for AI workflows."
+    },
+    {
+      "v": "n",
+      "t": "It gives success and failure counts and ninety fifth percentile duration for functions, actions and AIP Logic. It keeps run history for thirty days. And traces let you replay a run step by step, down to the exact prompt and the token count."
+    },
+    {
+      "v": "n",
+      "t": "Two pitfalls. Logs can contain sensitive prompts, so set who can read them. And observability shows what happened, not whether it was right."
+    },
+    {
+      "v": "n",
+      "t": "Quality is the job of AIP Evals."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Monitoring views tell you something is wrong; observability tells you why; evals tell you whether it was right."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Your nightly extraction fails at random, and the failures line up with published time windows. The model hasn't changed."
+    },
+    {
+      "v": "n",
+      "t": "Where do you look?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Upgrade Assistant. Intermittent model errors that match published windows are a deprecation signal. Migrate to a new model, with an evaluation."
+    },
+    {
+      "v": "n",
+      "t": "Which brings us to upgrades. Upgrade Assistant's hook is a recall that knows your cars. It lists upcoming platform changes, with a due date, the impacted resources in your enrollment, fix instructions, and an owner for each, with reminders as the deadline nears."
+    },
+    {
+      "v": "n",
+      "t": "Assignment follows the project point of contact, then the Owners. So a project with no point of contact and a huge Owner group lands on operators as needs triage. Practice advice: review Upgrade Assistant on a fixed cadence, like a monthly operations meeting, and fix early on a branch with tests."
+    },
+    {
+      "v": "l",
+      "t": "And who warns me about waste, rather than breakage?"
+    },
+    {
+      "v": "n",
+      "t": "Linter. Its hook is an energy auditor for your enrollment. It sweeps your resources on a schedule against rules, and ranks fixes by estimated impact."
+    },
+    {
+      "v": "n",
+      "t": "It has two modes: resource savings, to cut cost, and pipeline resilience, to stabilize critical pipelines."
+    },
+    {
+      "v": "n",
+      "t": "Linter never changes anything by itself. Fix proposals wait for a person to accept them. And its savings are estimates, so measure after the change."
+    },
+    {
+      "v": "l",
+      "t": "We'll do the go-live checklist the week before launch, then?"
+    },
+    {
+      "v": "n",
+      "t": "That's the trap. The checklist covers data, Ontology and logic, AI, the application, security, operations, release and outcome. Each line ends with done, missing, or not applicable because, never a silent skip."
+    },
+    {
+      "v": "n",
+      "t": "Walk it in week one to see the gaps, and plan them into each iteration."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Walk the go-live checklist in week one, not the week before launch."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now the air carrier rebuild. Every change to the gate, the chunking, the embedding model or an action's criteria goes on a global branch, with the eval suite result attached to the proposal."
+    },
+    {
+      "v": "n",
+      "t": "When it works, the build becomes a DevOps product, practice advice from the capstone. The inputs are the document media set, the contract action dataset, the subject totals table, the role map groups and the program name. The gate routes ship inside and are versioned."
+    },
+    {
+      "v": "n",
+      "t": "That's the Foundry form of the original promise: a new program supplies data, not software. Install it for the next carrier, map its documents, and before any analyst sees it, a dry run must pass the same eval suite with that program's known answers."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Answer before I do."
+    },
+    {
+      "v": "n",
+      "t": "One. A proposal touches a pipeline, an object type and a Workshop module. Who approves it?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Each resource's own approvers, under its own approval policy. The pipeline owner, the Ontology owner and the app owner each review their part."
+    },
+    {
+      "v": "n",
+      "t": "Two. A department installed your product and opened the app at once. There are no objects."
+    },
+    {
+      "v": "n",
+      "t": "What's the first thing to check?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Whether the installation has finished building and indexing, and whether the users have permission on the created resources."
+    },
+    {
+      "v": "n",
+      "t": "Three. Ops subscribed to a monitoring view but never receives alerts. Why?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Most likely they lack Viewer on the view or on the monitored resources. Views are filesystem resources, and subscribers need access."
+    },
+    {
+      "v": "n",
+      "t": "Four, from Part 1. A build turned green, but the dashboard shows yesterday's data. What do you measure?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Freshness on the data's own timestamp. A green build and a recent transaction don't prove fresh data."
+    },
+    {
+      "v": "n",
+      "t": "Five, from Part 5. The eval pass rate fell right after a prompt edit. Do you roll back immediately?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Not yet. Treat the drop as evidence, then repeat the runs and compare against the accepted run before deciding."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Back to the opening question. With no separate deployment step, where does the safety come from? From the five properties, built in: branches and proposals for change, packaged products for promotion, tests at every layer, monitoring that alerts the owner first, named owners, and a checklist walked from week one."
+    },
+    {
+      "v": "n",
+      "t": "The key sentences, once more. Production is five properties you build in from week one, not a ceremony at the end. Branch to change inside one environment; package to promote across environments; Apollo delivers the platform underneath."
+    },
+    {
+      "v": "n",
+      "t": "Every incident should leave behind a new test. Monitoring views tell you something is wrong; observability tells you why; evals tell you whether it was right. Walk the go-live checklist in week one, not the week before launch."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots, including a proposal and a Workflow Lineage graph colored by monitoring status, are on the site, on the Production readiness playbook page."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "这里是第七部分，安保台和发货码头。上一章我们站在安保台。现在走到发货码头，做好的东西在这里打包、贴标签、发出去。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能分清原型和产品，能为一次改动选对交付方式，也能装好警报，让问题在用户发现之前先通知你。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。你的 Workshop 模块今天有五个试用用户，明天就有三百个。在 Foundry 里，常常没有单独的部署这一步。"
+    },
+    {
+      "v": "n",
+      "t": "那安全感从哪里来？"
+    },
+    {
+      "v": "n",
+      "t": "请注意听三件事。第一，生产级产品的五个特性。第二，改动的三种走法：分支、打包好的产品，以及底层的 Apollo。"
+    },
+    {
+      "v": "n",
+      "t": "第三，一个上线的产品怎样一直活着：测试、监控、升级和一份检查清单。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先讲第一个要点。原型是拿来展示的。生产级产品是有人依赖的。"
+    },
+    {
+      "v": "n",
+      "t": "它一旦出错、变慢或者宕掉，真实的决策就会跟着出错。"
+    },
+    {
+      "v": "l",
+      "t": "生产不就是部署上线的那一刻吗？"
+    },
+    {
+      "v": "n",
+      "t": "在传统软件里，常常是。但在 Foundry 里，试用用户昨天点的那个模块，就是明天三百个用户要点的同一个资源。这让平台很快，也让纪律变成了你自己的事。"
+    },
+    {
+      "v": "n",
+      "t": "实战手册把它归纳成五个特性，属于实践建议。连起来念：正确、安全、可观测、可变更、有人负责。再念一遍。"
+    },
+    {
+      "v": "n",
+      "t": "正确、安全、可观测、可变更、有人负责。"
+    },
+    {
+      "v": "n",
+      "t": "正确，是数据新鲜、逻辑符合业务约定、AI 部分的质量经过测量。安全，是只有对的人能看、能改对的东西，重要操作都有记录。"
+    },
+    {
+      "v": "n",
+      "t": "可观测，是出了故障，负责人比用户先知道。可变更，是今天下午就能发一个修复，错了还能回滚。有人负责，是每个资源都有明确的负责人、有文档，还有应对平台升级的计划。"
+    },
+    {
+      "v": "n",
+      "t": "生产也是有梯度的。五个计划员用的一个小切片，需要负责人、健康检查和权限，但不一定需要三套环境。装到四十个站点的产品，就需要打包、发布渠道和整体视图。"
+    },
+    {
+      "v": "n",
+      "t": "机制要和影响范围相匹配，并且写下来你现在处在哪一级。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：生产不是最后的一场仪式，而是从第一周就要做进去的五个特性。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "三个要点讲完了第一个。下面是第二个：改动怎么走。有三种交通工具，大家经常搞混。"
+    },
+    {
+      "v": "n",
+      "t": "第一种是 Global Branching，全局分支。它的口诀是：生产环境的一份平行副本。想象一家人照常住在房子里，你同时在翻修。"
+    },
+    {
+      "v": "n",
+      "t": "你拿到一座完整的平行副本，可以一起改电线、挪水管、重做厨房，还能测试开水龙头的时候灯亮不亮。"
+    },
+    {
+      "v": "l",
+      "t": "一个分支上到底能放什么？"
+    },
+    {
+      "v": "n",
+      "t": "能同时放好几个应用的改动。Pipeline Builder 的管道、数据集、Ontology Manager 里的对象类型、函数、Workshop 模块。数据集在分支上构建，生产数据不受影响。"
+    },
+    {
+      "v": "n",
+      "t": "你甚至可以在分支上执行动作，预演真实流程，而不会把修改写回主线。"
+    },
+    {
+      "v": "n",
+      "t": "改好以后，你发起一个提案，也就是 proposal。所有分支上的资源、它们的检查和审批，都集中在一个地方。每个资源按各自的审批策略走，管道负责人批管道，Ontology 负责人批 Ontology 的改动。"
+    },
+    {
+      "v": "n",
+      "t": "然后一起合并。"
+    },
+    {
+      "v": "l",
+      "t": "那我在分支上做的任何事，在提案合并之前都碰不到主线，对吧？"
+    },
+    {
+      "v": "n",
+      "t": "修改碰不到。但有个真实事故。一位开发者在分支上清理东西，删掉了一个 Workshop 模块，结果主线上的调度员看到“资源不存在”。"
+    },
+    {
+      "v": "n",
+      "t": "分支隔离的是修改，不隔离非 Ontology 资源的创建和删除。解决办法是从项目的回收站里把模块恢复回来。"
+    },
+    {
+      "v": "n",
+      "t": "关于分支还有两点。全局分支必须基于主线创建，不能从另一个分支上创建。还有，一个分支放着几周不动，就会变成不活跃。"
+    },
+    {
+      "v": "n",
+      "t": "它没坏，只是睡着了：重新激活、重建索引、从代码仓库重新发布作业定义，最后再恢复它的调度。"
+    },
+    {
+      "v": "n",
+      "t": "第二种是 Foundry DevOps。它的口诀是：装工作流的集装箱。应用那一章的类比是连锁餐厅的菜谱手册加配送时间表。"
+    },
+    {
+      "v": "n",
+      "t": "总部只写一次菜谱，给每次修订编号，再决定哪些门店先拿到新菜单。"
+    },
+    {
+      "v": "n",
+      "t": "换成 Foundry 的说法，你可以把任意一组资源打包成一个产品：管道、对象类型、动作、Workshop 模块、模型、数据连接，甚至整个用例。每个安装处不一样的东西，就做成输入，比如源数据集或通知用户组。每个版本发布时都带更新说明，并打上一个发布渠道的标签。"
+    },
+    {
+      "v": "l",
+      "t": "那每一份装出去的副本放在哪里？"
+    },
+    {
+      "v": "n",
+      "t": "每个安装实例都在自己的空间里。它把输入映射到自己的数据上，在自己的维护窗口里接收新版本，还可以回滚到以前的版本。"
+    },
+    {
+      "v": "l",
+      "t": "上游的数据集，我要一个个手动加进产品里吗？"
+    },
+    {
+      "v": "n",
+      "t": "不用。先加最下游的资源，DevOps 会自己找出依赖。手动挑选反而会造成重复和混乱。"
+    },
+    {
+      "v": "n",
+      "t": "DevOps 的另一半是 Marketplace，产品市场。它的口诀是：能安装整套工作流的应用商店。你浏览、安装，再把输入映射到自己的数据。"
+    },
+    {
+      "v": "n",
+      "t": "和手机应用不同，安装会在你的项目里创建真实的数据集、对象类型和应用，归你所有，你可以打开来看。"
+    },
+    {
+      "v": "n",
+      "t": "Marketplace 有三个坑。安装以后，要等安装完全构建好、建好索引，对象才会出现，而且用户得有权限才能看到。往同一个 Ontology 里装两次，要用前缀，不然名字会冲突。"
+    },
+    {
+      "v": "n",
+      "t": "还有，不要手动修改生产环境里的安装，下次升级会和你的修改打架。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一个环境内的紧急修复，和一个要给四十个站点用、每个站点数据各不相同的成熟工作流。各用哪种交通工具？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "紧急修复走全局分支加提案，轻、快、便宜。四十个站点要用 DevOps 产品，通过 Marketplace 安装，带输入、发布渠道和回滚。文档里常见的组合是两个都用：在分支上开发，合并到开发环境，再把产品版本推广到测试和生产。"
+    },
+    {
+      "v": "n",
+      "t": "第三种你很少直接碰：Apollo。它的口诀是：软件发布的空中交通管制。每个环境是一座机场，每次发布是一趟航班，发布渠道就是批准的航线。"
+    },
+    {
+      "v": "n",
+      "t": "Apollo 负责持续交付 Palantir 自己的平台软件，送到商业云、客户机房、涉密网络和边缘设备。有问题的发布可以召回。敏感环境可以要求人工审批。"
+    },
+    {
+      "v": "l",
+      "t": "那我们要把成本应用发给另一个司令部，就用 Apollo？"
+    },
+    {
+      "v": "n",
+      "t": "不对，这是典型的混淆。Apollo 发的是平台本身。你自己的工作流，用 DevOps 和 Marketplace 来发。"
+    },
+    {
+      "v": "n",
+      "t": "另外，物理隔离的网络也不是冻结不动的，Apollo 会在它的变更管控之下让它保持更新。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：在一个环境内改动，用分支；跨环境推广，用打包；平台本身，由 Apollo 在底层交付。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "现在讲第三个要点：上线的产品怎样一直活着。四个部分：测试、监控、升级和检查清单。"
+    },
+    {
+      "v": "l",
+      "t": "既然没有部署这一步，测试放在哪里？"
+    },
+    {
+      "v": "n",
+      "t": "哪里都要有。一个 Foundry 产品有五层逻辑，每层都有工具。数据层：Python transforms 里的数据预期，一旦违反构建就失败；Pipeline Builder 里有单元测试。"
+    },
+    {
+      "v": "n",
+      "t": "代码层：Code Repositories 每次提交都跑检查，函数用桩对象做单元测试。"
+    },
+    {
+      "v": "n",
+      "t": "Ontology 和动作层：在分支上演练提交条件，分别用该通过和不该通过的用户去试。AI 层：用 AIP Evals 的评测套件，评测不通过就挡住发布，和单元测试不通过一样。工作流层：用户验收测试，英文缩写 UAT，让真实的人在测试空间里跑。"
+    },
+    {
+      "v": "n",
+      "t": "先测保护钱、安全和合规的规则。再测喂给这些规则的数据。然后是会提出重要修改的 AI 步骤。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：每一次事故，都应该留下一个新测试。"
+    },
+    {
+      "v": "n",
+      "t": "接下来是监控。这个应用叫 monitoring views，监控视图。它的口诀是：覆盖整栋楼的烟雾报警器。"
+    },
+    {
+      "v": "n",
+      "t": "你不再是在一个房间挂一个探测器，而是声明：三到五层的所有房间都要覆盖。新建的房间自动纳入。"
+    },
+    {
+      "v": "l",
+      "t": "这些要在哪里设置？"
+    },
+    {
+      "v": "n",
+      "t": "监控视图在 Data Health 应用里管理。一条规则选定一种资源类型和一个范围。动态范围，比如一个文件夹、一个项目或一个 Workshop 模块，会随着资源增加自动跟上。"
+    },
+    {
+      "v": "n",
+      "t": "告警分低、中、高三级，可以发邮件、发平台通知，也可以通过 webhook 发到 Slack 或 PagerDuty 这类工具。"
+    },
+    {
+      "v": "n",
+      "t": "两个坑。订阅的人必须对视图本身和被监控的资源都有 Viewer 权限，否则什么也收不到。还有，Workflow Lineage 图上一片绿，不等于健康，因为有些节点上写着“未配置监控”。"
+    },
+    {
+      "v": "l",
+      "t": "管道是绿的，工作流不就没问题了吗？"
+    },
+    {
+      "v": "n",
+      "t": "不一定。数据可能很新鲜，但某个动作对每个用户都在报错。所以业务运行层有自己的工具：Ontology 与 AIP 可观测性。"
+    },
+    {
+      "v": "n",
+      "t": "它的口诀是：AI 工作流的黑匣子。"
+    },
+    {
+      "v": "n",
+      "t": "它提供函数、动作和 AIP Logic 的成功和失败次数，以及第九十五百分位的耗时。它保留三十天的运行历史。追踪功能可以一步步回放一次运行，一直看到具体的提示词和 token 数量。"
+    },
+    {
+      "v": "n",
+      "t": "两个坑。日志里可能有敏感的提示词，所以要设好谁能看日志。还有，可观测性只告诉你发生了什么，不告诉你对不对。"
+    },
+    {
+      "v": "n",
+      "t": "质量是 AIP Evals 的事。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：监控视图告诉你出了问题；可观测性告诉你为什么；评测告诉你结果对不对。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。你的夜间抽取任务随机失败，失败时间正好和官方公布的时间窗口对得上。模型本身没改过。"
+    },
+    {
+      "v": "n",
+      "t": "去哪里查？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "去 Upgrade Assistant。和公布窗口吻合的间歇性模型错误，是弃用的信号。要迁移到新模型，并且做评测。"
+    },
+    {
+      "v": "n",
+      "t": "这就讲到升级了。Upgrade Assistant，升级助手，它的口诀是：知道你有哪些车的召回通知。它列出即将到来的平台变更，包括截止日期、你环境里受影响的资源、修复说明，以及每个资源的负责人，临近截止还会不断提醒。"
+    },
+    {
+      "v": "n",
+      "t": "分派顺序是先找项目联系人，再找 Owner。所以一个没有联系人、Owner 又一大堆的项目，最后会以“待分诊”的状态落到运维人员头上。实践建议：固定节奏地看 Upgrade Assistant，比如每月的运维例会，并且尽早在分支上带着测试去修。"
+    },
+    {
+      "v": "l",
+      "t": "那谁来提醒我哪里在浪费，而不是哪里坏了？"
+    },
+    {
+      "v": "n",
+      "t": "Linter。它的口诀是：给整个平台做能耗审计的审计员。它按计划扫描你的资源，对照规则，按预估影响排序给出修复建议。"
+    },
+    {
+      "v": "n",
+      "t": "它有两种模式：节省资源，用来降成本；管道韧性，用来稳住关键管道。"
+    },
+    {
+      "v": "n",
+      "t": "Linter 从不自己动手改东西。修复提案要等一个人去接受。而且它给的节省只是估算，改完要自己量一量。"
+    },
+    {
+      "v": "l",
+      "t": "那上线检查清单，就等上线前一周再过吧？"
+    },
+    {
+      "v": "n",
+      "t": "这正是那个坑。清单覆盖数据、Ontology 和逻辑、AI、应用、安全、运维、发布和成效。每一行都要写上“完成”“缺失”或者“不适用，原因是……”，不能悄悄跳过。"
+    },
+    {
+      "v": "n",
+      "t": "第一周就过一遍，看清缺口，把它们排进每一轮迭代。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：上线检查清单要在第一周就过一遍，而不是上线前一周。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "现在看航母重建项目。对判定门、分块方式、向量模型、或者某个动作的提交条件，任何改动都走全局分支，并且把评测结果附在提案上。"
+    },
+    {
+      "v": "n",
+      "t": "跑通以后，整套构建做成一个 DevOps 产品，这是毕业项目里的实践建议。输入是：文档媒体集、合同动作数据集、科目总额表、角色映射用户组，以及项目名称。判定门的路由规则打包在产品里面，带版本号。"
+    },
+    {
+      "v": "n",
+      "t": "这就是原项目那句承诺在 Foundry 里的样子：新项目提供的是数据，不是软件。给下一艘航母安装，映射它的文档；在任何分析师看到之前，先做一次试装，必须用那个项目的已知答案跑通同一套评测。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆练习。先回答，再听我说。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。一个提案同时改了管道、对象类型和 Workshop 模块。谁来批？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "每个资源各自的审批人，按各自的审批策略。管道负责人、Ontology 负责人和应用负责人，各审自己那一块。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。一个部门装好了你的产品，马上打开应用，结果一个对象都没有。先查什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "先查安装有没有构建完、索引有没有建好，再查用户对新建出来的资源有没有权限。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。运维订阅了一个监控视图，却从来收不到告警。为什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "最可能是他们对视图或被监控的资源没有 Viewer 权限。视图是文件系统里的资源，订阅者需要访问权限。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第一部分。构建是绿的，可看板显示的还是昨天的数据。你该量什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "用数据自己的时间戳量新鲜度。构建变绿、有新事务，都不能证明数据是新的。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第五部分。改了一次提示词，评测通过率马上下降。要立刻回滚吗？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "先别急。把这次下降当作证据，重复跑几次，再和已认可的那次运行对比，然后再做决定。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头的问题。没有单独的部署这一步，安全感从哪里来？来自做进去的五个特性：改动走分支和提案，推广用打包好的产品，每一层都有测试，监控先通知负责人，资源有明确的负责人，检查清单从第一周就开始过。"
+    },
+    {
+      "v": "n",
+      "t": "最后把要点再说一遍。生产不是最后的一场仪式，而是从第一周就要做进去的五个特性。在一个环境内改动，用分支；跨环境推广，用打包；平台本身，由 Apollo 在底层交付。"
+    },
+    {
+      "v": "n",
+      "t": "每一次事故，都应该留下一个新测试。监控视图告诉你出了问题；可观测性告诉你为什么；评测告诉你结果对不对。上线检查清单要在第一周就过一遍，而不是上线前一周。"
+    },
+    {
+      "v": "n",
+      "t": "本章的截图，包括一个提案页面，以及按监控状态着色的 Workflow Lineage 图，都在网站实战手册的“生产就绪”页面上。"
+    }
+  ]
+}

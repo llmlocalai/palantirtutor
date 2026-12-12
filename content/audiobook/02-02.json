@@ -1,0 +1,1034 @@
+{
+  "id": "02-02",
+  "part": "a2",
+  "order": 15,
+  "kind": "chapter",
+  "title": {
+    "en": "Designing object types, links and keys",
+    "zh": "设计对象类型、链接与主键"
+  },
+  "covers": [
+    "b03",
+    "app:ontology-manager",
+    "app:value-types"
+  ],
+  "companion": "/playbook/b03/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part two, chapter two. We are on the ground floor, the map of the building."
+    },
+    {
+      "v": "n",
+      "t": "Last chapter said what the Ontology is. This chapter is about drawing it well."
+    },
+    {
+      "v": "n",
+      "t": "Two apps carry this chapter. Ontology Manager, where you draw the map. And Value Types, where you define the official measures every map uses."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can decide what deserves to be an object type, pick keys and names that survive production, choose the right kind of link, and change a live Ontology without breaking the people who depend on it."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. Your team's first Ontology has one object type with a hundred and sixty properties, keys built from names, and a second \"restricted\" copy for sensitive users."
+    },
+    {
+      "v": "n",
+      "t": "Users say edits sometimes vanish. Why do edits vanish?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, choosing objects: the pointing test, keys and names."
+    },
+    {
+      "v": "n",
+      "t": "Second, links and the rule \"store each fact once\". Third, changing a live Ontology safely, with permissions designed in."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "First, the two apps, briefly, so you know where you are standing."
+    },
+    {
+      "v": "n",
+      "t": "Ontology Manager. Its memory hook is: Ontology Manager is the blueprint office for your digital twin."
+    },
+    {
+      "v": "n",
+      "t": "Think of an architect's office for a city. Datasets are raw materials piled in a yard. Here you draw the blueprints: this pile becomes hospitals, that pile becomes ambulances, every ambulance is based at one hospital."
+    },
+    {
+      "v": "n",
+      "t": "And you write the rulebook of allowed changes. Unlike paper blueprints, these are live. Once saved, the buildings appear and keep updating."
+    },
+    {
+      "v": "n",
+      "t": "In the launcher, it sits in the Ontology section. Its icon is a blue cube: the Ontology's building block, an object type."
+    },
+    {
+      "v": "l",
+      "t": "So I can clean up messy data in Ontology Manager while I'm modeling it?"
+    },
+    {
+      "v": "n",
+      "t": "No. It is not a data-cleaning tool. You shape, deduplicate and join the data first, downstairs, in Pipeline Builder or a code repository."
+    },
+    {
+      "v": "n",
+      "t": "And it is not where end users browse or where screens are built. Those are Object Explorer and Workshop."
+    },
+    {
+      "v": "n",
+      "t": "Value Types. Its memory hook is: value types are labelled, checked containers for data."
+    },
+    {
+      "v": "n",
+      "t": "Picture the pre-printed boxes on an official form. \"Postcode: five digits.\" \"State: pick one from the list.\""
+    },
+    {
+      "v": "n",
+      "t": "The paper underneath is the same everywhere. But the box tells everyone what goes in, and rejects what does not fit."
+    },
+    {
+      "v": "n",
+      "t": "Its icon is two teal interlocking rings: a base type linked to its meaning. We will come back to it in the second idea."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The first idea: choosing objects."
+    },
+    {
+      "v": "l",
+      "t": "Where do most Ontology mistakes happen?"
+    },
+    {
+      "v": "n",
+      "t": "In the first hour. Someone opens Ontology Manager, sees a list of clean datasets, and turns each one into an object type."
+    },
+    {
+      "v": "n",
+      "t": "It looks productive. It is almost always wrong."
+    },
+    {
+      "v": "n",
+      "t": "The docs describe the Ontology as a representation of the decisions in an enterprise. So the first question is not \"what data do we have?\" It is \"what do people talk about when they make this decision?\""
+    },
+    {
+      "v": "l",
+      "t": "So how do I find the right nouns?"
+    },
+    {
+      "v": "n",
+      "t": "With the practice advice called the pointing test. Ask a frontline user to describe the decision out loud. Listen for the nouns they could point at."
+    },
+    {
+      "v": "n",
+      "t": "This work order. That pump. The crew on shift."
+    },
+    {
+      "v": "n",
+      "t": "Yesterday's inspection."
+    },
+    {
+      "v": "n",
+      "t": "If a user would point at it, select it, assign it or argue about it, it is a candidate object type. If only an engineer would mention it, like \"the staging table\", it is a dataset, not an object."
+    },
+    {
+      "v": "n",
+      "t": "Before you create any type, four quick checks. Can you name it with a singular noun an expert would recognize? Does each instance have a stable identity?"
+    },
+    {
+      "v": "n",
+      "t": "Will at least one workflow select, filter, link or change it? Is it one concept, not three sharing a table?"
+    },
+    {
+      "v": "n",
+      "t": "If not, keep it as a property or a dataset for now. Object types are cheap to create and expensive to remove."
+    },
+    {
+      "v": "l",
+      "t": "And the primary key? Any unique column will do?"
+    },
+    {
+      "v": "n",
+      "t": "No. The primary key is a promise."
+    },
+    {
+      "v": "n",
+      "t": "It must be unique, and it must be stable. Duplicate keys in the backing dataset cause indexing errors."
+    },
+    {
+      "v": "l",
+      "t": "Unique I understand. Why does stable matter so much?"
+    },
+    {
+      "v": "n",
+      "t": "Because user edits attach to an object by its key. Say a supervisor assigns a work order to Crew 7. Then the source system renumbers that work order."
+    },
+    {
+      "v": "n",
+      "t": "Yesterday's edit is now attached to an object that no longer exists. The edit seems to vanish."
+    },
+    {
+      "v": "n",
+      "t": "So prefer the source system's unchangeable business ID. If there isn't one, build a deterministic key in the pipeline from fields that never change, like asset ID plus inspection time. Never names, never row numbers, never anything a user can edit."
+    },
+    {
+      "v": "n",
+      "t": "The title is what humans see in a list. \"Work order four eight one two one, replace brake pads, unit three twelve\" beats a bare number."
+    },
+    {
+      "v": "l",
+      "t": "Do names really matter that much?"
+    },
+    {
+      "v": "n",
+      "t": "More than anyone expects. Names last. Use concise, self-evident names with no codes: last inspection date, not an abbreviation soup."
+    },
+    {
+      "v": "n",
+      "t": "Qualify vague words: quantity on hand, not quantity. Pick one date convention and never mix. Clear names help AI agents navigate the Ontology as much as they help people."
+    },
+    {
+      "v": "n",
+      "t": "And when several fields form one idea, like an address, the docs recommend a struct: one property holding several typed fields. Structs are especially good for AI outputs, where a suggestion travels with its confidence, its reasoning and its source."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. Model what users point at, and key it on something that never changes."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A team keys their Inspection object on the inspector's name plus the date. What goes wrong, and what is a better key?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Two inspections by the same person on the same day collide, and a corrected name changes the key and orphans edits. Better: a deterministic key from the asset ID plus the inspection timestamp, built in the pipeline, with a uniqueness check on the backing dataset."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The second idea: links, and storing each fact once."
+    },
+    {
+      "v": "n",
+      "t": "If object types are nouns, links are the sentences that join them. The standard is simple: every link answers a clear domain question."
+    },
+    {
+      "v": "n",
+      "t": "\"Which equipment was used in this work order?\" is a good link. \"These two tables both have a plant code column\" is not."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: before you create a link, write the question it answers in the description. If you cannot write the question, do not create the link."
+    },
+    {
+      "v": "l",
+      "t": "How do I actually connect two types in Ontology Manager?"
+    },
+    {
+      "v": "n",
+      "t": "The link configuration offers three join methods. Foreign key, for one to one and many to one, where one side holds the other's key."
+    },
+    {
+      "v": "n",
+      "t": "Dataset, for many to many through a join table. And object type, when the relationship carries its own facts."
+    },
+    {
+      "v": "n",
+      "t": "That third one is the object-backed link. The docs' example is an employee on a venture."
+    },
+    {
+      "v": "n",
+      "t": "A plain link can't say in what role, from what date, at what allocation. So you create a linking object, Venture Staffing, with role, start date and allocation."
+    },
+    {
+      "v": "l",
+      "t": "What should I call a link?"
+    },
+    {
+      "v": "n",
+      "t": "Name it from both directions. From the employee's side, \"department\". From the department's side, \"employees\"."
+    },
+    {
+      "v": "n",
+      "t": "Never \"related items\" or \"link one\". Good names make searches, app pickers and agent tool calls readable."
+    },
+    {
+      "v": "n",
+      "t": "Now the most quoted rule in Palantir's design guidance. It is five words long. Store each fact once."
+    },
+    {
+      "v": "l",
+      "t": "But it is easier to copy the crew name onto each work order, so the table looks complete."
+    },
+    {
+      "v": "n",
+      "t": "That is the trap. Copies go stale. Every rename must now update thousands of work orders, and the first time an action forgets, the number is wrong until someone notices."
+    },
+    {
+      "v": "n",
+      "t": "The guidance splits computed values in two. If the inputs live on the same object and only change through the pipeline, pre-compute it in the pipeline, like full name from first and last name."
+    },
+    {
+      "v": "n",
+      "t": "If it depends on linked objects or on edits, use a derived property, computed when you ask, so it is always right. The docs' example is a manager's count of direct reports."
+    },
+    {
+      "v": "l",
+      "t": "Aren't derived properties slow?"
+    },
+    {
+      "v": "n",
+      "t": "Not at low to moderate scale, roughly under ten thousand objects per query. Above that, copying can be justified, but as a documented decision with a named source of truth."
+    },
+    {
+      "v": "n",
+      "t": "Two more tools for storing facts once. Interfaces, for shared shapes and shared actions, like \"Inspectable\" implemented by vehicles, equipment and facilities. The docs' advice: scaffold the interface now, even if some workflows must be duplicated for a while."
+    },
+    {
+      "v": "n",
+      "t": "And time series properties, for readings. A pump's vibration is not thousands of reading objects. It is a series on the pump."
+    },
+    {
+      "v": "l",
+      "t": "Where do value types fit into all this?"
+    },
+    {
+      "v": "n",
+      "t": "They are they are \"define once\" for single values."
+    },
+    {
+      "v": "n",
+      "t": "A value type wraps a base type, like text, integer or date, with meaning and an optional constraint. The constraints include a fixed list of allowed values, a minimum and maximum, and for text, a pattern. You define it once per space, and reuse it on properties, pipelines and action parameters."
+    },
+    {
+      "v": "n",
+      "t": "Three cautions. Value types live in the space where they were defined, and they do not exist in the Default ontology."
+    },
+    {
+      "v": "n",
+      "t": "A value type checks one value on its own, so a rule involving several fields or the user belongs in submission criteria or a function. And the base type and constraints are fixed per version: for a breaking change, deprecate it and create a new one."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. Every link answers a question, and every fact is stored once."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. You apply a strict value type to an existing property, and the object type suddenly fails to index. Why?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Some existing data fails the new constraint. Check the health status in Ontology Manager, clean the data in the pipeline first, and test a constraint against the backing data before applying it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The third idea: changing a live Ontology, and permissions designed in."
+    },
+    {
+      "v": "n",
+      "t": "An Ontology in production is an interface, used by apps, functions, actions, automations, dashboards and agents. Treat every change like a change to a public interface. Five steps."
+    },
+    {
+      "v": "l",
+      "t": "What is the first thing I do before changing a type?"
+    },
+    {
+      "v": "n",
+      "t": "Step one: know who depends on you. An object type's overview page in Ontology Manager has a Dependents panel listing what uses it, and a Usage chart. Open them before you rename, retype or delete anything."
+    },
+    {
+      "v": "n",
+      "t": "Step two: change on a branch. Ontology Manager lets you create a branch from its top bar. Global Branching lets the pipeline and its object type change together on the same branch, tested, then merged through review."
+    },
+    {
+      "v": "n",
+      "t": "Step three: classify the change. Additive, like a new property, is usually safe."
+    },
+    {
+      "v": "n",
+      "t": "Semantic, where a property changes meaning, is safe for the schema but dangerous for logic. Breaking, like a key or a type change, is a migration."
+    },
+    {
+      "v": "n",
+      "t": "Step four: protect user edits. They are data people created."
+    },
+    {
+      "v": "n",
+      "t": "Plan their migration explicitly; never assume it happens by default. Step five: deprecate before you delete."
+    },
+    {
+      "v": "l",
+      "t": "Can permissions wait until go-live?"
+    },
+    {
+      "v": "n",
+      "t": "No. Design them in from day one. Keep two levels apart."
+    },
+    {
+      "v": "n",
+      "t": "Schema permissions decide who can see or edit an object type itself, and they come from the Project where the type is saved. Instance permissions decide who sees which objects and properties."
+    },
+    {
+      "v": "n",
+      "t": "Row rules decide which objects you see. Column rules decide which properties you see. Together, row plus column equals cell."
+    },
+    {
+      "v": "n",
+      "t": "Four rules from the guidance. Start restrictive, then open up. Align security with domain boundaries, not filters scattered through apps."
+    },
+    {
+      "v": "n",
+      "t": "Never duplicate object types for security. And review new links, because a new link can open a path from public data to restricted data."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. Treat the Ontology as an interface: check dependents, change on a branch, protect user edits."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "How does this look in the air carrier rebuild?"
+    },
+    {
+      "v": "n",
+      "t": "Here is how the three ideas land."
+    },
+    {
+      "v": "n",
+      "t": "The pointing test keeps Document, Page, Chunk, Fact and Gap, because analysts point at each. A Page's key is the document ID plus the page number, which never changes. A Fact's key combines the metric, the fiscal year, the source cell and the version, stable across rebuilds."
+    },
+    {
+      "v": "n",
+      "t": "The provenance links are named both ways: a document has pages, a page belongs to a document. And the evidence status, which the old build spelled five different ways, becomes one value type with exactly four allowed values: promote, human review, gap, hold as lead."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions."
+    },
+    {
+      "v": "n",
+      "t": "Question one. What is the pointing test?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Ask a user to describe the decision, and model the nouns they would point at, select, assign or argue about. Things only an engineer mentions stay datasets."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Name the three join methods for a link type."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Foreign key, dataset, and object type."
+    },
+    {
+      "v": "n",
+      "t": "Question three. What five words are the most quoted rule in the design guidance?"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "Store each fact once."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part one. Before renaming a column that backs an object type, which direction do you walk in Data Lineage?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Downstream, to see every object type and app that depends on it."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from the lobby. Which Palantir practice says permissions and branches shape the build from day one, not before go-live?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The builder's mindset from the decision loop chapter: projects, permissions and branches are part of the design, never bolted on at the end."
+    },
+    {
+      "v": "n",
+      "t": "And the opening question. A giant object, keys built from names, a restricted copy. Why do edits vanish?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because edits attach to the primary key. When a name is corrected or the source renumbers, the key changes, and the edit is orphaned on an object that no longer exists. The fix: split the giant object with the pointing test, build stable keys in the pipeline, and replace the restricted copy with row and column rules on one type."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more, word for word."
+    },
+    {
+      "v": "n",
+      "t": "Model what users point at, and key it on something that never changes."
+    },
+    {
+      "v": "n",
+      "t": "Every link answers a question, and every fact is stored once."
+    },
+    {
+      "v": "n",
+      "t": "Treat the Ontology as an interface: check dependents, change on a branch, protect user edits."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots, including the link configuration page and the Dependents panel, are on the site, on chapter three of the Builder's Playbook. Next chapter: knowledge products, where chunks explain and facts compute."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第二部分，第二章。我们在一楼，也就是大楼的地图层。上一章讲了 Ontology 是什么，这一章讲怎么把它画好。"
+    },
+    {
+      "v": "n",
+      "t": "这一章有两个主角应用。Ontology Manager，你在这里画地图。还有 Value Types，值类型，你在这里定义所有地图都要用的官方度量。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能判断什么东西值得成为对象类型，选出在生产环境里站得住的主键和名字，选对链接的类型，并且在修改一个正在使用的 Ontology 时，不弄坏依赖它的人。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。你们团队的第一个 Ontology，有一个对象类型带着一百六十个属性，主键是用名字拼出来的，还为敏感用户复制了一份“受限”版本。"
+    },
+    {
+      "v": "n",
+      "t": "用户说，修改有时候会凭空消失。为什么修改会消失？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，选对象：指认测试、主键和命名。"
+    },
+    {
+      "v": "n",
+      "t": "第二，链接，以及“每个事实只存一次”这条规则。第三，安全地修改正在使用的 Ontology，并且一开始就把权限设计进去。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先简单介绍两个应用，让你知道自己站在哪里。"
+    },
+    {
+      "v": "n",
+      "t": "Ontology Manager，本体管理器。记忆口诀是：Ontology Manager 是你的数字孪生的设计院。"
+    },
+    {
+      "v": "n",
+      "t": "想象一座城市的建筑师办公室。数据集是堆在院子里的原材料。你在这里画蓝图：这堆变成医院，那堆变成救护车，每辆救护车都驻扎在一家医院。"
+    },
+    {
+      "v": "n",
+      "t": "你还要写一本规章，规定允许哪些改动。和纸上的蓝图不一样，这些蓝图是活的。一保存，建筑就出现了，而且会一直跟着更新。"
+    },
+    {
+      "v": "n",
+      "t": "在启动器里，它放在 Ontology 分区。图标是一个蓝色立方体，也就是 Ontology 的积木：一个对象类型。"
+    },
+    {
+      "v": "l",
+      "t": "那我可以一边建模，一边在 Ontology Manager 里把乱七八糟的数据清理干净吗？"
+    },
+    {
+      "v": "n",
+      "t": "不行。它不是清洗数据的工具。"
+    },
+    {
+      "v": "n",
+      "t": "你要先在楼下，用 Pipeline Builder 或代码仓库，把数据整理好、去重、连接好。它也不是最终用户浏览数据或者搭界面的地方，那是 Object Explorer 和 Workshop 的事。"
+    },
+    {
+      "v": "n",
+      "t": "Value Types，值类型。记忆口诀是：值类型是贴了标签、会做检查的数据容器。"
+    },
+    {
+      "v": "n",
+      "t": "想象一张官方表格上预先印好的格子。“邮编：五位数字。”"
+    },
+    {
+      "v": "n",
+      "t": "“州：从列表里选一个。”底下的纸到处都一样，但格子告诉每个人该填什么，填得不对就会被拒绝。"
+    },
+    {
+      "v": "n",
+      "t": "它的图标是两个相扣的青色圆环，意思是基础类型和它的含义连在一起。我们在第二个观点里再回来讲它。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个观点：选对象。"
+    },
+    {
+      "v": "l",
+      "t": "Ontology 的错误大多出在哪儿？"
+    },
+    {
+      "v": "n",
+      "t": "出在第一个小时里。有人打开 Ontology Manager，看到一列干净的数据集，就把每一个都变成对象类型。看起来效率很高，其实几乎总是错的。"
+    },
+    {
+      "v": "n",
+      "t": "文档把 Ontology 描述为对企业里各种决策的表达。所以第一个问题不是“我们有什么数据”，而是“人们在做这个决定时，嘴里说的是什么”。"
+    },
+    {
+      "v": "l",
+      "t": "那我怎么找到对的名词？"
+    },
+    {
+      "v": "n",
+      "t": "用一条实践建议，叫指认测试。请一位一线用户把这个决定大声讲出来。"
+    },
+    {
+      "v": "n",
+      "t": "仔细听他能用手指着的名词。这张工单，那台泵，正在值班的班组，昨天的那次检查。"
+    },
+    {
+      "v": "n",
+      "t": "如果用户会指着它、选中它、分派它，或者为它争论，它就是对象类型的候选。如果只有工程师才会提到它，比如“那张中间表”，那它就是数据集，不是对象。"
+    },
+    {
+      "v": "n",
+      "t": "创建任何类型之前，先过四个快速检查。能不能用一个领域专家认得的单数名词给它命名？每个实例有没有稳定的身份？"
+    },
+    {
+      "v": "n",
+      "t": "至少有一个工作流会去选择、筛选、链接或修改它吗？它是一个概念，而不是三个概念挤在一张表里吗？"
+    },
+    {
+      "v": "n",
+      "t": "如果答案不全是“是”，就先把它留作属性或者数据集。对象类型建起来很便宜，删起来很贵。"
+    },
+    {
+      "v": "l",
+      "t": "那主键呢？随便找一列唯一的就行吧？"
+    },
+    {
+      "v": "n",
+      "t": "不行。主键是一个承诺。"
+    },
+    {
+      "v": "n",
+      "t": "它必须唯一，也必须稳定。底层数据集里主键重复，会导致索引错误。"
+    },
+    {
+      "v": "l",
+      "t": "唯一我懂。为什么稳定这么重要？"
+    },
+    {
+      "v": "n",
+      "t": "因为用户的修改是靠主键挂在对象上的。比如一位主管把一张工单分派给第七班组。后来源系统给这张工单重新编了号。"
+    },
+    {
+      "v": "n",
+      "t": "昨天那次修改，现在挂在一个已经不存在的对象上。修改看起来就凭空消失了。"
+    },
+    {
+      "v": "n",
+      "t": "所以，优先用源系统里不会变的业务编号。如果没有，就在管道里，用永远不变的字段拼出一个确定的主键，比如资产编号加检查时间。永远不要用名字，不要用行号，不要用任何用户能编辑的东西。"
+    },
+    {
+      "v": "n",
+      "t": "标题是人在列表里看到的东西。“工单四八一二一，更换刹车片，三一二号车”，远比一个光秃秃的数字好。"
+    },
+    {
+      "v": "l",
+      "t": "名字真有那么重要吗？"
+    },
+    {
+      "v": "n",
+      "t": "比任何人预想的都重要。名字活得比谁都久。用简洁、一看就懂、不带代码的名字：最近检查日期，而不是一串缩写。"
+    },
+    {
+      "v": "n",
+      "t": "把含糊的词说清楚：现有数量，而不是数量。日期只选一种命名方式，永远不要混用。清楚的名字既帮助人，也同样帮助 AI 智能体在 Ontology 里找路。"
+    },
+    {
+      "v": "n",
+      "t": "当几个字段合起来表达一个意思，比如一个地址，文档建议用结构体：一个属性里装着几个有类型的字段。结构体特别适合 AI 的输出，因为一条建议总是要带着它的置信度、理由和来源一起走。"
+    },
+    {
+      "v": "n",
+      "t": "第一个观点的要点是：为用户会指着的东西建模，并用永远不变的东西做主键。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一个团队用检查员的名字加日期，作为 Inspection 检查对象的主键。"
+    },
+    {
+      "v": "n",
+      "t": "会出什么问题？更好的主键是什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "同一个人同一天做的两次检查会撞车，名字一被更正，主键就变了，修改也就成了孤儿。更好的做法是：在管道里用资产编号加检查时间戳拼出一个确定的主键，并在底层数据集上加唯一性检查。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个观点：链接，以及每个事实只存一次。"
+    },
+    {
+      "v": "n",
+      "t": "如果对象类型是名词，链接就是把它们连起来的句子。标准很简单：每个链接都要回答一个清楚的业务问题。“这张工单用了哪些设备？"
+    },
+    {
+      "v": "n",
+      "t": "”是个好链接。“这两张表都有一列工厂编码”不是。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：创建链接之前，先把它要回答的问题写进描述里。写不出这个问题，就别建这个链接。"
+    },
+    {
+      "v": "l",
+      "t": "在 Ontology Manager 里，两个类型具体怎么连起来？"
+    },
+    {
+      "v": "n",
+      "t": "链接配置里有三种连接方式。外键，用于一对一和多对一，一边保存着另一边的主键。"
+    },
+    {
+      "v": "n",
+      "t": "数据集，用于通过连接表实现的多对多。还有对象类型，用于这段关系本身带着信息的情况。"
+    },
+    {
+      "v": "n",
+      "t": "第三种就是用对象承载的链接。文档里的例子是员工参与某个项目。"
+    },
+    {
+      "v": "n",
+      "t": "一个普通链接说不清他是什么角色、从哪天开始、投入多少比例。所以要建一个中间对象，叫项目人员安排，带着角色、开始日期和投入比例。"
+    },
+    {
+      "v": "l",
+      "t": "链接该怎么起名字？"
+    },
+    {
+      "v": "n",
+      "t": "从两个方向分别命名。从员工这边看，叫“部门”。从部门那边看，叫“员工们”。"
+    },
+    {
+      "v": "n",
+      "t": "千万不要叫“相关项目”或者“链接一”。好名字能让搜索、应用里的链接选择器，以及智能体的工具调用，都读得懂。"
+    },
+    {
+      "v": "n",
+      "t": "下面是 Palantir 设计指南里被引用得最多的一条规则，只有短短一句：每个事实只存一次。"
+    },
+    {
+      "v": "l",
+      "t": "可是把班组名称复制到每张工单上更省事，表看起来也更完整。"
+    },
+    {
+      "v": "n",
+      "t": "这就是陷阱。复制的数据会过时。每次改名都要更新几千张工单，只要有一次某个动作忘了更新，这个数字就一直是错的，直到有人发现。"
+    },
+    {
+      "v": "n",
+      "t": "指南把计算出来的值分成两种。如果输入都在同一个对象上，而且只会随着管道更新而变化，就在管道里提前算好，比如用名和姓拼出全名。"
+    },
+    {
+      "v": "n",
+      "t": "如果它依赖链接的对象，或者依赖用户的修改，就用派生属性，在查询的那一刻计算，所以永远是对的。文档的例子是一位经理的直接下属人数。"
+    },
+    {
+      "v": "l",
+      "t": "派生属性会不会很慢？"
+    },
+    {
+      "v": "n",
+      "t": "在中小规模下，可以放心用，大约每次查询一万个对象以内。超过这个规模，复制也可以说得过去，但必须是一个有记录的决定，写明以谁为准。"
+    },
+    {
+      "v": "n",
+      "t": "还有两个帮你只存一次的工具。接口，用于共同的形状和共同的动作，比如“可检查”这个接口，由车辆、设备和设施来实现。文档的建议是：现在就把接口搭起来，哪怕有些工作流暂时还得每种类型复制一份。"
+    },
+    {
+      "v": "n",
+      "t": "还有时间序列属性，用来存读数。一台泵的振动不是几千个读数对象，而是挂在泵上的一条序列。"
+    },
+    {
+      "v": "l",
+      "t": "值类型在这里面扮演什么角色？"
+    },
+    {
+      "v": "n",
+      "t": "它是针对单个值的“只定义一次”。"
+    },
+    {
+      "v": "n",
+      "t": "值类型把一个基础类型，比如文本、整数或日期，包上含义，还可以加上约束。约束包括允许值的固定列表、最小值和最大值，文本还可以用格式规则。每个空间定义一次，然后在属性、管道和动作参数上反复使用。"
+    },
+    {
+      "v": "n",
+      "t": "三点提醒。值类型只在定义它的那个空间里有效，在默认 Ontology 里不存在。"
+    },
+    {
+      "v": "n",
+      "t": "值类型只检查单个值本身，涉及多个字段或者操作者身份的规则，要放在提交条件或函数里。基础类型和约束在每个版本里是固定的，要做破坏性修改，就先把它标记为弃用，再新建一个。"
+    },
+    {
+      "v": "n",
+      "t": "第二个观点的要点是：每个链接都回答一个问题，每个事实只存一次。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。你给一个现有属性套上一个严格的值类型，结果这个对象类型突然索引失败了。为什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "现有的一部分数据不符合新约束。去 Ontology Manager 里看健康状态，先在管道里把数据清理好；以后在应用约束之前，先拿底层数据测一遍。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三个观点：修改正在使用的 Ontology，以及一开始就设计好权限。"
+    },
+    {
+      "v": "n",
+      "t": "生产环境里的 Ontology 就是一个接口，应用、函数、动作、自动化、看板和智能体都在调用它。每一次修改，都要像修改一个公开接口那样对待。分五步。"
+    },
+    {
+      "v": "l",
+      "t": "改一个类型之前，第一件事做什么？"
+    },
+    {
+      "v": "n",
+      "t": "第一步：知道谁依赖你。在 Ontology Manager 里，对象类型的概览页有一个 Dependents 依赖面板，列出所有用到它的东西，还有一张 Usage 使用量图表。改名、改类型、删除任何东西之前，先打开它们看看。"
+    },
+    {
+      "v": "n",
+      "t": "第二步：在分支上修改。Ontology Manager 顶部栏可以创建分支。Global Branching 能让管道和它支撑的对象类型在同一个分支上一起修改、一起测试，再通过审查合并。"
+    },
+    {
+      "v": "n",
+      "t": "第三步：给修改分类。增量式的，比如新增一个属性，通常是安全的。"
+    },
+    {
+      "v": "n",
+      "t": "语义上的，某个属性的含义变了，对结构是安全的，对逻辑却很危险。破坏性的，比如改主键或改类型，就是一次迁移。"
+    },
+    {
+      "v": "n",
+      "t": "第四步：保护用户的修改。那是人们亲手创造的数据。"
+    },
+    {
+      "v": "n",
+      "t": "要明确地规划它们怎么迁移，永远不要以为它会默认发生。第五步：先弃用，再删除。"
+    },
+    {
+      "v": "l",
+      "t": "权限能不能等到上线前再弄？"
+    },
+    {
+      "v": "n",
+      "t": "不能，要从第一天就设计进去。要把两个层面分开。"
+    },
+    {
+      "v": "n",
+      "t": "结构权限，决定谁能看到或编辑对象类型本身，来自保存这个类型的项目。实例权限，决定谁能看到哪些对象和哪些属性。"
+    },
+    {
+      "v": "n",
+      "t": "行规则决定你能看到哪些对象。列规则决定你能看到哪些属性。行加列，就是单元格级别的控制。"
+    },
+    {
+      "v": "n",
+      "t": "指南里有四条规则。先收紧，再有意识地放开。让安全边界和业务边界对齐，而不是在各个应用里零散地加筛选。"
+    },
+    {
+      "v": "n",
+      "t": "永远不要为了安全而复制对象类型。还要审查新加的链接，因为一个新链接可能打开一条从公开数据通往受限数据的路。"
+    },
+    {
+      "v": "n",
+      "t": "第三个观点的要点是：把 Ontology 当成接口来对待，先查依赖，在分支上改，保护用户的修改。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "在航母重建项目里，这些具体是什么样子？"
+    },
+    {
+      "v": "n",
+      "t": "这三个观点是这样落地的。"
+    },
+    {
+      "v": "n",
+      "t": "指认测试留下了文档、页面、文本块、事实和缺口，因为分析师会指着每一样东西说话。页面的主键是文档编号加页码，永远不会变。事实的主键由度量、财年、来源单元格和版本组合而成，每次重建都保持稳定。"
+    },
+    {
+      "v": "n",
+      "t": "溯源链接从两个方向命名：一份文档有多个页面，一个页面属于一份文档。还有证据状态，旧版本里有五种不同的拼法，现在变成一个值类型，只允许四个值：确认、人工复核、缺口、作为线索保留。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。什么是指认测试？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "请用户描述这个决定，为他会指着、选中、分派或者争论的名词建模。只有工程师才会提到的东西，留作数据集。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。说出链接类型的三种连接方式。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "外键、数据集、对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。设计指南里被引用最多的那条规则是什么？"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "每个事实只存一次。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第一部分。要给一个支撑对象类型的列改名之前，在 Data Lineage 里该往哪个方向走？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "往下游走，看清每一个依赖它的对象类型和应用。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自大堂部分。哪一条 Palantir 实践说，项目、权限和分支从第一天起就决定了构建的样子，而不是上线前才补？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "决策闭环那一章讲的建设者思维：项目、权限和分支本身就是设计的一部分，绝不是最后才拴上去的。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。一个巨型对象，用名字拼成的主键，一份受限的复制品。为什么修改会消失？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为修改是挂在主键上的。名字一被更正，或者源系统重新编号，主键就变了，修改就成了孤儿，挂在一个已经不存在的对象上。解决办法：用指认测试拆开巨型对象，在管道里建稳定的主键，再用一个类型上的行规则和列规则，替代那份受限的复制品。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后，把三个要点原样再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "为用户会指着的东西建模，并用永远不变的东西做主键。"
+    },
+    {
+      "v": "n",
+      "t": "每个链接都回答一个问题，每个事实只存一次。"
+    },
+    {
+      "v": "n",
+      "t": "把 Ontology 当成接口来对待，先查依赖，在分支上改，保护用户的修改。"
+    },
+    {
+      "v": "n",
+      "t": "相关截图，包括链接配置页面和依赖面板，都在网站建设者手册的第三章。下一章：知识产品，在那里，文本块负责解释，事实负责计算。"
+    }
+  ]
+}

@@ -1,0 +1,980 @@
+{
+  "id": "08-06",
+  "part": "a8",
+  "order": 55,
+  "kind": "capstone",
+  "title": {
+    "en": "Capstone two, part one: the air carrier, from PDFs to facts",
+    "zh": "综合实战二·上：航母项目，从 PDF 到事实"
+  },
+  "covers": [
+    "b11"
+  ],
+  "companion": "/playbook/b11/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part eight, still on the roof. But in this chapter we walk the stairs down, to the basement plant room and the ground-floor map, carrying one real project with us. This is capstone two, part one."
+    },
+    {
+      "v": "n",
+      "t": "By the end you can take a pile of budget PDFs into Foundry and turn them into searchable pages and verified figures. You will know which app and which feature does each step."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question: an agent quotes a hull cost from a page it found, and finance says it is off by a year and by a factor of a thousand. Was the search broken? Keep it in mind."
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, how the PDFs land and get read."
+    },
+    {
+      "v": "n",
+      "t": "Second, the knowledge base and hybrid search. Third, the golden fact table and the tie-outs."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "This is the running story of the whole book, now built for real. The project is called the air carrier."
+    },
+    {
+      "v": "n",
+      "t": "It is about the cost of CVN-79, the aircraft carrier USS John F. Kennedy."
+    },
+    {
+      "v": "n",
+      "t": "The problem is simple to say. Four published costs for one ship do not agree. They range from about eleven point three to about thirteen point four billion dollars."
+    },
+    {
+      "v": "l",
+      "t": "So one of them is wrong?"
+    },
+    {
+      "v": "n",
+      "t": "That is the natural guess, and it is the trap. All four are correct for their own purpose: a dated estimate, a legal cost cap, an adjusted baseline, and the current budget request. The job is to know which one to quote, and to prove it."
+    },
+    {
+      "v": "n",
+      "t": "The owner first built this on Databricks for a government hackathon. Thirty-four public PDFs, about seven thousand eight hundred pages, parsed into pages, tables and cells."
+    },
+    {
+      "v": "n",
+      "t": "Keyword search with exact number tokens. Budget exhibits and contract records, reconciled in exact decimals."
+    },
+    {
+      "v": "n",
+      "t": "The result: of about seven thousand seven hundred tie-out checks, all but three pass, and those three are within rounding. Every figure keeps its provenance: document, page, table and cell."
+    },
+    {
+      "v": "n",
+      "t": "One rule survives the move to Foundry, and you should learn it word for word. Models design, plan, explain and draft. Code computes, reconciles, cites and gates every figure."
+    },
+    {
+      "v": "n",
+      "t": "Every choice in this chapter keeps that split."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The first of three ideas: landing and reading the PDFs. We are in the basement plant room."
+    },
+    {
+      "v": "n",
+      "t": "In the original, the PDFs sat in a storage volume, and a Python library called pdfplumber found the ruled tables. Each document got an ID made from a hash of its bytes, so the same file always had the same ID."
+    },
+    {
+      "v": "n",
+      "t": "In Foundry, the documented path for PDFs is a media set. A media set is a collection of files that share a schema. Pipeline Builder and Python transforms can both read it."
+    },
+    {
+      "v": "n",
+      "t": "Put the media set in a datasource Project, and upload new budget books as they are published. If the files come from a website or a file share, a Data Connection source can sync them in on a schedule."
+    },
+    {
+      "v": "l",
+      "t": "Then I just pick a PDF reader and go?"
+    },
+    {
+      "v": "n",
+      "t": "Not yet. You choose the reader by evidence, in AIP Document Intelligence."
+    },
+    {
+      "v": "n",
+      "t": "Picture a tasting kitchen. You audition several chefs on the same basket before you hire one."
+    },
+    {
+      "v": "n",
+      "t": "The chefs are the strategies. Raw text reads the PDF's own text layer, and works only for electronically generated PDFs, which budget books are. Then OCR, meaning optical character recognition."
+    },
+    {
+      "v": "n",
+      "t": "Then layout-aware OCR, which keeps the page layout. And generative strategies that use a vision language model."
+    },
+    {
+      "v": "n",
+      "t": "Results come back as Markdown tied to boxes on the page, with quality, time and token numbers. An optional evaluation step uses a model as judge. The docs say this currently needs Claude 4 Sonnet to be available in your enrollment, so check before you plan on it."
+    },
+    {
+      "v": "n",
+      "t": "When you have a winner, the Deployment tab creates a Python transforms repository, already set up with that strategy, model and prompt. The docs say to verify the generated code before you build."
+    },
+    {
+      "v": "n",
+      "t": "Test the strategies on the hard pages, not the easy ones. A cost exhibit that runs over continuation pages."
+    },
+    {
+      "v": "n",
+      "t": "A summary block with no unit printed. A number printed with a stray space, like five, space, point two."
+    },
+    {
+      "v": "n",
+      "t": "For budget books, raw text plus a table step usually beats a vision model on exact digits, and costs no tokens. Keep the vision model for scanned pages. And keep the hash ID, computed in the transform, so a re-uploaded file does not become a new document."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway: Pick the extraction strategy by evidence, on the hardest pages."
+    },
+    {
+      "v": "l",
+      "t": "How do I know the extraction is good enough to move on?"
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer that one yourself."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Two checks. The page count per document matches the PDF's own, about seven thousand eight hundred in total. And ten sampled exhibit pages match the printed figures digit for digit."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Next, pages, tables and cells. Three datasets, each one a future object type."
+    },
+    {
+      "v": "n",
+      "t": "First, a page dataset. One row per page, with the document ID, the page number, the text, and a media reference that points to the page itself. In Pipeline Builder, the no-code path is the Get Media References board, then the Text Extraction board."
+    },
+    {
+      "v": "n",
+      "t": "In Python, the media set transforms API can extract text, run OCR, turn pages into images, and pull out the table of contents. That last one gives you the chapter structure for free."
+    },
+    {
+      "v": "n",
+      "t": "Second, a table dataset. One row per table: the page, the exhibit number, the title block, and the scale, such as dollars in millions."
+    },
+    {
+      "v": "n",
+      "t": "Third, a cell dataset. One row per cell: its row label, its chain of column headers, the raw printed string, the value as an exact decimal, and its resolved unit."
+    },
+    {
+      "v": "l",
+      "t": "Which Foundry feature turns a PDF table into cells?"
+    },
+    {
+      "v": "n",
+      "t": "None that is documented. So you have two practical routes. Parse the Markdown tables from layout-aware OCR or the vision model."
+    },
+    {
+      "v": "n",
+      "t": "Or port the original pdfplumber code into a Python transform, if your enrollment's package channels allow it. That is something to confirm."
+    },
+    {
+      "v": "n",
+      "t": "Either way, the parsing is code, with unit tests on known pages. Four habits keep it honest. Store numbers as decimals, never floats."
+    },
+    {
+      "v": "n",
+      "t": "Carry the unit at the table level and copy it onto each cell. Keep the printed string next to the parsed value."
+    },
+    {
+      "v": "n",
+      "t": "And make every row traceable: document, page, table and cell IDs are primary keys, not afterthoughts. The classic failure is a figure read correctly from the wrong page, in thousands instead of millions."
+    },
+    {
+      "v": "l",
+      "t": "How do you know the parse is good?"
+    },
+    {
+      "v": "n",
+      "t": "Re-run the original tie-out code on the new cells. If all but three checks still pass, you are at least as good as the original."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first idea. Here is the second: the knowledge base, the way the owner's CCDV-P course teaches it, built in Foundry. We are now on the ground floor, the map."
+    },
+    {
+      "v": "n",
+      "t": "The method has ten steps, grouped here into three moves: chunk, search, and check."
+    },
+    {
+      "v": "l",
+      "t": "What exactly is a chunk?"
+    },
+    {
+      "v": "n",
+      "t": "Move one is chunking. A chunk is a piece of text small enough to search and to hand to a model. Chunk on structure: split at chapters, paragraphs and table edges, so a rule stays with its conditions, and keep every table whole."
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder has a documented Chunk string board, with a size, an overlap and an ordered list of separators. Keeping tables whole, and using the table of contents for chapters, is practice, done in a Python transform."
+    },
+    {
+      "v": "n",
+      "t": "Then contextual retrieval. Before embedding, prefix each chunk with where it came from: which budget book, which exhibit, which ship, which page. A chunk that says the above becomes findable once it carries its address."
+    },
+    {
+      "v": "n",
+      "t": "Then embed. The Text to embeddings expression turns text into a vector, a list of numbers that captures meaning."
+    },
+    {
+      "v": "n",
+      "t": "Store it as a vector property on a Chunk object type. Use one model for chunks and for questions."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Move two, search. Here is the heart of it."
+    },
+    {
+      "v": "l",
+      "t": "Embeddings understand meaning. Why keep keyword search at all?"
+    },
+    {
+      "v": "n",
+      "t": "Because budget books are full of exact strings. A line number. A contract number like N zero zero zero two four."
+    },
+    {
+      "v": "n",
+      "t": "A figure like thirteen thousand four hundred nine point nine seven. Embeddings blur those. As the original put it, a number is matched better by its digits than by its meaning."
+    },
+    {
+      "v": "n",
+      "t": "So the rebuild keeps keyword search first-class. In the Ontology this is keyword search ordered by relevance."
+    },
+    {
+      "v": "n",
+      "t": "The docs call it ranked keyword-based search. They do not name BM25, the scoring method the original used, so treat the exact formula as unconfirmed."
+    },
+    {
+      "v": "n",
+      "t": "Add a normalized number-token property, so thirteen four oh nine point nine seven zero and the dollar-sign version become the same token. And check the property's analyzer in Ontology Manager. The standard analyzer splits on punctuation, so test how it cuts a contract number before you trust it."
+    },
+    {
+      "v": "n",
+      "t": "Now run both searches in one function. Keyword search gives a ranked list. Nearest-neighbour search on the vector property gives another ranked list."
+    },
+    {
+      "v": "n",
+      "t": "Merge them with reciprocal rank fusion, called RRF. Each chunk scores one divided by a constant plus its rank, summed over both lists."
+    },
+    {
+      "v": "n",
+      "t": "A chunk that is strong in either list rises. This is the documented hybrid pattern."
+    },
+    {
+      "v": "n",
+      "t": "Then rerank. Pass the top thirty to fifty to a model step that scores each one against the question, and keep about six. No dedicated reranker is documented, so this is practice."
+    },
+    {
+      "v": "n",
+      "t": "The whole thing in one breath: hybrid equals rerank of RRF of keyword and nearest-neighbour, keep six. The takeaway: Hybrid search is keyword plus meaning, merged by rank, then reranked."
+    },
+    {
+      "v": "l",
+      "t": "And who reads those six chunks?"
+    },
+    {
+      "v": "n",
+      "t": "In AIP Chatbot Studio, retrieval context runs on every message. You can use Ontology context, document context, or function-backed context that calls your own hybrid search."
+    },
+    {
+      "v": "n",
+      "t": "Two caveats from the docs. The relevant-chunks mode of document context is beta."
+    },
+    {
+      "v": "n",
+      "t": "And function-backed context is written in TypeScript version one. In Workshop, show the hits beside a PDF Viewer widget, so people can check each one against the page."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why not use the no-code nearest-neighbour filter in Workshop instead of the function?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "It cannot sort by relevance, and it has no keyword side. The function gives you both lists, the merge, and the rerank."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Move three, check. Build a golden set of about fifty questions, each with the page that answers it. Then you can measure retrieval on its own, before any agent exists."
+    },
+    {
+      "v": "l",
+      "t": "Why so early? There is no agent yet."
+    },
+    {
+      "v": "n",
+      "t": "So you never rebuild the index to fix a prompt problem, or rewrite a prompt to fix a retrieval problem. And one last rule for search, the one that answers today's opening question."
+    },
+    {
+      "v": "n",
+      "t": "Search finds pages; figures come from cells and facts, never from chunks."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: the golden fact table and the tie-outs. We stay on the ground floor, but the plant room is busy underneath."
+    },
+    {
+      "v": "n",
+      "t": "A tie-out is arithmetic a table promises about itself. A subtotal equals its rows."
+    },
+    {
+      "v": "n",
+      "t": "A total equals its subtotals. And a cost exhibit nets from the total ship estimate down to the net funding line, across continuation pages, to one unit in the last printed place."
+    },
+    {
+      "v": "n",
+      "t": "In Foundry, the tie-outs live in a Python transform. Port the original code as it is, with exact decimal arithmetic and rounding bounds per printed place. It writes a tie-out check dataset: the rule, printed value, computed value, difference and status."
+    },
+    {
+      "v": "n",
+      "t": "On top, add data expectations, which are assertions that can block a build. Every cell has a unit."
+    },
+    {
+      "v": "n",
+      "t": "No fact without a page. The subject total for CVN-79 equals thirteen thousand four hundred nine point nine seven zero million."
+    },
+    {
+      "v": "l",
+      "t": "And the golden fact table is just another dataset?"
+    },
+    {
+      "v": "n",
+      "t": "It becomes an object type, called Fact. One Fact holds one verified figure: the value as a decimal, the unit and scale, the fiscal year, the source document, page, table and cell, and the budget version."
+    },
+    {
+      "v": "n",
+      "t": "It also has a status: candidate, verified, promoted or superseded. Keep every version, and mark a restated figure superseded rather than overwriting it."
+    },
+    {
+      "v": "n",
+      "t": "And add a figure kind property: dated estimate, statutory cap, adjusted baseline, or current request. That is how the four costs from the start of the chapter live side by side, and nobody quotes the wrong one."
+    },
+    {
+      "v": "n",
+      "t": "Facts are born from cells. A transform proposes candidate facts from cells that tied out. Then a person promotes them, through an action, which the next chapter builds."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway: Facts are proposed by code and promoted by people."
+    },
+    {
+      "v": "n",
+      "t": "One more guard. Before any brief is released, a deterministic function compares every dollar figure in the draft with a promoted Fact. A draft with an unmatched number cannot be published."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Which three things do you check to know the fact layer is healthy?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The count of Facts by status. The three within-rounding cases, visible with their pages. And a Data Health check that fails if the tie-out pass count ever drops."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions. Answer out loud, then listen."
+    },
+    {
+      "v": "n",
+      "t": "One. A teammate says the vision model strategy is newest, so use it for all seven thousand eight hundred pages. What do you say?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Test on the hard pages first. For electronically generated budget books, raw text plus a table step usually wins on exact digits, and costs no tokens."
+    },
+    {
+      "v": "n",
+      "t": "Two. A user searches for a contract number and gets nothing, though the page exists. What do you check?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The keyword side and its analyzer. Check how the property tokenizes the contract number, and use the normalized number-token property."
+    },
+    {
+      "v": "n",
+      "t": "Three. Where does a figure in a brief come from, and what stops a wrong one?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "From a promoted Fact object, never from a chunk. The number check blocks release if any figure lacks a matching Fact."
+    },
+    {
+      "v": "n",
+      "t": "Four, from part one. Which tool fails a build when the cell dataset has a cell with no unit?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A data expectation. It runs at build time and can stop the build, before bad rows reach the Ontology."
+    },
+    {
+      "v": "n",
+      "t": "Five, from the last chapter. In the Harbor Line plan, why build a crude end-to-end version by week two?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because real feedback beats another week of design. One thin slice a week, each ending in something a real user can touch."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Back to the opening question. The agent quoted a hull cost that was off by a year and a factor of a thousand. Was search broken?"
+    },
+    {
+      "v": "n",
+      "t": "No. The page was read correctly. It was the wrong store."
+    },
+    {
+      "v": "n",
+      "t": "Numbers must come from promoted Facts with their version and unit, and the number check backs that up."
+    },
+    {
+      "v": "n",
+      "t": "The recap, in the chapter's own words. Models design, plan, explain and draft. Code computes, reconciles, cites and gates every figure."
+    },
+    {
+      "v": "n",
+      "t": "Pick the extraction strategy by evidence, on the hardest pages. Hybrid search is keyword plus meaning, merged by rank, then reranked. Search finds pages; figures come from cells and facts, never from chunks."
+    },
+    {
+      "v": "n",
+      "t": "Facts are proposed by code and promoted by people."
+    },
+    {
+      "v": "n",
+      "t": "The requirement map and the diagrams are on the site, on the playbook page for chapter eleven. Next, part two: the gate, the agents, the front end and the release."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第八部分，我们还在楼顶。不过这一章要顺着楼梯往下走，到地下室机房和一楼的地图，手里带着一个真实项目。这是综合实战二的上半部分。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能把一堆预算 PDF 带进 Foundry，变成可以搜索的页面和经过核实的数字。你会知道每一步用哪个应用、哪个功能。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题：一个智能体从它找到的页面里引用了船体成本，财务说它差了一年，还差了一千倍。是搜索坏了吗？先放在心里。"
+    },
+    {
+      "v": "n",
+      "t": "这一章听三件事。第一，PDF 怎么落地、怎么读。"
+    },
+    {
+      "v": "n",
+      "t": "第二，知识库和混合检索。第三，黄金事实表和勾稽核对。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这就是整本书的主线故事，这次真的搭出来。项目叫 air carrier，航母项目。讲的是 CVN-79 的成本，也就是航母 USS John F. Kennedy。"
+    },
+    {
+      "v": "n",
+      "t": "问题一句话就能说清。同一艘船，公开发布的成本有四个，彼此对不上。从大约一百一十三亿美元，到大约一百三十四亿美元。"
+    },
+    {
+      "v": "l",
+      "t": "那其中一个是错的吧？"
+    },
+    {
+      "v": "n",
+      "t": "这是很自然的猜测，也正是陷阱。四个数字各自都对，只是用途不同：一个是某个时间点的估算，一个是法定成本上限，一个是调整后的基线，一个是当前预算申请。真正的任务，是知道该引用哪一个，并且能证明。"
+    },
+    {
+      "v": "n",
+      "t": "项目负责人最初是在 Databricks 上为一次政府黑客松做的。三十四份公开 PDF，大约七千八百页，被拆成页面、表格和单元格。"
+    },
+    {
+      "v": "n",
+      "t": "用精确的数字词元做关键词搜索。预算附表和合同记录，用精确小数做对账。"
+    },
+    {
+      "v": "n",
+      "t": "结果是：大约七千七百项勾稽核对里，只有三项没过，而且这三项都在舍入误差之内。每个数字都保留出处：文档、页码、表格和单元格。"
+    },
+    {
+      "v": "n",
+      "t": "有一条规则从 Databricks 原样搬到了 Foundry，请逐字记住。模型负责设计、规划、解释和起草。代码负责计算、对账、引用，并把关每一个数字。"
+    },
+    {
+      "v": "n",
+      "t": "这一章的每个选择都守着这条分界。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "三个主题里的第一个：PDF 的落地和读取。我们在地下室机房。"
+    },
+    {
+      "v": "n",
+      "t": "原来的版本里，PDF 放在一个存储卷里，用一个叫 pdfplumber 的 Python 库找出带框线的表格。每份文档的 ID 由文件内容的哈希值生成，所以同一个文件永远是同一个 ID。"
+    },
+    {
+      "v": "n",
+      "t": "在 Foundry 里，PDF 的官方路径是 media set，也就是媒体集。媒体集是一组共享同一结构的文件。Pipeline Builder 和 Python transforms 都能读它。"
+    },
+    {
+      "v": "n",
+      "t": "把媒体集放进数据源 Project，新的预算书一发布就上传进去。如果文件来自网站或文件共享，可以用 Data Connection 的数据源按计划同步进来。"
+    },
+    {
+      "v": "l",
+      "t": "那我随便挑个 PDF 读取方式就开工？"
+    },
+    {
+      "v": "n",
+      "t": "还不行。读取方式要靠证据来选，在 AIP Document Intelligence 里选。"
+    },
+    {
+      "v": "n",
+      "t": "想象一个试菜厨房。同一篮食材，让几位厨师都做一遍，再决定雇谁。"
+    },
+    {
+      "v": "n",
+      "t": "厨师就是各种策略。Raw text 读 PDF 自带的文本层，只适用于电子生成的 PDF，预算书正好是。然后是 OCR，也就是光学字符识别。"
+    },
+    {
+      "v": "n",
+      "t": "再是保留版面的 layout-aware OCR。还有用视觉语言模型的生成式策略。"
+    },
+    {
+      "v": "n",
+      "t": "结果以 Markdown 返回，并对应到页面上的方框，附带质量、耗时和 token 数据。还有一个可选的评估步骤，用模型当评委。文档说，这一步目前要求你的环境里能用 Claude 4 Sonnet，规划前先确认。"
+    },
+    {
+      "v": "n",
+      "t": "选出赢家后，在 Deployment 标签页可以生成一个 Python transforms 代码库，策略、模型和提示词都已经配好。文档建议先核对生成的代码，再去构建。"
+    },
+    {
+      "v": "n",
+      "t": "拿最难的页面来测，不要拿容易的。跨好几页续表的成本附表。"
+    },
+    {
+      "v": "n",
+      "t": "没印单位的汇总块。数字中间多了个空格，比如五、空格、点二。"
+    },
+    {
+      "v": "n",
+      "t": "对预算书来说，raw text 加一个表格步骤，在精确数字上通常胜过视觉模型，而且不花 token。视觉模型留给扫描页。哈希 ID 也要保留，在 transform 里计算，这样重新上传的文件不会变成新文档。"
+    },
+    {
+      "v": "n",
+      "t": "要点是：读取策略靠证据来选，而且要拿最难的页面来试。"
+    },
+    {
+      "v": "l",
+      "t": "我怎么知道抽取质量够好，可以往下走了？"
+    },
+    {
+      "v": "n",
+      "t": "停下来，自己先回答。"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "两项检查。每份文档的页数和 PDF 本身一致，总共大约七千八百页。再抽十个附表页，和印刷的数字逐位一致。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "接下来是页面、表格和单元格。三个数据集，每一个将来都是一个对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "第一，页面数据集。一页一行，有文档 ID、页码、文本，还有一个指向这一页本身的 media reference。在 Pipeline Builder 里，无代码的路径是先用 Get Media References 板，再用 Text Extraction 板。"
+    },
+    {
+      "v": "n",
+      "t": "在 Python 里，媒体集的 transforms API 可以抽文本、做 OCR、把页面转成图片，还能抽出目录。目录能白送你整本书的章节结构。"
+    },
+    {
+      "v": "n",
+      "t": "第二，表格数据集。一张表一行：所在页、附表编号、标题块，还有计量单位，比如以百万美元计。"
+    },
+    {
+      "v": "n",
+      "t": "第三，单元格数据集。一个单元格一行：行标签、一串列标题、原样印刷的字符串、精确小数形式的值，以及解析后的单位。"
+    },
+    {
+      "v": "l",
+      "t": "Foundry 里哪个功能能把 PDF 表格直接变成单元格？"
+    },
+    {
+      "v": "n",
+      "t": "没有文档记载的功能能做到。所以有两条实际路线。解析 layout-aware OCR 或视觉模型输出的 Markdown 表格。"
+    },
+    {
+      "v": "n",
+      "t": "或者把原来的 pdfplumber 代码移植到 Python transform 里，前提是你环境的软件包渠道允许安装它。这一点需要确认。"
+    },
+    {
+      "v": "n",
+      "t": "不管哪条路，解析都是代码，并且对已知页面写单元测试。四个习惯让它保持诚实。数字存成小数，绝不用浮点数。"
+    },
+    {
+      "v": "n",
+      "t": "单位记在表格层面，再复制到每个单元格。解析值旁边保留原样印刷的字符串。"
+    },
+    {
+      "v": "n",
+      "t": "还有，每一行都可追溯：文档、页、表、单元格的 ID 都是主键，不是事后补的。经典的失败是：数字读对了，页却错了，单位是千而不是百万。"
+    },
+    {
+      "v": "l",
+      "t": "怎么知道解析够好？"
+    },
+    {
+      "v": "n",
+      "t": "在新的单元格数据上重跑原来的勾稽代码。如果仍然只有三项没过，就说明至少和原版一样好。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第一个主题。第二个主题是知识库，按项目负责人的 CCDV-P 课程的方法，在 Foundry 里搭。我们现在到了一楼，地图这一层。"
+    },
+    {
+      "v": "n",
+      "t": "这个方法有十步，这里归成三个动作：切块、检索、检验。"
+    },
+    {
+      "v": "l",
+      "t": "块到底是什么？"
+    },
+    {
+      "v": "n",
+      "t": "动作一是切块。块就是一段足够小、能被检索、也能交给模型的文本。按结构切：在章节、段落和表格边界处切，让一条规则和它的条件待在一起，每张表格保持完整。"
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder 有文档记载的 Chunk string 板，可以设块大小、重叠和一组有先后顺序的分隔符。保持表格完整、用目录来划分章节，这是实践做法，在 Python transform 里完成。"
+    },
+    {
+      "v": "n",
+      "t": "然后是上下文检索。在向量化之前，给每个块加个前缀，说明它来自哪里：哪本预算书、哪个附表、哪艘船、哪一页。一个写着上述内容的块，带上自己的地址以后，就能被找到了。"
+    },
+    {
+      "v": "n",
+      "t": "然后是向量化。Text to embeddings 表达式把文本变成向量，也就是一串表示含义的数字。"
+    },
+    {
+      "v": "n",
+      "t": "把它存成 Chunk 对象类型上的向量属性。文本块和提问要用同一个模型。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "动作二，检索。这是核心。"
+    },
+    {
+      "v": "l",
+      "t": "向量能理解含义，那还留着关键词搜索干嘛？"
+    },
+    {
+      "v": "n",
+      "t": "因为预算书里全是精确字符串。一个行号。一个合同号，比如 N 零零零二四。"
+    },
+    {
+      "v": "n",
+      "t": "一个数字，比如一万三千四百零九点九七。向量会把这些弄模糊。用原版的话说，数字靠它的数位来匹配，比靠它的含义更准。"
+    },
+    {
+      "v": "n",
+      "t": "所以重建版让关键词搜索保持一等地位。在 Ontology 里，这就是按相关度排序的关键词搜索，文档叫它 ranked keyword-based search。文档没有点名原版用的 BM25 评分方法，所以具体公式当作未经确认。"
+    },
+    {
+      "v": "n",
+      "t": "再加一个归一化的数字词元属性，让一三四零九点九七零和带美元符号的写法变成同一个词元。还要在 Ontology Manager 里检查这个属性的分析器。标准分析器会在标点处切开，所以先测一下它怎么切合同号，再决定信不信它。"
+    },
+    {
+      "v": "n",
+      "t": "现在在一个函数里同时跑两种检索。关键词搜索给出一个排名列表。向量属性上的最近邻搜索给出另一个排名列表。"
+    },
+    {
+      "v": "n",
+      "t": "用倒数排名融合把它们合并，简称 RRF。每个块的得分，是一除以常数加名次，在两个列表上求和。"
+    },
+    {
+      "v": "n",
+      "t": "在任何一个列表里表现强的块都会往上走。这是文档记载的混合检索模式。"
+    },
+    {
+      "v": "n",
+      "t": "然后重排。把前三十到五十个交给一个模型步骤，逐个对照问题打分，留下大约六个。文档里没有专门的重排器，所以这是实践做法。"
+    },
+    {
+      "v": "n",
+      "t": "一口气说完：混合检索，等于对关键词和最近邻的 RRF 结果做重排，留六个。要点是：混合检索就是关键词加含义，按名次融合，再重排。"
+    },
+    {
+      "v": "l",
+      "t": "那这六个块由谁来读？"
+    },
+    {
+      "v": "n",
+      "t": "在 AIP Chatbot Studio 里，检索上下文在每条消息时都会运行。可以用 Ontology 上下文、文档上下文，或者调用你自己混合检索的函数支撑上下文。"
+    },
+    {
+      "v": "n",
+      "t": "文档里有两个提醒。文档上下文的 relevant chunks 模式还是 beta。"
+    },
+    {
+      "v": "n",
+      "t": "函数支撑的上下文用 TypeScript 第一版来写。在 Workshop 里，把命中结果和 PDF Viewer 组件并排放，方便大家对照原页核实。"
+    },
+    {
+      "v": "n",
+      "t": "停下来想一想。为什么不直接用 Workshop 里无代码的最近邻筛选，而要写函数？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为它不能按相关度排序，也没有关键词那一边。函数能给你两个列表、合并和重排。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "动作三，检验。建一个大约五十个问题的黄金集，每个问题都标上能回答它的那一页。这样在任何智能体出现之前，你就能单独衡量检索。"
+    },
+    {
+      "v": "l",
+      "t": "为什么这么早？智能体都还没有呢。"
+    },
+    {
+      "v": "n",
+      "t": "这样你永远不会为了修提示词问题去重建索引，也不会为了修检索问题去改提示词。还有最后一条检索规则，它正好回答今天开头的问题。"
+    },
+    {
+      "v": "n",
+      "t": "检索负责找到页面；数字来自单元格和事实，绝不来自文本块。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第二个主题。第三个主题：黄金事实表和勾稽核对。我们还在一楼，但楼下的机房正忙着。"
+    },
+    {
+      "v": "n",
+      "t": "勾稽核对，就是一张表对自己许下的算术承诺。小计等于各行之和。"
+    },
+    {
+      "v": "n",
+      "t": "合计等于各小计之和。成本附表要从全船估算一路净算到净拨款那一行，跨过续页，精确到最后一位印刷数字的一个单位。"
+    },
+    {
+      "v": "n",
+      "t": "在 Foundry 里，勾稽核对放在 Python transform 里。把原来的代码原样移植，保留精确小数运算和按印刷位数设的舍入边界。它输出一个勾稽检查数据集：规则、印刷值、计算值、差额和状态。"
+    },
+    {
+      "v": "n",
+      "t": "再在上面加数据期望，也就是能拦下构建的断言。每个单元格都有单位。"
+    },
+    {
+      "v": "n",
+      "t": "没有页码就没有事实。CVN-79 的总额必须等于一万三千四百零九点九七零百万美元。"
+    },
+    {
+      "v": "l",
+      "t": "那黄金事实表也就是另一个数据集？"
+    },
+    {
+      "v": "n",
+      "t": "它会变成一个对象类型，叫 Fact。一个 Fact 存一个经过核实的数字：小数形式的值、单位和计量级别、财年、来源文档、页、表、单元格，以及预算版本。"
+    },
+    {
+      "v": "n",
+      "t": "它还有一个状态：候选、已核实、已提升或已被取代。每个版本都保留，被重述的数字标记为已被取代，而不是覆盖掉。"
+    },
+    {
+      "v": "n",
+      "t": "再加一个数字类型属性：时点估算、法定上限、调整后基线，或当前申请。开头那四个成本就是这样并排共存的，谁也不会引用错。"
+    },
+    {
+      "v": "n",
+      "t": "事实诞生于单元格。一个 transform 从勾稽通过的单元格里提出候选事实。然后由人通过一个动作把它提升，下一章会搭这个动作。"
+    },
+    {
+      "v": "n",
+      "t": "要点是：事实由代码提出，由人来提升。"
+    },
+    {
+      "v": "n",
+      "t": "还有一道防线。任何简报发布之前，一个确定性函数会把草稿里每个美元数字和已提升的 Fact 对一遍。只要有一个数字对不上，草稿就不能发布。"
+    },
+    {
+      "v": "n",
+      "t": "停下来想一想。要确认事实层是健康的，查哪三样？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "按状态统计的 Fact 数量。那三个舍入误差内的案例，连同所在页都能看到。还有一个 Data Health 检查，一旦勾稽通过数下降就报失败。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回顾时间。五个问题。先大声回答，再听答案。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。同事说视觉模型策略最新，七千八百页全用它。你怎么说？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "先拿最难的页面测。对电子生成的预算书，raw text 加表格步骤通常在精确数字上更准，而且不花 token。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。用户搜一个合同号，什么都没搜到，可那一页明明存在。你查什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "查关键词那一边和它的分析器。看这个属性怎么切分合同号，并且用归一化的数字词元属性。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。简报里的数字从哪来？什么能拦住错误的数字？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "来自已提升的 Fact 对象，绝不来自文本块。数字核对会在任何数字找不到对应 Fact 时阻止发布。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第一部分。单元格数据集里有一个单元格没有单位，哪个工具能让构建失败？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "数据期望。它在构建时运行，可以叫停构建，坏数据就进不了 Ontology。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自上一章。Harbor Line 的计划里，为什么第二周就要有一个粗糙的端到端版本？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为真实的反馈胜过多设计一周。每周做一个细切片，每片都以真实用户能摸到的东西结束。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头的问题。智能体引用的船体成本差了一年，还差了一千倍。是搜索坏了吗？"
+    },
+    {
+      "v": "n",
+      "t": "不是。那一页读得没错，是用错了存储。数字必须来自带版本和单位的已提升 Fact，再由数字核对兜底。"
+    },
+    {
+      "v": "n",
+      "t": "用本章自己的话回顾一遍。模型负责设计、规划、解释和起草。代码负责计算、对账、引用，并把关每一个数字。"
+    },
+    {
+      "v": "n",
+      "t": "读取策略靠证据来选，而且要拿最难的页面来试。混合检索就是关键词加含义，按名次融合，再重排。检索负责找到页面；数字来自单元格和事实，绝不来自文本块。"
+    },
+    {
+      "v": "n",
+      "t": "事实由代码提出，由人来提升。"
+    },
+    {
+      "v": "n",
+      "t": "需求对照表和图示在网站上，在第十一章的 playbook 页面。下一章是下半部分：关卡、智能体、前端和发布。"
+    }
+  ]
+}

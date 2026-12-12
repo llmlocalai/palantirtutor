@@ -1,0 +1,821 @@
+{
+  "id": "01-01",
+  "part": "a1",
+  "order": 7,
+  "kind": "chapter",
+  "title": {
+    "en": "Getting data in",
+    "zh": "把数据接进来"
+  },
+  "covers": [
+    "p04",
+    "b02",
+    "app:data-connection",
+    "app:hyperauto"
+  ],
+  "companion": "/quest/a1/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Welcome to Part One. We have gone down the stairs to the basement plant room: data integration. This chapter stands at the loading dock, where raw material enters the building."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can decide which sources a use case needs, connect them the way the docs recommend, and choose how each sync writes its data."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A factory database sits on a private network that cannot be reached from the internet. How does Foundry get data out of it?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, design the data spine backwards, from the decision."
+    },
+    {
+      "v": "n",
+      "t": "Second, Data Connection and its small, precise vocabulary. Third, datasets, transactions, and the shortcut for big ERP systems called HyperAuto."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "First idea: start from the decision, not from the source."
+    },
+    {
+      "v": "n",
+      "t": "Every build has a data spine: the chain of syncs, transforms and datasets that turns messy source data into the clean tables behind your object types. Users never see the spine. They see a work order, a risk score, a button."
+    },
+    {
+      "v": "n",
+      "t": "But when the spine is weak, everything above it lies. The app shows yesterday's status, the AI agent reasons over duplicates, and trust evaporates in a week."
+    },
+    {
+      "v": "l",
+      "t": "So step one is connecting everything, so we have it all when we need it?"
+    },
+    {
+      "v": "n",
+      "t": "That is the beginner's instinct, and the docs push the other way. Work forward from the data and backward from the interfaces, until both meet in the Ontology. Decide which objects the use case needs before you decide which sources to connect."
+    },
+    {
+      "v": "n",
+      "t": "The playbook's worked example is Harbor Line Rail. The decision: which open work orders get a crew today? The objects: Work Order, Asset, Sensor Reading and Crew."
+    },
+    {
+      "v": "n",
+      "t": "The properties that drive the decision: priority, asset criticality, last inspection date, the latest vibration reading, and crew availability. Those live in four places: the ERP, a maintenance system, a telemetry feed and a rostering tool. Now you know exactly four sources to connect, and everything else can wait."
+    },
+    {
+      "v": "n",
+      "t": "Next, write down a delivery contract before the first sync. The docs on maintaining pipelines list four questions. What data is in scope?"
+    },
+    {
+      "v": "n",
+      "t": "When is it delivered? How often should it update? And when is it critically out of date?"
+    },
+    {
+      "v": "n",
+      "t": "For Harbor Line, the answers are concrete. Work orders and assets by six in the morning every day, weekends included."
+    },
+    {
+      "v": "n",
+      "t": "Sensor readings hourly. Anything older than twenty-six hours is critical, because supervisors would dispatch crews against stale priorities."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: keep that as a one-page spine contract in the project's documentation folder. It takes an hour to write and saves weeks of arguing about whether a red light is really a problem."
+    },
+    {
+      "v": "n",
+      "t": "And treat the outputs as APIs. A renamed column in a dataset behind an object type is a breaking change for every app, function and agent above it."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Name the four questions of the delivery contract."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "What is in scope, when it is delivered, how often it should update, and when it is critically out of date."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. Design the spine backwards from the decision, and write the delivery contract before the first sync."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: Data Connection."
+    },
+    {
+      "v": "n",
+      "t": "Data Connection is the front door of Foundry. Its hook: Data Connection equals the loading dock, in and out. Its launcher icon is an orange database cylinder."
+    },
+    {
+      "v": "n",
+      "t": "Picture the loading dock of a big warehouse. Trucks from many suppliers back up to it."
+    },
+    {
+      "v": "n",
+      "t": "The crew unloads every pallet exactly as it arrived, logs it, and retries if a delivery is interrupted. The same dock ships goods back out."
+    },
+    {
+      "v": "n",
+      "t": "Where the analogy stops: a real dock might repackage goods on arrival. Data Connection deliberately does not, so every change happens later, in pipelines you can trace."
+    },
+    {
+      "v": "n",
+      "t": "The vocabulary is small but precise. A source is one connection to one external system: where it is, usually a web address, and the credentials to get in. Credentials are encrypted, and some sources need no stored secret at all, because they use a cloud identity."
+    },
+    {
+      "v": "n",
+      "t": "Each source is built on a connector, also called a source type: relational databases, S3 buckets, SFTP servers, REST APIs, SAP, Salesforce, Kafka, and even other Foundry enrollments."
+    },
+    {
+      "v": "n",
+      "t": "The worker decides where the compute runs. The Foundry worker, running in Palantir's own containers, is the default. The older agent worker runs on a server inside your network; it is legacy, and the docs recommend migrating away from it."
+    },
+    {
+      "v": "l",
+      "t": "Then how do I reach the factory database that isn't on the internet?"
+    },
+    {
+      "v": "n",
+      "t": "Through an egress policy. Egress policies decide how a system is reached: either a direct connection, or through an agent proxy, a small piece of software installed inside your network. So a Foundry worker source can still reach a private system."
+    },
+    {
+      "v": "n",
+      "t": "Then come the capabilities: what you can do over the connection. Batch syncs into datasets. Streaming and change data capture syncs into streams."
+    },
+    {
+      "v": "n",
+      "t": "Media syncs, for files like PDFs, into media sets. Plus exports and webhooks that write back out, and virtual tables that point at data staying in another warehouse."
+    },
+    {
+      "v": "n",
+      "t": "The app's first memory line puts this in order. Network path first, then a source, then capabilities: that order never changes."
+    },
+    {
+      "v": "n",
+      "t": "Now the rule that matters most. Land data as-is."
+    },
+    {
+      "v": "n",
+      "t": "The raw dataset is evidence. Do not filter, rename or fix anything inside the sync; do it in the next layer, where every change is versioned and reviewable."
+    },
+    {
+      "v": "l",
+      "t": "But cleaning it in the source query is quicker, isn't it?"
+    },
+    {
+      "v": "n",
+      "t": "Quicker today, and untraceable forever. If a number is wrong next month, you want every step between source and object in one versioned pipeline, not half of it hidden in a query nobody can see."
+    },
+    {
+      "v": "n",
+      "t": "Three more habits from the field. Explore before you sync: the exploration capability lets you inspect the schema first, so you sync the twelve tables you need, not the two thousand that exist. Give each system one source, named after the system and its environment, with a named owner."
+    },
+    {
+      "v": "n",
+      "t": "And ask about deletes on day one. Adding rows is easy. Corrections and deletions in the source are the usual surprise, so decide how they will reach you before you build anything downstream."
+    },
+    {
+      "v": "n",
+      "t": "When not to use Data Connection: never for reshaping data. That belongs in Pipeline Builder or code. And for a one-off spreadsheet, a simple upload is easier."
+    },
+    {
+      "v": "n",
+      "t": "Now the air carrier. The thirty-four budget PDFs land as a media set in a datasource project, because the docs recommend media sets for PDFs. The public contract records, downloaded from the federal spending site, land as a dataset next to them."
+    },
+    {
+      "v": "n",
+      "t": "If new budget books are published on a website or a file share, a Data Connection source can sync them in on a schedule. Raw stays raw: no renaming, no cleaning."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Back to the opening question."
+    },
+    {
+      "v": "n",
+      "t": "A database on a private network, unreachable from the internet. How does Foundry reach it?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "With a source on the Foundry worker, reaching the database through an agent proxy egress policy, with the agent installed inside the private network. Not with a new source on the legacy agent worker."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. Network path first, then a source, then capabilities: that order never changes."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: datasets, transactions, and HyperAuto."
+    },
+    {
+      "v": "n",
+      "t": "A dataset is a wrapper around files stored in the platform. It can be a table with a schema, a set of PDFs or images, or semi-structured files like JSON."
+    },
+    {
+      "v": "n",
+      "t": "The key idea is that datasets are versioned through transactions. Every sync or build that changes a dataset commits a transaction, and the dataset keeps the history."
+    },
+    {
+      "v": "n",
+      "t": "Think of a ledger book where every page is a transaction. You can always flip back and see what the ledger said last Tuesday."
+    },
+    {
+      "v": "l",
+      "t": "Why would I care about last Tuesday?"
+    },
+    {
+      "v": "n",
+      "t": "Because you can see exactly which build produced which version, and even create a branch from an old transaction when you need to investigate."
+    },
+    {
+      "v": "n",
+      "t": "There are four transaction types. A snapshot replaces the whole contents, like tearing out the old pages and writing a fresh copy. An append adds new files at the back."
+    },
+    {
+      "v": "n",
+      "t": "An update adds files and can overwrite existing ones. A delete removes files from the current view."
+    },
+    {
+      "v": "n",
+      "t": "The big choice when you configure a sync is snapshot or append. Snapshot suits full reloads of small or slowly changing tables. Append suits things that only grow: logs, events, sensor readings."
+    },
+    {
+      "v": "l",
+      "t": "Why not always use snapshot? It sounds simpler."
+    },
+    {
+      "v": "n",
+      "t": "It is simpler, but that choice shapes the future. Append is what lets a downstream pipeline become incremental later, processing only what is new."
+    },
+    {
+      "v": "n",
+      "t": "One more property lets you sleep at night. Batch syncs are transactional. Each run writes into a single transaction, and if it fails halfway, the transaction is aborted and nothing from that run is committed."
+    },
+    {
+      "v": "l",
+      "t": "So a sync that crashes halfway never leaves half the data?"
+    },
+    {
+      "v": "n",
+      "t": "Exactly. A partial failure never produces partial data. And a practical tip from the docs: land tricky columns, like dates and odd numbers, as plain text in raw, and parse them carefully in the clean step, so one bad value cannot break ingestion."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A sensor log grows by millions of rows a day, and you want an incremental pipeline later. Snapshot or append?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Append. It adds data cumulatively, which suits a growing log and lets downstream processing become incremental."
+    },
+    {
+      "v": "n",
+      "t": "Now HyperAuto, also called Software-Defined Data Integration. Its hook: HyperAuto equals SAP to Ontology, pre-assembled. Its launcher icon is a database cylinder with a lightning bolt and red branches."
+    },
+    {
+      "v": "n",
+      "t": "Connecting an ERP by hand is like building a huge flat-pack wardrobe with no instructions: thousands of cryptic parts, and SAP's tables have short German abbreviations for names. HyperAuto is the specialist fitter who has built this exact model hundreds of times."
+    },
+    {
+      "v": "n",
+      "t": "You start from a supported source in Data Connection, pick a module from a catalogue, tick the automation options, and create a HyperAuto pipeline. It generates the syncs, a pipeline that renames, keys, joins and de-duplicates, and the output datasets and objects."
+    },
+    {
+      "v": "n",
+      "t": "Two generations matter. HyperAuto version two has the new experience, better performance and streaming, and today it supports SAP only. Version one still serves Salesforce and Oracle NetSuite, but it is in sunset."
+    },
+    {
+      "v": "l",
+      "t": "And if a generated mapping looks wrong, can I just edit it?"
+    },
+    {
+      "v": "n",
+      "t": "Not directly, and that is the first of three pitfalls. The generated pipeline is read-only, so you change it through proposals and put your own logic downstream."
+    },
+    {
+      "v": "n",
+      "t": "Select by module, not the whole ERP. And review the generated objects' names, keys and links with the business owners."
+    },
+    {
+      "v": "n",
+      "t": "When not to use it: for unsupported systems, or when you need only two or three tables. A plain sync and a small pipeline are simpler. The air carrier needs no HyperAuto at all: its sources are PDFs and a contract extract."
+    },
+    {
+      "v": "n",
+      "t": "The playbook scenario ties this together. Cobalt Foods, a fictional food maker, uses HyperAuto for its SAP purchase orders, an agent proxy for a quality database inside the factory network with a nightly snapshot, and a streaming sync for truck GPS pings."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. Every sync writes one transaction, and a failed run commits nothing."
+    },
+    {
+      "v": "n",
+      "t": "Before the recall round, the plant room's mnemonic, which recalls all fifteen data integration entries in launcher order. \"One Artifact, two Builds, three Codes, three Datas, then Hey Jude, Play Rock To Victory.\" You will hear it again, and the screenshots for this chapter are on the Act One quest page."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions, two from Part Zero."
+    },
+    {
+      "v": "n",
+      "t": "Question one. A colleague wants to fix date formats inside the sync's source query. What do you say?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Land raw data as-is. Do the fixing in a versioned, reviewable pipeline, so every change between source and object can be traced."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Your team asks for HyperAuto version two for Salesforce. What's the catch?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Version two supports SAP only today. Salesforce runs on version one, which is in sunset."
+    },
+    {
+      "v": "n",
+      "t": "Question three. A nightly sync crashed halfway through. What did it commit to the dataset?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Nothing. Batch syncs are transactional, so the failed run's transaction was aborted."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from the platform tour. The air carrier's raw PDFs land in which kind of project, in the recommended structure?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A datasource project. One per source system, holding raw data and its clean one-to-one versions."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from the builder chapter. Someone proposes \"ingest every table in the ERP, then find use cases\". Which trap is that?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Integrating everything first. Work backwards from one decision and connect only the data it needs."
+    },
+    {
+      "v": "n",
+      "t": "Now the question you held. The private factory database is reached by a Foundry worker source through an agent proxy egress policy. The agent sits inside your network; the compute stays on the Foundry worker."
+    },
+    {
+      "v": "n",
+      "t": "The takeaways, word for word."
+    },
+    {
+      "v": "n",
+      "t": "Design the spine backwards from the decision, and write the delivery contract before the first sync."
+    },
+    {
+      "v": "n",
+      "t": "Network path first, then a source, then capabilities: that order never changes."
+    },
+    {
+      "v": "n",
+      "t": "Every sync writes one transaction, and a failed run commits nothing."
+    },
+    {
+      "v": "n",
+      "t": "Next, we follow the raw material along the conveyor lines: pipelines and transforms."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "欢迎来到第一部分。我们顺着楼梯，下到了地下设备层：数据集成。这一章站在装卸码头上，原材料就是从这里进入大楼的。"
+    },
+    {
+      "v": "n",
+      "t": "听完以后，你能判断一个场景需要哪些数据源，按文档推荐的方式把它们接进来，还能决定每次同步怎样写入数据。"
+    },
+    {
+      "v": "n",
+      "t": "先带着一个问题。一台工厂数据库放在私有网络里，从互联网上访问不到。Foundry 怎么把数据取出来？"
+    },
+    {
+      "v": "n",
+      "t": "请留意三件事。第一，从决策出发，倒着设计数据主干。"
+    },
+    {
+      "v": "n",
+      "t": "第二，Data Connection 和它那套小而精确的词汇。第三，数据集、事务，以及给大型 ERP 系统准备的捷径，HyperAuto。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一件事：从决策出发，而不是从数据源出发。"
+    },
+    {
+      "v": "n",
+      "t": "每个构建都有一条数据主干：一串同步、转换和数据集，把乱糟糟的源数据，变成对象类型背后干净的表。用户永远看不到这条主干。他们看到的是一张工单、一个风险分数、一个按钮。"
+    },
+    {
+      "v": "n",
+      "t": "可主干一旦不牢，上面的一切都在说假话。应用显示的是昨天的状态，AI 智能体在重复数据上推理，信任一周之内就没了。"
+    },
+    {
+      "v": "l",
+      "t": "那第一步就是把所有东西都接进来，需要的时候什么都有？"
+    },
+    {
+      "v": "n",
+      "t": "这是新手的本能，文档的方向正好相反。从数据往前推，从界面往回推，直到两边在 Ontology 里会合。先决定场景需要哪些对象，再决定接哪些数据源。"
+    },
+    {
+      "v": "n",
+      "t": "手册里的例子是 Harbor Line Rail。决策是：今天哪些未完成的工单要派班组？对象是：工单、资产、传感器读数和班组。"
+    },
+    {
+      "v": "n",
+      "t": "驱动这个决策的属性是：优先级、资产重要程度、上次检查日期、最新的振动读数，还有班组是否空闲。这些数据分布在四个地方：ERP、维修系统、遥测数据流和排班工具。这下你就清楚地知道，要接的正好是四个数据源，其他的都可以等。"
+    },
+    {
+      "v": "n",
+      "t": "接下来，在第一次同步之前，先写下一份交付约定。关于维护管道的文档列了四个问题。哪些数据在范围内？"
+    },
+    {
+      "v": "n",
+      "t": "什么时候交付？理想情况下多久更新一次？过期到什么程度就算严重？"
+    },
+    {
+      "v": "n",
+      "t": "对 Harbor Line 来说，答案很具体。工单和资产每天早上六点前更新好，周末也不例外。"
+    },
+    {
+      "v": "n",
+      "t": "传感器读数每小时一次。超过二十六小时就算严重过期，因为主管会拿着过时的优先级去派班组。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：把这些写成一页\"主干契约\"，放在 Project 的文档文件夹里。写它只要一个小时，却能省下好几周争论\"这个红灯到底算不算问题\"。"
+    },
+    {
+      "v": "n",
+      "t": "还要把输出当成 API 来对待。一个支撑对象类型的数据集，只要改了一个列名，对它上面的每个应用、函数和智能体来说，都是一次破坏性的变更。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。说出交付约定的四个问题。"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "哪些数据在范围内，什么时候交付，多久更新一次，以及过期到什么程度算严重。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：从决策出发倒着设计主干，第一次同步之前先写好交付约定。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是三件事里的第一件。下面是第二件：Data Connection。"
+    },
+    {
+      "v": "n",
+      "t": "Data Connection，数据连接，是 Foundry 的大门。它的口诀：Data Connection 等于进出货的装卸码头。它在启动器里的图标，是一个橙色的数据库圆柱。"
+    },
+    {
+      "v": "n",
+      "t": "想象一座大仓库的装卸码头。各家供应商的卡车倒车靠岸。"
+    },
+    {
+      "v": "n",
+      "t": "装卸工把每一托货原样卸下来、登记好，送货中途断了就重来。同一个码头也往外发货。"
+    },
+    {
+      "v": "n",
+      "t": "这个比方在一处不成立：真的码头可能会在卸货时重新包装。Data Connection 故意不这么做，所有改动都留到后面，放在可以追溯的管道里做。"
+    },
+    {
+      "v": "n",
+      "t": "这套词汇很小，但很精确。一个 source，也就是数据源，是到一个外部系统的一条连接：它在哪儿，通常是一个网址，以及进去需要的凭据。凭据是加密的，有些数据源用的是云身份，根本不需要存密码。"
+    },
+    {
+      "v": "n",
+      "t": "每个数据源都建立在一个连接器上，也叫数据源类型：关系型数据库、S3 存储桶、SFTP 服务器、REST 接口、SAP、Salesforce、Kafka，甚至是另一个 Foundry 环境。"
+    },
+    {
+      "v": "n",
+      "t": "worker 决定计算在哪儿跑。Foundry worker 跑在 Palantir 自己的容器里，是默认选项。老一些的 agent worker 跑在你们网络里的一台服务器上；它已经是遗留方案，文档建议迁移出去。"
+    },
+    {
+      "v": "l",
+      "t": "那那台连不上互联网的工厂数据库，我该怎么连？"
+    },
+    {
+      "v": "n",
+      "t": "靠出站策略，英文叫 egress policy。出站策略决定怎么够到一个系统：要么直连，要么经过一个代理，也就是安装在你们网络里的一个小程序，叫 agent proxy。所以，Foundry worker 上的数据源，照样能连到私有网络里的系统。"
+    },
+    {
+      "v": "n",
+      "t": "再往下是能力，也就是这条连接上能做的事。批量同步写进数据集。流式同步和变更数据捕获同步写进数据流。"
+    },
+    {
+      "v": "n",
+      "t": "媒体同步把 PDF 这类文件写进媒体集。另外还有往外写的导出和 webhook，以及指向留在别的数据仓库里的数据的虚拟表。"
+    },
+    {
+      "v": "n",
+      "t": "这个应用的第一条记忆要点，把顺序排好了：先打通网络路径，再建 source，最后配置能力：这个顺序永远不变。"
+    },
+    {
+      "v": "n",
+      "t": "现在说最重要的一条规矩：原样落地。原始数据集就是证据。同步的时候，不过滤、不改名、不\"修\"任何东西；这些都放到下一层去做，那里每个改动都有版本、可以审查。"
+    },
+    {
+      "v": "l",
+      "t": "可是在源查询里顺手清洗一下，不是更快吗？"
+    },
+    {
+      "v": "n",
+      "t": "今天是快了，以后就永远查不清了。下个月某个数字错了，你希望从源头到对象的每一步都在一条有版本的管道里，而不是有一半藏在一个谁都看不到的查询里。"
+    },
+    {
+      "v": "n",
+      "t": "再说三个来自一线的习惯。同步之前先探索：探索能力让你先看清对方的表结构，这样你同步的是需要的那十二张表，而不是现有的两千张。每个系统只建一个数据源，按系统和环境命名，并写明负责人。"
+    },
+    {
+      "v": "n",
+      "t": "还有，第一天就问清楚删除怎么处理。新增数据很容易。源系统里的更正和删除，才是常见的意外，所以在搭任何下游之前，先想好它们怎么传到你这里。"
+    },
+    {
+      "v": "n",
+      "t": "什么时候不用 Data Connection：永远别用它来改造数据，那是 Pipeline Builder 或代码的事。一次性的电子表格，直接上传更省事。"
+    },
+    {
+      "v": "n",
+      "t": "现在看航母项目。三十四份预算 PDF 作为一个媒体集，落在一个数据源 Project 里，因为文档推荐用媒体集来存 PDF。从联邦支出网站下载的公开合同记录，作为一个数据集放在它旁边。"
+    },
+    {
+      "v": "n",
+      "t": "如果新的预算书发布在网站或文件共享上，可以用一个 Data Connection 数据源按计划同步进来。原始数据保持原样：不改名，不清洗。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。回到开头的问题。"
+    },
+    {
+      "v": "n",
+      "t": "一台在私有网络里、从互联网访问不到的数据库。Foundry 怎么连上它？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "用一个跑在 Foundry worker 上的数据源，通过 agent proxy 出站策略连过去，代理装在那个私有网络里面。而不是在遗留的 agent worker 上新建数据源。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：先打通网络路径，再建 source，最后配置能力：这个顺序永远不变。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第二件事。下面是第三件：数据集、事务，还有 HyperAuto。"
+    },
+    {
+      "v": "n",
+      "t": "数据集是对平台里一组文件的封装。它可以是一张有结构的表，一组 PDF 或图片，也可以是 JSON 这类半结构化文件。"
+    },
+    {
+      "v": "n",
+      "t": "关键在于，数据集是通过事务来管理版本的。每一次改变数据集的同步或构建，都会提交一个事务，数据集会把历史都留着。"
+    },
+    {
+      "v": "n",
+      "t": "想象一本账簿，每一页就是一个事务。你随时可以翻回去，看看上周二账上写的是什么。"
+    },
+    {
+      "v": "l",
+      "t": "我为什么要关心上周二的账？"
+    },
+    {
+      "v": "n",
+      "t": "因为你能看清哪一次构建产出了哪个版本，需要排查的时候，还能从一个旧事务创建分支。"
+    },
+    {
+      "v": "n",
+      "t": "事务有四种。快照，替换全部内容，就像把旧页全撕掉，重新誊一份。追加，在后面添新文件。"
+    },
+    {
+      "v": "n",
+      "t": "更新，添新文件，也可以覆盖已有的文件。删除，把文件从当前视图里移除。"
+    },
+    {
+      "v": "n",
+      "t": "配置同步时，最大的选择是快照还是追加。快照适合整表重载、数据量小或变化慢的表。追加适合只增不减的东西：日志、事件、传感器读数。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不一律用快照？听起来更简单。"
+    },
+    {
+      "v": "n",
+      "t": "是更简单，但这个选择会影响将来。追加，才能让下游管道以后改成增量处理，只处理新来的数据。"
+    },
+    {
+      "v": "n",
+      "t": "还有一个特性，能让你睡个安稳觉。批量同步是事务性的。每次运行写进同一个事务；如果中途失败，这个事务就作废，这次运行的数据一条也不会提交。"
+    },
+    {
+      "v": "l",
+      "t": "也就是说，同步跑到一半崩了，也不会留下半截数据？"
+    },
+    {
+      "v": "n",
+      "t": "正是。部分失败，永远不会产生部分数据。文档里还有一个实用建议：日期、奇怪的数字这类棘手的列，在原始层先按文本落地，到清洗那一步再仔细解析，这样一个坏值就不会把整个接入搞崩。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一份传感器日志每天增长几百万行，以后你还想做增量管道。用快照还是追加？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "追加。它是累加式的，适合不断增长的日志，也让下游以后能改成增量处理。"
+    },
+    {
+      "v": "n",
+      "t": "现在说 HyperAuto，也叫软件定义的数据集成。它的口诀：HyperAuto 等于预先组装好的 SAP 到本体通道。它在启动器里的图标，是一个带闪电和红色分支的数据库圆柱。"
+    },
+    {
+      "v": "n",
+      "t": "手工接一套 ERP，就像组装一个巨大的、没有说明书的平板包装衣柜：几千个看不懂的零件，SAP 的表名还都是德文缩写。HyperAuto 就是那位把这个型号装过几百次的专业安装师傅。"
+    },
+    {
+      "v": "n",
+      "t": "你从 Data Connection 里一个受支持的数据源出发，从目录里挑一个模块，勾选自动化选项，创建一条 HyperAuto 管道。它会生成同步、一条负责改名、生成主键、联接和去重的管道，以及输出的数据集和对象。"
+    },
+    {
+      "v": "n",
+      "t": "有两代要分清。HyperAuto 第二版有新的使用体验、更好的性能，还支持流式，但目前只支持 SAP。第一版仍然服务 Salesforce 和 Oracle NetSuite，但它正在逐步退役。"
+    },
+    {
+      "v": "l",
+      "t": "要是生成的某个映射看着不对，我能直接改吗？"
+    },
+    {
+      "v": "n",
+      "t": "不能直接改，这正是三个坑里的第一个。生成的管道是只读的，要通过提案来修改，自己的逻辑放在它的下游。"
+    },
+    {
+      "v": "n",
+      "t": "按模块选，别把整个 ERP 都勾上。生成的对象，它们的名字、主键和链接，要和业务负责人一起过一遍。"
+    },
+    {
+      "v": "n",
+      "t": "什么时候不用它：系统不在支持范围内，或者你只需要两三张表。这时一个普通同步加一条小管道更简单。航母项目根本用不上 HyperAuto：它的数据源是 PDF 和一份合同数据。"
+    },
+    {
+      "v": "n",
+      "t": "手册里的场景把这些串在了一起。Cobalt Foods 是一家虚构的食品厂，它用 HyperAuto 接 SAP 的采购订单，用 agent proxy 接工厂内网里的一个质量数据库，每晚做一次快照，再用流式同步接卡车的 GPS 定位。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：每次同步写入一个事务，失败的运行什么也不会提交。"
+    },
+    {
+      "v": "n",
+      "t": "回忆练习之前，先说地下设备层的口诀，它按启动器顺序记住数据集成分区的全部十五个入口。\"一件制品，两个构建，三个代码，三个数据，最后六兄弟：超、朱、管、R、时、VS。\""
+    },
+    {
+      "v": "n",
+      "t": "你还会再听到它。这一章的截图在网站第一幕的任务页上。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆练习。五个问题，其中两个来自第零部分。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。一位同事想在同步的源查询里直接把日期格式改好。你怎么说？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "原始数据原样落地。修正放在有版本、可审查的管道里做，这样从源头到对象的每一步都能追溯。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。你的团队想用 HyperAuto 第二版接 Salesforce。问题在哪儿？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "第二版目前只支持 SAP。Salesforce 用的是第一版，而第一版正在退役。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。一次夜间同步跑到一半崩了。它往数据集里提交了什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "什么也没提交。批量同步是事务性的，失败那次的事务被作废了。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自平台导览。按推荐的 Project 结构，航母项目的原始 PDF 应该落在哪一类 Project 里？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "数据源 Project。每个源系统一个，放原始数据，以及和原始数据一一对应的清洗版本。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自构建者那一章。有人提议\"先把 ERP 里的表全接进来，再去找用例\"。这是哪个坑？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "先把一切都接进来的坑。要从一个决策倒推，只接它需要的数据。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。那台私有网络里的工厂数据库，是用 Foundry worker 上的数据源，通过 agent proxy 出站策略连上的。代理在你们网络里面，计算仍然在 Foundry worker 上。"
+    },
+    {
+      "v": "n",
+      "t": "最后，要点一字不差再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "从决策出发倒着设计主干，第一次同步之前先写好交付约定。"
+    },
+    {
+      "v": "n",
+      "t": "先打通网络路径，再建 source，最后配置能力：这个顺序永远不变。"
+    },
+    {
+      "v": "n",
+      "t": "每次同步写入一个事务，失败的运行什么也不会提交。"
+    },
+    {
+      "v": "n",
+      "t": "下一章，我们跟着原材料走上传送带：管道和转换。"
+    }
+  ]
+}

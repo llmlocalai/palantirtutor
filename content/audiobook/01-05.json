@@ -1,0 +1,894 @@
+{
+  "id": "01-05",
+  "part": "a1",
+  "order": 11,
+  "kind": "boss",
+  "title": {
+    "en": "Boss story: the supply chain",
+    "zh": "关卡故事：供应链"
+  },
+  "covers": [
+    "uc:supply-chain"
+  ],
+  "companion": "/usecases/supply-chain/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part one, chapter five: the boss story. We have spent four chapters in the basement plant room, learning how data comes in, gets shaped, runs on time and stays healthy."
+    },
+    {
+      "v": "n",
+      "t": "A boss story is different. It is one whole use case, from the first source system to the decision and back. It climbs every floor of the building, so you can see why the plant room matters."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can tell the supply chain story end to end, name the data, the objects, the actions and the AI's role, and say what makes it hard to build elsewhere."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A typhoon closes a port."
+    },
+    {
+      "v": "n",
+      "t": "The question \"which customer orders will we miss?\" takes this company a week of spreadsheet work. Which single data step turns that week into minutes?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the spine: four sources and one hard transform."
+    },
+    {
+      "v": "n",
+      "t": "Second, the map and its verbs: six object types and the actions on them. Third, the loop: AI drafts, a person decides, and the decision is written back."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Meet Northwind Components. It is a fictional manufacturer that builds industrial pumps in six plants, from about four thousand purchased parts."
+    },
+    {
+      "v": "n",
+      "t": "Its data is scattered. Purchase orders, inventory, bills of materials and sales orders live in SAP S/4HANA."
+    },
+    {
+      "v": "n",
+      "t": "Shipments live in a logistics portal. Supplier risk news arrives by email and through a third-party risk feed."
+    },
+    {
+      "v": "l",
+      "t": "What is a bill of materials, exactly?"
+    },
+    {
+      "v": "n",
+      "t": "It is the recipe for a product: which parts, and how many, go into each finished pump. Parts can contain parts, so the recipe has levels."
+    },
+    {
+      "v": "n",
+      "t": "Remember that. It is the key to this whole story."
+    },
+    {
+      "v": "l",
+      "t": "So where exactly does the week go?"
+    },
+    {
+      "v": "n",
+      "t": "Here is the pain. When a port closes or a supplier announces a shortage, nobody can quickly walk from the missing part, through the bill of materials, to the finished goods and the customer orders that depend on it. Across six plants, that takes a week."
+    },
+    {
+      "v": "n",
+      "t": "And when a fix is chosen, buyers re-key the change into SAP by hand. There is no record of why a decision was made. So expediting costs too much, customers learn about delays late, and the same firefight repeats every quarter."
+    },
+    {
+      "v": "n",
+      "t": "Notice the shape of the problem. It is not \"we need a dashboard\"."
+    },
+    {
+      "v": "n",
+      "t": "It is a decision: which orders are at risk, and what do we do about each one. The builder's rule from the lobby applies: start from the decision, and work backwards to the data."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the setting. Here is the first of three ideas: the spine."
+    },
+    {
+      "v": "l",
+      "t": "How many sources do we really need for this?"
+    },
+    {
+      "v": "n",
+      "t": "Four. They come in through Data Connection, the loading dock of the plant room."
+    },
+    {
+      "v": "n",
+      "t": "First, SAP, through the SAP connector, synced on a schedule: purchase orders, inventory, bills of materials and sales orders. Second, the logistics portal, through a REST source, an ordinary web interface: shipments and carrier arrival estimates. Third, the risk feed, landing as a streaming or hourly dataset."
+    },
+    {
+      "v": "n",
+      "t": "Fourth, and easy to miss, supplier contracts and allocation letters as PDFs from SharePoint. They go through Document Intelligence, the tasting kitchen from the last chapter."
+    },
+    {
+      "v": "l",
+      "t": "Shouldn't they clean up the SAP codes before syncing, so the data arrives tidy?"
+    },
+    {
+      "v": "n",
+      "t": "No. That is a trap we met before. You land raw data as it is, and clean it inside the platform, so every change is versioned and visible in lineage."
+    },
+    {
+      "v": "n",
+      "t": "The cleaning happens in Pipeline Builder. Plant codes and part codes are standardized. Shipments are joined to their purchase orders."
+    },
+    {
+      "v": "n",
+      "t": "And then comes the hard transform: a multi-level bill of materials explosion. For every part, the pipeline works out every finished good that uses it, at any level, and so every customer order that depends on it."
+    },
+    {
+      "v": "n",
+      "t": "That explosion is the answer to the opening question. Once every part knows its downstream orders, \"which orders will we miss\" is no longer a week of spreadsheets. It is a walk along prepared links."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. The bill of materials explosion is what lets a missing part find its customer orders."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. The logistics portal changes a column name overnight."
+    },
+    {
+      "v": "n",
+      "t": "The shipments pipeline builds green, but the control tower shows no arrival estimates. Which app shows you where the break starts, and which tool could have stopped the bad build?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Data Lineage, colored by build status or out-of-date, shows where it starts, and Dataset Preview shows the column went empty. A data expectation in the transform, like \"arrival estimate is never all empty\", could have stopped the build. Remember: a green build is not healthy data."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the spine. Here is the second idea: the map and its verbs. We climb to the ground floor, the Ontology."
+    },
+    {
+      "v": "n",
+      "t": "The team creates six object types in Ontology Manager. I'll give them in pairs."
+    },
+    {
+      "v": "n",
+      "t": "Supplier and Part. A Supplier has a risk score, a region and a lead time."
+    },
+    {
+      "v": "n",
+      "t": "A Part has on-hand stock, safety stock and days of cover. Parts link to their suppliers, their plants and their finished goods."
+    },
+    {
+      "v": "n",
+      "t": "Purchase Order and Shipment. A purchase order has a due date, a quantity and a status. A shipment has an arrival estimate, a status and a port."
+    },
+    {
+      "v": "n",
+      "t": "Customer Order and Disruption. A customer order has a promise date, revenue and priority. And Disruption is an event object, with a type, a start and a severity, linked to the suppliers and shipments it hits."
+    },
+    {
+      "v": "l",
+      "t": "A disruption is an object? It's not a thing you can touch."
+    },
+    {
+      "v": "n",
+      "t": "That is a common misconception. Events are objects too, and they are often the most useful ones."
+    },
+    {
+      "v": "n",
+      "t": "You open a disruption, assign it, track it and close it. Decisions attach to events."
+    },
+    {
+      "v": "n",
+      "t": "Now the verbs, the action types. Flag supplier at risk. Reallocate stock."
+    },
+    {
+      "v": "n",
+      "t": "Expedite a purchase order. Switch to an alternate supplier. Reroute a shipment."
+    },
+    {
+      "v": "n",
+      "t": "Update a promise date. Open and close a disruption. Each one has validation rules, so a buyer cannot, for example, expedite an order that is already closed."
+    },
+    {
+      "v": "l",
+      "t": "Who actually works out which orders are hit?"
+    },
+    {
+      "v": "n",
+      "t": "One piece of logic does the heavy lifting. A TypeScript function walks the links: from a disrupted supplier, to its parts, to finished goods, to customer orders. It estimates revenue at risk and scores each mitigation option by cost and recovery date."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. Links turn a week of joins into a walk; actions turn a choice into a governed change."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Someone proposes copying each supplier's risk score onto every purchase order, so the order table \"looks complete\". What is wrong with that?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The copy goes stale. The rule is store each fact once. The risk score lives on the Supplier, and the purchase order reaches it through the link, or through a derived property."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the third idea: the loop. This climbs to the second and third floors: the apps and the assistants."
+    },
+    {
+      "v": "n",
+      "t": "First, the AI part. An AIP Logic function reads incoming risk news and turns it into structured Disruption objects."
+    },
+    {
+      "v": "n",
+      "t": "It calls the impact function as a tool. Then it drafts a ranked set of mitigation options, with its reasoning."
+    },
+    {
+      "v": "l",
+      "t": "So the AI decides which fix to apply?"
+    },
+    {
+      "v": "n",
+      "t": "No. That is the trap the whole book keeps coming back to. The AI proposes."
+    },
+    {
+      "v": "n",
+      "t": "Proposals are staged as action suggestions, and a person approves every change that goes to SAP. Planners review a draft instead of starting from a blank page."
+    },
+    {
+      "v": "n",
+      "t": "And there is a second safety. An AIP agent in the app answers questions like \"which orders for customer Acme are affected, and what does expediting cost?\" using only data the planner is allowed to see. The AI reads through the same permissions as the person."
+    },
+    {
+      "v": "l",
+      "t": "Where does the planner actually see all this?"
+    },
+    {
+      "v": "n",
+      "t": "In the app. A Workshop app becomes the control tower. Open disruptions on a map."
+    },
+    {
+      "v": "n",
+      "t": "The list of affected orders. The AI suggestions. And a button for each action."
+    },
+    {
+      "v": "n",
+      "t": "When the planner chooses an option, the action writes back to SAP through a webhook. That is write-back: the decision does not stay in a slide. It changes the system of record, and the decision itself is stored with its reason."
+    },
+    {
+      "v": "l",
+      "t": "And who notices the next disruption? Someone watching the map all day?"
+    },
+    {
+      "v": "n",
+      "t": "No. That is the third part, the watch."
+    },
+    {
+      "v": "n",
+      "t": "An Automate rule opens a Disruption object and notifies the commodity owner whenever a supplier's risk score crosses a threshold, or a shipment's arrival estimate slips by more than three days. Nobody has to stare at a screen."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. The AI drafts, a person decides, and the action writes the decision back."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "Was it worth it? What actually changed?"
+    },
+    {
+      "v": "n",
+      "t": "Four outcomes. Time to quantify a disruption drops from about a week to under an hour. Expedite spend falls, because cheaper options like reallocating stock are visible first."
+    },
+    {
+      "v": "n",
+      "t": "Customers get earlier, accurate promise dates. And every mitigation decision is recorded with its reasoning, for later review."
+    },
+    {
+      "v": "l",
+      "t": "Couldn't we build the same thing on Databricks, or with UiPath robots?"
+    },
+    {
+      "v": "n",
+      "t": "Partly, and it's worth being fair. On Databricks you could ingest SAP and logistics data, model the explosion in Delta tables and train arrival-delay models. Planners could even ask questions in Genie."
+    },
+    {
+      "v": "n",
+      "t": "What is harder is that there is no object model with actions. The planner app, the write-back to SAP, the validation rules and the decision trail all have to be designed and coded by your team."
+    },
+    {
+      "v": "n",
+      "t": "UiPath robots can scrape the portal, read supplier emails and update orders in SAP screens. What is harder is that there is no place to join the whole network and compute revenue at risk. A common pattern is Foundry for the decision, and robots for executing changes in screens that have no interface."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now, the running story. What does Northwind teach the CVN-79 air carrier rebuild?"
+    },
+    {
+      "v": "n",
+      "t": "Three echoes. First, the hard transform. Northwind's bill of materials explosion lets a part find its orders."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier, the provenance spine lets a number find its cell, its table, its page and its document. Both are prepared links built in the plant room."
+    },
+    {
+      "v": "n",
+      "t": "Second, the proposals. Northwind's AI drafts options, and a planner approves."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier, four specialist agents propose, and only the owning role decides. Same pattern, same floor."
+    },
+    {
+      "v": "n",
+      "t": "Third, the watch. Northwind's Automate rule fires on a threshold."
+    },
+    {
+      "v": "n",
+      "t": "The air carrier had a probe calling every server every fifteen minutes with known answers. In both, problems come to a person."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions."
+    },
+    {
+      "v": "n",
+      "t": "Question one. Which transform lets a missing part find every customer order that depends on it?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "The multi-level bill of materials explosion, built in Pipeline Builder."
+    },
+    {
+      "v": "n",
+      "t": "Question two. How do the supplier contracts, which arrive as PDFs, get into the build?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Through Document Intelligence, which tests extraction strategies and deploys the winner as a Python transform."
+    },
+    {
+      "v": "n",
+      "t": "Question three. When the planner chooses a fix, how does it reach SAP?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "An action writes back through a webhook, and the decision is stored with its reason."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from the lobby. The builder's decision loop has six steps. Name as many as you can."
+    },
+    {
+      "pause": 8
+    },
+    {
+      "v": "n",
+      "t": "Data, objects, decisions, actions, write-back, and learning. The missing steps are usually where the value is."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from chapter three. A schedule is owned by one engineer who just left the company. What happens, and what is the fix?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "User-scoped schedules break when the owner leaves or loses access. Make schedules project-scoped, or owned by one service user."
+    },
+    {
+      "v": "n",
+      "t": "And now the opening question. Which single data step turns a week of \"which orders will we miss\" into minutes?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "The bill of materials explosion in the pipeline, turned into links in the Ontology. Once every part knows its finished goods and customer orders, the impact function simply walks the links."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more, word for word."
+    },
+    {
+      "v": "n",
+      "t": "The bill of materials explosion is what lets a missing part find its customer orders."
+    },
+    {
+      "v": "n",
+      "t": "Links turn a week of joins into a walk; actions turn a choice into a governed change."
+    },
+    {
+      "v": "n",
+      "t": "The AI drafts, a person decides, and the action writes the decision back."
+    },
+    {
+      "v": "n",
+      "t": "The full use case, with its architecture diagram, is on the site, on the supply chain use case page. Next, we talk through the hands-on labs for Part one."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第一部分，第五章：关卡故事。前面四章我们一直待在地下室机房，学习数据怎么进来、怎么加工、怎么按时运行、怎么保持健康。"
+    },
+    {
+      "v": "n",
+      "t": "关卡故事不一样。它是一个完整的用例，从第一个源系统，一直到决策，再回到系统里。它会把整栋楼每一层都走一遍，让你看清机房为什么重要。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能从头到尾讲出供应链这个故事，说出其中的数据、对象、动作，以及 AI 扮演的角色，还能说出为什么在别的平台上很难搭出来。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一场台风让港口关闭了。“我们会错过哪些客户订单？"
+    },
+    {
+      "v": "n",
+      "t": "”这个问题，这家公司要靠电子表格忙上一周。是哪一个数据步骤，能把这一周变成几分钟？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，数据主干：四个数据源和一个难做的转换。"
+    },
+    {
+      "v": "n",
+      "t": "第二，地图和它的动词：六个对象类型以及上面的动作。第三，闭环：AI 起草，人来决定，决定再被写回去。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先认识 Northwind Components。这是一家虚构的制造商，在六个工厂里生产工业泵，用到大约四千种外购零件。"
+    },
+    {
+      "v": "n",
+      "t": "它的数据很分散。采购订单、库存、物料清单和销售订单，都在 SAP S/4HANA 里。"
+    },
+    {
+      "v": "n",
+      "t": "货运信息在一个物流门户网站里。供应商风险新闻，有的靠邮件，有的来自第三方风险数据源。"
+    },
+    {
+      "v": "l",
+      "t": "物料清单到底是什么？"
+    },
+    {
+      "v": "n",
+      "t": "它是产品的配方：每台成品泵里用到哪些零件，各用多少。零件里面还可能有零件，所以这份配方是分层的。记住这一点，它是整个故事的关键。"
+    },
+    {
+      "v": "l",
+      "t": "那一周的时间到底花在哪儿了？"
+    },
+    {
+      "v": "n",
+      "t": "痛点在这里。一旦港口关闭，或者供应商宣布缺货，没有人能快速地从缺的那个零件出发，顺着物料清单，走到依赖它的成品和客户订单。跨六个工厂，这要花一周。"
+    },
+    {
+      "v": "n",
+      "t": "而选定解决办法之后，采购员还得手工把改动重新录入 SAP。也没有任何记录说明当初为什么这样决定。结果是加急费花得太多，客户很晚才知道延误，同样的救火每个季度重演一次。"
+    },
+    {
+      "v": "n",
+      "t": "换句话说，问题不是缺数据，而是数据之间没有连起来，决定也没有留下痕迹。"
+    },
+    {
+      "v": "n",
+      "t": "注意这个问题的形状。它不是“我们需要一个看板”。"
+    },
+    {
+      "v": "n",
+      "t": "它是一个决策：哪些订单有风险，每一单该怎么处理。大堂那一部分讲过的建设者原则在这里适用：从决策出发，倒推需要什么数据。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "背景讲完了。下面是三个观点中的第一个：数据主干。"
+    },
+    {
+      "v": "l",
+      "t": "这件事到底需要接几个数据源？"
+    },
+    {
+      "v": "n",
+      "t": "四个。它们都通过 Data Connection 进来，它就是机房的装卸码头，负责把外面的数据卸进平台。"
+    },
+    {
+      "v": "n",
+      "t": "第一，SAP，用 SAP 连接器按计划同步：采购订单、库存、物料清单和销售订单。第二，物流门户，用 REST 数据源接入，也就是普通的网络接口：货运信息和承运商的预计到达时间。第三，风险数据源，以流式数据集或者每小时一次的数据集落地。"
+    },
+    {
+      "v": "n",
+      "t": "第四个容易被漏掉：来自 SharePoint 的供应商合同和配额函，都是 PDF。它们要经过 Document Intelligence，也就是上一章讲的那间试菜厨房。"
+    },
+    {
+      "v": "l",
+      "t": "他们不应该先在同步之前把 SAP 的编码整理好，让数据进来时就是干净的吗？"
+    },
+    {
+      "v": "n",
+      "t": "不应该。这是我们之前遇到过的陷阱。原始数据要按原样落地，在平台里面再清洗，这样每一处改动都有版本，在血缘里都看得见。"
+    },
+    {
+      "v": "n",
+      "t": "清洗在 Pipeline Builder 里完成。工厂编码和零件编码被统一。货运记录和对应的采购订单连接起来。"
+    },
+    {
+      "v": "n",
+      "t": "然后是那个难做的转换：多层物料清单展开。对每一个零件，管道都算出所有用到它的成品，不管隔了多少层，进而算出所有依赖它的客户订单。"
+    },
+    {
+      "v": "n",
+      "t": "这次展开，就是开头那个问题的答案。一旦每个零件都知道自己下游有哪些订单，“我们会错过哪些订单”就不再是一周的电子表格工作，而是沿着准备好的链接走一遍。"
+    },
+    {
+      "v": "n",
+      "t": "第一个观点的要点是：物料清单展开，让一个缺失的零件能找到它的客户订单。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。物流门户一夜之间改了一个列名。货运管道的 build 是绿的，可控制塔里看不到任何预计到达时间。"
+    },
+    {
+      "v": "n",
+      "t": "哪个应用能告诉你断点从哪里开始？什么工具本可以拦住这个坏 build？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Data Lineage，按构建状态或者过期状态上色，能看出断点从哪里开始；Dataset Preview 能看到那一列变空了。转换里的一条数据期望，比如“预计到达时间不能全部为空”，本可以直接拦住这个 build。记住：build 是绿的，不等于数据是健康的。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "数据主干讲完了。下面是第二个观点：地图和它的动词。我们上到一楼，也就是 Ontology 本体。"
+    },
+    {
+      "v": "n",
+      "t": "团队在 Ontology Manager 里创建了六个对象类型。我两个两个地说。"
+    },
+    {
+      "v": "n",
+      "t": "供应商和零件。供应商有风险分、所在地区和交货周期。"
+    },
+    {
+      "v": "n",
+      "t": "零件有现有库存、安全库存和可供天数。零件链接到它的供应商、它的工厂和它的成品。"
+    },
+    {
+      "v": "n",
+      "t": "采购订单和货运。采购订单有到期日、数量和状态。货运有预计到达时间、状态和港口。"
+    },
+    {
+      "v": "n",
+      "t": "客户订单和中断事件。客户订单有承诺交期、收入和优先级。中断事件是一个事件对象，有类型、开始时间和严重程度，链接到它影响的供应商和货运。"
+    },
+    {
+      "v": "l",
+      "t": "中断事件也是对象？它又不是摸得着的东西。"
+    },
+    {
+      "v": "n",
+      "t": "这是一个常见的误解。事件也是对象，而且往往是最有用的对象。"
+    },
+    {
+      "v": "n",
+      "t": "你可以打开一个中断事件，指派负责人，跟踪它，再关闭它。决策都挂在事件上。"
+    },
+    {
+      "v": "n",
+      "t": "再说动词，也就是动作类型。标记供应商有风险。重新分配库存。"
+    },
+    {
+      "v": "n",
+      "t": "加急一张采购订单。换到备选供应商。改道一批货运。"
+    },
+    {
+      "v": "n",
+      "t": "更新承诺交期。打开和关闭中断事件。每个动作都有校验规则，比如采购员不能去加急一张已经关闭的订单。"
+    },
+    {
+      "v": "l",
+      "t": "那到底是谁算出哪些订单受影响的？"
+    },
+    {
+      "v": "n",
+      "t": "有一段逻辑承担了最重的活。一个 TypeScript 函数沿着链接走：从受影响的供应商，到它的零件，到成品，再到客户订单。它估算有风险的收入，并按成本和恢复日期给每个应对方案打分。"
+    },
+    {
+      "v": "n",
+      "t": "第二个观点的要点是：链接把一周的表连接变成一次行走；动作把一个选择变成一次受管控的修改。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。有人提议把每个供应商的风险分复制到每一张采购订单上，好让订单表“看起来完整”。这样做有什么问题？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "复制的数据会过时。规则是每个事实只存一次。风险分存在供应商对象上，采购订单通过链接，或者通过派生属性去拿到它。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "下面是第三个观点：闭环。这要爬到三楼和四楼：应用和助手。"
+    },
+    {
+      "v": "n",
+      "t": "先说 AI 部分。一个 AIP Logic 函数读取新进来的风险新闻，把它变成结构化的中断事件对象。"
+    },
+    {
+      "v": "n",
+      "t": "它把影响分析函数当作工具来调用。然后，它起草一份排好序的应对方案清单，附上理由。"
+    },
+    {
+      "v": "l",
+      "t": "所以是 AI 决定用哪个方案？"
+    },
+    {
+      "v": "n",
+      "t": "不是。这是整本书反复回到的那个陷阱。AI 只负责提议。"
+    },
+    {
+      "v": "n",
+      "t": "提议以动作建议的形式摆出来，每一个要发到 SAP 的改动，都要由人批准。计划员审阅一份草稿，而不是从一张白纸开始。"
+    },
+    {
+      "v": "n",
+      "t": "还有第二道保险。应用里有一个 AIP 智能体，可以回答诸如“客户 Acme 的哪些订单受影响，加急要花多少钱”这样的问题，但它只用这位计划员有权看到的数据。AI 和人走的是同一套权限。"
+    },
+    {
+      "v": "l",
+      "t": "计划员是在哪里看到这一切的？"
+    },
+    {
+      "v": "n",
+      "t": "在应用里。一个 Workshop 应用成了控制塔，它是计划员每天打开的那块屏幕。地图上显示未关闭的中断事件，旁边是受影响订单的清单、AI 的建议，以及每个动作对应的按钮。"
+    },
+    {
+      "v": "n",
+      "t": "计划员选定一个方案，动作就通过 webhook 写回 SAP。这就是写回：决定不会停留在一页幻灯片里，它会改动记录系统，而且这个决定本身连同理由一起被保存下来。"
+    },
+    {
+      "v": "l",
+      "t": "下一次中断谁来发现？难道要有人整天盯着地图？"
+    },
+    {
+      "v": "n",
+      "t": "不用。这就是第三部分：值守。"
+    },
+    {
+      "v": "n",
+      "t": "一条 Automate 规则在两种情况下会自动打开一个中断事件对象，并通知负责这类物料的人：供应商风险分越过阈值，或者某批货运的预计到达时间推迟超过三天。不需要有人一直盯着屏幕。"
+    },
+    {
+      "v": "n",
+      "t": "第三个观点的要点是：AI 起草，人来决定，动作把决定写回去。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "这么做值得吗？到底改变了什么？"
+    },
+    {
+      "v": "n",
+      "t": "有四个结果。量化一次中断的时间，从大约一周降到一小时以内。加急费下降，因为重新分配库存这类更便宜的方案先被看到了。"
+    },
+    {
+      "v": "n",
+      "t": "客户能更早拿到准确的交期。每一个应对决定都连同理由被记录下来，方便以后复盘。"
+    },
+    {
+      "v": "l",
+      "t": "用 Databricks，或者 UiPath 机器人，不也能搭出同样的东西吗？"
+    },
+    {
+      "v": "n",
+      "t": "能搭一部分，我们要说得公平一些。在 Databricks 上，你可以接入 SAP 和物流数据，用 Delta 表做展开，还能训练到货延误模型，计划员甚至可以在 Genie 里提问。"
+    },
+    {
+      "v": "n",
+      "t": "更难的是，那里没有带动作的对象模型。计划员的应用、写回 SAP、校验规则、决策记录，全都要你的团队自己设计、自己写代码。"
+    },
+    {
+      "v": "n",
+      "t": "UiPath 机器人可以抓取物流门户、读供应商邮件、在 SAP 界面上更新订单。更难的是，没有一个地方能把整张网络连起来、算出有风险的收入。常见的组合是：Foundry 负责做决策，机器人负责在没有接口的界面上执行改动。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "现在回到主线故事。Northwind 能给 CVN-79 航母重建带来什么启发？"
+    },
+    {
+      "v": "n",
+      "t": "有三处呼应。第一，难做的转换。Northwind 的物料清单展开，让零件找到订单。"
+    },
+    {
+      "v": "n",
+      "t": "在航母项目里，溯源主干让一个数字找到它的单元格、表格、页面和文档。两者都是在机房里提前准备好的链接。"
+    },
+    {
+      "v": "n",
+      "t": "第二，提议。Northwind 的 AI 起草方案，计划员批准。"
+    },
+    {
+      "v": "n",
+      "t": "在航母项目里，四个专业智能体提出建议，只有负责的角色才能做决定。同样的模式，在同一层楼。"
+    },
+    {
+      "v": "n",
+      "t": "第三，值守。Northwind 的 Automate 规则在越过阈值时自动触发，不用人去盯。"
+    },
+    {
+      "v": "n",
+      "t": "航母项目有一个探针，每十五分钟用已知答案去调用每一个服务。两者都是让问题主动找到人。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。哪一个转换，能让缺失的零件找到所有依赖它的客户订单？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "多层物料清单展开，在 Pipeline Builder 里完成。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。以 PDF 形式到来的供应商合同，是怎么进入这个系统的？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "通过 Document Intelligence，它测试各种提取策略，再把胜出者部署成 Python 转换。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。计划员选定方案后，改动是怎么到达 SAP 的？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "一个动作通过 webhook 写回，而且这个决定连同理由被保存下来。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自大堂部分。建设者的决策闭环有六步。尽量说全。"
+    },
+    {
+      "pause": 8
+    },
+    {
+      "v": "n",
+      "t": "数据、对象、决策、动作、写回、学习。缺掉的那几步，往往正是价值所在。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第三章。一个调度属于某位刚离职的工程师。"
+    },
+    {
+      "v": "n",
+      "t": "会发生什么？怎么解决？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "属于个人的调度，在负责人离开或失去权限时就会坏掉。要把调度挂在项目上，或者交给一个服务账号统一拥有。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。是哪一个数据步骤，把一周的“我们会错过哪些订单”变成了几分钟？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "管道里的物料清单展开，以及它在 Ontology 里变成的链接。一旦每个零件都知道自己的成品和客户订单，影响分析函数只要沿着链接走一遍就行了。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后，把三个要点原样再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "物料清单展开，让一个缺失的零件能找到它的客户订单。"
+    },
+    {
+      "v": "n",
+      "t": "链接把一周的表连接变成一次行走；动作把一个选择变成一次受管控的修改。"
+    },
+    {
+      "v": "n",
+      "t": "AI 起草，人来决定，动作把决定写回去。"
+    },
+    {
+      "v": "n",
+      "t": "完整的用例和架构图，在网站的供应链用例页面上。下一章，我们把第一部分的动手实验讲一遍。"
+    }
+  ]
+}

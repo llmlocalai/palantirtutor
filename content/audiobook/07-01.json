@@ -1,0 +1,1064 @@
+{
+  "id": "07-01",
+  "part": "a7",
+  "order": 43,
+  "kind": "chapter",
+  "title": {
+    "en": "Security: who sees what, and why",
+    "zh": "安全：谁能看到什么，以及为什么"
+  },
+  "covers": [
+    "p10",
+    "app:markings",
+    "app:object-permissioning",
+    "app:cipher",
+    "app:sensitive-data-scanner",
+    "app:approvals",
+    "app:audit-explorer",
+    "app:data-lifetime",
+    "app:checkpoints"
+  ],
+  "companion": "/101/p10/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Welcome to Part 7 of Foundry by Ear. Having climbed every floor, we now visit the security desk by the front door, and the shipping dock at the back."
+    },
+    {
+      "v": "n",
+      "t": "This chapter is about the security desk. By the end, you can explain who can see a piece of data, why, and which governance tool to reach for when someone asks."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A dataset of personal data is joined with sales data. A restricted view hides the personal rows from most users."
+    },
+    {
+      "v": "n",
+      "t": "The joined result is then shared widely. Is the personal data still protected in the result?"
+    },
+    {
+      "v": "n",
+      "t": "Don't answer yet. Here are the three things to listen for. First, the two kinds of access control, and the one difference that matters."
+    },
+    {
+      "v": "n",
+      "t": "Second, how the Ontology locks its objects, rows and fields. Third, the governance tools that find, hide, question, approve, delete and audit."
+    },
+    {
+      "v": "l",
+      "t": "Security is the part where my attention drifts. Can we keep it concrete?"
+    },
+    {
+      "v": "n",
+      "t": "We will. We'll use one building, and the air carrier rebuild, the whole way through."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea: two kinds of control. Picture a secure office building. Your organization badge gets you onto your company's floors, and nowhere else."
+    },
+    {
+      "v": "n",
+      "t": "Some rooms carry a red sticker. The sticker might say personal data, or export controlled. To enter a red sticker room, you need clearance for that sticker, on top of your badge."
+    },
+    {
+      "v": "l",
+      "t": "What if I photocopy a paper from a red sticker room?"
+    },
+    {
+      "v": "n",
+      "t": "The copy gets the sticker too. In Foundry, that sticker is called a marking."
+    },
+    {
+      "v": "n",
+      "t": "The app chapter gives markings a memory hook. Markings: a stamp that follows every copy. Say it with me once."
+    },
+    {
+      "v": "n",
+      "t": "Markings: a stamp that follows every copy."
+    },
+    {
+      "v": "l",
+      "t": "And inside the rooms I'm allowed into?"
+    },
+    {
+      "v": "n",
+      "t": "There, the room owner hands out keys. One key lets you look. Another lets you edit."
+    },
+    {
+      "v": "n",
+      "t": "Another lets you manage the room. Those keys are roles."
+    },
+    {
+      "v": "n",
+      "t": "Foundry has four default roles, from most to least powerful. Owner, Editor, Viewer and Discoverer. A Discoverer can see that something exists, but not open it."
+    },
+    {
+      "v": "n",
+      "t": "So the documentation splits access into two families. First, mandatory controls. These are organizations, markings, and classification based access controls, shortened to CBAC."
+    },
+    {
+      "v": "n",
+      "t": "They travel with each piece of data through lineage, into every derived dataset."
+    },
+    {
+      "v": "n",
+      "t": "Second, discretionary controls, granted on one resource. They include project roles, and finer filters such as restricted views, object security policies and property security policies."
+    },
+    {
+      "v": "l",
+      "t": "So which family wins when they disagree?"
+    },
+    {
+      "v": "n",
+      "t": "Neither wins. Access is an and, not an or. To see marked data you need the organization, and a role, and every marking on the data."
+    },
+    {
+      "v": "n",
+      "t": "Miss one, and you see nothing."
+    },
+    {
+      "v": "l",
+      "t": "So if a colleague can't see a marked dataset, I just make her Owner of the project. Owner beats everything, right?"
+    },
+    {
+      "v": "n",
+      "t": "No, and this is the most common mistake on the desk. A role never substitutes for a marking. Owner on the project still leaves her blocked, because the marking is a separate requirement."
+    },
+    {
+      "v": "n",
+      "t": "Marking membership is granted by the marking's managers, usually through Approvals."
+    },
+    {
+      "v": "n",
+      "t": "There is one more nuance, and it answers half of our opening question. Discretionary row and column filters decide what a user can read. They do not extend to downstream outputs or exports."
+    },
+    {
+      "v": "n",
+      "t": "Only mandatory controls follow the data."
+    },
+    {
+      "v": "n",
+      "t": "Two habits. Grant roles to groups, not individuals, so joiners and leavers are handled in the identity provider. And mark the source, so protection propagates by itself."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Mandatory controls travel with the data; discretionary controls stay on the resource."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why can't a project role, even Owner, open data that carries a marking?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because a marking is a mandatory control and access is an and. The user needs the organization, a role, and membership of every marking. The role satisfies only one of the three."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: how the Ontology locks its contents. The app for this is called object permissioning, and its hook is floor plan versus room keys."
+    },
+    {
+      "v": "n",
+      "t": "Think of the office building again. The right to change the floor plan, moving walls and adding rooms, is different from the right to enter one room. That is different again from the right to open one filing cabinet inside it."
+    },
+    {
+      "v": "n",
+      "t": "In the Ontology, the floor plan is the schema. That means object types, link types and action types, with their names and descriptions, but no values. The rooms and cabinets are the data: the objects themselves, their rows and their properties."
+    },
+    {
+      "v": "l",
+      "t": "Where does the floor plan live, then?"
+    },
+    {
+      "v": "n",
+      "t": "In projects, so your project role decides who may edit an object type. The data is guarded separately. So seeing an object type definition does not mean you can see its objects."
+    },
+    {
+      "v": "n",
+      "t": "The documentation gives four questions to ask of any Ontology. First, who can change the design? Second, who can see which objects?"
+    },
+    {
+      "v": "n",
+      "t": "Third, who can see which properties? Fourth, who can change the data?"
+    },
+    {
+      "v": "n",
+      "t": "For the second question, use restricted views or object security policies, which filter rows. For the third, use property security policies, which hide individual fields. For the fourth, use the permissions and submission criteria on action types."
+    },
+    {
+      "v": "n",
+      "t": "A real case. A new HR analyst opens employee objects, and salary and bonus are blank, while colleagues see numbers. She passes the object policy, so she sees the rows."
+    },
+    {
+      "v": "n",
+      "t": "She fails the property policy, so those fields show as empty."
+    },
+    {
+      "v": "l",
+      "t": "Then I'll make her Owner of the project."
+    },
+    {
+      "v": "n",
+      "t": "That's the trap again. The fix is not a bigger role. The fix is to run Check access, which names the missing marking, and then request that marking through Approvals."
+    },
+    {
+      "v": "n",
+      "t": "One pitfall. Don't hide sensitive fields only in the app screen. People could reach them through another app or through code."
+    },
+    {
+      "v": "n",
+      "t": "Enforce the rule on the object type."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier rebuild, this is where the owning role lives. The action that promotes a cost fact carries submission criteria, so only the reviewer group can run it, wherever it is called from."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Seeing the floor plan is not holding the room key."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now the third idea, the governance tools. Access control answers one question: can this person see it? Governance answers three more."
+    },
+    {
+      "v": "n",
+      "t": "Should they? Why? And for how long?"
+    },
+    {
+      "v": "n",
+      "t": "Five tools, in two groups. The first finds and hides. The second asks, approves and deletes."
+    },
+    {
+      "v": "n",
+      "t": "First, Sensitive Data Scanner, often shortened to SDS. Its hook is the airport X-ray for your data. You describe what to look for, called a match condition, such as the shape of an ID number."
+    },
+    {
+      "v": "n",
+      "t": "You say what to do on a match, called a match action."
+    },
+    {
+      "v": "n",
+      "t": "A match action might open an Issue, apply a marking, or obfuscate the value. Scans run once, or on a recurring schedule."
+    },
+    {
+      "v": "l",
+      "t": "When would I actually run it?"
+    },
+    {
+      "v": "n",
+      "t": "When you don't know where personal data lives, or new feeds keep arriving and must be checked at the border. When not to: the scanner finds data, it does not lock it. The marking it applies does the protecting."
+    },
+    {
+      "v": "n",
+      "t": "Two pitfalls. An administrator may need to switch the scanner on in Control Panel. And test a new condition with no match actions first, because obfuscation cannot be reversed."
+    },
+    {
+      "v": "n",
+      "t": "Second, Cipher. Its hook is a coat check for sensitive values. Analysts hand in real names and get back numbered tickets."
+    },
+    {
+      "v": "n",
+      "t": "They do all their work with the tickets. Only people with the right permit can swap a ticket back for the coat, one at a time, and the counter keeps a log."
+    },
+    {
+      "v": "l",
+      "t": "Who holds the key in this coat check?"
+    },
+    {
+      "v": "n",
+      "t": "Cipher has two parts. A Channel holds the algorithm and the key. A License says who may use which operation, and where."
+    },
+    {
+      "v": "n",
+      "t": "Holding View access on a License is enough to use it, so treat a License like a key."
+    },
+    {
+      "v": "n",
+      "t": "There's a short rule worth memorizing. Need the original back? Encrypt."
+    },
+    {
+      "v": "n",
+      "t": "Never? Hash. Need joins on it?"
+    },
+    {
+      "v": "n",
+      "t": "Pick a deterministic algorithm."
+    },
+    {
+      "v": "n",
+      "t": "When not to use Cipher: if some users should simply never see a column, access control is simpler than encryption. Use a marking or a policy instead."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. First find the sensitive data, then decide whether people need the real value."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Analysts must link store and online purchases by email address, but never see the emails. The fraud team occasionally needs one real address."
+    },
+    {
+      "v": "n",
+      "t": "Which tool, and which kind of algorithm?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Cipher, with a deterministic encryption algorithm. Deterministic, because the same email must always become the same ticket so the join works. Encryption, not hashing, because the fraud team sometimes needs the original back, under a decrypt License."
+    },
+    {
+      "v": "n",
+      "t": "Now the second group. Third tool, Checkpoints. Its hook is the sign-out log at the door."
+    },
+    {
+      "v": "n",
+      "t": "You can still take the file from the records room. But first you write down who you are and why."
+    },
+    {
+      "v": "n",
+      "t": "A checkpoint interrupts a sensitive interaction, such as an export, and asks for a justification. Your answer becomes a checkpoint record, with the time, the user, the reason, the type and the data involved. Reviewers can read those records at any time."
+    },
+    {
+      "v": "l",
+      "t": "Does a checkpoint stop the export if the reason is weak?"
+    },
+    {
+      "v": "n",
+      "t": "No. A checkpoint asks why; it never decides who may. If you need a second person to say yes, you need the fourth tool."
+    },
+    {
+      "v": "n",
+      "t": "Pitfall: justifications nobody reads are just friction, so assign a reviewer before switching a checkpoint on."
+    },
+    {
+      "v": "n",
+      "t": "Fourth, Approvals. Its hook is a sign-off sheet that applies itself. When you lack permission for a change, you file a request."
+    },
+    {
+      "v": "n",
+      "t": "A request holds one or more tasks, such as project access, group membership or marking access."
+    },
+    {
+      "v": "n",
+      "t": "Each task goes to the people who could make that change themselves. Only when every task is approved is the request invoked, and the change applied automatically. Completed requests stay as a permanent record."
+    },
+    {
+      "v": "l",
+      "t": "So the air carrier's analysts could use Approvals to promote a cost fact. That's a sign-off, isn't it?"
+    },
+    {
+      "v": "n",
+      "t": "It feels like one, but no. Approvals governs platform changes, like access and Ontology proposals. Business decisions, like promoting a fact or approving an invoice, belong in an action with submission criteria."
+    },
+    {
+      "v": "n",
+      "t": "That keeps the decision on the object, with its own history."
+    },
+    {
+      "v": "n",
+      "t": "Fifth, Data Lifetime. Its hook is a recall that follows lineage. When a batch of flour must be destroyed, emptying one warehouse is not enough."
+    },
+    {
+      "v": "n",
+      "t": "Every loaf baked from it must go too."
+    },
+    {
+      "v": "n",
+      "t": "Data Lifetime sets a retention policy on a root dataset. Each transaction gets a deletion date, and when it is deleted, everything derived from it downstream is deleted too. The application reference marks it as beta."
+    },
+    {
+      "v": "l",
+      "t": "If I delete the source dataset, aren't the copies gone anyway?"
+    },
+    {
+      "v": "n",
+      "t": "No, copies survive unless the policy follows lineage. So two pitfalls. Put the policy on the root, not on a downstream copy."
+    },
+    {
+      "v": "n",
+      "t": "And keep the Data Governance Officer role, which creates policies, with a few trusted people, because a wrong policy destroys data."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. A checkpoint asks why, an approval says yes, and a recall follows every copy."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "One last tool, because security is only real if you can prove it afterwards. Audit Explorer. Its hook is a camera room that films itself."
+    },
+    {
+      "v": "n",
+      "t": "Audit Explorer is where authorized staff search the security audit logs by user, event, resource and time, to answer who did what, when, and from where. Every search you run is itself logged, so the watchers stay accountable."
+    },
+    {
+      "v": "l",
+      "t": "Can I trust an empty result for the last hour?"
+    },
+    {
+      "v": "n",
+      "t": "Not yet. Three facts to keep straight. It is marked beta and may not be on every enrollment."
+    },
+    {
+      "v": "n",
+      "t": "It reads an audit export, so the last stretch of time may not have arrived yet. And raw counts can include duplicates, so deduplicate before quoting a number."
+    },
+    {
+      "v": "l",
+      "t": "Is the audit log the only trail?"
+    },
+    {
+      "v": "n",
+      "t": "No. Audit pairs with the records the other tools leave: approval history, checkpoint records, and the action history on each object. Together they let an auditor rebuild who did what and why."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Audit tells you who did what, but only after the fact, and only as fresh as the export."
+    },
+    {
+      "v": "n",
+      "t": "Let's place all of this in the air carrier rebuild on Advana. Contract records arrive with whatever markings the enrollment applies, and those markings travel into every page, chunk and fact derived from them. Promotion is an action limited to the reviewer group."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: put a checkpoint on exports of the evidence pack, route reviewer group membership through Approvals, and let audit answer the inspector's question months later."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Time for the recall round. Answer out loud before I do."
+    },
+    {
+      "v": "n",
+      "t": "Question one. A user is Editor on a project but cannot open one dataset in it. Check access says the organization is fine."
+    },
+    {
+      "v": "n",
+      "t": "What is the most likely missing piece?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A marking. Roles and markings are separate requirements, and access is an and. Request the marking from its managers through Approvals."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Compliance wants every export of case data to record who exported it, and why, without blocking the export. Which tool?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Checkpoints. It asks for a justification and keeps a record. It does not block, and it does not require a second person."
+    },
+    {
+      "v": "n",
+      "t": "Question three. A regulation says customer records older than seven years must be deleted, including every derived copy. Which tool, and where do you apply it?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Data Lifetime, applied to the root dataset, so the deletion flows down through lineage."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part 2. Field engineers see blank inspection fields on an object, while supervisors see values. The object type has several datasources."
+    },
+    {
+      "v": "n",
+      "t": "Where do you look?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "At the permissions on the datasource behind those properties. Each datasource can be permissioned separately, and Check access names the missing requirement."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from Part 6. A new forecast model is trained on marked data. Planners suddenly lose access to its predictions."
+    },
+    {
+      "v": "n",
+      "t": "Why?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because markings on training inputs follow the model and its predictions. A new feature is also a new access requirement."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now back to the question I asked you to hold. A personal data source sits behind a restricted view, then gets joined and shared. Is the personal data protected in the result?"
+    },
+    {
+      "v": "n",
+      "t": "No. A restricted view filters what users read from that one resource. It does not travel to the joined output."
+    },
+    {
+      "v": "n",
+      "t": "To protect the result, put a marking on the source, and the marking will follow every derived dataset."
+    },
+    {
+      "v": "n",
+      "t": "Here are this chapter's key sentences, once more. Mandatory controls travel with the data; discretionary controls stay on the resource. Seeing the floor plan is not holding the room key."
+    },
+    {
+      "v": "n",
+      "t": "First find the sensitive data, then decide whether people need the real value. A checkpoint asks why, an approval says yes, and a recall follows every copy. Audit tells you who did what, but only after the fact, and only as fresh as the export."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots for this chapter, including a checkpoint prompt and an Audit Explorer search, are on the site, on the lesson 10 page. Next, we walk to the shipping dock."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "欢迎来到《听懂 Foundry》第七部分。整栋楼我们已经一层层爬完了。现在我们走到大门口的安保台，还有楼后面的发货码头。"
+    },
+    {
+      "v": "n",
+      "t": "这一章讲安保台。听完以后，你能说清楚一份数据谁能看、为什么能看，以及别人来问的时候，该拿哪一个治理工具。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。有一份个人数据，和销售数据做了关联。原来那份个人数据上，有一个 restricted view，也就是受限视图，把个人信息的行挡住了，大多数人看不到。"
+    },
+    {
+      "v": "n",
+      "t": "关联出来的结果，后来被广泛共享。请问：结果里的个人数据，还受保护吗？"
+    },
+    {
+      "v": "n",
+      "t": "先别急着回答。这一章请注意听三件事。第一，两类访问控制，以及它们之间唯一要紧的区别。"
+    },
+    {
+      "v": "n",
+      "t": "第二，Ontology 怎样给对象、行和字段上锁。第三，一组治理工具：负责发现、隐藏、追问、审批、删除和审计。"
+    },
+    {
+      "v": "l",
+      "t": "一讲安全我就容易走神。能不能讲得具体一点？"
+    },
+    {
+      "v": "n",
+      "t": "可以。我们从头到尾只用一栋楼，再加上航母那个重建项目。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先讲第一个要点：两类控制。想象一栋安保严格的办公楼。你的组织工牌，只能让你进自己公司的楼层，别处都进不去。"
+    },
+    {
+      "v": "n",
+      "t": "有些房间门上贴着红色标签。标签上可能写着个人数据，也可能写着出口管制。要进红标签的房间，除了工牌，你还得有这张标签的许可。"
+    },
+    {
+      "v": "l",
+      "t": "那我要是从红标签房间里复印一份材料呢？"
+    },
+    {
+      "v": "n",
+      "t": "复印件上也会自动贴上同样的标签。在 Foundry 里，这张标签就叫 marking，也就是标记。"
+    },
+    {
+      "v": "n",
+      "t": "应用那一章给 marking 准备了一句记忆口诀。Markings 等于跟着每一份副本走的印章。跟我念一遍。"
+    },
+    {
+      "v": "n",
+      "t": "Markings 等于跟着每一份副本走的印章。"
+    },
+    {
+      "v": "l",
+      "t": "那我能进的那些房间里呢？"
+    },
+    {
+      "v": "n",
+      "t": "在那里，房间的主人负责发钥匙。有的钥匙只能看，有的能编辑，有的能管理整个房间。这些钥匙，就是角色。"
+    },
+    {
+      "v": "n",
+      "t": "Foundry 默认有四个角色，从高到低是 Owner、Editor、Viewer 和 Discoverer。Discoverer 只能知道某个东西存在，打不开它。"
+    },
+    {
+      "v": "n",
+      "t": "所以，文档把所有访问控制分成两大类。第一类叫强制控制，包括组织、marking，以及基于密级的访问控制，英文缩写是 CBAC。它们会顺着血缘，跟着每一份数据，进入所有派生出来的数据集。"
+    },
+    {
+      "v": "n",
+      "t": "第二类叫自主控制，是授予在某一个资源上的。包括项目角色，还有更细的过滤：受限视图、对象安全策略和属性安全策略。"
+    },
+    {
+      "v": "l",
+      "t": "两类控制要是说法不一样，听谁的？"
+    },
+    {
+      "v": "n",
+      "t": "谁也不压过谁。访问权限是“并且”，不是“或者”。要看带标记的数据，你得同时有组织、有角色、还有数据上的每一个 marking。"
+    },
+    {
+      "v": "n",
+      "t": "少一样，就什么也看不到。"
+    },
+    {
+      "v": "l",
+      "t": "那如果同事看不到一份带标记的数据，我直接把她设成项目 Owner 不就行了？Owner 最大嘛。"
+    },
+    {
+      "v": "n",
+      "t": "不行。这是安保台最常见的误会。角色永远代替不了 marking。"
+    },
+    {
+      "v": "n",
+      "t": "就算她是项目 Owner，marking 这一关还是没过。marking 的成员资格由它的管理人授予，通常走 Approvals 审批。"
+    },
+    {
+      "v": "n",
+      "t": "还有一个细节，正好回答了开头问题的一半。自主控制里的行过滤和列过滤，只决定用户能读到什么。它们不会延伸到下游的输出，也管不住导出。"
+    },
+    {
+      "v": "n",
+      "t": "只有强制控制，才会跟着数据走。"
+    },
+    {
+      "v": "n",
+      "t": "两个好习惯。第一，角色授给用户组，不要授给个人，这样入职离职都在身份系统里自动处理。第二，在源头打上 marking，让保护自己传下去。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：强制控制跟着数据走；自主控制留在资源上。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答一下。为什么项目角色，哪怕是 Owner，也打不开带 marking 的数据？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为 marking 是强制控制，而访问权限是“并且”。用户需要组织、角色，加上每一个 marking 的成员资格。角色只满足了三项里的一项。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "三个要点讲完了第一个。下面是第二个：Ontology 怎样给自己的内容上锁。对应的应用叫 object permissioning，也就是对象权限。"
+    },
+    {
+      "v": "n",
+      "t": "它的口诀是：平面图权限对房间钥匙。"
+    },
+    {
+      "v": "n",
+      "t": "还是那栋办公楼。修改楼层平面图，比如拆墙、加房间，是一种权利。进入某一个房间，是另一种权利。"
+    },
+    {
+      "v": "n",
+      "t": "打开房间里的某一个文件柜，又是第三种权利。"
+    },
+    {
+      "v": "n",
+      "t": "在 Ontology 里，平面图就是结构定义，也就是对象类型、链接类型和动作类型，有名称和说明，但没有具体的值。房间和文件柜就是数据本身：一个个对象、它们的行和属性。"
+    },
+    {
+      "v": "l",
+      "t": "那平面图放在哪里？"
+    },
+    {
+      "v": "n",
+      "t": "结构定义保存在项目里，所以谁能修改对象类型，由项目角色决定。数据是另外单独把守的。所以，看得到对象类型的定义，不代表看得到里面的对象。"
+    },
+    {
+      "v": "n",
+      "t": "文档给了四个问题，任何一个 Ontology 都要问一遍。第一，谁能改设计？第二，谁能看到哪些对象？"
+    },
+    {
+      "v": "n",
+      "t": "第三，谁能看到哪些属性？第四，谁能修改数据？"
+    },
+    {
+      "v": "n",
+      "t": "第二个问题，用受限视图或对象安全策略，按行过滤。第三个问题，用属性安全策略，把个别字段藏起来。第四个问题，靠动作类型上的权限和提交条件。"
+    },
+    {
+      "v": "n",
+      "t": "讲个真实的例子。一位新来的人事分析师打开员工对象，工资和奖金都是空的，可她的同事都能看到数字。她通过了对象策略，所以能看到这些行。"
+    },
+    {
+      "v": "n",
+      "t": "但她没通过属性策略，所以这几个字段显示为空。"
+    },
+    {
+      "v": "l",
+      "t": "那我把她设成项目 Owner 吧。"
+    },
+    {
+      "v": "n",
+      "t": "又掉进同一个坑了。解决办法不是给她更大的角色。而是先用 Check access 查一下，它会指出缺的是哪个 marking，然后通过 Approvals 去申请这个 marking。"
+    },
+    {
+      "v": "n",
+      "t": "一个坑要避开。别只在应用界面上把敏感字段藏起来。别人换个应用、或者用代码，照样能拿到。"
+    },
+    {
+      "v": "n",
+      "t": "规则要定在对象类型本身上。"
+    },
+    {
+      "v": "n",
+      "t": "在航母重建项目里，“谁有权拍板”就放在这里。把成本事实提升为正式事实的那个动作，带着提交条件，只有审核组能执行，不管从哪里调用都一样。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：看得到平面图，不等于拿到了房间钥匙。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "接下来第三个要点：治理工具。访问控制只回答一个问题：这个人能不能看？治理还要回答另外三个问题：该不该看？"
+    },
+    {
+      "v": "n",
+      "t": "为什么看？能留多久？"
+    },
+    {
+      "v": "n",
+      "t": "五个工具，分成两组。第一组负责发现和隐藏。第二组负责追问、审批和删除。"
+    },
+    {
+      "v": "n",
+      "t": "第一个，Sensitive Data Scanner，敏感数据扫描器，简称 SDS。它的口诀是：数据平台的机场安检 X 光机。你先描述要找什么，这叫匹配条件，比如某种证件号码的格式。"
+    },
+    {
+      "v": "n",
+      "t": "再说明找到以后做什么，这叫匹配动作。"
+    },
+    {
+      "v": "n",
+      "t": "匹配动作可以是开一个 Issue 工单，可以是打上 marking，也可以是把值混淆掉。扫描可以只跑一次，也可以定期反复跑。"
+    },
+    {
+      "v": "l",
+      "t": "我什么时候真的会去跑它？"
+    },
+    {
+      "v": "n",
+      "t": "当你不知道个人数据藏在哪里，或者新数据源不断进来、需要在边境上检查的时候。什么时候不用？扫描器只负责发现，不负责上锁。"
+    },
+    {
+      "v": "n",
+      "t": "真正起保护作用的，是它打上的那个 marking。"
+    },
+    {
+      "v": "n",
+      "t": "两个坑。扫描器可能需要管理员在 Control Panel 里先开启。还有，新写的匹配条件，先不加任何匹配动作试跑一遍，因为混淆操作是不可逆的。"
+    },
+    {
+      "v": "n",
+      "t": "第二个，Cipher。它的口诀是：敏感值的衣帽寄存处。分析师交出真实姓名，换回带编号的号牌，所有工作都用号牌来做。"
+    },
+    {
+      "v": "n",
+      "t": "只有持有相应许可的人，才能用号牌换回大衣，每次一件，柜台还会登记。"
+    },
+    {
+      "v": "l",
+      "t": "这个衣帽间的钥匙在谁手里？"
+    },
+    {
+      "v": "n",
+      "t": "Cipher 有两个部分。Channel 保存算法和密钥。License 规定谁能在什么地方用哪种操作。"
+    },
+    {
+      "v": "n",
+      "t": "只要对一个 License 有 View 权限，就能使用它，所以要像对待钥匙一样对待 License。"
+    },
+    {
+      "v": "n",
+      "t": "有一句话值得背下来。还要原值？用加密。"
+    },
+    {
+      "v": "n",
+      "t": "永远不要？用哈希。要在上面做关联？"
+    },
+    {
+      "v": "n",
+      "t": "选确定性算法。"
+    },
+    {
+      "v": "n",
+      "t": "什么时候不用 Cipher？如果有些人根本就不该看到某一列，访问控制比加密简单得多。直接用 marking 或策略就好。"
+    },
+    {
+      "v": "n",
+      "t": "第一组的要点是：先找到敏感数据，再决定大家是否真的需要原值。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。分析师要用邮箱把线上和门店的购买记录关联起来，但永远不能看到邮箱。反欺诈团队偶尔需要查看某一个真实地址。"
+    },
+    {
+      "v": "n",
+      "t": "用哪个工具？用哪类算法？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "用 Cipher，配确定性加密算法。之所以要确定性，是因为同一个邮箱每次都得变成同一个号牌，关联才能成立。之所以是加密而不是哈希，是因为反欺诈团队有时要拿回原值，凭解密 License 来操作。"
+    },
+    {
+      "v": "n",
+      "t": "现在是第二组。第三个工具，Checkpoints，检查点。它的口诀是：门口的借阅登记簿。"
+    },
+    {
+      "v": "n",
+      "t": "档案你照样可以拿走，但得先写下你是谁、为什么要拿。"
+    },
+    {
+      "v": "n",
+      "t": "检查点会在敏感操作之前拦一下，比如导出数据，要你填写理由。你的回答会变成一条检查点记录，包含时间、用户、理由、类型和涉及的数据。审核人随时可以翻看。"
+    },
+    {
+      "v": "l",
+      "t": "如果理由写得很敷衍，检查点会拦下导出吗？"
+    },
+    {
+      "v": "n",
+      "t": "不会。检查点问为什么，但从不决定谁可以。如果需要第二个人点头，你要的是第四个工具。"
+    },
+    {
+      "v": "n",
+      "t": "一个坑：没人看的理由只是添堵，所以打开检查点之前，先指定好审核人。"
+    },
+    {
+      "v": "n",
+      "t": "第四个，Approvals，审批。它的口诀是：签齐即自动生效的审批单。你没有权限做某个变更时，就提交一个申请。"
+    },
+    {
+      "v": "n",
+      "t": "一个申请里有一个或多个任务，比如项目访问、加入用户组、或者 marking 权限。"
+    },
+    {
+      "v": "n",
+      "t": "每个任务会发给本来就有权做这个变更的人。只有所有任务都批准了，申请才会被执行，变更自动生效。办完的申请会永久留档。"
+    },
+    {
+      "v": "l",
+      "t": "那航母项目的分析师，能不能用 Approvals 来提升成本事实？这不也是签批吗？"
+    },
+    {
+      "v": "n",
+      "t": "听起来像，但不对。Approvals 管的是平台层面的变更，比如访问权限和 Ontology 修改提案。业务决定，比如提升一条事实、批准一张发票，应该放进带提交条件的动作里。"
+    },
+    {
+      "v": "n",
+      "t": "这样决定就落在对象上，有自己的历史记录。"
+    },
+    {
+      "v": "n",
+      "t": "第五个，Data Lifetime，数据生命周期。它的口诀是：沿着血缘追溯的召回令。一批面粉要销毁，光清空一个仓库不够，用它烤出来的每一块面包都得收回。"
+    },
+    {
+      "v": "n",
+      "t": "Data Lifetime 在根数据集上设置保留策略。每一笔事务都会有一个删除日期，删除的时候，下游所有由它派生的数据也一起删除。应用参考里把它标为 beta 测试版。"
+    },
+    {
+      "v": "l",
+      "t": "我把源数据集删了，副本不也就没了吗？"
+    },
+    {
+      "v": "n",
+      "t": "没有。除非策略顺着血缘走，否则副本会留下来。所以有两个坑。"
+    },
+    {
+      "v": "n",
+      "t": "策略要设在根数据集上，不要设在下游的副本上。还有，负责创建策略的 Data Governance Officer 角色，只交给少数可信的人，因为错误的策略会毁掉数据。"
+    },
+    {
+      "v": "n",
+      "t": "第二组的要点是：检查点问为什么，审批说可以，召回追到每一份副本。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后再讲一个工具，因为安全要能在事后证明，才算真的安全。这个工具是 Audit Explorer，审计浏览器。它的口诀是：自己也被监控的审片室。"
+    },
+    {
+      "v": "n",
+      "t": "Foundry 为每个客户都记录安全审计日志。Audit Explorer 就是授权人员查这些日志的地方，可以按用户、事件、资源和时间筛选，回答谁在什么时候、从哪里、做了什么。你每做一次搜索，本身也会被记下来，所以看录像的人同样要负责。"
+    },
+    {
+      "v": "l",
+      "t": "最近一小时搜出来是空的，能说明什么都没发生吗？"
+    },
+    {
+      "v": "n",
+      "t": "还不能。三个事实要分清。它标着 beta，不一定每个环境都有。"
+    },
+    {
+      "v": "n",
+      "t": "它读的是审计导出的数据，所以最近一小段时间的记录可能还没到。还有，原始计数里可能有重复，引用数字之前要先去重。"
+    },
+    {
+      "v": "l",
+      "t": "审计日志是唯一的痕迹吗？"
+    },
+    {
+      "v": "n",
+      "t": "不是。审计还要和其他工具留下的记录一起看：审批历史、检查点记录，以及每个对象上的动作历史。合在一起，审计人员就能还原谁做了什么、为什么做。"
+    },
+    {
+      "v": "n",
+      "t": "审计这一节的要点是：审计告诉你谁做了什么，但只能事后看，而且只和导出一样新。"
+    },
+    {
+      "v": "n",
+      "t": "把这些放到 Advana 上的航母重建项目里看。合同记录进来时，带着环境要求的 marking，这些 marking 会传到由它派生的每一页、每一个文本块、每一条事实里。提升事实是一个动作，只有审核组能执行。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：给证据包的导出加一个检查点，审核组的成员资格走 Approvals，几个月后检查人员来问，就交给审计回答。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "现在进入回忆练习。请先大声回答，再听我说。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。一位用户是某个项目的 Editor，却打不开项目里的一个数据集。Check access 显示组织没问题。"
+    },
+    {
+      "v": "n",
+      "t": "最可能缺的是什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "缺一个 marking。角色和 marking 是两项独立的要求，访问权限是“并且”。去找这个 marking 的管理人，通过 Approvals 申请。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。合规部门要求，每次导出案件数据，都要记录是谁导出、为什么导出，但不能卡住导出本身。用哪个工具？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "用 Checkpoints。它要求填写理由并留下记录，但不拦截，也不需要第二个人批准。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。法规要求，超过七年的客户记录必须删除，包括所有派生副本。用哪个工具？"
+    },
+    {
+      "v": "n",
+      "t": "设在哪里？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "用 Data Lifetime，设在根数据集上，删除会顺着血缘往下传。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第二部分。现场工程师看某个对象时，检查字段是空的，主管却能看到数值。这个对象类型有好几个数据源。"
+    },
+    {
+      "v": "n",
+      "t": "你去哪里查？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "去查这些属性背后那个数据源的权限。多数据源对象里，每个数据源可以分别设权限。Check access 会明确指出缺的是哪一项。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第六部分。一个新的预测模型，用带标记的数据训练出来。计划员突然看不到它的预测结果了。"
+    },
+    {
+      "v": "n",
+      "t": "为什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为训练输入上的 marking，会跟着模型和它的预测结果一起走。一个新功能，同时也是一项新的访问要求。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头让你记住的那个问题。一份个人数据，前面挡着受限视图，后来被关联、被共享。结果里的个人数据还受保护吗？"
+    },
+    {
+      "v": "n",
+      "t": "不受保护。受限视图只过滤用户从那一个资源上读到的内容，不会传到关联后的输出。要保护结果，就在源头打上 marking，它会跟着每一个派生数据集走。"
+    },
+    {
+      "v": "n",
+      "t": "最后把本章的要点再说一遍。强制控制跟着数据走；自主控制留在资源上。看得到平面图，不等于拿到了房间钥匙。"
+    },
+    {
+      "v": "n",
+      "t": "先找到敏感数据，再决定大家是否真的需要原值。检查点问为什么，审批说可以，召回追到每一份副本。审计告诉你谁做了什么，但只能事后看，而且只和导出一样新。"
+    },
+    {
+      "v": "n",
+      "t": "本章的截图，包括检查点弹窗和 Audit Explorer 搜索页面，都在网站第十课的页面上。下一章，我们走向发货码头。"
+    }
+  ]
+}

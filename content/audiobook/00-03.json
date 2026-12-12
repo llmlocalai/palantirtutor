@@ -1,0 +1,938 @@
+{
+  "id": "00-03",
+  "part": "a0",
+  "order": 4,
+  "kind": "chapter",
+  "title": {
+    "en": "Think like a builder: the decision loop",
+    "zh": "像构建者一样思考：决策闭环"
+  },
+  "covers": [
+    "b01"
+  ],
+  "companion": "/quest/a0/",
+  "en": [
+    {
+      "v": "n",
+      "t": "We are still in the lobby, Part Zero, but now we look at the building through a builder's eyes. This chapter is the mental model behind every good Palantir build."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can turn any request for a dashboard into a decision, a user and an action, and scope a first release you could ship in a week."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. The head of maintenance asks you for \"a dashboard of defects by region\". What is your first move?"
+    },
+    {
+      "v": "n",
+      "t": "Not your first click. Your first move."
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the decision loop."
+    },
+    {
+      "v": "n",
+      "t": "Second, nouns and verbs: how to design from the world, not from charts. Third, the forward-deployed habit: one decision, one user, one week."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The first idea: the decision loop."
+    },
+    {
+      "v": "n",
+      "t": "Most data projects are judged by what they show. Palantir builders judge their work by what it changes. The platform overview says every decision breaks into data, logic and actions, arranged on a circle around a real operation."
+    },
+    {
+      "v": "n",
+      "t": "The labels on that circle say \"closed loop decision making\" and \"writeback and learning loops\". The screenshot is on the Act Zero quest page. Stretch the circle out and you get six steps a builder actually wires up."
+    },
+    {
+      "v": "n",
+      "t": "One, data: sources synced and cleaned into trustworthy datasets. Two, objects: datasets back object types and links, the nouns people recognize. Three, decisions: a person, or an AI proposal, chooses what to do, helped by logic."
+    },
+    {
+      "v": "n",
+      "t": "Four, actions: the choice is applied as a governed action, one transaction with rules and side effects. Five, write-back: the edits land in the Ontology at once and, where needed, reach the system of record. Six, learning: because the decision is now data, the next loop can measure its outcome."
+    },
+    {
+      "v": "l",
+      "t": "Why is the loop the thing that matters? A good pipeline is valuable on its own, isn't it?"
+    },
+    {
+      "v": "n",
+      "t": "Not on its own. A pipeline that feeds no decision is a cost."
+    },
+    {
+      "v": "n",
+      "t": "A dashboard whose decisions nobody records leaves no trace, so next quarter you cannot tell whether the decision was good. A loop compounds: every turn leaves behind decisions, reasons and outcomes that make the next turn smarter."
+    },
+    {
+      "v": "n",
+      "t": "Here is the builder's test. Before you build, try to finish this sentence. \"When this user sees this object in this state, they decide to do this verb, and we will know it worked when this measure moves.\""
+    },
+    {
+      "v": "l",
+      "t": "And if I can't fill in all the blanks yet?"
+    },
+    {
+      "v": "n",
+      "t": "Then you are not ready to build. You are ready to go and talk to users. The five blanks are user, object, state, verb and measure."
+    },
+    {
+      "v": "n",
+      "t": "Let us fill it for the air carrier. When the cost analyst sees a candidate figure whose tie-out has passed, she decides to promote it to a trusted fact. We know it worked when every figure in the weekly brief matches a promoted fact."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: draw the loop for your use case on one page before you open any app. Most organizations already have data and dashboards. The missing steps are usually actions, write-back and learning, and that is where the value is."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Name the five blanks of the builder's test."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "User, object, state, verb and measure. When this user sees this object in this state, they decide to do this verb, and we know it worked when this measure moves."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. The loop, not the pipeline or the dashboard, is the unit of value."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: design from the world, not from the charts."
+    },
+    {
+      "v": "n",
+      "t": "Dashboard-first starts from a picture, a list of charts someone asked for. The team joins tables into a wide reporting table and draws the charts. It ships fast."
+    },
+    {
+      "v": "l",
+      "t": "Shipping fast sounds good to me."
+    },
+    {
+      "v": "n",
+      "t": "Until the questions start. Can I flag this one? Who approved that?"
+    },
+    {
+      "v": "n",
+      "t": "Can the planner see only her region? Each answer is a new table and a new copy of the logic, because the data model was shaped by the charts, and charts cannot carry decisions."
+    },
+    {
+      "v": "n",
+      "t": "Ontology-first starts from the world. Which things does the business act on, how are they related, and what can people do to them?"
+    },
+    {
+      "v": "n",
+      "t": "You model those, then build screens on top. Palantir's lifecycle guide says the Ontology design acts as the use case's API."
+    },
+    {
+      "v": "n",
+      "t": "That guide pictures it as two arrows meeting in the middle: work forward from the data, and work backward from the interfaces. The Ontology is where both directions have to agree."
+    },
+    {
+      "v": "n",
+      "t": "Here is a practical trick. When someone hands you a dashboard mock-up, ask three questions about every chart. What would you do differently if this number were bad?"
+    },
+    {
+      "v": "n",
+      "t": "Who would do it? Where is that action recorded today?"
+    },
+    {
+      "v": "n",
+      "t": "The answers are your action types, your users and your write-back needs."
+    },
+    {
+      "v": "n",
+      "t": "The same guide has a story about scope. A requirement asked for a pixel-exact chart and form that would need heavy custom work in Slate, a legacy tool. Meeting the functional need in Workshop instead cost about a tenth of the front-end effort, and kept the Ontology cleaner."
+    },
+    {
+      "v": "l",
+      "t": "So we never build dashboards anymore?"
+    },
+    {
+      "v": "n",
+      "t": "We do. Exploring in Contour or a notebook is often how you learn what the objects even are."
+    },
+    {
+      "v": "n",
+      "t": "The rule is about what you ship. Anything people use repeatedly to decide and act should sit on objects and actions, not on a one-off reporting table."
+    },
+    {
+      "v": "n",
+      "t": "Now the grammar. Palantir splits the Ontology in two halves. The semantic half describes the world: object types, properties and links."
+    },
+    {
+      "v": "n",
+      "t": "The kinetic half changes it: action types, functions and dynamic security. Builders call them nouns and verbs."
+    },
+    {
+      "v": "n",
+      "t": "Nouns are object types. An object type is like a dataset, an object like a row, a property like a column, and a link like a join."
+    },
+    {
+      "v": "l",
+      "t": "So each source table becomes an object type?"
+    },
+    {
+      "v": "n",
+      "t": "That is a classic trap. Source systems split one real thing across many tables. Name the things people actually talk about: Asset, Work Order, Crew, Inspection."
+    },
+    {
+      "v": "n",
+      "t": "Verbs are action types. An action type is a set of edits a user makes at once, with its own rules: who may do it, under which conditions, what changes, and who is notified. Assign crew, escalate work order, close inspection."
+    },
+    {
+      "v": "n",
+      "t": "Adjectives come from logic. Functions compute what a noun does not store, like a risk score or the next free crew. Logic informs the verb; it should not quietly replace it."
+    },
+    {
+      "v": "n",
+      "t": "Try the grammar exercise. Write a user's day as plain sentences."
+    },
+    {
+      "v": "n",
+      "t": "\"The planner reviews new defects on high-risk assets. She assigns a crew to the worst one, or defers it with a reason.\""
+    },
+    {
+      "v": "n",
+      "t": "Underline the nouns: defect, asset, crew, reason. They become object types or properties. Circle the verbs that change something: assigns, defers."
+    },
+    {
+      "v": "n",
+      "t": "They become action types. \"High-risk\" and \"worst\" become properties or functions, and \"reviews\" becomes a screen."
+    },
+    {
+      "v": "n",
+      "t": "For the air carrier, the nouns are Document, Page, Fact, Gap, Variance and Proposal. The verbs are Promote Fact, Open Gap, Hold as Lead and Apply Proposal."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: three to six object types and two or three action types are plenty for a first release. Teams new to Palantir often spend months on nouns and never ship a verb. They end up with a beautiful catalog that changes nothing."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. \"Link type\" and \"action type\": which one is kinetic, and why?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "The action type. Kinetic elements change the world: actions, functions and dynamic security. Links and properties describe it, so they are semantic."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. Nouns describe the world; verbs change it, and verbs create the value."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: the forward-deployed habit."
+    },
+    {
+      "v": "n",
+      "t": "First, a test for whether a build is still analytical. Three signs. The final artifact is a chart, an export or a slide."
+    },
+    {
+      "v": "n",
+      "t": "Decisions are made somewhere else and never come back. And you cannot answer \"what did we do about it, and did it work?\" from the data."
+    },
+    {
+      "v": "n",
+      "t": "Three signs it has become operational. The screen has buttons that change things, backed by action types."
+    },
+    {
+      "v": "n",
+      "t": "Decisions, reasons and owners are stored as Ontology edits. And later outcomes can be joined back to the decisions that caused them."
+    },
+    {
+      "v": "n",
+      "t": "Picture twelve pumps drifting toward failure. In the analytical world, the finding goes on a slide, then into a meeting, then into an email, and three weeks later nobody knows which pumps were fixed. In the operational world, \"Create work order\" sits right next to the chart, and the action writes back."
+    },
+    {
+      "v": "l",
+      "t": "Doesn't that make analysis second-class?"
+    },
+    {
+      "v": "n",
+      "t": "No. Analysis is often the first loop, and Palantir's analytics can write back too. The point is where decisions end up."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: track one number from the start. The share of recommendations that end in a recorded decision, whether accepted, rejected or deferred."
+    },
+    {
+      "v": "n",
+      "t": "Near zero means you built a report. Climbing means you built a loop."
+    },
+    {
+      "v": "n",
+      "t": "Now the habit itself: one decision, one user, one week. Palantir's lifecycle guide defines a use case as a time-bound effort, by a dedicated team, delivering new capabilities to a set of users."
+    },
+    {
+      "v": "l",
+      "t": "So \"integrate our ERP\" is a use case?"
+    },
+    {
+      "v": "n",
+      "t": "No, and the guide says so directly. \"Integrate system X\" or \"apply machine learning technique Y\" are implementation details. A use case names whose work life improves, and what you will measure."
+    },
+    {
+      "v": "n",
+      "t": "One decision: pick one that recurs and matters, like which defects to repair this week. Recurring, because a one-off decision does not justify a loop. Consequential, because the value of a better decision grows with the cost of a wrong one."
+    },
+    {
+      "v": "n",
+      "t": "One user: a named person who makes that decision today, not a persona. Sit next to her. Watch which spreadsheets she opens and which calls she makes."
+    },
+    {
+      "v": "l",
+      "t": "One week? For a real system?"
+    },
+    {
+      "v": "n",
+      "t": "For a thin slice of one. Put it in her hands within days."
+    },
+    {
+      "v": "n",
+      "t": "Real data, a few objects, one action and a simple screen. Every assumption made in a meeting room is wrong in some detail, and fixing it on day five is cheap, while fixing it in month five is a migration."
+    },
+    {
+      "v": "n",
+      "t": "Here is the lesson's story. Harbor Line Rail, a fictional railway, asks for a dashboard of defects by region. The product owner asks the three chart questions and finds the real decision: every Monday, regional planners choose which defects to repair this week, in a spreadsheet emailed between depots."
+    },
+    {
+      "v": "n",
+      "t": "The team shadows Mei, the northern planner, for one morning. Four object types fall out: Asset, Defect, Crew, Work Order. Two action types: Assign Crew and Defer Defect."
+    },
+    {
+      "v": "n",
+      "t": "In week one, Mei gets a simple Workshop screen with an Assign button. On Monday she uses it for real and asks for two things: the last inspection date, and a mandatory reason when she defers. Both are added the same day."
+    },
+    {
+      "v": "n",
+      "t": "After three weeks, every repair decision in the north is recorded with an owner and a reason. Only then does the team build the regional chart the boss first asked for, now on top of real decisions."
+    },
+    {
+      "v": "n",
+      "t": "Finally, where the apps live. Builders learn apps by layer, in the order a use case needs them: foundation, connect, transform, Ontology, logic, models, AI, apps, analysis, pro-code, govern and ship. That is our building, read from the basement up."
+    },
+    {
+      "v": "n",
+      "t": "Three rules for moving through that stack. First, choose the lowest-code tool that meets the functional need: Workshop before custom React, Pipeline Builder before hand-written code."
+    },
+    {
+      "v": "l",
+      "t": "But isn't code always more powerful?"
+    },
+    {
+      "v": "n",
+      "t": "More powerful, and more expensive to keep. Move to code when you hit a real limit, not an imagined one."
+    },
+    {
+      "v": "n",
+      "t": "Second, each layer talks to the next through a stable contract. Datasets are the contract between pipelines and the Ontology. Object types and action types are the contract between the Ontology and everything above it."
+    },
+    {
+      "v": "l",
+      "t": "We can add permissions and branching just before go-live, can't we?"
+    },
+    {
+      "v": "n",
+      "t": "That is the third rule's trap. Govern and ship are not the last step. Projects, permissions and branches shape the build from day one, and retrofitting them is painful."
+    },
+    {
+      "v": "n",
+      "t": "And habits that compound. Name things the way the business talks: Work Order, not \"wo header\"."
+    },
+    {
+      "v": "n",
+      "t": "Write descriptions for two readers, humans and AI, because an agent picks its tools by reading your names. And keep humans in the loop by design: agents create proposals through well-defined actions, and people review them."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A team wants its new AI agent to edit records directly, to save time. What do you suggest instead?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Give the agent well-defined action types and let it create proposals that people review. Action permissions act as a control plane that limits what agents can do."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway. One decision, one user, one week; then widen one step at a time."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions, two from earlier chapters."
+    },
+    {
+      "v": "n",
+      "t": "Question one. A stakeholder hands you ten charts. What three questions do you ask about each one?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "What would you do differently if this number were bad? Who would do it?"
+    },
+    {
+      "v": "n",
+      "t": "Where is that action recorded today? The answers become action types, users and write-back."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Your team spent two months on object types and has not shipped a single action. What is the risk?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A beautiful catalog that changes nothing. Value hides in the verbs, so ship one action early."
+    },
+    {
+      "v": "n",
+      "t": "Question three. You need a front end."
+    },
+    {
+      "v": "n",
+      "t": "Workshop meets the functional need, but a stakeholder wants a pixel-exact custom page. What does the lifecycle guide suggest?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Meet the functional need in Workshop. In the guide's example, that cost about a tenth of the custom front-end effort and kept the Ontology cleaner."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from the platform tour. Data from another Project is needed in yours. Copy or Reference?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Reference. Lineage and restrictions follow it, and there stays one source of truth."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from the first chapter. What are the three parts every decision breaks into?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Data, logic and actions."
+    },
+    {
+      "v": "n",
+      "t": "Now the question you held. The head of maintenance wants \"a dashboard of defects by region\". Your first move?"
+    },
+    {
+      "v": "n",
+      "t": "Ask what decisions the dashboard is for, and who makes them. At Harbor Line, that question revealed the Monday repair decision, the planner, and the two actions. The chart came last, on top of real decisions."
+    },
+    {
+      "v": "n",
+      "t": "The takeaways, word for word."
+    },
+    {
+      "v": "n",
+      "t": "The loop, not the pipeline or the dashboard, is the unit of value."
+    },
+    {
+      "v": "n",
+      "t": "Nouns describe the world; verbs change it, and verbs create the value."
+    },
+    {
+      "v": "n",
+      "t": "One decision, one user, one week; then widen one step at a time."
+    },
+    {
+      "v": "n",
+      "t": "Next comes the labs talk-through for the lobby, and then the lobby's recall round."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "我们还在大堂，第零部分，不过这次要换一双眼睛，用构建者的眼光看这栋楼。这一章讲的是每一个优秀 Palantir 构建背后的思维模型。"
+    },
+    {
+      "v": "n",
+      "t": "听完以后，你能把任何\"做个仪表盘\"的需求，变成一个决策、一个用户和一个动作，还能划定一个一周内就能交付的第一版。"
+    },
+    {
+      "v": "n",
+      "t": "先带着一个问题。维修部门的负责人找你要\"一个按区域统计缺陷的仪表盘\"。"
+    },
+    {
+      "v": "n",
+      "t": "你的第一步是什么？不是第一下点哪儿，而是第一步做什么。"
+    },
+    {
+      "v": "n",
+      "t": "请留意三件事。第一，决策闭环。"
+    },
+    {
+      "v": "n",
+      "t": "第二，名词和动词：从真实世界出发设计，而不是从图表出发。第三，前线部署的习惯：一个决策、一个用户、一周时间。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一件事：决策闭环。"
+    },
+    {
+      "v": "n",
+      "t": "大多数数据项目，看的是它\"展示了什么\"。Palantir 的构建者，看的是它\"改变了什么\"。平台概览说，每个决策都可以拆成数据、逻辑和动作，三者排成一个圆环，围着真实的业务转。"
+    },
+    {
+      "v": "n",
+      "t": "圆环上的标注写着\"闭环决策\"和\"回写与学习闭环\"。截图在第零幕的任务页上。把这个圆环拉直，就是构建者实际要连起来的六个步骤。"
+    },
+    {
+      "v": "n",
+      "t": "一，数据：把数据源同步进来、清洗成可信的数据集。二，对象：数据集支撑起对象类型和链接，也就是大家认得的名词。三，决策：一个人，或者一个 AI 的提议，在逻辑的帮助下选择要做什么。"
+    },
+    {
+      "v": "n",
+      "t": "四，动作：这个选择以受管控的动作落地，作为一个事务，带着规则和副作用。五，回写：修改立刻写进 Ontology，需要的话还会同步到业务系统。六，学习：因为决策本身变成了数据，下一轮就能衡量它的效果。"
+    },
+    {
+      "v": "l",
+      "t": "为什么闭环才是关键？一条好的管道，本身不就有价值吗？"
+    },
+    {
+      "v": "n",
+      "t": "单独看，没有。一条不服务任何决策的管道，只是成本。"
+    },
+    {
+      "v": "n",
+      "t": "一个仪表盘，如果它促成的决策没人记录，就什么也留不下，下个季度你根本说不清那个决策好不好。闭环会复利：每转一圈，都会留下决策、理由和结果，让下一圈更聪明。"
+    },
+    {
+      "v": "n",
+      "t": "这里有一个构建者测试。动手之前，试着把这句话填完整：\"当这个用户看到这个对象处于这种状态时，他决定做这个动作；当这个指标变化时，我们就知道它奏效了。\""
+    },
+    {
+      "v": "l",
+      "t": "要是有几个空我还填不上呢？"
+    },
+    {
+      "v": "n",
+      "t": "那就说明你还没准备好动手，你该去找用户聊。五个空是：用户、对象、状态、动作、指标。"
+    },
+    {
+      "v": "n",
+      "t": "用航母项目来填一下。当成本分析师看到一个核对已经通过的候选数字时，她决定把它提升为可信事实。当每周简报里的每一个数字都能对上一个已提升的事实时，我们就知道它奏效了。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：在打开任何应用之前，先在一页纸上画出你这个场景的闭环。大多数机构已经有数据和仪表盘了。缺的通常是动作、回写和学习，而价值恰恰就在那里。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。说出构建者测试的五个空。"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "用户、对象、状态、动作和指标。当这个用户看到这个对象处于这种状态时，他决定做这个动作；当这个指标变化时，我们就知道它奏效了。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：价值的单位是闭环，不是管道，也不是仪表盘。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是三件事里的第一件。下面是第二件：从真实世界出发设计，而不是从图表出发。"
+    },
+    {
+      "v": "n",
+      "t": "仪表盘优先，是从一张图出发，也就是别人要的一串图表。团队把几张表拼成一张宽宽的报表，画出图来，上线很快。"
+    },
+    {
+      "v": "l",
+      "t": "上线快，听起来挺好的啊。"
+    },
+    {
+      "v": "n",
+      "t": "等问题来了就不好了。这一条能标记一下吗？那一条是谁批的？"
+    },
+    {
+      "v": "n",
+      "t": "规划员能不能只看自己的区域？每回答一个问题，就多一张表、多一份逻辑副本，因为数据模型是照着图表长出来的，而图表承载不了决策。"
+    },
+    {
+      "v": "n",
+      "t": "Ontology 优先，是从真实世界出发。业务要对哪些东西采取行动？它们之间什么关系？"
+    },
+    {
+      "v": "n",
+      "t": "人能对它们做什么？先把这些建模出来，再在上面搭界面。Palantir 的生命周期指南说，Ontology 的设计，就是这个场景的 API。"
+    },
+    {
+      "v": "n",
+      "t": "那份指南画了两支相向而行的箭头：从数据往前推，从界面往回推。Ontology 就是两个方向必须对上的地方。"
+    },
+    {
+      "v": "n",
+      "t": "这里有一个实用的小技巧。有人递给你一张仪表盘草图时，对每一张图问三个问题。如果这个数字很糟，你会做什么不一样的事？"
+    },
+    {
+      "v": "n",
+      "t": "谁去做？这个动作今天记录在哪里？"
+    },
+    {
+      "v": "n",
+      "t": "这三个答案，就是你的动作类型、你的用户，以及你的回写需求。"
+    },
+    {
+      "v": "n",
+      "t": "同一份指南里还有一个关于范围的故事。有个需求要一张像素级精确的图表和表单，用遗留工具 Slate 做的话，要大量定制开发。改用 Workshop 去满足同样的功能需求，前端投入大约只要十分之一，Ontology 也更干净。"
+    },
+    {
+      "v": "l",
+      "t": "那以后我们就再也不做仪表盘了？"
+    },
+    {
+      "v": "n",
+      "t": "还是会做。在 Contour 或者笔记本里探索，往往正是你弄清对象是什么的途径。这条规矩说的是你交付的东西：凡是大家要反复用来做决定、采取行动的，都应该建在对象和动作之上，而不是建在一张一次性的报表上。"
+    },
+    {
+      "v": "n",
+      "t": "再说语法。Palantir 把 Ontology 分成两半。语义的一半描述世界：对象类型、属性和链接。"
+    },
+    {
+      "v": "n",
+      "t": "动力的一半改变世界：动作类型、函数和动态安全。构建者把它们叫做名词和动词。"
+    },
+    {
+      "v": "n",
+      "t": "名词是对象类型。对象类型像一个数据集，一个对象像一行，一个属性像一列，一个链接像一次联接。"
+    },
+    {
+      "v": "l",
+      "t": "那是不是每张源表都变成一个对象类型？"
+    },
+    {
+      "v": "n",
+      "t": "这是个典型的坑。源系统常常把一样真实的东西拆进好几张表里。要给大家平时真正挂在嘴边的东西命名：资产、工单、班组、检查。"
+    },
+    {
+      "v": "n",
+      "t": "动词是动作类型。一个动作类型，是用户一次性做出的一组修改，自带规则：谁能做、什么条件下能做、改了什么、通知谁。比如分派班组、升级工单、关闭检查。"
+    },
+    {
+      "v": "n",
+      "t": "形容词来自逻辑。函数负责计算名词本身没存的东西，比如风险分数，或者下一个空闲的班组。逻辑为动词提供依据，但不该悄悄替代动词。"
+    },
+    {
+      "v": "n",
+      "t": "试试这个语法练习。把一个用户的一天写成大白话。\""
+    },
+    {
+      "v": "n",
+      "t": "规划员查看高风险资产上的新缺陷。她给最严重的那个分派班组，或者写明理由后推迟处理。\""
+    },
+    {
+      "v": "n",
+      "t": "把名词划出来：缺陷、资产、班组、理由，它们会变成对象类型或属性。把会改变东西的动词圈出来：分派、推迟，它们会变成动作类型。\"高风险\"和\"最严重\"会变成属性或函数，\"查看\"会变成一个界面。"
+    },
+    {
+      "v": "n",
+      "t": "航母项目里，名词是文档、页面、事实、缺口、差异和提议。动词是提升事实、登记缺口、作为线索暂存，以及采纳提议。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：第一版有三到六个对象类型、两三个动作类型就足够了。刚接触 Palantir 的团队，常常花几个月打磨名词，却一个动词也没上线。最后得到的是一本漂亮的目录，什么也没改变。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。\"链接类型\"和\"动作类型\"，哪一个是动力元素？为什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "动作类型。动力元素会改变世界：动作、函数和动态安全。链接和属性是描述世界的，所以属于语义元素。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：名词描述世界，动词改变世界，价值来自动词。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第二件事。下面是第三件：前线部署的习惯。"
+    },
+    {
+      "v": "n",
+      "t": "先来一个测试，看一个构建是不是还停留在分析阶段。有三个迹象。最终产出是一张图、一份导出或者一页幻灯片。"
+    },
+    {
+      "v": "n",
+      "t": "决策在别的地方做出，再也没回到平台上。你没法从数据里回答\"我们后来怎么处理的，有没有用\"。"
+    },
+    {
+      "v": "n",
+      "t": "变成运营型的三个迹象。界面上有能改变东西的按钮，背后是动作类型。"
+    },
+    {
+      "v": "n",
+      "t": "决策、理由和负责人，都作为 Ontology 的修改存了下来。后来的结果，可以和导致它的决策关联起来。"
+    },
+    {
+      "v": "n",
+      "t": "想象有十二台水泵正在滑向故障。在分析型的世界里，这个发现先上幻灯片，再上会议，再变成一封邮件，三周后没人知道哪几台修了。在运营型的世界里，\"创建工单\"就在图表旁边，动作一点就写回去了。"
+    },
+    {
+      "v": "l",
+      "t": "这样说，分析是不是就成了二等公民？"
+    },
+    {
+      "v": "n",
+      "t": "不是。分析往往就是第一圈闭环，而且 Palantir 的分析工具也能回写。关键在于决策最后落在哪里。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：从第一天起就追踪一个数字。推荐结果里，有多大比例最终变成了一条被记录的决策，不管是采纳、拒绝还是推迟。"
+    },
+    {
+      "v": "n",
+      "t": "接近零，说明你做的是报表。一路往上涨，说明你做的是闭环。"
+    },
+    {
+      "v": "n",
+      "t": "现在说这个习惯本身：一个决策、一个用户、一周时间。Palantir 的生命周期指南把用例定义为：一个专门团队在限定时间内，为一组用户交付新能力的工作。"
+    },
+    {
+      "v": "l",
+      "t": "那\"接入我们的 ERP\"算不算一个用例？"
+    },
+    {
+      "v": "n",
+      "t": "不算，指南说得很直接。\"接入某某系统\"或者\"应用某某机器学习技术\"，都是实现细节。一个用例要说清楚谁的工作会变好，以及你用什么来衡量。"
+    },
+    {
+      "v": "n",
+      "t": "一个决策：选一个反复出现、而且分量重的决策，比如这周修哪些缺陷。反复出现，是因为一次性的决策撑不起一个闭环。分量重，是因为决策做错的代价越大，做对的价值就越大。"
+    },
+    {
+      "v": "n",
+      "t": "一个用户：一个今天就在做这个决策的、有名有姓的人，不是一个画像。坐到她旁边，看她打开哪些表格，打了哪些电话。"
+    },
+    {
+      "v": "l",
+      "t": "一周？做一个真正的系统？"
+    },
+    {
+      "v": "n",
+      "t": "是做这个系统的一个薄切片。几天之内就交到她手上。"
+    },
+    {
+      "v": "n",
+      "t": "真实的数据，几个对象，一个动作，一个简单的界面。会议室里做的每个假设，总有细节是错的；第五天改很便宜，第五个月改就是一次迁移。"
+    },
+    {
+      "v": "n",
+      "t": "课程里有个故事。Harbor Line Rail 是一家虚构的铁路公司，有人要一个按区域统计缺陷的仪表盘。产品负责人问了那三个图表问题，找到了真正的决策：每周一，各区域的规划员挑选本周要修的缺陷，用的是在各个车辆段之间来回发的电子表格。"
+    },
+    {
+      "v": "n",
+      "t": "团队跟着北部区域的规划员 Mei 观察了一个上午。四个对象类型自然就出来了：资产、缺陷、班组、工单。两个动作类型：分派班组和推迟缺陷。"
+    },
+    {
+      "v": "n",
+      "t": "第一周，Mei 拿到一个简单的 Workshop 界面，上面有一个\"分派\"按钮。周一她真用上了，提了两个要求：要看上次检查的日期，推迟时必须填理由。两样当天就加上了。"
+    },
+    {
+      "v": "n",
+      "t": "三周以后，北部区域的每一个维修决策都有负责人、有理由地记录在案。直到这时，团队才去做负责人最初要的那张区域图表，而这时它是建立在真实决策之上的。"
+    },
+    {
+      "v": "n",
+      "t": "最后，说说各个应用住在哪儿。构建者按层来学应用，顺序就是一个场景需要它们的顺序：基础、接入、转换、本体、逻辑、模型、AI、应用、分析、专业代码、治理和交付。这就是我们那栋楼，从地下室往上读。"
+    },
+    {
+      "v": "n",
+      "t": "在这套结构里穿行，有三条规矩。第一，选能满足功能需求的、代码最少的工具：先 Workshop，再考虑定制的 React；先 Pipeline Builder，再考虑手写代码。"
+    },
+    {
+      "v": "l",
+      "t": "可代码不是总比低代码更强大吗？"
+    },
+    {
+      "v": "n",
+      "t": "更强大，也更难维护。真碰到限制再写代码，不要为想象出来的限制写代码。"
+    },
+    {
+      "v": "n",
+      "t": "第二，每一层都通过一个稳定的契约和下一层对话。数据集是管道和 Ontology 之间的契约。对象类型和动作类型，是 Ontology 和它上面一切东西之间的契约。"
+    },
+    {
+      "v": "l",
+      "t": "权限和分支，等上线前再加不就行了？"
+    },
+    {
+      "v": "n",
+      "t": "这正是第三条规矩要防的坑。治理和交付不是最后一步。Project、权限和分支，从第一天起就在塑造你的构建，事后再补会很痛苦。"
+    },
+    {
+      "v": "n",
+      "t": "还有几个会产生复利的习惯。按业务的说法命名：叫\"工单\"，别叫\"wo 表头\"。"
+    },
+    {
+      "v": "n",
+      "t": "描述要写给两类读者看，人和 AI，因为智能体是读着你起的名字来挑工具的。还要从设计上把人留在闭环里：智能体通过定义清楚的动作提出建议，由人来审核。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一个团队想让新的 AI 智能体直接改记录，省时间。你建议怎么做？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "给智能体定义清楚的动作类型，让它提出建议，由人来审核。动作上的权限就是一个控制面，限定智能体能做什么。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的要点是：一个决策、一个用户、一周时间；然后一步一步往外扩。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆练习。五个问题，其中两个来自前面的章节。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。一位相关方递给你十张图表。每一张你都要问哪三个问题？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "如果这个数字很糟，你会做什么不一样的事？谁去做？"
+    },
+    {
+      "v": "n",
+      "t": "这个动作今天记录在哪里？答案会变成动作类型、用户和回写需求。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。你的团队花了两个月做对象类型，一个动作都还没上线。风险在哪儿？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "得到一本漂亮的目录，却什么也没改变。价值藏在动词里，所以要尽早上线一个动作。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。你需要一个前端。"
+    },
+    {
+      "v": "n",
+      "t": "Workshop 能满足功能需求，但一位相关方想要像素级精确的定制页面。生命周期指南建议怎么做？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "用 Workshop 满足功能需求。在指南的例子里，这样的前端投入大约只有定制开发的十分之一，而且 Ontology 更干净。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自平台导览。你的 Project 需要另一个 Project 的数据。复制，还是引用？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "引用。血缘和限制会跟着它走，真相也始终只有一份。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第一章。每一个决策可以拆成哪三部分？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "数据、逻辑和动作。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。维修负责人要\"一个按区域统计缺陷的仪表盘\"。你的第一步？"
+    },
+    {
+      "v": "n",
+      "t": "先问这个仪表盘是为哪些决策服务的，又是谁在做这些决策。在 Harbor Line，这个问题挖出了周一的维修决策、那位规划员，以及两个动作。图表放在最后，建立在真实的决策之上。"
+    },
+    {
+      "v": "n",
+      "t": "最后，要点一字不差再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "价值的单位是闭环，不是管道，也不是仪表盘。"
+    },
+    {
+      "v": "n",
+      "t": "名词描述世界，动词改变世界，价值来自动词。"
+    },
+    {
+      "v": "n",
+      "t": "一个决策、一个用户、一周时间；然后一步一步往外扩。"
+    },
+    {
+      "v": "n",
+      "t": "接下来是大堂的实验讲解，然后是大堂的回忆练习。"
+    }
+  ]
+}

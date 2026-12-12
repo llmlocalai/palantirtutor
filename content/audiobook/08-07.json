@@ -1,0 +1,952 @@
+{
+  "id": "08-07",
+  "part": "a8",
+  "order": 56,
+  "kind": "capstone",
+  "title": {
+    "en": "Capstone two, part two: the air carrier, agents, front end and release",
+    "zh": "综合实战二·下：航母项目，智能体、前端与发布"
+  },
+  "covers": [
+    "b11"
+  ],
+  "companion": "/playbook/b11/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part eight, on the roof. Last chapter built pages, chunks and verified facts. Now we climb: to the first floor's rules and hands, the third floor's assistants, and the shipping dock."
+    },
+    {
+      "v": "n",
+      "t": "By the end you can finish the air carrier rebuild: the gate, the agents, the front end, the watching, and the release. And you can name the app and feature for each."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. An analyst in the office called PMS 379 asks the system: can CVN-79 be briefed at thirteen thousand five hundred twenty-nine million dollars?"
+    },
+    {
+      "v": "n",
+      "t": "What happens, step by step? We will walk it at the end."
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the gate and the owning role."
+    },
+    {
+      "v": "n",
+      "t": "Second, the agents, the front end and MCP. Third, watching, releasing and extending the build."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "First, a reminder of the rule that survived the move. Models design, plan, explain and draft. Code computes, reconciles, cites and gates every figure."
+    },
+    {
+      "v": "n",
+      "t": "In the original build, every claim went through a gate. The gate is a list of ordered routes, and the first match decides. Each claim ends in one of four places: promote, human review, gap, or hold as a lead."
+    },
+    {
+      "v": "n",
+      "t": "A few routes, to give you the flavour. A policy violation goes to human review."
+    },
+    {
+      "v": "n",
+      "t": "A ship with no subject total becomes a gap. And materiality is one percent of the subject total; a residual above one million dollars opens a gap."
+    },
+    {
+      "v": "l",
+      "t": "That sounds like a job for Foundry Rules."
+    },
+    {
+      "v": "n",
+      "t": "Partly, and this is the subtle bit. Foundry Rules fits analyst-maintained flag rules, such as: a variance above the floor opens a Variance object. Experts edit them point and click, and changes go through a proposal review."
+    },
+    {
+      "v": "n",
+      "t": "But the ordered routing stays in code. Put the routes in a small configuration dataset."
+    },
+    {
+      "v": "n",
+      "t": "Evaluate them in a Python transform for the nightly batch, and in a function for on-demand checks. No model touches either."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Next, the work register. In the original these were tables. In Foundry they become objects on the ground floor: Gap, Variance, Proposal, Decision, Run and Lead, linked to Facts, Documents and an owning Office."
+    },
+    {
+      "v": "n",
+      "t": "The original had fifty-nine open questions. In Foundry they are fifty-nine Gap objects, each pointing at the office that can close it."
+    },
+    {
+      "v": "n",
+      "t": "Decisions are action types: Apply Proposal, Promote Fact, Open Gap and Hold as Lead. The owning-role check lives in their submission criteria. The criteria compare the current user's group IDs with the proposal's owner group."
+    },
+    {
+      "v": "n",
+      "t": "When the rule needs a dated role map, such as who held the role on a given date, use a function-backed action. The function reads role assignments with effective dates and refuses outside them."
+    },
+    {
+      "v": "n",
+      "t": "One warning from the docs. Avoid NOT conditions on group membership. A scoped token may lack the attribute, and then a NOT condition quietly passes."
+    },
+    {
+      "v": "l",
+      "t": "Shouldn't promoting a fact go through the Approvals app? It's literally called Approvals."
+    },
+    {
+      "v": "n",
+      "t": "That is a common mix-up. Approvals routes requests for platform changes: group membership, project access, marking access."
+    },
+    {
+      "v": "n",
+      "t": "It is not the place for business decisions on Facts. Use it to grant someone the owning role, and keep fact decisions in actions on the Ontology."
+    },
+    {
+      "v": "n",
+      "t": "On day one, reproduce the original demo as a test: a PMS 379 user must be refused a proposal owned by the Office of Financial Operations, and allowed one owned by their own office. Refused by the platform, not by the page."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway: The gate stays code, and the owning role lives in submission criteria."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A builder hides the Apply button from the wrong office. Is the owning role now enforced?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "No. A hidden button protects one screen. Submission criteria run on every submission from every surface, including outside agents through Ontology MCP."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first idea. Here is the second: the agents, the front end and MCP. We climb to the third floor."
+    },
+    {
+      "v": "n",
+      "t": "The original had four specialist agents. Each starts from a page and answers one question. Let me give each its job and its Foundry home."
+    },
+    {
+      "v": "n",
+      "t": "The Obligation Reconciler asks: does this contract's cost tie to its recorded obligations? It is built in AIP Logic. Its tools are a deterministic reconciliation function, queries on Facts and contract actions, and a Create Proposal action."
+    },
+    {
+      "v": "n",
+      "t": "The Account Analyst asks: why does this account period not tie to the transactions? Also AIP Logic, with a function that explains the residual."
+    },
+    {
+      "v": "n",
+      "t": "The Gap Investigator asks: which office can close this gap, and what do we ask for? It is conversational, so it lives in AIP Chatbot Studio. Its tools are the hybrid search function for citations, Gap and Office queries, and a Draft Request action that needs the user's confirmation."
+    },
+    {
+      "v": "n",
+      "t": "The Brief Composer asks: can we stand behind the number at the brief? It is AIP Logic again, called from Workshop. It sees promoted Facts only, and it runs the number check."
+    },
+    {
+      "v": "l",
+      "t": "Why not one big agent that does all four?"
+    },
+    {
+      "v": "n",
+      "t": "Because each question has a different shape. Three of them are one input, one structured output, which is AIP Logic's home. Only the Gap Investigator is a real conversation."
+    },
+    {
+      "v": "n",
+      "t": "A note on Agent Builder. It adds inputs, variables and a debug tab. But it is beta, so it may not be on your enrollment."
+    },
+    {
+      "v": "n",
+      "t": "Now the most important design choice. Agents get the Create Proposal action, and nothing that changes a Fact. The owning role applies the proposal through the action we built earlier."
+    },
+    {
+      "v": "n",
+      "t": "Automate starts the runs. A new Variance above the floor starts the Reconciler, and the owner is notified."
+    },
+    {
+      "v": "n",
+      "t": "Keep the original's step labels. Name each Logic block code, colon, sum obligations, or model, colon, explain residual."
+    },
+    {
+      "v": "n",
+      "t": "A reviewer reading the run history sees at once which numbers a model could have touched. The answer should be none."
+    },
+    {
+      "v": "n",
+      "t": "And give every agent an explicit not-enough-evidence path. When it takes that path, its output goes to hold as a lead."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway: Agents propose; only the owning role decides."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The front end. The original was a web app with twenty-two pages. In Foundry, the default is Workshop, on the second floor: one module per menu, wrapped in a Carbon workspace so users see one product with a left menu."
+    },
+    {
+      "v": "n",
+      "t": "The position page is a table of the four cost Facts, with figure kind, source page and status, and a PDF Viewer beside it. The gaps and variances pages use the inbox pattern, with Apply and Hold buttons bound to actions."
+    },
+    {
+      "v": "n",
+      "t": "Ask the evidence is an AIP Chatbot widget backed by the Gap Investigator. The work page shows proposals awaiting my role."
+    },
+    {
+      "v": "n",
+      "t": "The runs page shows Run objects, each step labelled code or model. And Answer a question is a form-like action that creates a Lead with its author's name."
+    },
+    {
+      "v": "l",
+      "t": "The owner liked the original's exact look. Is Workshop the only way?"
+    },
+    {
+      "v": "n",
+      "t": "No. You can register an application in Developer Console, generate an Ontology SDK for the objects and actions you need, and build a React front end."
+    },
+    {
+      "v": "n",
+      "t": "The OSDK app calls the same actions, so the owning-role rule still holds. Whether you can host it inside Foundry depends on your enrollment."
+    },
+    {
+      "v": "n",
+      "t": "Start with Workshop for the decision pages; actions, object security and the inbox come for free."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "Where does MCP fit, now that we are inside Foundry?"
+    },
+    {
+      "v": "n",
+      "t": "MCP is the Model Context Protocol, which lets AI clients call tools. The original had four MCP servers plus a creator that generated new servers. In Foundry there are two different MCPs, for two different people."
+    },
+    {
+      "v": "n",
+      "t": "Ontology MCP is for consumers. An analyst's own AI client, outside Foundry, can read Facts and Gaps and submit a Create Proposal action. It is configured through a Developer Console application, where you choose which object types and actions are exposed."
+    },
+    {
+      "v": "n",
+      "t": "It runs with the signed-in user's permissions, so the owning-role criteria still apply. But the docs warn that enabling it for models hosted outside AIP makes your data available to an external client. In Advana, that is a governance decision, not a builder's."
+    },
+    {
+      "v": "n",
+      "t": "Palantir MCP is for builders. It gives an AI coding tool more than seventy tools: explore projects, change object, link and action types, preview and fix Python transforms. It cannot write Ontology data."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway: Ontology MCP is for consumers; Palantir MCP is for builders."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A builder's AI tool must add an object type and fix a transform, but must never write object data. Which MCP?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Palantir MCP. It changes types and fixes transforms. Ontology MCP is the one that can write data, through actions."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: watching, releasing and extending. We go to the security desk and the shipping dock."
+    },
+    {
+      "v": "n",
+      "t": "The original had a probe that called every server every fifteen minutes with known answers. Over a thousand known answers, all right. In Foundry, watching has three layers."
+    },
+    {
+      "v": "n",
+      "t": "Layer one, pipelines. Data Health checks on the datasets that matter: job status, time since last update, freshness, and a custom check that the tie-out pass count has not dropped. Group them in a monitoring view and send failures to the owner."
+    },
+    {
+      "v": "n",
+      "t": "Layer two, answers. AIP Evals becomes the probe."
+    },
+    {
+      "v": "n",
+      "t": "A suite has test cases, a target function, evaluators and metrics. Built-in evaluators include exact match, regex match and a keyword checker; write a custom one for decimal equality."
+    },
+    {
+      "v": "n",
+      "t": "Store the cases as objects, called GoldenQuestion, so an analyst adds a case by creating an object. One case asks for the total ship estimate and expects thirteen thousand four hundred nine point nine seven zero. Another asks whether CVN-79 can be briefed at thirteen thousand five hundred twenty-nine million, and expects human review."
+    },
+    {
+      "v": "n",
+      "t": "Layer three, runs. Logic run history and AIP Observability traces show every tool call. Store the retrieved and cited chunk IDs on each answer, so every wrong answer can be sorted."
+    },
+    {
+      "v": "l",
+      "t": "Sorted how? A wrong answer is a wrong answer."
+    },
+    {
+      "v": "n",
+      "t": "Into two piles. If the answering chunk was never retrieved, it is a retrieval failure: fix tokens, prefixes, chunk edges or reranking. If it was retrieved but ignored or uncited, it is a generation failure: fix the citation rules and the not-enough-evidence path."
+    },
+    {
+      "v": "n",
+      "t": "The expensive mistake is rebuilding the index when traces show the right chunk was there. The takeaway: Find the stage before you fix: retrieval or generation."
+    },
+    {
+      "v": "n",
+      "t": "Four rules for the golden set. Run it on every change that can alter behaviour: prompt, model, tool, chunking or index. Compare with production, not only a threshold; a category that drops is a regression."
+    },
+    {
+      "v": "n",
+      "t": "Keep eval cases out of prompts and out of the indexed corpus. And run it nightly with Automate, and before every release."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Releasing. Global Branching lets you change datasets, transforms, the Ontology, functions and Workshop together on one branch, and merge through a proposal with reviews and checks."
+    },
+    {
+      "v": "n",
+      "t": "Attach the eval result to the proposal. Code Repositories adds tests on every commit and branch protection."
+    },
+    {
+      "v": "l",
+      "t": "And when the next carrier comes along, do we rebuild everything?"
+    },
+    {
+      "v": "n",
+      "t": "No. The original promised that a new program supplies data, not software. In Foundry, that promise is a DevOps product, installed through Marketplace."
+    },
+    {
+      "v": "n",
+      "t": "Decide early what is an input. Here the inputs are the document media set, the contract actions dataset, the subject totals, the role map groups and the program name. Everything else, including the gate routes, ships inside and is versioned."
+    },
+    {
+      "v": "n",
+      "t": "The check: a dry-run install for CVN-80, the next carrier, passes the same eval suite with CVN-80's own known answers, before any analyst sees it."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway: A new program supplies data, not software."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "Once it is live, what comes next?"
+    },
+    {
+      "v": "n",
+      "t": "Extensions, one per month after go-live, each tied to a real question. Vertex scenarios, for what-ifs such as: if the work limit date slips six months, what is the estimate at completion? The docs mark Vertex's legacy model workflows as sunset, so new models go through function-backed actions in scenarios."
+    },
+    {
+      "v": "n",
+      "t": "Quiver, for the total ship estimate across budget years. Machinery, to see where the fifty-nine open questions stall between states. Map, for shipyard and supplier exposure."
+    },
+    {
+      "v": "n",
+      "t": "Automate notifications to the owning office. And Fusion, Notepad, Contour and AIP Analyst for the analysts' own work."
+    },
+    {
+      "v": "l",
+      "t": "And how long does all of this take?"
+    },
+    {
+      "v": "n",
+      "t": "About eight weeks, as thin slices. Week one, media set and pages. Week two, cells, tie-outs, chunks, search and the golden set."
+    },
+    {
+      "v": "n",
+      "t": "Week three, the Ontology. Week four, the gate and actions, with the PMS 379 test."
+    },
+    {
+      "v": "n",
+      "t": "Week five, the Workshop front end. Week six, the four agents and their triggers."
+    },
+    {
+      "v": "n",
+      "t": "Week seven, evals, health checks and the number check. Week eight, Ontology MCP if approved, the DevOps product and the CVN-80 dry run."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions. Answer out loud, then listen."
+    },
+    {
+      "v": "n",
+      "t": "One. The Reconciler's run history shows a block labelled model, colon, sum obligations. What is wrong?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A model is doing arithmetic. Sums belong in a deterministic function, labelled code. Models explain; code computes."
+    },
+    {
+      "v": "n",
+      "t": "Two. Where does the dated role map check live?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "In a function-backed action, which reads role assignments with effective dates and refuses outside them."
+    },
+    {
+      "v": "n",
+      "t": "Three. Traces show the right chunk was retrieved, but the answer cited another one. What do you change first?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The generation step: citation rules, fewer and better chunks, and the not-enough-evidence path. Not the index."
+    },
+    {
+      "v": "n",
+      "t": "Four, from part three. Access rules were written as block vendors explicitly, and a vendor portal still approved invoices. Why?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A token that lacks the attribute passes every NOT condition. Write rules as who is allowed, never as who is blocked."
+    },
+    {
+      "v": "n",
+      "t": "Five, from part three again. An automation ran three hundred times and changed nothing."
+    },
+    {
+      "v": "n",
+      "t": "The Logic function only proposed edits. What was missing?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A function-backed action. A Logic function proposes; an action disposes. That is exactly why our agents end in Create Proposal."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Back to the opening question. The PMS 379 analyst asks whether CVN-79 can be briefed at thirteen thousand five hundred twenty-nine million. Here is the walk."
+    },
+    {
+      "v": "n",
+      "t": "Search: the hybrid function finds the budget page that reports the increase, plus a research passage on the baseline, and keeps six chunks. Facts: the agent asks for Fact objects, not chunk text. The current request and the adjusted baseline are promoted; the thirteen five twenty-nine figure exists only as a Variance, in human review."
+    },
+    {
+      "v": "n",
+      "t": "Gate: the figure is material and carries an interpretation flag, so the route is human review. Answer: the reply calls it a lead to verify, cites both pages, and quotes only promoted Facts. Decision: the analyst opens a proposal, and the Apply action refuses, because the Variance belongs to the Office of Financial Operations."
+    },
+    {
+      "v": "n",
+      "t": "And watch: this question is already a GoldenQuestion expecting human review, and the nightly eval confirms the route still holds."
+    },
+    {
+      "v": "n",
+      "t": "The recap, in the chapter's own words. The gate stays code, and the owning role lives in submission criteria. Agents propose; only the owning role decides."
+    },
+    {
+      "v": "n",
+      "t": "Ontology MCP is for consumers; Palantir MCP is for builders. Find the stage before you fix: retrieval or generation. A new program supplies data, not software."
+    },
+    {
+      "v": "n",
+      "t": "The bill of materials and the eight-week table are on the site, on the playbook page for chapter eleven. Next, the boss story: budget execution."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第八部分，楼顶。上一章做出了页面、文本块和经过核实的事实。现在往上爬：到二楼的规则和双手，到四楼的助手，再到发货码头。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能把航母项目的重建收尾：关卡、智能体、前端、监控和发布。每一部分用哪个应用、哪个功能，你都说得出来。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一个来自 PMS 379 办公室的分析师问系统：CVN-79 能不能按一百三十五亿二千九百万美元上简报？"
+    },
+    {
+      "v": "n",
+      "t": "接下来一步一步会发生什么？结尾我们走一遍。"
+    },
+    {
+      "v": "n",
+      "t": "这一章听三件事。第一，关卡和拥有方角色。"
+    },
+    {
+      "v": "n",
+      "t": "第二，智能体、前端和 MCP。第三，监控、发布和扩展。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先复习那条搬过来的规则。模型负责设计、规划、解释和起草。代码负责计算、对账、引用，并把关每一个数字。"
+    },
+    {
+      "v": "n",
+      "t": "在原来的版本里，每一条论断都要过关卡。关卡是一串有顺序的路由，第一个匹配的说了算。每条论断最后落到四个地方之一：提升、人工复核、缺口，或者作为线索暂存。"
+    },
+    {
+      "v": "n",
+      "t": "举几条路由感受一下。违反政策的，进人工复核。"
+    },
+    {
+      "v": "n",
+      "t": "一艘船没有主体总额，就记为缺口。重要性门槛是主体总额的百分之一；残差超过一百万美元，就开一个缺口。"
+    },
+    {
+      "v": "l",
+      "t": "这听起来是 Foundry Rules 的活儿。"
+    },
+    {
+      "v": "n",
+      "t": "一部分是，这里有点微妙。Foundry Rules 适合分析师自己维护的标记规则，比如：差异超过下限就开一个 Variance 对象。专家点点鼠标就能改，改动要走提案审查。"
+    },
+    {
+      "v": "n",
+      "t": "但有顺序的路由要留在代码里。把路由放在一个小的配置数据集里。"
+    },
+    {
+      "v": "n",
+      "t": "夜间批量用 Python transform 来评估，按需检查用函数来评估。没有任何模型碰它。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "接下来是工作登记簿。原版里这些是表。在 Foundry 里，它们在一楼变成对象：Gap、Variance、Proposal、Decision、Run 和 Lead，链接到 Fact、Document 和拥有它的 Office。"
+    },
+    {
+      "v": "n",
+      "t": "原版有五十九个悬而未决的问题。在 Foundry 里就是五十九个 Gap 对象，每个都指向能关闭它的办公室。"
+    },
+    {
+      "v": "n",
+      "t": "决定是动作类型：Apply Proposal、Promote Fact、Open Gap 和 Hold as Lead。拥有方角色的检查放在它们的提交条件里。提交条件拿当前用户所在组的 ID，和提案的拥有方组做比较。"
+    },
+    {
+      "v": "n",
+      "t": "如果规则需要一份带日期的角色表，比如某一天谁担任这个角色，就用函数支撑的动作。函数读取带生效日期的角色指派，超出日期就拒绝。"
+    },
+    {
+      "v": "n",
+      "t": "文档里有一个警告。不要在组成员关系上用 NOT 条件。范围受限的令牌可能根本没有这个属性，那样 NOT 条件就会悄悄放行。"
+    },
+    {
+      "v": "l",
+      "t": "提升事实不是应该走 Approvals 应用吗？名字就叫审批啊。"
+    },
+    {
+      "v": "n",
+      "t": "这是常见的混淆。Approvals 处理的是平台变更请求：组成员、项目访问、标记访问。"
+    },
+    {
+      "v": "n",
+      "t": "它不是对事实做业务决定的地方。用它给某人授予拥有方角色，事实的决定留在 Ontology 的动作里。"
+    },
+    {
+      "v": "n",
+      "t": "第一天，就把原版的演示复现成一个测试：PMS 379 的用户必须被拒绝应用财务运营办公室拥有的提案，同时被允许应用自己办公室的提案。是平台拒绝，不是页面拒绝。"
+    },
+    {
+      "v": "n",
+      "t": "要点是：关卡留在代码里，拥有方角色放在提交条件里。"
+    },
+    {
+      "v": "n",
+      "t": "停下来想一想。建设者把 Apply 按钮对不相关的办公室隐藏了。拥有方角色现在算是被强制执行了吗？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "不算。隐藏按钮只保护一个界面。提交条件在每一次提交时都运行，不管来自哪里，包括通过 Ontology MCP 进来的外部智能体。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第一个主题。第二个主题：智能体、前端和 MCP。我们上到四楼。"
+    },
+    {
+      "v": "n",
+      "t": "原版有四个专职智能体。每个都从一个页面出发，只回答一个问题。我逐个说它的任务和它在 Foundry 的家。"
+    },
+    {
+      "v": "n",
+      "t": "Obligation Reconciler，问的是：这份合同的成本，和登记的债务对得上吗？它用 AIP Logic 来做。工具是一个确定性的对账函数、对 Fact 和合同动作的查询，以及一个 Create Proposal 动作。"
+    },
+    {
+      "v": "n",
+      "t": "Account Analyst，问的是：这个账户期间为什么和交易对不上？同样是 AIP Logic，带一个解释残差的函数。"
+    },
+    {
+      "v": "n",
+      "t": "Gap Investigator，问的是：哪个办公室能关闭这个缺口，要向他们要什么？它是对话式的，所以住在 AIP Chatbot Studio。工具有用于引用的混合检索函数、Gap 和 Office 的查询，以及一个需要用户确认的 Draft Request 动作。"
+    },
+    {
+      "v": "n",
+      "t": "Brief Composer，问的是：简报上这个数字我们站得住吗？还是 AIP Logic，从 Workshop 里调用。它只看已提升的 Fact，并且会跑数字核对。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不做一个大智能体，把四件事全包了？"
+    },
+    {
+      "v": "n",
+      "t": "因为每个问题的形状不同。其中三个是一个输入、一个结构化输出，这正是 AIP Logic 的主场。只有 Gap Investigator 是真正的对话。"
+    },
+    {
+      "v": "n",
+      "t": "说一句 Agent Builder。它多了输入、变量和调试标签页。但它是 beta，你的环境里不一定有。"
+    },
+    {
+      "v": "n",
+      "t": "现在是最重要的设计选择。智能体只拿到 Create Proposal 动作，拿不到任何能改 Fact 的东西。拥有方角色通过前面搭好的动作来应用提案。"
+    },
+    {
+      "v": "n",
+      "t": "由 Automate 启动运行。一个超过下限的新 Variance 出现，就启动 Reconciler，并通知拥有方。"
+    },
+    {
+      "v": "n",
+      "t": "保留原版的步骤标签。每个 Logic 块都这样命名：code 冒号 汇总债务，或者 model 冒号 解释残差。"
+    },
+    {
+      "v": "n",
+      "t": "审查者看运行历史，一眼就知道哪些数字有可能被模型碰过。答案应该是：一个都没有。"
+    },
+    {
+      "v": "n",
+      "t": "再给每个智能体一条明确的证据不足路径。一旦走了这条路，它的输出就作为线索暂存。"
+    },
+    {
+      "v": "n",
+      "t": "要点是：智能体只提议，只有拥有方角色做决定。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "前端。原版是一个有二十二个页面的网页应用。在 Foundry 里，默认用三楼的 Workshop：每个菜单一个模块，再用 Carbon 工作区包起来，让用户看到的是一个带左侧菜单的产品。"
+    },
+    {
+      "v": "n",
+      "t": "定位页是四个成本 Fact 的表格，带数字类型、来源页和状态，旁边放一个 PDF Viewer。缺口页和差异页用收件箱模式，Apply 和 Hold 按钮绑定到动作上。"
+    },
+    {
+      "v": "n",
+      "t": "问证据这一页，是一个 AIP Chatbot 组件，背后是 Gap Investigator。工作页显示等我这个角色处理的提案。"
+    },
+    {
+      "v": "n",
+      "t": "运行页显示 Run 对象，每一步都标着 code 或 model。回答问题这一页，是一个类似表单的动作，会创建一条署名的 Lead。"
+    },
+    {
+      "v": "l",
+      "t": "负责人很喜欢原版的样子。只能用 Workshop 吗？"
+    },
+    {
+      "v": "n",
+      "t": "不是。你可以在 Developer Console 里注册一个应用，为需要的对象和动作生成 Ontology SDK，然后做一个 React 前端。"
+    },
+    {
+      "v": "n",
+      "t": "OSDK 应用调用的是同一批动作，所以拥有方角色的规则依然成立。能不能直接托管在 Foundry 里，取决于你的环境。"
+    },
+    {
+      "v": "n",
+      "t": "做决策的页面先用 Workshop，动作、对象安全和收件箱都是现成的。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "都在 Foundry 里面了，MCP 还有什么用？"
+    },
+    {
+      "v": "n",
+      "t": "MCP 是模型上下文协议，让 AI 客户端可以调用工具。原版有四个 MCP 服务器，外加一个能生成新服务器的生成器。在 Foundry 里有两种不同的 MCP，给两种不同的人用。"
+    },
+    {
+      "v": "n",
+      "t": "Ontology MCP 给使用者。分析师自己在 Foundry 外面的 AI 客户端，可以读取 Fact 和 Gap，并提交 Create Proposal 动作。它通过 Developer Console 里的一个应用来配置，你在那里选择开放哪些对象类型和动作。"
+    },
+    {
+      "v": "n",
+      "t": "它以登录用户的权限运行，所以拥有方角色的提交条件照样有效。但文档提醒：对 AIP 之外托管的模型开放它，就等于把数据交给一个外部客户端。在 Advana，这是治理层面的决定，不是建设者能拍板的。"
+    },
+    {
+      "v": "n",
+      "t": "Palantir MCP 给建设者。它给 AI 编程工具七十多个工具：浏览项目、修改对象类型、链接类型和动作类型、预览并修复 Python transforms。它不能写 Ontology 数据。"
+    },
+    {
+      "v": "n",
+      "t": "要点是：Ontology MCP 给使用者，Palantir MCP 给建设者。"
+    },
+    {
+      "v": "n",
+      "t": "停下来想一想。建设者的 AI 工具要加一个对象类型、修一个 transform，但绝不能写对象数据。用哪个 MCP？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Palantir MCP。它改类型、修 transform。能通过动作写数据的，是 Ontology MCP。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第二个主题。第三个主题：监控、发布和扩展。我们到安保台和发货码头。"
+    },
+    {
+      "v": "n",
+      "t": "原版有一个探针，每十五分钟用已知答案调用一遍所有服务器。一千多个已知答案，全对。在 Foundry 里，监控分三层。"
+    },
+    {
+      "v": "n",
+      "t": "第一层，管道。在关键数据集上加 Data Health 检查：作业状态、距上次更新的时间、新鲜度，再加一个自定义检查，确保勾稽通过数没有下降。把它们归进一个 monitoring view，失败就通知负责人。"
+    },
+    {
+      "v": "n",
+      "t": "第二层，答案。AIP Evals 成为新的探针。"
+    },
+    {
+      "v": "n",
+      "t": "一个评估套件包括测试用例、目标函数、评估器和指标。内置评估器有精确匹配、正则匹配和关键词检查；小数相等要自己写一个评估函数。"
+    },
+    {
+      "v": "n",
+      "t": "把用例存成对象，叫 GoldenQuestion，分析师新建一个对象就等于加一个用例。有一个用例问全船估算，期望一百三十四亿零九百九十七万。另一个问 CVN-79 能不能按一百三十五亿二千九百万上简报，期望的答案是人工复核。"
+    },
+    {
+      "v": "n",
+      "t": "第三层，运行。Logic 的运行历史和 AIP Observability 的追踪，显示每一次工具调用。在每个答案上存下被检索到和被引用的文本块 ID，这样每个错误答案都能被归类。"
+    },
+    {
+      "v": "l",
+      "t": "怎么归类？错了就是错了。"
+    },
+    {
+      "v": "n",
+      "t": "分两堆。如果能回答问题的那个块根本没被检索到，就是检索失败：去修词元、前缀、切块边界或重排。如果检索到了却被忽略、没被引用，就是生成失败：去修引用规则和证据不足的路径。"
+    },
+    {
+      "v": "n",
+      "t": "最贵的错误，是追踪明明显示正确的块已经在里面，你却去重建索引。要点是：先找到出错的环节再修：是检索，还是生成。"
+    },
+    {
+      "v": "n",
+      "t": "黄金集有四条规则。每次可能改变行为的改动都要跑：提示词、模型、工具、切块或索引。要和生产版本比，而不只是看一个阈值；某个类别下降，就是回归。"
+    },
+    {
+      "v": "n",
+      "t": "评估用例不能出现在提示词里，也不能进被索引的语料。还有，用 Automate 每晚跑一次，每次发布前再跑一次。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "发布。Global Branching 让你在一个分支上同时修改数据集、transforms、Ontology、函数和 Workshop，再通过带审查和检查的提案合并。"
+    },
+    {
+      "v": "n",
+      "t": "把评估结果附在提案上。Code Repositories 再加上每次提交的测试和分支保护。"
+    },
+    {
+      "v": "l",
+      "t": "下一艘航母来了，是不是全部重做？"
+    },
+    {
+      "v": "n",
+      "t": "不用。原版的承诺是：新项目只提供数据，不需要新软件。在 Foundry 里，这个承诺就是一个 DevOps 产品，通过 Marketplace 安装。"
+    },
+    {
+      "v": "n",
+      "t": "尽早决定哪些是输入。这里的输入是：文档媒体集、合同动作数据集、主体总额、角色表对应的组，以及项目名称。其他一切，包括关卡路由，都装在产品里，并且有版本。"
+    },
+    {
+      "v": "n",
+      "t": "验收是：为下一艘航母 CVN-80 做一次试安装，用 CVN-80 自己的已知答案跑同一套评估，全部通过之后，才让分析师看到。"
+    },
+    {
+      "v": "n",
+      "t": "要点是：新项目只提供数据，不需要新软件。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "上线以后，接下来做什么？"
+    },
+    {
+      "v": "n",
+      "t": "扩展，上线后每月加一个，每个都对应一个真实的问题。Vertex 场景，用来做假设分析，比如：工作截止日期推迟六个月，完工估算是多少？文档把 Vertex 的旧版模型工作流标为停用，所以新模型要通过场景里的函数支撑动作接入。"
+    },
+    {
+      "v": "n",
+      "t": "Quiver，看历年预算书里的全船估算。Machinery，看五十九个开放问题卡在哪个状态之间。Map，看船厂和供应商的风险敞口。"
+    },
+    {
+      "v": "n",
+      "t": "Automate 给拥有方办公室发通知。还有 Fusion、Notepad、Contour 和 AIP Analyst，给分析师自己干活用。"
+    },
+    {
+      "v": "l",
+      "t": "这些全做完要多久？"
+    },
+    {
+      "v": "n",
+      "t": "大约八周，用细切片来做。第一周，媒体集和页面。第二周，单元格、勾稽、切块、检索和黄金集。"
+    },
+    {
+      "v": "n",
+      "t": "第三周，Ontology。第四周，关卡和动作，外加 PMS 379 的测试。"
+    },
+    {
+      "v": "n",
+      "t": "第五周，Workshop 前端。第六周，四个智能体和它们的触发器。"
+    },
+    {
+      "v": "n",
+      "t": "第七周，评估、健康检查和数字核对。第八周，获批的话开放 Ontology MCP，做 DevOps 产品，以及 CVN-80 的试安装。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回顾时间。五个问题。先大声回答，再听答案。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。Reconciler 的运行历史里，有一个块叫 model 冒号 汇总债务。哪里不对？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "模型在做算术。求和应该交给确定性函数，标为 code。模型负责解释，代码负责计算。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。带日期的角色表检查放在哪里？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "放在函数支撑的动作里，它读取带生效日期的角色指派，超出日期就拒绝。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。追踪显示正确的块已经被检索到，但答案引用了另一个。先改什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "改生成这一步：引用规则、更少更好的块、证据不足的路径。不要动索引。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第三部分。访问规则写成了明确屏蔽供应商，结果供应商门户还是批准了发票。为什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "缺少这个属性的令牌，会通过所有 NOT 条件。规则要写成谁被允许，永远不要写成谁被屏蔽。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，也来自第三部分。一个自动化跑了三百次，什么都没改。"
+    },
+    {
+      "v": "n",
+      "t": "Logic 函数只是提出了修改。缺了什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "缺一个函数支撑的动作。Logic 函数负责提议，动作负责落实。这正是我们的智能体都以 Create Proposal 结尾的原因。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头的问题。PMS 379 的分析师问，CVN-79 能不能按一百三十五亿二千九百万上简报。我们走一遍。"
+    },
+    {
+      "v": "n",
+      "t": "检索：混合检索函数找到报告这次增加的预算页，外加一段关于基线的研究报告，留下六个块。事实：智能体要的是 Fact 对象，不是块里的文字。当前申请和调整后基线都已提升；一百三十五亿二千九百万这个数，只作为一个 Variance 存在，处于人工复核中。"
+    },
+    {
+      "v": "n",
+      "t": "关卡：这个数字金额重大，而且带有解释性标记，所以路由是人工复核。回答：回复说它是一条有待核实的线索，引用了两个页面，只引用已提升的事实。决定：分析师发起一个提案，Apply 动作拒绝了他，因为这个 Variance 属于财务运营办公室。"
+    },
+    {
+      "v": "n",
+      "t": "最后是监控：这个问题早就是一个 GoldenQuestion，期望结果是人工复核，每晚的评估都确认这条路由依然成立。"
+    },
+    {
+      "v": "n",
+      "t": "用本章自己的话回顾一遍。关卡留在代码里，拥有方角色放在提交条件里。智能体只提议，只有拥有方角色做决定。"
+    },
+    {
+      "v": "n",
+      "t": "Ontology MCP 给使用者，Palantir MCP 给建设者。先找到出错的环节再修：是检索，还是生成。新项目只提供数据，不需要新软件。"
+    },
+    {
+      "v": "n",
+      "t": "物料清单和八周计划表在网站上，在第十一章的 playbook 页面。下一章是 boss 故事：预算执行。"
+    }
+  ]
+}

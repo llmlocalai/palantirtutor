@@ -1,0 +1,1040 @@
+{
+  "id": "08-05",
+  "part": "a8",
+  "order": 54,
+  "kind": "capstone",
+  "title": {
+    "en": "Capstone one: Harbor Line, start to finish",
+    "zh": "综合实战一：Harbor Line，从头到尾"
+  },
+  "covers": [
+    "b08"
+  ],
+  "companion": "/playbook/b08/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part eight. We are on the roof of the building, where you can see every floor at once. This is capstone one, and it pulls the whole book into a single build."
+    },
+    {
+      "v": "n",
+      "t": "By the end of this chapter you can plan a real Foundry product in six weeks, and say what each week must deliver. You will also carry away a one-page template for your own work."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question: on launch day, how would you know whether the product actually worked? We come back to it at the end."
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the six-week plan, built as thin slices."
+    },
+    {
+      "v": "n",
+      "t": "Second, where each piece of logic lives. Third, the ten-block template you can reuse."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Meet Harbor Line Rail. It is a fictional regional railway. Every morning, eight depot supervisors face the same pile of open work orders."
+    },
+    {
+      "v": "n",
+      "t": "For each one they decide: give it a crew today, defer it with a reason, or escalate it to engineering. That is about sixty decisions per depot, every morning. And they must finish by six a.m., because crews are briefed at six."
+    },
+    {
+      "v": "n",
+      "t": "Today they do it from an ERP export, a shared spreadsheet and phone calls. ERP means enterprise resource planning, the main business system. Our product is a maintenance work-order triage app, taken from idea to production in six weeks."
+    },
+    {
+      "v": "l",
+      "t": "So week one is when we open Foundry and start building?"
+    },
+    {
+      "v": "n",
+      "t": "Not quite. There is a week zero, and nothing gets built in it. Week zero is the decision brief, the baseline and the team."
+    },
+    {
+      "v": "l",
+      "t": "What goes into the decision brief?"
+    },
+    {
+      "v": "n",
+      "t": "Five lines. Who decides: the depot supervisor."
+    },
+    {
+      "v": "n",
+      "t": "What they decide: crew, defer or escalate. What they must see: the work order, the asset and its recent defects, any sensor trend, crew availability and parts on hand."
+    },
+    {
+      "v": "n",
+      "t": "What they do: three actions, called Assign Crew, Defer Work Order and Escalate. And what happens next: crews see their list, the ERP is updated, and deferred items come back on their new date."
+    },
+    {
+      "v": "n",
+      "t": "Then the baseline. Triage takes about ninety minutes per depot."
+    },
+    {
+      "v": "n",
+      "t": "About fifteen percent of safety-critical defects are first seen after their due date. And nobody can say afterwards why something was deferred."
+    },
+    {
+      "v": "n",
+      "t": "The targets are simple. Triage under thirty minutes."
+    },
+    {
+      "v": "n",
+      "t": "No safety-critical work order past due without an explicit decision. Every deferral with a recorded reason."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for week zero. Write the decision and the baseline before you build anything."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first idea, the brief. Here is the second: the plan, built as thin slices. A thin slice is a crude version that runs all the way from data to a decision a real user can make."
+    },
+    {
+      "v": "n",
+      "t": "Week one, data. Week two, Ontology and actions. Week three, the inbox."
+    },
+    {
+      "v": "n",
+      "t": "Week four, AI in suggest mode. Week five, hardening. Week six, release."
+    },
+    {
+      "v": "l",
+      "t": "That sounds like a waterfall. Data first, then model, then screens."
+    },
+    {
+      "v": "n",
+      "t": "It sounds like one, but it is not. By the end of week two there is already a crude inbox on three object types. Each later week deepens a layer that already works."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway: Build one thin slice a week, each ending in something a real user can touch."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Week one is the data spine, in the basement plant room. Four sources come in through Data Connection: the ERP, the maintenance system with its PDF reports, a sensor message queue, and the crew rostering tool. Each lands in its own datasource Project."
+    },
+    {
+      "v": "n",
+      "t": "Cleaning happens in a transform Project. The clean, one-row-per-object datasets live in an Ontology Project, and the app's workflow Project imports from there."
+    },
+    {
+      "v": "l",
+      "t": "Pipeline Builder or code? Which did they pick?"
+    },
+    {
+      "v": "n",
+      "t": "Both, piece by piece. Most cleaning is done in Pipeline Builder, because the ERP analyst can read and review it."
+    },
+    {
+      "v": "n",
+      "t": "One piece goes to a Python transform in Code Repositories: the inspection keys and a nightly asset summary. That piece needs code-level tests and is reused elsewhere."
+    },
+    {
+      "v": "n",
+      "t": "Trust is built in from day one, in four moves. First, written expectations for each source, such as: the ERP must be fresh by five a.m."
+    },
+    {
+      "v": "n",
+      "t": "Second, data expectations in the Python transform: unique work order numbers, no missing asset IDs, valid priority codes. A violation fails the build."
+    },
+    {
+      "v": "n",
+      "t": "Third, health checks on every dataset behind an object type. Fourth, incremental processing for the sensor data, which grows every minute."
+    },
+    {
+      "v": "n",
+      "t": "The exit check: a supervisor finds this morning's orders, correct, in Dataset Preview, and the team can show the lineage from ERP to clean dataset."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A duplicate work order number slips into the ERP feed. Which week-one tool stops it before it reaches the Ontology?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A data expectation in the Python transform. It fails the build, so bad rows never quietly feed the objects."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Week two moves up to the ground floor, the map, and then to the first floor, the rules and hands. The team asks the supervisors one test question for each candidate object: would you point at it?"
+    },
+    {
+      "v": "n",
+      "t": "The answer is a small vocabulary. Work Order, keyed by the ERP's unchanging work order number. Asset, with Locomotive, Railcar and Signal all implementing one interface called Maintainable, so one app and one set of actions serve all three."
+    },
+    {
+      "v": "n",
+      "t": "Defect and Inspection, linked to Asset. Crew and Depot."
+    },
+    {
+      "v": "n",
+      "t": "Crew assignment is its own object, called Assignment, with a role and planned hours, not a bare link. And axle vibration is a time series property on Asset, not an object type."
+    },
+    {
+      "v": "n",
+      "t": "Now the verbs. Assign Crew creates an Assignment, sets the status, and calls the ERP through a webhook."
+    },
+    {
+      "v": "n",
+      "t": "Defer Work Order needs a reason from a fixed list plus a comment. Escalate sets the status and notifies engineering."
+    },
+    {
+      "v": "n",
+      "t": "The rules live in submission criteria. Only supervisors of that depot may assign or defer."
+    },
+    {
+      "v": "n",
+      "t": "A safety-critical work order cannot be deferred past its due date; you must escalate instead. A crew cannot be booked beyond its shift capacity."
+    },
+    {
+      "v": "n",
+      "t": "Where a rule needs arithmetic, a TypeScript Function does it, with unit tests. One computes the crew's remaining capacity. Another computes a triage priority score from due date, safety and history, and that score sorts the inbox."
+    },
+    {
+      "v": "n",
+      "t": "Everything is built on one global branch. The team tries each action as an allowed supervisor, a supervisor from another depot and a viewer, and writes a negative test for every rule."
+    },
+    {
+      "v": "l",
+      "t": "Couldn't they just hide the Defer button for the wrong people?"
+    },
+    {
+      "v": "n",
+      "t": "Hiding a button is not a control. Submission criteria run on every submission, from every app, every API and every AI caller. A hidden button protects one screen only."
+    },
+    {
+      "v": "n",
+      "t": "Supervisors argued whether defer and reschedule were different decisions; settling it early gave one action type, not two. Decide the verbs with the users before the screen exists."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Week three is the second floor, the offices. The pattern is an inbox, built in Workshop."
+    },
+    {
+      "v": "n",
+      "t": "Picture the screen as a room. On the left, filters, defaulting to your own depot. In the middle, open work orders due within seven days, sorted by the priority score."
+    },
+    {
+      "v": "n",
+      "t": "On the right, the selected asset: status, recent defects and the vibration trend. Along the bottom, the three action buttons. When an action succeeds, the item leaves the queue."
+    },
+    {
+      "v": "n",
+      "t": "The asset detail page is configured once as an Object View, with a Quiver chart of temperatures and vibration inside it. A Carbon workspace called Depot morning triage wraps it all into one front door."
+    },
+    {
+      "v": "n",
+      "t": "From Wednesday of week three, the two beta supervisors triage for real, with the spreadsheet as a fallback. A builder sits beside them at half past five for three mornings."
+    },
+    {
+      "v": "n",
+      "t": "The team measures from the first real morning. Week three already shows about forty-five minutes per depot, and every decision captured as an action. That is proof of value before any AI is involved."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. What was the exit check for week three?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Both beta supervisors finish a whole morning's triage in the app without opening the spreadsheet, and every decision is captured as an action."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Week four climbs to the third floor, the assistants. Week three showed where time still goes: reading free-text defect notes to judge how urgent a job is. That is reading-heavy judgement, exactly where a language model helps."
+    },
+    {
+      "v": "n",
+      "t": "The AI job: for each new work order, propose a failure mode, an urgency, and a one-sentence reason. The output is a typed structure, and needs review is a valid answer."
+    },
+    {
+      "v": "l",
+      "t": "Why not a chatbot? Everyone wants a chatbot."
+    },
+    {
+      "v": "n",
+      "t": "One work order in, one structured proposal out. So the builder is AIP Logic, not a chatbot and not an agent."
+    },
+    {
+      "v": "n",
+      "t": "The model gets exactly one tool: a query of past work orders on the same asset. Its output is written through an action, so even AI edits are governed and audited."
+    },
+    {
+      "v": "n",
+      "t": "Before anyone relies on it, the team builds an eval suite in AIP Evals. Supervisors and a reliability engineer label eighty past work orders, including ambiguous ones. Each case runs five times, and the smaller of two models does just as well, so it wins on speed and cost."
+    },
+    {
+      "v": "n",
+      "t": "Automate runs the function at half past four every morning, and again when a new work order appears. In the inbox, the suggestion shows as two columns and one sentence."
+    },
+    {
+      "v": "n",
+      "t": "Supervisors still click the buttons themselves. That is suggest mode."
+    },
+    {
+      "v": "l",
+      "t": "So now the AI is the product, really."
+    },
+    {
+      "v": "n",
+      "t": "No, and this is the point of the week. The inbox, the actions and the rules already worked in week three."
+    },
+    {
+      "v": "n",
+      "t": "AI adds a column, not a new product. If your AI step forces a redesign, it came too early or does the wrong job."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Week five is hardening, at the security desk. Crew medical restrictions become a property only HR can see, and the source carries a Marking, so anything derived inherits the protection. Contractors see only their depot's work orders, through a row-level policy."
+    },
+    {
+      "v": "n",
+      "t": "A monitoring view covers the datasets, object types, actions, the Logic function and the automation. High severity is kept for two cases only: the ERP is not fresh by five, or Assign Crew starts failing."
+    },
+    {
+      "v": "n",
+      "t": "User acceptance testing by supervisors from other depots finds one bug: Defer accepted a date in the past. A test is added."
+    },
+    {
+      "v": "l",
+      "t": "While we're in there, a stakeholder wants a parts panel. Quick win?"
+    },
+    {
+      "v": "n",
+      "t": "Park it. Hardening week only reduces risk. New ideas go on the list for after go-live, so the release stays predictable."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Week six. The final proposal merges on Monday, and the first depot switches over. The spreadsheet stays read-only for one week, then it is retired."
+    },
+    {
+      "v": "n",
+      "t": "After two weeks, the product owner checks the week-zero numbers. Triage fell from about ninety minutes to about twenty-five. Safety-critical items past due without a decision fell from about fifteen percent to none."
+    },
+    {
+      "v": "n",
+      "t": "Every deferral now has a reason. AI suggestions are accepted about eighty percent of the time."
+    },
+    {
+      "v": "l",
+      "t": "Eighty percent accepted. So switch the AI to fully automatic?"
+    },
+    {
+      "v": "n",
+      "t": "Not yet. Climb the autonomy ladder slowly. After six weeks in suggest mode, one slice shows almost no overrides: cosmetic railcar defects with no safety impact."
+    },
+    {
+      "v": "n",
+      "t": "For that slice only, the function now proposes a deferral that is staged for supervisor approval. Everything safety-related stays in suggest mode."
+    },
+    {
+      "v": "n",
+      "t": "When a sister railway wants the same thing, the team packages it with Foundry DevOps and installs it through Marketplace. The ERP datasets, the depot list and the notification groups become product inputs."
+    },
+    {
+      "v": "n",
+      "t": "And the next use case, parts readiness, takes four weeks instead of six. Work Order, Asset, Crew and the Asset view already exist and are trusted. The second product costs far less than the first."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway for week six: Success is the old spreadsheet retired and the numbers moved."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: the ten-block template. Fill it in on one page before week one."
+    },
+    {
+      "v": "n",
+      "t": "One, the decision brief. Two, outcome metrics: one outcome, one process and one adoption number, each with a baseline. Three, the nouns: three to six object types users would point at."
+    },
+    {
+      "v": "n",
+      "t": "Four, the verbs and rules: each action, its parameters and its submission criteria. Five, where logic lives."
+    },
+    {
+      "v": "n",
+      "t": "Six, the data spine. Seven, the application pattern."
+    },
+    {
+      "v": "n",
+      "t": "Eight, the AI piece: optional, and never first. Nine, production: branching, tests, monitoring, permissions and owners. Ten, the week plan, one thin slice per week."
+    },
+    {
+      "v": "l",
+      "t": "Block five sounds abstract. Where does logic actually live?"
+    },
+    {
+      "v": "n",
+      "t": "One sentence each. Facts computed for every row live in the pipeline. Thresholds experts tune live in Foundry Rules."
+    },
+    {
+      "v": "n",
+      "t": "Decisions people make live in actions. Calculations live in Functions. Schedules and reactions live in Automate."
+    },
+    {
+      "v": "n",
+      "t": "Reading-heavy judgement lives in AIP Logic."
+    },
+    {
+      "v": "n",
+      "t": "Now carry it to our running story, the CVN-79 air carrier rebuild. The decision: can we brief this cost figure?"
+    },
+    {
+      "v": "n",
+      "t": "Who decides: the office that owns the figure. The verbs: Promote Fact, Apply Proposal, Hold as Lead."
+    },
+    {
+      "v": "n",
+      "t": "The next two chapters build it for real. If a block needs more than a page, you have probably scoped too much."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. In the CVN-79 rebuild, which block holds the rule that only the owning office may apply a proposal?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Block four, verbs and rules. It is a submission criterion on the Apply Proposal action, checking the user's groups. Not a prompt, and not a hidden button."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions. Answer out loud, then listen."
+    },
+    {
+      "v": "n",
+      "t": "One. Your sponsor wants to start with the AI, because that is what got the budget. What do you say?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Make the decision work and measurable first. AI adds a column, not a new product, and it needs a baseline to prove its value."
+    },
+    {
+      "v": "n",
+      "t": "Two. What justified moving cosmetic railcar defects from suggest mode to staged deferrals?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Six weeks of almost no overrides on that slice, with no safety impact. Autonomy rises only where evidence says so."
+    },
+    {
+      "v": "n",
+      "t": "Three. Which three things became product inputs for the sister railway?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The ERP datasets, the depot list and the notification groups."
+    },
+    {
+      "v": "n",
+      "t": "Four, from part two. Crew members are assigned with a role and planned hours. Link or object?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "An object, called Assignment. The relationship carries its own data, so it becomes an object-backed link, not a bare link."
+    },
+    {
+      "v": "n",
+      "t": "Five, from part one. The ERP sync succeeds every night, but no new rows arrive. Which check catches it?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A freshness check on the data's own timestamp. A green sync does not prove fresh data."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Back to the opening question. On launch day, how would you know the product worked?"
+    },
+    {
+      "v": "n",
+      "t": "Not on that day. You know when the week-zero numbers have moved and the old spreadsheet is gone, and nobody asks for it back."
+    },
+    {
+      "v": "n",
+      "t": "The recap, in the chapter's own words. Write the decision and the baseline before you build anything. Build one thin slice a week, each ending in something a real user can touch."
+    },
+    {
+      "v": "n",
+      "t": "AI adds a column, not a new product. Hardening week only reduces risk. Success is the old spreadsheet retired and the numbers moved."
+    },
+    {
+      "v": "n",
+      "t": "The second product costs far less than the first."
+    },
+    {
+      "v": "n",
+      "t": "The tables for the six-week plan are on the site, on the playbook page for chapter eight. Next, capstone two: the air carrier, from PDFs to facts."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第八部分。我们现在在大楼的楼顶，每一层都看得见。这是综合实战一，把整本书串成一次完整的建设。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能用六周规划一个真实的 Foundry 产品，并说清每周要交付什么。你还会带走一页纸的模板，拿去做自己的项目。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题：上线那天，你怎么知道这个产品真的成功了？结尾我们再说。"
+    },
+    {
+      "v": "n",
+      "t": "这一章听三件事。第一，六周计划，用细切片来做。"
+    },
+    {
+      "v": "n",
+      "t": "第二，每一段逻辑放在哪里。第三，可以反复使用的十格模板。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先认识 Harbor Line Rail。这是一家虚构的地区铁路公司。每天早上，八个车辆段的主管面对同一堆没关闭的工单。"
+    },
+    {
+      "v": "n",
+      "t": "每一张工单，他们要决定三选一：今天派班组，带理由推迟，或者升级给工程部。每个车辆段每天早上大约六十个决定。而且六点之前必须做完，因为六点要给班组开班前会。"
+    },
+    {
+      "v": "n",
+      "t": "现在他们靠 ERP 导出表、一个共享表格，再加上打电话。ERP 就是企业资源计划系统，公司的核心业务系统。我们要做的，是一个维修工单分诊应用，六周从想法走到生产。"
+    },
+    {
+      "v": "l",
+      "t": "那第一周就打开 Foundry 开始搭吧？"
+    },
+    {
+      "v": "n",
+      "t": "还不行。前面有个第零周，这一周什么都不搭。第零周只做三件事：决策简报、基线和团队。"
+    },
+    {
+      "v": "l",
+      "t": "决策简报里写什么？"
+    },
+    {
+      "v": "n",
+      "t": "一共五行。谁来决定：车辆段主管。"
+    },
+    {
+      "v": "n",
+      "t": "决定什么：派班组、推迟还是升级。要看到什么：工单、资产和它最近的缺陷、传感器趋势、班组空闲情况、库存配件。"
+    },
+    {
+      "v": "n",
+      "t": "他们做什么：三个动作，叫 Assign Crew、Defer Work Order 和 Escalate。之后发生什么：班组看到自己的任务单，ERP 被更新，推迟的工单到新日期再回到队列。"
+    },
+    {
+      "v": "n",
+      "t": "然后是基线。每个车辆段分诊大约九十分钟。"
+    },
+    {
+      "v": "n",
+      "t": "大约百分之十五的安全关键缺陷，过了到期日才第一次被看到。而且事后没人说得清，某张单为什么被推迟。"
+    },
+    {
+      "v": "n",
+      "t": "目标很简单。分诊少于三十分钟。"
+    },
+    {
+      "v": "n",
+      "t": "安全关键工单不允许在没有明确决定的情况下过期。每一次推迟都有记录在案的理由。"
+    },
+    {
+      "v": "n",
+      "t": "第零周的要点是：动手之前，先写下决策和基线。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第一个主题，简报。第二个主题是计划，用细切片来做。细切片就是一个粗糙但完整的版本，从数据一路走到真实用户能做的决定。"
+    },
+    {
+      "v": "n",
+      "t": "第一周，数据主干。第二周，Ontology 和动作。第三周，分诊收件箱进入试用。"
+    },
+    {
+      "v": "n",
+      "t": "第四周，AI 部分，只做建议模式。第五周，加固。第六周，发布。"
+    },
+    {
+      "v": "l",
+      "t": "听起来像瀑布流啊。先数据，再模型，再界面。"
+    },
+    {
+      "v": "n",
+      "t": "听着像，其实不是。第二周结束时，就已经有一个基于三个对象类型的粗糙收件箱。之后每一周，都是把已经能用的一层做深。"
+    },
+    {
+      "v": "n",
+      "t": "要点是：每周做一个细切片，每片都以真实用户能摸到的东西结束。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一周是数据主干，在地下室机房。四个数据源通过 Data Connection 接进来：ERP、带 PDF 报告的维修系统、传感器消息队列，还有排班工具。每个都落进自己的数据源 Project。"
+    },
+    {
+      "v": "n",
+      "t": "清洗在转换 Project 里做。干净的、一行对应一个对象的数据集放在 Ontology Project，应用所在的工作流 Project 从那里引用。"
+    },
+    {
+      "v": "l",
+      "t": "用 Pipeline Builder 还是写代码？他们选了哪个？"
+    },
+    {
+      "v": "n",
+      "t": "两个都用，按块来分。大部分清洗用 Pipeline Builder，因为 ERP 分析师能看懂、能审查。"
+    },
+    {
+      "v": "n",
+      "t": "有一块交给 Code Repositories 里的 Python transform：检查记录的键，和每晚的资产汇总。这一块需要代码级测试，而且别处也要复用。"
+    },
+    {
+      "v": "n",
+      "t": "信任从第一天就建进去，分四步。第一，给每个源写下期望，比如：ERP 必须在早上五点前是新的。"
+    },
+    {
+      "v": "n",
+      "t": "第二，在 Python transform 里加数据期望：工单号唯一、资产 ID 不为空、优先级代码合法。一旦违反，构建直接失败。"
+    },
+    {
+      "v": "n",
+      "t": "第三，给每个支撑对象类型的数据集加健康检查。第四，传感器数据每分钟都在长，用增量处理。"
+    },
+    {
+      "v": "n",
+      "t": "第一周的验收：主管在 Dataset Preview 里找到今天早上的工单，而且都对；团队还能展示从 ERP 到干净数据集的血缘。"
+    },
+    {
+      "v": "n",
+      "t": "停下来想一想。ERP 数据里混进了一个重复的工单号。第一周的哪个工具能在它进入 Ontology 之前拦住它？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Python transform 里的数据期望。它会让构建失败，坏数据就不会悄悄流进对象。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二周，我们先到一楼的地图，再上二楼的规则和双手。团队拿每个候选对象问主管一个问题：你会用手指着它说话吗？"
+    },
+    {
+      "v": "n",
+      "t": "结果是一套很小的词汇。Work Order，用 ERP 里不变的工单号做主键。Asset，机车、车厢和信号都实现同一个叫 Maintainable 的接口，这样一个应用、一套动作就能服务三种资产。"
+    },
+    {
+      "v": "n",
+      "t": "Defect 和 Inspection，链接到 Asset。还有 Crew 和 Depot。"
+    },
+    {
+      "v": "n",
+      "t": "有两个选择值得记住。班组指派自己是一个对象，叫 Assignment，带角色和计划工时，而不是一条光秃秃的链接。车轴振动是 Asset 上的时间序列属性，不是对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "再说动词。Assign Crew 创建一个 Assignment，改状态，再通过 webhook 调用 ERP。"
+    },
+    {
+      "v": "n",
+      "t": "Defer Work Order 必须从固定列表选理由，再写一句说明。Escalate 改状态并通知工程部。"
+    },
+    {
+      "v": "n",
+      "t": "规则放在提交条件里。只有该车辆段的主管能派单或推迟。"
+    },
+    {
+      "v": "n",
+      "t": "安全关键工单不能推迟到到期日之后，必须改用升级。班组不能超出班次容量。"
+    },
+    {
+      "v": "n",
+      "t": "规则需要算数的地方，交给带单元测试的 TypeScript Function。一个算班组剩余容量。另一个根据到期日、安全等级和历史算分诊优先级，收件箱就按这个分数排序。"
+    },
+    {
+      "v": "n",
+      "t": "所有东西都在一个全局分支上搭。团队分别用本段主管、外段主管和只读用户去试每个动作，并为每条规则写一个反向测试。然后提案经过审查再合并。"
+    },
+    {
+      "v": "l",
+      "t": "直接把推迟按钮对不该用的人隐藏掉，不就行了？"
+    },
+    {
+      "v": "n",
+      "t": "隐藏按钮不是管控。提交条件在每一次提交时都会运行，不管来自哪个应用、哪个 API、哪个 AI。隐藏按钮只保护了一个界面。"
+    },
+    {
+      "v": "n",
+      "t": "主管们争论推迟和改期是不是两个不同的决定，早点定下来，就只有一个动作类型，而不是两个。先和用户定好动词，再做界面。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三周在三楼的办公室。名词和动词都齐了，应用几乎自己就设计出来了。模式是收件箱，用 Workshop 来做。"
+    },
+    {
+      "v": "n",
+      "t": "把屏幕想成一个房间。左边是筛选，默认是你自己的车辆段。中间是七天内到期的未关闭工单，按优先级分数排序。"
+    },
+    {
+      "v": "n",
+      "t": "右边是选中的资产：状态、最近的缺陷和振动趋势。底部是三个动作按钮。动作成功后，这张单就离开队列。"
+    },
+    {
+      "v": "n",
+      "t": "资产详情页用 Object View 配一次就好，里面嵌一个 Quiver 的温度和振动图。再用一个叫 Depot morning triage 的 Carbon 工作区，把这些包成一个正门。"
+    },
+    {
+      "v": "n",
+      "t": "从第三周的星期三开始，两位试用主管用它做真实分诊，表格只当备份。连续三个早上，五点半就有一个建设者坐在旁边。"
+    },
+    {
+      "v": "n",
+      "t": "团队从第一个真实的早上就开始计量。第三周就已经降到每个车辆段大约四十五分钟，而且每个决定都以动作的形式记录下来。这是在任何 AI 出现之前的价值证明。"
+    },
+    {
+      "v": "n",
+      "t": "停下来想一想。第三周的验收标准是什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "两位试用主管不打开表格，就在应用里完成一整个早上的分诊，而且每个决定都以动作记录。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第四周上到四楼，助手们的楼层。第三周暴露了时间还花在哪：读自由文本的缺陷描述和技术员备注，判断有多急。这是重阅读的判断，正是语言模型擅长帮忙的地方。"
+    },
+    {
+      "v": "n",
+      "t": "AI 的任务是：每张新工单，提出一个故障模式、一个紧急程度和一句理由。输出是有类型的结构，而且需要复核本身就是一个合法答案。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不用聊天机器人？大家都想要聊天机器人。"
+    },
+    {
+      "v": "n",
+      "t": "一张工单进，一个结构化建议出。所以用 AIP Logic，不用聊天机器人，也不用智能体。"
+    },
+    {
+      "v": "n",
+      "t": "模型只拿到一个工具：查询同一资产过去的工单。它的输出通过一个动作写回，所以连 AI 的修改也受治理、有审计。"
+    },
+    {
+      "v": "n",
+      "t": "在有人依赖它之前，团队先在 AIP Evals 里建评估套件。主管和一位可靠性工程师标注了八十张历史工单，包括模棱两可的。每个用例跑五次，两个模型里小的那个效果一样好，于是凭速度和成本胜出。"
+    },
+    {
+      "v": "n",
+      "t": "Automate 每天早上四点半跑这个函数，有新工单出现时也跑。在收件箱里，建议显示为两列加一句话。"
+    },
+    {
+      "v": "n",
+      "t": "按钮仍然由主管自己点。这就是建议模式。"
+    },
+    {
+      "v": "l",
+      "t": "那现在 AI 其实就是这个产品了吧。"
+    },
+    {
+      "v": "n",
+      "t": "不是，这正是这一周的重点。收件箱、动作和规则在第三周就已经能用了。"
+    },
+    {
+      "v": "n",
+      "t": "AI 加的是一列，不是一个新产品。如果你的 AI 步骤逼你重做应用，说明它来得太早，或者干错了活。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第五周是加固，在安保台。班组的医疗限制变成只有人事能看的属性，源数据带一个 Marking，所以下游派生的一切都继承这个保护。外包人员通过行级策略，只能看到自己车辆段的工单。"
+    },
+    {
+      "v": "n",
+      "t": "一个 monitoring view 覆盖数据集、对象类型、动作、Logic 函数和自动化。高严重级别只留给两种情况：ERP 五点前没更新，或者 Assign Crew 开始失败。"
+    },
+    {
+      "v": "n",
+      "t": "其他车辆段的主管做用户验收测试，发现一个 bug：推迟居然接受过去的日期。于是加了一个测试。"
+    },
+    {
+      "v": "l",
+      "t": "既然都在弄，有个领导想加个配件面板，顺手做了？"
+    },
+    {
+      "v": "n",
+      "t": "放一边。加固周只降低风险。新想法进上线后的清单，这样发布才可预期。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第六周。最后一个提案星期一合并，第一个车辆段切换过来。旧表格只读保留一周，然后退役。"
+    },
+    {
+      "v": "n",
+      "t": "两周后，产品负责人对照第零周的数字。分诊从大约九十分钟降到大约二十五分钟。没有决定就过期的安全关键工单，从大约百分之十五降到零。"
+    },
+    {
+      "v": "n",
+      "t": "每次推迟都有理由。AI 建议大约八成被采纳。"
+    },
+    {
+      "v": "l",
+      "t": "八成都被采纳了，那干脆让 AI 全自动？"
+    },
+    {
+      "v": "n",
+      "t": "还不行。自主权的阶梯要慢慢爬。建议模式跑了六周后，有一个切片几乎没人推翻：对安全没有影响的车厢外观缺陷。"
+    },
+    {
+      "v": "n",
+      "t": "只针对这一片，函数现在会提出推迟，并暂存等主管批准。凡是和安全有关的，仍然只做建议。"
+    },
+    {
+      "v": "n",
+      "t": "一家兄弟铁路公司也想要同样的东西，团队就用 Foundry DevOps 打包，通过 Marketplace 安装。ERP 数据集、车辆段清单和通知组，成为产品的输入。"
+    },
+    {
+      "v": "n",
+      "t": "下一个用例，配件就绪，只用四周而不是六周。Work Order、Asset、Crew 和资产视图都已经存在，而且大家信任。第二个产品比第一个便宜得多。"
+    },
+    {
+      "v": "n",
+      "t": "第六周的要点是：成功就是旧表格退役，数字真的动了。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "这是第二个主题。第三个主题是十格模板。"
+    },
+    {
+      "v": "n",
+      "t": "第一周之前，在一页纸上填好。十格，按顺序。"
+    },
+    {
+      "v": "n",
+      "t": "一，决策简报。二，结果指标：一个结果指标、一个过程指标、一个采用指标，每个都有基线。三，名词：三到六个用户会指着说的对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "四，动词和规则：每个动作、它的参数和提交条件。五，逻辑放在哪里。"
+    },
+    {
+      "v": "n",
+      "t": "六，数据主干。七，应用模式。"
+    },
+    {
+      "v": "n",
+      "t": "八，AI 部分：可选，而且永远不排第一。九，生产：分支、测试、监控、权限和负责人。十，周计划，每周一个细切片。"
+    },
+    {
+      "v": "l",
+      "t": "第五格听着有点抽象。逻辑到底放哪儿？"
+    },
+    {
+      "v": "n",
+      "t": "每样一句话。每一行都要算的事实，放在管道里。专家要调的阈值，放在 Foundry Rules。"
+    },
+    {
+      "v": "n",
+      "t": "人做的决定，放在动作里。计算放在 Function。定时和响应放在 Automate。"
+    },
+    {
+      "v": "n",
+      "t": "重阅读的判断放在 AIP Logic。"
+    },
+    {
+      "v": "n",
+      "t": "现在把它带到我们的主线故事，CVN-79 航母成本项目的重建。决策是：这个成本数字能不能上简报？"
+    },
+    {
+      "v": "n",
+      "t": "谁来决定：拥有这个数字的办公室。动词是：Promote Fact、Apply Proposal、Hold as Lead。"
+    },
+    {
+      "v": "n",
+      "t": "接下来两章会真的把它搭出来。如果某一格一页纸写不下，多半是范围定大了。"
+    },
+    {
+      "v": "n",
+      "t": "停下来想一想。在 CVN-79 重建里，只有拥有方办公室才能应用提案，这条规则属于哪一格？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "第四格，动词和规则。它是 Apply Proposal 动作上的提交条件，检查用户所在的组。不是提示词，也不是隐藏按钮。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回顾时间。五个问题。先大声回答，再听答案。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。出资方想先做 AI，因为预算就是冲着 AI 批的。你怎么说？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "先让决策跑通、能计量。AI 加的是一列，不是一个新产品，而且它需要基线来证明价值。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。凭什么把车厢外观缺陷从建议模式提升到暂存推迟？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "六周里这一片几乎没人推翻，而且不涉及安全。自主权只在有证据的地方提升。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。给兄弟铁路公司打包时，哪三样东西成了产品输入？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "ERP 数据集、车辆段清单和通知组。其他一切都装在产品里面。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第二部分。班组成员被指派时带有角色和计划工时。用链接还是对象？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "用对象，叫 Assignment。这个关系自己带数据，所以做成对象支撑的链接，而不是光秃秃的链接。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第一部分。ERP 每晚同步都成功，但其实没有新数据进来。哪个检查能抓到？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "基于数据自身时间戳的新鲜度检查。同步是绿的，不代表数据是新的。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头的问题。上线那天，你怎么知道产品成功了？"
+    },
+    {
+      "v": "n",
+      "t": "那天其实还不知道。要等第零周的数字真的动了，旧表格没了，也没人要它回来，你才知道。"
+    },
+    {
+      "v": "n",
+      "t": "用本章自己的话回顾一遍。动手之前，先写下决策和基线。每周做一个细切片，每片都以真实用户能摸到的东西结束。"
+    },
+    {
+      "v": "n",
+      "t": "AI 加的是一列，不是一个新产品。加固周只降低风险。成功就是旧表格退役，数字真的动了。"
+    },
+    {
+      "v": "n",
+      "t": "第二个产品比第一个便宜得多。"
+    },
+    {
+      "v": "n",
+      "t": "六周计划的表格在网站上，在第八章的 playbook 页面。下一章是综合实战二：航母项目，从 PDF 到事实。"
+    }
+  ]
+}

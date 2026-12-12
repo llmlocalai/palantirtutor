@@ -1,0 +1,548 @@
+{
+  "id": "03-L",
+  "part": "a3",
+  "order": 23,
+  "kind": "labs",
+  "title": {
+    "en": "Logic labs talked through",
+    "zh": "逻辑实验，边听边讲"
+  },
+  "covers": [
+    "labs:a3"
+  ],
+  "companion": "/quest/a3/",
+  "en": [
+    {
+      "v": "n",
+      "t": "These are the Act Three labs, talked through before you do them. We are on the first floor, in the workshop of verbs."
+    },
+    {
+      "v": "n",
+      "t": "The city has nouns, but nobody can change anything yet. Your job in these labs is to give the evidence product its first verbs."
+    },
+    {
+      "v": "n",
+      "t": "By the end of this track you will know what you are building in three labs, why, what done looks like, and what usually goes wrong."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. You change one condition on an action this morning, and now every person it was meant for is rejected. What is the first thing you read?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three labs. First, two action types: Promote Fact and Dispute Fact."
+    },
+    {
+      "v": "n",
+      "t": "Second, a tested function that finds open gaps and checks a figure. Third, an automation that sends a reminder."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab one, about seventy-five minutes. Promote and Dispute Fact action types. Why start here?"
+    },
+    {
+      "v": "n",
+      "t": "Because this is the human decision step that every later agent in the air carrier build will feed. Agents will propose; a reviewer will promote, through this very action."
+    },
+    {
+      "v": "n",
+      "t": "You start with a pen, not a mouse. Write each decision as a verb sentence: who decides, about which object, and what changes. For Promote Fact: a reviewer moves a Candidate fact to Promoted, and the fact records who promoted it and why."
+    },
+    {
+      "v": "n",
+      "t": "Then you open Ontology Manager on a branch, choose Action types, then New action type, and build Promote Fact. Its rule modifies three properties: the status, the promoted by field, and the promoted reason."
+    },
+    {
+      "v": "n",
+      "t": "Two parameter choices matter. The reason is required, because a promotion without a reason is useless months later. And the Fact parameter defaults to the current object, so a reviewer cannot promote the wrong fact by accident."
+    },
+    {
+      "v": "n",
+      "t": "Next, the Security and Submission Criteria tab. Two conditions: the status must be Candidate, and the user must belong to the reviewer group. Each gets its own failure message, written for a human."
+    },
+    {
+      "v": "n",
+      "t": "Then you build Dispute Fact the same way, but its reason is a multiple-choice list, not free text. Disputes need categories you can count later."
+    },
+    {
+      "v": "n",
+      "t": "Finally, test runs. Try one on a Candidate fact and one on an already Promoted fact. Then merge your branch and apply the action once, for real, from Object Explorer."
+    },
+    {
+      "v": "n",
+      "t": "What does done look like? Three checks. Promoting an already Promoted fact is blocked with your failure message."
+    },
+    {
+      "v": "n",
+      "t": "A user outside the reviewer group cannot submit, checked with a test run or a colleague. And after one real submission, the Fact shows the new status, the user and the reason."
+    },
+    {
+      "v": "l",
+      "t": "What usually goes wrong here?"
+    },
+    {
+      "v": "n",
+      "t": "Two famous mistakes, both from the on-call incidents on the site. The first is the operator. A user's group IDs are a list, because a person belongs to many groups."
+    },
+    {
+      "v": "n",
+      "t": "If your condition says group IDs is Reviewers, the platform compares a whole list to one value, and it fails for everyone. The condition you want is includes."
+    },
+    {
+      "v": "n",
+      "t": "The second is the NOT condition. Never write: user's groups do not include Outside Vendors."
+    },
+    {
+      "v": "n",
+      "t": "A scoped token, like the one an outside app uses, may not carry the group attribute at all, and then every NOT passes. Always write who is allowed, never who is blocked."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Your Promote Fact rejects every reviewer, including people you know are in the group. What do you check first?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "The condition operator. Group membership is a list, so the condition needs includes, not is. Then confirm the fix with a test run using a reviewer's values."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway for lab one. Write access rules as who is allowed, never who is blocked."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab two, about two hours. A tested function: open gaps and a number check."
+    },
+    {
+      "v": "n",
+      "t": "This lab writes logic as code, where it belongs. If you have no Gap and Office object types yet, make tiny ones on a branch from a hand-made dataset: five gaps, two offices."
+    },
+    {
+      "v": "n",
+      "t": "Small is fine. The point is the function."
+    },
+    {
+      "v": "n",
+      "t": "Create a functions repository in Python or TypeScript version two, and import the Fact, Gap and Office object types."
+    },
+    {
+      "v": "n",
+      "t": "The first function, open gaps for office, takes an office and returns a set of objects. Filter inside the object set, not in a loop. The backend should do the heavy lifting, not your code loading everything into memory."
+    },
+    {
+      "v": "n",
+      "t": "The second function, check figure, takes a value and a fact, and says match or mismatch, using exact decimal comparison. Here is the acceptance test, and it is worth hearing slowly."
+    },
+    {
+      "v": "n",
+      "t": "Thirteen thousand four hundred and nine point nine seven zero must equal thirteen thousand four hundred and nine point nine seven. But it must not equal thirteen thousand four hundred and nine point nine."
+    },
+    {
+      "v": "l",
+      "t": "Why so fussy about one trailing zero?"
+    },
+    {
+      "v": "n",
+      "t": "Because budget figures are printed to a fixed number of places, and a ten-thousand-dollar difference can hide in the last digit. This function is what keeps language models from doing arithmetic later in the book. They draft sentences; code checks the numbers."
+    },
+    {
+      "v": "n",
+      "t": "Then the tests. Write unit tests for both functions, including an empty office and a rounding edge case."
+    },
+    {
+      "v": "n",
+      "t": "Then break the comparison on purpose, and make sure a test fails. A test that cannot fail proves nothing."
+    },
+    {
+      "v": "n",
+      "t": "Finally run both in Live Preview with real objects, then commit, tag and release a version. Done means: the tests pass, one fails when you break the logic, the decimal cases behave, and the released version runs from Live Preview."
+    },
+    {
+      "v": "n",
+      "t": "The evidence you paste: the repository path, the version number, the test names, and one Live Preview result with its run time."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Your check figure function previews perfectly. Does that prove it is right?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "No. A preview proves the code runs. Your numeric acceptance checks, the trailing zero and the point nine case, prove it is right."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway for lab two. Keep exact arithmetic in code, and prove it with a test that can fail."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab three, about forty-five minutes. Automate a stale-gap reminder."
+    },
+    {
+      "v": "n",
+      "t": "Some logic should run without anyone clicking. Here, an Office gets a notification when one of its Gaps has been open too long."
+    },
+    {
+      "v": "n",
+      "t": "Before you open Automate, write the four-line plan the docs ask for: the purpose, the data scope, the identity it runs as, and the impact of each effect."
+    },
+    {
+      "v": "n",
+      "t": "Then start a new automation with a daily time condition, over the set of open Gaps older than your threshold. Add a notification effect, to yourself first, with a heading and a message, and check the preview. Practice advice: start with a notification before you let any automation change data."
+    },
+    {
+      "v": "n",
+      "t": "Read the summary sentence Automate writes for you. Then create the automation with an owner and an expiry date. To test it, make one Gap older than the threshold in your test data and wait for the notification."
+    },
+    {
+      "v": "n",
+      "t": "Done means three things. It fires once for the old Gap and not for new ones."
+    },
+    {
+      "v": "n",
+      "t": "It has an owner, an expiry and the written plan. And the notification arrives in Notifications."
+    },
+    {
+      "v": "l",
+      "t": "And later, when I want the automation to actually change something?"
+    },
+    {
+      "v": "n",
+      "t": "Then remember the third on-call incident. An automation ran its Logic function three hundred times and changed nothing, because executing a function directly only proposes edits. When the result must change objects, the automation submits a function-backed action."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway for lab three. Start with a notification, and change data only through an action."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "A short recall. Question one. Which tab holds the conditions that block Promote Fact for the wrong people?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Security and Submission Criteria, in the action type's configuration in Ontology Manager."
+    },
+    {
+      "v": "n",
+      "t": "Question two, from Part Two. Your Fact object type needs a primary key. What two properties must the key have?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Unique and stable. Links and user edits attach to it."
+    },
+    {
+      "v": "n",
+      "t": "Question three. A colleague hides the Promote button in Workshop for non-reviewers and removes the group condition. Safe?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "No. Hiding a button is not enforcement. Only submission criteria hold wherever the action is called."
+    },
+    {
+      "v": "n",
+      "t": "And the opening question. After one change, an action rejects everyone it was meant for. Read the condition operator first: group membership is a list and needs includes."
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more. Write access rules as who is allowed, never who is blocked."
+    },
+    {
+      "v": "n",
+      "t": "Keep exact arithmetic in code, and prove it with a test that can fail. Start with a notification, and change data only through an action."
+    },
+    {
+      "v": "n",
+      "t": "The steps, acceptance checks and evidence boxes are on the site, on the Act 3 quest page, and the incidents are on the on-call page. Then come back for the recall round."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "这是第三幕的实验，在你动手之前先边听边讲一遍。我们在二楼，在“动词工坊”里。"
+    },
+    {
+      "v": "n",
+      "t": "城市里已经有了名词，但还没有人能改变任何东西。这几个实验的任务，就是给证据产品装上第一批动词。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一轨，你会知道三个实验分别要做什么、为什么做、做完是什么样子，以及通常会在哪里出错。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。今天上午你改了一个动作上的一个条件，结果它本该服务的每一个人都被拒绝了。你第一件要看的是什么？"
+    },
+    {
+      "v": "n",
+      "t": "请留意三个实验。第一，两个动作类型：Promote Fact 和 Dispute Fact。"
+    },
+    {
+      "v": "n",
+      "t": "第二，一个经过测试的函数，用来找未关闭的缺口、核对一个数字。第三，一个发提醒的自动化。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验一，大约七十五分钟。Promote Fact 和 Dispute Fact 两个动作类型。为什么从这里开始？"
+    },
+    {
+      "v": "n",
+      "t": "因为在航母项目里，后面出场的每一个智能体，最终都要把结果交到这个人工决策步骤上。智能体负责提出建议；审阅人通过的正是这个动作，来完成晋升。"
+    },
+    {
+      "v": "n",
+      "t": "先拿起笔，而不是鼠标。把每个决策写成一句动词句：谁来决定，针对哪个对象，改变什么。拿 Promote Fact 来说：审阅人把一个候选状态的事实变成已晋升，并且这个事实要记下是谁晋升的、为什么。"
+    },
+    {
+      "v": "n",
+      "t": "然后在分支上打开 Ontology Manager，选 Action types，再选 New action type，建出 Promote Fact。它的规则修改三个属性：状态、晋升人、晋升理由。"
+    },
+    {
+      "v": "n",
+      "t": "有两个参数选择很关键。理由必须填，因为没有理由的晋升，几个月后毫无用处。Fact 参数默认取当前对象，这样审阅人不会不小心晋升错事实。"
+    },
+    {
+      "v": "n",
+      "t": "接着是 Security and Submission Criteria 页签。两个条件：状态必须是候选，用户必须属于审阅人组。每个条件配一条自己的失败提示，要写给人看。"
+    },
+    {
+      "v": "n",
+      "t": "然后用同样方式建 Dispute Fact，不过它的理由是多选列表，而不是自由文本。争议需要分类，日后才能统计。"
+    },
+    {
+      "v": "n",
+      "t": "最后做测试运行。拿一个候选事实试一次，再拿一个已晋升的事实试一次。然后合并分支，在 Object Explorer 里真正执行一次这个动作。"
+    },
+    {
+      "v": "n",
+      "t": "做完是什么样子？三条检查。对已晋升的事实再次晋升，会被你写的失败提示拦下。"
+    },
+    {
+      "v": "n",
+      "t": "审阅人组以外的用户无法提交，可以用测试运行或请同事来验证。真实提交一次之后，这个 Fact 会显示新的状态、操作人和理由。"
+    },
+    {
+      "v": "l",
+      "t": "这里通常会在哪儿出错？"
+    },
+    {
+      "v": "n",
+      "t": "有两个出名的错误，都来自网站上的值班事故。第一个是运算符。用户的组 ID 是一个列表，因为一个人属于很多组。"
+    },
+    {
+      "v": "n",
+      "t": "如果你的条件写的是“组 ID 等于审阅人组”，平台就会拿一整个列表去和一个值比较，结果对所有人都不成立。你要的条件是“包含”。"
+    },
+    {
+      "v": "n",
+      "t": "第二个是“非”条件。千万别写“用户的组不包含外部供应商”。"
+    },
+    {
+      "v": "n",
+      "t": "作用域受限的令牌，比如外部应用使用的那种，可能根本不带组属性，那样一来，每个“非”条件都会放行。永远写“谁被允许”，不要写“谁被拦住”。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。你的 Promote Fact 拒绝了每一位审阅人，包括你确定在组里的人。你先查什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "查条件运算符。组成员身份是一个列表，所以条件要用“包含”，而不是“等于”。改完后用一位审阅人的值做一次测试运行来确认。"
+    },
+    {
+      "v": "n",
+      "t": "实验一的要点是：写访问规则时，写“谁被允许”，永远不要写“谁被拦住”。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验二，大约两个小时。一个经过测试的函数：未关闭的缺口，以及数字核对。"
+    },
+    {
+      "v": "n",
+      "t": "这个实验把逻辑写成代码，放在它该在的地方。如果你还没有 Gap 和 Office 对象类型，就在分支上用一份手工数据集建两个小的：五个缺口，两个办公室。小一点没关系，重点是函数。"
+    },
+    {
+      "v": "n",
+      "t": "用 Python 或 TypeScript 第二版建一个函数仓库，导入 Fact、Gap 和 Office 三个对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "第一个函数，按办公室查未关闭缺口：输入一个办公室，返回一组对象。要在对象集合里筛选，不要写循环。重活应该交给后端，而不是让你的代码把所有东西都加载进内存。"
+    },
+    {
+      "v": "n",
+      "t": "第二个函数，数字核对：输入一个数值和一个事实，返回“一致”或“不一致”，用精确的小数比较。验收标准值得慢慢听一遍。"
+    },
+    {
+      "v": "n",
+      "t": "一万三千四百零九点九七零，必须等于一万三千四百零九点九七。但它不能等于一万三千四百零九点九。"
+    },
+    {
+      "v": "l",
+      "t": "为什么对末尾一个零这么较真？"
+    },
+    {
+      "v": "n",
+      "t": "因为预算数字印刷时保留固定的位数，一万美元的差别可能就藏在最后一位。正是这个函数，让本书后面出场的大模型不用自己做算术。它们负责写句子，代码负责核数字。"
+    },
+    {
+      "v": "n",
+      "t": "然后写测试。给两个函数都写单元测试，包括一个没有缺口的办公室，和一个舍入的边界情况。"
+    },
+    {
+      "v": "n",
+      "t": "再故意把比较逻辑改坏，确认有测试会失败。一个不可能失败的测试，什么也证明不了。"
+    },
+    {
+      "v": "n",
+      "t": "最后在 Live Preview 里用真实对象跑一遍两个函数，然后提交、打标签、发布一个版本。做完的标准是：测试全部通过，故意改坏时会有测试失败，小数的几种情况表现正确，发布的版本能在 Live Preview 里运行。"
+    },
+    {
+      "v": "n",
+      "t": "你要贴出的证据：仓库路径、版本号、测试名称，以及一次 Live Preview 的结果和运行时间。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。你的数字核对函数预览起来完美无缺。这能证明它是对的吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "不能。预览只证明代码能跑。证明它对的，是你的数字验收用例，也就是末尾那个零，和点九那个情况。"
+    },
+    {
+      "v": "n",
+      "t": "实验二的要点是：精确算术留在代码里，并用一个会失败的测试来证明它。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验三，大约四十五分钟。用自动化提醒积压的缺口。"
+    },
+    {
+      "v": "n",
+      "t": "有些逻辑应该在没人点按钮时自己运行。这里的场景是：某个办公室的缺口拖得太久，就给这个办公室发一条通知。"
+    },
+    {
+      "v": "n",
+      "t": "打开 Automate 之前，先写出文档要求的四行计划：用途、数据范围、以什么身份执行，以及每个效果的影响。"
+    },
+    {
+      "v": "n",
+      "t": "然后新建一个自动化，用每天一次的时间条件，作用在“超过阈值的未关闭缺口”这组对象上。加一个通知效果，先发给你自己，写好标题和正文，再看看预览。实践建议：在允许任何自动化修改数据之前，先从通知做起。"
+    },
+    {
+      "v": "n",
+      "t": "读一读 Automate 替你生成的那句摘要。然后创建这个自动化，指定负责人和到期日。测试时，在测试数据里把一个缺口改得超过阈值，等通知到来。"
+    },
+    {
+      "v": "n",
+      "t": "做完的标准有三条。它只对那个老缺口触发一次，对新缺口不触发。"
+    },
+    {
+      "v": "n",
+      "t": "它有负责人、有到期日，也有写好的计划。通知会出现在 Notifications 里。"
+    },
+    {
+      "v": "l",
+      "t": "那以后我想让自动化真正改点什么呢？"
+    },
+    {
+      "v": "n",
+      "t": "那就记住第三个值班事故。一个自动化把它的 Logic 函数跑了三百次，什么都没改，因为直接执行函数只会提出修改建议。结果必须改对象时，就让自动化去提交一个函数驱动的动作。"
+    },
+    {
+      "v": "n",
+      "t": "实验三的要点是：先从通知做起，修改数据只走动作。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "一个简短的回顾。第一题。拦住“错的人”执行 Promote Fact 的那些条件，放在哪个页签里？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Security and Submission Criteria 页签，就在 Ontology Manager 里这个动作类型的配置中。"
+    },
+    {
+      "v": "n",
+      "t": "第二题，来自第二部分。你的 Fact 对象类型需要一个主键。这个主键必须具备哪两个特点？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "唯一，而且稳定。链接和用户修改都挂在它上面。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。一位同事在 Workshop 里对非审阅人隐藏了 Promote 按钮，然后删掉了组条件。安全吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "不安全。藏按钮不等于管控。只有提交条件在动作被调用的任何地方都成立。"
+    },
+    {
+      "v": "n",
+      "t": "再回到开头的问题。改了一个地方之后，动作拒绝了所有本该服务的人。先看条件运算符：组成员身份是一个列表，要用“包含”。"
+    },
+    {
+      "v": "n",
+      "t": "三个要点再说一遍。写访问规则时，写“谁被允许”，永远不要写“谁被拦住”。"
+    },
+    {
+      "v": "n",
+      "t": "精确算术留在代码里，并用一个会失败的测试来证明它。先从通知做起，修改数据只走动作。"
+    },
+    {
+      "v": "n",
+      "t": "具体步骤、验收检查和证据框，都在网站的第三幕任务页上，几个事故在值班页上。做完再回来听回顾环节。"
+    }
+  ]
+}

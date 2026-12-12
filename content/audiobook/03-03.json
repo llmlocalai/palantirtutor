@@ -1,0 +1,736 @@
+{
+  "id": "03-03",
+  "part": "a3",
+  "order": 22,
+  "kind": "boss",
+  "title": {
+    "en": "Boss story: insurance claims",
+    "zh": "Boss 战：保险理赔"
+  },
+  "covers": [
+    "uc:insurance-claims"
+  ],
+  "companion": "/usecases/insurance-claims/",
+  "en": [
+    {
+      "v": "n",
+      "t": "This is a boss story. We leave the classroom on the first floor and walk a whole build from the basement up, with one company and one problem."
+    },
+    {
+      "v": "n",
+      "t": "The verbs you learned in this part, actions, criteria, functions and automations, are the heroes. The language model plays a supporting role."
+    },
+    {
+      "v": "n",
+      "t": "By the end you can explain how an insurer turns a pile of claim documents into fast, governed decisions, and point to the exact place where a human signs off."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. An AI drafts a decision to pay a claim. What turns that draft into a real payment, and who is allowed to do it?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the problem and the data: what arrives and where it lands."
+    },
+    {
+      "v": "n",
+      "t": "Second, the model and the verbs: the objects, the actions and the authority limits. Third, the loop: triage, the adjuster's inbox, and how the team measures the AI over time."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea: the problem. Meridian Mutual is a fictional insurer that receives about three thousand property and auto claims a week."
+    },
+    {
+      "v": "n",
+      "t": "The first notice of loss arrives in every shape: web forms, phone notes, emails, and attachments. Repair estimates, police reports, photos."
+    },
+    {
+      "v": "n",
+      "t": "Three things hurt. First, adjusters spend the first hours of each claim reading documents and re-keying facts into the claims system."
+    },
+    {
+      "v": "n",
+      "t": "Second, simple claims wait in the same queue as complex ones. Third, fraud signals are scattered across documents, prior claims and outside data."
+    },
+    {
+      "v": "n",
+      "t": "So customers wait days for a first decision, and the cost of handling each claim keeps rising."
+    },
+    {
+      "v": "l",
+      "t": "Sounds like they need a chatbot that reads the documents."
+    },
+    {
+      "v": "n",
+      "t": "That is the reflex, and it skips three floors of the building. Remember the order: decisions first, then the data they need, then the objects, then the verbs, and only then the AI. Let's go floor by floor."
+    },
+    {
+      "v": "n",
+      "t": "In the basement plant room, four kinds of data come in. Claims, policies, coverage and payments come from the claims and policy administration systems through Data Connection."
+    },
+    {
+      "v": "n",
+      "t": "Prior claims and fraud indicators come from industry databases. The repair shop network and its rates come from vendor management."
+    },
+    {
+      "v": "n",
+      "t": "The fourth kind is different: the claim documents and photos themselves. They land in a media set, a collection of files with a common schema. And here the build uses AIP Document Intelligence."
+    },
+    {
+      "v": "n",
+      "t": "Document Intelligence compares extraction strategies on sample estimates and police reports. It measures quality and token cost for each, and the team deploys the best one to extract fields at scale. They choose by evidence, not by habit."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why land the raw claims data as it is, instead of cleaning it in the source system first?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because every transformation done inside the platform is versioned and traceable. If a figure is ever disputed, you can show exactly how it was derived."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. Start from the decision, land the data as evidence, and let documents become fields before any model judges them."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first idea. Here is the second: the model and the verbs."
+    },
+    {
+      "v": "n",
+      "t": "On the ground floor, the team designs six object types. A Claim, with its loss date, type, reserve, triage segment and fraud score. A Policy, with coverage, deductible and limits."
+    },
+    {
+      "v": "n",
+      "t": "A Claimant, with prior claims count. A Document, with its type, extracted fields and a confidence score. An Adjuster, with skills, an authority limit and open claims."
+    },
+    {
+      "v": "n",
+      "t": "And a sixth, which is the clever one: a Decision Draft, with a recommendation, a rationale and a status, linked to its Claim."
+    },
+    {
+      "v": "l",
+      "t": "Why make the draft its own object? Couldn't the AI just set the claim's status?"
+    },
+    {
+      "v": "n",
+      "t": "Because a draft is a proposal, and proposals need their own life. A Decision Draft can be approved, edited and approved, or rejected."
+    },
+    {
+      "v": "n",
+      "t": "Each of those is a verb. If the AI wrote straight onto the claim, there would be no proposal to review and no record of what the AI suggested versus what a person decided."
+    },
+    {
+      "v": "n",
+      "t": "Now the first floor, the verbs. On the Claim there are three actions: Fast-track approve, Assign adjuster, and Refer to the special investigations unit, called SIU."
+    },
+    {
+      "v": "n",
+      "t": "On the Document, one action: Confirm extraction. On the Decision Draft, three: Approve decision, Edit and approve, and Reject draft."
+    },
+    {
+      "v": "n",
+      "t": "Notice the names. Every one is a business verb, the way an adjuster would say it. No generic Edit claim with twenty fields."
+    },
+    {
+      "v": "n",
+      "t": "Confirm extraction deserves a word. Each Document carries a confidence score for what was extracted."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice: let a person confirm the fields that matter before the triage leans on them. That small verb keeps the machine reading honest, and it leaves a record of who checked what."
+    },
+    {
+      "v": "n",
+      "t": "And here is where authority lives. Submission criteria enforce each adjuster's authority limit."
+    },
+    {
+      "v": "n",
+      "t": "An adjuster with a limit of, say, twenty-five thousand dollars simply cannot submit Approve decision on a larger claim. The failure message tells her why."
+    },
+    {
+      "v": "l",
+      "t": "Couldn't they just hide the approve button for big claims in the inbox app?"
+    },
+    {
+      "v": "n",
+      "t": "That is the trap from the start of this part. Hiding a button is not enforcement."
+    },
+    {
+      "v": "n",
+      "t": "The same action can be called from another app, the API or an agent. The limit must live in the submission criteria, so it holds everywhere."
+    },
+    {
+      "v": "n",
+      "t": "Let's connect this to the air carrier rebuild. There, a Proposal object plays the role of the Decision Draft. Agents may create proposals, and only the owning role applies them, through an action with submission criteria on group membership."
+    },
+    {
+      "v": "n",
+      "t": "The original build had a demo moment: a user from one office was refused a lead owned by a different office. In Foundry, you reproduce that refusal as a test on day one: the same user must be refused one proposal and allowed the other, by the platform, not by the page."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Where should the rule live that only senior adjusters may approve claims above their authority limit?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "In the submission criteria of the approve actions, checking the adjuster's group and authority limit against the claim amount. Then it holds in Workshop, in the API and for any agent."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. The AI drafts; an adjuster's action, gated by authority limits, decides."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: the loop."
+    },
+    {
+      "v": "n",
+      "t": "Triage is an AIP Logic function. It reads the extracted facts, checks coverage against the policy, combines a fraud model's score, and assigns a triage segment: fast-track, standard, complex, or SIU. It also writes a rationale, citing the policy and the documents."
+    },
+    {
+      "v": "n",
+      "t": "Notice what the function returns: a typed result and a Decision Draft. Not a payment. The arithmetic and the fraud score come from code and a model; the language model reads, interprets and drafts."
+    },
+    {
+      "v": "l",
+      "t": "But the Logic function only reads what the adjuster is allowed to see. So whatever it writes is safe, right?"
+    },
+    {
+      "v": "n",
+      "t": "Not quite. Row and column controls filter what the model can read on a user's behalf, but the docs call that read-time enforcement only."
+    },
+    {
+      "v": "n",
+      "t": "Those controls do not govern what the model writes. That is one more reason a person approves every consequential draft."
+    },
+    {
+      "v": "n",
+      "t": "Then the second floor: the adjuster's inbox, built in Workshop. Each adjuster sees claims routed to their skills, with the extracted facts, document previews, the AI's decision draft, and buttons that submit Approve, or Edit and approve."
+    },
+    {
+      "v": "l",
+      "t": "So the fast-track claims are approved by the AI on its own?"
+    },
+    {
+      "v": "n",
+      "t": "No. The fast-track segment gets a same-day decision because the draft is ready and the case is simple, but a person still submits the action. Only an adjuster action, with authority limits enforced by submission criteria, turns a draft into a real payment or a denial."
+    },
+    {
+      "v": "n",
+      "t": "How could you automate more over time? The playbook's rule is: suggest, then stage for review, then automate low-risk cases only when evidence supports it. The evidence comes from the next step."
+    },
+    {
+      "v": "n",
+      "t": "AIP Evals scores the triage function against claims that adjusters have already labeled. Before release, the team knows its accuracy."
+    },
+    {
+      "v": "n",
+      "t": "After release, they watch approval and override rates. When adjusters start overriding the AI more often, that is drift, and the team investigates before trust erodes."
+    },
+    {
+      "v": "n",
+      "t": "The air carrier rebuild uses the same loop. Its original build had a probe that asked every server known questions every fifteen minutes. In Foundry, an AIP Evals suite with known answers plays that probe, and every wrong answer is first diagnosed as a retrieval problem or a generation problem before anyone touches a prompt."
+    },
+    {
+      "v": "n",
+      "t": "Two more tools from this part fit the story. First, Machinery."
+    },
+    {
+      "v": "n",
+      "t": "A second fictional insurer on the site mined its claim event logs and found about thirty percent of claims looping back for missing documents. An AI step at filing, plus adjuster supervision, halved the loop within a quarter."
+    },
+    {
+      "v": "n",
+      "t": "Second, Automate. An automation can run the triage function whenever a new claim arrives, and notify the right adjuster. Remember the boundary: if the automation must change objects, its effect is a function-backed action, not a bare function."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. An automation runs the triage Logic function directly on every new claim."
+    },
+    {
+      "v": "n",
+      "t": "Three hundred runs succeed overnight, but no claim changes segment. Why?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because executing a function directly only proposes edits. Logic edits are written only when the function runs inside an action. The fix is a function-backed action that calls the Logic function, and an automation that submits that action."
+    },
+    {
+      "v": "n",
+      "t": "What did Meridian Mutual get? Simple claims get a decision the same day. Adjusters spend their time on judgment, not re-keying."
+    },
+    {
+      "v": "n",
+      "t": "More suspicious claims reach the investigations unit early. And AI quality is measured continuously, with evals and override rates."
+    },
+    {
+      "v": "n",
+      "t": "How would other platforms handle this? Databricks can parse documents, build extraction agents and train fraud models, with evaluation in MLflow. What is harder there: the adjuster inbox, authority-limit enforcement and write-back to the claims system need a custom app and integration."
+    },
+    {
+      "v": "n",
+      "t": "UiPath is strong for intake: its Document Understanding extracts fields and robots key them into the claims system. What is harder there: holistic triage across policy, history and fraud signals, and one shared model of claims for analytics."
+    },
+    {
+      "v": "n",
+      "t": "Claims platforms such as Guidewire offer built-in rules and analytics add-ons. The Foundry difference is the shared Ontology, where AI and people use the same governed verbs."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. Measure the AI with evals before release and override rates after it, and automate more only on evidence."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Question one. Name the action that turns an AI draft into a payment."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Approve decision, or Edit and approve, on the Decision Draft, submitted by an adjuster within her authority limit."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Which app chooses the document extraction strategy, and on what basis?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "AIP Document Intelligence, by comparing strategies on sample documents for quality and token cost, then deploying the best one."
+    },
+    {
+      "v": "n",
+      "t": "Question three, from Part Two. Why is Decision Draft modeled as an object linked to Claim, rather than a text column on the claim?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because it has its own life: a status, a rationale and its own verbs. As an object, every draft and every human decision about it is recorded and can be analyzed later."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from this part. Adjusters start overriding the AI's triage much more often this month. What is that, and what do you do?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A drift signal. Investigate before trust erodes: rerun the eval suite on recent labeled claims and compare against the accepted run."
+    },
+    {
+      "v": "n",
+      "t": "Now the opening question. An AI drafts a decision to pay a claim. What turns it into a real payment, and who may do it?"
+    },
+    {
+      "v": "n",
+      "t": "An action does: Approve decision on the Decision Draft. Only an adjuster may submit it, and only within her authority limit, because the submission criteria say so, in every app."
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more. Start from the decision, land the data as evidence, and let documents become fields before any model judges them."
+    },
+    {
+      "v": "n",
+      "t": "The AI drafts; an adjuster's action, gated by authority limits, decides. Measure the AI with evals before release and override rates after it, and automate more only on evidence."
+    },
+    {
+      "v": "n",
+      "t": "The diagram of this build, from data connection to evals, is on the site, on the insurance claims use case page. Next: the logic labs, talked through."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "这是一场 Boss 战。我们离开二楼的教室，带着一家公司、一个问题，从地下室一路走到楼上，完整走一遍。"
+    },
+    {
+      "v": "n",
+      "t": "这一部分学到的动词，也就是动作、提交条件、函数和自动化，才是主角。大模型只是配角。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能讲清楚一家保险公司怎样把一堆理赔材料，变成又快又受管控的决策，并且能指出人到底在哪一步签字确认。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。AI 起草了一份“赔付”的决定。"
+    },
+    {
+      "v": "n",
+      "t": "是什么把这份草稿变成一笔真实的赔款？谁有资格做这件事？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，问题和数据：进来的是什么，落在哪里。"
+    },
+    {
+      "v": "n",
+      "t": "第二，模型和动词：对象、动作，以及审批权限上限。第三，闭环：分诊、理赔员的收件箱，以及团队怎样长期衡量 AI 的表现。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先说第一件事：问题。Meridian Mutual 是一家虚构的保险公司，每周大约收到三千件财产险和车险理赔。"
+    },
+    {
+      "v": "n",
+      "t": "首次报案的形式五花八门：网页表单、电话记录、电子邮件，还有附件。维修估价单、警方报告、照片。"
+    },
+    {
+      "v": "n",
+      "t": "有三个痛点。第一，理赔员接手每件案子的头几个小时，都在读材料，再把事实手工录进理赔系统。"
+    },
+    {
+      "v": "n",
+      "t": "第二，简单案子和复杂案子排在同一个队列里。第三，欺诈信号散落在各种材料、历史理赔和外部数据里。"
+    },
+    {
+      "v": "n",
+      "t": "结果是，客户要等好几天才拿到第一个决定，每件理赔的处理成本还在不断上涨。"
+    },
+    {
+      "v": "l",
+      "t": "听起来他们需要一个能读材料的聊天机器人。"
+    },
+    {
+      "v": "n",
+      "t": "这是本能反应，但它一下子跳过了大楼的三层。记住顺序：先决策，再找决策需要的数据，然后是对象，然后是动词，最后才是 AI。我们一层一层走。"
+    },
+    {
+      "v": "n",
+      "t": "在地下室的机房里，进来四类数据。理赔、保单、保障范围和赔付记录，来自理赔和保单管理系统，通过 Data Connection 接入。"
+    },
+    {
+      "v": "n",
+      "t": "历史理赔和欺诈指标，来自行业数据库。维修厂网络和价格，来自供应商管理系统。"
+    },
+    {
+      "v": "n",
+      "t": "第四类不一样：理赔材料和照片本身。它们落进一个 media set，也就是一组有统一结构的文件集合。这里用到的是 AIP Document Intelligence。"
+    },
+    {
+      "v": "n",
+      "t": "Document Intelligence 会在样本估价单和警方报告上比较几种提取策略，分别衡量质量和 token 消耗，团队再把最好的那种部署下去，大规模提取字段。靠证据选，而不是靠习惯选。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。为什么理赔原始数据要原样落地，而不是先在源系统里清洗好？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为在平台里做的每一步转换都有版本、可追溯。哪天某个数字有争议，你能准确说明它是怎么算出来的。"
+    },
+    {
+      "v": "n",
+      "t": "第一件事的要点是：从决策出发，把数据当作证据落地，先让材料变成字段，再让任何模型去做判断。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一件讲完了。下面是第二件：模型和动词。"
+    },
+    {
+      "v": "n",
+      "t": "在一楼，团队设计了六个对象类型。Claim，理赔，带出险日期、类型、准备金、分诊类别和欺诈分。Policy，保单，带保障范围、免赔额和限额。"
+    },
+    {
+      "v": "n",
+      "t": "Claimant，索赔人，带历史理赔次数。Document，材料，带类型、提取出的字段和一个置信度。Adjuster，理赔员，带技能、审批权限上限和手上未结的案子。"
+    },
+    {
+      "v": "n",
+      "t": "还有第六个，也是最巧妙的一个：Decision Draft，决定草稿，带建议、理由和状态，并链接到它的理赔。"
+    },
+    {
+      "v": "l",
+      "t": "为什么草稿要单独做成一个对象？让 AI 直接改理赔的状态不行吗？"
+    },
+    {
+      "v": "n",
+      "t": "因为草稿是一份建议，建议需要有自己的生命周期。一份决定草稿可以被批准、修改后批准，或者驳回。"
+    },
+    {
+      "v": "n",
+      "t": "每一种都是一个动词。如果 AI 直接写到理赔上，就没有可以审阅的建议，也没有记录能区分 AI 建议了什么、人最后决定了什么。"
+    },
+    {
+      "v": "n",
+      "t": "再看二楼的动词。理赔上有三个动作：快速通道批准、指派理赔员，以及移交特别调查组，简称 SIU。"
+    },
+    {
+      "v": "n",
+      "t": "材料上有一个动作：确认提取结果。决定草稿上有三个：批准决定、修改后批准、驳回草稿。"
+    },
+    {
+      "v": "n",
+      "t": "注意这些名字。每一个都是业务动词，就是理赔员平时的说法。没有那种带二十个字段的笼统“编辑理赔”。"
+    },
+    {
+      "v": "n",
+      "t": "“确认提取结果”这个动作值得多说一句。每份材料都带着一个提取置信度。"
+    },
+    {
+      "v": "n",
+      "t": "实践建议：在分诊依赖这些字段之前，先让人确认真正关键的那几个。这个小小的动词，让机器读材料这件事保持诚实，也留下了谁核对过什么的记录。"
+    },
+    {
+      "v": "n",
+      "t": "审批权限就住在这里。提交条件会强制执行每位理赔员的审批上限。"
+    },
+    {
+      "v": "n",
+      "t": "比如一位上限是两万五千美元的理赔员，碰到更大的案子，根本提交不了“批准决定”。失败提示会告诉她原因。"
+    },
+    {
+      "v": "l",
+      "t": "那他们在收件箱应用里，把大额理赔的批准按钮藏起来，不就行了？"
+    },
+    {
+      "v": "n",
+      "t": "这就是本部分开头讲过的陷阱。藏按钮不等于管控。"
+    },
+    {
+      "v": "n",
+      "t": "同一个动作可以从别的应用、API 或智能体那里被调用。上限必须写进提交条件，才能处处生效。"
+    },
+    {
+      "v": "n",
+      "t": "把它和航母项目的重建连起来。在那里，Proposal 对象扮演的就是决定草稿的角色。智能体可以创建建议，只有负责的那个角色才能通过动作去采纳，而动作的提交条件会检查组成员身份。"
+    },
+    {
+      "v": "n",
+      "t": "原来的系统有一个演示场景：一个办公室的用户，被拒绝处理另一个办公室负责的线索。在 Foundry 里，你在第一天就把这次拒绝写成一个测试：同一个用户，必须被一份建议拒绝，同时被另一份允许。拦人的是平台，而不是页面。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。“只有高级理赔员才能批准超过其权限上限的理赔”，这条规则应该放在哪里？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "放在各个批准动作的提交条件里，用理赔员的组和权限上限去对比理赔金额。这样在 Workshop、API 和任何智能体那里都成立。"
+    },
+    {
+      "v": "n",
+      "t": "第二件事的要点是：AI 负责起草；理赔员的动作，在审批上限的把关下，负责决定。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二件讲完了。下面是第三件：闭环。"
+    },
+    {
+      "v": "n",
+      "t": "分诊是一个 AIP Logic 函数。它读取提取出的事实，对照保单核查保障范围，结合欺诈模型的打分，给出分诊类别：快速通道、标准、复杂，或者 SIU。它还会写一段理由，引用保单和材料。"
+    },
+    {
+      "v": "n",
+      "t": "注意这个函数返回的是什么：一个有类型的结果，和一份决定草稿。不是一笔赔款。算术和欺诈分来自代码和模型；大模型负责阅读、理解和起草。"
+    },
+    {
+      "v": "l",
+      "t": "可是 Logic 函数只能读到理赔员有权看的东西。那它写出来的内容就一定安全吧？"
+    },
+    {
+      "v": "n",
+      "t": "不完全是。行级和列级控制，过滤的是模型代表用户能读到什么，但官方文档说得很清楚，这只是读取时的管控。"
+    },
+    {
+      "v": "n",
+      "t": "它们管不了模型写出来的内容。这也是为什么每一份关键草稿都要由人来批准。"
+    },
+    {
+      "v": "n",
+      "t": "然后是三楼的办公室：理赔员的收件箱，用 Workshop 搭建。每位理赔员看到的是按技能分派给自己的案子，旁边有提取出的事实、材料预览、AI 的决定草稿，以及提交“批准”或“修改后批准”的按钮。"
+    },
+    {
+      "v": "l",
+      "t": "那快速通道的案子，就是 AI 自己批的？"
+    },
+    {
+      "v": "n",
+      "t": "不是。快速通道之所以能当天给出决定，是因为草稿已经备好、案子又简单，但提交动作的仍然是一个人。只有理赔员的动作，在提交条件强制的审批上限之内，才能把草稿变成真实的赔付或拒赔。"
+    },
+    {
+      "v": "n",
+      "t": "以后怎样逐步多自动化一些？手册里的规则是：先建议，再暂存待审，只有证据支持时，才对低风险案子自动执行。证据来自下一步。"
+    },
+    {
+      "v": "n",
+      "t": "AIP Evals 会拿理赔员已经标注过的案子，给分诊函数打分。上线前，团队就知道它的准确率。"
+    },
+    {
+      "v": "n",
+      "t": "上线后，他们盯着批准率和推翻率。一旦理赔员推翻 AI 的次数明显变多，那就是漂移，要在信任流失之前去查。"
+    },
+    {
+      "v": "n",
+      "t": "航母项目的重建用的也是同一个闭环。原来的系统有一个探针，每十五分钟用已知答案的问题去问一遍每个服务。"
+    },
+    {
+      "v": "n",
+      "t": "到了 Foundry，这个探针由一套带已知答案的 AIP Evals 评估来扮演。每个答错的问题，先判断是检索出了错还是生成出了错，然后才有人去动提示词。"
+    },
+    {
+      "v": "n",
+      "t": "本部分另外两个工具也能放进这个故事。第一个是 Machinery。"
+    },
+    {
+      "v": "n",
+      "t": "网站上另一家虚构的保险公司，挖掘了理赔事件日志，发现大约百分之三十的理赔因为缺材料而绕回去。立案时加一个 AI 步骤，再加上理赔员的监督，一个季度内回环减半。"
+    },
+    {
+      "v": "n",
+      "t": "第二个是 Automate。每来一件新理赔，自动化就可以运行分诊函数，并通知合适的理赔员。记住那条边界：如果自动化必须修改对象，它的效果就得是一个函数驱动的动作，而不是一个光秃秃的函数。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。一个自动化对每件新理赔直接运行分诊 Logic 函数。"
+    },
+    {
+      "v": "n",
+      "t": "一夜之间成功跑了三百次，却没有一件理赔的分诊类别变了。为什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为直接执行函数，只会提出修改建议。Logic 的修改只有在动作里运行时才会写入。解决办法是：做一个调用该 Logic 函数的函数驱动动作，再让自动化去提交这个动作。"
+    },
+    {
+      "v": "n",
+      "t": "Meridian Mutual 得到了什么？简单案子当天就有决定。理赔员把时间花在判断上，而不是重复录入。"
+    },
+    {
+      "v": "n",
+      "t": "更多可疑案子能早早送到特别调查组。AI 的质量通过评估和推翻率被持续衡量。"
+    },
+    {
+      "v": "n",
+      "t": "别的平台会怎么做？Databricks 能解析文档、搭建提取智能体、训练欺诈模型，并用 MLflow 做评估。难点在于：理赔员收件箱、审批上限的强制执行，以及回写理赔系统，都需要自己定制应用和集成。"
+    },
+    {
+      "v": "n",
+      "t": "UiPath 擅长受理这一段：它的 Document Understanding 能提取字段，再由机器人录入理赔系统。难点在于：跨保单、历史和欺诈信号的整体分诊，以及一个供分析共用的理赔模型。"
+    },
+    {
+      "v": "n",
+      "t": "Guidewire 这类理赔平台，自带规则和分析插件。Foundry 的不同之处在于共享的本体：AI 和人用的是同一套受治理的动词。"
+    },
+    {
+      "v": "n",
+      "t": "第三件事的要点是：上线前用评估衡量 AI，上线后看推翻率，只在有证据时才扩大自动化。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回顾环节。第一题。说出把 AI 草稿变成一笔赔款的那个动作。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "决定草稿上的“批准决定”或“修改后批准”，由一位在自己审批上限之内的理赔员提交。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。哪个应用负责选择材料提取策略？依据是什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "AIP Document Intelligence。它在样本材料上比较各种策略的质量和 token 消耗，再部署最好的那一种。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自第二部分。为什么把决定草稿建成一个链接到理赔的对象，而不是理赔上的一个文本字段？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为它有自己的生命周期：状态、理由和专属的动词。做成对象后，每份草稿以及人对它的每个决定都会被记录，日后可以分析。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自本部分。这个月，理赔员推翻 AI 分诊结果的次数明显增多。"
+    },
+    {
+      "v": "n",
+      "t": "这说明什么？你该怎么办？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "这是漂移信号。在信任流失之前去查：用最近已标注的案子重跑评估套件，和之前认可的那次结果做对比。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。AI 起草了一份赔付决定。是什么把它变成真实赔款？"
+    },
+    {
+      "v": "n",
+      "t": "谁可以做？是一个动作：决定草稿上的“批准决定”。只有理赔员能提交，而且只能在自己的审批上限之内，因为提交条件这么规定，在任何应用里都一样。"
+    },
+    {
+      "v": "n",
+      "t": "三个要点再说一遍。从决策出发，把数据当作证据落地，先让材料变成字段，再让任何模型去做判断。"
+    },
+    {
+      "v": "n",
+      "t": "AI 负责起草；理赔员的动作，在审批上限的把关下，负责决定。上线前用评估衡量 AI，上线后看推翻率，只在有证据时才扩大自动化。"
+    },
+    {
+      "v": "n",
+      "t": "这个方案的全流程图，从数据接入到评估，在网站的保险理赔用例页上。下一章：逻辑实验，边听边讲。"
+    }
+  ]
+}

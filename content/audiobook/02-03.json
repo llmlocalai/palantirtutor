@@ -1,0 +1,1056 @@
+{
+  "id": "02-03",
+  "part": "a2",
+  "order": 16,
+  "kind": "chapter",
+  "title": {
+    "en": "Knowledge products: chunks explain, facts compute",
+    "zh": "知识产品：文本块负责解释，事实负责计算"
+  },
+  "covers": [
+    "b10"
+  ],
+  "companion": "/playbook/b10/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part two, chapter three. We are still on the ground floor, the map. This chapter is the one the whole running story leans on, because the air carrier is a knowledge product: it answers questions from documents, and people act on the numbers."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can design an Ontology for a document-grounded product: the provenance spine, chunks for search, a golden fact table with a lifecycle, and the actions that guard it."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A new budget book restates the carrier's end cost."
+    },
+    {
+      "v": "n",
+      "t": "The same afternoon, an analyst asks the chatbot, \"what is the end cost now?\" What should the chatbot say?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, why passages and numbers need two different stores."
+    },
+    {
+      "v": "n",
+      "t": "Second, how chunks are built and searched. Third, how facts are stored, promoted and protected."
+    },
+    {
+      "v": "n",
+      "t": "And one rule to carry through the whole chapter. Cite Chunks, compute from Validated Facts."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The first idea: two stores."
+    },
+    {
+      "v": "n",
+      "t": "Remember the scale of the problem. Thirty-four public PDFs, about seventy-eight hundred pages, about the CVN-79 carrier's cost."
+    },
+    {
+      "v": "n",
+      "t": "And four published costs that do not agree: roughly eleven point three billion dollars, eleven point four, twelve point nine, and thirteen point four billion. Users will act on these numbers."
+    },
+    {
+      "v": "n",
+      "t": "Here is the story the owner's course tells. A weekly summary reported a fiscal 2026 hull figure that was wrong by a factor of a thousand, and by a year."
+    },
+    {
+      "v": "l",
+      "t": "So the model misread the number?"
+    },
+    {
+      "v": "n",
+      "t": "No, and that is the point. The model read the page correctly. It was the wrong page, and the wrong scale."
+    },
+    {
+      "v": "n",
+      "t": "A retrieval index is good at finding passages that explain something. It is bad at serving exact figures, because a retrieved page can come from the wrong year, the wrong edition or a different unit."
+    },
+    {
+      "v": "n",
+      "t": "So the method has one rule. Passages and numbers need different stores."
+    },
+    {
+      "v": "n",
+      "t": "Chunks hold passages, for search and explanation. Facts form the golden fact table: each published number with its value, unit, source document, page, table and cell, version and validation status."
+    },
+    {
+      "v": "n",
+      "t": "Agents cite Chunks to explain, and compute only from Validated Facts. If no Validated Fact exists, they say so."
+    },
+    {
+      "v": "l",
+      "t": "Couldn't we just tell the agent, in its instructions, to read numbers carefully?"
+    },
+    {
+      "v": "n",
+      "t": "That is advice. Advice gets ignored under pressure."
+    },
+    {
+      "v": "n",
+      "t": "A Fact object whose status can only change through an action with submission criteria is a control. Controls hold."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. Cite Chunks, compute from Validated Facts."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The second idea: the spine, and the chunks."
+    },
+    {
+      "v": "l",
+      "t": "Where do we start building? With search?"
+    },
+    {
+      "v": "n",
+      "t": "No. Every answer in a finance product must be traceable. Number to cell."
+    },
+    {
+      "v": "n",
+      "t": "Cell to table. Table to page. Page to document."
+    },
+    {
+      "v": "n",
+      "t": "Document to source. That chain is the provenance spine, and you build it before any search."
+    },
+    {
+      "v": "n",
+      "t": "Four object types carry it. Document, keyed on a document ID, with title, publisher, fiscal year, edition, and a media reference to the PDF. Page, keyed on the document ID plus the page number, with the page text and a media reference to the page image."
+    },
+    {
+      "v": "n",
+      "t": "Table. And Cell."
+    },
+    {
+      "v": "n",
+      "t": "The pages come from the plant room, from the Text Extraction board or from Document Intelligence, which we met in Part one."
+    },
+    {
+      "v": "l",
+      "t": "And what exactly is a chunk?"
+    },
+    {
+      "v": "n",
+      "t": "The docs describe chunking plainly: split long text into smaller pieces, each an Ontology object linked back to the original. Two reasons."
+    },
+    {
+      "v": "n",
+      "t": "Embedding models have a maximum input length. And smaller pieces are more distinct when you search."
+    },
+    {
+      "v": "l",
+      "t": "How do I actually cut the text?"
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder has a Chunk string board. You give it the text, a chunk size in characters, an overlap, which is characters shared with the previous chunk, and an ordered list of separators. It splits on the highest-priority separator first, like a paragraph break, and only moves to the next when a chunk is still too big."
+    },
+    {
+      "v": "n",
+      "t": "Then you explode the array with its position, and build a chunk ID from the page ID plus the position. Stable across rebuilds."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice on size: start around one thousand to fifteen hundred characters, with ten to fifteen percent overlap, headings first. Then let your evaluations decide."
+    },
+    {
+      "v": "l",
+      "t": "Is there a trick that makes chunks more useful?"
+    },
+    {
+      "v": "n",
+      "t": "Yes, the most useful trick in this chapter: the contextual prefix. A chunk that says \"the amount above includes outfitting\" is useless on its own."
+    },
+    {
+      "v": "n",
+      "t": "So before embedding, you put a short line in front saying where it came from. The document, the fiscal year, the exhibit, the page, the section."
+    },
+    {
+      "v": "n",
+      "t": "Then the embedding. Pipeline Builder's text to embeddings expression turns the prefixed text into a vector, a list of numbers that captures meaning, and you map it to a vector property on the Chunk object."
+    },
+    {
+      "v": "n",
+      "t": "Three rules worth remembering from the docs. Embed questions with the same model you used for the chunks, and re-embed everything if you switch. Vector properties can only be queried by nearest-neighbor search."
+    },
+    {
+      "v": "n",
+      "t": "And the maximum is two thousand and forty-eight dimensions. Whether embedding models are enabled depends on your enrollment."
+    },
+    {
+      "v": "l",
+      "t": "Should tables be chunked too?"
+    },
+    {
+      "v": "n",
+      "t": "No. Tables are not chunks. A table split across two chunks loses its header and its unit scale."
+    },
+    {
+      "v": "n",
+      "t": "Tables go to Table and Cell objects. The chunk around a table carries the narrative."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why does every chunk carry a contextual prefix?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because a chunk alone often doesn't say which document, year or section it came from. The prefix puts that context into the embedding, so search can find it and the answer can cite it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now search. Questions come in two kinds."
+    },
+    {
+      "v": "n",
+      "t": "\"What drove the cost growth?\" is a meaning question. \"Which exhibit lists this contract number?\" is an exact-string question."
+    },
+    {
+      "v": "n",
+      "t": "Embeddings capture meaning but blur exact strings. Keyword search matches codes but misses paraphrases. So you want both."
+    },
+    {
+      "v": "n",
+      "t": "Keyword search in Foundry runs through an analyzer set per text property in Ontology Manager. The default, called standard, splits on spaces and punctuation and lowercases."
+    },
+    {
+      "v": "l",
+      "t": "So a contract number with hyphens gets chopped up?"
+    },
+    {
+      "v": "n",
+      "t": "Exactly. Under the standard analyzer, it is split at its hyphens. So you store codes in their own properties, with the analyzer set to \"not analyzed\", which keeps the whole value as one token, for exact matches."
+    },
+    {
+      "v": "n",
+      "t": "An honesty note. The docs describe ranked keyword search, but they do not name the ranking algorithm. The original build used BM25."
+    },
+    {
+      "v": "n",
+      "t": "Do not promise BM25 on Foundry. Measure it."
+    },
+    {
+      "v": "l",
+      "t": "And the meaning questions?"
+    },
+    {
+      "v": "n",
+      "t": "Semantic search uses K nearest neighbors over the vector property. In Workshop it is a no-code option. In functions, you get results ordered by relevance."
+    },
+    {
+      "v": "n",
+      "t": "Hybrid search runs keyword and vector searches side by side, then merges them with reciprocal rank fusion. Each result scores one over a constant plus its rank, in each list, and the scores are summed. The docs give this example."
+    },
+    {
+      "v": "l",
+      "t": "What about reranking the results?"
+    },
+    {
+      "v": "n",
+      "t": "No built-in reranker is documented. If you want one, build it in your function, keep it only if your evaluations show a gain, and mark it as your own design."
+    },
+    {
+      "v": "n",
+      "t": "Finally, when an answer is wrong, diagnose by stage. First ask: was the right chunk retrieved?"
+    },
+    {
+      "v": "n",
+      "t": "If not, fix retrieval: the prefix, keyword search for codes, chunk boundaries, filters by year. If it was, fix generation: citation rules, fewer passages, a \"not enough evidence\" path."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. Exact codes need keyword search, meaning needs vectors, and fusion merges both."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The third idea: the facts."
+    },
+    {
+      "v": "n",
+      "t": "The Fact object type is the heart of the product. One Fact is one published number, exactly as a document states it."
+    },
+    {
+      "v": "n",
+      "t": "Its key combines the metric, the fiscal year, the source cell and the version. The value is a decimal, never a floating number, for money. Unit and scale sit in their own properties: dollars, millions, billions."
+    },
+    {
+      "v": "n",
+      "t": "Then the source document, page, table and cell. A version. And a validation status."
+    },
+    {
+      "v": "n",
+      "t": "The lifecycle has four states. Candidate. Validated."
+    },
+    {
+      "v": "n",
+      "t": "Disputed. Retired."
+    },
+    {
+      "v": "n",
+      "t": "Pipelines create Facts only as Candidate. A person in the owning role promotes one to Validated."
+    },
+    {
+      "v": "n",
+      "t": "Anyone with access can dispute it, with a reason. And when a later edition restates a Validated Fact, the old one is retired, with a pointer to the fact that supersedes it."
+    },
+    {
+      "v": "l",
+      "t": "Why not just overwrite the old value with the new one?"
+    },
+    {
+      "v": "n",
+      "t": "Because \"what was published in fiscal 2025\" is itself a fact. Overwrite it and you lose history. The course rule: the system of record wins for a current balance, the report wins for what was published."
+    },
+    {
+      "v": "l",
+      "t": "How do we stop a typo in the scale?"
+    },
+    {
+      "v": "n",
+      "t": "Value types make the rules stick. Unit and scale become lists of allowed values. Fiscal year becomes a range."
+    },
+    {
+      "v": "n",
+      "t": "Contract number becomes a pattern. A Fact with a typo in its scale is rejected, not silently stored."
+    },
+    {
+      "v": "n",
+      "t": "Now the guards: curation actions. Every status change is a business decision, so every change is its own action type. Promote Fact."
+    },
+    {
+      "v": "n",
+      "t": "Dispute Fact. Retire Fact. Flag Gap."
+    },
+    {
+      "v": "n",
+      "t": "Resolve Gap."
+    },
+    {
+      "v": "n",
+      "t": "Promote Fact has submission criteria. The user must be in the cost owners group. The Fact must be a Candidate."
+    },
+    {
+      "v": "n",
+      "t": "Its tie-out must be tied. And the gate result must be \"promote\"."
+    },
+    {
+      "v": "n",
+      "t": "That gate comes from the original build: a deterministic gate with four outcomes, promote, human review, gap, hold as lead, and no model involved. On Foundry it becomes a function that writes the gate result. So even an owner cannot validate a Fact the reconciliation does not support."
+    },
+    {
+      "v": "l",
+      "t": "Could I build one \"Edit Fact\" action with a status dropdown? Fewer actions to maintain."
+    },
+    {
+      "v": "n",
+      "t": "That is a listed trap. You lose the criteria for each verb, and the audit trail of intent."
+    },
+    {
+      "v": "n",
+      "t": "One verb per action. And record a Decision object for every promote and retire, because auditors will ask who decided, and on what evidence."
+    },
+    {
+      "v": "l",
+      "t": "And the agents? What may they do?"
+    },
+    {
+      "v": "n",
+      "t": "They can propose: create a Candidate, flag a gap, draft a decision. Practice advice: run them under identities outside the owners group, so they can never pass Promote, and confirm in your enrollment which identity each agent submits as."
+    },
+    {
+      "v": "n",
+      "t": "Two more pieces. An interface called Citable Evidence, with source document, page, snippet and kind, implemented by Chunk, Cell and Fact. Then one \"sources\" panel or one citation function works on all three."
+    },
+    {
+      "v": "n",
+      "t": "And security. Facts are protected with object and property policies and markings."
+    },
+    {
+      "v": "n",
+      "t": "But one trap: object policies do not protect the PDFs. Media sets keep their own permissions."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. Facts change status only through actions, and restated figures are retired, never overwritten."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. An agent's function is asked for the fiscal 2026 procurement figure."
+    },
+    {
+      "v": "n",
+      "t": "Only a Candidate Fact exists. What should the function return?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Nothing numeric. Practice advice: the function that fetches facts should refuse to return Candidate or Disputed Facts at all, not just flag them. The agent then says there is no validated figure yet, and cites the chunks that explain it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "Do apps and agents each read this differently?"
+    },
+    {
+      "v": "n",
+      "t": "No. They all read it the same way. Chunks for words, Facts for numbers, links for provenance."
+    },
+    {
+      "v": "n",
+      "t": "In Workshop, \"Ask the evidence\" puts a search box over hybrid search, a table of chunks, a viewer showing the cited page, and a panel of Validated Facts. A review inbox lists Candidate Facts with buttons to promote, dispute and retire. Every button is an action, so the criteria apply automatically."
+    },
+    {
+      "v": "n",
+      "t": "Three functions do most of the work: hybrid search returning chunks, get validated fact returning only Validated Facts, and explain fact returning the linked chunks. And in AIP Chatbot Studio, Ontology context can retrieve relevant chunks by their vector property, and output citations."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions."
+    },
+    {
+      "v": "n",
+      "t": "Question one. Say the rule of this chapter."
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "Cite Chunks, compute from Validated Facts."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Name the four states of a Fact."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Candidate, Validated, Disputed, Retired."
+    },
+    {
+      "v": "n",
+      "t": "Question three. Why store contract numbers in their own property with \"not analyzed\"?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because the standard analyzer splits them at hyphens. Not analyzed keeps the whole code as one token for exact matches."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from the last chapter. Why does a Fact's primary key include the version?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Because a restated figure is a different fact, and keys must be unique and stable. Version one and version two must coexist, so the old one can be retired, not overwritten."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from Part one. The page dataset is missing every scanned page. Which app helps you pick a better extraction strategy?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Document Intelligence, comparing quality, time and tokens."
+    },
+    {
+      "v": "n",
+      "t": "And now the opening question. A new budget book restates the end cost."
+    },
+    {
+      "v": "n",
+      "t": "The same afternoon, someone asks the chatbot for the end cost. What should it say?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "It quotes the Validated version one, with its source. It cites the new chunk that mentions the restatement. And it says the new figure is pending validation."
+    },
+    {
+      "v": "n",
+      "t": "It does not compute with the Candidate. After a cost owner retires version one and promotes version two, the answer changes, and the chatbot can still say what was published last year."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more, word for word."
+    },
+    {
+      "v": "n",
+      "t": "Cite Chunks, compute from Validated Facts."
+    },
+    {
+      "v": "n",
+      "t": "Exact codes need keyword search, meaning needs vectors, and fusion merges both."
+    },
+    {
+      "v": "n",
+      "t": "Facts change status only through actions, and restated figures are retired, never overwritten."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots, including the Chunk string board and the submission criteria editor, are on the site, on chapter ten of the Builder's Playbook. Next, a boss story on the ground floor: airline maintenance."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第二部分，第三章。我们还在一楼，也就是地图层。整条主线故事最依赖的就是这一章，因为航母项目本身就是一个知识产品：它根据文档回答问题，而人们会根据里面的数字采取行动。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能为一个以文档为依据的产品设计 Ontology：溯源主干、用来搜索的文本块、带生命周期的黄金事实表，以及守护这一切的动作。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。新一年的预算书重新公布了航母的最终成本。当天下午，就有分析师问聊天机器人：“现在的最终成本是多少？"
+    },
+    {
+      "v": "n",
+      "t": "”聊天机器人应该怎么回答？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，为什么段落和数字需要两个不同的存储。"
+    },
+    {
+      "v": "n",
+      "t": "第二，文本块怎么构建、怎么搜索。第三，事实怎么存、怎么确认、怎么保护。"
+    },
+    {
+      "v": "n",
+      "t": "还有一条规则，贯穿整章。引用文本块，只用已确认的事实来计算。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个观点：两个存储。"
+    },
+    {
+      "v": "n",
+      "t": "先记住问题的规模。三十四份公开 PDF，大约七千八百页，讲的都是 CVN-79 航母的成本。"
+    },
+    {
+      "v": "n",
+      "t": "还有四个对不上的公开成本数字：大约一百一十三亿美元、一百一十四亿、一百二十九亿，以及一百三十四亿美元。用户会根据这些数字做事。"
+    },
+    {
+      "v": "n",
+      "t": "这里有一个负责人课程里讲过的故事。一份周报里，二零二六财年的舰体数字错了一千倍，年份也错了一年。"
+    },
+    {
+      "v": "l",
+      "t": "所以是模型把数字读错了？"
+    },
+    {
+      "v": "n",
+      "t": "不是，这正是重点。模型把那一页读得完全正确。"
+    },
+    {
+      "v": "n",
+      "t": "只是那一页本身就是错的页，量级也是错的。检索索引擅长找到能解释问题的段落，却不擅长提供精确的数字，因为检索回来的那一页，可能来自错误的年份、错误的版本，或者用的是另一种单位。"
+    },
+    {
+      "v": "n",
+      "t": "所以方法只有一条规则：段落和数字需要不同的存储。"
+    },
+    {
+      "v": "n",
+      "t": "文本块存放段落，用来搜索和解释。事实组成黄金事实表：每一个公开发布的数字，带着它的数值、单位、来源文档、页码、表格和单元格、版本，以及确认状态。"
+    },
+    {
+      "v": "n",
+      "t": "智能体引用文本块来解释，只用已确认的事实来计算。如果没有已确认的事实，它就直说没有。"
+    },
+    {
+      "v": "l",
+      "t": "我们在智能体的指令里写一句“仔细读数字”，不就行了吗？"
+    },
+    {
+      "v": "n",
+      "t": "那只是建议。压力一大，建议就会被忽略。"
+    },
+    {
+      "v": "n",
+      "t": "而一个事实对象，它的状态只能通过带提交条件的动作来改变，这是一道控制。控制才靠得住。"
+    },
+    {
+      "v": "n",
+      "t": "第一个观点的要点是：引用文本块，只用已确认的事实来计算。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个观点：主干和文本块。"
+    },
+    {
+      "v": "l",
+      "t": "从哪里开始搭？先做搜索吗？"
+    },
+    {
+      "v": "n",
+      "t": "不是。金融类产品里的每一个答案都必须可追溯。"
+    },
+    {
+      "v": "n",
+      "t": "数字到单元格，单元格到表格，表格到页面，页面到文档，文档到来源。这条链就是溯源主干，在做任何搜索之前，先把它搭好。"
+    },
+    {
+      "v": "n",
+      "t": "四个对象类型撑起这条主干。文档，用文档编号做主键，带着标题、发布方、财年、版本，以及指向 PDF 的媒体引用。"
+    },
+    {
+      "v": "n",
+      "t": "页面，用文档编号加页码做主键，带着页面文字和指向页面图像的媒体引用。还有表格，以及单元格。"
+    },
+    {
+      "v": "n",
+      "t": "页面来自机房，来自文字提取板块，或者来自 Document Intelligence，这些我们在第一部分见过。"
+    },
+    {
+      "v": "l",
+      "t": "文本块到底是什么？"
+    },
+    {
+      "v": "n",
+      "t": "文档对切块的描述很直白：把长文本切成更小的片段，每一片都是一个 Ontology 对象，链接回原来的对象。原因有两个。"
+    },
+    {
+      "v": "n",
+      "t": "嵌入模型有最大输入长度。而且片段越小，搜索时彼此越容易区分。"
+    },
+    {
+      "v": "l",
+      "t": "那文本具体怎么切？"
+    },
+    {
+      "v": "n",
+      "t": "Pipeline Builder 里有一个 Chunk string 切块板块。你给它文本、以字符计的块大小、重叠长度，也就是和上一块共享的字符数，还有一个排好优先级的分隔符列表。它先按优先级最高的分隔符切，比如段落换行，只有切出来的块还太大时，才换下一个分隔符。"
+    },
+    {
+      "v": "n",
+      "t": "然后把数组连同位置一起展开，用页面编号加位置拼出文本块编号，每次重建都保持稳定。"
+    },
+    {
+      "v": "n",
+      "t": "关于大小的实践建议：先从一千到一千五百个字符开始，重叠百分之十到十五，标题优先作为分隔。然后让你的评测来决定。"
+    },
+    {
+      "v": "l",
+      "t": "有没有什么技巧，能让文本块更好用？"
+    },
+    {
+      "v": "n",
+      "t": "有，这是这一章最有用的一个技巧：上下文前缀。一个写着“上述金额包含舾装费用”的文本块，单独拿出来毫无用处。所以在嵌入之前，先在前面加一小行，说明它来自哪里：哪份文档、哪个财年、哪个展示文件、第几页、哪一节。"
+    },
+    {
+      "v": "n",
+      "t": "然后是嵌入。Pipeline Builder 的文本转嵌入表达式，把加了前缀的文本变成一个向量，也就是一串能捕捉含义的数字，再把它映射到 Chunk 文本块对象的向量属性上。"
+    },
+    {
+      "v": "n",
+      "t": "文档里有三条值得记住的规则。提问时要用和切块时同一个嵌入模型，换模型就要全部重新嵌入。向量属性只能用最近邻搜索来查询。"
+    },
+    {
+      "v": "n",
+      "t": "最大维度是两千零四十八。嵌入模型有没有开通，取决于你的 enrollment。"
+    },
+    {
+      "v": "l",
+      "t": "表格也要切块吗？"
+    },
+    {
+      "v": "n",
+      "t": "不要。表格不是文本块。一张表被切到两个块里，就会丢掉表头和单位量级。"
+    },
+    {
+      "v": "n",
+      "t": "表格要存成表格对象和单元格对象。表格周围的文本块，负责讲来龙去脉。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。为什么每个文本块都要带上下文前缀？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为一个文本块单独拿出来，往往说不清它来自哪份文档、哪一年、哪一节。前缀把这些上下文放进嵌入里，搜索才能找到它，答案也才能引用它。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "再说搜索。问题分两种。“成本增长是什么原因造成的？"
+    },
+    {
+      "v": "n",
+      "t": "”是一个关于含义的问题。“哪个展示文件列出了这个合同号？"
+    },
+    {
+      "v": "n",
+      "t": "”是一个精确字符串的问题。"
+    },
+    {
+      "v": "n",
+      "t": "嵌入擅长捕捉含义，但会把精确的字符串弄模糊。关键词搜索能匹配编码，却会漏掉换了说法的句子。所以两个都要。"
+    },
+    {
+      "v": "n",
+      "t": "Foundry 里的关键词搜索，靠的是分析器，在 Ontology Manager 里为每个文本属性单独设置。默认的叫 standard，标准分析器，它按空格和标点切词，并转成小写。"
+    },
+    {
+      "v": "l",
+      "t": "那一个带连字符的合同号，不就被切碎了？"
+    },
+    {
+      "v": "n",
+      "t": "正是。在标准分析器下，它会在连字符处被切开。所以要把编码放进单独的属性里，分析器设成“不分析”，让整个值保持为一个词，才能精确匹配。"
+    },
+    {
+      "v": "n",
+      "t": "一个诚实的说明。文档描述了按相关度排序的关键词搜索，但没有说用的是什么排序算法。"
+    },
+    {
+      "v": "n",
+      "t": "原来的版本用的是 BM25。不要承诺 Foundry 上也是 BM25，要自己去测。"
+    },
+    {
+      "v": "l",
+      "t": "那关于含义的问题呢？"
+    },
+    {
+      "v": "n",
+      "t": "语义搜索，是在向量属性上做 K 最近邻搜索。在 Workshop 里，这是一个零代码的选项。在函数里，你可以拿到按相关度排好序的结果。"
+    },
+    {
+      "v": "n",
+      "t": "混合搜索，是把关键词搜索和向量搜索并排跑，再用倒数排名融合把结果合并。每个结果在每个列表里的得分，是一除以一个常数加上它的名次，再把得分加起来。文档里给了这个例子。"
+    },
+    {
+      "v": "l",
+      "t": "那结果要不要重排序？"
+    },
+    {
+      "v": "n",
+      "t": "文档里没有内置的重排序器。如果你想要，就在自己的函数里实现，只有当评测显示确实有提升时才保留，并且注明这是你自己的设计。"
+    },
+    {
+      "v": "n",
+      "t": "最后，答案错了的时候，要分阶段诊断。先问：正确的文本块被检索到了吗？"
+    },
+    {
+      "v": "n",
+      "t": "没有，就修检索：前缀、针对编码的关键词搜索、切块边界、按年份筛选。检索到了，就修生成：引用规则、少给几段、加一条“证据不足”的出口。"
+    },
+    {
+      "v": "n",
+      "t": "第二个观点的要点是：精确的编码靠关键词搜索，含义靠向量，融合把两者合在一起。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三个观点：事实。"
+    },
+    {
+      "v": "n",
+      "t": "Fact 事实对象类型，是这个产品的心脏。一条事实，就是一个公开发布的数字，和文档里写的一模一样。"
+    },
+    {
+      "v": "n",
+      "t": "它的主键由度量、财年、来源单元格和版本组合而成。数值用小数类型，涉及金钱时绝不用浮点数。单位和量级各有自己的属性：美元，百万，十亿。"
+    },
+    {
+      "v": "n",
+      "t": "然后是来源文档、页码、表格和单元格。一个版本号。还有一个确认状态。"
+    },
+    {
+      "v": "n",
+      "t": "生命周期有四个状态。候选、已确认、有争议、已退役。"
+    },
+    {
+      "v": "n",
+      "t": "管道只会以候选状态创建事实。负责角色里的人，把它确认为已确认。"
+    },
+    {
+      "v": "n",
+      "t": "任何有权限的人都可以提出质疑，但要写理由。当后来的版本重新公布了一个已确认的事实，旧的那条就被退役，并指向取代它的那条事实。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不直接用新数字把旧数字覆盖掉？"
+    },
+    {
+      "v": "n",
+      "t": "因为“二零二五财年公布的是多少”本身就是一条事实。覆盖掉，历史就没了。课程里的规则是：当前余额以记录系统为准，公布过什么以报告为准。"
+    },
+    {
+      "v": "l",
+      "t": "怎么防止量级被拼错？"
+    },
+    {
+      "v": "n",
+      "t": "值类型让这些规则落地。单位和量级变成允许值列表。财年变成一个范围。"
+    },
+    {
+      "v": "n",
+      "t": "合同号变成一个格式规则。一条量级拼错了的事实，会被拒绝，而不是悄悄存进去。"
+    },
+    {
+      "v": "n",
+      "t": "再说守卫：整理动作。每一次状态变化都是一个业务决定，所以每一种变化都是一个独立的动作类型。确认事实。"
+    },
+    {
+      "v": "n",
+      "t": "质疑事实。退役事实。标记缺口。"
+    },
+    {
+      "v": "n",
+      "t": "解决缺口。"
+    },
+    {
+      "v": "n",
+      "t": "确认事实这个动作有提交条件。用户必须属于成本负责人组。这条事实必须处于候选状态。"
+    },
+    {
+      "v": "n",
+      "t": "它的对账结果必须是已对上。闸门结果必须是“确认”。"
+    },
+    {
+      "v": "n",
+      "t": "这个闸门来自原来的版本：一个确定性的闸门，有四种结果，确认、人工复核、缺口、作为线索保留，全程不用模型。在 Foundry 上，它变成一个写入闸门结果的函数。所以，哪怕是负责人，也没法确认一条对账不支持的事实。"
+    },
+    {
+      "v": "l",
+      "t": "我能不能只做一个“编辑事实”的动作，带一个状态下拉框？要维护的动作少一点。"
+    },
+    {
+      "v": "n",
+      "t": "这是一个被明确列出的陷阱。你会失去每个动词各自的提交条件，也会失去记录意图的审计轨迹。"
+    },
+    {
+      "v": "n",
+      "t": "一个动词一个动作。而且每一次确认和退役，都要记录一个决定对象，因为审计员会问：是谁决定的，依据是什么。"
+    },
+    {
+      "v": "l",
+      "t": "那智能体呢？它们能做什么？"
+    },
+    {
+      "v": "n",
+      "t": "它们可以提议：创建候选事实、标记缺口、起草决定。实践建议：让它们用负责人组之外的身份运行，这样它们永远过不了确认这一关；并在你的 enrollment 里核实，每个智能体是以什么身份提交动作的。"
+    },
+    {
+      "v": "n",
+      "t": "还有两块。一个叫 Citable Evidence 可引用证据的接口，带着来源文档、页码、摘录和类型，由文本块、单元格和事实来实现。这样，一个“来源”面板，或者一个引用函数，就能同时作用于这三种对象。"
+    },
+    {
+      "v": "n",
+      "t": "还有安全。事实用对象策略、属性策略和标记来保护。"
+    },
+    {
+      "v": "n",
+      "t": "但有一个陷阱：对象策略保护不了 PDF。媒体集有它自己的权限。"
+    },
+    {
+      "v": "n",
+      "t": "第三个观点的要点是：事实只能通过动作改变状态，重新公布的数字要退役旧值，绝不覆盖。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一个智能体的函数被要求给出二零二六财年的采购数字。"
+    },
+    {
+      "v": "n",
+      "t": "现在只有一条候选事实。函数应该返回什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "不返回任何数字。实践建议：取事实的函数，应该根本拒绝返回候选或有争议的事实，而不只是打个标记。然后智能体会说，目前还没有已确认的数字，并引用能解释情况的文本块。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "应用和智能体读这个 Ontology 的方式各不相同吗？"
+    },
+    {
+      "v": "n",
+      "t": "不，方式都一样。文字看文本块，数字看事实，溯源看链接。"
+    },
+    {
+      "v": "n",
+      "t": "在 Workshop 里，“问证据”这个界面，有一个架在混合搜索上的搜索框，一张文本块结果表，一个显示被引用页面的查看器，还有一个已确认事实的面板。一个审核收件箱列出候选事实，带着确认、质疑和退役的按钮。每个按钮都是一个动作，所以提交条件会自动生效。"
+    },
+    {
+      "v": "n",
+      "t": "三个函数承担了大部分工作：混合搜索，返回文本块；获取已确认事实，只返回已确认的事实；解释事实，返回链接的文本块。在 AIP Chatbot Studio 里，Ontology 上下文可以按向量属性检索相关的文本块，并输出引用。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。说出这一章的规则。"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "引用文本块，只用已确认的事实来计算。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。说出事实的四个状态。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "候选、已确认、有争议、已退役。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。为什么合同号要单独放在一个属性里，并设成“不分析”？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为标准分析器会在连字符处把它切开。“不分析”让整个编码保持为一个词，才能精确匹配。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自上一章。为什么事实的主键里要包含版本？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "因为重新公布的数字是另一条事实，而主键必须唯一且稳定。第一版和第二版必须能同时存在，旧的才能被退役，而不是被覆盖。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第一部分。页面数据集里所有扫描页都缺失了。哪个应用能帮你选出更好的提取策略？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Document Intelligence，按质量、时间和 token 来对比。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。新的预算书重新公布了最终成本。"
+    },
+    {
+      "v": "n",
+      "t": "当天下午有人问聊天机器人最终成本。它应该怎么说？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "它引用已确认的第一版，并给出来源。它引用提到重新公布的那个新文本块。它会说新数字还在等待确认。"
+    },
+    {
+      "v": "n",
+      "t": "它不会用候选事实去计算。等成本负责人退役第一版、确认第二版之后，答案才会变；而且聊天机器人仍然能说出去年公布的是多少。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后，把三个要点原样再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "引用文本块，只用已确认的事实来计算。"
+    },
+    {
+      "v": "n",
+      "t": "精确的编码靠关键词搜索，含义靠向量，融合把两者合在一起。"
+    },
+    {
+      "v": "n",
+      "t": "事实只能通过动作改变状态，重新公布的数字要退役旧值，绝不覆盖。"
+    },
+    {
+      "v": "n",
+      "t": "相关截图，包括切块板块和提交条件编辑器，都在网站建设者手册的第十章。下一章，是一楼的关卡故事：航空公司的飞机维修。"
+    }
+  ]
+}

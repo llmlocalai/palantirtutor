@@ -1,0 +1,988 @@
+{
+  "id": "07-03",
+  "part": "a7",
+  "order": 45,
+  "kind": "chapter",
+  "title": {
+    "en": "Projects and files in a messy enrollment",
+    "zh": "在杂乱的生产环境里管好项目和文件"
+  },
+  "covers": [
+    "b12",
+    "app:resource-management",
+    "app:control-panel",
+    "app:custom-docs",
+    "app:issues",
+    "app:training",
+    "app:walkthroughs"
+  ],
+  "companion": "/playbook/b12/",
+  "en": [
+    {
+      "v": "n",
+      "t": "We're still in Part 7, at the security desk. Behind the desk sits the building's filing room, and next to it, the caretaker's office. This chapter is about both."
+    },
+    {
+      "v": "n",
+      "t": "It's written for a real situation: a messy production enrollment like Advana, with hundreds of projects that you didn't build. By the end, you can open any project, say what stage it is, find what you need in seconds, and diagnose the words I can't see it."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A dataset shows up in your project. Nobody remembers copying it there."
+    },
+    {
+      "v": "n",
+      "t": "Where did it come from?"
+    },
+    {
+      "v": "n",
+      "t": "Three things to listen for. First, the map: how projects and files are organized, and the standard layout from raw data to the Ontology. Second, finding things, and fixing access when you can't."
+    },
+    {
+      "v": "n",
+      "t": "Third, the six caretaker apps that keep the building running."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "First idea, the map. Think of your enrollment as a walled city. Organizations are gated districts."
+    },
+    {
+      "v": "n",
+      "t": "You live in exactly one, and may hold guest passes to others."
+    },
+    {
+      "v": "n",
+      "t": "A space is a building inside those districts, with one shared Ontology. Projects are locked office suites inside the building, and the keycards are roles. Folders are filing cabinets."
+    },
+    {
+      "v": "n",
+      "t": "And every document in them is a resource, with a serial number called a RID, short for resource identifier."
+    },
+    {
+      "v": "l",
+      "t": "Why say resource instead of file?"
+    },
+    {
+      "v": "n",
+      "t": "Because some resources hold files themselves, like a dataset or a code repository. A RID is long, but you'll recognize the start, such as ri dot foundry dot main dot dataset. Names change; the RID never does."
+    },
+    {
+      "v": "n",
+      "t": "The filesystem has a name, Compass, and you reach it from Files in the left sidebar. Every path starts with the space, then the project, then folders."
+    },
+    {
+      "v": "n",
+      "t": "Every user also has a personal project, called Your files. New work lands there by default, which is exactly why enrollments fill up with orphaned analyses. Practice advice: treat Your files as a scratch desk, and move anything others need into a shared project."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Every resource has a RID that never changes, and it lives in a project."
+    },
+    {
+      "v": "l",
+      "t": "What will I actually see when I open a project?"
+    },
+    {
+      "v": "n",
+      "t": "Three columns. On the left: a cover page describing the project. Files, with a pinned strip of the most important items."
+    },
+    {
+      "v": "n",
+      "t": "Autosaved, for unsaved work created from other files. References. Trash."
+    },
+    {
+      "v": "n",
+      "t": "Project usage, for Owners. And the Access graph, a picture of markings, groups and members."
+    },
+    {
+      "v": "n",
+      "t": "On the right, the Overview panel: description, documentation, Marketplace installations, the project point of contact, and lower down, the RID. If you see installations flagged upgrade available, the folders were made by installs, not by hand."
+    },
+    {
+      "v": "l",
+      "t": "One warning I've heard: an empty Trash proves nothing was deleted?"
+    },
+    {
+      "v": "n",
+      "t": "It doesn't. The Trash list is search indexed and can lag. Check the Activity log, which keeps the last month of changes."
+    },
+    {
+      "v": "l",
+      "t": "Why do datasets seem to move between projects at all?"
+    },
+    {
+      "v": "n",
+      "t": "Because of one rule. A build's inputs and outputs must live in the same project. To use a dataset from another project, you add a file reference to it."
+    },
+    {
+      "v": "n",
+      "t": "A reference usually needs Viewer on the source project and Editor on yours. Your colleagues can then see what you derive, if they meet its organizations and markings. To open the raw upstream dataset itself, they still need a role upstream."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Builds read and write inside one project; everything else arrives as a reference."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Using that rule, where did the mystery dataset in your project most likely come from?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "From a file reference. Open the References tab before you assume anyone copied data. It's the project's upstream contract, in one list."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now the standard layout, which turns hundreds of projects into a pattern. Palantir recommends splitting a pipeline into stages, each its own project. Think raw, then transformed, then Ontology, then the use case."
+    },
+    {
+      "v": "n",
+      "t": "Stage one, the Datasource project, one per source system. Inside: a raw folder for sync outputs, a clean folder that mirrors raw with types fixed, plus analysis, scratchpad and documentation. Clean outputs are treated as an interface for others."
+    },
+    {
+      "v": "l",
+      "t": "And the clean folder is what other teams should read?"
+    },
+    {
+      "v": "n",
+      "t": "Yes, that's the contract for the next stage. Stage two, the Transform project. It references clean datasets and builds canonical ones, first under a transformed folder, then under an output folder."
+    },
+    {
+      "v": "n",
+      "t": "Only output should be relied on downstream."
+    },
+    {
+      "v": "n",
+      "t": "Stage three, the Ontology project. Its datasets back the object types, in a folder under data called ontology. Stage four, the Workflow project, holds the applications, analyses and models, with the main app at the root."
+    },
+    {
+      "v": "n",
+      "t": "Two sizing rules from the docs. Projects should be one to one with code repositories. And if part of the work needs different permissions, split it into another project."
+    },
+    {
+      "v": "l",
+      "t": "Where do the non dataset things live, like apps and Logic?"
+    },
+    {
+      "v": "n",
+      "t": "A pipeline or repository sits with the datasets it outputs. Ontology resources are saved into projects, though older ontologies may still use legacy Ontology roles. AIP Logic files must be saved in a project folder, not your home folder."
+    },
+    {
+      "v": "n",
+      "t": "Workshop modules, Carbon workspaces and Slate documents are project resources too."
+    },
+    {
+      "v": "n",
+      "t": "Names make the layout readable. The docs' own example puts the subject first and the stage in square brackets, such as Flight Delays, Transform. Groups follow the project and the role, about three groups per project."
+    },
+    {
+      "v": "n",
+      "t": "And never encode people, or final, or version three, in shared names."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier rebuild, that reads naturally. CVN-79 Cost Documents, Datasource, holds the raw PDFs and parsed pages. CVN-79 Cost, Transform, references the clean page and table datasets."
+    },
+    {
+      "v": "n",
+      "t": "The Ontology project references only the Transform output folder. And a Cost Analyst Review Inbox sits at the root of the workflow project."
+    },
+    {
+      "v": "n",
+      "t": "Practice advice for Advana. Real estates rarely follow this perfectly. Expect mega projects that mix stages, and workflow projects that read straight from a clean dataset."
+    },
+    {
+      "v": "n",
+      "t": "Don't reorganize on day one. Map what you see onto the four stages; the gaps tell you where the risk lives."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Map every project to one of four stages: Datasource, Transform, Ontology, Workflow."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Second idea: finding things, and getting in. In an estate this size you won't browse your way to anything. Here's the order."
+    },
+    {
+      "v": "l",
+      "t": "So what do I press first?"
+    },
+    {
+      "v": "n",
+      "t": "Quicksearch, with Control J on Windows or Command J on a Mac. Typing searches titles. Press Enter for full results, which also search descriptions, column names and paths."
+    },
+    {
+      "v": "n",
+      "t": "For objects, use Object Explorer, because Quicksearch covers at most two hundred fifty object types."
+    },
+    {
+      "v": "n",
+      "t": "Then Recent and Favorites in the sidebar. Promoted resources, marked by Editors who also hold the Resource Curator role, rise in everyone's search. The Data Catalog holds curated collections."
+    },
+    {
+      "v": "n",
+      "t": "Tags help discovery, but add no security."
+    },
+    {
+      "v": "n",
+      "t": "And then lineage. Data Lineage searches down to column names and shows who uses a dataset. Workflow Lineage and the Usage tab in Ontology Manager do the same for objects and properties."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Use names to form a hypothesis and lineage to confirm it."
+    },
+    {
+      "v": "n",
+      "t": "Now, I can't see it. Roles granted on a project inherit to everything inside. Grants on single folders and files are off by default, which also disables link sharing."
+    },
+    {
+      "v": "n",
+      "t": "And mandatory controls, organizations and markings, always win over any role."
+    },
+    {
+      "v": "l",
+      "t": "Is there anything that blocks a build, not just a person?"
+    },
+    {
+      "v": "n",
+      "t": "Yes: project constraints. Owners can prohibit a marking in a project, so a build that would bring it in fails at resolution, before any job starts."
+    },
+    {
+      "v": "n",
+      "t": "Three diagnostic moves. First, open the resource's sidebar, choose Access, then Check access, and pick the user. It lists the organization, markings and role required, and what else is needed."
+    },
+    {
+      "v": "n",
+      "t": "Second, color Data Lineage by permissions to see where access breaks along a pipeline. Third, use the Access graph when nested groups hide who is really in."
+    },
+    {
+      "v": "l",
+      "t": "So when someone asks me to share a file, I just share it?"
+    },
+    {
+      "v": "n",
+      "t": "In production, no. The answer is: request the project's Viewer group. Request access sits next to the project name, is always filed on the project, and is tracked under My requests in Approvals."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. Check access first: it names the missing organization, marking or role."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A build fails instantly, right after the privacy team marked one of its inputs. No code changed."
+    },
+    {
+      "v": "n",
+      "t": "What's the likely cause?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A project constraint doing its job. The new marking is prohibited in that project. Resolve it with the data owner, for example with an approved de-identified input, rather than routing around it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Third idea, the caretakers. Six apps keep the building livable. Two sit in the launcher's Administration section, whose mnemonic is Caretaker's House: Notices, Rent, Upgrades."
+    },
+    {
+      "v": "n",
+      "t": "Three sit in Support, whose mnemonic is AI Is Learning To Walk. The sixth, custom documentation, has no launcher icon; it lives in a code repository."
+    },
+    {
+      "v": "l",
+      "t": "Do I need to know all six as a builder?"
+    },
+    {
+      "v": "n",
+      "t": "You need to know what each one is for, and when to call on it. Control Panel. Hook: the building management office."
+    },
+    {
+      "v": "n",
+      "t": "Icon: a monitor with a blue gear. Administrators set up organizations, identity, admin roles, and switch apps and AI features on or off here. Open it for changes that affect many users at once."
+    },
+    {
+      "v": "n",
+      "t": "Not for giving a team access to its data; that's project roles. Pitfall: enrollment and organization admin levels are independent, and broad admin roles get handed out for one setting. Grant the narrowest role."
+    },
+    {
+      "v": "n",
+      "t": "Resource Management. Hook: the itemized meter and breakers. Icon: a teal pie chart with a yellow slice."
+    },
+    {
+      "v": "n",
+      "t": "Usage flows from resource, to project, to usage account. Open it when someone asks why usage jumped. It shows cost, not root causes."
+    },
+    {
+      "v": "n",
+      "t": "Pitfall: heavy work in home folders lands in an account nobody can attribute. Practice advice for the air carrier rebuild: run embeddings in a shared project, so their cost is visible."
+    },
+    {
+      "v": "n",
+      "t": "In-platform custom documentation. Hook: your house manual, shipped as code. You write Markdown in a documentation repository, review it on branches, and publish it inside the platform, where AIP Assist can read it."
+    },
+    {
+      "v": "n",
+      "t": "Use it for your own conventions, like which dataset is the official one. Not for on screen guidance; that's Walkthroughs. Pitfall: nothing publishes until an administrator allowlists the repository in Control Panel."
+    },
+    {
+      "v": "n",
+      "t": "Issues. Hook: the help desk built into Foundry. Icon: a grey exclamation mark in a circle."
+    },
+    {
+      "v": "n",
+      "t": "Report a problem on the exact resource, from wherever you are. Search past issues first. Not for your own workflow's cases and gaps; model those as objects."
+    },
+    {
+      "v": "n",
+      "t": "Pitfall: linking a dataset to an issue doesn't let the helper open it."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A new analyst asks which dataset is the official headcount. Which caretaker app should hold that answer?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Custom documentation, written once, reviewed like code, and findable by AIP Assist."
+    },
+    {
+      "v": "n",
+      "t": "Training. Hook: the course catalogue inside Foundry. Icon: a blue graduation cap."
+    },
+    {
+      "v": "n",
+      "t": "It curates official courses by role, plus your own guides, tagged under a category named Training application. Use it in your first days, or on a role change. It doesn't overlay your apps."
+    },
+    {
+      "v": "n",
+      "t": "Pitfall: generic tracks don't teach your enrollment's naming or approval rules, so add local guides."
+    },
+    {
+      "v": "n",
+      "t": "Walkthroughs. Hook: a museum audio guide for apps. Icon: a purple graduation cap."
+    },
+    {
+      "v": "n",
+      "t": "You build step by step tutorials; pressing Next carries the user to the right screen. Use it when rolling out an app to many users. Not for reference reading; that's custom docs."
+    },
+    {
+      "v": "n",
+      "t": "Pitfall: users need Viewer on the walkthrough and every resource it points to."
+    },
+    {
+      "v": "n",
+      "t": "The takeaway. The caretakers run the building; each project's owners run the rooms."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "Is there a routine for my first morning in a strange project?"
+    },
+    {
+      "v": "n",
+      "t": "Yes, about forty five minutes, before you change anything. Read the cover page and Overview. Open Pinned and the root folder."
+    },
+    {
+      "v": "n",
+      "t": "Classify the stage. Open References. Open Access and the Access graph."
+    },
+    {
+      "v": "n",
+      "t": "Save a Data Lineage graph at the root. Check health and schedules. Glance at Autosaved and Trash."
+    },
+    {
+      "v": "n",
+      "t": "Then write five lines: purpose, stage, upstream, downstream, owner."
+    },
+    {
+      "v": "n",
+      "t": "The playbook's scenario shows why. A review inbox shows stale numbers. References show it reads only objects, so the problem is upstream."
+    },
+    {
+      "v": "n",
+      "t": "Lineage, colored by out of date, finds a transform output whose schedule was paused. You're only a Viewer there, so you contact the point of contact instead of resuming it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round."
+    },
+    {
+      "v": "n",
+      "t": "One. You need Viewer on a dataset in another team's project. Where is the request filed, and where do you track it?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "On the project, not the file, and you track it under My requests in Approvals."
+    },
+    {
+      "v": "n",
+      "t": "Two. Quicksearch can't find an object you know exists. What do you use?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Object Explorer. Quicksearch searches at most two hundred fifty object types."
+    },
+    {
+      "v": "n",
+      "t": "Three, from Part 4. A report built on a backing dataset disagrees with the review inbox. Why?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Decisions made with actions live in the Ontology. A report on the backing dataset misses them unless it reads objects."
+    },
+    {
+      "v": "n",
+      "t": "Four, from earlier in Part 7. Does a tag protect sensitive data?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "No. Tags help discovery only. Use markings or project roles."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Back to the opening question. A dataset appears that nobody copied. It almost certainly arrived through a file reference."
+    },
+    {
+      "v": "n",
+      "t": "Builds read and write inside one project, so data from elsewhere comes in by reference."
+    },
+    {
+      "v": "n",
+      "t": "The key sentences, once more. Every resource has a RID that never changes, and it lives in a project. Builds read and write inside one project; everything else arrives as a reference."
+    },
+    {
+      "v": "n",
+      "t": "Map every project to one of four stages: Datasource, Transform, Ontology, Workflow. Use names to form a hypothesis and lineage to confirm it. Check access first: it names the missing organization, marking or role."
+    },
+    {
+      "v": "n",
+      "t": "The caretakers run the building; each project's owners run the rooms."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots, including a project page and the standard layout diagram, are on the site, on the playbook page for projects and files."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "我们还在第七部分的安保台。安保台后面是整栋楼的档案室，旁边是物业管家的办公室。这一章两个地方都要去。"
+    },
+    {
+      "v": "n",
+      "t": "这一章是为一个真实处境写的：像 Advana 这样杂乱的生产环境，几百个项目，大多不是你建的。听完以后，你能打开任何一个项目，说出它处在哪个阶段，几秒钟找到要的东西，还能诊断那句最常听到的话：我看不到。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。你的项目里冒出一个数据集，谁也不记得把它复制进来过。它是从哪儿来的？"
+    },
+    {
+      "v": "n",
+      "t": "请注意听三件事。第一，地图：项目和文件怎么组织，以及从原始数据到 Ontology 的标准布局。第二，怎么找东西，找不到权限时怎么办。"
+    },
+    {
+      "v": "n",
+      "t": "第三，让这栋楼正常运转的六个管家应用。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个要点，地图。把你所在的整个环境，英文叫 enrollment，想象成一座有城墙的城市。组织就是带门禁的城区。"
+    },
+    {
+      "v": "n",
+      "t": "你只住在一个城区里，可以拿着访客证去别的城区。"
+    },
+    {
+      "v": "n",
+      "t": "空间，英文叫 space，是城区里的一栋楼，整栋楼共用一个 Ontology。项目是楼里上了锁的办公套间，门卡就是角色。文件夹是文件柜。"
+    },
+    {
+      "v": "n",
+      "t": "柜子里的每一份文件都是一个资源，带一个序列号，叫 RID，也就是资源标识符。"
+    },
+    {
+      "v": "l",
+      "t": "为什么叫资源，不直接叫文件？"
+    },
+    {
+      "v": "n",
+      "t": "因为有些资源本身就装着文件，比如数据集或代码仓库。RID 很长，但开头你会认得，比如 ri 点 foundry 点 main 点 dataset。名字会改，RID 永远不变。"
+    },
+    {
+      "v": "n",
+      "t": "这个文件系统叫 Compass，从左侧边栏的 Files 进去。每条路径都以空间开头，然后是项目，再往下是文件夹。"
+    },
+    {
+      "v": "n",
+      "t": "每个用户还有一个个人项目，叫 Your files。新建的东西默认都放在这里，这正是生产环境里到处都是没人管的分析的原因。实践建议：把 Your files 当草稿桌，别人需要用的东西，都挪到共享项目里去。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：每个资源都有一个永远不变的 RID，而且它一定住在某个项目里。"
+    },
+    {
+      "v": "l",
+      "t": "打开一个项目，我到底会看到什么？"
+    },
+    {
+      "v": "n",
+      "t": "三栏。左边是：封面页，介绍这个项目。Files，最上面有一排置顶的最重要文件。"
+    },
+    {
+      "v": "n",
+      "t": "Autosaved，放的是从别的文件派生出来、还没保存位置的东西。然后是 References，引用。Trash，回收站。"
+    },
+    {
+      "v": "n",
+      "t": "Project usage，只有 Owner 能看。还有 Access graph，访问关系图，画出 marking、用户组和成员。"
+    },
+    {
+      "v": "n",
+      "t": "右边是概览面板：描述、文档、Marketplace 安装记录、项目联系人，再往下是 RID。如果你看到安装记录上标着“有可用升级”，说明这些文件夹是安装出来的，不是手工建的。"
+    },
+    {
+      "v": "l",
+      "t": "我听过一个说法：回收站是空的，就说明没删过东西？"
+    },
+    {
+      "v": "n",
+      "t": "不能这么说。回收站列表靠搜索索引，会滞后。去看 Activity 活动日志，它保留最近一个月的改动。"
+    },
+    {
+      "v": "l",
+      "t": "为什么数据集看起来会在项目之间“搬家”？"
+    },
+    {
+      "v": "n",
+      "t": "因为一条规则。一次构建的输入和输出，必须在同一个项目里。要用别的项目里的数据集，你就加一个文件引用，英文叫 file reference。"
+    },
+    {
+      "v": "n",
+      "t": "加引用通常需要源项目的 Viewer 和你这边项目的 Editor。你的同事随后能看到你派生出来的数据，前提是满足它的组织和 marking 要求。要打开上游的原始数据集本身，他们仍然需要上游项目的角色。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：构建只在一个项目内读写；其他一切都通过引用进来。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。根据这条规则，你项目里那个来历不明的数据集，最可能是从哪儿来的？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "从文件引用来的。别急着以为有人复制了数据，先打开 References 标签页。那里就是这个项目的上游契约，一张清单列得清清楚楚。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "接下来是标准布局，它能把几百个项目变成一个规律。Palantir 建议把一条管道拆成几个阶段，每个阶段一个项目。可以记成：原始，然后转换，然后本体，最后是用例。"
+    },
+    {
+      "v": "n",
+      "t": "第一阶段，数据源项目，每个源系统一个。里面有 raw 文件夹，放同步进来的原始输出；clean 文件夹，和 raw 一一对应，把类型整理好；还有分析、草稿和文档文件夹。clean 里的输出，被当作给别人用的接口。"
+    },
+    {
+      "v": "l",
+      "t": "那别的团队应该读的就是 clean 文件夹？"
+    },
+    {
+      "v": "n",
+      "t": "对，那是交给下一阶段的契约。第二阶段，转换项目。它引用 clean 数据集，生成规范的数据集，先放在 transformed 文件夹，再放进 output 文件夹。"
+    },
+    {
+      "v": "n",
+      "t": "下游只应该依赖 output。"
+    },
+    {
+      "v": "n",
+      "t": "第三阶段，本体项目。它的数据集为对象类型提供数据，放在 data 下面一个叫 ontology 的文件夹里。第四阶段，工作流项目，放应用、分析和模型，主应用放在项目根目录。"
+    },
+    {
+      "v": "n",
+      "t": "文档给了两条规模规则。项目和代码仓库最好一一对应。如果某部分工作需要不同的权限，就拆到另一个项目里。"
+    },
+    {
+      "v": "l",
+      "t": "那些不是数据集的东西放在哪里，比如应用和 Logic？"
+    },
+    {
+      "v": "n",
+      "t": "管道或代码仓库，和它输出的数据集放在一起。Ontology 资源保存在项目里，不过老的 Ontology 可能还在用旧的 Ontology 角色。AIP Logic 文件必须存在项目文件夹里，不能放在个人目录。"
+    },
+    {
+      "v": "n",
+      "t": "Workshop 模块、Carbon 工作区和 Slate 文档，也都是项目里的资源。"
+    },
+    {
+      "v": "n",
+      "t": "命名让布局一眼能读懂。文档自己的例子是主题在前，阶段放在方括号里，比如 Flight Delays，方括号 Transform。用户组跟着项目和角色命名，每个项目大约三个组。"
+    },
+    {
+      "v": "n",
+      "t": "共享资源的名字里，永远不要写人名，也不要写“最终版”或者“第三版”。"
+    },
+    {
+      "v": "n",
+      "t": "放到航母重建项目里，读起来很自然。CVN-79 Cost Documents，数据源阶段，放原始 PDF 和解析出来的页面。CVN-79 Cost，转换阶段，引用整理好的页面和表格数据集。"
+    },
+    {
+      "v": "n",
+      "t": "本体项目只引用转换项目的 output 文件夹。工作流项目的根目录下，放着成本分析师审核收件箱。"
+    },
+    {
+      "v": "n",
+      "t": "给 Advana 的实践建议。真实环境很少完全照这个来。你会遇到把好几个阶段混在一起的超大项目，也会遇到工作流项目直接读 clean 数据集。"
+    },
+    {
+      "v": "n",
+      "t": "第一天别急着重组。先把看到的东西对到四个阶段上，对不上的缺口，就是风险所在。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：把每个项目对应到四个阶段之一：数据源、转换、本体、工作流。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个要点：找东西，以及进得去。这么大的环境，靠一层层点进去是找不到东西的。顺序是这样的。"
+    },
+    {
+      "v": "l",
+      "t": "那我第一下按什么？"
+    },
+    {
+      "v": "n",
+      "t": "按 Quicksearch，快速搜索。Windows 上按 Control 加 J，Mac 上按 Command 加 J。直接输入只搜标题。"
+    },
+    {
+      "v": "n",
+      "t": "按回车进入完整结果，还会搜描述、列名和路径。找对象要用 Object Explorer，因为快速搜索最多只覆盖两百五十个对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "然后是侧边栏里的最近访问和收藏。被推广的资源，由同时拥有 Resource Curator 角色的 Editor 标记，会在所有人的搜索里排到前面。Data Catalog 数据目录里有精选的资源集合。"
+    },
+    {
+      "v": "n",
+      "t": "标签有助于发现，但不提供任何安全保护。"
+    },
+    {
+      "v": "n",
+      "t": "再往后是血缘。Data Lineage 能搜到列名这一级，还能告诉你谁在用某个数据集。Workflow Lineage 和 Ontology Manager 里的 Usage 标签页，对对象和属性做同样的事。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：用名字提出假设，用血缘去证实。"
+    },
+    {
+      "v": "n",
+      "t": "现在说说“我看不到”。在项目上授予的角色，会继承到项目里的所有东西。单个文件夹和文件上的授权默认关闭，这同时也关掉了链接分享。"
+    },
+    {
+      "v": "n",
+      "t": "还有，强制控制，也就是组织和 marking，永远压过任何角色。"
+    },
+    {
+      "v": "l",
+      "t": "除了人，还有什么会挡住一次构建吗？"
+    },
+    {
+      "v": "n",
+      "t": "有，项目约束。Owner 可以在项目里禁止某个 marking，于是一次会把它带进来的构建，在解析阶段就失败，一个作业都不会启动。"
+    },
+    {
+      "v": "n",
+      "t": "三个诊断动作。第一，打开资源的侧边栏，选 Access，再选 Check access，挑那个用户。它会列出需要的组织、marking 和角色，以及还缺什么。"
+    },
+    {
+      "v": "n",
+      "t": "第二，把 Data Lineage 按权限着色，看访问在管道的哪一段断掉。第三，用户组层层嵌套、看不清谁在里面时，用 Access graph。"
+    },
+    {
+      "v": "l",
+      "t": "那别人让我把一个文件分享给他，我直接分享就好？"
+    },
+    {
+      "v": "n",
+      "t": "生产环境里不行。正确的回答是：去申请这个项目的 Viewer 用户组。申请访问的按钮就在项目名称旁边，申请永远是针对项目，不是单个文件，进度在 Approvals 的“我的申请”里跟踪。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：先查 Check access：它会点出缺的是组织、marking 还是角色。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。隐私团队刚给某个输入打上 marking，紧接着一次构建就瞬间失败。代码没改过。"
+    },
+    {
+      "v": "n",
+      "t": "最可能是什么原因？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "是项目约束在正常工作。新的 marking 在这个项目里是被禁止的。要和数据负责人一起解决，比如换成一份经过批准、去掉敏感字段的输入，而不是绕过去。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三个要点，管家们。六个应用让这栋楼住得下去。两个在启动器的管理分区，口诀是：管家在家看通知、算房租、安排升级。"
+    },
+    {
+      "v": "n",
+      "t": "三个在支持分区，口诀是：AI 工程师遇到问题，先扫除隐患，再去培训，最后带大家走一遍。第六个，自定义文档，没有启动器图标，它住在一个代码仓库里。"
+    },
+    {
+      "v": "l",
+      "t": "作为开发者，这六个我都得会吗？"
+    },
+    {
+      "v": "n",
+      "t": "你得知道每个是干什么的、什么时候找它。第一个，Control Panel，控制面板。口诀：大楼的物业管理处。"
+    },
+    {
+      "v": "n",
+      "t": "图标是显示器上带一个蓝色齿轮。管理员在这里设置组织、身份认证、管理角色，开关应用和 AI 功能。影响很多人的改动来这里。"
+    },
+    {
+      "v": "n",
+      "t": "给一个团队开数据权限，不在这里，那是项目角色的事。坑：环境级和组织级的管理员互相独立，而且常有人为了一个设置就拿到很大的管理角色。要授最窄的角色。"
+    },
+    {
+      "v": "n",
+      "t": "第二个，Resource Management，资源管理。口诀：分项电表加配电箱。图标是青色饼图上有一块黄色切片。"
+    },
+    {
+      "v": "n",
+      "t": "用量从资源流到项目，再流到使用账户。有人问“用量怎么突然涨了”，就打开它。它告诉你花了多少，不告诉你根因。"
+    },
+    {
+      "v": "n",
+      "t": "坑：在个人目录里跑重活，用量会落进一个谁也说不清的账户。给航母项目的实践建议：向量化任务放在共享项目里跑，成本才看得见。"
+    },
+    {
+      "v": "n",
+      "t": "第三个，平台内自定义文档。口诀：像代码一样发布的住房手册。你在文档代码仓库里写 Markdown，在分支上审阅，然后发布到平台里，AIP Assist 也能读到。"
+    },
+    {
+      "v": "n",
+      "t": "用来写你们自己的约定，比如哪个数据集才是官方的。屏幕上的分步引导不归它，那是 Walkthroughs。坑：管理员在 Control Panel 里把这个仓库加进允许名单之前，什么都发布不出去。"
+    },
+    {
+      "v": "n",
+      "t": "第四个，Issues，问题工单。口诀：内置在 Foundry 里的服务台。图标是圆圈里的灰色感叹号。"
+    },
+    {
+      "v": "n",
+      "t": "在哪里遇到问题，就在哪里针对那个具体资源提工单。先搜历史工单。你自己业务流程里的案件和缺口，不要用它，要建成对象。"
+    },
+    {
+      "v": "n",
+      "t": "坑：把数据集关联到工单，并不会让处理的人就能打开它。"
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一位新分析师问：哪个数据集才是官方的人数统计？这个答案应该放在哪个管家应用里？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "自定义文档。写一次，像代码一样审阅，AIP Assist 也能找到。"
+    },
+    {
+      "v": "n",
+      "t": "第五个，Training，培训。口诀：Foundry 里的课程目录。图标是蓝色学士帽。"
+    },
+    {
+      "v": "n",
+      "t": "它按角色精选官方课程，再加上你们自己的指南，指南要打上一个名叫 Training application 的标签类别。刚到新环境、或者换了角色时打开它。它不会覆盖在你的应用上做引导。"
+    },
+    {
+      "v": "n",
+      "t": "坑：通用课程教不了你们环境的命名和审批规矩，要补上本地指南。"
+    },
+    {
+      "v": "n",
+      "t": "第六个，Walkthroughs，分步引导。口诀：应用里的博物馆语音导览。图标是紫色学士帽。"
+    },
+    {
+      "v": "n",
+      "t": "你做一步一步的教程，用户按下一步，就被带到正确的界面。给很多用户推一个新应用时用它。参考资料不归它，那是自定义文档。"
+    },
+    {
+      "v": "n",
+      "t": "坑：用户必须对引导本身和它指向的每一个资源都有 Viewer 权限。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：管家们管整栋楼；每个房间，由项目自己的主人来管。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "第一次进一个陌生项目，第一个早上有没有固定动作？"
+    },
+    {
+      "v": "n",
+      "t": "有，大约四十五分钟，改任何东西之前先做。读封面页和概览。打开置顶文件和根目录。"
+    },
+    {
+      "v": "n",
+      "t": "判断它属于哪个阶段。打开引用。打开访问设置和访问关系图。"
+    },
+    {
+      "v": "n",
+      "t": "在根目录存一张 Data Lineage 图。看健康检查和调度。扫一眼 Autosaved 和回收站。"
+    },
+    {
+      "v": "n",
+      "t": "最后写五行笔记：用途、阶段、上游、下游、负责人。"
+    },
+    {
+      "v": "n",
+      "t": "实战手册里的场景说明了为什么。一个审核收件箱显示的数字是旧的。引用显示它只读对象，所以问题在上游。"
+    },
+    {
+      "v": "n",
+      "t": "血缘图按“过期”着色，找到一个转换输出，它的调度被暂停了。你在那里只是 Viewer，所以去联系项目联系人，而不是自己去恢复调度。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆练习。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。你需要另一个团队项目里某个数据集的 Viewer 权限。申请提交在哪里？"
+    },
+    {
+      "v": "n",
+      "t": "在哪里跟踪？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "提交在项目上，不是在文件上；在 Approvals 的“我的申请”里跟踪。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。快速搜索找不到一个你确定存在的对象。用什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "用 Object Explorer。快速搜索最多只覆盖两百五十个对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自第四部分。一份基于底层数据集做的报表，和审核收件箱对不上。为什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "用动作做出的决定存在 Ontology 里。基于底层数据集的报表看不到它们，除非报表读的是对象。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第七部分前面。标签能保护敏感数据吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "不能。标签只帮你发现资源。要保护，用 marking 或项目角色。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头的问题。一个没人复制过的数据集出现了。它几乎一定是通过文件引用进来的。"
+    },
+    {
+      "v": "n",
+      "t": "构建只在一个项目内读写，别处的数据都靠引用进来。"
+    },
+    {
+      "v": "n",
+      "t": "最后把要点再说一遍。每个资源都有一个永远不变的 RID，而且它一定住在某个项目里。构建只在一个项目内读写；其他一切都通过引用进来。"
+    },
+    {
+      "v": "n",
+      "t": "把每个项目对应到四个阶段之一：数据源、转换、本体、工作流。用名字提出假设，用血缘去证实。先查 Check access：它会点出缺的是组织、marking 还是角色。"
+    },
+    {
+      "v": "n",
+      "t": "管家们管整栋楼；每个房间，由项目自己的主人来管。"
+    },
+    {
+      "v": "n",
+      "t": "本章的截图，包括项目页面和标准布局图，都在网站实战手册“项目与文件”那一页。"
+    }
+  ]
+}

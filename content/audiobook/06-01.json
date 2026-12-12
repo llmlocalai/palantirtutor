@@ -1,0 +1,810 @@
+{
+  "id": "06-01",
+  "part": "a6",
+  "order": 39,
+  "kind": "chapter",
+  "title": {
+    "en": "Models in Foundry: from objective to deployment",
+    "zh": "Foundry 里的模型：从建模目标到部署"
+  },
+  "covers": [
+    "p09",
+    "app:model-studio",
+    "app:modeling-objectives"
+  ],
+  "companion": "/quest/a6/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Welcome to Part Six. We leave the main staircase and walk to the lab at the back of the building."
+    },
+    {
+      "v": "n",
+      "t": "This is where models are built, judged and sent out to work. The site calls this act the observatory."
+    },
+    {
+      "v": "n",
+      "t": "By the end of this chapter you can explain what a model is in Foundry, where you build one, how a Modeling Objective judges candidates fairly, and how a model's predictions reach the people who decide."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. The demand team retrains their forecast with a new feature. It is more accurate."
+    },
+    {
+      "v": "n",
+      "t": "But since Monday, planners get an access error where the forecast used to appear, and nobody changed their roles. What happened?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, what a model is here, and the four ways one enters the platform."
+    },
+    {
+      "v": "n",
+      "t": "Second, where you build models, and how a Modeling Objective governs them. Third, how models reach users, and the feedback loop that makes them better."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea. In Foundry, a model is an artifact that wraps any machine learning logic, usable in pipelines, in the Ontology and in apps."
+    },
+    {
+      "v": "n",
+      "t": "Think of a model as a sealed engine with a standard mounting bracket. The engine might be a small regression, a deep neural network, an optimization solver, or a call to an outside service. What matters is the bracket: a standard way to say, here are my inputs, here are my outputs, here is how to run me."
+    },
+    {
+      "v": "n",
+      "t": "Once an engine has the bracket, any vehicle in the fleet can mount it: a pipeline, a function on the Ontology, a Workshop app."
+    },
+    {
+      "v": "n",
+      "t": "Models enter the platform four ways. First, built in the platform, with open-source tools or your own libraries. Second, imported from outside, from notebooks, other data science products or container registries."
+    },
+    {
+      "v": "n",
+      "t": "Third, wrapped in a container. Fourth, configured as an externally hosted API, so the model runs elsewhere but is governed and called from Foundry."
+    },
+    {
+      "v": "n",
+      "t": "In code, the bracket has a name. The current library is called palantir models, and you wrap a trained model in a model adapter."
+    },
+    {
+      "v": "n",
+      "t": "The adapter declares how to load the model and what its inputs and outputs are. The result is a model asset, versioned and permissioned like any other resource."
+    },
+    {
+      "v": "n",
+      "t": "One date to know: the older library, foundry ml, and dataset-backed models were fully deprecated at the end of October twenty twenty-five. Old models should be retrained or wrapped in an adapter."
+    },
+    {
+      "v": "l",
+      "t": "Why all this ceremony? I could just pickle a model and load it in a script."
+    },
+    {
+      "v": "n",
+      "t": "Because then nobody can answer the auditor. With a model asset, every step from training data to deployment carries lineage, security, versioning and an audit trail. When someone asks which data trained the model that flagged this invoice, the answer is a click away, not an archaeology project."
+    },
+    {
+      "v": "n",
+      "t": "Where the engine analogy breaks: real engines do not improve with use. Foundry models can, because the decisions people make with them are captured as data and fed back into training. We come back to that."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Name the four ways a model can enter Foundry."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Built in the platform, imported from outside, wrapped in a container, or called as an externally hosted API. Whichever way, it gets the same bracket and the same governance."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. A model is a sealed engine with a standard mounting bracket, and the bracket brings lineage, security and versions with it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: where you build, and how you govern."
+    },
+    {
+      "v": "n",
+      "t": "On the launcher, the Models section has seven apps. Its memory sentence is: Cats Do Eat Lunch; Cows Sleep Outside. Four AIP apps: Chatbot Studio, Document Intelligence, Evals and Logic."
+    },
+    {
+      "v": "n",
+      "t": "Then three model apps: Model Catalog, Model Studio and Modeling Objectives. This chapter is about the last two."
+    },
+    {
+      "v": "n",
+      "t": "Think of three kitchens. Model Studio is a meal kit with instructions."
+    },
+    {
+      "v": "n",
+      "t": "Code Workspaces is your own home kitchen with your favorite knives: JupyterLab, RStudio and VS Code, on governed data. Code Repositories is the industrial kitchen where recipes run every day, at scale, with checks."
+    },
+    {
+      "v": "n",
+      "t": "Model Studio first. Its job: train a forecasting, regression, classification or fine-tuned language model by filling in a wizard instead of writing code. Picture a bread machine."
+    },
+    {
+      "v": "n",
+      "t": "Choose the program, pour in the ingredients, press start, and get a loaf with a label. The icon is a purple mountain with a hammer: building a model by hand, no code. The memory hook: Model Studio is a bread machine for models."
+    },
+    {
+      "v": "n",
+      "t": "The workflow is four steps. Choose a trainer. Provide training data, and test data if you have it."
+    },
+    {
+      "v": "n",
+      "t": "Keep the smart defaults or adjust parameters. Launch, and watch the metrics in the experiment that the run creates."
+    },
+    {
+      "v": "n",
+      "t": "For language models, three fine-tuning trainers. Supervised fine-tuning, called SFT, when you have good examples."
+    },
+    {
+      "v": "n",
+      "t": "Direct preference optimization, DPO, when you can pair a good answer with a worse one. Group relative policy optimization, GRPO, when you can reliably score attempts."
+    },
+    {
+      "v": "n",
+      "t": "Under the hood, each training job is an ordinary Foundry build. That is why lineage comes for free, why markings on the inputs flow onto the model, and why a build schedule can retrain it when new data lands."
+    },
+    {
+      "v": "l",
+      "t": "If I don't pick a test set, it just uses all the data for training?"
+    },
+    {
+      "v": "n",
+      "t": "No. If no test dataset is mapped, Model Studio holds out twenty percent of the training data automatically."
+    },
+    {
+      "v": "n",
+      "t": "For forecasts, where time order matters, don't rely on that. Map a deliberate test set, such as the most recent period."
+    },
+    {
+      "v": "n",
+      "t": "When not to use Model Studio: for custom algorithms, feature engineering in code or unusual libraries, train in Code Workspaces or Code Repositories. One limit of Code Workspaces: they run on a single node. Heavy, Spark-scale transforms belong in Pipeline Builder or Code Repositories."
+    },
+    {
+      "v": "n",
+      "t": "Now the governance. Modeling Objectives are mission control for one modeling problem. Picture a hiring committee for one job opening."
+    },
+    {
+      "v": "n",
+      "t": "The job description is the problem, say, predict engine failures. The candidates are submitted models."
+    },
+    {
+      "v": "n",
+      "t": "Every candidate takes the same test. The committee approves one, who starts work and is reviewed over time."
+    },
+    {
+      "v": "n",
+      "t": "The icon is a purple mountain picture in a frame: the chosen model, ready to deploy. The memory hook: a Modeling Objective is the hiring committee for models."
+    },
+    {
+      "v": "l",
+      "t": "Can't each data scientist just show their best score from their own notebook?"
+    },
+    {
+      "v": "n",
+      "t": "Then each model is scored on a different sample, and the best one is whoever presented last. The objective runs the same evaluation for every submission, so the comparison is fair and repeatable."
+    },
+    {
+      "v": "n",
+      "t": "The docs describe three layers beyond the screen. First, governance and permissions: who can submit, review and release."
+    },
+    {
+      "v": "n",
+      "t": "Second, automation: every candidate is evaluated the same way, on the same data, and checks gate which ones are acceptable. Third, continuous delivery: deployments that swap in a better model with no downtime."
+    },
+    {
+      "v": "n",
+      "t": "Deployments come in two kinds. Batch deployments score a whole dataset on a schedule, as a pipeline build."
+    },
+    {
+      "v": "n",
+      "t": "Live deployments answer requests in real time. Objectives also handle problems classic tools often ignore, such as simulation and optimization models."
+    },
+    {
+      "v": "n",
+      "t": "Name the objective after the problem, not the model. Call it transformer failure in ninety days, not gradient boost version three. Models come and go; the problem and its history stay."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier rebuild, Act Six trains a forecast of monthly contract obligations from public contract data in Model Studio. Then it creates a Modeling Objective for that forecast, submits two candidates, evaluates both on the same held-out period, adds a check such as an error ceiling, and sets up a batch deployment for the winner."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Two teams submit competing fraud models."
+    },
+    {
+      "v": "n",
+      "t": "Leadership wants a fair comparison, a formal approval and a swap with no downtime. What gives them that?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A Modeling Objective. Uniform evaluation makes the comparison fair, the review step records the approval, and its deployments swap models with no downtime. AIP Evals, by contrast, is for testing language model functions and agents."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. An objective is about a problem, not a model: many candidates compete for the same job."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: getting models to people, and the loop back."
+    },
+    {
+      "v": "n",
+      "t": "A model nobody uses is a science project. There are five paths into operations."
+    },
+    {
+      "v": "n",
+      "t": "First, batch inference in pipelines. A trained model node in Pipeline Builder, or a model input in a Python transform, scores data on every build. Picture a stamping machine on the production line, marking every item as it passes."
+    },
+    {
+      "v": "n",
+      "t": "Second, models on the Ontology. Once deployed through an objective, a model can be registered for the Ontology and published as a function. Workshop, actions and AIP Logic call it on demand, like paging a specialist when a case needs one."
+    },
+    {
+      "v": "n",
+      "t": "Third, fine-tuned language models. A model fine-tuned in Model Studio is first deployed and registered in AIP. Then it can be picked in a Python transform or in Pipeline Builder's Use LLM node, and across AIP apps such as Logic and Chatbot Studio."
+    },
+    {
+      "v": "n",
+      "t": "Fourth, compute modules. They run any container, serverless, scaling out with load."
+    },
+    {
+      "v": "n",
+      "t": "They fit proven code in any language that would be risky to rewrite, such as a vendor's simulation. The docs warn against them for wildly variable request sizes, because resources are set in advance."
+    },
+    {
+      "v": "n",
+      "t": "Fifth, Marketplace, which packages a model to install elsewhere. That belongs to the shipping dock, in Part Seven."
+    },
+    {
+      "v": "l",
+      "t": "Which LLMs can I even use? Is my churn model in Model Catalog?"
+    },
+    {
+      "v": "n",
+      "t": "Model Catalog lists Palantir-provided language models only, with lifecycle stages from experimental to stable to deprecated, a playground and side-by-side comparison. Your custom churn model lives in Modeling Objectives, not there. We toured Model Catalog on the third floor."
+    },
+    {
+      "v": "n",
+      "t": "Now the feedback loop. Picture a weather forecaster who checks every evening whether today's forecast was right."
+    },
+    {
+      "v": "n",
+      "t": "First, the model writes a prediction onto an object, say a late-payment risk score on an Invoice. Second, a clerk in Workshop sees the score and takes an action: escalate, or dismiss as a false alarm, with who, when and why recorded."
+    },
+    {
+      "v": "n",
+      "t": "Third, weeks later the real outcome arrives. Now predictions, decisions and outcomes sit side by side, a labeled training set for the next version, submitted to the same objective."
+    },
+    {
+      "v": "l",
+      "t": "But if the offline accuracy is already excellent, aren't we done?"
+    },
+    {
+      "v": "n",
+      "t": "That is the trap. A good offline metric is where value starts, not where it ends. It also gives you honest monitoring."
+    },
+    {
+      "v": "n",
+      "t": "Measure not only accuracy but how often people override the model. That is often the most telling signal."
+    },
+    {
+      "v": "n",
+      "t": "How does this compare? Databricks has MLflow for experiment tracking, models registered in Unity Catalog, and Model Serving endpoints. SageMaker has notebooks, managed training, a registry and endpoints."
+    },
+    {
+      "v": "n",
+      "t": "The pieces overlap. Foundry's difference is the last mile: the model plugs into Ontology functions, actions and Workshop, and decisions flow back as data under one security model."
+    },
+    {
+      "v": "n",
+      "t": "The trade-off: Foundry is less of a general research environment. Very large distributed training is often done elsewhere and imported."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A planner should see a fresh risk score the moment she opens one asset in Workshop. Batch deployment or live deployment?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A live deployment, published as a function on the Ontology, so Workshop can call it on demand. Batch is for scoring whole datasets on a schedule."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. Value comes from decisions, not offline metrics: deploy into the Ontology, then track overrides and outcomes."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Question one."
+    },
+    {
+      "v": "n",
+      "t": "A business analyst with no coding skills needs a demand forecast from a sales dataset. Where does she start?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Model Studio, with the time series forecasting trainer."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Your organization has a proven optimization engine written in Go. How can Workshop use it without a rewrite?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Containerize it and run it as a compute module, behind a function."
+    },
+    {
+      "v": "n",
+      "t": "Question three, from Part Three. A prediction should trigger a work order only after a supervisor agrees. Which piece changes the data?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "An action type. The model and the function describe; the supervisor's action changes the world, with criteria and an audit record."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part Five. Before you swap the language model behind a Logic function, what do you run?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "The evaluation suite, repeated several times, on both models. Compare pass rates and variance, not one lucky run."
+    },
+    {
+      "v": "n",
+      "t": "Now the opening question. The forecast got a new feature, and planners lost access."
+    },
+    {
+      "v": "n",
+      "t": "The new feature came from a dataset marked Commercial Sensitive. A training job is a transform, so input markings flow onto the model and its predictions."
+    },
+    {
+      "v": "n",
+      "t": "Granting planners a project role will not help; a marking is all or nothing. The fix is an access decision with the data owner: make planners eligible for the marking, or retrain on an approved, non-sensitive version of that feature. A new feature is also a new access requirement."
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more. A model is a sealed engine with a standard mounting bracket, and the bracket brings lineage, security and versions with it."
+    },
+    {
+      "v": "n",
+      "t": "An objective is about a problem, not a model: many candidates compete for the same job. Value comes from decisions, not offline metrics: deploy into the Ontology, then track overrides and outcomes."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots, including the Model Studio wizard and the New Modeling Objective menu, are on the site, on the Act 6 quest page. Next, a boss story: the energy grid."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "欢迎来到第六部分。我们离开主楼梯，走到大楼后面的实验室。"
+    },
+    {
+      "v": "n",
+      "t": "模型在这里被训练、被评判，然后派出去干活。网站把这一幕叫作“观测站”。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能讲清楚：Foundry 里的模型是什么，在哪里构建模型，建模目标怎样公平地评判候选模型，以及模型的预测怎样送到做决策的人手里。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。需求团队给预测模型加了一个新特征，重新训练后更准了。"
+    },
+    {
+      "v": "n",
+      "t": "可是从周一开始，计划员在原本显示预测的位置看到访问错误，而谁也没动过他们的角色。发生了什么？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，模型在这里是什么，以及模型进入平台的四条路。"
+    },
+    {
+      "v": "n",
+      "t": "第二，在哪里构建模型，以及建模目标怎样治理模型。第三，模型怎样触达用户，以及让模型越变越好的反馈闭环。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先说第一件事。在 Foundry 里，模型是一种封装了任何机器学习逻辑的资产，可以用在管道里、本体里和应用里。"
+    },
+    {
+      "v": "n",
+      "t": "把模型想成一台密封的发动机，带一个标准安装支架。发动机可能是一个小小的回归，一个深度神经网络，一个优化求解器，或者对外部服务的一次调用。关键是支架：用一种标准方式说明，这是我的输入，这是我的输出，这是运行我的方法。"
+    },
+    {
+      "v": "n",
+      "t": "发动机装上支架之后，车队里任何一辆车都能装上它：一条管道，本体上的一个函数，一个 Workshop 应用。"
+    },
+    {
+      "v": "n",
+      "t": "模型进入平台有四条路。第一，在平台里构建，用开源工具或你自己的库。第二，从外部导入，来自笔记本、其他数据科学产品或容器镜像仓库。"
+    },
+    {
+      "v": "n",
+      "t": "第三，打包成容器。第四，配置成外部托管的 API，模型在别处运行，但在 Foundry 里受治理、被调用。"
+    },
+    {
+      "v": "n",
+      "t": "在代码里，这个支架有名字。当前的库叫 palantir models，你把训练好的模型包进一个模型适配器，英文叫 model adapter。"
+    },
+    {
+      "v": "n",
+      "t": "适配器声明怎样加载模型、输入输出是什么。结果就是一个模型资产，和其他资源一样有版本、有权限。"
+    },
+    {
+      "v": "n",
+      "t": "有一个日期要知道：旧的 foundry ml 库，以及基于数据集的模型，已在二零二五年十月底全面弃用。旧模型应该重新训练，或者包进适配器。"
+    },
+    {
+      "v": "l",
+      "t": "何必这么讲究？我把模型序列化成文件，在脚本里加载不就行了？"
+    },
+    {
+      "v": "n",
+      "t": "那样的话，审计员来问，谁也答不上来。有了模型资产，从训练数据到部署的每一步都有血缘、安全、版本和审计记录。有人问“标记这张发票的那个模型，是用哪些数据训练的”，答案点一下就有，而不是一场考古。"
+    },
+    {
+      "v": "n",
+      "t": "发动机这个比喻在哪里失灵？真正的发动机不会越用越好。"
+    },
+    {
+      "v": "n",
+      "t": "Foundry 的模型可以，因为人们用它做的决策会被记录成数据，再喂回训练里。这一点我们后面再讲。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。说出模型进入 Foundry 的四条路。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "在平台里构建，从外部导入，打包成容器，或者作为外部托管的 API 调用。不管走哪条路，都装上同样的支架，接受同样的治理。"
+    },
+    {
+      "v": "n",
+      "t": "第一件事的要点是：模型是一台带标准安装支架的密封发动机，而这个支架自带血缘、安全和版本。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "三件事讲完了第一件。下面是第二件：在哪里构建，又怎样治理。"
+    },
+    {
+      "v": "n",
+      "t": "在启动器里，Models 分区有七个应用。它的记忆口诀是：四个 AIP：聊、读、考、想；三个模型：看目录、进工作室、定目标。四个 AIP 分别是 Chatbot Studio、Document Intelligence、Evals 和 Logic。"
+    },
+    {
+      "v": "n",
+      "t": "三个模型应用是 Model Catalog、Model Studio 和 Modeling Objectives。这一章讲的是最后两个。"
+    },
+    {
+      "v": "n",
+      "t": "想象三间厨房。Model Studio 是带说明书的半成品套餐。"
+    },
+    {
+      "v": "n",
+      "t": "Code Workspaces 是你自己家的厨房，刀都是你用顺手的：JupyterLab、RStudio 和 VS Code，用的是受治理的数据。Code Repositories 是工业厨房，菜谱每天按规模运转，还有质检。"
+    },
+    {
+      "v": "n",
+      "t": "先看 Model Studio。它的活是：填一个向导，而不是写代码，就能训练预测、回归、分类模型，或者微调大模型。想象一台面包机。"
+    },
+    {
+      "v": "n",
+      "t": "选好程序，倒入原料，按下开始，拿到一条贴好标签的面包。图标是带锤子的紫色山形：不用代码，亲手打造模型。记忆钩子是：Model Studio，就是做模型的面包机。"
+    },
+    {
+      "v": "n",
+      "t": "流程分四步。选一个训练器。提供训练数据，有测试数据的话也一并提供。"
+    },
+    {
+      "v": "n",
+      "t": "保留智能默认值，或者调整参数。启动训练，在这次运行生成的实验里看指标。"
+    },
+    {
+      "v": "n",
+      "t": "针对大模型，有三种微调训练器。监督微调，简称 SFT，适合你手里有好范例的时候。"
+    },
+    {
+      "v": "n",
+      "t": "直接偏好优化，DPO，适合你能把好回答和差一些的回答配成对的时候。组相对策略优化，GRPO，适合你能可靠地给每次尝试打分的时候。"
+    },
+    {
+      "v": "n",
+      "t": "在底层，每个训练任务都是一次普通的 Foundry 构建。所以血缘是自带的，输入数据上的标记会流到模型上，而且可以用构建计划在新数据到来时自动重新训练。"
+    },
+    {
+      "v": "l",
+      "t": "如果我不选测试集，它就把全部数据都拿去训练了？"
+    },
+    {
+      "v": "n",
+      "t": "不会。如果没有映射测试数据集，Model Studio 会自动留出百分之二十的训练数据。"
+    },
+    {
+      "v": "n",
+      "t": "但对预测模型来说，时间顺序很重要，别依赖这个默认。要专门映射一个测试集，比如最近的那段时间。"
+    },
+    {
+      "v": "n",
+      "t": "什么时候别用 Model Studio：需要自定义算法、用代码做特征工程，或者用到不常见的库，就去 Code Workspaces 或 Code Repositories 里训练。Code Workspaces 有个限制：它只在单个节点上运行。重量级的、Spark 规模的转换，应该放在 Pipeline Builder 或 Code Repositories 里。"
+    },
+    {
+      "v": "n",
+      "t": "再说治理。Modeling Objectives，建模目标，是一个建模问题的任务指挥中心。想象为一个职位空缺组建的招聘委员会。"
+    },
+    {
+      "v": "n",
+      "t": "职位描述就是问题，比如预测发动机故障。候选人就是提交上来的模型。"
+    },
+    {
+      "v": "n",
+      "t": "每位候选人都参加同一场考试。委员会批准其中一位，此人上岗，之后持续接受考核。"
+    },
+    {
+      "v": "n",
+      "t": "图标是画框里的紫色山形图：被选中、准备部署的模型。记忆钩子是：建模目标，就是模型的招聘委员会。"
+    },
+    {
+      "v": "l",
+      "t": "每位数据科学家拿出自己笔记本里的最好成绩，不就行了吗？"
+    },
+    {
+      "v": "n",
+      "t": "那样每个模型都是在不同的样本上打的分，最后谁最好，取决于谁最后一个汇报。建模目标对每个提交都跑同一套评估，所以比较是公平的，也是可重复的。"
+    },
+    {
+      "v": "n",
+      "t": "官方文档说，界面之外还有三层。第一层，治理和权限：谁能提交、谁能审阅、谁能发布。"
+    },
+    {
+      "v": "n",
+      "t": "第二层，自动化：每个候选模型都用同样的方式、在同样的数据上评估，并用检查项把关哪些可以接受。第三层，持续交付：部署时可以零停机地换上更好的模型。"
+    },
+    {
+      "v": "n",
+      "t": "部署有两种。批量部署按计划给整个数据集打分，以管道构建的形式运行。"
+    },
+    {
+      "v": "n",
+      "t": "实时部署即时响应请求。建模目标还能处理传统工具常常忽略的问题，比如仿真和优化模型。"
+    },
+    {
+      "v": "n",
+      "t": "建模目标要按问题来命名，而不是按模型。叫它“九十天内变压器故障”，而不是“梯度提升第三版”。模型来来去去，问题和它的历史一直都在。"
+    },
+    {
+      "v": "n",
+      "t": "在航母项目的重建里，第六幕用公开的合同数据，在 Model Studio 里训练一个按月预测合同义务金额的模型。然后为这个预测建一个建模目标，提交两个候选模型，在同一段留出的时间上评估，加一条检查，比如误差上限，再为胜出者设置一个批量部署。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。两个团队提交了互相竞争的欺诈模型。"
+    },
+    {
+      "v": "n",
+      "t": "领导层要一次公平的比较、一次正式的批准，以及一次零停机的切换。什么能满足他们？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "建模目标。统一评估让比较公平，审阅步骤记录了批准，它的部署能零停机地切换模型。相比之下，AIP Evals 是用来测试大模型函数和智能体的。"
+    },
+    {
+      "v": "n",
+      "t": "第二件事的要点是：建模目标围绕的是一个问题，而不是一个模型：多个候选模型竞争同一个岗位。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二件讲完了。下面是第三件：把模型送到人手里，以及回流的闭环。"
+    },
+    {
+      "v": "n",
+      "t": "一个没人用的模型，只是一个科研项目。进入运营有五条路。"
+    },
+    {
+      "v": "n",
+      "t": "第一，在管道里批量推理。Pipeline Builder 里的已训练模型节点，或者 Python 转换里的模型输入，会在每次构建时给数据打分。想象生产线上的一台打码机，每件产品经过时都打上标记。"
+    },
+    {
+      "v": "n",
+      "t": "第二，放到本体上。模型通过建模目标部署之后，可以注册给本体使用，并发布成一个函数。Workshop、动作和 AIP Logic 都能按需调用它，就像遇到疑难病例时呼叫一位专科医生。"
+    },
+    {
+      "v": "n",
+      "t": "第三，微调后的大模型。在 Model Studio 里微调好的模型，先要在 AIP 里部署并注册。之后才能在 Python 转换或 Pipeline Builder 的 Use LLM 节点里选中它，也能在 Logic 和 Chatbot Studio 这些 AIP 应用里使用。"
+    },
+    {
+      "v": "n",
+      "t": "第四，计算模块，英文叫 compute modules。它可以运行任何容器，无服务器，随负载横向扩展。"
+    },
+    {
+      "v": "n",
+      "t": "它适合那些用任何语言写成、重写起来风险太大的成熟代码，比如供应商提供的仿真程序。文档提醒，如果单次请求的大小变化极大，就别用它，因为资源是事先设定好的。"
+    },
+    {
+      "v": "n",
+      "t": "第五，Marketplace，把模型打包，安装到别的地方。这属于第七部分的发货码头。"
+    },
+    {
+      "v": "l",
+      "t": "那我到底能用哪些大模型？我的客户流失模型在 Model Catalog 里吗？"
+    },
+    {
+      "v": "n",
+      "t": "Model Catalog 只列出 Palantir 提供的大模型，标着生命周期阶段，从实验到稳定再到弃用，还有试验场和并排比较。你自己的流失模型住在 Modeling Objectives 里，不在那儿。Model Catalog 我们在四楼的巡游里已经见过了。"
+    },
+    {
+      "v": "n",
+      "t": "现在说反馈闭环。想象一位天气预报员，每天傍晚都核对当天的预报准不准。"
+    },
+    {
+      "v": "n",
+      "t": "第一步，模型把预测写到对象上，比如发票上的逾期风险分。第二步，Workshop 里的一位文员看到分数，执行一个动作：升级处理，或者当作误报驳回，谁、何时、为什么都被记录下来。"
+    },
+    {
+      "v": "n",
+      "t": "第三步，几周后真实结果来了。现在预测、决策和结果并排躺在一起，成了下一个版本的标注训练集，再提交到同一个建模目标。"
+    },
+    {
+      "v": "l",
+      "t": "可如果离线准确率已经非常好了，不就可以收工了吗？"
+    },
+    {
+      "v": "n",
+      "t": "这就是陷阱。好的离线指标只是价值的起点，不是终点。它还让监控变得诚实。"
+    },
+    {
+      "v": "n",
+      "t": "不光要衡量准确率，还要衡量人们推翻模型的频率。这往往是最能说明问题的信号。"
+    },
+    {
+      "v": "n",
+      "t": "和别家相比如何？Databricks 有 MLflow 做实验追踪，模型注册在 Unity Catalog 里，再用 Model Serving 提供服务端点。SageMaker 有笔记本、托管训练、模型注册表和服务端点。"
+    },
+    {
+      "v": "n",
+      "t": "这些功能彼此重叠。Foundry 的区别在于最后一公里：模型直接接入本体函数、动作和 Workshop，决策再以数据的形式回流，全都在同一套安全模型之下。"
+    },
+    {
+      "v": "n",
+      "t": "代价是：Foundry 不太像一个通用的科研环境。超大规模的分布式训练，往往在别处完成，再导入进来。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。计划员在 Workshop 里打开某台设备的那一刻，就应该看到一个新鲜的风险分。用批量部署还是实时部署？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "实时部署，并发布成本体上的函数，这样 Workshop 就能按需调用。批量部署是按计划给整个数据集打分的。"
+    },
+    {
+      "v": "n",
+      "t": "第三件事的要点是：价值来自决策，而不是离线指标：把模型部署进本体，然后追踪推翻率和真实结果。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回顾环节。第一题。"
+    },
+    {
+      "v": "n",
+      "t": "一位不会写代码的业务分析师，需要用销售数据集做一个需求预测。她该从哪里开始？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Model Studio，用时间序列预测训练器。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。你们有一个用 Go 写的、久经考验的优化引擎。Workshop 怎样在不重写的情况下用上它？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "把它打包成容器，作为计算模块运行，前面套一个函数。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自第三部分。一条预测应该在主管同意之后才生成工单。真正修改数据的是哪一块？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "动作类型。模型和函数负责描述；主管的动作负责改变世界，并带着提交条件和审计记录。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第五部分。在更换某个 Logic 函数背后的大模型之前，你要先跑什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "评估套件，在两个模型上各重复跑几次。比较通过率和波动，而不是只看一次运气好的结果。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。预测模型加了新特征，计划员就失去了访问权限。"
+    },
+    {
+      "v": "n",
+      "t": "这个新特征来自一个带“商业敏感”标记的数据集。训练任务本质上是一次转换，所以输入上的标记会流到模型和它的预测上。"
+    },
+    {
+      "v": "n",
+      "t": "给计划员加项目角色没有用；标记是全有或全无的。解决办法是和数据负责人一起做一个访问决定：要么让计划员具备这个标记的资格，要么改用这个特征的一个获批的、非敏感的版本重新训练。一个新特征，同时也是一项新的访问要求。"
+    },
+    {
+      "v": "n",
+      "t": "三个要点再说一遍。模型是一台带标准安装支架的密封发动机，而这个支架自带血缘、安全和版本。"
+    },
+    {
+      "v": "n",
+      "t": "建模目标围绕的是一个问题，而不是一个模型：多个候选模型竞争同一个岗位。价值来自决策，而不是离线指标：把模型部署进本体，然后追踪推翻率和真实结果。"
+    },
+    {
+      "v": "n",
+      "t": "截图，包括 Model Studio 的向导和新建建模目标的菜单，都在网站的第六幕任务页上。下一章是一场 Boss 战：电网。"
+    }
+  ]
+}

@@ -1,0 +1,1054 @@
+{
+  "id": "05-01",
+  "part": "a5",
+  "order": 32,
+  "kind": "chapter",
+  "title": {
+    "en": "AIP: language models working on the Ontology",
+    "zh": "AIP：让大语言模型在 Ontology 上干活"
+  },
+  "covers": [
+    "p08",
+    "app:aip-platform",
+    "app:llm-models"
+  ],
+  "companion": "/quest/a5/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Welcome to Part Five. We have climbed to the third floor of the building. This is the floor of the assistants."
+    },
+    {
+      "v": "n",
+      "t": "Below us, the basement plant room moves the data. The ground floor holds the map, the Ontology. The first floor holds the rules and the hands."
+    },
+    {
+      "v": "n",
+      "t": "The second floor holds the offices and the studio."
+    },
+    {
+      "v": "n",
+      "t": "Up here, language models join the work. And the floor has one house rule, which you will hear many times in this part. Models draft and explain."
+    },
+    {
+      "v": "n",
+      "t": "Code computes. Humans decide."
+    },
+    {
+      "v": "n",
+      "t": "By the end of this chapter, you can explain what AIP adds on top of a plain chatbot, who controls which models you may use, and how your data stays safe when a model reads it."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. If a language model can read the right documents, why does Palantir still insist that it changes nothing except through an Action?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, grounding: what it means and why it matters. Second, the models themselves: who picks them, and how they age."
+    },
+    {
+      "v": "n",
+      "t": "Third, trust: security, testing, and where the human sits."
+    },
+    {
+      "v": "l",
+      "t": "Before we start, what does AIP actually stand for?"
+    },
+    {
+      "v": "n",
+      "t": "Artificial Intelligence Platform. It is the layer that puts large language models, LLMs for short, to work on your Ontology. Large language model just means the kind of AI that reads and writes text, like the chat assistants you already know."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea: grounding. Start with a picture."
+    },
+    {
+      "v": "n",
+      "t": "Imagine a brilliant new hire on day one. She writes beautifully and reasons fast. But she does not know your customers, your contracts, or your rules."
+    },
+    {
+      "v": "n",
+      "t": "And she has no badge to open any door."
+    },
+    {
+      "v": "n",
+      "t": "An LLM out of the box is that new hire. AIP is the onboarding."
+    },
+    {
+      "v": "l",
+      "t": "Onboarding meaning what? Do we train the model on our data?"
+    },
+    {
+      "v": "n",
+      "t": "No training at all. The onboarding gives her three things. First, a curated view of your business."
+    },
+    {
+      "v": "n",
+      "t": "That is the Ontology. Second, a set of approved procedures. Those are functions and Actions."
+    },
+    {
+      "v": "n",
+      "t": "Third, a badge that only opens the doors the current user may open."
+    },
+    {
+      "v": "n",
+      "t": "The memory hook for AIP is this. AIP equals a badge, a desk and a supervisor for LLMs. Say it with me once."
+    },
+    {
+      "v": "n",
+      "t": "A badge, a desk and a supervisor."
+    },
+    {
+      "v": "n",
+      "t": "Now let us unpack the three properties of the Ontology that make grounding work."
+    },
+    {
+      "v": "n",
+      "t": "One. Data arrives as objects and links. The model sees a work order, linked to an aircraft, linked to a base."
+    },
+    {
+      "v": "n",
+      "t": "It does not see four hundred cryptic columns. Business language is exactly what LLMs are good at."
+    },
+    {
+      "v": "n",
+      "t": "Two. Logic arrives as tools. Instead of letting the model do arithmetic or invent a forecast, you hand it a function that computes readiness, or a model that predicts failure."
+    },
+    {
+      "v": "l",
+      "t": "Why not let the model do the maths? It seems clever enough."
+    },
+    {
+      "v": "n",
+      "t": "Because LLMs are poor calculators and good callers. An exact number belongs in a function the model calls."
+    },
+    {
+      "v": "n",
+      "t": "Three. Actions are the only way to change things. When the model wants to change the world, it proposes an Action, such as reassign technician."
+    },
+    {
+      "v": "n",
+      "t": "That Action has parameters, validation rules, permissions and history, exactly as if a person had clicked it."
+    },
+    {
+      "v": "l",
+      "t": "So it is basically a chatbot that knows our data?"
+    },
+    {
+      "v": "n",
+      "t": "That is the most common trap, so let us correct it now. Chat is one surface. Most production value comes from functions and agents that propose governed Actions inside a workflow."
+    },
+    {
+      "v": "n",
+      "t": "The difference is between a system that talks about your business and a system that works inside it. And because the model retrieves real objects and calls real logic, it has less room to make things up."
+    },
+    {
+      "v": "n",
+      "t": "One more limit of the analogy. A real new hire learns on her own. In AIP, the model does not silently learn your data."
+    },
+    {
+      "v": "n",
+      "t": "What improves over time is your prompts, your tools, your evaluations, and, if you choose, a private fine-tuned model."
+    },
+    {
+      "v": "n",
+      "t": "So the practical rule for newcomers is simple. Build the Ontology first, then add AI. AI on a messy Ontology inherits the mess."
+    },
+    {
+      "v": "n",
+      "t": "Let us see grounding in the air carrier rebuild. Remember the project: thirty-four public PDFs about the cost of the carrier CVN-79, and four published total costs that disagree with each other."
+    },
+    {
+      "v": "n",
+      "t": "On Databricks, the agents searched pages and read numbers. On Foundry, the agents read Fact objects, each tied to a document, page, table and cell. They call a search function to find passages."
+    },
+    {
+      "v": "n",
+      "t": "And when they want something changed, say a fact disputed, they propose an Action that an owner approves."
+    },
+    {
+      "v": "l",
+      "t": "So the agent never takes a dollar figure straight off a page?"
+    },
+    {
+      "v": "n",
+      "t": "It may quote a page to explain something. But any number it reports comes from a Fact that a person validated."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this section. Grounding means the model reads governed objects, calls your logic as tools, and changes things only through Actions."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Name the three things AIP's onboarding gives the new hire."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A curated view of the business, which is the Ontology. Approved procedures, which are functions and Actions. And a badge that opens only the doors the current user may open."
+    },
+    {
+      "v": "n",
+      "t": "That is why the hook is a badge, a desk and a supervisor."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first of three ideas. Here is the second: the models themselves."
+    },
+    {
+      "v": "n",
+      "t": "AIP is model-agnostic. According to the docs, it supports LLMs and text embedding models from providers including xAI, OpenAI, Anthropic, Meta and Google. An embedding model turns text into a list of numbers, so that passages with similar meaning sit close together."
+    },
+    {
+      "v": "n",
+      "t": "The exact list changes often. So this book does not memorize model names. You check the supported models page, and Model Catalog, on your own enrollment."
+    },
+    {
+      "v": "n",
+      "t": "The memory hook for this part is a hospital pharmacy. AIP models equal a hospital formulary for LLMs."
+    },
+    {
+      "v": "l",
+      "t": "Who plays the hospital in real life?"
+    },
+    {
+      "v": "n",
+      "t": "Think it through. Many manufacturers make medicines. But the hospital decides which ones are stocked."
+    },
+    {
+      "v": "n",
+      "t": "That is the administrator, enabling model families in Control Panel, under the AIP settings."
+    },
+    {
+      "v": "n",
+      "t": "The hospital signs contracts. That is the legal acknowledgment some models need. And some medicines may only be used in certain countries."
+    },
+    {
+      "v": "n",
+      "t": "That is georestriction: model availability can be limited by region, and AIP prefers regional endpoints where they exist."
+    },
+    {
+      "v": "n",
+      "t": "Doctors prescribe the right medicine for each patient. That is you, the builder, choosing a model per workflow. And the pharmacy warns when a drug is being discontinued."
+    },
+    {
+      "v": "l",
+      "t": "How does a model get discontinued?"
+    },
+    {
+      "v": "n",
+      "t": "Models age through four labels. Experimental, stable, sunset, deprecated. Say them in order."
+    },
+    {
+      "v": "n",
+      "t": "Experimental, stable, sunset, deprecated."
+    },
+    {
+      "v": "n",
+      "t": "Experimental models are not meant for production. Build on stable. When a provider sets a sunset date, Palantir tells users through Upgrade Assistant."
+    },
+    {
+      "v": "n",
+      "t": "After deprecation, the model cannot serve your workflows at all. So you migrate early, while you still have time."
+    },
+    {
+      "v": "n",
+      "t": "And like any formulary, you can bring a specialist medicine from outside, if it meets the rules. That is bring your own model. Existing model integration lets you connect a custom LLM, and Model Studio can fine-tune a language model that you then register in AIP."
+    },
+    {
+      "v": "n",
+      "t": "Where does the analogy stop? At side effects. A model swap can change behaviour."
+    },
+    {
+      "v": "n",
+      "t": "So you re-test with evaluations rather than trusting the label."
+    },
+    {
+      "v": "n",
+      "t": "One more practical point. LLMs are available far beyond the AIP apps. Palantir-provided models can be used in functions, in Python transforms, in the Use LLM node of Pipeline Builder, and in Jupyter notebooks inside Code Workspaces."
+    },
+    {
+      "v": "l",
+      "t": "So I should just pick the biggest, newest model and be done?"
+    },
+    {
+      "v": "n",
+      "t": "No, and the reason matters. Choose per workflow with evals, not by size or brand. A smaller model often matches quality on a classification task at lower cost and lower delay."
+    },
+    {
+      "v": "n",
+      "t": "Your test suite decides, not the brochure."
+    },
+    {
+      "v": "n",
+      "t": "One more trap. Do not assume a model listed in the docs is available to you. Availability depends on your enrollment, the legal acknowledgment, your region and product support."
+    },
+    {
+      "v": "n",
+      "t": "In a production enrollment like Advana, trust the screen and ask your administrator."
+    },
+    {
+      "v": "n",
+      "t": "For the air carrier rebuild, two models matter. An embedding model for the chunks of PDF text, and a language model for the agents. Write down which embedding model you used."
+    },
+    {
+      "v": "n",
+      "t": "Questions must be embedded with the same one, or search quietly breaks."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this section. Admins decide which models exist; builders pick one per workflow and prove it with evals."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Name the four lifecycle labels of a model, in order, and say which one you build production on."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Experimental, stable, sunset, deprecated. You build production on stable, and you migrate when Upgrade Assistant warns you of a sunset."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: trust. Security, testing, and the human."
+    },
+    {
+      "v": "n",
+      "t": "Start with security. The picture here is a sealed courier."
+    },
+    {
+      "v": "n",
+      "t": "The courier is the model provider. It carries a sealed envelope, your prompt, to be processed, and brings back the answer. But it is contractually and technically forbidden to read, copy or keep the letter."
+    },
+    {
+      "v": "n",
+      "t": "And the post office, which is AIP, decides which letters each employee may send at all."
+    },
+    {
+      "v": "l",
+      "t": "Is that just a promise, or is it written down somewhere?"
+    },
+    {
+      "v": "n",
+      "t": "What do the docs actually state? Four points."
+    },
+    {
+      "v": "n",
+      "t": "First, AIP has the same security as Foundry. It inherits access controls, encryption and auditing."
+    },
+    {
+      "v": "n",
+      "t": "Second, the model never sees what the user cannot read. Restricted views, object security policies and property security policies filter what the model reads on the user's behalf."
+    },
+    {
+      "v": "n",
+      "t": "Third, no retention and no training. When AIP uses a third-party model, the provider does not keep prompts or completions, and does not use them to train models. That is backed by technical and contractual guarantees."
+    },
+    {
+      "v": "n",
+      "t": "Fourth, admins govern features. AIP features and model families are switched on in Control Panel."
+    },
+    {
+      "v": "l",
+      "t": "So if row-level security hides a record, the AI's summary of it is protected too?"
+    },
+    {
+      "v": "n",
+      "t": "No. This is the trap that catches experienced people. Those row and column controls work at read time."
+    },
+    {
+      "v": "n",
+      "t": "They filter what goes in. They do not automatically protect what the model writes out."
+    },
+    {
+      "v": "n",
+      "t": "If a model summarises restricted records into a new property, that output needs its own protection. Markings do that, because markings travel along lineage."
+    },
+    {
+      "v": "n",
+      "t": "Two risks stay yours. External clients: if you open the Ontology to an AI agent outside Palantir, data leaves for that client, so restrict and check policy. And workflow design: you decide which decisions must keep a human reviewer."
+    },
+    {
+      "v": "n",
+      "t": "Now testing. LLMs are non-deterministic. The same prompt can give different answers."
+    },
+    {
+      "v": "n",
+      "t": "So production AI needs the same discipline as any critical system."
+    },
+    {
+      "v": "n",
+      "t": "AIP Evals is the exam room. You write test cases with expected answers, score the actual answers, and run each case more than once to see the spread. Observability is the flight recorder."
+    },
+    {
+      "v": "n",
+      "t": "It shows success and failure counts, slow runs, traces, logs and token use, so cost never surprises you."
+    },
+    {
+      "v": "l",
+      "t": "Why run the same case more than once? Isn't one pass enough?"
+    },
+    {
+      "v": "n",
+      "t": "One pass can be lucky. A case that is right nine times in ten will fail in production one time in ten."
+    },
+    {
+      "v": "n",
+      "t": "Finally, the human. Human in the loop is built from Ontology parts. The model proposes."
+    },
+    {
+      "v": "n",
+      "t": "Automate either applies the edits or stages them for a person to review. Action permissions decide who, or what, may do what. And every execution is recorded."
+    },
+    {
+      "v": "n",
+      "t": "The maturity path has three steps. Suggest, then stage, then automate. Say it once more."
+    },
+    {
+      "v": "n",
+      "t": "Suggest, stage, automate. You move along it only when evals and monitoring show it is safe."
+    },
+    {
+      "v": "l",
+      "t": "We also use Databricks and Copilot at work. Where does AIP fit next to them?"
+    },
+    {
+      "v": "n",
+      "t": "Good question. Databricks gives data and machine learning teams an excellent lakehouse base for agents, but you usually build the operational object model and business Actions yourself. Microsoft Copilot Studio shines for employee productivity inside Microsoft 365."
+    },
+    {
+      "v": "n",
+      "t": "UiPath is strongest at operating old screens that lack an API."
+    },
+    {
+      "v": "n",
+      "t": "AIP is strongest when the decision depends on integrated, governed data, and the outcome is a governed change, an Action, visible in operational apps. And they combine. A Copilot Studio agent can call Palantir Actions through Ontology MCP."
+    },
+    {
+      "v": "n",
+      "t": "A Palantir Action can trigger a UiPath robot to key an approved change into a mainframe screen."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for this section. The model never sees what the user cannot read, and nothing it writes is protected unless you mark it."
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Your team wants to go straight from a demo to fully automatic edits. What is the path you propose instead?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Suggest, then stage, then automate. A person decides first, then approves staged edits, and only well-evaluated, low-risk cases run on their own."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Let us close with a recall round. Five questions. Answer each out loud before I do."
+    },
+    {
+      "v": "n",
+      "t": "Question one. A teammate says AIP is just a chatbot. What is your one-sentence correction?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Chat is one surface. Most value comes from functions and agents that propose governed Actions inside workflows."
+    },
+    {
+      "v": "n",
+      "t": "Question two. A model in your workflow gets a sunset notice. Where did you hear about it, and what do you do?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Upgrade Assistant tells you. You rerun your eval suite on a stable replacement and switch before the deprecation date."
+    },
+    {
+      "v": "n",
+      "t": "Question three. An analyst's AI summary includes restricted details. Row-level security was on."
+    },
+    {
+      "v": "n",
+      "t": "Why did it leak, and what fixes it?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Read-time controls do not protect output. Mark the derived data, because markings travel along lineage."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part Three on the first floor. The AI wants to change an object. Through what does every change go, and why?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Through an Action type. Actions carry parameters, submission criteria, permissions and an audit trail, for people and AI alike."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from Part Two on the ground floor. Why must you build the Ontology before adding AI?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because AI reads the objects and links you modelled. AI on a messy Ontology inherits the mess."
+    },
+    {
+      "v": "n",
+      "t": "Now the opening question. Why does Palantir insist the model changes nothing except through an Action? Because an Action is the same governed button a person would press."
+    },
+    {
+      "v": "n",
+      "t": "It checks permissions, validates inputs and records who did what. Nothing sneaks in through the back door."
+    },
+    {
+      "v": "n",
+      "t": "Here is the recap, in the same words. Grounding means the model reads governed objects, calls your logic as tools, and changes things only through Actions. Admins decide which models exist; builders pick one per workflow and prove it with evals."
+    },
+    {
+      "v": "n",
+      "t": "The model never sees what the user cannot read, and nothing it writes is protected unless you mark it."
+    },
+    {
+      "v": "n",
+      "t": "And the house rule of the third floor. Models draft and explain. Code computes."
+    },
+    {
+      "v": "n",
+      "t": "Humans decide."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots for this chapter, including the Model Catalog and the Logic editor, are on the site, on the Act 5 quest page. Next, we ask a sharper question: where does AI belong in a build at all?"
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "欢迎来到第五部分。我们已经爬到了大楼的四楼。这一层，是助手们办公的地方。"
+    },
+    {
+      "v": "n",
+      "t": "往下看：地下室的机房负责搬运数据；一楼放着整栋楼的地图，也就是 Ontology；二楼是规则和双手；三楼是办公室和分析师的工作室。"
+    },
+    {
+      "v": "n",
+      "t": "到了这一层，大语言模型开始加入工作。这一层有一条楼规，这一部分你会反复听到：模型负责起草和解释，代码负责计算，人来做决定。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能说清楚三件事：AIP 比一个普通聊天机器人多了什么；谁来决定你能用哪些模型；模型读你的数据时，数据怎么保证安全。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。如果一个大语言模型能读到所有该读的文档，为什么 Palantir 还坚持，它想改任何东西都只能通过 Action？"
+    },
+    {
+      "v": "n",
+      "t": "这一章听三件事。第一，grounding，也就是\"接地\"：它是什么意思，为什么重要。第二，模型本身：谁来挑，模型怎么变老。"
+    },
+    {
+      "v": "n",
+      "t": "第三，信任：安全、测试，还有人坐在哪个位置。"
+    },
+    {
+      "v": "l",
+      "t": "开始之前我想问一下，AIP 到底是什么的缩写？"
+    },
+    {
+      "v": "n",
+      "t": "Artificial Intelligence Platform，人工智能平台。它是把大语言模型，简称 LLM，放到你的 Ontology 上干活的那一层。大语言模型，就是能读文字、写文字的那类 AI，跟你平时用的聊天助手是一类东西。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个想法：grounding，接地。先给你一个画面。"
+    },
+    {
+      "v": "n",
+      "t": "想象一位很优秀的新员工，第一天上班。她文笔好，脑子快。可她不认识你的客户，不了解你的合同，也不知道你们的规矩。"
+    },
+    {
+      "v": "n",
+      "t": "而且，她手里没有门禁卡，一扇门都打不开。"
+    },
+    {
+      "v": "n",
+      "t": "一个开箱即用的 LLM，就是这位新员工。AIP 呢，就是入职培训。"
+    },
+    {
+      "v": "l",
+      "t": "入职培训指的是什么？是拿我们的数据去训练模型吗？"
+    },
+    {
+      "v": "n",
+      "t": "完全不训练。入职培训给她三样东西。第一，一份整理好的业务全景，这就是 Ontology。"
+    },
+    {
+      "v": "n",
+      "t": "第二，一套批准过的办事流程，就是函数和 Action。第三，一张门禁卡，只能打开当前这个用户本来就能开的门。"
+    },
+    {
+      "v": "n",
+      "t": "AIP 的记忆钩子是这句：AIP 就是给 LLM 的一张门禁卡、一张办公桌、外加一位主管。跟我念一遍：门禁卡、办公桌、主管。"
+    },
+    {
+      "v": "n",
+      "t": "下面拆开讲，Ontology 有三个特点，让接地真正起作用。"
+    },
+    {
+      "v": "n",
+      "t": "第一，数据是以对象和链接的形式出现的。模型看到的是：一张工单，链接到一架飞机，飞机又链接到一个基地。它看到的不是四百个看不懂的列名。"
+    },
+    {
+      "v": "n",
+      "t": "业务语言，正好是 LLM 最擅长的东西。"
+    },
+    {
+      "v": "n",
+      "t": "第二，逻辑是以工具的形式出现的。你不让模型自己去算账，也不让它凭空编一个预测。你递给它一个算战备率的函数，或者一个预测故障的模型。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不让模型自己算？它看着挺聪明的。"
+    },
+    {
+      "v": "n",
+      "t": "因为 LLM 算账不行，调工具很行。一个要求精确的数字，应该放在函数里，让模型去调用。"
+    },
+    {
+      "v": "n",
+      "t": "第三，Action 是改变任何东西的唯一途径。模型想改变现实世界，它就提议一个 Action，比如\"重新指派技师\"。这个 Action 有参数、有校验规则、有权限、有历史记录，跟一个真人点下按钮完全一样。"
+    },
+    {
+      "v": "l",
+      "t": "那说到底，它不就是一个懂我们数据的聊天机器人吗？"
+    },
+    {
+      "v": "n",
+      "t": "这是最常见的误区，我们现在就纠正。聊天只是其中一个界面。生产环境里大部分价值，来自函数和智能体，它们在工作流里提议受管控的 Action。"
+    },
+    {
+      "v": "n",
+      "t": "区别就在这里：一个系统是在\"谈论\"你的业务，另一个系统是在你的业务\"里面干活\"。而且模型取的是真实的对象，调的是真实的逻辑，它瞎编的空间就小多了。"
+    },
+    {
+      "v": "n",
+      "t": "这个比喻还有一个边界。真的新员工会自己慢慢学会。可在 AIP 里，模型不会偷偷学习你的数据。"
+    },
+    {
+      "v": "n",
+      "t": "随着时间变好的，是你的提示词、你的工具、你的评测，如果你愿意，还有你私有微调过的模型。"
+    },
+    {
+      "v": "n",
+      "t": "所以给新手的实用规则很简单：先把 Ontology 建好，再加 AI。AI 放在一团乱的 Ontology 上，只会把乱继承下来。"
+    },
+    {
+      "v": "n",
+      "t": "我们看看接地在航母重建项目里怎么用。还记得这个项目吧：三十四份公开 PDF，讲的是 CVN-79 这艘航母的造价，里面有四个公开发布的总造价，彼此对不上。"
+    },
+    {
+      "v": "n",
+      "t": "在 Databricks 上，智能体是去搜页面、读数字。到了 Foundry 上，智能体读的是 Fact 对象，每一条都绑定到某份文档、某一页、某张表、某个单元格。它们调用一个搜索函数去找段落。"
+    },
+    {
+      "v": "n",
+      "t": "要改什么，比如把某条事实标为有争议，它们就提议一个 Action，由负责人来批准。"
+    },
+    {
+      "v": "l",
+      "t": "这么说，智能体从来不直接从页面上抄一个金额？"
+    },
+    {
+      "v": "n",
+      "t": "它可以引用某一页来解释。但它报出来的任何数字，都来自一条经过人工验证的 Fact。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：接地的意思是，模型读受管控的对象，把你的逻辑当工具来调用，并且只通过 Action 改变东西。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：AIP 的入职培训，给新员工的是哪三样东西？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "一份整理好的业务全景，就是 Ontology；一套批准过的流程，就是函数和 Action；还有一张只能开当前用户能开的门的门禁卡。所以记忆钩子才是：门禁卡、办公桌、主管。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个想法讲完了，三个里的第一个。下面是第二个：模型本身。"
+    },
+    {
+      "v": "n",
+      "t": "AIP 不绑定任何一家模型。按文档的说法，它支持多家厂商的 LLM 和文本嵌入模型，包括 xAI、OpenAI、Anthropic、Meta 和 Google。嵌入模型的作用，是把一段文字变成一串数字，意思相近的段落，数字也挨得近。"
+    },
+    {
+      "v": "n",
+      "t": "具体的模型清单变得很快，所以这本书不背模型名字。你要去看自己 enrollment 上的\"支持的模型\"页面，还有 Model Catalog，也就是模型目录。"
+    },
+    {
+      "v": "n",
+      "t": "这一段的记忆钩子是医院药房：AIP 的模型，就是一份给 LLM 用的医院处方集。"
+    },
+    {
+      "v": "l",
+      "t": "那现实里，谁扮演医院这个角色？"
+    },
+    {
+      "v": "n",
+      "t": "顺着想一想。生产药品的厂家很多，但医院决定进哪些药。这就是管理员在 Control Panel，也就是控制面板的 AIP 设置里，启用哪些模型家族。"
+    },
+    {
+      "v": "n",
+      "t": "医院要签合同，对应的就是有些模型需要的法律确认。有些药只能在某些国家用，这就是地域限制：模型能不能用，可能按地区来定，有区域端点的时候，AIP 会优先走区域端点。"
+    },
+    {
+      "v": "n",
+      "t": "医生给每个病人开合适的药，这就是你这个构建者，按每个工作流来挑模型。药房还会提醒你：某种药要停产了。"
+    },
+    {
+      "v": "l",
+      "t": "模型怎么会\"停产\"呢？"
+    },
+    {
+      "v": "n",
+      "t": "模型的一生有四个标签：实验、稳定、日落、弃用。按顺序念一遍：实验、稳定、日落、弃用。英文分别是 experimental、stable、sunset、deprecated。"
+    },
+    {
+      "v": "n",
+      "t": "实验阶段的模型不是给生产用的，生产要建在稳定的模型上。厂商定下日落日期以后，Palantir 会通过 Upgrade Assistant，也就是升级助手，通知用户。到了弃用，这个模型就完全不能再为你的工作流服务了。"
+    },
+    {
+      "v": "n",
+      "t": "所以要趁早迁移，别等到最后。"
+    },
+    {
+      "v": "n",
+      "t": "跟所有处方集一样，你也可以从外面带一种专科药进来，只要符合规定。这就是\"自带模型\"。现有的模型集成功能可以接入你自定义的 LLM，Model Studio 还能微调语言模型，然后注册到 AIP 里用。"
+    },
+    {
+      "v": "n",
+      "t": "这个比喻在哪儿失效？在副作用上。换一个模型，行为可能就变了。"
+    },
+    {
+      "v": "n",
+      "t": "所以要用评测重新测一遍，而不是看标签就放心。"
+    },
+    {
+      "v": "n",
+      "t": "还有一个实用的点。LLM 不只在 AIP 那几个应用里能用。Palantir 提供的模型，在函数里、Python 转换里、Pipeline Builder 的 Use LLM 节点里，还有 Code Workspaces 里的 Jupyter 笔记本里，都能用。"
+    },
+    {
+      "v": "l",
+      "t": "那我直接挑最大、最新的模型，不就完事了？"
+    },
+    {
+      "v": "n",
+      "t": "不行，原因很重要。要按工作流、拿评测结果来选，不要看大小，也不要看牌子。做分类这种任务，小一点的模型常常质量差不多，成本更低，延迟更短。"
+    },
+    {
+      "v": "n",
+      "t": "让你的测试集说了算，不是宣传册说了算。"
+    },
+    {
+      "v": "n",
+      "t": "还有一个坑：别以为文档里列了的模型，你就一定能用。能不能用，取决于你的 enrollment、法律确认、所在地区和产品支持。在 Advana 这种生产环境里，以屏幕上看到的为准，有疑问就问管理员。"
+    },
+    {
+      "v": "n",
+      "t": "在航母重建里，有两个模型最要紧。一个是给 PDF 文字块用的嵌入模型，一个是给智能体用的语言模型。一定要记下你用的是哪个嵌入模型。"
+    },
+    {
+      "v": "n",
+      "t": "提问的时候必须用同一个模型来嵌入，不然搜索会悄悄失灵。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：管理员决定有哪些模型可用；构建者按工作流挑一个，并且用评测来证明。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：按顺序说出模型生命周期的四个标签，再说说生产应该建在哪一个上。"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "实验、稳定、日落、弃用。生产建在稳定上；升级助手一提醒日落，就动手迁移。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个想法讲完了。下面是第三个：信任。包括安全、测试，还有人。"
+    },
+    {
+      "v": "n",
+      "t": "先说安全。这里的画面是一位密封信使。"
+    },
+    {
+      "v": "n",
+      "t": "信使，就是模型厂商。它把一个密封的信封，也就是你的提示词，送去处理，再把答案带回来。可是按合同、按技术，它都不许拆信、不许复印、不许留底。"
+    },
+    {
+      "v": "n",
+      "t": "而邮局，也就是 AIP，决定每个员工到底能不能寄这封信。"
+    },
+    {
+      "v": "l",
+      "t": "这只是一句承诺，还是真的白纸黑字写下来了？"
+    },
+    {
+      "v": "n",
+      "t": "文档具体说了什么？四点。"
+    },
+    {
+      "v": "n",
+      "t": "第一，AIP 的安全和 Foundry 一样。它继承了访问控制、加密和审计。"
+    },
+    {
+      "v": "n",
+      "t": "第二，用户看不到的，模型也看不到。受限视图、对象安全策略、属性安全策略，会替用户过滤模型能读的内容。"
+    },
+    {
+      "v": "n",
+      "t": "第三，不留存，不训练。AIP 用第三方模型的时候，厂商不保存提示词和回答，也不拿它们去训练模型。这有技术保障，也有合同保障。"
+    },
+    {
+      "v": "n",
+      "t": "第四，功能由管理员管。AIP 的功能和模型家族，都在 Control Panel 里打开。"
+    },
+    {
+      "v": "l",
+      "t": "那如果行级安全把一条记录藏起来了，AI 对它写的总结，是不是也自动受保护？"
+    },
+    {
+      "v": "n",
+      "t": "不是。这个坑连老手都会掉进去。这些行和列的控制，是在读取的时候起作用的。"
+    },
+    {
+      "v": "n",
+      "t": "它们过滤的是\"进去的东西\"，不会自动保护模型\"写出来的东西\"。"
+    },
+    {
+      "v": "n",
+      "t": "如果模型把一些受限记录总结成了一个新属性，这个输出得单独保护。Markings，也就是标记，能做到这一点，因为标记会沿着数据血缘一路传下去。"
+    },
+    {
+      "v": "n",
+      "t": "有两个风险始终归你管。一个是外部客户端：如果你把 Ontology 开放给 Palantir 外面的 AI 智能体，数据就会流到那个客户端去，所以要加限制，要核对政策。另一个是工作流设计：哪些决定必须留一个人来审，由你来定。"
+    },
+    {
+      "v": "n",
+      "t": "再说测试。LLM 是不确定的，同一个提示词，可能给出不同的答案。所以生产环境里的 AI，要跟任何关键系统一样讲纪律。"
+    },
+    {
+      "v": "n",
+      "t": "AIP Evals 是考场。你写好测试用例和标准答案，给实际答案打分，而且每个用例跑不止一次，看看答案的波动有多大。可观测性是飞行记录仪。"
+    },
+    {
+      "v": "n",
+      "t": "它显示成功和失败的次数、慢的调用、调用链路、日志，还有 token 用量，这样成本不会吓你一跳。"
+    },
+    {
+      "v": "l",
+      "t": "为什么同一个用例要跑好几遍？跑一遍不够吗？"
+    },
+    {
+      "v": "n",
+      "t": "跑一遍可能是运气好。一个用例十次里对九次，上了生产，就会十次里错一次。"
+    },
+    {
+      "v": "n",
+      "t": "最后说人。人在回路里，是用 Ontology 的零件搭出来的。模型提议；Automate 要么直接应用修改，要么把修改暂存起来，等人审核；Action 的权限决定谁，或者什么东西，能做什么；每一次执行都有记录。"
+    },
+    {
+      "v": "n",
+      "t": "成熟度的路径有三步：先建议，再暂存，最后自动化。再说一遍：建议、暂存、自动化。只有评测和监控都说明安全了，才往下一步走。"
+    },
+    {
+      "v": "l",
+      "t": "我们单位也用 Databricks 和 Copilot。AIP 跟它们放在一起，算什么位置？"
+    },
+    {
+      "v": "n",
+      "t": "问得好。Databricks 给数据和机器学习团队提供了很好的湖仓底座来做智能体，但业务对象模型和业务 Action 这一层，通常得你自己搭。微软的 Copilot Studio 擅长 Microsoft 365 里的员工效率。"
+    },
+    {
+      "v": "n",
+      "t": "UiPath 最擅长的，是操作那些没有 API 的老系统界面。"
+    },
+    {
+      "v": "n",
+      "t": "AIP 最强的地方，是决定依赖于整合好、受管控的数据，而结果是一个受管控的修改，也就是一个 Action，能在业务应用里看到。它们也能组合起来用：Copilot Studio 的智能体可以通过 Ontology MCP 调 Palantir 的 Action；Palantir 的 Action 也可以触发一个 UiPath 机器人，把批准过的修改敲进一台大型机的老界面里。"
+    },
+    {
+      "v": "n",
+      "t": "这一节的要点是：用户看不到的，模型也看不到；模型写出来的东西，你不打标记，就不受保护。"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答：你的团队想从演示直接跳到全自动修改。你提议走哪条路？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "先建议，再暂存，最后自动化。先由人做决定，再由人批准暂存的修改，只有评测充分、风险低的情况，才让它自己跑。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后来一轮回忆。五个问题，每个都先大声说出你的答案，再听我的。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。同事说，AIP 不就是个聊天机器人嘛。你用一句话怎么纠正他？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "聊天只是一个界面。大部分价值来自函数和智能体，它们在工作流里提议受管控的 Action。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。你工作流里的模型收到了日落通知。你是从哪儿看到的？"
+    },
+    {
+      "v": "n",
+      "t": "接下来做什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "是升级助手 Upgrade Assistant 通知的。你在一个稳定的替代模型上重跑评测集，在弃用日期之前切换过去。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。一位分析师用 AI 生成的总结里，带出了受限的细节。行级安全明明开着。"
+    },
+    {
+      "v": "n",
+      "t": "为什么会泄露？怎么修？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "读取时的控制不保护输出。给派生出来的数据打上标记，因为标记会沿着血缘传下去。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第三部分，二楼的规则和双手。AI 想修改一个对象，任何修改都必须经过什么？为什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "经过 Action 类型。Action 带着参数、提交条件、权限和审计记录，对人和对 AI 一视同仁。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自第二部分，一楼的地图。为什么必须先建 Ontology，再加 AI？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为 AI 读的就是你建模的对象和链接。AI 放在一团乱的 Ontology 上，只会把乱继承下来。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头那个问题。为什么 Palantir 坚持，模型只能通过 Action 改东西？因为 Action 就是一个真人也会按的、受管控的按钮。"
+    },
+    {
+      "v": "n",
+      "t": "它检查权限，校验输入，记录谁做了什么。没有任何东西能从后门溜进来。"
+    },
+    {
+      "v": "n",
+      "t": "下面是原话回顾。接地的意思是，模型读受管控的对象，把你的逻辑当工具来调用，并且只通过 Action 改变东西。管理员决定有哪些模型可用；构建者按工作流挑一个，并且用评测来证明。"
+    },
+    {
+      "v": "n",
+      "t": "用户看不到的，模型也看不到；模型写出来的东西，你不打标记，就不受保护。"
+    },
+    {
+      "v": "n",
+      "t": "还有四楼的楼规：模型负责起草和解释，代码负责计算，人来做决定。"
+    },
+    {
+      "v": "n",
+      "t": "这一章的截图，包括 Model Catalog 和 Logic 编辑器，都在网站上，第五幕的任务页。下一章，我们问一个更尖锐的问题：在一个项目里，AI 到底该放在哪儿？"
+    }
+  ]
+}

@@ -1,0 +1,1005 @@
+{
+  "id": "02-01",
+  "part": "a2",
+  "order": 14,
+  "kind": "chapter",
+  "title": {
+    "en": "The Ontology: a map of the business you can act on",
+    "zh": "Ontology：一张可以直接动手的业务地图"
+  },
+  "covers": [
+    "p02",
+    "app:ontology"
+  ],
+  "companion": "/101/p02/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part two, chapter one. We have climbed out of the basement plant room and stepped onto the ground floor. In our building, the ground floor holds the map: the Ontology, the building's map of objects, links and actions."
+    },
+    {
+      "v": "n",
+      "t": "Everything we built downstairs was plumbing. Clean datasets, on time, watched by alarms. This floor is where the plumbing turns into something people can point at."
+    },
+    {
+      "v": "n",
+      "t": "By the end of this chapter, you can translate any dataset into Ontology words, name the parts of the Ontology, and explain why it is more than a catalog of tables."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A dashboard shows an order that will be late."
+    },
+    {
+      "v": "n",
+      "t": "What can you do about it from the dashboard? And what would the Ontology let you do that a table never can?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the nouns: objects, properties, links and interfaces."
+    },
+    {
+      "v": "n",
+      "t": "Second, the verbs: actions and functions. Third, the loop: how a decision flows back into data, and where AI fits."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Let's start with a picture, because it is the picture the site uses."
+    },
+    {
+      "v": "n",
+      "t": "Imagine a perfect, live map of a city. Every building is on it, with a plaque of details: address, owner, number of floors, last inspection. Roads connect the buildings, so you can follow a road from a factory to the warehouse it supplies."
+    },
+    {
+      "v": "n",
+      "t": "And the city has a rulebook. Who may renovate which building, what paperwork is required, and who must be told when it happens."
+    },
+    {
+      "v": "n",
+      "t": "That map, with its roads and its rulebook, is the Ontology. Palantir's docs describe it as an operational layer on top of the data in the platform, connecting it to real-world counterparts: plants, equipment, products, orders, transactions. In many settings it serves as a digital twin of the organization."
+    },
+    {
+      "v": "n",
+      "t": "The memory hook for this chapter is: the Ontology is the organization's map with working levers."
+    },
+    {
+      "v": "l",
+      "t": "Levers? A map is just a picture."
+    },
+    {
+      "v": "n",
+      "t": "That is exactly the difference. A printed map only shows."
+    },
+    {
+      "v": "n",
+      "t": "This map has a control panel on each building, and pulling a lever actually changes something, with a guard checking who may pull which lever. That is the part most people miss."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The first idea: the nouns."
+    },
+    {
+      "v": "n",
+      "t": "The docs give a neat translation from the data world to the Ontology world. Say it with me, it is short. A dataset becomes an object type."
+    },
+    {
+      "v": "n",
+      "t": "A row becomes an object. A column becomes a property. A join becomes a link."
+    },
+    {
+      "v": "n",
+      "t": "An object type is the definition of a real-world thing or event. Aircraft. Customer."
+    },
+    {
+      "v": "n",
+      "t": "Flight. Maintenance Event."
+    },
+    {
+      "v": "l",
+      "t": "An event can be an object? I thought objects were physical things."
+    },
+    {
+      "v": "n",
+      "t": "That is a common trap. Things that happen, like a flight, a payment or an inspection, are objects too, and they are often the most useful ones. Decisions usually attach to events."
+    },
+    {
+      "v": "l",
+      "t": "What does an object type actually contain?"
+    },
+    {
+      "v": "n",
+      "t": "Four parts worth naming. Properties, each with a type, like text, number, date or location. A primary key, the property that uniquely identifies each object."
+    },
+    {
+      "v": "n",
+      "t": "A title, the friendly name people see, like the tail number of an aircraft. And one or more backing datasources, the datasets that supply the values."
+    },
+    {
+      "v": "n",
+      "t": "Objects are created and updated automatically through indexing whenever the backing data changes. And there is a rule of thumb here worth taping to your monitor. One row equals one object."
+    },
+    {
+      "v": "l",
+      "t": "So if my dataset has two rows for the same customer, I fix it in the Ontology?"
+    },
+    {
+      "v": "n",
+      "t": "No. That is a modeling problem in the pipeline, not in the Ontology. You go back down to the plant room and fix the grain, so each object has one unique primary key."
+    },
+    {
+      "v": "l",
+      "t": "What gets passed around between apps, then? Single objects?"
+    },
+    {
+      "v": "n",
+      "t": "Usually object sets. An object set is a collection of objects, usually the result of a search or a filter. All open high-priority alerts in the north region, for example."
+    },
+    {
+      "v": "n",
+      "t": "Object sets are what apps pass around. A table in an app shows one. A function can take one as input."
+    },
+    {
+      "v": "n",
+      "t": "An object set can be static, a frozen list, like discrepancies captured at year end. Or dynamic, saved as a filter, so new matching objects appear by themselves."
+    },
+    {
+      "v": "n",
+      "t": "Now the roads. A link type defines a relationship between two object types. A link is one instance of it, between two specific objects."
+    },
+    {
+      "v": "n",
+      "t": "Each link type has a cardinality: one to one, one to many, many to one, or many to many. Many to many uses a join table. And when a relationship carries its own information, like the role and start date of an employee on a project, Palantir supports object-backed links, where an object stores the details of the relationship."
+    },
+    {
+      "v": "l",
+      "t": "Why do links matter so much? I could just join tables."
+    },
+    {
+      "v": "n",
+      "t": "Because real decisions are rarely about one thing. Should we expedite this order?"
+    },
+    {
+      "v": "n",
+      "t": "That depends on the customer, the shipment, the supplier and the plant. With links, an app or an AI agent walks from one object to everything relevant in a few hops, without anyone writing a five-way join."
+    },
+    {
+      "v": "l",
+      "t": "What if several object types look alike? Do I build everything three times?"
+    },
+    {
+      "v": "n",
+      "t": "No. That is what interfaces are for. Suppose you have airports, manufacturing plants and maintenance hangars."
+    },
+    {
+      "v": "n",
+      "t": "They are different, but each has a location, a status and a manager. An interface called Facility describes that shared shape, and each object type implements it."
+    },
+    {
+      "v": "n",
+      "t": "Then one map, one action like \"close facility\", or one function, works on any facility. The docs call this polymorphism."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the nouns. A dataset becomes an object type, a row an object, a column a property, a join a link."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. An inspection, a supplier and a payment. Which of these can be object types?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "All three. A supplier is an entity. An inspection and a payment are events, and events are objects too, often the most useful ones."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The second idea: the verbs. We will go deeper on the first floor, in Part three. Here you need the shape."
+    },
+    {
+      "v": "n",
+      "t": "If objects and links are the nouns, actions are the verbs. An action type defines a set of changes to objects, properties and links that a user makes at once, plus the side effects that happen when it is submitted. One run of it is one transaction."
+    },
+    {
+      "v": "n",
+      "t": "The docs' example is \"assign employee\". It changes the employee's role, links them to a new manager, notifies both managers, and only lets authorized HR staff run it."
+    },
+    {
+      "v": "l",
+      "t": "What is an action type made of?"
+    },
+    {
+      "v": "n",
+      "t": "Four parts. First, parameters: the inputs the user provides. Second, rules: the logic that turns those inputs into edits."
+    },
+    {
+      "v": "n",
+      "t": "Third, submission criteria: conditions that must be true before it can be submitted, like \"only if the status is open\". Fourth, side effects: notifications and webhooks that reach other systems."
+    },
+    {
+      "v": "l",
+      "t": "And if the rules are too complicated to click together?"
+    },
+    {
+      "v": "n",
+      "t": "When the rules are too complex to declare, an action can be function-backed. A function is server-side code, in TypeScript or Python, that can read properties, walk links, aggregate object sets and make edits."
+    },
+    {
+      "v": "l",
+      "t": "Why not just let people edit the cells directly? It's faster."
+    },
+    {
+      "v": "n",
+      "t": "Three reasons. Consistency: the same action, with the same validation, is available in every app, so \"close claim\" means one thing everywhere."
+    },
+    {
+      "v": "n",
+      "t": "Governance: permissions and submission criteria decide who may do what. And audit: each action is recorded, so you know who changed what, and when."
+    },
+    {
+      "v": "n",
+      "t": "Now the three lenses. Palantir describes the Ontology as having semantic elements and kinetic elements. Many practitioners add a third word, dynamic."
+    },
+    {
+      "v": "n",
+      "t": "Semantic is the nouns: object types, properties, links, interfaces. What exists and what it means."
+    },
+    {
+      "v": "n",
+      "t": "Kinetic is the verbs: actions, functions, and dynamic security, meaning security that adapts to the user and the data. How things change."
+    },
+    {
+      "v": "n",
+      "t": "Dynamic is models, scenarios and learning on top: forecasts bound to objects, what-if changes tried on a branch before committing, and decisions compared with outcomes."
+    },
+    {
+      "v": "n",
+      "t": "One honesty note from the source. \"Semantic\" and \"kinetic\" are the official words."
+    },
+    {
+      "v": "n",
+      "t": "\"Dynamic\" is a widely used teaching lens, not a separate product. Treat it that way."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the verbs. Nouns plus verbs plus security: the Ontology is never just a semantic layer."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A colleague says, \"the Ontology is just a fancy data catalog.\" In one sentence, what would you say back?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "A catalog describes data; the Ontology also has actions, functions and security that change the business, with every change governed and recorded."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The third idea: the loop, and write-back."
+    },
+    {
+      "v": "n",
+      "t": "Write-back means that when someone, or an AI agent, makes a decision in an app, the result is stored back in the platform and, where needed, pushed to the systems of record. This is the moment a dashboard becomes an operational tool."
+    },
+    {
+      "v": "n",
+      "t": "Here is how it flows. A user applies an action, say \"approve claim\"."
+    },
+    {
+      "v": "n",
+      "t": "The rules produce edits: the status changes, an approver is set, a link to a note is created. The edits commit as one transaction and show up in every app at once."
+    },
+    {
+      "v": "n",
+      "t": "The latest state of each object, the original data plus the user edits, can be captured in a materialization: a dataset you can use downstream."
+    },
+    {
+      "v": "n",
+      "t": "To reach outside systems, side effects can call webhooks. Data Connection supports outbound connections. And functions can call external interfaces."
+    },
+    {
+      "v": "l",
+      "t": "Why does write-back matter so much?"
+    },
+    {
+      "v": "n",
+      "t": "Because decisions become data. Months later you can ask, \"of the claims we fast-tracked, how many turned out to be fraud?\" Every decision was captured with who, when and why."
+    },
+    {
+      "v": "n",
+      "t": "Put it all together and you get the decision loop the docs describe, in five steps. Sense: fresh data updates objects. Understand: people and functions explore and score."
+    },
+    {
+      "v": "n",
+      "t": "Decide: a person chooses, maybe trying options in a scenario first. Act: an action applies the decision, with side effects. Learn: decision and outcome both live in the Ontology, so the next loop is better."
+    },
+    {
+      "v": "l",
+      "t": "And AI? Does it get to pull the levers?"
+    },
+    {
+      "v": "n",
+      "t": "Under rules. AI uses the Ontology in two ways: as context, because objects and links describe the situation, and as tools, because actions and functions are what it is allowed to do."
+    },
+    {
+      "v": "n",
+      "t": "In most patterns, agents create proposals that a person refines and decides. And since every action has permissions, an agent can only use the actions you gave it, on the objects it may see."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the loop. Write-back turns decisions into data, and AI proposes through the same governed actions as people."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Let's set this on our running story: the CVN-79 air carrier, rebuilt on Foundry."
+    },
+    {
+      "v": "n",
+      "t": "In the original Databricks build, everything was tables: pages, cells, ledgers, a golden fact table, a work register. The decisions lived in code and in people's heads."
+    },
+    {
+      "v": "n",
+      "t": "On the ground floor of the rebuild, the nouns become object types people can point at. Document, Page, Chunk, Fact, Gap. Each Fact is one published number, linked to the page it came from."
+    },
+    {
+      "v": "n",
+      "t": "The verbs become action types. Promote a fact. Dispute a fact."
+    },
+    {
+      "v": "n",
+      "t": "Retire a fact. The original rule that only the owning role decides becomes submission criteria on those actions."
+    },
+    {
+      "v": "l",
+      "t": "What happens to the four specialist agents?"
+    },
+    {
+      "v": "n",
+      "t": "Good question. On Foundry, they read Documents, Pages and Facts as context, and they propose."
+    },
+    {
+      "v": "n",
+      "t": "They create candidates and flag gaps. A person in the owning role pulls the lever."
+    },
+    {
+      "v": "n",
+      "t": "We will design that Ontology properly in chapter three of this part, the knowledge products chapter."
+    },
+    {
+      "v": "n",
+      "t": "Who builds what, briefly. Data engineers produce clean, one-row-per-object datasets. Ontology builders define object types, links and actions in Ontology Manager."
+    },
+    {
+      "v": "n",
+      "t": "Developers write functions and use the Ontology SDK. App builders compose Workshop apps. And operators run the loop every day without ever seeing a dataset."
+    },
+    {
+      "v": "l",
+      "t": "Should every dataset become an object type, then?"
+    },
+    {
+      "v": "n",
+      "t": "No. Raw and staging datasets stay in the plant room."
+    },
+    {
+      "v": "n",
+      "t": "A one-off look at a single dataset is faster in Contour. The Ontology earns its keep when more than one app, team or agent needs the same concept, or a decision must be written back and audited."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions."
+    },
+    {
+      "v": "n",
+      "t": "Question one. Complete the translation. A dataset becomes, a row becomes, a column becomes, a join becomes."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "An object type, an object, a property, a link."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Name the four parts of an action type."
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Parameters, rules, submission criteria and side effects."
+    },
+    {
+      "v": "n",
+      "t": "Question three. Which two of the three lenses are the official Palantir words, and which is a teaching lens?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Semantic and kinetic are official. Dynamic is a teaching lens for models, scenarios and learning."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part one. You find two rows for the same customer in the backing dataset. Where do you fix it, and with which tool to find where the duplicates come from?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "In the pipeline, not the Ontology. Data Lineage lets you walk upstream to the transform where the join fans out rows."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from the lobby. Why should a workflow app read the Ontology instead of a raw dataset?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because workflow projects consume the Ontology: one governed, permissioned model, instead of each app reaching into raw or intermediate data."
+    },
+    {
+      "v": "n",
+      "t": "And now the opening question. A dashboard shows a late order. What can the Ontology do that a table cannot?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "From a table you can only look. In the Ontology, the order is an object linked to its customer, shipment and supplier, so you can walk to everything relevant. And there is an action, like \"expedite\", governed by permissions and criteria, that changes the order, notifies people, writes back to the source system and records the decision."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more, word for word."
+    },
+    {
+      "v": "n",
+      "t": "A dataset becomes an object type, a row an object, a column a property, a join a link."
+    },
+    {
+      "v": "n",
+      "t": "Nouns plus verbs plus security: the Ontology is never just a semantic layer."
+    },
+    {
+      "v": "n",
+      "t": "Write-back turns decisions into data, and AI proposes through the same governed actions as people."
+    },
+    {
+      "v": "n",
+      "t": "The diagrams of the city map and the decision loop are on the site, on lesson two of Palantir 101, and on the Act 2 quest page. Next chapter: how experienced builders design object types, keys and links that survive production."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第二部分，第一章。我们已经从地下室机房爬上来，站在了一楼。在我们这栋大楼里，一楼放着那张地图：Ontology，本体，也就是大楼里由对象、链接和动作组成的地图。"
+    },
+    {
+      "v": "n",
+      "t": "我们在楼下搭的一切，都是管道系统。干净的数据集，按时到达，有警报看着。这一层，是把管道变成人们可以指着说“就是它”的东西的地方。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能把任何数据集翻译成 Ontology 的说法，说出 Ontology 的各个组成部分，并解释为什么它不只是一份表格目录。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。看板上显示有一张订单会延误。"
+    },
+    {
+      "v": "n",
+      "t": "你在看板上能对它做什么？而 Ontology 能让你做哪些表格永远做不到的事？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，名词：对象、属性、链接和接口。"
+    },
+    {
+      "v": "n",
+      "t": "第二，动词：动作和函数。第三，闭环：一个决定怎么流回到数据里，以及 AI 在哪里发挥作用。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先从一幅画面开始，这也是网站上用的那幅画面。"
+    },
+    {
+      "v": "n",
+      "t": "想象一张完美的、实时更新的城市地图。每一栋建筑都在上面，门口挂着一块写满信息的牌子：地址、业主、楼层数、上次检查日期。道路把建筑连起来，你可以顺着一条路，从一家工厂走到它供货的仓库。"
+    },
+    {
+      "v": "n",
+      "t": "这座城市还有一本规章手册。谁可以改造哪栋楼，需要哪些手续，改造的时候必须通知谁。"
+    },
+    {
+      "v": "n",
+      "t": "这张带着道路和规章的地图，就是 Ontology。Palantir 的文档把它描述为平台里数据之上的一层运营层，把数据和现实世界里对应的东西连起来：工厂、设备、产品、订单、交易。在很多场景里，它就是组织的数字孪生。"
+    },
+    {
+      "v": "n",
+      "t": "这一章的记忆口诀是：Ontology 是一张带着可用操纵杆的组织地图。"
+    },
+    {
+      "v": "l",
+      "t": "操纵杆？地图不就是一张图吗？"
+    },
+    {
+      "v": "n",
+      "t": "区别恰恰在这里。印出来的地图只能看。"
+    },
+    {
+      "v": "n",
+      "t": "这张地图的每栋建筑上都有一个控制面板，拉下操纵杆，就真的会改变一些东西，而且旁边有个门卫，检查谁可以拉哪根杆。大多数人忽略的，正是这一部分。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个观点：名词。"
+    },
+    {
+      "v": "n",
+      "t": "文档给了一张简洁的对照表，从数据世界翻译到 Ontology 世界。跟着我说一遍，很短。数据集变成对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "一行变成一个对象。一列变成一个属性。一次连接变成一个链接。"
+    },
+    {
+      "v": "n",
+      "t": "对象类型，是对现实世界里某种东西或某种事件的定义。比如飞机、客户、航班、维修事件。"
+    },
+    {
+      "v": "l",
+      "t": "事件也能是对象？我以为对象都是实实在在的东西。"
+    },
+    {
+      "v": "n",
+      "t": "这是一个常见的陷阱。发生的事情，比如一次航班、一笔付款、一次检查，也都是对象，而且往往是最有用的对象。决策通常挂在事件上。"
+    },
+    {
+      "v": "l",
+      "t": "一个对象类型里到底有什么？"
+    },
+    {
+      "v": "n",
+      "t": "有四个值得记住的部分。属性，每个属性都有类型，比如文本、数字、日期或位置。主键，用来唯一标识每个对象的那个属性。"
+    },
+    {
+      "v": "n",
+      "t": "标题，人们看到的友好名称，比如飞机的机尾号。还有一个或多个底层数据源，也就是提供这些值的数据集。"
+    },
+    {
+      "v": "n",
+      "t": "只要底层数据一变，对象就会通过索引自动创建和更新。这里有一条值得贴在显示器上的经验法则：一行等于一个对象。"
+    },
+    {
+      "v": "l",
+      "t": "那如果我的数据集里同一个客户有两行，我就在 Ontology 里修？"
+    },
+    {
+      "v": "n",
+      "t": "不是。这是管道里的建模问题，不是 Ontology 的问题。你要回到楼下机房，把数据粒度修好，让每个对象都有唯一的主键。"
+    },
+    {
+      "v": "l",
+      "t": "那应用之间传来传去的是什么？一个个对象吗？"
+    },
+    {
+      "v": "n",
+      "t": "通常是对象集合，object set。对象集合是一组对象，通常是一次搜索或筛选的结果。比如，北区所有未处理的高优先级告警。"
+    },
+    {
+      "v": "n",
+      "t": "应用之间传来传去的，就是对象集合。应用里的一张表格显示的是一个对象集合，函数也可以拿对象集合作为输入。"
+    },
+    {
+      "v": "n",
+      "t": "对象集合可以是静态的，也就是冻结下来的清单，比如年底那一刻抓取的差异清单。也可以是动态的，保存成筛选条件，新的符合条件的对象会自己出现。"
+    },
+    {
+      "v": "n",
+      "t": "再说道路。链接类型定义两个对象类型之间的关系。一个链接，是这种关系在两个具体对象之间的一个实例。"
+    },
+    {
+      "v": "n",
+      "t": "每个链接类型都有基数：一对一、一对多、多对一，或者多对多。多对多要用一张连接表。如果一段关系本身带着信息，比如员工在某个项目上的角色和开始日期，Palantir 支持用对象来承载链接，由一个对象保存这段关系的细节。"
+    },
+    {
+      "v": "l",
+      "t": "链接为什么这么重要？我自己连表不也行吗？"
+    },
+    {
+      "v": "n",
+      "t": "因为真实的决策很少只关乎一样东西。要不要加急这张订单？"
+    },
+    {
+      "v": "n",
+      "t": "这取决于客户、货运、供应商和工厂。有了链接，应用或者 AI 智能体走几步，就能从一个对象走到所有相关的东西，不需要有人去写一个五张表的连接。"
+    },
+    {
+      "v": "l",
+      "t": "如果几个对象类型长得很像，我是不是每样东西都要做三遍？"
+    },
+    {
+      "v": "n",
+      "t": "不用，这正是接口的用处。最后一个名词：接口，interface。假设你有机场、制造工厂和维修机库。"
+    },
+    {
+      "v": "n",
+      "t": "它们各不相同，但都有位置、状态和负责人。一个叫 Facility 设施的接口，描述了这个共同的形状，每个对象类型去实现它。"
+    },
+    {
+      "v": "n",
+      "t": "这样，一张地图、一个“关闭设施”的动作，或者一个函数，就能作用于任何一种设施。文档把这叫做多态。"
+    },
+    {
+      "v": "n",
+      "t": "名词部分的要点是：数据集变成对象类型，一行变成对象，一列变成属性，一次连接变成链接。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一次检查、一个供应商、一笔付款。哪些可以成为对象类型？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "三个都可以。供应商是一个实体。检查和付款是事件，事件也是对象，而且常常是最有用的对象。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个观点：动词。我们会在第三部分、也就是二楼，深入讲。这里你只需要知道它的形状。"
+    },
+    {
+      "v": "n",
+      "t": "如果说对象和链接是名词，动作就是动词。动作类型定义了用户一次性对对象、属性和链接做的一组修改，以及提交时发生的副作用。执行一次，就是一个事务。"
+    },
+    {
+      "v": "n",
+      "t": "文档里的例子是“分配员工”。它会改变员工的角色，把他链接到新的经理，通知新旧两位经理，而且只允许有授权的人事人员执行。"
+    },
+    {
+      "v": "l",
+      "t": "动作类型由什么组成？"
+    },
+    {
+      "v": "n",
+      "t": "四个部分。第一，参数：用户提供的输入。第二，规则：把这些输入变成修改的逻辑。"
+    },
+    {
+      "v": "n",
+      "t": "第三，提交条件：提交之前必须满足的条件，比如“只有状态是未结时才可以”。第四，副作用：通知和 webhook，用来触达其他系统。"
+    },
+    {
+      "v": "l",
+      "t": "如果规则太复杂，点几下配不出来呢？"
+    },
+    {
+      "v": "n",
+      "t": "当规则太复杂、没法用声明的方式写出来时，动作可以由函数来支撑。函数是在服务器端运行的代码，用 TypeScript 或 Python 写，可以读取属性、沿着链接走、汇总对象集合，还能做修改。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不干脆让大家直接改单元格？这样更快。"
+    },
+    {
+      "v": "n",
+      "t": "三个原因。一致性：同一个动作、同样的校验，在每个应用里都能用，所以“关闭理赔”在哪里都是一个意思。"
+    },
+    {
+      "v": "n",
+      "t": "治理：权限和提交条件决定谁能做什么。审计：每一次动作都有记录，你知道谁在什么时候改了什么。"
+    },
+    {
+      "v": "n",
+      "t": "再说三种视角。Palantir 说 Ontology 包含语义元素和动力元素。很多从业者还会加上第三个词：动态。"
+    },
+    {
+      "v": "n",
+      "t": "语义，就是名词：对象类型、属性、链接、接口。有什么东西，它们是什么意思。"
+    },
+    {
+      "v": "n",
+      "t": "动力，就是动词：动作、函数，以及动态安全，也就是会根据用户和数据自动调整的安全规则。东西怎么变化。"
+    },
+    {
+      "v": "n",
+      "t": "动态，指的是架在上面的模型、情景和学习：绑定到对象上的预测，提交之前先在分支上试一试的假设性修改，以及把决策和结果放在一起比较。"
+    },
+    {
+      "v": "n",
+      "t": "资料里有一个诚实的说明。“语义”和“动力”是官方用词。"
+    },
+    {
+      "v": "n",
+      "t": "“动态”是一个广泛使用的教学视角，不是一个单独的产品。就这样看待它。"
+    },
+    {
+      "v": "n",
+      "t": "动词部分的要点是：名词加动词加安全，Ontology 从来不只是语义层。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。同事说：“Ontology 不就是个花哨的数据目录嘛。"
+    },
+    {
+      "v": "n",
+      "t": "”你用一句话怎么回他？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "目录只描述数据；Ontology 还有动作、函数和安全，能真正改变业务，而且每次改变都受管控、有记录。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三个观点：闭环，以及写回。"
+    },
+    {
+      "v": "n",
+      "t": "写回的意思是：当一个人，或者一个 AI 智能体，在应用里做出决定时，结果会被存回平台，需要的话，还会推送到记录系统。就在这一刻，看板变成了运营工具。"
+    },
+    {
+      "v": "n",
+      "t": "流程是这样的。用户执行一个动作，比如“批准理赔”。"
+    },
+    {
+      "v": "n",
+      "t": "规则产生修改：状态变了，批准人被记上，还建立了一个指向备注的链接。这些修改作为一个事务提交，立刻出现在每一个应用里。"
+    },
+    {
+      "v": "n",
+      "t": "每个对象的最新状态，也就是原始数据加上用户的修改，可以被保存成一个物化结果，也就是一个可以在下游使用的数据集。"
+    },
+    {
+      "v": "n",
+      "t": "要触达外部系统，副作用可以调用 webhook。Data Connection 支持向外的连接。函数也可以调用外部接口。"
+    },
+    {
+      "v": "l",
+      "t": "写回为什么这么重要？"
+    },
+    {
+      "v": "n",
+      "t": "因为决定变成了数据。几个月后你可以问：“我们走了快速通道的那些理赔，后来有多少是欺诈？"
+    },
+    {
+      "v": "n",
+      "t": "”每一个决定都记下了是谁、什么时候、为什么。"
+    },
+    {
+      "v": "n",
+      "t": "把这些合在一起，就是文档里描述的决策闭环，共五步。感知：新数据更新对象。理解：人和函数去探索、打分。"
+    },
+    {
+      "v": "n",
+      "t": "决定：一个人做出选择，可能先在情景里试几个方案。行动：一个动作执行这个决定，并带着副作用。学习：决定和结果都留在 Ontology 里，下一轮会做得更好。"
+    },
+    {
+      "v": "l",
+      "t": "那 AI 呢？它也能拉操纵杆吗？"
+    },
+    {
+      "v": "n",
+      "t": "在规则之下可以。AI 用两种方式使用 Ontology：作为上下文，因为对象和链接描述了当前的情况；作为工具，因为动作和函数就是它被允许做的事。"
+    },
+    {
+      "v": "n",
+      "t": "在大多数模式里，智能体创建的是建议，由人来完善并做决定。而且每个动作都有权限，所以智能体只能用你给它的动作，只能作用于它可以看到的对象。"
+    },
+    {
+      "v": "n",
+      "t": "闭环部分的要点是：写回把决定变成数据，AI 和人走同一套受管控的动作来提出建议。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "把这些放到我们的主线故事里：在 Foundry 上重建的 CVN-79 航母项目。"
+    },
+    {
+      "v": "n",
+      "t": "在原来的 Databricks 版本里，一切都是表：页面、单元格、账本、黄金事实表、工作登记册。决策藏在代码里，藏在人的脑子里。"
+    },
+    {
+      "v": "n",
+      "t": "在重建项目的一楼，名词变成了大家可以指着说的对象类型。文档、页面、文本块、事实、缺口。每一条事实是一个公开发布的数字，链接着它来自的那一页。"
+    },
+    {
+      "v": "n",
+      "t": "动词变成了动作类型。确认一条事实，质疑一条事实，退役一条事实。原来那条“只有负责的角色才能做决定”的规则，变成了这些动作上的提交条件。"
+    },
+    {
+      "v": "l",
+      "t": "那原来的四个专业智能体怎么办？"
+    },
+    {
+      "v": "n",
+      "t": "问得好。在 Foundry 上，它们把文档、页面和事实当作上下文来读，然后提出建议。"
+    },
+    {
+      "v": "n",
+      "t": "它们创建候选事实，标记缺口。真正拉下操纵杆的，是负责角色里的那个人。"
+    },
+    {
+      "v": "n",
+      "t": "我们会在这一部分的第三章，也就是知识产品那一章，把这个 Ontology 好好设计一遍。"
+    },
+    {
+      "v": "n",
+      "t": "简单说说谁负责什么。数据工程师产出干净的、一行一个对象的数据集。Ontology 建设者在 Ontology Manager 里定义对象类型、链接和动作。"
+    },
+    {
+      "v": "n",
+      "t": "开发者写函数，并使用 Ontology SDK。应用建设者用 Workshop 搭应用。业务操作人员每天跑这个闭环，却从来不用看到一个数据集。"
+    },
+    {
+      "v": "l",
+      "t": "那是不是每个数据集都应该变成对象类型？"
+    },
+    {
+      "v": "n",
+      "t": "不是。原始数据集和中间数据集留在机房。"
+    },
+    {
+      "v": "n",
+      "t": "临时看一眼某个数据集，用 Contour 更快。当不止一个应用、团队或智能体需要同一个概念，或者某个决定必须写回并接受审计时，Ontology 才真正物有所值。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。把对照补完整。数据集变成什么，一行变成什么，一列变成什么，一次连接变成什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "对象类型、对象、属性、链接。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。说出动作类型的四个部分。"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "参数、规则、提交条件和副作用。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。三种视角里，哪两个是 Palantir 的官方用词，哪一个是教学视角？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "语义和动力是官方用词。动态是关于模型、情景和学习的教学视角。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第一部分。你在底层数据集里发现同一个客户有两行。"
+    },
+    {
+      "v": "n",
+      "t": "在哪里修？用哪个工具去找重复是从哪里来的？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "在管道里修，不是在 Ontology 里。用 Data Lineage 往上游走，找到那个让行数被连接放大的转换。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自大堂部分。为什么工作流应用应该读 Ontology，而不是读原始数据集？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为工作流项目使用的是 Ontology：一个受管控、有权限的统一模型，而不是每个应用各自伸手去拿原始或中间数据。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。看板上显示一张订单会延误。Ontology 能做到哪些表格做不到的事？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "对着表格，你只能看。在 Ontology 里，这张订单是一个对象，链接着它的客户、货运和供应商，你可以走到所有相关的东西。还有一个动作，比如“加急”，受权限和提交条件管控，它会修改订单、通知相关的人、写回源系统，并把这个决定记录下来。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后，把三个要点原样再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "数据集变成对象类型，一行变成对象，一列变成属性，一次连接变成链接。"
+    },
+    {
+      "v": "n",
+      "t": "名词加动词加安全，Ontology 从来不只是语义层。"
+    },
+    {
+      "v": "n",
+      "t": "写回把决定变成数据，AI 和人走同一套受管控的动作来提出建议。"
+    },
+    {
+      "v": "n",
+      "t": "城市地图和决策闭环的示意图，在网站 Palantir 101 的第二课，以及第二幕任务页面上。下一章：有经验的建设者，怎样设计能在生产环境里站得住的对象类型、主键和链接。"
+    }
+  ]
+}

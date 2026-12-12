@@ -1,0 +1,1039 @@
+{
+  "id": "04-01",
+  "part": "a4",
+  "order": 25,
+  "kind": "chapter",
+  "title": {
+    "en": "Building apps people use",
+    "zh": "构建人们真正会用的应用"
+  },
+  "covers": [
+    "p06",
+    "b05"
+  ],
+  "companion": "/quest/a4/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Welcome to Part Four. We climb to the second floor of our Foundry building. This floor has two halves: the offices, where people work in apps, and the analysts' studio, where people ask questions."
+    },
+    {
+      "v": "n",
+      "t": "This chapter is about the offices. By the end, you can turn one business decision into a plan for an app: which builder, which screen pattern, how it is wired, and what sits around it."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question while we go. Your team asks you for a dashboard with five charts about the open gaps in the air carrier rebuild. What should you build first, and why is it not the charts?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, why every app starts from one decision. Second, how Workshop is put together, and the four screen patterns it builds."
+    },
+    {
+      "v": "n",
+      "t": "Third, the ladder you climb when Workshop is not enough, and what surrounds the finished app."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "First, one fact that makes this whole floor simpler."
+    },
+    {
+      "v": "n",
+      "t": "Palantir gives you several ways to build an app. Workshop is the no-code builder. OSDK React apps are custom code, and Pilot writes those for you."
+    },
+    {
+      "v": "n",
+      "t": "There are also custom widgets, the legacy Slate, and Code Workspaces apps in Streamlit, Dash or Shiny."
+    },
+    {
+      "v": "n",
+      "t": "Here is the shared fact. Every one of these builders reads from and writes to the same Ontology. The objects, links, actions, functions and permissions are defined once, on the ground floor, and every app respects them."
+    },
+    {
+      "v": "n",
+      "t": "The site uses a restaurant picture. The kitchen is the Ontology, and you can serve through a dining room, a chef's table or a takeaway window. The recipes and the food safety rules stay the same."
+    },
+    {
+      "v": "l",
+      "t": "So when I pick a builder, I am also picking a new data model for that app?"
+    },
+    {
+      "v": "n",
+      "t": "No, and that is the point. An \"Approve claim\" action runs the same validation whether a person clicks it in Workshop or an AI agent calls it. You choose a front end, not a new data model."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The first idea: start from one decision."
+    },
+    {
+      "v": "n",
+      "t": "Most failed apps fail before the first widget is placed. The builder adds a table and five charts and calls it a dashboard. Users look once and go back to their spreadsheet."
+    },
+    {
+      "v": "n",
+      "t": "The fix is a one-page decision brief: five lines, written before you open any builder. The site labels this practice advice."
+    },
+    {
+      "v": "n",
+      "t": "Line one: who decides? Name one role, like \"maintenance planner at the north depot\"."
+    },
+    {
+      "v": "n",
+      "t": "Line two: what decision, and how often? For example, \"which open work orders get a crew today\", about forty times a day."
+    },
+    {
+      "v": "n",
+      "t": "Line three: what do they need to see to decide well? The work order, the asset's recent faults, crew availability, parts on hand."
+    },
+    {
+      "v": "n",
+      "t": "Line four: what do they do when they decide? Assign a crew, defer with a reason, or escalate. Each of those verbs becomes an action type."
+    },
+    {
+      "v": "n",
+      "t": "Line five: what happens next? A notification to the crew, an update to another system, a number that moves."
+    },
+    {
+      "v": "n",
+      "t": "Lines three and four are your screen. Line three becomes widgets bound to object sets. Line four becomes buttons that submit actions."
+    },
+    {
+      "v": "n",
+      "t": "If a widget serves neither line, it does not belong in version one."
+    },
+    {
+      "v": "l",
+      "t": "Why does a brief work better than starting from the data?"
+    },
+    {
+      "v": "n",
+      "t": "Because a decision has a natural shape. There is a queue of things to decide on, the context for one of them, and the verbs available. An app is a decision surface: a queue, the context for one item, and the verbs available."
+    },
+    {
+      "v": "n",
+      "t": "Let us run the brief on the air carrier rebuild. In the golden fact table, each verified figure lives as a Fact object with its unit, budget version and source page."
+    },
+    {
+      "v": "n",
+      "t": "Who decides? A reviewer in the owning role. What decision?"
+    },
+    {
+      "v": "n",
+      "t": "Promote or dispute a candidate Fact. What must they see? The value, unit, version and source page."
+    },
+    {
+      "v": "n",
+      "t": "What do they do? Promote Fact or Dispute Fact, two action types. What happens next?"
+    },
+    {
+      "v": "n",
+      "t": "A promoted Fact leaves the queue, ready for the brief to quote."
+    },
+    {
+      "v": "l",
+      "t": "But my stakeholders asked for a dashboard. Isn't a read-only dashboard still an operational app?"
+    },
+    {
+      "v": "n",
+      "t": "Not on its own. A dashboard whose decisions are never recorded leaves no trace. Add the actions first, and embed read-only charts where they help the decision."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A reviewer's decision brief says line four is \"promote or dispute\". What do those two words become in the build?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "They become two action types, wired to buttons. Line four of the brief always turns into actions, because actions are how a decision is written back as governed, audited data."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first idea. Here is the second: how Workshop works, and the patterns it builds."
+    },
+    {
+      "v": "n",
+      "t": "Workshop is the default builder for operational apps. Its memory hook is: Workshop is the cockpit you click together. The instruments are matching widgets, the wiring is point and click, and the levers are actions that write changes back."
+    },
+    {
+      "v": "n",
+      "t": "In the launcher, Workshop sits in the Application development section. Its icon is a purple screen on a stand, split into panels. Picture an app layout of sections."
+    },
+    {
+      "v": "n",
+      "t": "A Workshop app is made of modules, which are pages, and each module uses four concepts. Widgets, variables, events and layouts."
+    },
+    {
+      "v": "n",
+      "t": "First, widgets. These are the building blocks, more than sixty of them. Object tables and lists, charts and metric cards, filter lists and search bars, maps, and button groups that run actions."
+    },
+    {
+      "v": "n",
+      "t": "Second, variables. A variable is a typed value, like an object set, a filter or a date, that carries state between widgets. Widgets read variables as inputs and write them as outputs."
+    },
+    {
+      "v": "n",
+      "t": "Third, events. An event is what a click does. It can update a variable, move to another page, open a drawer, or refresh data."
+    },
+    {
+      "v": "n",
+      "t": "Fourth, layouts. Columns, rows, tabs, toolbars and overlays that arrange the screen."
+    },
+    {
+      "v": "l",
+      "t": "How do those four connect in a real screen?"
+    },
+    {
+      "v": "n",
+      "t": "Take the most common app, the inbox. A filter list outputs a filter variable, say status open and region north. An object set variable combines all work orders with that filter."
+    },
+    {
+      "v": "n",
+      "t": "An object table reads the filtered set, and outputs a selected-object variable."
+    },
+    {
+      "v": "n",
+      "t": "A detail panel reads that selected object. A button group runs an action on it, and an event refreshes the table, so the decided item drops out of the queue. That is the whole skeleton of a triage app."
+    },
+    {
+      "v": "n",
+      "t": "Name variables like code, such as \"selected work order\", not \"object set seven\". Define each concept once and reuse it, because duplicated filters drift apart. Push heavy logic down into a function, which can be tested and reused."
+    },
+    {
+      "v": "n",
+      "t": "And the most important rule: writes go through actions only. Never fake a write with clever variable tricks. Widgets read variables, events make clicks do things, and every write goes through an Action."
+    },
+    {
+      "v": "l",
+      "t": "If I need a fancy calculation, can I just chain a dozen variables together?"
+    },
+    {
+      "v": "n",
+      "t": "You can, but you should not. Write a function instead. It can be unit tested, versioned, and reused by other apps and by AIP Logic."
+    },
+    {
+      "v": "n",
+      "t": "Now the four patterns. Palantir's Workshop Design Hub, a set of example modules, names the shapes that keep recurring. Four of them carry most operational work."
+    },
+    {
+      "v": "n",
+      "t": "One, the inbox. Items arrive in a stream and each needs a verdict. The classic example is a Flight Alerts inbox."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots for this are on the site, on the Act 4 quest page."
+    },
+    {
+      "v": "n",
+      "t": "Two, the common operating picture, or COP. Leaders see the state of the organization right now, on a map with metric cards. Give it a drill-down into the inbox."
+    },
+    {
+      "v": "n",
+      "t": "Three, the detail page. One object with all its context: properties, linked objects, history and the actions you can take."
+    },
+    {
+      "v": "n",
+      "t": "Four, the wizard, or guided creation form. When users create something complex, you split the input into steps. The last step submits one action, so validation lives in the action's submission criteria, not in the layout."
+    },
+    {
+      "v": "l",
+      "t": "Should every module get its own detail page, then?"
+    },
+    {
+      "v": "n",
+      "t": "No. The detail page deserves its own rule. Build it once, as an Object View."
+    },
+    {
+      "v": "n",
+      "t": "Its hook is: Object View is every object's profile page. Picture the patient chart clipped to the end of a hospital bed."
+    },
+    {
+      "v": "n",
+      "t": "Every object type gets a standard Object View for free. When that stops answering users' questions, you configure one in Workshop. The full view is the thick chart at the nurses' station."
+    },
+    {
+      "v": "n",
+      "t": "The panel view is the one-page summary on the bed, made for embedding in other apps."
+    },
+    {
+      "v": "n",
+      "t": "Design the panel first. Ask the user which four or five facts they need to decide without leaving the queue. Put the action buttons on the view, so every app that opens the object can act on it."
+    },
+    {
+      "v": "n",
+      "t": "Build the detail page once as an Object View, and reuse its panel everywhere."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Items arrive all day and each needs a verdict. Which of the four patterns is that?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "That is the inbox. The COP is for situational awareness, the detail page for one thing in depth, and the wizard for creating complex records."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: the ladder, and what surrounds the app."
+    },
+    {
+      "v": "n",
+      "t": "Sooner or later someone asks for something Workshop cannot do out of the box, like a signature pad. Do not throw Workshop away. Climb a ladder, one rung at a time, and stop at the lowest rung that works."
+    },
+    {
+      "v": "l",
+      "t": "What is on the bottom rung?"
+    },
+    {
+      "v": "n",
+      "t": "Native widgets. Check the catalogue first. The Vega Chart widget already covers many custom chart needs."
+    },
+    {
+      "v": "n",
+      "t": "Rung two: a custom widget inside Workshop. You write just the missing piece. Workshop owns the layout and state, your code draws inside its box, and parameters and events are the only doors between them."
+    },
+    {
+      "v": "n",
+      "t": "Rung three: embed another app with the Iframe widget, when a separate tool already exists."
+    },
+    {
+      "v": "n",
+      "t": "Rung four: an OSDK React app. OSDK stands for Ontology Software Development Kit. Developer Console registers the app and decides what it may touch, then generates a typed SDK for that slice of the Ontology."
+    },
+    {
+      "v": "n",
+      "t": "The app acts with each user's own permissions."
+    },
+    {
+      "v": "l",
+      "t": "So I should start every app in React, for flexibility?"
+    },
+    {
+      "v": "n",
+      "t": "That is a common trap. Most operational apps are faster and safer in Workshop, at perhaps a tenth of the front-end effort, the docs suggest. Go pro-code with a clear reason and a team to maintain it."
+    },
+    {
+      "v": "l",
+      "t": "Where does Pilot fit on the ladder?"
+    },
+    {
+      "v": "n",
+      "t": "You describe the app, and its agents propose Ontology entities, write React code and create synthetic seed data, then guide you through proposals and CI checks before release."
+    },
+    {
+      "v": "n",
+      "t": "Pilot is an accelerator, not a rung. It produces a standard OSDK React app or custom widget, which you still review. It must also be enabled on your enrollment."
+    },
+    {
+      "v": "n",
+      "t": "Two older tools. Slate is legacy: fully supported, no new features, existing apps need not migrate. Forms is sunset: for new data entry, use action types in Workshop instead."
+    },
+    {
+      "v": "n",
+      "t": "One rule holds on every rung. Business rules stay in the Ontology: validation in submission criteria, edits in action types, calculations in functions. Then your Workshop app, your React app and your AI agents all enforce the same thing."
+    },
+    {
+      "v": "n",
+      "t": "Climb one rung at a time, and keep the rules in the Ontology on every rung."
+    },
+    {
+      "v": "l",
+      "t": "And once the app is built, what surrounds it?"
+    },
+    {
+      "v": "n",
+      "t": "Three tools."
+    },
+    {
+      "v": "n",
+      "t": "Automate runs effects when conditions are met: a schedule, a change to objects, or a dataset update. Effects include actions, functions, AIP Logic and notifications. Document each automation's purpose, scope and the identity it runs as."
+    },
+    {
+      "v": "n",
+      "t": "Carbon builds workspaces. Its hook is: Carbon is one team's own front door. Think of a profile on a streaming service."
+    },
+    {
+      "v": "n",
+      "t": "The whole catalogue is still there, but this profile shows only what this group needs. Make one workspace per user profile, not one giant one."
+    },
+    {
+      "v": "l",
+      "t": "So if I hide an app from a group in Carbon, their data is protected?"
+    },
+    {
+      "v": "n",
+      "t": "No. Hiding is not securing. Access still comes from Projects, markings and Ontology permissions, on the security desk downstairs."
+    },
+    {
+      "v": "n",
+      "t": "Carbon is the front door, not the lock."
+    },
+    {
+      "v": "n",
+      "t": "Next door, in the analysts' studio, Quiver and Contour supply the evidence. Workshop is where decisions are made."
+    },
+    {
+      "v": "n",
+      "t": "Last, speed is a feature. Filter early, put the queue and key facts on the first page, and test as a restricted user, including an empty queue."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A developer wants to write a whole React app because one chart is missing from Workshop. What do you suggest?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Climb the ladder. Check native widgets and Vega Chart first, then one custom widget inside Workshop. A full OSDK React app is for bespoke or external experiences."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Time for the recall round. Five questions. Answer out loud before I do."
+    },
+    {
+      "v": "n",
+      "t": "Question one. A planner says, \"I can see the work order in the app, so I should be able to edit it.\" In the build, what controls who may change it?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Action permissions and submission criteria. Seeing is governed by data permissions. Changing is governed separately by actions."
+    },
+    {
+      "v": "n",
+      "t": "That is from Part Three, on the first floor."
+    },
+    {
+      "v": "n",
+      "t": "Question two. The same work order page has been rebuilt in five Workshop modules, each slightly different. What is the fix?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Configure one Object View for the work order, and embed its panel in each module. One change then updates every app."
+    },
+    {
+      "v": "n",
+      "t": "Question three. Name the five lines of a decision brief."
+    },
+    {
+      "pause": 8
+    },
+    {
+      "v": "n",
+      "t": "Who decides. What decision, and how often. What they must see."
+    },
+    {
+      "v": "n",
+      "t": "What they do. What happens next. Lines three and four become the screen."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part Two on the ground floor. Your new inbox shows the same Fact twice, because two rows share one primary key. Where do you fix it?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "In the pipeline, not in the app and not in the Ontology. One row equals one object, so duplicates must be resolved upstream until every object has a unique, stable primary key."
+    },
+    {
+      "v": "n",
+      "t": "Question five. A team hides sensitive apps from contractors using a Carbon workspace. Are they done?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Not yet. Carbon is the front door, not the lock. Enforce access with Projects, markings and Ontology permissions."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now back to the question from the start. Your team wants five charts about open gaps. What do you build first?"
+    },
+    {
+      "v": "n",
+      "t": "You build the decision first. Write the brief: who decides about a gap, what they do, and what happens next. Then build an inbox where each gap has a button that runs an action."
+    },
+    {
+      "v": "n",
+      "t": "The charts come second."
+    },
+    {
+      "v": "n",
+      "t": "Here are the takeaways once more, word for word."
+    },
+    {
+      "v": "n",
+      "t": "You choose a front end, not a new data model."
+    },
+    {
+      "v": "n",
+      "t": "An app is a decision surface: a queue, the context for one item, and the verbs available."
+    },
+    {
+      "v": "n",
+      "t": "Widgets read variables, events make clicks do things, and every write goes through an Action."
+    },
+    {
+      "v": "n",
+      "t": "Build the detail page once as an Object View, and reuse its panel everywhere."
+    },
+    {
+      "v": "n",
+      "t": "Climb one rung at a time, and keep the rules in the Ontology on every rung."
+    },
+    {
+      "v": "n",
+      "t": "Carbon is the front door, not the lock."
+    },
+    {
+      "v": "n",
+      "t": "Next, we walk the offices one by one, in the app builders tour."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "欢迎来到第四部分。我们沿着楼梯，走上 Foundry 这栋楼的三楼。三楼分成两半：一半是办公室，大家每天在应用里干活；另一半是分析师工作室，大家在那里提问题、找答案。"
+    },
+    {
+      "v": "n",
+      "t": "这一章讲办公室。听完以后，你能把一个业务决策，变成一份应用方案：用哪个构建工具，选哪种界面模式，零件怎么接线，应用周围还要配什么。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题，我们最后再回答。团队找你要一个仪表板，里面放五张图，展示航母项目重建里所有未关闭的缺口。你应该先做什么？"
+    },
+    {
+      "v": "n",
+      "t": "为什么不是先做图表？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，为什么每个应用都要从一个决策出发。第二，Workshop 是怎么搭起来的，它能做出哪四种界面模式。"
+    },
+    {
+      "v": "n",
+      "t": "第三，Workshop 不够用时要爬的那架梯子，以及做好的应用周围还需要什么。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "在讲第一件事之前，先说一个事实。有了它，三楼的一切都会简单很多。"
+    },
+    {
+      "v": "n",
+      "t": "Palantir 提供好几种做应用的方式。Workshop 是无代码的应用构建器。OSDK React 应用是完全自己写代码的定制应用，而 Pilot 是一个 AI 构建器，可以替你写这种应用。"
+    },
+    {
+      "v": "n",
+      "t": "另外还有 custom widget，也就是自定义小部件；有旧版的 Slate；还有在 Code Workspaces 里用 Streamlit、Dash 或 Shiny 做的应用。"
+    },
+    {
+      "v": "n",
+      "t": "关键的事实是：这些构建工具，读的和写的都是同一个 Ontology。对象、链接、动作、函数和权限，都在一楼的地图上定义一次，所有应用都遵守。"
+    },
+    {
+      "v": "n",
+      "t": "网站上用餐厅来打比方。厨房就是 Ontology。你可以开堂食，开主厨餐桌，也可以开外卖窗口。"
+    },
+    {
+      "v": "n",
+      "t": "菜谱和食品安全规范都一样，变的只是客人点菜的方式。"
+    },
+    {
+      "v": "l",
+      "t": "那我选一个构建工具，是不是也等于给这个应用另建一套数据模型？"
+    },
+    {
+      "v": "n",
+      "t": "不是，这正是重点。一个“批准理赔”的动作，不管是人在 Workshop 里点，还是 AI 智能体去调用，执行的都是同一套校验。你选的是前端，不是新的数据模型。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "现在讲三件事里的第一件：从一个决策出发。"
+    },
+    {
+      "v": "n",
+      "t": "大多数失败的应用，在放下第一个部件之前就已经失败了。做的人放一张表、五张图，就叫它仪表板。用户看一眼，点点头，然后回到自己的电子表格里。"
+    },
+    {
+      "v": "n",
+      "t": "解决办法是一页纸的决策简报。打开任何构建工具之前，先写五行字。网站把这一条标为实践建议。"
+    },
+    {
+      "v": "n",
+      "t": "第一行：谁来做决定？写一个具体角色，比如“北区仓库的维修计划员”。"
+    },
+    {
+      "v": "n",
+      "t": "第二行：做什么决定，多久做一次？比如“今天哪些未完成的工单派给哪个班组”，一天大约四十次。"
+    },
+    {
+      "v": "n",
+      "t": "第三行：要做好这个决定，需要看到什么？工单本身，设备最近的故障，班组是否有空，零件有没有库存。"
+    },
+    {
+      "v": "n",
+      "t": "第四行：做决定时，他实际做什么动作？派班组，写明原因后推迟，或者上报。每一个动词，都会变成一个动作类型，也就是 action type。"
+    },
+    {
+      "v": "n",
+      "t": "第五行：接下来会发生什么？通知班组，更新另一个系统，或者某个指标发生变化。"
+    },
+    {
+      "v": "n",
+      "t": "第三行和第四行，就是你的界面。第三行变成绑定对象集的部件，第四行变成提交动作的按钮。一个部件如果既不服务第三行，也不服务第四行，第一版就别放它。"
+    },
+    {
+      "v": "l",
+      "t": "为什么先写简报，比从数据出发更好？"
+    },
+    {
+      "v": "n",
+      "t": "因为决策天然有一个形状：一串等着决定的事项，其中一项的上下文，再加上可以做的动作。应用就是一个决策界面：一个队列，一条事项的上下文，以及能用的动作。"
+    },
+    {
+      "v": "n",
+      "t": "我们拿航母项目的重建来试一下。在黄金事实表里，每一个核实过的数字，都是一个 Fact 对象，带着单位、预算版本和来源页。"
+    },
+    {
+      "v": "n",
+      "t": "谁来决定？负责这个数字的审核人。做什么决定？"
+    },
+    {
+      "v": "n",
+      "t": "把一个候选 Fact 提升为正式，或者提出异议。需要看到什么？数值、单位、版本和来源页。"
+    },
+    {
+      "v": "n",
+      "t": "做什么动作？Promote Fact 或 Dispute Fact，两个动作类型。接下来呢？"
+    },
+    {
+      "v": "n",
+      "t": "被提升的 Fact 离开队列，简报就可以引用它了。"
+    },
+    {
+      "v": "l",
+      "t": "可是业务方要的就是仪表板。一个只读的仪表板，难道不算运营应用吗？"
+    },
+    {
+      "v": "n",
+      "t": "单靠它不算。一个仪表板，如果从来不记录决策，就什么痕迹也留不下。先加上记录决策的动作，再把只读图表嵌在对决策有帮助的位置。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，请回答。审核人的决策简报里，第四行写着“提升或提出异议”。在构建里，这两个词会变成什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "它们会变成两个动作类型，接到按钮上。决策简报的第四行，总是变成动作，因为动作能把决定写回去，变成受治理、可审计的数据。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一件事讲完了。现在讲第二件：Workshop 怎么运作，以及它能做出的界面模式。"
+    },
+    {
+      "v": "n",
+      "t": "Workshop 是运营应用的默认选择。它的记忆钩子是：Workshop 是点选拼装出来的驾驶舱。仪表是现成的、相互匹配的部件；接线靠点选完成；操纵杆就是动作，它把修改写回去，真正让飞机动起来。"
+    },
+    {
+      "v": "n",
+      "t": "在应用启动器里，Workshop 位于“应用开发”分区。它的图标是支架上一块分成多个面板的紫色屏幕，你可以想成一个由多个区块组成的应用布局。"
+    },
+    {
+      "v": "n",
+      "t": "一个 Workshop 应用由若干模块组成，模块就是页面。每个模块用到四个概念：部件、变量、事件和布局。"
+    },
+    {
+      "v": "n",
+      "t": "第一，部件，英文叫 widget。它们是积木，有六十多种：对象表格和列表，图表和指标卡，筛选列表和搜索栏，地图，还有能运行动作的按钮组。"
+    },
+    {
+      "v": "n",
+      "t": "第二，变量。变量是带类型的值，比如一个对象集、一个筛选条件、一个日期，它负责在部件之间传递状态。部件把变量当作输入来读，也把结果写成输出变量。"
+    },
+    {
+      "v": "n",
+      "t": "第三，事件。事件就是一次点击会引发什么：更新一个变量，跳到另一页，打开一个抽屉面板，或者刷新数据。"
+    },
+    {
+      "v": "n",
+      "t": "第四，布局。列、行、标签页、工具栏和浮层，用来安排整个屏幕。"
+    },
+    {
+      "v": "l",
+      "t": "这四样东西在一个真实界面里怎么连起来？"
+    },
+    {
+      "v": "n",
+      "t": "拿最常见的应用来说，也就是收件箱。筛选列表输出一个筛选变量，比如“状态为未完成，区域为北区”。一个对象集变量把全部工单和这个筛选条件合在一起。"
+    },
+    {
+      "v": "n",
+      "t": "对象表格读取筛选后的集合，再输出一个“选中对象”变量。"
+    },
+    {
+      "v": "n",
+      "t": "详情面板读取这个选中的对象。按钮组对它运行一个动作，然后一个事件刷新表格，处理完的事项就从队列里消失了。一个分诊应用的骨架，就是这么多。"
+    },
+    {
+      "v": "n",
+      "t": "还有几条规则，能让模块保持好维护。变量要像写代码一样起名字，比如“选中的工单”，而不是“对象集七”。同一个概念只定义一次再复用，因为重复的筛选条件迟早会对不上。"
+    },
+    {
+      "v": "n",
+      "t": "复杂逻辑往下放，写成函数，这样可以测试，也可以复用。"
+    },
+    {
+      "v": "n",
+      "t": "最重要的一条：写入只能通过动作。不要用变量的小技巧去假装写入。部件读取变量，事件让点击产生动作，每一次写入都通过 Action。"
+    },
+    {
+      "v": "l",
+      "t": "如果我要做一个复杂的计算，能不能把十几个变量串起来就算了？"
+    },
+    {
+      "v": "n",
+      "t": "能，但不该这么做。写一个函数吧。函数可以做单元测试，有版本，还能被其他应用和 AIP Logic 复用。"
+    },
+    {
+      "v": "n",
+      "t": "接下来是四种模式。Palantir 的 Workshop Design Hub 是一套示例模块，它总结了反复出现的界面形状。其中四种承担了大部分运营工作。"
+    },
+    {
+      "v": "n",
+      "t": "第一，收件箱。事项一条条流进来，每一条都需要一个结论。经典例子是航班告警收件箱。"
+    },
+    {
+      "v": "n",
+      "t": "相关截图在网站上，第四幕的闯关页面里。"
+    },
+    {
+      "v": "n",
+      "t": "第二，通用作战图，英文缩写 COP。领导要看到组织此刻的整体状态，用地图加上指标卡。记得给它加上钻取，能一路点进收件箱。"
+    },
+    {
+      "v": "n",
+      "t": "第三，详情页。一个对象的全部上下文：属性、关联对象、历史，以及能对它做的动作。"
+    },
+    {
+      "v": "n",
+      "t": "第四，向导，也叫引导式创建表单。用户要创建一个复杂的记录时，把输入拆成几步。最后一步只提交一个动作，所以校验放在动作的提交条件里，而不是放在布局里。"
+    },
+    {
+      "v": "l",
+      "t": "那是不是每个模块都要做一个自己的详情页？"
+    },
+    {
+      "v": "n",
+      "t": "不是。详情页值得单独立一条规矩：只做一次，做成 Object View，也就是对象视图。它的记忆钩子是：Object View 是每个对象的档案页。"
+    },
+    {
+      "v": "n",
+      "t": "你可以想象夹在病床床尾的病历。"
+    },
+    {
+      "v": "n",
+      "t": "每个对象类型都免费自带一个标准视图。当标准视图答不了用户的问题时，再在 Workshop 里配置一个。完整视图像护士站里那本厚厚的病历；面板视图像床尾那一页摘要，专门用来嵌进别的应用里。"
+    },
+    {
+      "v": "n",
+      "t": "先设计面板视图。问问用户：不离开队列就能做决定，需要哪四五个信息？把动作按钮放在视图上，这样任何打开这个对象的应用，都能直接对它操作。"
+    },
+    {
+      "v": "n",
+      "t": "详情页只做一次，做成 Object View，然后在所有地方复用它的面板。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，请回答。事项一整天不断流进来，每一条都需要一个结论。这是四种模式里的哪一种？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "是收件箱。其他三种各有用途：作战图用于掌握全局，详情页回答“这一个东西的全部情况”，向导用来一步步创建复杂记录。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二件事讲完了。现在讲第三件：那架梯子，以及应用周围的东西。"
+    },
+    {
+      "v": "n",
+      "t": "迟早会有人提出一个 Workshop 开箱做不到的需求，比如一个签名板。别把 Workshop 扔掉。一级一级往上爬，停在能解决问题的最低一级。"
+    },
+    {
+      "v": "l",
+      "t": "梯子最底下那一级是什么？"
+    },
+    {
+      "v": "n",
+      "t": "原生部件。先查目录。Vega Chart 部件已经能满足很多定制图表的需求。"
+    },
+    {
+      "v": "n",
+      "t": "第二级：在 Workshop 里放一个 custom widget。你只写缺的那一块。Workshop 管布局和状态，你的代码只负责在自己的格子里画东西，参数和事件是双方之间唯一的门。"
+    },
+    {
+      "v": "n",
+      "t": "第三级：如果已经有一个独立的工具，就用 Iframe 部件把它嵌进来。"
+    },
+    {
+      "v": "n",
+      "t": "第四级：OSDK React 应用。OSDK 是 Ontology 软件开发工具包的缩写。Developer Console，也就是开发者控制台，负责登记这个应用、决定它能碰什么，然后为这一部分 Ontology 生成带类型的 SDK。"
+    },
+    {
+      "v": "n",
+      "t": "应用以每个用户自己的权限来操作。"
+    },
+    {
+      "v": "l",
+      "t": "那为了灵活，我是不是每个应用都从 React 开始做比较好？"
+    },
+    {
+      "v": "n",
+      "t": "这是一个常见的陷阱。大多数运营应用，用 Workshop 做更快也更安全，文档提到，前端投入可能只要定制开发的十分之一左右。要走写代码的路线，得有明确理由，还得有团队长期维护。"
+    },
+    {
+      "v": "l",
+      "t": "那 Pilot 在这架梯子上算哪一级？"
+    },
+    {
+      "v": "n",
+      "t": "你用自然语言描述应用，它的智能体会提出 Ontology 实体，写好 React 代码，生成合成的种子数据，然后带你走完提案和 CI 检查，最后才发布。"
+    },
+    {
+      "v": "n",
+      "t": "Pilot 是加速器，不是梯子上的一级。它产出的就是标准的 OSDK React 应用或 custom widget，你仍然要审查。另外，你的环境里必须开通了 Pilot 才能用。"
+    },
+    {
+      "v": "n",
+      "t": "再说两个老工具。Slate 是旧版：仍然完全支持，不再加新功能，现有应用不需要迁移。Forms 已经进入 sunset 阶段：新的数据录入，请在 Workshop 里用动作类型来做。"
+    },
+    {
+      "v": "n",
+      "t": "不管站在哪一级，有一条规矩不变：业务规则留在 Ontology 里。校验放在提交条件里，修改放在动作类型里，计算放在函数里。这样你的 Workshop 应用、React 应用和 AI 智能体，执行的都是同一套规则。"
+    },
+    {
+      "v": "n",
+      "t": "一级一级往上爬，每一级都把规则留在 Ontology 里。"
+    },
+    {
+      "v": "l",
+      "t": "应用做好以后，周围还需要配什么？"
+    },
+    {
+      "v": "n",
+      "t": "三个工具。"
+    },
+    {
+      "v": "n",
+      "t": "Automate 在条件满足时执行效果。条件可以是一个时间表，可以是对象发生变化，也可以是数据集更新。效果包括动作、函数、AIP Logic 和通知。"
+    },
+    {
+      "v": "n",
+      "t": "每一个自动化，都要写清楚它的目的、范围，以及它用谁的身份运行。"
+    },
+    {
+      "v": "n",
+      "t": "Carbon 用来搭工作区。它的记忆钩子是：Carbon 是为一个团队定制的大门。想想流媒体服务里的用户档案：整个片库都在，但这个档案只显示这群人需要的内容。"
+    },
+    {
+      "v": "n",
+      "t": "一个用户群一个工作区，不要做一个给所有人用的大工作区。"
+    },
+    {
+      "v": "l",
+      "t": "那如果我在 Carbon 里把一个应用对某个用户组藏起来，他们的数据就安全了吧？"
+    },
+    {
+      "v": "n",
+      "t": "不是。隐藏不等于保护。访问权限仍然来自楼下安保台管的 Projects、markings 和 Ontology 权限。"
+    },
+    {
+      "v": "n",
+      "t": "Carbon 是大门，不是门锁。"
+    },
+    {
+      "v": "n",
+      "t": "隔壁的分析师工作室里，Quiver 和 Contour 提供证据。而做决定的地方，是 Workshop。"
+    },
+    {
+      "v": "n",
+      "t": "最后，速度本身就是功能。尽早筛选，把队列和关键信息放在第一页，并且用受限用户的身份测试，包括队列为空的情况。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，请回答。一位开发者想写一整个 React 应用，只因为 Workshop 里少了一张图。你会怎么建议？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "爬梯子。先查原生部件和 Vega Chart。不行的话，在 Workshop 里做一个 custom widget。"
+    },
+    {
+      "v": "n",
+      "t": "完整的 OSDK React 应用，是留给高度定制、面向外部，或者要在 Foundry 之外运行的体验的。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "进入回忆环节。五个问题，请在我说答案之前，先大声说出你的答案。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。一位计划员说：“我在应用里能看到这张工单，所以我应该能改它。”"
+    },
+    {
+      "v": "n",
+      "t": "在构建里，是什么决定谁能修改？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "动作权限和提交条件。能不能看，由数据权限管；能不能改，由动作另外单独管。这是第三部分，二楼规则和双手的内容。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。同一个工单页面，在五个 Workshop 模块里各做了一遍，每个都稍有不同。怎么修？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "给工单配置一个 Object View，然后在每个模块里嵌入它的面板。以后改一次，所有应用都跟着更新。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。说出决策简报的五行。"
+    },
+    {
+      "pause": 8
+    },
+    {
+      "v": "n",
+      "t": "谁来决定；做什么决定、多久一次；需要看到什么；实际做什么；接下来会发生什么。第三行和第四行变成界面。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第二部分，一楼的地图。你的新收件箱里，同一个 Fact 出现了两次，因为有两行数据共用一个主键。该在哪里修？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "在数据管道里修，不是在应用里，也不是在 Ontology 里。一行等于一个对象，所以重复必须在上游解决，直到每个对象都有唯一、稳定的主键。"
+    },
+    {
+      "v": "n",
+      "t": "第五题。一个团队用 Carbon 工作区，把敏感应用对外包人员藏了起来。这样就完事了吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "还没有。Carbon 是大门，不是门锁。要用 Projects、markings 和 Ontology 权限来管住访问。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回到开头那个问题。团队要五张关于未关闭缺口的图表，你先做什么？"
+    },
+    {
+      "v": "n",
+      "t": "先做决策。写好简报：谁对一个缺口做决定，他做什么，接下来发生什么。然后做一个收件箱，每个缺口旁边都有一个运行动作的按钮。"
+    },
+    {
+      "v": "n",
+      "t": "图表放在第二位。"
+    },
+    {
+      "v": "n",
+      "t": "最后把要点再说一遍，一字不差。"
+    },
+    {
+      "v": "n",
+      "t": "你选的是前端，不是新的数据模型。"
+    },
+    {
+      "v": "n",
+      "t": "应用就是一个决策界面：一个队列，一条事项的上下文，以及能用的动作。"
+    },
+    {
+      "v": "n",
+      "t": "部件读取变量，事件让点击产生动作，每一次写入都通过 Action。"
+    },
+    {
+      "v": "n",
+      "t": "详情页只做一次，做成 Object View，然后在所有地方复用它的面板。"
+    },
+    {
+      "v": "n",
+      "t": "一级一级往上爬，每一级都把规则留在 Ontology 里。"
+    },
+    {
+      "v": "n",
+      "t": "Carbon 是大门，不是门锁。"
+    },
+    {
+      "v": "n",
+      "t": "下一章，我们一间一间走过这些办公室，开始应用构建器之旅。"
+    }
+  ]
+}

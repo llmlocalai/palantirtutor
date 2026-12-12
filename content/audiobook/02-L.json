@@ -1,0 +1,648 @@
+{
+  "id": "02-L",
+  "part": "a2",
+  "order": 18,
+  "kind": "labs",
+  "title": {
+    "en": "Ontology labs talked through",
+    "zh": "本体实验逐个讲"
+  },
+  "covers": [
+    "labs:a2"
+  ],
+  "companion": "/quest/a2/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part two, the labs. We are on the ground floor, the map, and this is the working session before the recall round."
+    },
+    {
+      "v": "n",
+      "t": "Four labs, one story. You design the evidence Ontology on paper, then build its spine, then its passages, then its numbers. This track primes them: what you build, why, what done looks like, and what usually goes wrong."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. In the first lab, you design for an hour before you click anything. Why would a lab insist on paper first?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. The one-page design."
+    },
+    {
+      "v": "n",
+      "t": "The provenance spine of Documents and Pages. And the two halves of the knowledge base: Chunks that explain and Facts that compute."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab one: design the evidence Ontology on one page."
+    },
+    {
+      "v": "n",
+      "t": "You start with the nouns of the CVN-79 question. Document, Page, Chunk, Fact, Gap, Office. Then you apply the pointing test to each, and drop any that fail."
+    },
+    {
+      "v": "l",
+      "t": "How do I know if Office passes?"
+    },
+    {
+      "v": "n",
+      "t": "Ask whether an analyst would point at it, select it, or argue about it in this decision. If the answer is yes, keep it."
+    },
+    {
+      "v": "n",
+      "t": "If only an engineer would mention it, it stays a column or a dataset. The point is that you decide, and write down why."
+    },
+    {
+      "v": "n",
+      "t": "For each object type, you write three things. The primary key, the title and the backing dataset. Keys must be stable, like a document hash plus a page number."
+    },
+    {
+      "v": "n",
+      "t": "Then you draw the links and name each from both directions. A document has pages."
+    },
+    {
+      "v": "n",
+      "t": "A page belongs to a document. You add the cardinality."
+    },
+    {
+      "v": "n",
+      "t": "You list the verbs you will need later, like promote fact, dispute fact and open gap. You don't build them yet."
+    },
+    {
+      "v": "l",
+      "t": "How do I know my draft is realistic?"
+    },
+    {
+      "v": "n",
+      "t": "With a reality check. In Ontology Manager, you open one live object type in your enrollment and read its properties, links, action types and Dependents. You revise your draft with one naming lesson from it, and save the page in your docs folder."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. Every type has a stable key, a human title and a named backing dataset."
+    },
+    {
+      "v": "n",
+      "t": "Every link is named both ways, with cardinality. And Fact and Chunk are separate types, with a sentence saying why."
+    },
+    {
+      "v": "l",
+      "t": "What do people usually get wrong here?"
+    },
+    {
+      "v": "n",
+      "t": "They key on something editable, like a title. Or they merge Chunk and Fact because both \"come from pages\". The rule from chapter three settles it: cite Chunks, compute from Validated Facts."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab two: build Document and Page objects with a link."
+    },
+    {
+      "v": "n",
+      "t": "This is the moment a dataset becomes something every app and agent can point at."
+    },
+    {
+      "v": "n",
+      "t": "First, back in your pipeline, you add a document dataset with one row per PDF: the document ID, title, source and page count. And you make sure page IDs are unique."
+    },
+    {
+      "v": "l",
+      "t": "Can I just build straight on main? It's only a lab."
+    },
+    {
+      "v": "n",
+      "t": "No. In Ontology Manager, you create a branch from the top bar before anything else. Labs build the habits you use on production."
+    },
+    {
+      "v": "n",
+      "t": "You create the Document object type from its dataset. You set the primary key and the title, and you give properties display names and descriptions. Then Page, the same way, keeping the media reference so users can open the actual page."
+    },
+    {
+      "v": "n",
+      "t": "Then the link: many pages to one document, by foreign key, named from both sides."
+    },
+    {
+      "v": "n",
+      "t": "You save on the branch, test in Object Explorer on the branch, then propose and merge."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. Object Explorer shows the expected number of documents and pages."
+    },
+    {
+      "v": "n",
+      "t": "From one document you can follow the link to its pages and back. Every property users see has a display name, and technical columns are hidden."
+    },
+    {
+      "v": "l",
+      "t": "And if the link shows no pages at all?"
+    },
+    {
+      "v": "n",
+      "t": "Then the key values don't match exactly. Links join on exact values."
+    },
+    {
+      "v": "n",
+      "t": "One of the on-call incidents on the site is exactly this: a source switch changed the key format, and every customer showed \"no linked orders\". The fix is to normalize the key in the pipeline that feeds the object type, and add a check that every key finds a match."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Field engineers see two properties as blank on an object, but their supervisor sees values on the same objects."
+    },
+    {
+      "v": "n",
+      "t": "Nobody changed the Ontology. Reindex, or something else?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Something else. The index is healthy."
+    },
+    {
+      "v": "n",
+      "t": "Blanks that differ by user point to datasource permissions, on an object type backed by more than one datasource. The Check access tool shows which requirement the engineers are missing."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab three: Chunk objects with embeddings for search."
+    },
+    {
+      "v": "n",
+      "t": "This is the passages half of the knowledge base, the part hybrid search and every grounded agent will read later."
+    },
+    {
+      "v": "n",
+      "t": "In Pipeline Builder, on the page dataset, you add a chunk string expression with a size, an overlap, and ordered separators, paragraph first."
+    },
+    {
+      "v": "n",
+      "t": "You explode the chunks with their position, and build a chunk ID from the page ID plus the position."
+    },
+    {
+      "v": "l",
+      "t": "Why bother with a prefix?"
+    },
+    {
+      "v": "n",
+      "t": "Because a chunk alone forgets where it came from. That is the contextual prefix. A concat expression puts the document title and page number in front of each chunk's text."
+    },
+    {
+      "v": "n",
+      "t": "If AIP is enabled, you add a text to embeddings expression on the prefixed text. If embedding models are not enabled in your enrollment, you build the chunks without vectors, and note it. That is an honest result, not a failure."
+    },
+    {
+      "v": "n",
+      "t": "On a branch, you create the Chunk object type with the embedding as a vector property, linked to Page."
+    },
+    {
+      "v": "n",
+      "t": "Then the most instructive step. In Object Explorer, you search the chunks twice. Once for an exact contract number."
+    },
+    {
+      "v": "n",
+      "t": "Once for a plain-language question. You compare what comes back."
+    },
+    {
+      "v": "l",
+      "t": "Why would a contract number search fail?"
+    },
+    {
+      "v": "n",
+      "t": "Check the analyzer on the text property. Under the standard analyzer, the hyphens split the number into pieces. That is why codes deserve their own property set to \"not analyzed\"."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. Every chunk links to exactly one page, and its ID is stable across rebuilds."
+    },
+    {
+      "v": "n",
+      "t": "A table stays in one chunk, for at least the three tables you check. And your note records one query keyword search answers well, and one it misses."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab four: the golden fact table as a Fact object type."
+    },
+    {
+      "v": "n",
+      "t": "This is the numbers half. By hand or in a transform, you build a fact dataset of ten to twenty figures you have checked against the printed page, each with the status Candidate."
+    },
+    {
+      "v": "l",
+      "t": "Can I store the value as text, exactly as printed?"
+    },
+    {
+      "v": "n",
+      "t": "Keep the printed text in its own property if you like. The value is a decimal, never text. Unit and scale have their own columns."
+    },
+    {
+      "v": "n",
+      "t": "If Value Types are available, you create one, for the status or for a positive dollar amount, and use it on the property. The lab page lists the statuses as Candidate, Promoted, Disputed and Retired."
+    },
+    {
+      "v": "n",
+      "t": "The playbook chapter calls the promoted state Validated. Same idea; pick one word and use it everywhere."
+    },
+    {
+      "v": "n",
+      "t": "On a branch, you create the Fact object type and link it to its source Page and its Document."
+    },
+    {
+      "v": "n",
+      "t": "Then you open three facts in Object Explorer, follow each back to its page, and check the figure on the page by eye."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. Every fact has a value, unit, scale, fiscal year, version, source page and status."
+    },
+    {
+      "v": "n",
+      "t": "No fact exists without a link to a page. Three facts were checked digit for digit."
+    },
+    {
+      "v": "l",
+      "t": "Digit for digit? Isn't one quick look enough?"
+    },
+    {
+      "v": "n",
+      "t": "Remember the error that started this whole method: a figure wrong by a factor of a thousand, read faithfully off the wrong page. Digit for digit, with the scale, is the habit that catches it."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Quick recall. Three questions."
+    },
+    {
+      "v": "n",
+      "t": "One. In lab two, what do you do in Ontology Manager before creating any object type?"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "Create a branch from the top bar."
+    },
+    {
+      "v": "n",
+      "t": "Two. In lab three, what goes in front of each chunk's text before embedding?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A contextual prefix: the document title and page number, so the chunk carries where it came from."
+    },
+    {
+      "v": "n",
+      "t": "Three, from Part one. Your page dataset is short by fifty pages. Where do you look first?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "At scanned pages that raw text could not read, and at the page range on the extraction board."
+    },
+    {
+      "v": "n",
+      "t": "And the opening question. Why does lab one insist on paper first?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because object types are cheap to create and expensive to remove. Once apps, functions and actions bind to a bad key or a wrong noun, every fix becomes a migration. A one-page design you can defend is also the artifact experts are asked for most."
+    },
+    {
+      "v": "n",
+      "t": "The steps, acceptance checks and evidence boxes are on the site, on the Act 2 quest page. Next, the recall round for the map."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第二部分，动手实验。我们在一楼，也就是地图层。这是回忆环节之前的一次实战。"
+    },
+    {
+      "v": "n",
+      "t": "四个实验，一个故事。你先在纸上设计证据 Ontology，再搭它的主干，然后是它的段落，最后是它的数字。这一轨给实验热身：你要搭什么、为什么、做到什么程度算完成，以及最常出什么错。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。第一个实验，要你先花一个小时做设计，什么都不点。为什么实验坚持先上纸？"
+    },
+    {
+      "v": "n",
+      "t": "这一轨请留意三件事。一页纸的设计。"
+    },
+    {
+      "v": "n",
+      "t": "由文档和页面组成的溯源主干。还有知识库的两半：负责解释的文本块，和负责计算的事实。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验一：在一页纸上设计证据 Ontology。"
+    },
+    {
+      "v": "n",
+      "t": "你从 CVN-79 这个问题里的名词开始。文档、页面、文本块、事实、缺口、办公室。然后对每一个做指认测试，不通过的就去掉。"
+    },
+    {
+      "v": "l",
+      "t": "我怎么知道“办公室”能不能通过？"
+    },
+    {
+      "v": "n",
+      "t": "问一问：在这个决策里，分析师会不会指着它、选中它，或者为它争论？会，就留下。"
+    },
+    {
+      "v": "n",
+      "t": "只有工程师才会提到它，那它就留作一列或者一个数据集。重点是由你来决定，并且把理由写下来。"
+    },
+    {
+      "v": "n",
+      "t": "对每个对象类型，写下三样东西：主键、标题和底层数据集。主键必须稳定，比如文档哈希值加页码。"
+    },
+    {
+      "v": "n",
+      "t": "然后画出链接，每个链接从两个方向命名。一份文档有多个页面。"
+    },
+    {
+      "v": "n",
+      "t": "一个页面属于一份文档。再标上基数。"
+    },
+    {
+      "v": "n",
+      "t": "把后面要用到的动词列出来，比如确认事实、质疑事实、开立缺口。现在先不建。"
+    },
+    {
+      "v": "l",
+      "t": "我怎么知道我的草稿靠不靠谱？"
+    },
+    {
+      "v": "n",
+      "t": "做一次现实检验。在 Ontology Manager 里，打开你 enrollment 里一个正在使用的对象类型，读一读它的属性、链接、动作类型和依赖。从中学一条命名上的经验，修改你的草稿，然后把这一页存进 docs 文件夹。"
+    },
+    {
+      "v": "n",
+      "t": "完成的标准是：每个类型都有稳定的主键、人能看懂的标题和写明的底层数据集。每个链接都从两个方向命名，并标了基数。事实和文本块是两个独立的类型，还有一句话说明为什么。"
+    },
+    {
+      "v": "l",
+      "t": "大家在这里最常犯什么错？"
+    },
+    {
+      "v": "n",
+      "t": "用可以编辑的东西做主键，比如标题。或者因为两者“都来自页面”，就把文本块和事实合成一个。第三章那条规则可以一锤定音：引用文本块，只用已确认的事实来计算。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验二：建文档和页面对象，并把它们连起来。"
+    },
+    {
+      "v": "n",
+      "t": "就在这一刻，一个数据集变成了每个应用和智能体都能指着说“就是它”的东西。"
+    },
+    {
+      "v": "n",
+      "t": "首先，回到你的管道里，加一个文档数据集，每份 PDF 一行：文档编号、标题、来源和页数。同时确保页面编号是唯一的。"
+    },
+    {
+      "v": "l",
+      "t": "只是个实验，我直接在 main 上建不行吗？"
+    },
+    {
+      "v": "n",
+      "t": "不行。在 Ontology Manager 里，先从顶部栏创建一个分支，再做别的事。实验养成的习惯，就是你在生产环境里用的习惯。"
+    },
+    {
+      "v": "n",
+      "t": "用文档数据集创建 Document 文档对象类型。设好主键和标题，给属性起显示名称、写描述。然后用同样的方式创建 Page 页面，保留媒体引用，让用户能打开真正的那一页。"
+    },
+    {
+      "v": "n",
+      "t": "然后是链接：多个页面对应一份文档，用外键连接，两边都要命名。"
+    },
+    {
+      "v": "n",
+      "t": "在分支上保存，在分支上用 Object Explorer 测试，然后提交合并请求，合并进去。"
+    },
+    {
+      "v": "n",
+      "t": "完成的标准是：Object Explorer 里显示的文档数和页面数符合预期。从一份文档出发，可以顺着链接走到它的页面，再走回来。用户能看到的每个属性都有显示名称，技术字段都隐藏起来。"
+    },
+    {
+      "v": "l",
+      "t": "如果链接上一个页面都没有呢？"
+    },
+    {
+      "v": "n",
+      "t": "那就是主键的值没有完全对上。链接是按精确的值来连接的。"
+    },
+    {
+      "v": "n",
+      "t": "网站的值班事故里就有这样一个案例：换了数据源之后主键格式变了，每个客户都显示“没有关联订单”。解决办法是在给对象类型供数的管道里，把主键格式统一，再加一个检查，确保每个主键都能找到对应。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。现场工程师看到某个对象上的两个属性是空的，可他们的主管看同样的对象，却能看到值。"
+    },
+    {
+      "v": "n",
+      "t": "没人改过 Ontology。是重新索引，还是做别的？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "做别的。索引是健康的。"
+    },
+    {
+      "v": "n",
+      "t": "同一个对象、不同的人看到的空值不一样，说明问题出在数据源权限上，而这个对象类型背后有不止一个数据源。用 Check access 检查访问工具，就能看到这些工程师缺的是哪一项权限。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验三：带嵌入向量的文本块对象，用来搜索。"
+    },
+    {
+      "v": "n",
+      "t": "这是知识库里负责段落的那一半，后面的混合搜索和每一个有依据的智能体，读的都是它。"
+    },
+    {
+      "v": "n",
+      "t": "在 Pipeline Builder 里，在页面数据集上，加一个切块表达式，设好块大小、重叠长度和有优先级的分隔符，段落优先。"
+    },
+    {
+      "v": "n",
+      "t": "把文本块连同位置一起展开，用页面编号加位置拼出文本块编号。"
+    },
+    {
+      "v": "l",
+      "t": "为什么非要加前缀？"
+    },
+    {
+      "v": "n",
+      "t": "因为文本块单独拿出来，就忘了自己从哪里来。这就是上下文前缀的作用。用一个拼接表达式，把文档标题和页码放在每个文本块的文字前面。"
+    },
+    {
+      "v": "n",
+      "t": "如果开通了 AIP，就在加了前缀的文本上加一个文本转嵌入的表达式。如果你的 enrollment 没有开通嵌入模型，就先建不带向量的文本块，并把这一点记下来。这是一个诚实的结果，不算失败。"
+    },
+    {
+      "v": "n",
+      "t": "在分支上创建 Chunk 文本块对象类型，把嵌入作为向量属性，并链接到页面。"
+    },
+    {
+      "v": "n",
+      "t": "接下来是最有启发的一步。在 Object Explorer 里，把文本块搜两次。"
+    },
+    {
+      "v": "n",
+      "t": "一次搜一个精确的合同号，一次搜一个用大白话问的问题。对比两次的结果。"
+    },
+    {
+      "v": "l",
+      "t": "为什么搜合同号会搜不到？"
+    },
+    {
+      "v": "n",
+      "t": "去查一下文本属性上的分析器。在标准分析器下，连字符会把合同号切成几段。这正是编码值得放进单独属性、并设成“不分析”的原因。"
+    },
+    {
+      "v": "n",
+      "t": "完成的标准是：每个文本块都恰好链接到一个页面，它的编号在每次重建时保持不变。至少检查三张表，每张表都完整地留在一个文本块里。你的笔记里记下一个关键词搜索答得好的查询，和一个它漏掉的查询。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验四：把黄金事实表做成事实对象类型。"
+    },
+    {
+      "v": "n",
+      "t": "这是负责数字的那一半。手工也好，用转换也好，建一个事实数据集，放十到二十个你对照印刷页面核对过的数字，状态都设为候选。"
+    },
+    {
+      "v": "l",
+      "t": "我能不能把数值按印刷的样子存成文本？"
+    },
+    {
+      "v": "n",
+      "t": "印刷的原文可以另外存一个属性。数值用小数类型，绝不用文本。单位和量级各占一列。"
+    },
+    {
+      "v": "n",
+      "t": "如果有值类型功能，就创建一个，用在状态上，或者用在正数金额上，再把它套到属性上。实验页面上列的状态是候选、已确认、有争议、已退役，其中“已确认”在页面上写作 Promoted，建设者手册里叫 Validated，意思一样。选一个词，然后处处统一。"
+    },
+    {
+      "v": "n",
+      "t": "在分支上创建 Fact 事实对象类型，把它链接到来源页面和所属文档。"
+    },
+    {
+      "v": "n",
+      "t": "然后在 Object Explorer 里打开三条事实，顺着链接走回它的页面，用眼睛核对页面上的数字。"
+    },
+    {
+      "v": "n",
+      "t": "完成的标准是：每条事实都有数值、单位、量级、财年、版本、来源页面和状态。没有任何一条事实缺少指向页面的链接。有三条事实经过了逐位核对。"
+    },
+    {
+      "v": "l",
+      "t": "逐位核对？看一眼还不够吗？"
+    },
+    {
+      "v": "n",
+      "t": "想一想催生这整套方法的那个错误：一个数字错了一千倍，是从错误的那一页上原样读下来的。连同量级一起逐位核对，正是能抓住这种错误的习惯。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "快速回忆。三个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一，实验二里，在 Ontology Manager 中创建任何对象类型之前，要先做什么？"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "从顶部栏创建一个分支。"
+    },
+    {
+      "v": "n",
+      "t": "第二，实验三里，嵌入之前要在每个文本块的文字前面加什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "上下文前缀：文档标题和页码，让文本块带着它的出处。"
+    },
+    {
+      "v": "n",
+      "t": "第三，来自第一部分。你的页面数据集少了五十页。先去哪里找原因？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "看看是不是 raw text 读不出来的扫描页，再看看提取板块上的页码范围。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。为什么实验一坚持先上纸？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为对象类型建起来便宜，删起来贵。一旦应用、函数和动作绑在一个错误的主键或者一个错误的名词上，每一次修正都会变成一次迁移。而一份能站得住的一页纸设计，也是专家最常被要求交出来的东西。"
+    },
+    {
+      "v": "n",
+      "t": "步骤、验收检查和证据填写框，都在网站的第二幕任务页面上。下一轨，是地图层的回忆环节。"
+    }
+  ]
+}

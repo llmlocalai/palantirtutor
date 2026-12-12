@@ -1,0 +1,644 @@
+{
+  "id": "01-L",
+  "part": "a1",
+  "order": 12,
+  "kind": "labs",
+  "title": {
+    "en": "Data labs talked through",
+    "zh": "数据实验逐个讲"
+  },
+  "covers": [
+    "labs:a1"
+  ],
+  "companion": "/quest/a1/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part one, the labs. We are in the basement plant room for the last working session before the recall round."
+    },
+    {
+      "v": "n",
+      "t": "This track does not replace the labs. It primes them."
+    },
+    {
+      "v": "n",
+      "t": "You will hear what you build in each of the four labs, why, what done looks like, and what usually goes wrong. Then, when you sit down at a real Foundry enrollment or a developer tier, your hands already know the story."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. In the last lab you break your own pipeline on purpose. Why would a lab ask you to do that?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. The raw material you land."
+    },
+    {
+      "v": "n",
+      "t": "The two ways you shape it, with no code and with code. And the schedule and alarms that keep it alive."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab one: land the CVN-79 PDFs and a contract extract."
+    },
+    {
+      "v": "n",
+      "t": "You pick three to five public PDFs about the cost of CVN-79, such as Navy shipbuilding budget exhibits. Public documents only."
+    },
+    {
+      "v": "n",
+      "t": "In your datasource folder, you create a media set and upload the PDFs. If your enrollment syncs files from a share instead, a Data Connection media sync into a media set is the documented alternative."
+    },
+    {
+      "v": "n",
+      "t": "Next to it, you upload a public contract-actions extract, for example a download from USAspending, as an ordinary dataset."
+    },
+    {
+      "v": "l",
+      "t": "Why both a media set and a dataset? Aren't they both just files?"
+    },
+    {
+      "v": "n",
+      "t": "That is the lesson of this lab. Files, media sets and tabular datasets are different containers."
+    },
+    {
+      "v": "n",
+      "t": "A media set keeps the PDFs as media you can open page by page. The contract extract becomes rows and columns."
+    },
+    {
+      "v": "n",
+      "t": "Then you open the dataset in Dataset Preview, the label and logbook. You list every column that arrived as text but should be a date or a decimal. And you check History to see what kind of transaction the upload made."
+    },
+    {
+      "v": "n",
+      "t": "Last, you write a short readme in the docs folder: the source address, the download date, the public status, and what each file holds."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. At least three PDFs open in the media viewer."
+    },
+    {
+      "v": "n",
+      "t": "You can state the contract dataset's row count, and you have a list of columns that need casting. Every raw file has a documented public source."
+    },
+    {
+      "v": "l",
+      "t": "What do people usually get wrong in lab one?"
+    },
+    {
+      "v": "n",
+      "t": "They start cleaning here. Don't."
+    },
+    {
+      "v": "n",
+      "t": "Raw stays raw. Cleaning belongs in a versioned transform, in the next lab."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab two: Pipeline Builder, from PDFs to a page dataset."
+    },
+    {
+      "v": "n",
+      "t": "This is the first transform of the capstone, built with no code. You create a batch pipeline in the transform folder, and before you change anything, you create a branch."
+    },
+    {
+      "v": "n",
+      "t": "On the media set, you add Get Media References, then a Text Extraction board. Each page becomes a row with the document ID, the page number and the text. If the board names differ in your version, search the board list for media and text extraction."
+    },
+    {
+      "v": "n",
+      "t": "On the contract dataset, you cast dates and amounts to proper types, trim the text and rename columns to business names. Check the preview after every board. It costs nothing and catches most mistakes."
+    },
+    {
+      "v": "n",
+      "t": "Then you add a unit test in the unit tests panel for the cast step: two rows you type by hand, one of them deliberately malformed."
+    },
+    {
+      "v": "n",
+      "t": "You add two outputs, a document page dataset and a clean contract dataset, deploy on your branch, open both in Dataset Preview, then propose the branch and merge it into main."
+    },
+    {
+      "v": "l",
+      "t": "How do I know the page dataset is actually right?"
+    },
+    {
+      "v": "n",
+      "t": "Two checks. The row count must equal the total pages of your PDFs. And you pick one figure on one printed page and check by eye that the extracted text says the same."
+    },
+    {
+      "v": "l",
+      "t": "And the usual mistakes in lab two?"
+    },
+    {
+      "v": "n",
+      "t": "Scanned pages come back empty with raw text extraction. Note them, don't hide them. Act six of the site compares OCR and vision strategies in Document Intelligence."
+    },
+    {
+      "v": "n",
+      "t": "And the second classic: a string amount slips through the cast. Done means no amounts left as text."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Your page dataset has fifty rows fewer than the total pages in your PDFs. What is the likely cause, and what do you do?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Likely scanned pages, or a page range set too narrow on the board. You check which documents are short, look at those pages, and record the scans as a known gap for the Document Intelligence lab later."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab three: Code Repositories, a tested Python transform."
+    },
+    {
+      "v": "l",
+      "t": "Why do the same kind of work again, in code?"
+    },
+    {
+      "v": "n",
+      "t": "Good question. Because exact decimal arithmetic and reusable checks belong in code. The air carrier's tie-outs had to match to the cent."
+    },
+    {
+      "v": "n",
+      "t": "You create a Python transforms repository from the template, with the clean contract dataset as input. On a branch, you write a transform that outputs obligations by fiscal year: the year, the number of actions, and the total obligation."
+    },
+    {
+      "v": "n",
+      "t": "You protect it twice. A data expectation says the primary key is unique and the amount is never empty. And a unit test uses three hand-made rows whose total you already know."
+    },
+    {
+      "v": "n",
+      "t": "You commit, and wait for the Checks tab to turn green. Then you build on the branch, preview, propose changes, review your own diff as if a colleague wrote it, and merge."
+    },
+    {
+      "v": "l",
+      "t": "How do I prove the unit test really protects anything?"
+    },
+    {
+      "v": "n",
+      "t": "Break the arithmetic on purpose and watch the test fail. A test that has never failed has never proven anything."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. The sum of the yearly totals equals the sum of the clean dataset, to the cent. Checks pass."
+    },
+    {
+      "v": "n",
+      "t": "The expectation is visible on the output dataset. And the change merged through a pull request with a description."
+    },
+    {
+      "v": "l",
+      "t": "Where does lab three usually trip people up?"
+    },
+    {
+      "v": "n",
+      "t": "Floating point. Money summed as a floating number drifts by fractions of a cent. Use decimals."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Lab four: schedule, monitor, and break it on purpose."
+    },
+    {
+      "v": "n",
+      "t": "A pipeline that runs once is a demo. So first, you write the freshness promise in one line. For example: rebuilt within a day of new contract data."
+    },
+    {
+      "v": "n",
+      "t": "Then you add a schedule that rebuilds the outputs when their inputs update. On the output's Health tab, you add a freshness check and a row-count or schema check that match the promise, with alerts routed to you."
+    },
+    {
+      "v": "l",
+      "t": "Wait, I break it on purpose?"
+    },
+    {
+      "v": "n",
+      "t": "Yes. On a branch, you rename a column that something downstream uses, and you build. You watch it fail."
+    },
+    {
+      "v": "n",
+      "t": "Then you debug it with the field guide order. Data Lineage, colored by build status. Open the failed node."
+    },
+    {
+      "v": "n",
+      "t": "Read the build log and the code. Find the cause. Fix or abandon the branch, and save the lineage graph at the project root."
+    },
+    {
+      "v": "l",
+      "t": "Why save the lineage graph at all?"
+    },
+    {
+      "v": "n",
+      "t": "So the next on-call person can open it during an incident, instead of rebuilding the picture from memory. The production checklist asks for exactly that on critical outputs."
+    },
+    {
+      "v": "n",
+      "t": "Done looks like this. The schedule has run at least once."
+    },
+    {
+      "v": "n",
+      "t": "Two health checks exist with an alert route to you. And your debug note names the failing node, the error text and the fix, in three lines."
+    },
+    {
+      "v": "l",
+      "t": "My upstream colleague rebuilt the source on their branch twice. Why didn't my schedule fire?"
+    },
+    {
+      "v": "n",
+      "t": "That is one of the on-call incidents on the site. Transactions on a feature branch never satisfy a trigger that watches main. Before you blame a schedule, check which branch the upstream update landed on."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Every build since six in the morning is green, every health check passes, yet the dashboard shows yesterday's inventory. Force build the whole pipeline, or something else?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Something else. The input holds no new rows, so a force build just recomputes yesterday. Measure freshness on the data's own timestamp, find the first stale station in lineage, and look at the source."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Quick recall. Three questions."
+    },
+    {
+      "v": "n",
+      "t": "One. In lab two, what do you do before changing anything in the pipeline?"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "Create a branch."
+    },
+    {
+      "v": "n",
+      "t": "Two. Why is lab three written in code rather than Pipeline Builder?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Exact decimal tie-outs and reusable tests belong in code, protected by expectations and unit tests."
+    },
+    {
+      "v": "n",
+      "t": "Three, from the lobby. Projects are the main boundary for what three things?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Security, ownership and cost."
+    },
+    {
+      "v": "n",
+      "t": "And the opening question. Why does a lab ask you to break your own pipeline?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because calmly debugging a failed or stale build is one of the most valuable skills in a large enrollment. You practice it on a branch, where breaking things is safe, before you need it at three in the morning on main."
+    },
+    {
+      "v": "n",
+      "t": "The step lists, acceptance checks and evidence boxes for all four labs are on the site, on the Act 1 quest page. Next, the recall round for the whole plant room."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第一部分，动手实验。这是回忆环节之前，我们在地下室机房的最后一次工作。"
+    },
+    {
+      "v": "n",
+      "t": "这一轨不能代替实验本身，它是给实验热身的。你会听到四个实验分别要搭什么、为什么、做到什么程度算完成，以及最常出什么错。等你真正坐到 Foundry enrollment 或者开发者环境前面时，你的手已经知道整个故事了。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。最后一个实验，会让你故意把自己的管道弄坏。为什么实验要你这样做？"
+    },
+    {
+      "v": "n",
+      "t": "这一轨请留意三件事。你落地的原材料。"
+    },
+    {
+      "v": "n",
+      "t": "加工它的两种方式，零代码和写代码。以及让它持续运转的调度和警报。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验一：落地 CVN-79 的 PDF 和一份合同数据。"
+    },
+    {
+      "v": "n",
+      "t": "你挑三到五份关于 CVN-79 成本的公开 PDF，比如海军造船预算展示文件。只用公开文档。"
+    },
+    {
+      "v": "n",
+      "t": "在数据源文件夹里，创建一个媒体集，把 PDF 上传进去。如果你的 enrollment 是从共享目录同步文件，那么按文档的另一种做法，用 Data Connection 的媒体同步把文件同步进媒体集。"
+    },
+    {
+      "v": "n",
+      "t": "在旁边，再上传一份公开的合同交易数据，比如从 USAspending 下载的文件，作为普通数据集。"
+    },
+    {
+      "v": "l",
+      "t": "为什么既要媒体集又要数据集？它们不都是文件吗？"
+    },
+    {
+      "v": "n",
+      "t": "这正是这个实验要教的。文件、媒体集、表格数据集，是不同的容器。"
+    },
+    {
+      "v": "n",
+      "t": "媒体集把 PDF 当作媒体保存，可以一页一页打开。合同数据则变成一行行、一列列的表。"
+    },
+    {
+      "v": "n",
+      "t": "然后你在 Dataset Preview 里打开这个数据集，也就是那个标签和日志本。把所有以文本形式进来、但本该是日期或小数的列都列出来。再看 History，确认这次上传产生的是哪种事务。"
+    },
+    {
+      "v": "n",
+      "t": "最后，在 docs 文件夹里写一份简短的说明：来源地址、下载日期、公开状态，以及每个文件里装的是什么。"
+    },
+    {
+      "v": "n",
+      "t": "完成的标准是：至少三份 PDF 能在媒体查看器里打开。你能说出合同数据集有多少行，并且有一份需要转换类型的列清单。每一个原始文件都有记录在案的公开来源。"
+    },
+    {
+      "v": "l",
+      "t": "实验一里，大家最常做错的是什么？"
+    },
+    {
+      "v": "n",
+      "t": "有人在这一步就开始清洗了，想着顺手把数据弄干净。别这样。"
+    },
+    {
+      "v": "n",
+      "t": "原始数据保持原样。清洗属于下一个实验里那个有版本的转换。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验二：用 Pipeline Builder，把 PDF 变成页面数据集。"
+    },
+    {
+      "v": "n",
+      "t": "这是毕业项目的第一个转换，零代码完成。你在转换文件夹里创建一个批处理管道。改任何东西之前，先建一个分支。"
+    },
+    {
+      "v": "n",
+      "t": "在媒体集上，加 Get Media References，再加一个 Text Extraction 文字提取板块。每一页变成一行，有文档编号、页码和文字。如果你的版本里板块名称不同，就在板块列表里搜 media 和 text extraction。"
+    },
+    {
+      "v": "n",
+      "t": "在合同数据集上，把日期和金额转换成正确的类型，去掉文字两边的空格，把列名改成业务名称。每加一个板块就看一眼预览。这不花任何成本，却能抓住大部分错误。"
+    },
+    {
+      "v": "n",
+      "t": "接着在单元测试面板里，给类型转换这一步加一个单元测试：手动输入两行，其中一行故意写错格式。"
+    },
+    {
+      "v": "n",
+      "t": "你加两个输出，一个是文档页面数据集，一个是清洗后的合同数据集。在分支上部署，在 Dataset Preview 里打开这两个输出，然后提交分支合并请求，合并到 main。"
+    },
+    {
+      "v": "l",
+      "t": "我怎么知道页面数据集真的是对的？"
+    },
+    {
+      "v": "n",
+      "t": "两个检查。行数必须等于所有 PDF 的总页数。再挑一页印刷版上的一个数字，用眼睛核对提取出来的文字是不是一样。"
+    },
+    {
+      "v": "l",
+      "t": "那实验二常见的错误呢？"
+    },
+    {
+      "v": "n",
+      "t": "扫描页用 raw text 提取会是空的。把它们记下来，不要藏起来。网站的第六幕会在 Document Intelligence 里对比 OCR 和视觉模型的策略。"
+    },
+    {
+      "v": "n",
+      "t": "第二个经典错误：某个金额在类型转换时漏掉了，还是文本。完成的标准是，不再有任何文本形式的金额。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。你的页面数据集，比所有 PDF 的总页数少了五十行。"
+    },
+    {
+      "v": "n",
+      "t": "可能的原因是什么？你该怎么做？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "很可能是扫描页，或者板块上的页码范围设得太窄。你要查出哪些文档的页数对不上，去看那些页面，并把扫描页记录为一个已知缺口，留给后面的 Document Intelligence 实验。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验三：用 Code Repositories，写一个带测试的 Python 转换。"
+    },
+    {
+      "v": "l",
+      "t": "为什么同样的活，要用代码再做一次？"
+    },
+    {
+      "v": "n",
+      "t": "问得好。因为精确的小数运算和可复用的检查，属于代码。航母项目的对账必须精确到分。"
+    },
+    {
+      "v": "n",
+      "t": "你用模板创建一个 Python transforms 代码仓库，输入是清洗后的合同数据集。在分支上，写一个转换，输出按财年汇总的债务额：财年、交易笔数、债务总额。"
+    },
+    {
+      "v": "n",
+      "t": "你给它上两道保护。一条数据期望：主键唯一，金额永远不为空。一个单元测试：三行手工数据，总数你事先就知道。"
+    },
+    {
+      "v": "n",
+      "t": "提交代码，等 Checks 标签页变绿。然后在分支上构建、预览，提交变更请求，像审查同事代码那样审查你自己的改动，再合并。"
+    },
+    {
+      "v": "l",
+      "t": "我怎么证明这个单元测试真的保护了什么？"
+    },
+    {
+      "v": "n",
+      "t": "故意把计算写错，看着测试失败。一个从来没失败过的测试，什么也没证明过。"
+    },
+    {
+      "v": "n",
+      "t": "完成的标准是：各财年合计之和，等于清洗后数据集的总和，精确到分。检查全部通过。"
+    },
+    {
+      "v": "n",
+      "t": "数据期望在输出数据集上看得到。改动是通过一个带说明的合并请求合进去的。"
+    },
+    {
+      "v": "l",
+      "t": "实验三最容易在哪里栽跟头？"
+    },
+    {
+      "v": "n",
+      "t": "浮点数。用浮点数加总金额，会差出几分之一分钱。要用小数类型。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "实验四：调度、监控，然后故意弄坏它。"
+    },
+    {
+      "v": "n",
+      "t": "只跑一次的管道，只是个演示。所以第一步，用一句话写下新鲜度承诺。比如：有新合同数据后一天内重建。"
+    },
+    {
+      "v": "n",
+      "t": "然后加一个调度，在输入更新时重建输出。在输出的 Health 标签页上，加一个新鲜度检查，再加一个行数或者结构检查，和承诺对应，告警发给你自己。"
+    },
+    {
+      "v": "l",
+      "t": "等等，我要故意把它弄坏？"
+    },
+    {
+      "v": "n",
+      "t": "对。在一个分支上，把下游会用到的某一列改个名，然后构建。看着它失败。"
+    },
+    {
+      "v": "n",
+      "t": "然后按现场手册的顺序排查。在 Data Lineage 里按构建状态上色，打开失败的节点，读构建日志和代码，找到原因。修好它，或者放弃这个分支，最后把血缘图保存在项目根目录。"
+    },
+    {
+      "v": "l",
+      "t": "为什么还要专门保存血缘图？"
+    },
+    {
+      "v": "n",
+      "t": "这样下一个值班的人在出事故时可以直接打开它，而不用凭记忆重新拼出整张图。生产清单对关键输出就是这么要求的。"
+    },
+    {
+      "v": "n",
+      "t": "完成的标准是：调度至少成功运行过一次。有两个健康检查，并且告警会发给你。你的排查笔记用三行写清：失败的节点、错误信息、修复方法。"
+    },
+    {
+      "v": "l",
+      "t": "我上游的同事在他的分支上重建了两次数据源。为什么我的调度没触发？"
+    },
+    {
+      "v": "n",
+      "t": "这是网站值班事故里的一个案例。功能分支上的事务，永远满足不了一个盯着 main 的触发条件。怪调度之前，先查一下上游的更新落在了哪个分支上。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。早上六点以来每一个 build 都是绿的，每一个健康检查都通过了，可看板上还是昨天的库存。是把整条管道 force build 一遍，还是做别的？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "做别的。输入里根本没有新行，force build 只会把昨天的数据重算一遍。要按数据自己的时间戳去查新鲜度，在血缘里找到第一个过期的站点，再去看数据源。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "快速回忆。三个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一，实验二里，改动管道之前要先做什么？"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "建一个分支。"
+    },
+    {
+      "v": "n",
+      "t": "第二，实验三为什么用代码写，而不用 Pipeline Builder？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "精确的小数对账和可复用的测试属于代码，由数据期望和单元测试保护。"
+    },
+    {
+      "v": "n",
+      "t": "第三，来自大堂部分。项目是哪三样东西的主要边界？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "安全、归属和成本。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。为什么实验要你故意弄坏自己的管道？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为冷静地排查失败或过期的 build，是大型 enrollment 里最有价值的技能之一。你在分支上练习，在那里弄坏东西是安全的，免得等到凌晨三点、在 main 上，才第一次碰到。"
+    },
+    {
+      "v": "n",
+      "t": "四个实验的步骤清单、验收检查和证据填写框，都在网站的第一幕任务页面上。下一轨，是整个机房的回忆环节。"
+    }
+  ]
+}

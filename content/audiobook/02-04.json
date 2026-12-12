@@ -1,0 +1,886 @@
+{
+  "id": "02-04",
+  "part": "a2",
+  "order": 17,
+  "kind": "boss",
+  "title": {
+    "en": "Boss story: aircraft maintenance",
+    "zh": "关卡故事：飞机维修"
+  },
+  "covers": [
+    "uc:aviation-mro"
+  ],
+  "companion": "/usecases/aviation-mro/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part two, chapter four: the boss story for the ground floor. We have learned the map: objects, links, keys, and the knowledge product. Now we watch a whole airline run on one."
+    },
+    {
+      "v": "n",
+      "t": "By the end, you can tell the aircraft maintenance story end to end: the data, the six object types, the predictions, the plan, the recovery cockpit and the AI helper, and say what stays with people."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. An aircraft is grounded at a remote station early in the morning. What does maintenance control need to see in the first five minutes, and which links make that possible?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the map of the fleet: which objects, which events, which links."
+    },
+    {
+      "v": "n",
+      "t": "Second, prediction and planning: fixing problems before they ground an aircraft. Third, recovery: the cockpit, the AI helper, and who signs off."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Meet SkyBridge Airlines, a fictional airline flying about one hundred and eighty narrow-body aircraft."
+    },
+    {
+      "v": "n",
+      "t": "There is one phrase you need first. A-O-G, aircraft on ground."
+    },
+    {
+      "v": "n",
+      "t": "It means an aircraft that cannot fly because of a technical problem. Each unplanned one costs tens of thousands of dollars in cancellations, crew overtime and passenger compensation."
+    },
+    {
+      "v": "n",
+      "t": "The data is scattered across five places. Fault messages and sensor readings arrive from aircraft health monitoring. Work orders, deferrals and maintenance history live in the maintenance system."
+    },
+    {
+      "v": "n",
+      "t": "Parts sit in stores at many stations, in an inventory system. The flight schedule and passenger loads live in operations control. And technicians write free-text entries in an electronic technical logbook."
+    },
+    {
+      "v": "l",
+      "t": "So what goes wrong today?"
+    },
+    {
+      "v": "n",
+      "t": "Three things. Maintenance control finds out about a problem when the pilot reports it."
+    },
+    {
+      "v": "n",
+      "t": "Then they phone stations to find a part and an engineer. And recurring defects, the same fault deferred again and again, are hard to spot across logbooks."
+    },
+    {
+      "v": "n",
+      "t": "The goal is a decision, not a dashboard. Fix more problems before they ground the aircraft. And recover faster when they do."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The first idea: the map of the fleet. We are on the ground floor, so this is where the story is won or lost."
+    },
+    {
+      "v": "l",
+      "t": "Which object types does the airline need?"
+    },
+    {
+      "v": "n",
+      "t": "Six, created in Ontology Manager. Let's take them in pairs."
+    },
+    {
+      "v": "n",
+      "t": "Aircraft and Component. An Aircraft has a tail number, a status and its next maintenance slot."
+    },
+    {
+      "v": "n",
+      "t": "A Component has a part number, hours since installation and a failure risk. Components link to the aircraft they are fitted to."
+    },
+    {
+      "v": "n",
+      "t": "Defect and Part Stock. A Defect has a chapter code, a deferred-until date and a recurrence count. Part Stock has a station, a quantity and whether the part is serviceable."
+    },
+    {
+      "v": "l",
+      "t": "What is the chapter code on a defect?"
+    },
+    {
+      "v": "n",
+      "t": "Airlines file every defect under a standard chapter for the aircraft system it belongs to, called the A-T-A chapter. Landing gear has its chapter, fuel has another. It lets you count defects by system across the whole fleet."
+    },
+    {
+      "v": "n",
+      "t": "Flight and A-O-G Event. A Flight has a departure, passengers and a status. And an A-O-G Event has a station, a start time and an estimated release, linked to the aircraft, the defect and the affected flights."
+    },
+    {
+      "v": "n",
+      "t": "Notice what kind of things these are. Aircraft, Component and Part Stock are entities. Defect, Flight and A-O-G Event are events."
+    },
+    {
+      "v": "n",
+      "t": "And as we said two chapters ago, decisions attach to events. You don't approve an aircraft. You assign an owner to an A-O-G event."
+    },
+    {
+      "v": "l",
+      "t": "And what can people actually do to them?"
+    },
+    {
+      "v": "n",
+      "t": "Those are the verbs, the action types. Declare A-O-G. Return to service."
+    },
+    {
+      "v": "n",
+      "t": "Schedule a replacement. Defer a defect. Raise a work order."
+    },
+    {
+      "v": "n",
+      "t": "Ship a part to a station. Swap aircraft on a flight. Assign a recovery owner."
+    },
+    {
+      "v": "n",
+      "t": "And the design choices from the last two chapters apply directly. The aircraft is keyed on its tail number, a business ID that does not change. Links are named both ways: an aircraft has components, a component is fitted to an aircraft."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. Model the fleet as entities and events, and let decisions attach to the events."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. After a pipeline release, the Work Order objects stop updating, and indexing fails with an error about duplicate primary key values. The pipeline owner is on leave."
+    },
+    {
+      "v": "n",
+      "t": "A colleague suggests generating a random ID per row as the new key. Good idea?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "No. That is one of the on-call incidents on the site. A random ID would be unique but not stable, so every edit would be orphaned on the next rebuild."
+    },
+    {
+      "v": "n",
+      "t": "The real cause is usually a join that fans out rows. Fix the grain in the pipeline, keep the stable work order number as the key."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The second idea: prediction and planning. This reaches back to the plant room, and forward to the lab at the back of the building, where models live."
+    },
+    {
+      "v": "n",
+      "t": "First, the data spine. Data Connection streams the health monitoring messages and syncs the maintenance, inventory and schedule systems."
+    },
+    {
+      "v": "n",
+      "t": "Then transforms join faults, removals and flight hours into a history per component and per aircraft. That history becomes time series properties on the objects."
+    },
+    {
+      "v": "l",
+      "t": "Why not make every sensor reading an object?"
+    },
+    {
+      "v": "n",
+      "t": "Because readings are not things anyone decides about. Remember the rule from Part one. The component is the object, its readings are a series on it, and you create an event object only when a reading crosses into something a person must decide."
+    },
+    {
+      "v": "l",
+      "t": "Where does the prediction come from?"
+    },
+    {
+      "v": "n",
+      "t": "From a model. A model trained in Model Studio on past removals scores each component's failure risk for the next thirty days. The score is written to the Component's failure risk property."
+    },
+    {
+      "v": "n",
+      "t": "So the model doesn't live in a separate report. It lives on the map, as a property, next to everything else about the component."
+    },
+    {
+      "v": "l",
+      "t": "Knowing the risk is one thing. Who fixes it, and when?"
+    },
+    {
+      "v": "n",
+      "t": "That is planning. Planners drag high-risk component replacements into overnight hangar slots with Dynamic Scheduling. It checks constraints, such as whether the station can do the work, and whether the part is available."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. Readings become series, risk becomes a property, and the plan puts the fix into a slot before the failure."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A planner sees a component with high failure risk, but no part in stock at the station where the slot is. Which link lets the plan find the nearest serviceable part?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The link from Component to Part Stock. Part Stock has the station, quantity and serviceable flag, so the plan, or a function, can walk the link and find the nearest usable part, then use the \"ship part to station\" action."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The third idea: recovery, the AI helper, and who signs off."
+    },
+    {
+      "v": "n",
+      "t": "When an aircraft is grounded, maintenance control opens the A-O-G recovery cockpit, a Workshop app. In one place they see the nearest serviceable parts, qualified engineers, the downstream flights and the passengers affected."
+    },
+    {
+      "v": "n",
+      "t": "And they can act in one click: ship a part, or swap the aircraft on the next flight. Each click is an action, so each one is governed and recorded."
+    },
+    {
+      "v": "n",
+      "t": "That answers most of the opening question. The cockpit works because the A-O-G event links to the aircraft, the aircraft to its flights and components, and the components to part stock."
+    },
+    {
+      "v": "l",
+      "t": "Where does AI come in?"
+    },
+    {
+      "v": "n",
+      "t": "An AIP agent helps technicians troubleshoot. Given a fault code, it searches past defects on the fleet, the maintenance manual excerpts loaded into the platform and the parts history, and suggests the most likely fix, with citations."
+    },
+    {
+      "v": "l",
+      "t": "Citations from the manual? That sounds like the chunks from the last chapter."
+    },
+    {
+      "v": "n",
+      "t": "It is the same pattern. Manual excerpts are passages, so they are chunks the agent cites. And AIP Logic also reads the free-text logbook entries, classifies each into its chapter, and flags recurring defects across the fleet."
+    },
+    {
+      "v": "l",
+      "t": "So the agent can clear an aircraft to fly once it finds the fix?"
+    },
+    {
+      "v": "n",
+      "t": "No, and this is the most important line in the story. Airworthiness decisions remain with certified staff."
+    },
+    {
+      "v": "n",
+      "t": "The agent only proposes. A certified engineer decides, and the return-to-service action records who decided."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. The cockpit acts through links and actions; the agent proposes with citations; certified people decide."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "Did it pay off?"
+    },
+    {
+      "v": "n",
+      "t": "Four outcomes. Fewer unplanned removals, because risky components are replaced in planned slots. Shorter recovery, because parts and engineers are found in minutes."
+    },
+    {
+      "v": "n",
+      "t": "Recurring defects surfaced automatically. And operations and maintenance share one picture of passenger impact."
+    },
+    {
+      "v": "l",
+      "t": "Couldn't we do this on Databricks? It's strong on sensor data."
+    },
+    {
+      "v": "n",
+      "t": "It is. Databricks is strong for processing large sensor datasets and training failure models. What is harder is everything after the prediction: slot planning, the recovery cockpit, and actions like shipping a part need a custom application and integration back into the maintenance and operations systems."
+    },
+    {
+      "v": "n",
+      "t": "UiPath can automate creating work orders or raising parts requests from emails, so it suits execution steps after a decision. But it does not predict failures or give a fleet-wide view."
+    },
+    {
+      "v": "n",
+      "t": "And aircraft makers and maintenance vendors offer predictive services, often tied to their own fleets or systems. The operational planning layer still has to be built somewhere."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "What does any of this have to do with the carrier rebuild?"
+    },
+    {
+      "v": "n",
+      "t": "More than it seems. What does SkyBridge teach the CVN-79 air carrier rebuild?"
+    },
+    {
+      "v": "n",
+      "t": "First, citations. SkyBridge's agent cites manual excerpts."
+    },
+    {
+      "v": "n",
+      "t": "The air carrier's agents cite chunks of budget books. Same rule: cite passages to explain."
+    },
+    {
+      "v": "n",
+      "t": "Second, the sign-off. Airworthiness stays with certified staff."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier, promoting a fact stays with the owning role. In both, the agent proposes and a qualified person pulls the lever, enforced by action criteria, not by a polite instruction."
+    },
+    {
+      "v": "n",
+      "t": "Third, events. SkyBridge decides on A-O-G events and defects."
+    },
+    {
+      "v": "n",
+      "t": "The air carrier decides on gaps and candidate facts. Find the event, and you have found where the decision lives."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Five questions."
+    },
+    {
+      "v": "n",
+      "t": "Question one. Name the six object types in the SkyBridge story."
+    },
+    {
+      "pause": 8
+    },
+    {
+      "v": "n",
+      "t": "Aircraft, Component, Defect, Part Stock, Flight and A-O-G Event."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Where does the failure risk score end up, and why does that matter?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "As a property on the Component object. So the prediction sits on the map, where planners, apps and agents already look."
+    },
+    {
+      "v": "n",
+      "t": "Question three. Who makes airworthiness decisions?"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "Certified staff. The agent only proposes."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from the last chapter. The troubleshooting agent finds a part number in a manual excerpt. Should it compute stock or cost from that passage?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "No. Cite chunks, compute from validated facts. Passages explain; numbers come from governed objects like Part Stock."
+    },
+    {
+      "v": "n",
+      "t": "Question five, from the lobby. A use case must be three things."
+    },
+    {
+      "v": "n",
+      "t": "\"Integrate the maintenance system\" fails the test. What are the three?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Time-bound, for named users, and measurable. Faster recovery from grounded aircraft, for maintenance control, measured in hours, is a use case."
+    },
+    {
+      "v": "n",
+      "t": "And the opening question. An aircraft is grounded at a remote station. What does maintenance control need in the first five minutes, and which links make it possible?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "The nearest serviceable part, a qualified engineer, and the flights and passengers affected. The links make it possible: the A-O-G event to its aircraft and defect, the aircraft to its flights and components, and the components to part stock at each station. Then two governed actions: ship the part, or swap the aircraft."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more, word for word."
+    },
+    {
+      "v": "n",
+      "t": "Model the fleet as entities and events, and let decisions attach to the events."
+    },
+    {
+      "v": "n",
+      "t": "Readings become series, risk becomes a property, and the plan puts the fix into a slot before the failure."
+    },
+    {
+      "v": "n",
+      "t": "The cockpit acts through links and actions; the agent proposes with citations; certified people decide."
+    },
+    {
+      "v": "n",
+      "t": "The full use case and its diagram are on the site, on the aviation maintenance use case page. Next, we talk through the Ontology labs."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第二部分，第四章：一楼的关卡故事。我们已经学了地图：对象、链接、主键，还有知识产品。现在来看一整家航空公司，是怎么靠一张这样的地图运转起来的。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能把飞机维修这个故事从头讲到尾：数据、六个对象类型、预测、计划、恢复驾驶舱和 AI 助手，并且说清楚哪些事情始终由人来做。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一大早，一架飞机在一个偏远的航站停飞了。"
+    },
+    {
+      "v": "n",
+      "t": "维修控制中心在最初五分钟里需要看到什么？是哪些链接让这一切成为可能？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，机队地图：哪些对象，哪些事件，哪些链接。"
+    },
+    {
+      "v": "n",
+      "t": "第二，预测和计划：在问题让飞机停飞之前就把它修好。第三，恢复：驾驶舱、AI 助手，以及由谁签字放行。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先认识 SkyBridge 航空。这是一家虚构的航空公司，运营大约一百八十架窄体客机。"
+    },
+    {
+      "v": "n",
+      "t": "有一个词你得先知道：AOG，aircraft on ground，飞机停场。意思是一架飞机因为技术问题不能飞。每一次计划外的停场，都要花掉几万美元，用在取消航班、机组加班和旅客赔偿上。"
+    },
+    {
+      "v": "n",
+      "t": "数据分散在五个地方。故障信息和传感器读数，来自飞机健康监控系统。工单、保留故障和维修历史，在维修系统里。"
+    },
+    {
+      "v": "n",
+      "t": "零件存放在许多航站的库房里，记在库存系统中。航班计划和旅客人数，在运行控制系统里。技术人员还会在电子技术记录本里写自由文本的记录。"
+    },
+    {
+      "v": "l",
+      "t": "那现在到底哪里出了问题？"
+    },
+    {
+      "v": "n",
+      "t": "三件事。维修控制中心要等飞行员报告，才知道出了问题。"
+    },
+    {
+      "v": "n",
+      "t": "然后挨个给航站打电话，找零件、找工程师。还有重复出现的故障，也就是同一个故障被一次又一次地保留，散落在各个记录本里，很难被发现。"
+    },
+    {
+      "v": "n",
+      "t": "换句话说，数据其实都在，只是没有连在一起，也没有人能在一个地方看清全局。"
+    },
+    {
+      "v": "n",
+      "t": "目标是一个决策，而不是一个看板。在问题让飞机停飞之前，修好更多问题。真的停飞了，恢复得更快。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一个观点：机队地图。我们在一楼，这个故事的成败就在这里。"
+    },
+    {
+      "v": "l",
+      "t": "这家航空公司需要哪些对象类型？"
+    },
+    {
+      "v": "n",
+      "t": "六个，在 Ontology Manager 里创建。我们两个两个地说，每说一对，你就想一想它们之间该怎么连。"
+    },
+    {
+      "v": "n",
+      "t": "飞机和部件。飞机有机尾号、状态和下一个维修时段。"
+    },
+    {
+      "v": "n",
+      "t": "部件有件号、装机以来的小时数和故障风险。部件链接到它所装的那架飞机。"
+    },
+    {
+      "v": "n",
+      "t": "故障和零件库存。故障有章节代码、保留截止日期和重复次数。零件库存有航站、数量，以及零件是否可用。"
+    },
+    {
+      "v": "l",
+      "t": "故障上的章节代码是什么？"
+    },
+    {
+      "v": "n",
+      "t": "航空公司会把每一个故障归到它所属的飞机系统的标准章节下，叫 ATA 章节。起落架有自己的章节，燃油系统有另一个章节。这样就能在整个机队范围内，按系统统计故障。"
+    },
+    {
+      "v": "n",
+      "t": "航班和停场事件。航班有起飞时间、旅客和状态。停场事件有航站、开始时间和预计放行时间，链接到对应的飞机、故障和受影响的航班。"
+    },
+    {
+      "v": "n",
+      "t": "注意这些东西各是什么类型。飞机、部件和零件库存是实体。故障、航班和停场事件是事件。"
+    },
+    {
+      "v": "n",
+      "t": "就像我们两章前说的，决策挂在事件上。你不会去批准一架飞机，你是给一个停场事件指派负责人。"
+    },
+    {
+      "v": "l",
+      "t": "那大家能对这些对象做什么？"
+    },
+    {
+      "v": "n",
+      "t": "这就是动词，也就是动作类型。宣布停场。恢复运行。"
+    },
+    {
+      "v": "n",
+      "t": "安排更换。保留故障。开立工单。"
+    },
+    {
+      "v": "n",
+      "t": "把零件发往某个航站。给航班换一架飞机。指派恢复负责人。"
+    },
+    {
+      "v": "n",
+      "t": "前两章讲的设计选择，在这里可以直接用上。飞机用机尾号做主键，这是一个不会变的业务编号。链接从两个方向命名：一架飞机有多个部件，一个部件装在一架飞机上。"
+    },
+    {
+      "v": "n",
+      "t": "第一个观点的要点是：把机队建模为实体和事件，让决策挂在事件上。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一次管道发布之后，工单对象不再更新，索引失败，报错说主键值重复。管道负责人正在休假。"
+    },
+    {
+      "v": "n",
+      "t": "一位同事建议，给每一行生成一个随机编号，当作新的主键。好主意吗？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "不是。这是网站值班事故里的一个案例。随机编号虽然唯一，但不稳定，下一次重建时每一条修改都会成为孤儿。"
+    },
+    {
+      "v": "n",
+      "t": "真正的原因，通常是某个连接把行数放大了。要在管道里修好数据粒度，保留稳定的工单号作为主键。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二个观点：预测和计划。这要往回连到地下室机房，往前连到大楼后面的实验室，也就是模型所在的地方。"
+    },
+    {
+      "v": "n",
+      "t": "先说数据主干。Data Connection 以流式方式接入健康监控信息，并同步维修、库存和航班计划系统。"
+    },
+    {
+      "v": "n",
+      "t": "然后，转换把故障、拆换记录和飞行小时连接起来，形成每个部件、每架飞机的历史。这段历史变成对象上的时间序列属性。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不把每一条传感器读数都做成对象？"
+    },
+    {
+      "v": "n",
+      "t": "因为没有人会针对某一条读数做决定。记住第一部分的规则。部件是对象，读数是挂在它身上的序列；只有当某个读数越过界限、需要人来决定时，才创建一个事件对象。"
+    },
+    {
+      "v": "l",
+      "t": "预测是从哪里来的？"
+    },
+    {
+      "v": "n",
+      "t": "来自一个模型。在 Model Studio 里，用过去的拆换记录训练出一个模型，给每个部件打出未来三十天的故障风险分。这个分数被写进部件的故障风险属性。"
+    },
+    {
+      "v": "n",
+      "t": "所以模型并不住在一份单独的报告里。它就住在地图上，作为一个属性，和这个部件的其他信息待在一起。"
+    },
+    {
+      "v": "l",
+      "t": "知道了风险是一回事。谁来修？什么时候修？"
+    },
+    {
+      "v": "n",
+      "t": "这就是计划。计划员用 Dynamic Scheduling 动态排程，把高风险部件的更换拖进夜间机库时段。它会检查约束条件，比如这个航站能不能做这项工作，零件是否有货。"
+    },
+    {
+      "v": "n",
+      "t": "第二个观点的要点是：读数变成序列，风险变成属性，计划在故障发生之前把维修排进时段。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。计划员看到一个高故障风险的部件，但排定时段的那个航站没有库存零件。哪个链接能让计划找到最近的可用零件？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "从部件到零件库存的链接。零件库存上有航站、数量和是否可用的标志，所以计划或者一个函数，可以沿着链接找到最近的可用零件，再执行“把零件发往航站”这个动作。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第三个观点：恢复、AI 助手，以及由谁签字放行。"
+    },
+    {
+      "v": "n",
+      "t": "一旦有飞机停场，维修控制中心就打开停场恢复驾驶舱，这是一个 Workshop 应用。在同一个地方，他们能看到最近的可用零件、有资质的工程师、下游的航班，以及受影响的旅客。"
+    },
+    {
+      "v": "n",
+      "t": "他们一键就能行动：发运零件，或者给下一个航班换飞机。每一次点击都是一个动作，所以每一次都受管控、有记录。"
+    },
+    {
+      "v": "n",
+      "t": "这基本回答了开头的问题。驾驶舱之所以能用，是因为停场事件链接到飞机，飞机链接到它的航班和部件，部件又链接到零件库存。"
+    },
+    {
+      "v": "l",
+      "t": "AI 在这里扮演什么角色？"
+    },
+    {
+      "v": "n",
+      "t": "一个 AIP 智能体帮助技术人员排故，它就像一位翻遍了所有历史记录的老师傅。给它一个故障代码，它会搜索机队里过去的故障、已经导入平台的维修手册摘录，以及零件历史，然后给出最可能的修复方法，并附上引用。"
+    },
+    {
+      "v": "l",
+      "t": "引用维修手册？听起来就是上一章讲的文本块。"
+    },
+    {
+      "v": "n",
+      "t": "正是同一个模式。手册摘录是段落，所以它们是智能体引用的文本块。另外，AIP Logic 还会读取记录本里的自由文本，把每一条归到对应的章节，并在整个机队范围内标记重复故障。"
+    },
+    {
+      "v": "l",
+      "t": "那智能体找到修复办法之后，就可以放行飞机了吧？"
+    },
+    {
+      "v": "n",
+      "t": "不可以，这是整个故事里最重要的一句话。适航决定始终由有资质的人员来做。"
+    },
+    {
+      "v": "n",
+      "t": "智能体只负责提议。由一位有资质的工程师来决定，而恢复运行这个动作会记录下是谁做的决定。"
+    },
+    {
+      "v": "n",
+      "t": "第三个观点的要点是：驾驶舱通过链接和动作来行动；智能体带着引用提出建议；有资质的人来做决定。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "这样做值得吗？"
+    },
+    {
+      "v": "n",
+      "t": "有四个结果。计划外拆换减少了，因为高风险部件在计划好的时段里就被换掉了。恢复时间缩短了，因为零件和工程师几分钟就能找到。"
+    },
+    {
+      "v": "n",
+      "t": "重复故障会被自动发现。运行和维修两边，看着同一幅旅客影响的画面。"
+    },
+    {
+      "v": "l",
+      "t": "用 Databricks 不也能做吗？它处理传感器数据很强。"
+    },
+    {
+      "v": "n",
+      "t": "确实很强。Databricks 擅长处理大规模传感器数据，也擅长训练故障模型。更难的是预测之后的一切：时段计划、恢复驾驶舱，以及发运零件这样的动作，都需要一个定制的应用，还要和维修系统、运行系统做集成。"
+    },
+    {
+      "v": "n",
+      "t": "UiPath 可以自动开立工单，或者从邮件里自动提零件申请，所以适合做决定之后的执行步骤。但它不能预测故障，也给不了机队全局的视图。"
+    },
+    {
+      "v": "n",
+      "t": "飞机制造商和维修服务商也提供预测服务，但往往绑定在他们自己的机队或系统上。运营计划这一层，总得在某个地方建起来。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "l",
+      "t": "这些和航母重建项目有什么关系？"
+    },
+    {
+      "v": "n",
+      "t": "关系比看上去要大。SkyBridge 能给 CVN-79 航母重建带来什么启发？"
+    },
+    {
+      "v": "n",
+      "t": "第一，引用。SkyBridge 的智能体引用维修手册摘录。"
+    },
+    {
+      "v": "n",
+      "t": "航母项目的智能体引用预算书的文本块。规则一样：引用段落来解释。"
+    },
+    {
+      "v": "n",
+      "t": "第二，签字放行。适航决定留给有资质的人员。"
+    },
+    {
+      "v": "n",
+      "t": "在航母项目里，确认事实留给负责角色。两者都是智能体提议，有资格的人拉下操纵杆，而且靠的是动作的提交条件来强制，而不是靠一句客气的指令。"
+    },
+    {
+      "v": "n",
+      "t": "第三，事件。SkyBridge 针对停场事件和故障做决定。"
+    },
+    {
+      "v": "n",
+      "t": "航母项目针对缺口和候选事实做决定。找到事件，你就找到了决策所在的地方。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。五个问题。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。说出 SkyBridge 故事里的六个对象类型。"
+    },
+    {
+      "pause": 8
+    },
+    {
+      "v": "n",
+      "t": "飞机、部件、故障、零件库存、航班和停场事件。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。故障风险分最后落在哪里？为什么这很重要？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "落在部件对象的一个属性上。这样预测就待在地图上，正是计划员、应用和智能体本来就会看的地方。"
+    },
+    {
+      "v": "n",
+      "t": "第三题。适航决定由谁来做？"
+    },
+    {
+      "pause": 5
+    },
+    {
+      "v": "n",
+      "t": "有资质的人员。智能体只负责提议。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自上一章。排故智能体在一段手册摘录里找到了一个件号。它能根据这段文字去计算库存或成本吗？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "不能。引用文本块，只用已确认的事实来计算。段落负责解释，数字要来自零件库存这样受管控的对象。"
+    },
+    {
+      "v": "n",
+      "t": "第五题，来自大堂部分。一个用例必须满足三个条件。"
+    },
+    {
+      "v": "n",
+      "t": "“集成维修系统”不合格。是哪三个条件？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "有时限，有明确的用户，可衡量。为维修控制中心缩短停场恢复时间、以小时来衡量，这才是一个用例。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。一架飞机在偏远航站停场。"
+    },
+    {
+      "v": "n",
+      "t": "维修控制中心在最初五分钟里需要什么？是哪些链接让它成为可能？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "最近的可用零件、一位有资质的工程师，以及受影响的航班和旅客。是链接让这一切成为可能：停场事件连到它的飞机和故障，飞机连到它的航班和部件，部件连到各个航站的零件库存。然后是两个受管控的动作：发运零件，或者更换飞机。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后，把三个要点原样再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "把机队建模为实体和事件，让决策挂在事件上。"
+    },
+    {
+      "v": "n",
+      "t": "读数变成序列，风险变成属性，计划在故障发生之前把维修排进时段。"
+    },
+    {
+      "v": "n",
+      "t": "驾驶舱通过链接和动作来行动；智能体带着引用提出建议；有资质的人来做决定。"
+    },
+    {
+      "v": "n",
+      "t": "完整的用例和示意图，在网站的航空维修用例页面上。下一章，我们把 Ontology 的动手实验讲一遍。"
+    }
+  ]
+}

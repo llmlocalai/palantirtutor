@@ -1,0 +1,1104 @@
+{
+  "id": "01-03",
+  "part": "a1",
+  "order": 9,
+  "kind": "tour",
+  "title": {
+    "en": "Keeping data healthy: builds, schedules, lineage, health",
+    "zh": "让数据保持健康：构建、调度、血缘与健康检查"
+  },
+  "covers": [
+    "app:builds",
+    "app:build-schedules",
+    "app:data-lineage",
+    "app:data-health",
+    "app:dataset-preview"
+  ],
+  "companion": "/quest/a1/",
+  "en": [
+    {
+      "v": "n",
+      "t": "Part one, chapter three. We are still in the basement plant room of the building, the floor where data comes in, gets shaped, runs on a timetable and is watched."
+    },
+    {
+      "v": "n",
+      "t": "The last two chapters built the conveyor lines. This chapter is about the people who keep those lines running at three in the morning."
+    },
+    {
+      "v": "n",
+      "t": "By the end of this chapter, you can name the five apps that watch over a pipeline, say which one to open first, and debug a stale dataset in a calm order."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A schedule says Succeeded. Every build is green."
+    },
+    {
+      "v": "n",
+      "t": "But the dashboard still shows yesterday's numbers. What do you check?"
+    },
+    {
+      "v": "n",
+      "t": "You probably can't answer that yet. That's fine. We'll come back to it at the very end."
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the one app that tells you about a single dataset."
+    },
+    {
+      "v": "n",
+      "t": "Second, the two apps that tell you about runs and timetables. Third, the two apps that show you the whole pipeline and raise the alarm."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first group, and it has one app. It is the app you open most often, and the one people forget is an app at all."
+    },
+    {
+      "v": "n",
+      "t": "Dataset Preview. Its memory hook is this. Dataset Preview is every dataset's label and logbook."
+    },
+    {
+      "v": "n",
+      "t": "Picture a shipping container on the dock. The label says what is inside, who packed it and when."
+    },
+    {
+      "v": "n",
+      "t": "You can open the door and look at a few boxes. And there is a logbook listing every time it was refilled, and whether that went well."
+    },
+    {
+      "v": "n",
+      "t": "That is what you get when you open any dataset. The Columns view shows each column, its type and how many values are empty."
+    },
+    {
+      "v": "n",
+      "t": "The History view lists every build that wrote to it. And Compare puts two versions side by side, so you can see exactly what changed."
+    },
+    {
+      "v": "l",
+      "t": "So the table I see in the preview is the whole dataset?"
+    },
+    {
+      "v": "n",
+      "t": "No, and that is the first trap. The table shows a sample of rows. Sorts and filters do run on the full dataset, but for real analysis you move to Contour."
+    },
+    {
+      "v": "n",
+      "t": "The second trap is quieter. Datasets have branches, like code."
+    },
+    {
+      "v": "n",
+      "t": "The header tells you which branch you are looking at. If you read a feature branch and think it is main, every conclusion after that is wrong."
+    },
+    {
+      "v": "l",
+      "t": "And when should I not open it?"
+    },
+    {
+      "v": "n",
+      "t": "Dataset Preview is a viewer. To change data repeatably, you go to Pipeline Builder or a code repository. To see how many datasets connect, you go to Data Lineage."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first group. Dataset Preview is the label and logbook: check the branch before you trust what you see."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first group. Here is the second: the two apps about runs and timetables. Builds, and Build Schedules."
+    },
+    {
+      "v": "l",
+      "t": "Before we go on, what exactly is a build?"
+    },
+    {
+      "v": "n",
+      "t": "A build is one run that computes new versions of datasets. A build is made of jobs, and each job computes one or more outputs together."
+    },
+    {
+      "v": "n",
+      "t": "Builds. The memory hook is: Builds is the flight tracker for every pipeline run."
+    },
+    {
+      "v": "n",
+      "t": "Think of the departures board at an airport. Each build is a flight."
+    },
+    {
+      "v": "n",
+      "t": "Each job is a leg of the trip. The board tells you whether a leg is boarding, in the air, cancelled or landed, and what delayed it."
+    },
+    {
+      "v": "n",
+      "t": "In the launcher, its icon is a purple hammer: a build being made. The app used to be called Job Tracker, so older colleagues may still use that name."
+    },
+    {
+      "v": "n",
+      "t": "Open Builds when a dataset is late, stale or wrong and you need to know what actually ran. Inside, there is a progress chart shaped like a timeline, one row per job, logs for each job, and a feature called Job Comparison."
+    },
+    {
+      "v": "n",
+      "t": "Job Comparison is the one to remember. It puts a failed run next to the last good run and tells you two things."
+    },
+    {
+      "v": "n",
+      "t": "Did the code change? Or did the inputs change?"
+    },
+    {
+      "v": "l",
+      "t": "If a build failed, then nothing was written, right? So downstream data is safe."
+    },
+    {
+      "v": "n",
+      "t": "That sounds logical, but it is wrong. Jobs that finished before the failure may already have committed their outputs."
+    },
+    {
+      "v": "n",
+      "t": "So downstream data can be partly updated. You check each job, not just the build."
+    },
+    {
+      "v": "n",
+      "t": "Two more pitfalls. Before you cancel a build that seems to hang, save the driver log, because cancelling throws it away."
+    },
+    {
+      "v": "n",
+      "t": "And do not use force build as a habit. Force build recomputes everything, even fresh outputs, and burns compute."
+    },
+    {
+      "v": "l",
+      "t": "So when is Builds the wrong place?"
+    },
+    {
+      "v": "n",
+      "t": "It is where you watch and diagnose, not where you plan. The route lives in the transform logic. The timetable lives in schedules."
+    },
+    {
+      "v": "n",
+      "t": "Which brings us to Build Schedules. The memory hook is: Build Schedules is the departures board for pipelines."
+    },
+    {
+      "v": "n",
+      "t": "The analogy is a railway control room. Each schedule is a timetable entry that sends out a train, which is a build, either when the clock strikes or when a connecting train arrives, meaning an input dataset updates."
+    },
+    {
+      "v": "n",
+      "t": "Its launcher icon is a grey calendar grid: when things run."
+    },
+    {
+      "v": "l",
+      "t": "Wait. Where do I actually edit a schedule, then?"
+    },
+    {
+      "v": "n",
+      "t": "Here is the split you must remember. You write and edit a schedule in Data Lineage."
+    },
+    {
+      "v": "n",
+      "t": "You find, compare and bulk-operate schedules in Build Schedules. That second part matters when you inherit a project and need an inventory of every schedule before you touch anything."
+    },
+    {
+      "v": "n",
+      "t": "Now the most important sentence in this chapter. When a schedule run says Succeeded, it only means a build started. It does not mean the data is fresh."
+    },
+    {
+      "v": "l",
+      "t": "And if a run says Ignored? Is that a failure?"
+    },
+    {
+      "v": "n",
+      "t": "Usually not. It means nothing upstream was stale, so there was nothing to build."
+    },
+    {
+      "v": "n",
+      "t": "Two more habits from the production checklist. Prefer schedules scoped to the project, not to a person."
+    },
+    {
+      "v": "n",
+      "t": "A schedule owned by one user breaks when that person leaves or loses access. And keep force build only for the Data Connection syncs that pull from source systems, in their own schedule."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second group. A succeeded schedule means a build started, not that the data is fresh."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. A nightly build shows two jobs that did not finish. One says Failed."
+    },
+    {
+      "v": "n",
+      "t": "The other says Aborted. Which do you investigate first, and why?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "The Failed job. The Aborted job usually stopped because it depended on the failure. Fix the cause, and the dependent job runs next time."
+    },
+    {
+      "v": "n",
+      "t": "One more. You inherit a project with about forty schedules and the compute bill is climbing. Which app do you open first?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Build Schedules. It lets you filter by project, sort by last run and duration, and pause duplicates in bulk. Then you go to Data Lineage to rewrite the ones you keep."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second group. Here is the third: the map and the alarms. Data Lineage, and Data Health."
+    },
+    {
+      "v": "n",
+      "t": "Data Lineage. The memory hook is: Data Lineage is the subway map of your data."
+    },
+    {
+      "v": "n",
+      "t": "Each station is a dataset. Each line is the logic that carries data from one station to the next. You can trace any journey back to where it began, or forward to every stop it reaches."
+    },
+    {
+      "v": "n",
+      "t": "Its launcher icon is an orange block branching into grey blocks: one dataset feeding others."
+    },
+    {
+      "v": "l",
+      "t": "Who keeps that map up to date?"
+    },
+    {
+      "v": "n",
+      "t": "Nobody draws it by hand. The build system records lineage itself, so the map redraws whenever the pipeline changes. It is never out of date."
+    },
+    {
+      "v": "n",
+      "t": "You can also recolor the map by one property at a time. Color by out-of-date, and you see where staleness starts. Color by build status, and you see which stations failed."
+    },
+    {
+      "v": "l",
+      "t": "Can lineage show me what happened before the data reached Foundry?"
+    },
+    {
+      "v": "n",
+      "t": "No. Lineage starts at the sync."
+    },
+    {
+      "v": "n",
+      "t": "Anything someone did to the data before ingestion is invisible. That is one reason Foundry asks you to land raw data as it is, and clean it inside the platform."
+    },
+    {
+      "v": "n",
+      "t": "So there are two directions to walk. Walk upstream to find a root cause."
+    },
+    {
+      "v": "n",
+      "t": "Walk downstream to see what a change will break. That is the takeaway for Data Lineage."
+    },
+    {
+      "v": "n",
+      "t": "Now Data Health. The memory hook is: health checks are smoke detectors for your data."
+    },
+    {
+      "v": "n",
+      "t": "Picture smoke detectors and leak sensors in specific rooms, and a panel at the front desk that shows which ones are beeping. The checks are the detectors."
+    },
+    {
+      "v": "n",
+      "t": "The Data Health app is the panel. Its launcher icon is a green heartbeat line: the pulse of your pipelines."
+    },
+    {
+      "v": "l",
+      "t": "What kinds of detectors are there?"
+    },
+    {
+      "v": "n",
+      "t": "Checks come in a few kinds. A schedule status check tells you a run failed."
+    },
+    {
+      "v": "n",
+      "t": "A freshness check tells you the data is too old. Size, content and schema checks catch data that arrived but is wrong."
+    },
+    {
+      "v": "l",
+      "t": "Can a check ever stop bad data, not just report it?"
+    },
+    {
+      "v": "n",
+      "t": "Yes, and that is the stronger tool. A data expectation, written in the transform code, can stop a bad build from publishing at all. For example, the build fails if any key is empty."
+    },
+    {
+      "v": "l",
+      "t": "If my build is green, isn't the data healthy?"
+    },
+    {
+      "v": "n",
+      "t": "That is the most common mistake in this whole part of the book. A build can succeed and still deliver an empty table, a renamed column or yesterday's rows."
+    },
+    {
+      "v": "n",
+      "t": "Green tells you the machine ran. It does not tell you what came out."
+    },
+    {
+      "v": "n",
+      "t": "One more pitfall. Adding checks without agreed thresholds gives you alert fatigue, and people start ignoring alarms. Write the promise first."
+    },
+    {
+      "v": "n",
+      "t": "For example: rebuilt within a day of new data, never empty. Then set thresholds that match it."
+    },
+    {
+      "v": "l",
+      "t": "When are health checks the wrong tool?"
+    },
+    {
+      "v": "n",
+      "t": "If you need to watch many similar resources, or things checks don't cover, like object types or agents, use monitoring views instead. And to find out why a check failed, you leave the panel and go back to Lineage and Dataset Preview."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third group. A green build is not healthy data."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. You are about to rename a column in a dataset that three object types depend on. Which direction do you walk in Data Lineage, and what do you look for?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Downstream. You expand the descendants and see every dataset, object type and app that reads that column. Then you tell their owners and make the change on a branch."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Now let's see all five working together, in our running story: the rebuild of the CVN-79 air carrier cost analysis on Foundry."
+    },
+    {
+      "v": "n",
+      "t": "In the rebuild, a nightly pipeline parses new budget exhibits into pages. Then a reconciliation transform ties four ledgers out to the cent. A gate job runs last."
+    },
+    {
+      "v": "n",
+      "t": "One morning the reconciliation dataset is stale. The data engineer, Maya, opens it in Dataset Preview."
+    },
+    {
+      "v": "n",
+      "t": "The branch is main. The History view shows last night's build did not complete."
+    },
+    {
+      "v": "n",
+      "t": "She clicks through to Builds. Three jobs completed."
+    },
+    {
+      "v": "n",
+      "t": "One job Failed. The gate job is Aborted, because it depended on the failure."
+    },
+    {
+      "v": "l",
+      "t": "How did she know whether it was the code or the data?"
+    },
+    {
+      "v": "n",
+      "t": "She opened Job Comparison on the failed job. The code did not change. The inputs did: the contract records gained a new column."
+    },
+    {
+      "v": "n",
+      "t": "So the fix is a schema adjustment in the parsing transform. She makes it on her branch, builds on the branch, watches the timeline go green, then merges."
+    },
+    {
+      "v": "n",
+      "t": "Then she does the part people skip. On the reconciliation output, she adds a freshness check and a schema check, routed to the team."
+    },
+    {
+      "v": "n",
+      "t": "Next time, the alarm reaches a person before an analyst does. Total time: about twenty-five minutes instead of a morning of guessing."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Let's turn the story into an order you can use on any stale dataset. The site's field guide has a card called debug a failed or stale build. Here it is, as a story."
+    },
+    {
+      "v": "l",
+      "t": "So where do I start? With the dashboard?"
+    },
+    {
+      "v": "n",
+      "t": "No. First, open the dataset in Data Lineage and color by out-of-date."
+    },
+    {
+      "v": "n",
+      "t": "You see where the staleness starts. That station, not the dashboard, is your patient."
+    },
+    {
+      "v": "n",
+      "t": "Second, check the branch. You may be looking at a different branch from the one the schedule builds."
+    },
+    {
+      "v": "n",
+      "t": "Third, read History for that station: the logs and the schema of its last build. Then read the code for recent changes."
+    },
+    {
+      "v": "n",
+      "t": "Fourth, check the schedule. Is it paused, failing or missing? Build Schedules answers that fast."
+    },
+    {
+      "v": "n",
+      "t": "Fifth, check the health checks, and the permissions. A failing check can block an output. And a marking that breaks a project's rules can stop a build."
+    },
+    {
+      "v": "n",
+      "t": "Last, rebuild deliberately, and only the part you need. In production, ask the owner first."
+    },
+    {
+      "v": "l",
+      "t": "Why not just force build the whole pipeline and see?"
+    },
+    {
+      "v": "n",
+      "t": "Because if the input holds no new rows, a force build recomputes yesterday's data and turns everything green again. You have spent compute and hidden the real problem."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Four questions. Answer out loud if you can."
+    },
+    {
+      "v": "n",
+      "t": "Question one. Which app is the flight tracker for every pipeline run, and what is its launcher icon?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Builds. Its icon is a purple hammer."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Where do you write a schedule, and where do you search and bulk-manage schedules?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "You write it in Data Lineage. You search and bulk-manage in Build Schedules."
+    },
+    {
+      "v": "n",
+      "t": "Question three, from the lobby chapters. A colleague can't see a dataset and says the platform is broken. What is the more likely reason?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "They lack access: a role on the Project, membership of an Organization, or a marking. Projects are the main security boundary, so they request access on the Project."
+    },
+    {
+      "v": "n",
+      "t": "Question four. Health checks alert you after a build. What can stop the bad build itself?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "A data expectation in the transform code. For example, fail the build if a key is empty."
+    },
+    {
+      "v": "n",
+      "t": "And now the opening question. A schedule says Succeeded, every build is green, but the dashboard shows yesterday's numbers. What do you check?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "You check freshness on the data's own timestamp, not the build's. Succeeded means a build started. Green means the machine ran."
+    },
+    {
+      "v": "n",
+      "t": "Neither proves new rows arrived. So you open Data Lineage, color by out-of-date, walk upstream to the first stale station, and look at the source and its sync."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here are the four takeaways once more, word for word."
+    },
+    {
+      "v": "n",
+      "t": "Dataset Preview is the label and logbook: check the branch before you trust what you see."
+    },
+    {
+      "v": "n",
+      "t": "A succeeded schedule means a build started, not that the data is fresh."
+    },
+    {
+      "v": "n",
+      "t": "Walk upstream to find a root cause. Walk downstream to see what a change will break."
+    },
+    {
+      "v": "n",
+      "t": "A green build is not healthy data."
+    },
+    {
+      "v": "n",
+      "t": "The screenshots for all five apps, including the build timeline and the colored lineage graph, are on the site, on the Act 1 quest page. Next chapter, we stay in the plant room and meet two special kinds of raw material: documents, and time series."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "第一部分，第三章。我们还在这栋大楼的地下室机房。这一层负责把数据接进来，加工成形，按时刻表运行，并且有人盯着。"
+    },
+    {
+      "v": "n",
+      "t": "前两章我们搭好了传送带。这一章要讲的，是凌晨三点还在守着这些生产线的人和工具。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能说出守护一条管道的五个应用，知道先打开哪一个，还能按一个冷静的顺序排查一份过期的数据。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。调度显示 Succeeded，所有 build 都是绿色的，可看板上还是昨天的数字。你该查什么？"
+    },
+    {
+      "v": "n",
+      "t": "现在答不上来没关系。我们在本章最后再回来回答它。"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，告诉你单个数据集情况的那个应用。"
+    },
+    {
+      "v": "n",
+      "t": "第二，告诉你运行和时刻表的两个应用。第三，让你看清整条管道、并负责报警的两个应用。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先说第一组，只有一个应用。它是你打开次数最多的，却常常被人忘了它也是一个应用。"
+    },
+    {
+      "v": "n",
+      "t": "它叫 Dataset Preview，数据集预览。记忆口诀是：Dataset Preview 是每个数据集的标签和日志本。"
+    },
+    {
+      "v": "n",
+      "t": "想象码头上的一个集装箱。标签上写着里面装了什么、谁装的、什么时候装的。"
+    },
+    {
+      "v": "n",
+      "t": "你可以打开门看几箱货。旁边还挂着一本日志，记着每一次重新装货，以及那次顺不顺利。"
+    },
+    {
+      "v": "n",
+      "t": "打开任何一个数据集，你看到的就是这些。Columns 视图列出每一列、它的类型，以及有多少空值。"
+    },
+    {
+      "v": "n",
+      "t": "History 视图列出每一次写入它的 build。Compare 可以把两个版本并排对比，让你清楚看到改了什么。"
+    },
+    {
+      "v": "l",
+      "t": "那预览里看到的表格，就是整个数据集吗？"
+    },
+    {
+      "v": "n",
+      "t": "不是，这是第一个陷阱。表格只显示一部分样本行。排序和筛选确实作用在完整数据上，但真正做分析，要换到 Contour。"
+    },
+    {
+      "v": "n",
+      "t": "第二个陷阱更隐蔽。数据集和代码一样，也有分支。"
+    },
+    {
+      "v": "n",
+      "t": "页面顶部会告诉你当前看的是哪个分支。如果你看的是功能分支，却以为是主分支，后面的每个结论都会错。"
+    },
+    {
+      "v": "l",
+      "t": "那什么时候不该打开它？"
+    },
+    {
+      "v": "n",
+      "t": "Dataset Preview 是查看器。想要可重复地修改数据，去 Pipeline Builder 或代码仓库。想看多少个数据集连在一起，去 Data Lineage。"
+    },
+    {
+      "v": "n",
+      "t": "第一组的要点是：Dataset Preview 是标签和日志本，先确认分支，再相信你看到的内容。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一组讲完了。下面是第二组：管运行和时刻表的两个应用，Builds 和 Build Schedules。"
+    },
+    {
+      "v": "l",
+      "t": "继续之前，build 到底是什么？"
+    },
+    {
+      "v": "n",
+      "t": "build，就是一次运行，用来计算数据集的新版本。一次 build 由多个 job 组成，每个 job 一起算出一个或多个输出。"
+    },
+    {
+      "v": "n",
+      "t": "先看 Builds，构建监控。记忆口诀是：Builds 是每一次管道运行的航班追踪屏。"
+    },
+    {
+      "v": "n",
+      "t": "想想机场的出发大屏。每次 build 是一个航班，每个 job 是其中一段航程。大屏告诉你这一段是在登机、在空中、被取消还是已落地，以及为什么延误。"
+    },
+    {
+      "v": "n",
+      "t": "在启动器里，它的图标是一把紫色锤子，意思是正在进行的构建。这个应用以前叫 Job Tracker，所以老同事可能还这么叫它。"
+    },
+    {
+      "v": "n",
+      "t": "当某个数据集晚了、过期了或者数据不对，而你需要知道到底跑了什么，就打开 Builds。里面有一张像时间线的进度图，每个 job 一行，每个 job 都有日志，还有一个功能叫 Job Comparison。"
+    },
+    {
+      "v": "n",
+      "t": "Job Comparison 一定要记住。它把失败的这次运行和上一次成功的运行并排放在一起，告诉你两件事。"
+    },
+    {
+      "v": "n",
+      "t": "是代码变了？还是输入变了？"
+    },
+    {
+      "v": "l",
+      "t": "如果 build 失败了，那就什么都没写进去吧？下游的数据应该是安全的。"
+    },
+    {
+      "v": "n",
+      "t": "听起来有道理，但其实不对。在失败之前已经跑完的 job，可能已经提交了它们的输出。"
+    },
+    {
+      "v": "n",
+      "t": "所以下游数据可能只更新了一部分。你要逐个检查 job，而不是只看整个 build。"
+    },
+    {
+      "v": "n",
+      "t": "还有两个坑。一个 build 看起来卡住了，取消之前先把 driver 日志保存下来，因为一取消日志就没了。"
+    },
+    {
+      "v": "n",
+      "t": "另外，不要把 force build 当成习惯。force build 会把所有东西都重算一遍，连新鲜的输出也重算，白白烧掉算力。"
+    },
+    {
+      "v": "l",
+      "t": "那什么时候 Builds 是走错了地方？"
+    },
+    {
+      "v": "n",
+      "t": "它是用来观察和诊断的，不是用来规划的。路线写在转换逻辑里，时刻表写在调度里。"
+    },
+    {
+      "v": "n",
+      "t": "这就引出了 Build Schedules，构建调度。记忆口诀是：Build Schedules 是管道的发车时刻大屏。"
+    },
+    {
+      "v": "n",
+      "t": "可以把它想成铁路调度室。每个调度是一条时刻表记录，它会发出一趟列车，也就是一次 build。发车的条件，要么是钟点到了，要么是接驳的列车到站了，也就是某个输入数据集更新了。"
+    },
+    {
+      "v": "n",
+      "t": "它在启动器里的图标是一个灰色的日历网格，意思是东西什么时候运行。"
+    },
+    {
+      "v": "l",
+      "t": "等一下，那调度到底在哪里改？"
+    },
+    {
+      "v": "n",
+      "t": "这里有个分工一定要记住。调度是在 Data Lineage 里编写和修改的。"
+    },
+    {
+      "v": "n",
+      "t": "而在 Build Schedules 里，你可以查找、对比、批量操作调度。当你接手一个项目，动手之前需要先把所有调度盘点一遍，这一点就特别有用。"
+    },
+    {
+      "v": "n",
+      "t": "下面是本章最重要的一句话。调度运行显示 Succeeded，只表示一次 build 启动了。它并不表示数据是新的。"
+    },
+    {
+      "v": "l",
+      "t": "如果运行显示 Ignored 呢？算失败吗？"
+    },
+    {
+      "v": "n",
+      "t": "通常不算。它的意思是上游没有任何过期的东西，所以没什么需要构建。"
+    },
+    {
+      "v": "n",
+      "t": "生产清单里还有两个习惯。调度最好挂在项目上，而不是挂在某个人身上。"
+    },
+    {
+      "v": "n",
+      "t": "属于某个用户的调度，在这个人离职或失去权限时就会坏掉。另外，force build 只留给从源系统拉数据的 Data Connection 同步，而且单独放在一个调度里。"
+    },
+    {
+      "v": "n",
+      "t": "第二组的要点是：调度显示成功，只表示 build 启动了，不表示数据是新的。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。一个夜间 build 里有两个 job 没跑完。一个显示 Failed，另一个显示 Aborted。"
+    },
+    {
+      "v": "n",
+      "t": "你先查哪一个？为什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "先查 Failed 的那个。Aborted 的 job 通常是因为它依赖的那个失败了，才跟着停下。把原因修好，下次依赖它的 job 自然会跑。"
+    },
+    {
+      "v": "n",
+      "t": "再来一题。你接手一个项目，里面大约有四十个调度，算力账单一直在涨。你先打开哪个应用？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Build Schedules。它可以按项目筛选，按上次运行时间和时长排序，还能批量暂停重复的调度。然后再去 Data Lineage，把要保留的调度重新写好。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二组讲完了。下面是第三组：地图和警报，也就是 Data Lineage 和 Data Health。"
+    },
+    {
+      "v": "n",
+      "t": "先说 Data Lineage，数据血缘。记忆口诀是：Data Lineage 是数据的地铁线路图。"
+    },
+    {
+      "v": "n",
+      "t": "每个站点是一个数据集。每条线路是把数据从一站运到下一站的逻辑。你可以把任何一段旅程往回追到起点，也可以往前追到它经过的每一站。"
+    },
+    {
+      "v": "n",
+      "t": "它在启动器里的图标，是一个橙色方块分叉连到几个灰色方块，意思是一个数据集流向其他数据集。"
+    },
+    {
+      "v": "l",
+      "t": "这张地图由谁来维护更新？"
+    },
+    {
+      "v": "n",
+      "t": "没有人手画它。血缘是构建系统自己记录的，所以管道一变，地图就自动重画，永远不会过时。"
+    },
+    {
+      "v": "n",
+      "t": "你还可以按某一个属性给地图上色，一次只选一个。按过期状态上色，就能看到过期从哪里开始。按构建状态上色，就能看到哪些站点失败了。"
+    },
+    {
+      "v": "l",
+      "t": "血缘能告诉我数据进 Foundry 之前发生了什么吗？"
+    },
+    {
+      "v": "n",
+      "t": "不能。血缘从同步那一步开始。"
+    },
+    {
+      "v": "n",
+      "t": "数据进平台之前，别人对它做过的任何处理，在这里都看不到。这也是 Foundry 要求你按原样落地原始数据、在平台里面再清洗的原因之一。"
+    },
+    {
+      "v": "n",
+      "t": "所以有两个方向可以走。往上游走，找根本原因。"
+    },
+    {
+      "v": "n",
+      "t": "往下游走，看一个改动会弄坏什么。这就是 Data Lineage 的要点。"
+    },
+    {
+      "v": "n",
+      "t": "再说 Data Health，数据健康。记忆口诀是：健康检查是数据的烟雾报警器。"
+    },
+    {
+      "v": "n",
+      "t": "想象各个房间里装着烟雾报警器和漏水传感器，前台还有一块面板，显示哪个在响。检查就是那些报警器，Data Health 这个应用就是那块面板。它在启动器里的图标是一条绿色心跳线，意思是管道的脉搏。"
+    },
+    {
+      "v": "l",
+      "t": "报警器都有哪几种？"
+    },
+    {
+      "v": "n",
+      "t": "检查有几种。调度状态检查，告诉你某次运行失败了。"
+    },
+    {
+      "v": "n",
+      "t": "新鲜度检查，告诉你数据太旧了。大小、内容和结构检查，用来抓那些到了但内容不对的数据。"
+    },
+    {
+      "v": "l",
+      "t": "检查能不能直接拦住坏数据，而不只是报告？"
+    },
+    {
+      "v": "n",
+      "t": "能，这就是更强的那个工具。在转换代码里写的数据期望，叫 data expectation，可以直接阻止一个坏的 build 发布出去。比如，只要有任何主键为空，build 就失败。"
+    },
+    {
+      "v": "l",
+      "t": "只要 build 是绿的，数据不就是健康的吗？"
+    },
+    {
+      "v": "n",
+      "t": "这是整个这一部分里最常见的误解。build 可以成功，却交付一张空表、一个被改了名的列，或者昨天的数据。绿色只告诉你机器跑完了，不告诉你跑出来的是什么。"
+    },
+    {
+      "v": "n",
+      "t": "还有一个坑。没有约定好阈值就加检查，会造成告警疲劳，大家开始无视警报。"
+    },
+    {
+      "v": "n",
+      "t": "先把承诺写下来，比如：有新数据后一天内重建，并且永远不能为空。然后再设置和承诺相符的阈值。"
+    },
+    {
+      "v": "l",
+      "t": "什么时候健康检查不是合适的工具？"
+    },
+    {
+      "v": "n",
+      "t": "如果你要盯着很多相似的资源，或者检查覆盖不到的东西，比如对象类型或智能体，就改用 monitoring views。要弄清某个检查为什么失败，就离开面板，回到 Lineage 和 Dataset Preview。"
+    },
+    {
+      "v": "n",
+      "t": "第三组的要点是：build 是绿的，不等于数据是健康的。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "停下来回答。你准备给一个数据集里的某一列改名，而有三个对象类型依赖它。"
+    },
+    {
+      "v": "n",
+      "t": "你在 Data Lineage 里该往哪个方向走？找什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "往下游走。展开所有下游节点，看清每一个读这一列的数据集、对象类型和应用。然后通知它们的负责人，并且在分支上做这个改动。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "现在，把这五个应用放到我们的主线故事里，看它们怎么配合：在 Foundry 上重建 CVN-79 航母成本分析。"
+    },
+    {
+      "v": "n",
+      "t": "在重建项目里，有一条夜间管道，先把新的预算展示文件解析成一页一页的数据。然后一个对账转换，把四本账核对到分。最后跑一个闸门 job。"
+    },
+    {
+      "v": "n",
+      "t": "有一天早上，对账数据集过期了。数据工程师 Maya 先在 Dataset Preview 里打开它。"
+    },
+    {
+      "v": "n",
+      "t": "分支是 main。History 显示昨晚的 build 没有跑完。"
+    },
+    {
+      "v": "n",
+      "t": "她点进 Builds。三个 job 跑完了，一个 Failed，闸门 job 显示 Aborted，因为它依赖那个失败的 job。"
+    },
+    {
+      "v": "l",
+      "t": "她怎么知道是代码的问题，还是数据的问题？"
+    },
+    {
+      "v": "n",
+      "t": "她在失败的 job 上打开了 Job Comparison。代码没有变，输入变了：合同记录里多了一个新列。"
+    },
+    {
+      "v": "n",
+      "t": "所以修复方法是调整解析转换里的数据结构。她在自己的分支上改好，在分支上构建，看着时间线变绿，然后合并。"
+    },
+    {
+      "v": "n",
+      "t": "接着，她做了大家最容易省掉的一步。在对账输出上，她加了一个新鲜度检查和一个结构检查，告警发给整个团队。"
+    },
+    {
+      "v": "n",
+      "t": "下一次，警报会先到人那里，而不是先被分析师发现。整个过程大约二十五分钟，而不是一上午的瞎猜。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "我们把这个故事变成一套顺序，任何过期的数据集都能用。网站的现场手册里有一张卡片，叫排查失败或过期的 build。我用讲故事的方式说一遍。"
+    },
+    {
+      "v": "l",
+      "t": "那我从哪里开始？从看板开始吗？"
+    },
+    {
+      "v": "n",
+      "t": "不是。第一步，在 Data Lineage 里打开这个数据集，按过期状态上色。"
+    },
+    {
+      "v": "n",
+      "t": "你会看到过期从哪一站开始。真正的病人是那一站，不是看板。"
+    },
+    {
+      "v": "n",
+      "t": "第二步，确认分支。你看的分支，可能和调度构建的分支不是同一个。"
+    },
+    {
+      "v": "n",
+      "t": "第三步，读那一站的 History，看上一次 build 的日志和数据结构。然后读代码，看最近有没有改动。"
+    },
+    {
+      "v": "n",
+      "t": "第四步，查调度。它是暂停了、失败了，还是根本不存在？Build Schedules 能很快回答。"
+    },
+    {
+      "v": "n",
+      "t": "第五步，查健康检查，也查权限。一个失败的检查可能会挡住输出。一个违反项目规则的标记，也可能让 build 停下来。"
+    },
+    {
+      "v": "n",
+      "t": "最后一步，有针对性地重建，只建你需要的那一段。在生产环境里，先问负责人。"
+    },
+    {
+      "v": "l",
+      "t": "为什么不干脆把整条管道 force build 一遍，看看结果？"
+    },
+    {
+      "v": "n",
+      "t": "因为如果输入里根本没有新行，force build 只会把昨天的数据重算一遍，然后一切又变绿了。你花了算力，还把真正的问题藏了起来。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回忆环节。四个问题，能说出声就说出来。"
+    },
+    {
+      "v": "n",
+      "t": "第一题。哪个应用是每一次管道运行的航班追踪屏？它在启动器里的图标是什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Builds。图标是一把紫色锤子。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。调度在哪里编写？又在哪里搜索和批量管理？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "在 Data Lineage 里编写。在 Build Schedules 里搜索和批量管理。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自大堂那几章。同事看不到某个数据集，说平台坏了。更可能的原因是什么？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "他缺少权限：可能是项目上的角色，可能是某个 Organization 的成员资格，也可能是某个标记。项目是主要的安全边界，所以他应该在项目上申请访问。"
+    },
+    {
+      "v": "n",
+      "t": "第四题。健康检查是在 build 之后报警。什么东西能直接阻止坏的 build？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "写在转换代码里的数据期望。比如，只要有主键为空，就让 build 失败。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。调度显示 Succeeded，所有 build 都是绿的，可看板上还是昨天的数字。你该查什么？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "要按数据自己的时间戳去查新鲜度，而不是看 build 的时间。Succeeded 只说明 build 启动了，绿色只说明机器跑完了，两者都不能证明有新数据进来。所以你打开 Data Lineage，按过期状态上色，往上游走到第一个过期的站点，再去看它的数据源和同步。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "最后，把四个要点原样再说一遍。"
+    },
+    {
+      "v": "n",
+      "t": "Dataset Preview 是标签和日志本，先确认分支，再相信你看到的内容。"
+    },
+    {
+      "v": "n",
+      "t": "调度显示成功，只表示 build 启动了，不表示数据是新的。"
+    },
+    {
+      "v": "n",
+      "t": "往上游走，找根本原因。往下游走，看一个改动会弄坏什么。"
+    },
+    {
+      "v": "n",
+      "t": "build 是绿的，不等于数据是健康的。"
+    },
+    {
+      "v": "n",
+      "t": "这五个应用的截图，包括 build 时间线和上了色的血缘图，都在网站的第一幕任务页面上。下一章我们还留在机房，认识两种特殊的原材料：文档和时间序列。"
+    }
+  ]
+}

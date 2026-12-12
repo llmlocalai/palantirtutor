@@ -1,0 +1,700 @@
+{
+  "id": "06-02",
+  "part": "a6",
+  "order": 40,
+  "kind": "boss",
+  "title": {
+    "en": "Boss story: the energy grid",
+    "zh": "Boss 战：电网"
+  },
+  "covers": [
+    "uc:energy-grid"
+  ],
+  "companion": "/usecases/energy-grid/",
+  "en": [
+    {
+      "v": "n",
+      "t": "This is the boss story for Part Six. We start in the lab at the back of the building, where a risk model is trained and judged, and then we carry its predictions through every floor: the map, the offices, the automations, and the people who make the call."
+    },
+    {
+      "v": "n",
+      "t": "By the end you can explain how a power utility turns satellite pictures of trees into a ranked trimming plan, and how the same model helps restore power faster in a storm."
+    },
+    {
+      "v": "n",
+      "t": "Hold this question. A utility's trimming crews are busy all year, yet trees still cause most of its outages. What is wrong with the plan, and what does a model change?"
+    },
+    {
+      "v": "n",
+      "t": "Listen for three things. First, the problem and the data, including a geospatial join."
+    },
+    {
+      "v": "n",
+      "t": "Second, the risk model and how it is governed. Third, the operation: the map, the planning and storm apps, the automation that triggers storm mode, and where humans stay in charge."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Here is the first idea: the problem. Valley Power and Light is a fictional electric utility serving about one point two million customers across forested land. Trees touching power lines are its leading cause of outages, and a wildfire risk."
+    },
+    {
+      "v": "n",
+      "t": "Three things hurt. First, the data is scattered. Assets live in the geographic information system, called GIS."
+    },
+    {
+      "v": "n",
+      "t": "Outages live in the outage management system. Work lives in the work management system. And vegetation inspections live in contractors' spreadsheets."
+    },
+    {
+      "v": "n",
+      "t": "Second, trimming runs on a calendar. Crews trim low-risk spans on schedule, while high-risk spans wait their turn. Third, before a storm, crews are staged by experience, not by predicted damage."
+    },
+    {
+      "v": "n",
+      "t": "Regulators want evidence that vegetation spending is risk-based. Customers want their power back faster."
+    },
+    {
+      "v": "l",
+      "t": "So they need a better trimming calendar?"
+    },
+    {
+      "v": "n",
+      "t": "They need to stop using a calendar at all. The question is not when did we last trim this span."
+    },
+    {
+      "v": "n",
+      "t": "It is which spans are most likely to cause an outage next. That is a prediction, and predictions live in the lab."
+    },
+    {
+      "v": "n",
+      "t": "In the basement plant room, five feeds come in through Data Connection. Poles, conductors, spans and circuits from GIS. Outage events and customer counts from the outage system."
+    },
+    {
+      "v": "n",
+      "t": "Work orders and crew assignments from work management. Satellite and LiDAR measurements of vegetation encroachment from an imagery vendor. And wind and rain forecasts from a weather service, pulled on a schedule."
+    },
+    {
+      "v": "n",
+      "t": "Then comes the hard part, a geospatial join, done in transforms. Vegetation shapes are intersected with conductor spans. Each span gets its outage history and its wind exposure attached."
+    },
+    {
+      "v": "n",
+      "t": "One practical note about the Map app: it expects coordinates in standard latitude and longitude, so prepare geospatial properties that way in the pipeline."
+    },
+    {
+      "v": "n",
+      "t": "On the ground floor, six object types. A Span, with its circuit, vegetation clearance and risk score. A Circuit, with customers served and critical facilities like hospitals."
+    },
+    {
+      "v": "n",
+      "t": "An Outage, with its start, customers out, cause and estimated time of restoration. A Crew, with type, location and availability."
+    },
+    {
+      "v": "n",
+      "t": "A Work Order, with type, priority and status. And a Storm Event, with forecast wind, arrival and predicted outages."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Why is Outage modeled as its own object, rather than as a few columns on the Circuit?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Because it is an event. It has its own start, cause and restoration estimate, its own verbs like Assign crew and Update estimate, and many outages link to one circuit over time. Decisions usually attach to events."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the first idea. Ask which spans will fail next, not when each was last trimmed, and shape the data so a model can answer that."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the first idea. Here is the second: the risk model."
+    },
+    {
+      "v": "n",
+      "t": "The model predicts the probability of a tree-caused outage for each span. Its inputs are encroachment, species growth, outage history and wind. It is managed and released through a Modeling Objective."
+    },
+    {
+      "v": "n",
+      "t": "Remember the hiring committee. The objective names the problem, perhaps: tree-caused outage risk per span. Data scientists submit candidates."
+    },
+    {
+      "v": "n",
+      "t": "Every candidate is evaluated on the same held-out data with the same metric, and a check sets the minimum bar. A reviewer approves the release."
+    },
+    {
+      "v": "n",
+      "t": "A sister story on the site shows the pattern. Cascade Power, another fictional utility, created an objective called transformer failure in ninety days. Two candidates were submitted, one from a code workspace and one from Model Studio."
+    },
+    {
+      "v": "n",
+      "t": "A check required recall above an agreed threshold. The Model Studio candidate won."
+    },
+    {
+      "v": "l",
+      "t": "Recall? Why not just pick the most accurate model?"
+    },
+    {
+      "v": "n",
+      "t": "Because for failures, missing a real one is the costly mistake. Recall measures how many real failures the model catches. The team agreed that bar with the business before looking at any candidate, which is exactly what an objective's check is for."
+    },
+    {
+      "v": "n",
+      "t": "Back at Valley Power, a batch deployment scores every span on a schedule, and the scores land on Span objects as a risk score property. Six months later, a better model can be released with no downtime, and the nightly scoring never stops."
+    },
+    {
+      "v": "n",
+      "t": "A third utility story, from the models lesson, shows both kinds of deployment side by side. A fictional water utility predicts pipe failures. A batch deployment scores every pipe segment nightly."
+    },
+    {
+      "v": "n",
+      "t": "A live deployment is published as a function, so a Workshop app can score one segment on demand after a field report. And a vendor's pressure simulation, written in C plus plus, runs unchanged as a compute module."
+    },
+    {
+      "v": "n",
+      "t": "Planners there use two verbs on high-risk segments: Schedule inspection, or Dismiss. Six months of those decisions, plus the bursts that really happened, become the labeled data for version two."
+    },
+    {
+      "v": "n",
+      "t": "Now the access lesson from the observatory. If the team adds a feature from a restricted dataset, the markings flow onto the model and its scores. Before adding a feature, ask who needs to see the predictions."
+    },
+    {
+      "v": "n",
+      "t": "In the air carrier rebuild, the same shape appears on a smaller scale. A forecast of monthly contract obligations is trained in Model Studio, submitted to an objective, judged against a second candidate on the same held-out months, and deployed in batch. Different domain, same committee."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Two vendors each offer a vegetation risk model. How do you choose between them fairly, and how do you swap later without breaking the nightly run?"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "Submit both to one Modeling Objective. It evaluates them on the same data with the same checks, a reviewer approves one, and the objective's deployment swaps models later with no downtime."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the second idea. One problem, one objective: every candidate takes the same test, and the winner can be replaced without downtime."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "That was the second idea. Here is the third: the operation."
+    },
+    {
+      "v": "n",
+      "t": "On the second floor, the analysts' studio, the Map application layers everything in one place: spans colored by risk, live outages, crew locations and the storm track. Planners finally see the network geographically, not as four separate systems."
+    },
+    {
+      "v": "n",
+      "t": "Then the offices: two Workshop apps. In the trim planning app, vegetation managers create trim work orders for the riskiest spans within their budget. Create trim work order is an action on the Span."
+    },
+    {
+      "v": "n",
+      "t": "In the storm app, operations staff stage crews near predicted damage, assign crews to outages, and update the estimated restoration times. Stage crew, Assign crew and Update estimate are each a verb with its own action type."
+    },
+    {
+      "v": "l",
+      "t": "So the model decides which spans get trimmed?"
+    },
+    {
+      "v": "n",
+      "t": "No. The model ranks. People decide."
+    },
+    {
+      "v": "n",
+      "t": "Planners approve every work order and every crew move, through actions with submission criteria and an audit trail. The model's score is evidence on the object; the action is the decision."
+    },
+    {
+      "v": "l",
+      "t": "Could they also test what happens to the network if a substation goes down, before it does?"
+    },
+    {
+      "v": "n",
+      "t": "That is a job for Vertex on the second floor, which simulates cause and effect across the network on a branch before anything is committed. It is not part of this use case, but it fits the same Ontology."
+    },
+    {
+      "v": "n",
+      "t": "Back on the first floor, Automate watches the forecast. When forecast gusts exceed a threshold over high-risk circuits, it creates a Storm Event and notifies the operations leaders. That is a when-X-do-Y job, a textbook automation."
+    },
+    {
+      "v": "n",
+      "t": "And the third floor, AIP. Agents summarize contractor inspection notes and photos into structured findings attached to spans. During storms, they draft customer and regulator updates from live Outage objects."
+    },
+    {
+      "v": "n",
+      "t": "An assistant in the storm app answers questions like: which critical facilities are still out on circuit fourteen, and when is the crew arriving? It reads the same objects the planners see, with the same permissions."
+    },
+    {
+      "v": "n",
+      "t": "Pause and answer. Which part of this build should change the Span's status to trimmed: the model, the Map, or an action?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "An action, such as Complete work order, submitted by a person. The model only scores, and the Map only shows."
+    },
+    {
+      "v": "n",
+      "t": "Here is how the feedback loop closes. Each completed trim and each outage that still happens are recorded on objects."
+    },
+    {
+      "v": "n",
+      "t": "Next season, those decisions and outcomes become labeled data for the next risk model, submitted to the same objective. The model learns from what crews actually did."
+    },
+    {
+      "v": "n",
+      "t": "What did Valley Power get? The trim budget goes to the spans most likely to cause outages, with evidence for regulators. Crews are staged before storms, so restoration is faster."
+    },
+    {
+      "v": "n",
+      "t": "Vegetation, operations and customer communications share one map. And restoration estimates get faster and more accurate."
+    },
+    {
+      "v": "n",
+      "t": "And elsewhere? Databricks handles large imagery and geospatial data well, and is a good place to train the risk model. What is harder there: the interactive operations map with actions, work order creation and storm workflows need a separate GIS tool or a custom app."
+    },
+    {
+      "v": "n",
+      "t": "UiPath can automate creating work orders from approved lists, and copying outage updates into notification tools. But it does not provide the geospatial risk analysis or the planning view."
+    },
+    {
+      "v": "n",
+      "t": "GIS platforms such as Esri ArcGIS excel at mapping and are often connected to Foundry. Power BI can show maps, but cannot run the dispatch workflow."
+    },
+    {
+      "v": "n",
+      "t": "Here is the takeaway for the third idea. The model ranks, the map shows, and people decide through actions."
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "Recall round. Question one. Where does the per-span risk score come from, and how does it reach the Span object?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "From a risk model released through a Modeling Objective. A batch deployment scores every span on a schedule and writes the score as a property."
+    },
+    {
+      "v": "n",
+      "t": "Question two. Forecast gusts exceed the threshold over high-risk circuits. Which app creates the Storm Event and notifies leaders?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Automate, with a condition on the forecast data and two effects: an action that creates the Storm Event, and a notification."
+    },
+    {
+      "v": "n",
+      "t": "Question three, from Part Three. A planner can see every span in her region. Can she therefore create trim work orders for all of them?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Not necessarily. Seeing is governed by data permissions and policies. Changing is governed by the action's own permissions and submission criteria."
+    },
+    {
+      "v": "n",
+      "t": "Question four, from Part Five. The storm assistant drafts a regulator update."
+    },
+    {
+      "v": "n",
+      "t": "Row-level security limited what it could read. Is its output automatically safe to send?"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "No. Read-time controls do not cover generated output. A person reviews the draft, and sensitive outputs are protected separately, for example with markings."
+    },
+    {
+      "v": "n",
+      "t": "Now the opening question. Crews are busy all year, yet trees still cause most outages."
+    },
+    {
+      "v": "n",
+      "t": "The plan runs on a calendar, so crews trim low-risk spans while high-risk ones wait. A risk model ranks every span by the chance of a tree-caused outage, and the trim budget follows the ranking."
+    },
+    {
+      "v": "n",
+      "t": "The three takeaways once more. Ask which spans will fail next, not when each was last trimmed, and shape the data so a model can answer that."
+    },
+    {
+      "v": "n",
+      "t": "One problem, one objective: every candidate takes the same test, and the winner can be replaced without downtime. The model ranks, the map shows, and people decide through actions."
+    },
+    {
+      "v": "n",
+      "t": "The diagram of this build is on the site, on the energy grid use case page. Next: the model labs, talked through."
+    }
+  ],
+  "zh": [
+    {
+      "v": "n",
+      "t": "这是第六部分的 Boss 战。我们从大楼后面的实验室出发，那里训练并评判一个风险模型，然后带着它的预测走遍每一层：地图、办公室、自动化，以及最后拍板的人。"
+    },
+    {
+      "v": "n",
+      "t": "听完这一章，你能讲清楚一家电力公司怎样把卫星拍到的树木，变成一份排好序的修剪计划，以及同一个模型怎样在暴风雨中帮忙更快恢复供电。"
+    },
+    {
+      "v": "n",
+      "t": "先记住一个问题。一家电力公司的修剪队一年到头都很忙，可树木仍然是停电的头号原因。"
+    },
+    {
+      "v": "n",
+      "t": "这个计划哪里出了问题？模型又能改变什么？"
+    },
+    {
+      "v": "n",
+      "t": "这一章请留意三件事。第一，问题和数据，包括一次地理空间关联。"
+    },
+    {
+      "v": "n",
+      "t": "第二，风险模型以及它怎样被治理。第三，实际运营：地图、修剪规划和风暴应用、触发风暴模式的自动化，以及人始终掌控的环节。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "先说第一件事：问题。Valley Power and Light 是一家虚构的电力公司，在林区为大约一百二十万户客户供电。树木碰到电线，是它停电的头号原因，也是山火隐患。"
+    },
+    {
+      "v": "n",
+      "t": "有三个痛点。第一，数据分散。资产在地理信息系统里，简称 GIS。"
+    },
+    {
+      "v": "n",
+      "t": "停电记录在停电管理系统里。工作安排在工单管理系统里。植被巡检结果在承包商的电子表格里。"
+    },
+    {
+      "v": "n",
+      "t": "第二，修剪按日历排班。修剪队按计划去修低风险的线段，而高风险的线段只能排队等。第三，暴风雨来之前，抢修队的预置靠经验，而不是靠预测的受损情况。"
+    },
+    {
+      "v": "n",
+      "t": "监管机构要证据，证明植被管理的开支是按风险分配的。客户则希望更快恢复供电。"
+    },
+    {
+      "v": "l",
+      "t": "所以他们需要一个更好的修剪日历？"
+    },
+    {
+      "v": "n",
+      "t": "他们需要的是彻底不用日历。问题不是“这段线上次什么时候修的”，而是“哪些线段最可能引发下一次停电”。这是一个预测，而预测住在实验室里。"
+    },
+    {
+      "v": "n",
+      "t": "在地下室的机房里，五路数据通过 Data Connection 进来。来自 GIS 的电杆、导线、线段和线路。来自停电系统的停电事件和受影响户数。"
+    },
+    {
+      "v": "n",
+      "t": "来自工单系统的工单和班组分派。来自影像供应商的卫星和激光雷达植被侵入测量。以及按计划从气象服务拉取的风雨预报。"
+    },
+    {
+      "v": "n",
+      "t": "接着是难点：一次地理空间关联，在转换里完成。把植被的形状和导线线段做相交，再给每条线段挂上它的停电历史和受风情况。"
+    },
+    {
+      "v": "n",
+      "t": "关于 Map 应用有个实用提醒：它要求坐标是标准的经纬度，所以要在管道里把地理属性按这个格式准备好。"
+    },
+    {
+      "v": "n",
+      "t": "在一楼，有六个对象类型。Span，线段，带所属线路、植被净空距离和风险分。Circuit，线路，带供电户数和医院这类关键设施。"
+    },
+    {
+      "v": "n",
+      "t": "Outage，停电事件，带开始时间、停电户数、原因和预计恢复时间。Crew，班组，带类型、位置和是否空闲。"
+    },
+    {
+      "v": "n",
+      "t": "Work Order，工单，带类型、优先级和状态。还有 Storm Event，风暴事件，带预报风速、到达时间和预测停电数。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。为什么停电要建成单独的对象，而不是线路上的几列字段？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "因为它是一个事件。它有自己的开始时间、原因和恢复预估，有自己的动词，比如“指派班组”和“更新预计恢复时间”，而且一条线路随着时间会关联很多次停电。决策通常挂在事件上。"
+    },
+    {
+      "v": "n",
+      "t": "第一件事的要点是：问“哪些线段接下来会出事”，而不是“每段线上次什么时候修的”，再把数据整理成模型能回答这个问题的样子。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第一件讲完了。下面是第二件：风险模型。"
+    },
+    {
+      "v": "n",
+      "t": "这个模型预测每条线段因树木引发停电的概率。输入包括植被侵入、树种生长速度、停电历史和风。它通过一个建模目标来管理和发布。"
+    },
+    {
+      "v": "n",
+      "t": "还记得招聘委员会吗？建模目标先写清问题，比如：每条线段的树木致停电风险。数据科学家提交候选模型。"
+    },
+    {
+      "v": "n",
+      "t": "每个候选都在同一份留出数据上、用同一个指标评估，再用一条检查设定最低门槛。审阅人批准发布。"
+    },
+    {
+      "v": "n",
+      "t": "网站上有一个姊妹故事，展示了同样的套路。Cascade Power，另一家虚构的电力公司，建了一个叫“九十天内变压器故障”的建模目标。提交了两个候选，一个来自代码工作区，一个来自 Model Studio。"
+    },
+    {
+      "v": "n",
+      "t": "检查项要求召回率高于事先商定的门槛。最后 Model Studio 的候选胜出。"
+    },
+    {
+      "v": "l",
+      "t": "召回率？为什么不直接挑最准的那个模型？"
+    },
+    {
+      "v": "n",
+      "t": "因为对故障来说，漏掉一次真实故障才是代价最大的错误。召回率衡量的是模型抓住了多少真实故障。团队在看任何候选之前，就和业务方商定了这个门槛，而这正是建模目标里检查项的用途。"
+    },
+    {
+      "v": "n",
+      "t": "回到 Valley Power。一个批量部署按计划给每条线段打分，分数作为风险分属性落到 Span 对象上。半年后，可以零停机地发布一个更好的模型，夜间打分一次都不会中断。"
+    },
+    {
+      "v": "n",
+      "t": "模型那一课里还有第三个公用事业的故事，把两种部署并排摆了出来。一家虚构的自来水公司预测水管爆裂。批量部署每晚给每段水管打分。"
+    },
+    {
+      "v": "n",
+      "t": "实时部署发布成一个函数，这样现场报告一来，Workshop 应用就能按需给某一段水管打分。供应商用 C++ 写的水压仿真程序，原封不动地作为计算模块运行。"
+    },
+    {
+      "v": "n",
+      "t": "那里的规划人员对高风险管段只有两个动词：安排巡检，或者驳回。半年的这些决策，加上真实发生的爆管，就成了第二版模型的标注数据。"
+    },
+    {
+      "v": "n",
+      "t": "再说一条“观测站”里的访问教训。如果团队从一个受限数据集里加了一个特征，标记就会流到模型和它的分数上。加特征之前，先问一句：谁需要看到这些预测？"
+    },
+    {
+      "v": "n",
+      "t": "在航母项目的重建里，同样的结构以更小的规模出现。按月预测合同义务金额的模型在 Model Studio 里训练，提交到一个建模目标，和第二个候选在同样的留出月份上比较，再做批量部署。领域不同，委员会一样。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。两家供应商各自提供一个植被风险模型。"
+    },
+    {
+      "v": "n",
+      "t": "怎样公平地二选一？以后又怎样替换，而不打断夜间的打分？"
+    },
+    {
+      "pause": 7
+    },
+    {
+      "v": "n",
+      "t": "把两个都提交到同一个建模目标。它用同样的数据和同样的检查来评估，审阅人批准其中一个，以后再通过建模目标的部署零停机地替换。"
+    },
+    {
+      "v": "n",
+      "t": "第二件事的要点是：一个问题，一个建模目标：每个候选参加同一场考试，胜出者以后可以零停机地被替换。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "第二件讲完了。下面是第三件：实际运营。"
+    },
+    {
+      "v": "n",
+      "t": "在三楼的分析师工作室里，Map 应用把所有东西叠在一个地方：按风险着色的线段、实时停电、班组位置和风暴路径。规划人员终于能在地理上看清整张网络，而不是看四套分开的系统。"
+    },
+    {
+      "v": "n",
+      "t": "然后是办公室：两个 Workshop 应用。在修剪规划应用里，植被经理在预算之内，为风险最高的线段创建修剪工单。“创建修剪工单”是线段上的一个动作。"
+    },
+    {
+      "v": "n",
+      "t": "在风暴应用里，运营人员把班组预置到预测受损的地方，给停电事件指派班组，并更新预计恢复时间。“预置班组”“指派班组”“更新预计恢复时间”，每一个都是有自己动作类型的动词。"
+    },
+    {
+      "v": "l",
+      "t": "所以修哪些线段，是模型说了算？"
+    },
+    {
+      "v": "n",
+      "t": "不是。模型负责排序，人负责决定。"
+    },
+    {
+      "v": "n",
+      "t": "规划人员通过带提交条件和审计记录的动作，批准每一张工单、每一次班组调动。模型的分数是挂在对象上的证据；动作才是决定。"
+    },
+    {
+      "v": "l",
+      "t": "他们能不能在变电站真出事之前，先测一测它停掉会对整张网络有什么影响？"
+    },
+    {
+      "v": "n",
+      "t": "这是三楼 Vertex 的活，它能在分支上模拟整张网络里的因果连锁，什么都不会真正提交。这不在本用例里，但它用的是同一个本体。"
+    },
+    {
+      "v": "n",
+      "t": "回到二楼，Automate 盯着天气预报。当高风险线路上空的预报阵风超过阈值时，它就创建一个风暴事件，并通知运营负责人。这是一个“当 X 就做 Y”的活，教科书式的自动化。"
+    },
+    {
+      "v": "n",
+      "t": "再看四楼的 AIP。智能体把承包商的巡检备注和照片，整理成结构化的发现，挂到线段上。风暴期间，它们根据实时的停电对象，起草给客户和监管机构的通报。"
+    },
+    {
+      "v": "n",
+      "t": "风暴应用里有一个助手，能回答这样的问题：十四号线路上哪些关键设施还在停电？班组什么时候到？它读的是规划人员看到的同一批对象，权限也一样。"
+    },
+    {
+      "v": "n",
+      "t": "停一下，回答。在这个方案里，该由谁把线段状态改成“已修剪”：模型、地图，还是一个动作？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "一个动作，比如“完成工单”，由人来提交。模型只负责打分，地图只负责展示。"
+    },
+    {
+      "v": "n",
+      "t": "反馈闭环就是这样合上的。每一次完成的修剪、每一次仍然发生的停电，都记录在对象上。"
+    },
+    {
+      "v": "n",
+      "t": "到下一季，这些决策和结果就成了下一个风险模型的标注数据，再提交到同一个建模目标。模型从班组真实做过的事情里学习。"
+    },
+    {
+      "v": "n",
+      "t": "Valley Power 得到了什么？修剪预算花在最可能引发停电的线段上，还能给监管机构拿出证据。风暴前班组就位，恢复供电更快。"
+    },
+    {
+      "v": "n",
+      "t": "植被管理、运营和客户沟通共用一张地图。预计恢复时间也更快、更准。"
+    },
+    {
+      "v": "n",
+      "t": "别的平台呢？Databricks 很擅长处理大规模影像和地理空间数据，也是训练风险模型的好地方。难点在于：带动作的交互式运营地图、工单创建和风暴工作流，需要另找一个 GIS 工具或定制应用。"
+    },
+    {
+      "v": "n",
+      "t": "UiPath 可以根据审批好的清单自动建工单，把停电更新抄送到通知工具里。但它不提供地理空间风险分析，也没有规划视图。"
+    },
+    {
+      "v": "n",
+      "t": "Esri ArcGIS 这类 GIS 平台擅长制图，经常和 Foundry 连在一起用。Power BI 能显示地图，但跑不了调度工作流。"
+    },
+    {
+      "v": "n",
+      "t": "第三件事的要点是：模型负责排序，地图负责展示，人通过动作做决定。"
+    },
+    {
+      "chime": true
+    },
+    {
+      "v": "n",
+      "t": "回顾环节。第一题。"
+    },
+    {
+      "v": "n",
+      "t": "每条线段的风险分从哪里来？又是怎样落到 Span 对象上的？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "来自一个通过建模目标发布的风险模型。批量部署按计划给每条线段打分，把分数写成一个属性。"
+    },
+    {
+      "v": "n",
+      "t": "第二题。高风险线路上空的预报阵风超过了阈值。是哪个应用创建风暴事件、通知负责人？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "Automate。一个基于预报数据的条件，加两个效果：一个创建风暴事件的动作，和一条通知。"
+    },
+    {
+      "v": "n",
+      "t": "第三题，来自第三部分。一位规划人员能看到她辖区里的每一条线段。这是否意味着她能给所有线段创建修剪工单？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "不一定。能不能看，由数据权限和策略决定。能不能改，由动作自己的权限和提交条件决定。"
+    },
+    {
+      "v": "n",
+      "t": "第四题，来自第五部分。风暴助手起草了一份给监管机构的通报。"
+    },
+    {
+      "v": "n",
+      "t": "行级安全限制了它能读到的内容。那它的输出就一定可以直接发出去吗？"
+    },
+    {
+      "pause": 6
+    },
+    {
+      "v": "n",
+      "t": "不能。读取时的管控管不到生成的内容。要由人审阅草稿，敏感输出还要单独保护，比如加上标记。"
+    },
+    {
+      "v": "n",
+      "t": "现在回到开头的问题。修剪队一年到头都很忙，可树木仍是停电的头号原因。"
+    },
+    {
+      "v": "n",
+      "t": "因为计划按日历排，修剪队在修低风险线段，高风险的反而在排队。风险模型按树木致停电的概率给每条线段排序，修剪预算跟着排序走。"
+    },
+    {
+      "v": "n",
+      "t": "三个要点再说一遍。问“哪些线段接下来会出事”，而不是“每段线上次什么时候修的”，再把数据整理成模型能回答这个问题的样子。"
+    },
+    {
+      "v": "n",
+      "t": "一个问题，一个建模目标：每个候选参加同一场考试，胜出者以后可以零停机地被替换。模型负责排序，地图负责展示，人通过动作做决定。"
+    },
+    {
+      "v": "n",
+      "t": "这个方案的流程图在网站的电网用例页上。下一章：模型实验，边听边讲。"
+    }
+  ]
+}
