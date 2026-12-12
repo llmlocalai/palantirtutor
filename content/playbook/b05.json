@@ -1,0 +1,1624 @@
+{
+  "id": "b05",
+  "order": 5,
+  "title": {
+    "en": "Building the application people use",
+    "zh": "构建人们真正会用的应用"
+  },
+  "summary": {
+    "en": "Design every app around one decision, reuse four proven Workshop patterns, wire variables and events cleanly, climb the custom-code ladder only when forced, wrap it in Carbon, and treat speed as a feature.",
+    "zh": "围绕一个决策设计每个应用，复用四种成熟的 Workshop 模式，干净地连接变量和事件，只有在不得不时才沿自定义代码的梯子往上爬，用 Carbon 包装，并把速度当作一项功能。"
+  },
+  "minutes": 35,
+  "objectives": [
+    {
+      "en": "Write a one-page decision brief and turn it into a Workshop layout.",
+      "zh": "写出一页纸决策简报，并把它转化为 Workshop 布局。"
+    },
+    {
+      "en": "Choose between the inbox, common operating picture, detail page and wizard patterns.",
+      "zh": "在收件箱、通用作战态势图、详情页和向导四种模式之间做出选择。"
+    },
+    {
+      "en": "Wire variables, events and Actions so a module stays maintainable.",
+      "zh": "连接变量、事件和 Actions，让模块保持可维护。"
+    },
+    {
+      "en": "Decide when to use a custom widget or an OSDK React app instead of native Workshop.",
+      "zh": "判断何时使用自定义组件或 OSDK React 应用，而不是原生 Workshop。"
+    },
+    {
+      "en": "Package the app for its audience with Carbon and place Quiver and Contour correctly.",
+      "zh": "用 Carbon 为目标用户打包应用，并正确定位 Quiver 和 Contour。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-one-decision",
+      "heading": {
+        "en": "Start from one decision, not one dataset",
+        "zh": "从一个决策出发，而不是从一个数据集出发"
+      },
+      "body": {
+        "en": "Most failed applications fail before the first widget is placed. The builder opens Workshop, picks the biggest object type, adds a table and five charts, and calls it a dashboard. Users look at it once, nod, and go back to their spreadsheet. Nothing in that screen helped them **decide** anything.\n\nPalantir's own guidance points the other way. Workshop's building block is the **object layer**: every widget reads from the Ontology, and **Actions** provide writeback. The docs describe inboxes and Common Operational Pictures as typical patterns, and the Workshop pitfalls in this tutor say it bluntly: design the decision and writeback first, charts second. The application is a **decision surface**, not a window onto data.\n\n**The one-page decision brief (practice advice).** Before you open Workshop, write five lines:\n\n1. **Who** decides? One named role, for example \"maintenance planner, north depot\".\n2. **What** decision, how often? \"Which open work orders get a crew today\", 40 times a day.\n3. **What do they need to see** to decide well? The work order, the asset's recent faults, crew availability, parts on hand.\n4. **What do they do** when they decide? Assign a crew, defer with a reason, or escalate. Each of these becomes an **Action type**.\n5. **What happens next?** A notification to the crew, an update to the ERP through a webhook side effect, a metric that moves.\n\nLines 3 and 4 are your screen. Line 3 becomes widgets bound to object sets; line 4 becomes buttons that submit Actions. If a widget does not serve line 3 or 4, it does not belong on the first version.\n\n**Why this works.** A decision has a natural shape: a queue of things to decide on, the context for one of them, and the verbs available. That shape maps directly onto Workshop's primitives, so the app almost designs itself. It also gives you a success metric for free: decisions captured in the system, time from item arriving to item decided, share of decisions overridden later.\n\n**One user, one week.** The forward-deployed habit is to build the thinnest version that a real user can use for real decisions within days, sit next to them while they use it, and change it that afternoon. A Workshop module is cheap to change, which is exactly why you should resist polishing it before anyone has touched it.\n\n**Compared with BI tools.** Power BI or Tableau start from a dataset and ask \"what should we show?\". A Palantir application starts from a decision and asks \"what must the user see and do?\". Read-only insight is still useful, but it belongs in Quiver or Contour, embedded where it helps the decision, not as the whole app.",
+        "zh": "大多数失败的应用，在放下第一个组件之前就已经失败了。构建者打开 Workshop，选中最大的那个对象类型，加一张表、五张图，然后称之为“仪表板”。用户看了一眼，点点头，又回到了自己的电子表格。那个界面里没有任何东西帮助他们**做出决策**。\n\nPalantir 自己的指导方向恰恰相反。Workshop 的基本构件是**对象层**：每个组件都从 Ontology 读取数据，**Actions** 负责写回。文档把收件箱和通用作战态势图（COP）列为典型模式，本教程中 Workshop 的常见误区也说得很直接：先设计决策和写回，再考虑图表。应用是一个**决策界面**，而不是一扇看数据的窗户。\n\n**一页纸决策简报（实践建议）。** 打开 Workshop 之前，先写下五行：\n\n1. **谁**来决策？一个具体角色，例如“北区车辆段的维修计划员”。\n2. **什么**决策、多频繁？“今天哪些未完成工单分配给班组”，每天 40 次。\n3. **需要看到什么**才能做好决策？工单本身、资产最近的故障、班组可用情况、现有备件。\n4. 决策时**做什么**？分配班组、填写原因后推迟，或上报。每一项都会变成一个**动作类型（Action type）**。\n5. **接下来发生什么**？通知班组，通过 webhook 副作用更新 ERP，某个指标发生变化。\n\n第 3 行和第 4 行就是你的界面。第 3 行变成绑定对象集的组件；第 4 行变成提交 Action 的按钮。如果某个组件既不服务第 3 行也不服务第 4 行，它就不该出现在第一个版本里。\n\n**为什么有效。** 决策天然有一个形状：一个待决事项队列、其中某一项的上下文、以及可用的动作。这个形状直接映射到 Workshop 的基本元素上，应用几乎会自己设计出来。它还顺带给了你成功指标：系统中记录的决策数、从事项到达到做出决策的时间、事后被推翻的决策比例。\n\n**一个用户，一周时间。** 前线部署工程师的习惯是：构建一个真实用户在几天内就能用来做真实决策的最薄版本，坐在他们身边看他们使用，当天下午就修改。Workshop 模块的修改成本很低，正因如此，在任何人碰过它之前，你更应该忍住不去打磨。\n\n**与 BI 工具对比。** Power BI 或 Tableau 从数据集出发，问“我们应该展示什么？”。Palantir 应用从决策出发，问“用户必须看到什么、做什么？”。只读洞察依然有用，但它应该放在 Quiver 或 Contour 里，嵌入到对决策有帮助的位置，而不是成为整个应用。"
+      }
+    },
+    {
+      "id": "s-patterns",
+      "heading": {
+        "en": "Four patterns that cover most operational apps",
+        "zh": "覆盖大多数运营应用的四种模式"
+      },
+      "image": "foundry/workshop/example-applications-example-inbox.png",
+      "caption": {
+        "en": "The Flight Alerts inbox from Palantir's Workshop examples: filters on the left, a prioritized object table, and buttons that submit Actions.",
+        "zh": "Palantir Workshop 示例中的航班告警收件箱：左侧是筛选器，中间是按优先级排列的对象表，按钮用来提交 Actions。"
+      },
+      "body": {
+        "en": "You rarely need to invent an application layout. Palantir's **Workshop Design Hub**, a Marketplace product of example modules, names the recurring shapes: Alert Inbox, Guided Creation Form, Metrics Dashboard, Common Operating Picture, a visual exploration app and an illustrations app. The Workshop home page also offers ready templates for an inbox, a map and a metrics app built from your own object type. Four of these shapes carry most operational work.\n\n**1. Inbox (triage).** In the screenshot below you can see the canonical example: a list of Flight Alerts to review, filters to narrow and prioritize them, a detailed view of the selected alert, and configured Action types to decide on each one. The docs list the core widgets as the Prominent Terms Filter, Filter List, Object Table and Button Group, with **state saving** so users keep and share their preferred views. Use an inbox whenever work arrives as a stream of items that each need a decision: alerts, claims, exceptions, requests.\n\n**2. Common Operating Picture (COP).** Senior leaders need to see how the critical parts of the organization are doing right now. A COP combines a Map, Metric Cards, XY charts and an Object Table. Its decision is usually \"where do I send attention or resources?\", so give it a drill-down into the inbox or the detail page, not just pretty tiles.\n\n**3. Detail page.** One object, all its context: properties, linked objects, history, related analyses, and the Actions you can take on it. In Palantir this is usually an **Object View** (next section), reused across every app rather than rebuilt.\n\n**4. Wizard (guided creation).** When users create something complex, such as a new inspection report or a change request, split the input into manageable steps. The Design Hub's Guided Creation Form exists to decrease user error and cognitive load. Each step collects parameters; the final step submits one Action, so validation lives in **submission criteria**, not in the layout.\n\n**How to choose (practice advice):**\n\n- Items arrive and each needs a verdict → **inbox**.\n- A leader needs situational awareness across places or units → **COP**.\n- People keep asking \"tell me everything about X\" → **detail page / Object View**.\n- People create records with many fields and rules → **wizard**.\n\nMost real products combine them: a COP whose map click opens an inbox filtered to that region, whose row click opens the Object View panel, whose button opens a wizard in an overlay. Build them as separate pages or modules and connect them with events, so each pattern stays simple and testable.",
+        "zh": "你很少需要自己发明应用布局。Palantir 的 **Workshop Design Hub** 是一个包含示例模块的 Marketplace 产品，它给常见形态起了名字：告警收件箱（Alert Inbox）、引导式创建表单（Guided Creation Form）、指标仪表板（Metrics Dashboard）、通用作战态势图（Common Operating Picture）、一个可视化探索应用和一个插画应用。Workshop 首页还提供现成模板，可以用你自己的对象类型生成收件箱、地图和指标应用。其中四种形态承担了大部分运营工作。\n\n**1. 收件箱（分诊）。** 下面的截图展示了经典示例：一份待审阅的航班告警（Flight Alerts）列表、用来缩小范围和排定优先级的筛选器、所选告警的详细视图，以及对每条告警做决定的已配置动作类型。文档列出的核心组件是 Prominent Terms Filter、Filter List、Object Table 和 Button Group，并启用了**状态保存（state saving）**，让用户保留并分享自己偏好的视图。只要工作以“一条条需要裁决的事项”形式到达，就用收件箱：告警、索赔、异常、申请。\n\n**2. 通用作战态势图（COP）。** 高层领导需要实时了解组织关键部分的运转情况。COP 组合了 Map、Metric Card、XY 图表和 Object Table。它对应的决策通常是“我该把注意力或资源投向哪里？”，所以要给它提供下钻到收件箱或详情页的路径，而不只是好看的磁贴。\n\n**3. 详情页。** 一个对象的全部上下文：属性、关联对象、历史、相关分析，以及可以对它执行的 Actions。在 Palantir 中这通常是一个 **Object View**（见下一节），在所有应用中复用，而不是每次重建。\n\n**4. 向导（引导式创建）。** 当用户要创建复杂的东西，比如新的检查报告或变更申请时，把输入拆成可管理的步骤。Design Hub 的 Guided Creation Form 就是为了减少用户错误和认知负担而存在的。每一步收集参数；最后一步提交一个 Action，因此校验逻辑放在**提交条件**里，而不是放在布局里。\n\n**如何选择（实践建议）：**\n\n- 事项不断到达、每项都要裁决 → **收件箱**。\n- 领导需要跨地点或单位的态势感知 → **COP**。\n- 人们总在问“把 X 的一切告诉我” → **详情页 / Object View**。\n- 人们要创建字段多、规则多的记录 → **向导**。\n\n大多数真实产品会组合使用：COP 上点击地图，打开按该区域筛选的收件箱；点击某一行，打开 Object View 面板；点击按钮，在浮层中打开向导。把它们做成独立的页面或模块，再用事件连接起来，这样每种模式都保持简单、可测试。"
+      }
+    },
+    {
+      "id": "s-wiring",
+      "heading": {
+        "en": "Variables and events: wiring a module that stays maintainable",
+        "zh": "变量与事件：搭建一个可维护的模块"
+      },
+      "body": {
+        "en": "Workshop works by binding widgets to **variables** and wiring them together with **events**. Variables are typed values such as object sets, filters, strings, dates or structs that carry state between widgets. Events are behaviours triggered by user interaction: navigate to a page, open an overlay, refresh data. Nothing is hard-coded to a dataset; everything flows through Ontology object sets.\n\n**The inbox wiring, step by step.**\n\n1. A **Filter List** outputs an object set filter variable, for example \"status = Open, region = North\".\n2. An **object set variable** combines the base set (\"all Work Orders\") with that filter.\n3. An **Object Table** reads the filtered set and outputs a **selected object** variable.\n4. A property list, chart or embedded Object View panel takes the selected object as input.\n5. A **Button Group** runs an Action on the selected object; after submission, an event refreshes the table so the decided item drops out of the queue.\n\nThat is the whole skeleton of a triage app. Everything else is refinement.\n\n**Rules that keep modules maintainable (practice advice).**\n\n- **Name variables like code.** \"selectedWorkOrder\", \"openOrdersInRegion\", not \"Object set 7\". A module with forty unnamed variables is unmaintainable by anyone but its author, and eventually not even by them.\n- **One source of truth per concept.** If three widgets need \"open orders in the north\", define that object set once and reuse it. Duplicated filters drift apart.\n- **Push logic down.** The Workshop pitfalls warn against heavy logic in dozens of chained variables. When a calculation needs more than a simple filter or aggregation, write a **Function**: it can be unit-tested with stub objects, versioned, and reused by other apps, Actions and AIP Logic. Use **derived properties** for runtime values computed from linked objects and aggregations.\n- **Writes go through Actions only.** A Button Group or Inline Action Form submits an Action type with parameters, submission criteria and side effects. Never imitate a write with clever variable tricks; Actions are what make the change governed, audited and visible everywhere.\n- **Design empty and error states.** What does the inbox show when nothing is open, or when the user has no access to a region? Test it as a restricted user.\n\n**Cross-app wiring.** Workshop also connects outwards through drag and drop, the App Pairing widget and Commands, and it can embed Quiver dashboards, Notepad documents, other Workshop modules, or a Slate or Developer Console app via the Iframe widget. Embed sparingly: every embedded application adds load time and a dependency you now have to keep working.\n\n**Analogy.** Variables are the wires behind the wall, events are the light switches. A good electrician labels every wire and keeps the switches where people expect them. The person flicking the switch should never have to think about the wiring.",
+        "zh": "Workshop 的工作方式是把组件绑定到**变量**上，再用**事件**把它们连起来。变量是有类型的值，例如对象集、筛选条件、字符串、日期或结构体，用来在组件之间传递状态。事件是由用户交互触发的行为：跳转页面、打开浮层、刷新数据。没有任何东西被硬编码到某个数据集上，一切都通过 Ontology 对象集流动。\n\n**收件箱的连线，一步一步来。**\n\n1. **Filter List** 输出一个对象集筛选变量，例如“状态 = 未完成，区域 = 北区”。\n2. 一个**对象集变量**把基础集合（“所有工单”）与该筛选条件组合起来。\n3. **Object Table** 读取筛选后的集合，并输出一个**所选对象**变量。\n4. 属性列表、图表或嵌入的 Object View 面板以所选对象为输入。\n5. **Button Group** 对所选对象运行一个 Action；提交后，一个事件刷新表格，已决定的事项就从队列中消失。\n\n这就是分诊应用的完整骨架。其余一切都是细化。\n\n**让模块保持可维护的规则（实践建议）。**\n\n- **像写代码一样给变量命名。** 用 “selectedWorkOrder”、“openOrdersInRegion”，而不是“Object set 7”。一个有四十个未命名变量的模块，除了作者谁都维护不了，最后连作者自己也不行。\n- **每个概念只有一个事实来源。** 如果三个组件都需要“北区未完成工单”，就把这个对象集定义一次并复用。重复的筛选条件迟早会不一致。\n- **把逻辑下沉。** Workshop 的常见误区提醒不要在几十个串联变量里堆复杂逻辑。当计算超出简单筛选或聚合时，就写一个**函数（Function）**：它可以用桩对象做单元测试、有版本，还能被其他应用、Actions 和 AIP Logic 复用。对基于关联对象和聚合的运行时数值，使用**派生属性**。\n- **写入只走 Actions。** Button Group 或 Inline Action Form 提交一个带参数、提交条件和副作用的动作类型。永远不要用巧妙的变量技巧模拟写入；正是 Actions 让变更受治理、可审计，并在所有地方可见。\n- **设计空状态和错误状态。** 没有未完成事项时收件箱显示什么？用户无权访问某个区域时又显示什么？用受限用户身份测试一遍。\n\n**跨应用连线。** Workshop 还可以通过拖放、App Pairing 组件和 Commands 向外连接，并能嵌入 Quiver 仪表板、Notepad 文档、其他 Workshop 模块，或通过 Iframe 组件嵌入 Slate 或 Developer Console 应用。要克制地嵌入：每个嵌入的应用都会增加加载时间，以及一个你必须持续维护的依赖。\n\n**类比。** 变量是墙里的电线，事件是电灯开关。好电工会给每根电线贴标签，把开关装在人们预期的位置。按开关的人永远不需要考虑电线怎么走。"
+      }
+    },
+    {
+      "id": "s-object-views",
+      "heading": {
+        "en": "The detail page: build it once as an Object View",
+        "zh": "详情页：用 Object View 只构建一次"
+      },
+      "image": "foundry/object-views/overview-full-object-view.png",
+      "caption": {
+        "en": "A configured full Object View for a Patient: properties, linked objects and actions gathered on one reusable page.",
+        "zh": "一个为 Patient（患者）配置的完整 Object View：属性、关联对象和动作汇集在一个可复用的页面上。"
+      },
+      "body": {
+        "en": "Every operational product eventually needs a page that answers \"tell me everything about this one thing\". The tempting approach is to build that page inside each Workshop module. The better approach is to build it once, as an **Object View**, and reuse it everywhere.\n\n**What the platform gives you.** Every object type gets a **standard Object View** with no configuration, showing properties and links based on the object type's setup. When a workflow needs more, you create a **configured Object View**, which is itself built in Workshop, so you can add tabs, linked-object components, charts, embedded files and action buttons. Once configured, it becomes the default, but users can always switch back to the standard view. Both come in two form factors: a **full** view for deep dives and a **panel** view designed to be embedded in other applications.\n\nIn the screenshot below you can see a configured full Object View for a Patient: the key facts at the top, linked records grouped below, and the actions a clinician can take, all on one page that any app can open.\n\n**Why reuse matters.** Business users meet Object Views constantly: clicking an object in Object Explorer, a Workshop table, a map or a search result opens its view. If you configure the view once, every one of those entry points shows the same, curated context. If you rebuild the page in each app, you get five slightly different versions, each with its own bugs, and every change to the object type means five edits.\n\n**Design guidance (practice advice).**\n\n- **Panel first, then full.** The panel is what appears next to an inbox or on a map. Ask the user which four or five facts they need to decide without leaving the queue, and put only those in the panel. The docs' pitfall is \"cramming the panel view\".\n- **Put the verbs on the object.** Action buttons on the Object View mean every app that opens it can act on it. An \"Escalate\" action defined once works from the inbox, the map and search.\n- **Show the history.** Users trust a recommendation more when they can see the last five decisions on the same asset. Linked objects such as previous work orders are cheap to add and high in value.\n- **Version and branch it.** Configured views have versions, can be developed on branches and packaged in Marketplace products, so treat them like the rest of your product, not a side artefact.\n\n**Compared with other tools.** In Salesforce or ServiceNow, the record page plays the same role, and good admins also configure it once. The difference in Palantir is that the page is driven by the Ontology, so links, permissions and formatting come from the object model rather than from per-page configuration.",
+        "zh": "每个运营产品最终都需要一个回答“把这个东西的一切告诉我”的页面。诱人的做法是在每个 Workshop 模块里都构建一遍这个页面。更好的做法是把它作为一个 **Object View** 只构建一次，然后在所有地方复用。\n\n**平台提供了什么。** 每个对象类型都自带一个**标准 Object View**，无需配置，按照对象类型的设置展示属性和链接。当某个工作流需要更多内容时，你可以创建一个**已配置 Object View**，它本身就是用 Workshop 构建的，因此可以添加标签页、关联对象组件、图表、嵌入文件和动作按钮。配置完成后它会成为默认视图，但用户随时可以切回标准视图。两者都有两种形态：用于深入查看的**完整（full）**视图，以及专为嵌入其他应用设计的**面板（panel）**视图。\n\n在下面的截图中，你可以看到一个为 Patient（患者）配置的完整 Object View：关键信息位于顶部，关联记录分组排列在下方，临床人员可以执行的动作也在这里，全部集中在任何应用都能打开的同一个页面上。\n\n**复用为什么重要。** 业务用户无时无刻不在使用 Object View：在 Object Explorer、Workshop 表格、地图或搜索结果中点击一个对象，就会打开它的视图。如果只配置一次，所有这些入口都会显示同样的、精心整理的上下文。如果在每个应用里重建页面，你就会得到五个略有不同的版本，各有各的缺陷，对象类型每改一次就要改五个地方。\n\n**设计指导（实践建议）。**\n\n- **先面板，后完整视图。** 面板是出现在收件箱旁边或地图上的那部分。问用户：不离开队列就能做决定，需要哪四五个事实？面板里只放这些。文档中列出的误区就是“把面板塞得太满”。\n- **把动词放在对象上。** Object View 上的动作按钮意味着任何打开它的应用都能对它采取行动。一个只定义一次的“上报”动作，可以在收件箱、地图和搜索中使用。\n- **展示历史。** 当用户能看到同一资产最近五次决策时，他们会更信任推荐。像历史工单这样的关联对象，添加成本低，价值高。\n- **为它做版本和分支。** 已配置视图有版本，可以在分支上开发，也可以打包进 Marketplace 产品，所以要像对待产品的其他部分一样对待它，而不是把它当成附属品。\n\n**与其他工具对比。** 在 Salesforce 或 ServiceNow 中，记录页面扮演同样的角色，好的管理员也会只配置一次。Palantir 的不同之处在于页面由 Ontology 驱动，所以链接、权限和格式来自对象模型，而不是来自逐页配置。"
+      }
+    },
+    {
+      "id": "s-escape-hatches",
+      "heading": {
+        "en": "When to leave low-code: the escape-hatch ladder",
+        "zh": "何时离开低代码：逃生梯"
+      },
+      "image": "foundry/custom-widgets/workshop-custom-widgets.png",
+      "caption": {
+        "en": "Embedding a custom widget in Workshop: the custom code fills one box, while Workshop keeps layout, state and Actions.",
+        "zh": "在 Workshop 中嵌入自定义组件：自定义代码只占据一个区域，布局、状态和 Actions 仍由 Workshop 管理。"
+      },
+      "body": {
+        "en": "Sooner or later someone asks for something Workshop does not do out of the box: a candlestick chart, a signature pad, a flight-plan view, a public-facing portal. The worst response is to abandon Workshop and rewrite the whole product as a custom app. The best response is to climb a ladder one rung at a time and stop at the lowest rung that works.\n\n**The ladder (practice advice, built on documented options):**\n\n1. **Native widgets.** Workshop has 60+ widgets, including Gantt, Map, pivot tables and the **Vega Chart** widget, which already covers many custom chart needs. Check the catalogue first.\n2. **Custom widget inside Workshop.** Write just the missing piece as a **widget set**, publish it to the Widget Registry, and embed it with the Custom widget widget. In the screenshot below you can see one being selected in the Workshop editor. The contract is clear: Workshop owns state and layout, your code owns rendering inside its box, and **parameters** (bound to Workshop variables) and **events** are the only doors between them. Widgets run sandboxed and can use the OSDK to read Ontology data.\n3. **Embed another app** with the Iframe widget (a Slate app, a Developer Console app or a URL) when a separate tool already exists.\n4. **OSDK React application.** When you need pixel-perfect custom UI, a public-facing or external-user experience, or an app that lives outside Foundry, build a React app on the **Ontology SDK**. Developer Console registers the application, its OAuth client and the Ontology resources it may use, then generates a typed SDK scoped to that subset. The app loads objects, applies Actions and calls Functions with the end user's permissions, and can be hosted on a Foundry subdomain.\n\n**Pilot as an accelerator, not a rung.** Pilot generates Ontology entities, React code and seed data from a prompt, for either a standalone OSDK app or a custom widget, and guides deployment through Global Branching proposals, Developer Console and CI checks. It speeds up rungs 2 and 4; it does not remove the need to review the code, the Ontology proposal and permissions before release.\n\n**The non-negotiable rule.** Whatever rung you stand on, **business rules stay in the Ontology**: validation in submission criteria, edits in Action types, calculations in Functions. The custom widget pitfalls warn against putting writeback logic in widget code; the OSDK pitfalls warn against re-implementing validation and permissions in the frontend. If the rules live in the Ontology, your Workshop app, your React app and your AI agents all enforce the same thing.\n\n**The cost question.** The p12 lesson quotes the docs: a requirement for a very specific chart and form might need significant custom work, while functionally equivalent visualizations and Actions in Workshop might cost about a tenth of the front-end effort. Meet the functional requirement, not the literal mock-up, and climb only when a real user need forces you to.",
+        "zh": "迟早会有人提出 Workshop 开箱即用做不到的需求：K 线图、签名板、飞行计划视图、对外的门户网站。最糟的应对是放弃 Workshop，把整个产品重写成自定义应用。最好的应对是一级一级往上爬梯子，在能解决问题的最低一级停下。\n\n**这把梯子（实践建议，基于文档中的选项）：**\n\n1. **原生组件。** Workshop 有 60 多个组件，包括 Gantt、Map、透视表，以及 **Vega Chart** 组件，后者已能满足许多自定义图表需求。先查组件目录。\n2. **Workshop 内的自定义组件。** 只把缺失的那一块写成一个**组件集（widget set）**，发布到 Widget Registry，再用 Custom widget 组件嵌入。下面的截图展示了在 Workshop 编辑器中选择自定义组件的过程。契约很清晰：Workshop 负责状态和布局，你的代码负责自己区域内的渲染，**参数**（绑定到 Workshop 变量）和**事件**是两者之间仅有的通道。组件在沙箱中运行，可以使用 OSDK 读取 Ontology 数据。\n3. 当已经存在一个独立工具时，用 Iframe 组件**嵌入其他应用**（Slate 应用、Developer Console 应用或某个 URL）。\n4. **OSDK React 应用。** 当你需要像素级的自定义界面、面向公众或外部用户的体验，或者一个位于 Foundry 之外的应用时，就基于 **Ontology SDK** 构建 React 应用。Developer Console 注册应用、它的 OAuth 客户端以及它可以使用的 Ontology 资源，然后生成一个限定在这些资源范围内的类型化 SDK。应用以最终用户的权限加载对象、应用 Actions、调用函数，并可托管在 Foundry 子域名上。\n\n**Pilot 是加速器，而不是一级梯子。** Pilot 根据提示词生成 Ontology 实体、React 代码和种子数据，可以生成独立的 OSDK 应用或自定义组件，并通过 Global Branching 提案、Developer Console 和 CI 检查引导部署。它加快了第 2 级和第 4 级的速度，但并不能免去发布前审查代码、Ontology 提案和权限的必要。\n\n**不可妥协的规则。** 无论你站在哪一级，**业务规则都留在 Ontology 中**：校验放在提交条件里，编辑放在动作类型里，计算放在函数里。自定义组件的常见误区提醒不要把写回逻辑放进组件代码；OSDK 的常见误区提醒不要在前端重新实现校验和权限。只要规则在 Ontology 里，你的 Workshop 应用、React 应用和 AI 智能体执行的就是同一套规则。\n\n**成本问题。** p12 课程引用了文档的说法：一个非常具体的图表和表单需求可能需要大量自定义工作，而在 Workshop 中实现功能等价的可视化和 Actions，前端工作量可能只有大约十分之一。满足功能需求，而不是照搬原型图，只有当真实用户需求逼你时才往上爬。"
+      }
+    },
+    {
+      "id": "s-carbon-analysis",
+      "heading": {
+        "en": "Around the app: Carbon workspaces, Quiver and Contour",
+        "zh": "应用的外围：Carbon 工作空间、Quiver 与 Contour"
+      },
+      "image": "foundry/carbon/getting-started-end-state.png",
+      "caption": {
+        "en": "A finished Aviation workspace in Carbon: one focused home for a user group, bundling several modules.",
+        "zh": "Carbon 中一个完成的航空工作区：为一个用户群体打造的专注入口，汇集了多个模块。"
+      },
+      "body": {
+        "en": "A product is more than one Workshop module. Users need one place to start, and analysts need to ask questions the app was not designed for. Three apps fill those gaps.\n\n**Carbon: the front door.** Carbon configures **workspaces** for specific user groups: a customised landing page, a set of modules (Workshop modules, Quiver analyses and other resources, plus the Actions users need) and permissions on who may use it. Administrators can hide the complexity of the wider platform and restrict navigation outside the workspace. In the screenshot below you can see a finished Aviation workspace: the user lands on a home page made for their role and moves between modules without ever seeing the platform's full application list.\n\nPractice advice for Carbon:\n\n- **One workspace per user profile.** \"Line technicians\" and \"Maintenance planners\" need different homes. One giant workspace for everyone recreates the clutter you were trying to remove.\n- **Carbon is not security.** Hiding an app is not restricting data. Enforce access with Projects, Markings and Ontology permissions, then use Carbon for focus.\n- **Promote it.** Promote the workspace in the Applications Portal so users can find it, and package it with Marketplace when the product moves between environments.\n\n**Quiver: analysis on objects.** Quiver analyses Ontology objects, their links and time series. Users search around from an object set to linked objects instead of writing joins, plot sensor data, parameterize views and publish **dashboards that embed in Workshop**. Use it for the questions next to the decision: \"is this pump's vibration trending up?\", shown in the detail page. Quiver can also trigger an Action, so an analytical conclusion is captured where others can act on it.\n\n**Contour: analysis on datasets.** Contour works top-down on tables through paths of boards, and does not need the data in the Ontology. The docs note it suits very large tables, giving examples such as joins on more than 100,000 objects or aggregations over more than 50,000 rows, where an Ontology-based tool may be slower or capped. Use it for exploratory and bulk analysis, and for building the evidence that tells you which decision to build an app around next.\n\n**The division of labour (practice advice).** Workshop is where decisions are made; Quiver is where object-level evidence is examined and embedded; Contour is where analysts explore large tables; Carbon is the door through which each audience enters. When an analysis in Contour becomes something people rely on every day, rebuild its logic as a pipeline or Function and surface it in the app, because a saved Contour dataset is not a production pipeline.",
+        "zh": "一个产品不只是一个 Workshop 模块。用户需要一个统一的起点，分析人员需要提出应用设计时没有预料到的问题。有三个应用填补这些空白。\n\n**Carbon：正门。** Carbon 为特定用户群体配置**工作区（workspace）**：一个定制的首页、一组模块（Workshop 模块、Quiver 分析和其他资源，以及用户需要的 Actions），以及谁可以使用它的权限。管理员可以隐藏整个平台的复杂性，并限制用户在工作区之外导航。在下面的截图中，你可以看到一个完成的航空（Aviation）工作区：用户进入的是为其角色打造的首页，在各模块之间切换，完全看不到平台完整的应用列表。\n\n关于 Carbon 的实践建议：\n\n- **每种用户画像一个工作区。** “一线技术员”和“维修计划员”需要不同的家。给所有人一个巨大的工作区，只会重新制造你想消除的混乱。\n- **Carbon 不是安全机制。** 隐藏应用不等于限制数据。用项目、Markings（标记）和 Ontology 权限来控制访问，再用 Carbon 帮用户聚焦。\n- **推广它。** 在 Applications Portal 中推广工作区，让用户能找到它；当产品在环境之间迁移时，用 Marketplace 打包。\n\n**Quiver：基于对象的分析。** Quiver 分析 Ontology 对象、它们的链接和时间序列。用户从一个对象集出发“环顾搜索（search around）”到关联对象，而不用写连接；绘制传感器数据，参数化视图，并发布**可以嵌入 Workshop 的仪表板**。用它来回答紧挨着决策的问题，比如“这台泵的振动是否在上升？”，并显示在详情页中。Quiver 还能触发 Action，让分析得出的结论被记录在其他人可以据此行动的地方。\n\n**Contour：基于数据集的分析。** Contour 通过一条条由“看板（board）”组成的路径，自上而下地处理表格，并且不需要数据进入 Ontology。文档指出它适合非常大的表，举的例子包括对超过 100,000 个对象做连接、对超过 50,000 行做聚合，这类情况下基于 Ontology 的工具可能更慢或有上限。用它做探索性和批量分析，并用来积累证据，告诉你下一个应该围绕哪个决策构建应用。\n\n**分工（实践建议）。** Workshop 是做决策的地方；Quiver 是检查对象级证据并嵌入应用的地方；Contour 是分析人员探索大表的地方；Carbon 是每类用户进入的大门。当 Contour 中的某个分析变成大家每天依赖的东西时，就把它的逻辑重建为管道或函数，并在应用中展示，因为保存下来的 Contour 数据集并不是生产管道。"
+      }
+    },
+    {
+      "id": "s-performance",
+      "heading": {
+        "en": "Performance and usability are features",
+        "zh": "性能与易用性本身就是功能"
+      },
+      "body": {
+        "en": "An operational app is used dozens of times a day. A screen that takes eight seconds to load costs a planner several minutes a day, and, worse, it teaches them to keep a spreadsheet open \"just in case\". Speed and clarity decide adoption more than any feature list.\n\n**Performance habits (practice advice; the platform gives you the tools, not fixed numbers).**\n\n- **Filter on the server, early.** Bind tables to object sets that are already filtered (\"open orders in my region\"), rather than loading everything and hiding rows. Workshop reads object sets from the Ontology, so a narrow set is cheaper everywhere downstream.\n- **Spend function-backed columns carefully.** Function-backed columns and derived properties are powerful, but each one is computed at runtime. If a value is needed by every app and changes only when data changes, compute it in the pipeline and store it as a property instead.\n- **Pre-compute heavy aggregations.** A chart that aggregates millions of rows on every page load belongs in a pipeline output or a Quiver dashboard designed for it. For very large tabular analysis, Contour is the documented fit.\n- **Embed only what users need.** The Workshop pitfalls note that embedding many other applications in one module can hurt performance. Prefer links or events that open another module on demand.\n- **Load what the decision needs first.** Put the queue and the key facts on the first page; push history, charts and attachments into tabs or overlays that load when opened.\n\n**Usability habits.**\n\n- **Name things the way users talk.** Display names and descriptions from the Ontology flow into every widget. \"Work Order\" beats \"wo_hdr\" everywhere at once.\n- **Make the next action obvious.** One primary button per decision; secondary actions in a menu. Disable buttons whose submission criteria will fail, and let the Action's own error messages explain why.\n- **Use state saving** so users keep their filters and share views, as the docs' inbox example does.\n- **Test as a real user.** Preview as an end user with restricted permissions, including empty queues and objects they may not see. Many \"bugs\" reported after launch are permission states nobody tried.\n- **Think about the device.** Workshop includes mobile widgets such as a QR Code Reader, Current Location Manager and Mobile Navigation Bar; a technician on a platform edge needs big buttons and few fields.\n\n**Measure it.** Add adoption and outcome metrics from day one: weekly active users in the target group, decisions captured per day, time from item arrival to decision. If the numbers do not move, the app is not yet solving the decision, however beautiful it looks.",
+        "zh": "运营应用每天要被使用几十次。一个加载需要八秒的界面，每天会耗掉计划员好几分钟；更糟的是，它会让用户养成“以防万一”开着电子表格的习惯。决定采用率的是速度和清晰度，而不是功能清单。\n\n**性能习惯（实践建议；平台给你的是工具，而不是固定数字）。**\n\n- **尽早在服务端筛选。** 把表格绑定到已经筛选过的对象集（“我所在区域的未完成工单”），而不是加载全部再隐藏行。Workshop 从 Ontology 读取对象集，所以集合越窄，下游的每一步都越省。\n- **谨慎使用函数支撑的列。** 函数支撑的列和派生属性很强大，但每一个都在运行时计算。如果某个值所有应用都需要，而且只在数据变化时才变化，就在管道中计算并存为属性。\n- **预先计算重量级聚合。** 每次加载页面都要聚合数百万行的图表，应该放在管道输出里，或放在为此设计的 Quiver 仪表板里。对于超大规模的表格分析，文档给出的合适工具是 Contour。\n- **只嵌入用户需要的东西。** Workshop 的常见误区指出，在一个模块中嵌入许多其他应用会影响性能。优先使用链接或事件，按需打开另一个模块。\n- **先加载决策需要的内容。** 把队列和关键事实放在第一页；把历史、图表和附件放进标签页或浮层，打开时再加载。\n\n**易用性习惯。**\n\n- **按用户的说法命名。** Ontology 中的显示名称和描述会流入每一个组件。“工单”比“wo_hdr”好，而且一次就能在所有地方生效。\n- **让下一步动作一目了然。** 每个决策一个主按钮；次要动作放进菜单。对提交条件必然失败的按钮做禁用处理，并让 Action 自身的错误信息解释原因。\n- **使用状态保存**，让用户保留筛选条件并分享视图，就像文档中的收件箱示例那样。\n- **以真实用户身份测试。** 以权限受限的最终用户身份预览，包括空队列和他们可能看不到的对象。上线后报告的许多“缺陷”，其实是没人试过的权限状态。\n- **考虑设备。** Workshop 包含 QR Code Reader、Current Location Manager 和 Mobile Navigation Bar 等移动端组件；站在站台边的技术员需要大按钮和少量字段。\n\n**度量它。** 从第一天起就加入采用率和结果指标：目标群体中的周活跃用户数、每天记录的决策数、从事项到达到做出决策的时间。如果这些数字不动，说明应用还没有解决这个决策，无论它看起来多漂亮。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "An operational app is a decision surface: a queue, the context for one item, and the verbs available.",
+      "zh": "运营应用是一个决策界面：一个队列、单个事项的上下文，以及可用的动作。"
+    },
+    {
+      "en": "Write the decision brief first: who, what decision, what they must see, what they do, what happens next.",
+      "zh": "先写决策简报：谁、什么决策、必须看到什么、要做什么、接下来发生什么。"
+    },
+    {
+      "en": "Inbox, common operating picture, detail page and wizard cover most operational apps; combine them with events.",
+      "zh": "收件箱、通用作战态势图、详情页和向导覆盖了大多数运营应用；用事件把它们组合起来。"
+    },
+    {
+      "en": "Writes always go through Action types; logic beyond simple filters belongs in Functions.",
+      "zh": "写入永远通过动作类型；超出简单筛选的逻辑应放在函数中。"
+    },
+    {
+      "en": "Build the detail page once as an Object View and reuse its panel everywhere.",
+      "zh": "把详情页作为 Object View 只构建一次，并在所有地方复用它的面板。"
+    },
+    {
+      "en": "Climb the ladder: native widget, custom widget, embed, then OSDK React; keep rules in the Ontology on every rung.",
+      "zh": "沿梯子往上爬：原生组件、自定义组件、嵌入、再到 OSDK React；每一级都把规则留在 Ontology 中。"
+    },
+    {
+      "en": "Carbon gives each audience a focused home, but security comes from Projects, Markings and Ontology permissions.",
+      "zh": "Carbon 为每类用户提供专注的入口，但安全来自项目、Markings 和 Ontology 权限。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Building a read-only dashboard and calling it an operational app. Fix: add the Actions that capture the decision before adding more charts.",
+      "zh": "构建一个只读仪表板就称之为运营应用。解决：在加更多图表之前，先加上记录决策的 Actions。"
+    },
+    {
+      "en": "Rebuilding the same object page in every module. Fix: configure one Object View and embed its panel.",
+      "zh": "在每个模块里重建同样的对象页面。解决：配置一个 Object View 并嵌入它的面板。"
+    },
+    {
+      "en": "Jumping to an OSDK React app for a requirement a native widget or custom widget could meet. Fix: climb the ladder one rung at a time.",
+      "zh": "为一个原生组件或自定义组件就能满足的需求直接上 OSDK React 应用。解决：一级一级往上爬。"
+    },
+    {
+      "en": "Hiding apps in Carbon and assuming the data is protected. Fix: enforce access with Projects, Markings and Ontology permissions.",
+      "zh": "在 Carbon 中隐藏应用，就以为数据受到了保护。解决：用项目、Markings 和 Ontology 权限来控制访问。"
+    },
+    {
+      "en": "Testing only as the builder with full access. Fix: preview as restricted end users, including empty and no-access states.",
+      "zh": "只以拥有全部权限的构建者身份测试。解决：以受限最终用户身份预览，包括空状态和无权限状态。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Which front end for which need?",
+        "zh": "什么需求用什么前端？"
+      },
+      "columns": [
+        {
+          "en": "Option",
+          "zh": "选项"
+        },
+        {
+          "en": "Use when",
+          "zh": "适用场景"
+        },
+        {
+          "en": "Who builds it",
+          "zh": "谁来构建"
+        },
+        {
+          "en": "Main cost",
+          "zh": "主要成本"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Workshop module",
+              "zh": "Workshop 模块"
+            },
+            {
+              "en": "Operational decisions on Ontology objects; the default",
+              "zh": "基于 Ontology 对象的运营决策；默认选择"
+            },
+            {
+              "en": "App builders, no frontend code",
+              "zh": "应用构建者，无需前端代码"
+            },
+            {
+              "en": "Discipline in naming and logic placement",
+              "zh": "在命名和逻辑放置上需要自律"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Configured Object View",
+              "zh": "已配置 Object View"
+            },
+            {
+              "en": "One object's full context, reused across apps",
+              "zh": "单个对象的完整上下文，跨应用复用"
+            },
+            {
+              "en": "App builders, in Workshop",
+              "zh": "应用构建者，在 Workshop 中"
+            },
+            {
+              "en": "Keeping the panel lean",
+              "zh": "保持面板精简"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Custom widget",
+              "zh": "自定义组件"
+            },
+            {
+              "en": "One missing visual or interaction inside Workshop",
+              "zh": "Workshop 中缺失的某个可视化或交互"
+            },
+            {
+              "en": "Frontend developers",
+              "zh": "前端开发者"
+            },
+            {
+              "en": "Versioned widget sets to maintain",
+              "zh": "需要维护有版本的组件集"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "OSDK React app",
+              "zh": "OSDK React 应用"
+            },
+            {
+              "en": "Pixel-perfect, external-facing or outside-Foundry experiences",
+              "zh": "像素级、面向外部或位于 Foundry 之外的体验"
+            },
+            {
+              "en": "Developers",
+              "zh": "开发者"
+            },
+            {
+              "en": "Full software lifecycle: code, CI, hosting, upgrades",
+              "zh": "完整软件生命周期：代码、CI、托管、升级"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Carbon workspace",
+              "zh": "Carbon 工作空间"
+            },
+            {
+              "en": "Giving one audience a focused home for several modules",
+              "zh": "为一类用户提供汇集多个模块的专注入口"
+            },
+            {
+              "en": "Builders or admins",
+              "zh": "构建者或管理员"
+            },
+            {
+              "en": "One workspace per profile to curate",
+              "zh": "每种画像一个工作区需要维护"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "The four core Workshop patterns",
+        "zh": "四种核心 Workshop 模式"
+      },
+      "columns": [
+        {
+          "en": "Pattern",
+          "zh": "模式"
+        },
+        {
+          "en": "User question",
+          "zh": "用户的问题"
+        },
+        {
+          "en": "Typical widgets",
+          "zh": "典型组件"
+        },
+        {
+          "en": "Typical Action",
+          "zh": "典型 Action"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Inbox",
+              "zh": "收件箱"
+            },
+            {
+              "en": "What needs my decision next?",
+              "zh": "接下来哪件事需要我决定？"
+            },
+            {
+              "en": "Filter List, Object Table, Button Group",
+              "zh": "Filter List、Object Table、Button Group"
+            },
+            {
+              "en": "Assign, resolve, defer",
+              "zh": "分配、解决、推迟"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Common operating picture",
+              "zh": "通用作战态势图"
+            },
+            {
+              "en": "Where should attention go right now?",
+              "zh": "现在注意力应该投向哪里？"
+            },
+            {
+              "en": "Map, Metric Card, XY chart, Object Table",
+              "zh": "Map、Metric Card、XY 图表、Object Table"
+            },
+            {
+              "en": "Escalate, reallocate",
+              "zh": "上报、重新分配"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Detail page",
+              "zh": "详情页"
+            },
+            {
+              "en": "What is everything about this one thing?",
+              "zh": "这个东西的全部情况是什么？"
+            },
+            {
+              "en": "Object View, linked objects, Quiver dashboard",
+              "zh": "Object View、关联对象、Quiver 仪表板"
+            },
+            {
+              "en": "Any Action on the object",
+              "zh": "针对该对象的任何 Action"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Wizard",
+              "zh": "向导"
+            },
+            {
+              "en": "How do I create this correctly?",
+              "zh": "我怎样正确地创建它？"
+            },
+            {
+              "en": "Pages or overlays, Inline Action Form",
+              "zh": "页面或浮层、Inline Action Form"
+            },
+            {
+              "en": "Create the record in one Action",
+              "zh": "用一个 Action 创建记录"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "An application built around one decision",
+      "zh": "围绕一个决策构建的应用"
+    },
+    "caption": {
+      "en": "Objects feed a queue, the user decides with context, an Action writes back, and follow-ups run automatically; Carbon is the front door.",
+      "zh": "对象进入队列，用户结合上下文做决策，Action 写回，后续动作自动执行；Carbon 是正门。"
+    },
+    "nodes": [
+      {
+        "id": "ont",
+        "label": {
+          "en": "Ontology objects",
+          "zh": "Ontology 对象"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Work orders, assets, crews",
+          "zh": "工单、资产、班组"
+        }
+      },
+      {
+        "id": "carbon",
+        "label": {
+          "en": "Carbon workspace",
+          "zh": "Carbon 工作空间"
+        },
+        "x": 380,
+        "y": 90,
+        "kind": "app",
+        "app": "carbon",
+        "note": {
+          "en": "Front door per audience",
+          "zh": "每类用户的正门"
+        }
+      },
+      {
+        "id": "inbox",
+        "label": {
+          "en": "Workshop inbox",
+          "zh": "Workshop 收件箱"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "workshop",
+        "note": {
+          "en": "Queue plus filters",
+          "zh": "队列与筛选"
+        }
+      },
+      {
+        "id": "ov",
+        "label": {
+          "en": "Object View panel",
+          "zh": "Object View 面板"
+        },
+        "x": 620,
+        "y": 200,
+        "kind": "app",
+        "app": "object-views"
+      },
+      {
+        "id": "quiver",
+        "label": {
+          "en": "Quiver dashboard",
+          "zh": "Quiver 仪表板"
+        },
+        "x": 620,
+        "y": 420,
+        "kind": "app",
+        "app": "quiver",
+        "note": {
+          "en": "Evidence next to the decision",
+          "zh": "紧挨决策的证据"
+        }
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Planner decides",
+          "zh": "计划员做决策"
+        },
+        "x": 860,
+        "y": 200,
+        "kind": "user"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Action type writes back",
+          "zh": "动作类型写回"
+        },
+        "x": 860,
+        "y": 340,
+        "kind": "decision",
+        "app": "action-types"
+      },
+      {
+        "id": "auto",
+        "label": {
+          "en": "Automate follow-up",
+          "zh": "Automate 后续动作"
+        },
+        "x": 860,
+        "y": 500,
+        "kind": "app",
+        "app": "automate"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ont",
+        "to": "inbox",
+        "label": {
+          "en": "object sets",
+          "zh": "对象集"
+        }
+      },
+      {
+        "from": "carbon",
+        "to": "inbox",
+        "label": {
+          "en": "opens",
+          "zh": "打开"
+        },
+        "dashed": true
+      },
+      {
+        "from": "inbox",
+        "to": "ov",
+        "label": {
+          "en": "selected object",
+          "zh": "所选对象"
+        }
+      },
+      {
+        "from": "inbox",
+        "to": "quiver",
+        "label": {
+          "en": "embeds",
+          "zh": "嵌入"
+        },
+        "dashed": true
+      },
+      {
+        "from": "ov",
+        "to": "user",
+        "label": {
+          "en": "context",
+          "zh": "上下文"
+        }
+      },
+      {
+        "from": "user",
+        "to": "act",
+        "label": {
+          "en": "submit",
+          "zh": "提交"
+        }
+      },
+      {
+        "from": "act",
+        "to": "ont",
+        "label": {
+          "en": "edits",
+          "zh": "编辑"
+        },
+        "dashed": true
+      },
+      {
+        "from": "act",
+        "to": "auto",
+        "label": {
+          "en": "triggers",
+          "zh": "触发"
+        }
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "ont"
+        ],
+        "text": {
+          "en": "Start from the Ontology: the objects the decision is about.",
+          "zh": "从 Ontology 出发：决策所涉及的对象。"
+        }
+      },
+      {
+        "nodes": [
+          "carbon",
+          "inbox"
+        ],
+        "text": {
+          "en": "Users enter through a Carbon workspace and land on the inbox of items to decide.",
+          "zh": "用户通过 Carbon 工作空间进入，落在待决事项的收件箱上。"
+        }
+      },
+      {
+        "nodes": [
+          "ov",
+          "quiver"
+        ],
+        "text": {
+          "en": "Selecting an item shows its Object View panel and the Quiver evidence next to it.",
+          "zh": "选中一个事项后，显示它的 Object View 面板和旁边的 Quiver 证据。"
+        }
+      },
+      {
+        "nodes": [
+          "user",
+          "act"
+        ],
+        "text": {
+          "en": "The user decides and submits an Action, which validates and writes back to the Ontology.",
+          "zh": "用户做出决定并提交 Action，Action 校验后写回 Ontology。"
+        }
+      },
+      {
+        "nodes": [
+          "auto"
+        ],
+        "text": {
+          "en": "Automate reacts to the change: notifications, follow-up Actions, reports.",
+          "zh": "Automate 对变化作出反应：通知、后续 Actions、报告。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Wiring an inbox in Workshop",
+        "zh": "在 Workshop 中连接一个收件箱"
+      },
+      "caption": {
+        "en": "Filters produce an object set, the table produces a selection, the button runs an Action and an event refreshes the queue.",
+        "zh": "筛选器产生对象集，表格产生选择，按钮运行 Action，事件刷新队列。"
+      },
+      "nodes": [
+        {
+          "id": "fl",
+          "label": {
+            "en": "Filter List widget",
+            "zh": "Filter List 组件"
+          },
+          "x": 120,
+          "y": 160,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "osv",
+          "label": {
+            "en": "Object set variable",
+            "zh": "对象集变量"
+          },
+          "x": 380,
+          "y": 160,
+          "kind": "data"
+        },
+        {
+          "id": "tbl",
+          "label": {
+            "en": "Object Table",
+            "zh": "Object Table"
+          },
+          "x": 640,
+          "y": 160,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "sel",
+          "label": {
+            "en": "selectedWorkOrder variable",
+            "zh": "selectedWorkOrder 变量"
+          },
+          "x": 880,
+          "y": 300,
+          "kind": "data"
+        },
+        {
+          "id": "panel",
+          "label": {
+            "en": "Object View panel",
+            "zh": "Object View 面板"
+          },
+          "x": 640,
+          "y": 440,
+          "kind": "app",
+          "app": "object-views"
+        },
+        {
+          "id": "btn",
+          "label": {
+            "en": "Button Group runs Action",
+            "zh": "Button Group 运行 Action"
+          },
+          "x": 380,
+          "y": 440,
+          "kind": "decision",
+          "app": "action-types"
+        },
+        {
+          "id": "ev",
+          "label": {
+            "en": "Refresh event",
+            "zh": "刷新事件"
+          },
+          "x": 120,
+          "y": 440,
+          "kind": "app",
+          "app": "workshop"
+        }
+      ],
+      "edges": [
+        {
+          "from": "fl",
+          "to": "osv",
+          "label": {
+            "en": "filter output",
+            "zh": "筛选输出"
+          }
+        },
+        {
+          "from": "osv",
+          "to": "tbl",
+          "label": {
+            "en": "input",
+            "zh": "输入"
+          }
+        },
+        {
+          "from": "tbl",
+          "to": "sel",
+          "label": {
+            "en": "selection",
+            "zh": "选择"
+          }
+        },
+        {
+          "from": "sel",
+          "to": "panel",
+          "label": {
+            "en": "input",
+            "zh": "输入"
+          }
+        },
+        {
+          "from": "sel",
+          "to": "btn",
+          "label": {
+            "en": "parameter",
+            "zh": "参数"
+          }
+        },
+        {
+          "from": "btn",
+          "to": "ev",
+          "label": {
+            "en": "on success",
+            "zh": "成功后"
+          }
+        },
+        {
+          "from": "ev",
+          "to": "tbl",
+          "label": {
+            "en": "refresh",
+            "zh": "刷新"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "fl",
+            "osv"
+          ],
+          "text": {
+            "en": "The filter widget outputs a filter that narrows the base object set.",
+            "zh": "筛选组件输出一个筛选条件，缩小基础对象集。"
+          }
+        },
+        {
+          "nodes": [
+            "tbl",
+            "sel"
+          ],
+          "text": {
+            "en": "The table shows the set and outputs the selected object.",
+            "zh": "表格显示该集合，并输出所选对象。"
+          }
+        },
+        {
+          "nodes": [
+            "panel"
+          ],
+          "text": {
+            "en": "The Object View panel shows context for the selection.",
+            "zh": "Object View 面板显示所选对象的上下文。"
+          }
+        },
+        {
+          "nodes": [
+            "btn",
+            "ev"
+          ],
+          "text": {
+            "en": "The button submits an Action with the selection as a parameter, then an event refreshes the queue.",
+            "zh": "按钮以所选对象为参数提交 Action，随后事件刷新队列。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "The escape-hatch ladder",
+        "zh": "逃生梯"
+      },
+      "caption": {
+        "en": "Stop at the lowest rung that meets the real need; business rules stay in the Ontology on every rung.",
+        "zh": "在能满足真实需求的最低一级停下；每一级都把业务规则留在 Ontology 中。"
+      },
+      "nodes": [
+        {
+          "id": "need",
+          "label": {
+            "en": "New UI requirement",
+            "zh": "新的界面需求"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "user"
+        },
+        {
+          "id": "native",
+          "label": {
+            "en": "Native widget or Vega Chart",
+            "zh": "原生组件或 Vega Chart"
+          },
+          "x": 380,
+          "y": 100,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "cw",
+          "label": {
+            "en": "Custom widget in Workshop",
+            "zh": "Workshop 中的自定义组件"
+          },
+          "x": 380,
+          "y": 240,
+          "kind": "app",
+          "app": "custom-widgets"
+        },
+        {
+          "id": "osdk",
+          "label": {
+            "en": "OSDK React app",
+            "zh": "OSDK React 应用"
+          },
+          "x": 380,
+          "y": 380,
+          "kind": "app",
+          "app": "osdk-react"
+        },
+        {
+          "id": "pilot",
+          "label": {
+            "en": "Pilot accelerates build",
+            "zh": "Pilot 加速构建"
+          },
+          "x": 380,
+          "y": 520,
+          "kind": "ai",
+          "app": "pilot"
+        },
+        {
+          "id": "rules",
+          "label": {
+            "en": "Rules in Actions and Functions",
+            "zh": "规则在 Actions 和函数中"
+          },
+          "x": 760,
+          "y": 300,
+          "kind": "decision",
+          "app": "action-types"
+        }
+      ],
+      "edges": [
+        {
+          "from": "need",
+          "to": "native",
+          "label": {
+            "en": "try first",
+            "zh": "先尝试"
+          }
+        },
+        {
+          "from": "need",
+          "to": "cw",
+          "label": {
+            "en": "one missing piece",
+            "zh": "缺一块"
+          }
+        },
+        {
+          "from": "need",
+          "to": "osdk",
+          "label": {
+            "en": "custom or external app",
+            "zh": "自定义或外部应用"
+          }
+        },
+        {
+          "from": "pilot",
+          "to": "osdk",
+          "label": {
+            "en": "generates",
+            "zh": "生成"
+          },
+          "dashed": true
+        },
+        {
+          "from": "native",
+          "to": "rules",
+          "label": {
+            "en": "enforce",
+            "zh": "执行"
+          }
+        },
+        {
+          "from": "cw",
+          "to": "rules",
+          "label": {
+            "en": "enforce",
+            "zh": "执行"
+          }
+        },
+        {
+          "from": "osdk",
+          "to": "rules",
+          "label": {
+            "en": "enforce",
+            "zh": "执行"
+          }
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "need",
+            "native"
+          ],
+          "text": {
+            "en": "Check native widgets first, including Vega Chart.",
+            "zh": "先检查原生组件，包括 Vega Chart。"
+          }
+        },
+        {
+          "nodes": [
+            "cw"
+          ],
+          "text": {
+            "en": "If one piece is missing, write a custom widget and keep the rest in Workshop.",
+            "zh": "如果缺一块，就写一个自定义组件，其余部分留在 Workshop。"
+          }
+        },
+        {
+          "nodes": [
+            "osdk",
+            "pilot"
+          ],
+          "text": {
+            "en": "Only for fully custom or external experiences, build an OSDK React app; Pilot can generate a first version.",
+            "zh": "只有完全自定义或面向外部的体验才构建 OSDK React 应用；Pilot 可以生成第一个版本。"
+          }
+        },
+        {
+          "nodes": [
+            "rules"
+          ],
+          "text": {
+            "en": "Every option calls the same Actions and Functions, so rules are enforced once.",
+            "zh": "每种选项都调用同样的 Actions 和函数，规则只需执行一处。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Harbor Line Rail builds a signal-defect triage app for its control room",
+      "zh": "Harbor Line Rail 为控制室构建信号缺陷分诊应用"
+    },
+    "context": {
+      "en": "Harbor Line Rail, the fictional railway from earlier chapters, has a control room that handles signal defects: about 120 a day arrive from track sensors and driver reports. Today a control-room supervisor reads them in a shared spreadsheet and phones maintenance depots. The Asset, Depot and Crew object types from chapter 3 exist, plus a Defect object type for each reported signal defect, with an Action type \"Dispatch crew\".",
+      "zh": "Harbor Line Rail 就是前几章中的那家虚构铁路公司，它的控制室负责处理信号缺陷：每天约 120 条，来自轨道传感器和司机报告。目前，控制室主管在一个共享电子表格里查看它们，再打电话给各维修车辆段。第 3 章中的 Asset（资产）、Depot（车辆段）和 Crew（班组）对象类型已经存在，另有一个 Defect（缺陷）对象类型记录每一条上报的信号缺陷，还有一个“派遣班组”动作类型。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Decision brief.** The team writes it in an hour: the control-room supervisor decides, roughly 120 times a day, whether to dispatch a crew now, defer to the next maintenance window, or mark the fault as a sensor error. They need the fault, the asset's last ten faults, train traffic on the line and the nearest available crew.",
+        "zh": "**决策简报。** 团队用一小时写好：控制室主管每天大约 120 次决定是立即派遣班组、推迟到下一个维护窗口，还是把故障标记为传感器误报。他们需要看到故障本身、该资产最近十次故障、线路上的列车运行情况，以及最近的可用班组。"
+      },
+      {
+        "en": "**Pattern.** An inbox: Filter List by line and severity, Object Table of open faults sorted by severity, Object View panel for the selected fault, and a Button Group with three Actions: Dispatch crew, Defer, Mark sensor error. They add \"Defer\" and \"Mark sensor error\" as new Action types with submission criteria requiring a reason.",
+        "zh": "**模式。** 一个收件箱：按线路和严重程度筛选的 Filter List、按严重程度排序的未处理故障 Object Table、所选故障的 Object View 面板，以及包含三个 Actions 的 Button Group：派遣班组、推迟、标记为传感器误报。他们新增了“推迟”和“标记为传感器误报”两个动作类型，提交条件要求填写原因。"
+      },
+      {
+        "en": "**Wiring.** Variables are named selectedFault and openFaultsOnLine. The \"nearest available crew\" calculation goes into a TypeScript Function with unit tests rather than a chain of variables, and is reused by the Dispatch Action as a default parameter.",
+        "zh": "**连线。** 变量命名为 selectedFault 和 openFaultsOnLine。“最近可用班组”的计算写进一个带单元测试的 TypeScript 函数，而不是一串变量，并被“派遣班组” Action 复用为默认参数。"
+      },
+      {
+        "en": "**Detail page.** Instead of building a fault page in the module, they configure the Asset Object View once: a panel with status, last fault and open work, and a full view with a Quiver dashboard of fault history. Maps and search now open the same view.",
+        "zh": "**详情页。** 他们没有在模块里构建故障页面，而是把 Asset 的 Object View 只配置一次：面板显示状态、最近一次故障和未完成工作，完整视图包含一个展示故障历史的 Quiver 仪表板。地图和搜索现在都打开同一个视图。"
+      },
+      {
+        "en": "**Escape hatch avoided.** Supervisors asked for a track schematic. A Vega Chart could not draw it well, so a frontend developer wrote one custom widget that takes the selected line as a parameter and emits a \"segment clicked\" event; everything else stayed native.",
+        "zh": "**避开了逃生梯的高层。** 主管们想要一张轨道示意图。Vega Chart 画不好，于是一名前端开发者写了一个自定义组件：以所选线路为参数，并发出“区段被点击”事件；其余部分全部保持原生。"
+      },
+      {
+        "en": "**Front door and metrics.** A Carbon workspace \"Control room\" holds the inbox, the asset map and a weekly Quiver review. After three weeks, 95 percent of faults are decided in the app, median time from fault to decision falls from 40 to 12 minutes, and the shared spreadsheet is retired.",
+        "zh": "**正门与指标。** 一个名为“控制室”的 Carbon 工作空间包含收件箱、资产地图和每周的 Quiver 复盘。三周后，95% 的故障在应用中完成决策，从故障发生到做出决策的中位时间从 40 分钟降到 12 分钟，共享电子表格正式退役。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b05-c1",
+      "front": {
+        "en": "What are the five lines of a decision brief?",
+        "zh": "决策简报的五行是什么？"
+      },
+      "back": {
+        "en": "Who decides, what decision and how often, what they must see, what they do (the Actions), and what happens next.",
+        "zh": "谁来决策、什么决策及频率、必须看到什么、要做什么（Actions）、接下来发生什么。"
+      }
+    },
+    {
+      "id": "b05-c2",
+      "front": {
+        "en": "What are the core widgets of the documented Workshop inbox example?",
+        "zh": "文档中 Workshop 收件箱示例的核心组件有哪些？"
+      },
+      "back": {
+        "en": "Prominent Terms Filter, Filter List, Object Table and Button Group, with state saving enabled.",
+        "zh": "Prominent Terms Filter、Filter List、Object Table 和 Button Group，并启用了状态保存。"
+      }
+    },
+    {
+      "id": "b05-c3",
+      "front": {
+        "en": "What is a Workshop variable?",
+        "zh": "Workshop 变量是什么？"
+      },
+      "back": {
+        "en": "A typed value, such as an object set, filter, string, date or struct, that carries state between widgets.",
+        "zh": "一种有类型的值，例如对象集、筛选条件、字符串、日期或结构体，用来在组件之间传递状态。"
+      }
+    },
+    {
+      "id": "b05-c4",
+      "front": {
+        "en": "Where should calculations that need more than a simple filter live?",
+        "zh": "超出简单筛选的计算应该放在哪里？"
+      },
+      "back": {
+        "en": "In Functions, which can be unit-tested, versioned and reused, or in derived properties for runtime values from links and aggregations.",
+        "zh": "放在函数中（可单元测试、有版本、可复用），或用派生属性计算基于链接和聚合的运行时数值。"
+      }
+    },
+    {
+      "id": "b05-c5",
+      "front": {
+        "en": "Standard vs configured Object View?",
+        "zh": "标准 Object View 与已配置 Object View 的区别？"
+      },
+      "back": {
+        "en": "Standard exists for every object type with no setup; configured is built in Workshop for a workflow and becomes the default, but users can switch back.",
+        "zh": "标准视图每个对象类型都有、无需配置；已配置视图在 Workshop 中为某个工作流构建并成为默认视图，但用户可以切回标准视图。"
+      }
+    },
+    {
+      "id": "b05-c6",
+      "front": {
+        "en": "What is the contract between a custom widget and Workshop?",
+        "zh": "自定义组件与 Workshop 之间的契约是什么？"
+      },
+      "back": {
+        "en": "Parameters bound to Workshop variables and events that trigger Workshop events; Workshop owns layout and state, the widget owns rendering in its box.",
+        "zh": "绑定到 Workshop 变量的参数，以及触发 Workshop 事件的事件；Workshop 负责布局和状态，组件负责自己区域内的渲染。"
+      }
+    },
+    {
+      "id": "b05-c7",
+      "front": {
+        "en": "When is an OSDK React app the right choice?",
+        "zh": "什么时候应该选择 OSDK React 应用？"
+      },
+      "back": {
+        "en": "For pixel-perfect custom UI, external or public-facing experiences, or apps that live outside Foundry, with rules still enforced by Actions and Functions.",
+        "zh": "需要像素级自定义界面、面向外部或公众的体验，或位于 Foundry 之外的应用时；规则仍由 Actions 和函数执行。"
+      }
+    },
+    {
+      "id": "b05-c8",
+      "front": {
+        "en": "What does Carbon give users, and what does it not give?",
+        "zh": "Carbon 给用户带来什么，又不带来什么？"
+      },
+      "back": {
+        "en": "A focused workspace with a landing page and modules for their role; it does not replace security, which comes from Projects, Markings and Ontology permissions.",
+        "zh": "一个为其角色定制、带首页和模块的专注工作区；它不能替代安全机制，安全来自项目、Markings 和 Ontology 权限。"
+      }
+    },
+    {
+      "id": "b05-c9",
+      "front": {
+        "en": "Quiver or Contour for the detail page of an asset?",
+        "zh": "资产详情页用 Quiver 还是 Contour？"
+      },
+      "back": {
+        "en": "Quiver: it works on objects, links and time series and its dashboards embed in Workshop. Contour is for large datasets that are not in the Ontology.",
+        "zh": "Quiver：它处理对象、链接和时间序列，仪表板可嵌入 Workshop。Contour 用于不在 Ontology 中的大型数据集。"
+      }
+    },
+    {
+      "id": "b05-c10",
+      "front": {
+        "en": "Name three performance habits for Workshop apps.",
+        "zh": "列举 Workshop 应用的三个性能习惯。"
+      },
+      "back": {
+        "en": "Filter object sets early, use function-backed columns sparingly or pre-compute in pipelines, and embed only what users need.",
+        "zh": "尽早筛选对象集，谨慎使用函数支撑的列或在管道中预先计算，只嵌入用户需要的内容。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A team wants to start a new maintenance app. What should they do first?",
+        "zh": "一个团队想开始做新的维修应用。他们首先应该做什么？"
+      },
+      "options": [
+        {
+          "en": "Add every Work Order property to an Object Table",
+          "zh": "把工单的所有属性都加到 Object Table 中"
+        },
+        {
+          "en": "Write a decision brief naming the user, decision, context and Actions",
+          "zh": "写一份决策简报，说明用户、决策、上下文和 Actions"
+        },
+        {
+          "en": "Build an OSDK React prototype for flexibility",
+          "zh": "为了灵活性先构建一个 OSDK React 原型"
+        },
+        {
+          "en": "Create a Carbon workspace for all staff",
+          "zh": "为全体员工创建一个 Carbon 工作空间"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "The decision brief defines what the screen must show and which Actions it needs; widgets, code and workspaces follow from it.",
+        "zh": "决策简报定义了界面必须展示什么、需要哪些 Actions；组件、代码和工作区都由此而来。"
+      }
+    },
+    {
+      "q": {
+        "en": "Claims arrive continuously and each needs approve, reject or request info. Which pattern fits?",
+        "zh": "索赔持续到达，每一条都需要批准、拒绝或补充信息。哪种模式合适？"
+      },
+      "options": [
+        {
+          "en": "Common operating picture",
+          "zh": "通用作战态势图"
+        },
+        {
+          "en": "Wizard",
+          "zh": "向导"
+        },
+        {
+          "en": "Inbox",
+          "zh": "收件箱"
+        },
+        {
+          "en": "Metrics dashboard",
+          "zh": "指标仪表板"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "A stream of items that each need a verdict is the inbox pattern: filters, a queue, context for the selection and Action buttons.",
+        "zh": "一连串各自需要裁决的事项正是收件箱模式：筛选器、队列、所选项的上下文和 Action 按钮。"
+      }
+    },
+    {
+      "q": {
+        "en": "Users need a candlestick chart inside an otherwise standard Workshop app. What is the best first step?",
+        "zh": "用户需要在一个其余部分都很标准的 Workshop 应用中加入 K 线图。最好的第一步是什么？"
+      },
+      "options": [
+        {
+          "en": "Rewrite the app as an OSDK React application",
+          "zh": "把应用重写为 OSDK React 应用"
+        },
+        {
+          "en": "Use Slate for the whole app",
+          "zh": "整个应用改用 Slate"
+        },
+        {
+          "en": "Export the data to a BI tool",
+          "zh": "把数据导出到 BI 工具"
+        },
+        {
+          "en": "Check native widgets such as Vega Chart, then build a custom widget if needed",
+          "zh": "先检查 Vega Chart 等原生组件，必要时再构建自定义组件"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Climb the ladder: native widgets first, then a custom widget for the one missing piece, keeping layout, state and Actions in Workshop. Slate is legacy.",
+        "zh": "沿梯子往上爬：先用原生组件，再为缺失的那一块写自定义组件，布局、状态和 Actions 留在 Workshop 中。Slate 属于旧版工具。"
+      }
+    },
+    {
+      "q": {
+        "en": "Where should the rule \"only supervisors can defer a severity-1 fault\" live?",
+        "zh": "“只有主管可以推迟 1 级严重故障”这条规则应该放在哪里？"
+      },
+      "options": [
+        {
+          "en": "In the submission criteria of the Defer Action type",
+          "zh": "放在“推迟”动作类型的提交条件中"
+        },
+        {
+          "en": "In a hidden Workshop variable",
+          "zh": "放在一个隐藏的 Workshop 变量中"
+        },
+        {
+          "en": "In the custom widget code",
+          "zh": "放在自定义组件代码中"
+        },
+        {
+          "en": "In the Carbon workspace permissions",
+          "zh": "放在 Carbon 工作空间权限中"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Submission criteria enforce the rule wherever the Action is used: Workshop, Object Views, OSDK apps, Automate and AI agents.",
+        "zh": "提交条件会在 Action 被使用的任何地方执行这条规则：Workshop、Object View、OSDK 应用、Automate 和 AI 智能体。"
+      }
+    },
+    {
+      "q": {
+        "en": "An inbox loads slowly because each row runs three function-backed columns. What is the most sensible fix?",
+        "zh": "一个收件箱加载很慢，因为每一行都要运行三个函数支撑的列。最合理的修复是什么？"
+      },
+      "options": [
+        {
+          "en": "Embed the table in another Workshop module",
+          "zh": "把表格嵌入另一个 Workshop 模块"
+        },
+        {
+          "en": "Move values that only change with data into pipeline-computed properties and filter the set earlier",
+          "zh": "把只随数据变化的值移到管道计算的属性中，并更早地筛选集合"
+        },
+        {
+          "en": "Replace the Object Table with a Contour dashboard",
+          "zh": "用 Contour 仪表板替换 Object Table"
+        },
+        {
+          "en": "Add more variables to cache the results",
+          "zh": "增加更多变量来缓存结果"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Runtime computation per row is expensive; pre-compute stable values in the pipeline and narrow the object set on the server.",
+        "zh": "逐行运行时计算代价高；把稳定的值在管道中预先计算，并在服务端缩小对象集。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Decision brief",
+        "zh": "决策简报"
+      },
+      "def": {
+        "en": "Five lines: who, decision, what to see, what to do, what next",
+        "zh": "五行：谁、决策、看什么、做什么、接下来怎样"
+      }
+    },
+    {
+      "term": {
+        "en": "Inbox pattern",
+        "zh": "收件箱模式"
+      },
+      "def": {
+        "en": "Queue of items, context for one, Actions to decide",
+        "zh": "事项队列、单项上下文、用于裁决的 Actions"
+      }
+    },
+    {
+      "term": {
+        "en": "Common operating picture",
+        "zh": "通用作战态势图"
+      },
+      "def": {
+        "en": "Map, metrics and lists for situational awareness",
+        "zh": "用地图、指标和列表提供态势感知"
+      }
+    },
+    {
+      "term": {
+        "en": "Object View panel",
+        "zh": "Object View 面板"
+      },
+      "def": {
+        "en": "Compact, embeddable summary of one object",
+        "zh": "单个对象的紧凑、可嵌入摘要"
+      }
+    },
+    {
+      "term": {
+        "en": "Custom widget",
+        "zh": "自定义组件"
+      },
+      "def": {
+        "en": "Versioned custom code embedded in Workshop via parameters and events",
+        "zh": "通过参数和事件嵌入 Workshop 的有版本自定义代码"
+      }
+    },
+    {
+      "term": {
+        "en": "OSDK React app",
+        "zh": "OSDK React 应用"
+      },
+      "def": {
+        "en": "Custom frontend on a typed, scoped Ontology SDK",
+        "zh": "基于类型化、限定范围的 Ontology SDK 的自定义前端"
+      }
+    },
+    {
+      "term": {
+        "en": "Carbon workspace",
+        "zh": "Carbon 工作空间"
+      },
+      "def": {
+        "en": "Focused home with modules for one user profile",
+        "zh": "为一种用户画像提供模块的专注入口"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Today is about building the app people actually use. I will confess: my first instinct is to open Workshop and start dragging charts in.",
+      "zh": "今天讲的是构建人们真正会用的应用。我先坦白：我的第一反应就是打开 Workshop，开始往里拖图表。"
+    },
+    {
+      "speaker": "B",
+      "en": "That is everyone's first instinct, and it is why so many apps end up as dashboards nobody opens twice.",
+      "zh": "这是每个人的第一反应，也正因为如此，那么多应用最后变成了没人会打开第二次的仪表板。"
+    },
+    {
+      "speaker": "A",
+      "en": "So what do you do instead?",
+      "zh": "那应该怎么做？"
+    },
+    {
+      "speaker": "B",
+      "en": "Write a decision brief. Five lines. Who decides, what decision, what they must see, what they do, and what happens next.",
+      "zh": "写一份决策简报。五行就够。谁来决策、什么决策、必须看到什么、要做什么、接下来发生什么。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the screen comes out of that?",
+      "zh": "然后界面就从这里来？"
+    },
+    {
+      "speaker": "B",
+      "en": "Almost directly. What they must see becomes widgets on object sets. What they do becomes buttons that submit Actions.",
+      "zh": "几乎是直接得出的。必须看到的东西变成绑定对象集的组件。要做的事情变成提交 Actions 的按钮。"
+    },
+    {
+      "speaker": "A",
+      "en": "Are there standard layouts, or does every team invent its own?",
+      "zh": "有标准布局吗，还是每个团队都自己发明？"
+    },
+    {
+      "speaker": "B",
+      "en": "Four patterns cover most operational work: the inbox, the common operating picture, the detail page and the wizard. Palantir even ships examples in the Workshop Design Hub.",
+      "zh": "四种模式覆盖了大部分运营工作：收件箱、通用作战态势图、详情页和向导。Palantir 甚至在 Workshop Design Hub 里提供了示例。"
+    },
+    {
+      "speaker": "A",
+      "en": "Give me the inbox in one breath.",
+      "zh": "用一句话说说收件箱。"
+    },
+    {
+      "speaker": "B",
+      "en": "Filters on the left, a queue in the middle, context for the selected item, and buttons that run Actions. The documented flight alerts example is exactly that.",
+      "zh": "左边筛选器，中间是队列，旁边是所选事项的上下文，再加上运行 Actions 的按钮。文档里的航班告警示例就是这样。"
+    },
+    {
+      "speaker": "A",
+      "en": "And under the hood that is variables and events?",
+      "zh": "底层就是变量和事件？"
+    },
+    {
+      "speaker": "B",
+      "en": "Yes. The filter outputs a filter, the table outputs a selected object, the button uses it as a parameter, and an event refreshes the queue afterwards.",
+      "zh": "对。筛选器输出筛选条件，表格输出所选对象，按钮把它当作参数，之后一个事件刷新队列。"
+    },
+    {
+      "speaker": "A",
+      "en": "What goes wrong in practice?",
+      "zh": "实际中会出什么问题？"
+    },
+    {
+      "speaker": "B",
+      "en": "Forty unnamed variables and business logic hidden in chains of them. Name variables like code, and move real calculations into Functions you can test.",
+      "zh": "四十个没命名的变量，业务逻辑藏在一串串变量里。要像写代码一样给变量命名，把真正的计算移到可以测试的函数里。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about the detail page? Do I build one in every module?",
+      "zh": "详情页呢？每个模块都要做一个吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Please don't. Configure the Object View once. Then the panel shows up next to your inbox, on the map, in search, everywhere.",
+      "zh": "千万别。Object View 只配置一次。然后它的面板就会出现在收件箱旁边、地图上、搜索里，到处都是。"
+    },
+    {
+      "speaker": "A",
+      "en": "Any rule for the panel?",
+      "zh": "面板有什么讲究吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Ask the user which four or five facts they need to decide without leaving the queue. Only those.",
+      "zh": "问用户：不离开队列就能做决定，需要哪四五个事实？只放这些。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now the hard case. A user wants something Workshop cannot do. Do I switch to React?",
+      "zh": "现在说难的情况。用户想要 Workshop 做不到的东西。我要换成 React 吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Climb a ladder instead. Native widgets first, including Vega Chart. Then a custom widget for the one missing piece. Only then a full OSDK React app.",
+      "zh": "改成爬梯子。先用原生组件，包括 Vega Chart。然后为缺的那一块写自定义组件。最后才是完整的 OSDK React 应用。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why not just go straight to React? It is more flexible.",
+      "zh": "为什么不直接上 React？它更灵活。"
+    },
+    {
+      "speaker": "B",
+      "en": "Because you inherit a whole software lifecycle: code, CI, hosting, upgrades. And the docs suggest the Workshop route can cost about a tenth of the front-end effort.",
+      "zh": "因为你要继承整个软件生命周期：代码、CI、托管、升级。而且文档提到，走 Workshop 这条路的前端工作量可能只有大约十分之一。"
+    },
+    {
+      "speaker": "A",
+      "en": "And Pilot? It writes the React for me.",
+      "zh": "那 Pilot 呢？它能帮我写 React。"
+    },
+    {
+      "speaker": "B",
+      "en": "It speeds things up, but you still review the code, the Ontology proposal and permissions, like a colleague's pull request.",
+      "zh": "它能加快速度，但你仍然要像审查同事的合并请求一样，审查代码、Ontology 提案和权限。"
+    },
+    {
+      "speaker": "A",
+      "en": "Whatever I choose, where do the rules live?",
+      "zh": "不管我选哪种，规则放在哪里？"
+    },
+    {
+      "speaker": "B",
+      "en": "In the Ontology. Submission criteria, Action types, Functions. Then Workshop, React and AI agents all enforce the same thing.",
+      "zh": "放在 Ontology 里。提交条件、动作类型、函数。这样 Workshop、React 和 AI 智能体执行的都是同一套规则。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last piece: Carbon. Is that how I lock things down?",
+      "zh": "最后一块：Carbon。我用它来锁定权限吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No. Carbon gives each audience a focused home. Security comes from Projects, Markings and Ontology permissions.",
+      "zh": "不是。Carbon 为每类用户提供一个专注的入口。安全来自项目、Markings 和 Ontology 权限。"
+    },
+    {
+      "speaker": "A",
+      "en": "And how do I know the app is working?",
+      "zh": "我怎么知道应用真的有效？"
+    },
+    {
+      "speaker": "B",
+      "en": "Measure decisions captured, time from item to decision, and weekly active users. If those do not move, keep iterating with the users.",
+      "zh": "衡量记录下来的决策数、从事项到决策的时间，以及周活跃用户。如果这些数字不动，就继续和用户一起迭代。"
+    },
+    {
+      "speaker": "A",
+      "en": "So: one decision, four patterns, clean wiring, a ladder, and a front door.",
+      "zh": "总结一下：一个决策、四种模式、干净的连线、一把梯子、一扇正门。"
+    },
+    {
+      "speaker": "B",
+      "en": "And speed. A fast, obvious app beats a clever slow one every single time.",
+      "zh": "还有速度。一个快速、清晰的应用，每一次都能胜过一个聪明但缓慢的应用。"
+    }
+  ],
+  "apps": [
+    "workshop",
+    "object-views",
+    "custom-widgets",
+    "osdk-react",
+    "ontology-sdk",
+    "developer-console",
+    "pilot",
+    "carbon",
+    "quiver",
+    "contour",
+    "action-types",
+    "functions",
+    "automate"
+  ],
+  "sources": [
+    {
+      "title": "Workshop overview",
+      "url": "https://www.palantir.com/docs/foundry/workshop/overview/"
+    },
+    {
+      "title": "Workshop example applications",
+      "url": "https://www.palantir.com/docs/foundry/workshop/example-applications/"
+    },
+    {
+      "title": "Workshop getting started",
+      "url": "https://www.palantir.com/docs/foundry/workshop/getting-started/"
+    },
+    {
+      "title": "Object Views overview",
+      "url": "https://www.palantir.com/docs/foundry/object-views/overview/"
+    },
+    {
+      "title": "Custom widgets overview",
+      "url": "https://www.palantir.com/docs/foundry/custom-widgets/overview/"
+    },
+    {
+      "title": "OSDK React applications overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-sdk-react-applications/overview/"
+    },
+    {
+      "title": "Ontology SDK overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-sdk/overview/"
+    },
+    {
+      "title": "Developer Console overview",
+      "url": "https://www.palantir.com/docs/foundry/developer-console/overview/"
+    },
+    {
+      "title": "Pilot overview",
+      "url": "https://www.palantir.com/docs/foundry/pilot/overview/"
+    },
+    {
+      "title": "Carbon overview",
+      "url": "https://www.palantir.com/docs/foundry/carbon/overview/"
+    },
+    {
+      "title": "Quiver overview",
+      "url": "https://www.palantir.com/docs/foundry/quiver/overview/"
+    },
+    {
+      "title": "Contour overview",
+      "url": "https://www.palantir.com/docs/foundry/contour/overview/"
+    },
+    {
+      "title": "Action types overview",
+      "url": "https://www.palantir.com/docs/foundry/action-types/overview/"
+    },
+    {
+      "title": "Functions overview",
+      "url": "https://www.palantir.com/docs/foundry/functions/overview/"
+    }
+  ]
+}

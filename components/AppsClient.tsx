@@ -20,7 +20,7 @@ export default function AppsClient({ apps, cats }: { apps: AppMeta[]; cats: Cate
   useEffect(() => { const p = new URL(location.href).searchParams; const c = p.get('cat'); if (c) setCat(c); const qq = p.get('q'); if (qq) setQ(qq); }, []);
   const s = q.trim().toLowerCase();
   const shown = useMemo(() => apps.filter((a) => (cat === 'all' || a.category === cat) && (aud === 'all' || a.audience.includes(aud as Audience)) && (!lvl || a.level === lvl)
-    && (!s || a.name.toLowerCase().includes(s) || a.zh.includes(q.trim()) || a.id.includes(s) || a.tagline.en.toLowerCase().includes(s) || a.tagline.zh.includes(q.trim()) || a.analogy.en.toLowerCase().includes(s))), [apps, cat, aud, lvl, s, q]);
+    && (!s || a.name.toLowerCase().includes(s) || a.zh.includes(q.trim()) || a.id.includes(s) || a.tagline.en.toLowerCase().includes(s) || a.tagline.zh.includes(q.trim()) || a.analogy.en.toLowerCase().includes(s) || !!a.hook?.en.toLowerCase().includes(s))), [apps, cat, aud, lvl, s, q]);
   const groups = cats.filter((c) => shown.some((a) => a.category === c.id));
   return (
     <div className="stack">
@@ -54,6 +54,7 @@ export default function AppsClient({ apps, cats }: { apps: AppMeta[]; cats: Cate
                 </div>
                 {lang !== 'en' && a.zh !== a.name && <div className="tiny muted">{a.zh}</div>}
                 {a.written ? <>
+                  {a.hook && <div className="app-hook"><T v={a.hook} /></div>}
                   <p className="small" style={{ margin: '6px 0' }}><T v={a.tagline} /></p>
                   <p className="tiny muted" style={{ margin: 0 }}>💡 {pick(a.analogy, lang).split(/(?<=[.。!！?？])\s*/)[0]}</p>
                 </> : <p className="tiny dim" style={{ margin: '6px 0' }}><T v={{ en: 'Being written…', zh: '编写中……' }} /></p>}

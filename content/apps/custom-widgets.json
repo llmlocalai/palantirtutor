@@ -5,10 +5,13 @@
   "category": "apps",
   "status": "ga",
   "level": 2,
-  "audience": ["developer", "app-builder"],
+  "audience": [
+    "developer",
+    "app-builder"
+  ],
   "tagline": {
-    "en": "Securely extend Workshop with your own frontend code when no native widget does the job, without building a whole standalone application.",
-    "zh": "当没有原生 widget 能满足需求时，用你自己的前端代码安全地扩展 Workshop，而无需构建一个完整的独立应用。"
+    "en": "Your own React component, plugged into a Workshop module through a typed contract: open it when one piece of the screen is something no native widget can draw.",
+    "zh": "通过一份带类型的契约，把你自己的 React 组件插进 Workshop module：当界面上某一块是任何原生 widget 都画不出来的东西时，就该打开它。"
   },
   "analogy": {
     "en": "Imagine a modular kitchen where every cabinet slot has standard power and water connections. Most appliances come from the catalogue (native Workshop widgets), but if you need a pasta extruder nobody sells, you build one to fit the standard slot. The slot provides the connections (parameters and events) and a safety enclosure (the sandbox), so your appliance can plug in without rewiring the house. The analogy stops at sharing: once published, your appliance becomes a versioned product other kitchens (modules) can install too.",
@@ -19,17 +22,38 @@
     "zh": "**Custom widgets（自定义 widget）**让技术型构建者用自定义前端代码安全地扩展 Foundry 应用。目前它们只在 **Workshop** 中受支持。你不必为了一个缺失的功能就放弃 Workshop、转而开发完整的定制应用，而是只实现缺的那一块，其他一切（布局、原生 widget、Action、权限）仍留在 Workshop 中。\n\n文档中的示例包括：\n- 定制图表，例如 **K 线图（candlestick chart）**。\n- 针对 Ontology 对象的行业专属视图，例如**飞行计划**。\n- **签名录入** widget。\n\n关键概念：\n- **Widget set**：你构建并按版本发布到 **Widget Registry** 的前端代码包。\n- **Custom widget（Workshop 中的这个 widget）**：专门用来嵌入已发布 widget set 代码的 widget；这是扩展 Workshop 的推荐方式。\n- **参数和事件**：你的代码与 Workshop 之间的契约。参数映射到 Workshop 变量；事件让你的 widget 触发 Workshop 事件。\n- **OSDK 访问**：widget set 可以使用 Ontology SDK 读取 Ontology 数据。\n- **沙箱化**：widget 与宿主应用隔离运行。\n\n你还可以在 Workshop 中嵌入一个整页的 custom widget，而 Pilot 也能根据提示词生成 custom widget。另有一个独立的 **Iframe** widget，用于嵌入 Slate 应用、Developer Console 应用或其他 URL。"
   },
   "how": {
-    "en": "The core idea is a contract: Workshop owns state and layout, your code owns rendering and interaction inside its box, and parameters and events are the only doors between them.\n\nTypical steps:\n1. **Confirm the gap.** Check the Workshop widget catalogue first (XY Chart, Vega Chart, Map, Gantt and so on); the Vega Chart widget already covers many custom chart needs.\n2. **Create a widget set** and define each widget's **parameters** (inputs and outputs that will bind to Workshop variables) and **events**.\n3. **Write the frontend code**, for example with React, and use the **OSDK** inside the widget set when you need to read Ontology data directly.\n4. **Test and publish a version** of the widget set to the Widget Registry. (Pilot can do the build and publish steps for you.)\n5. **Add the Custom widget widget** to a Workshop module, pick your widget set and version, and bind parameters to module variables.\n6. **Wire events** so your widget can trigger Workshop events, for example opening an overlay after a signature is captured, or running an Action from a native Button Group.\n7. **Upgrade deliberately**: publish new versions and update modules when ready.\n\nThe Troubleshooting page in the docs covers common issues.",
-    "zh": "核心思想是一份契约：Workshop 负责状态和布局，你的代码负责其方框内的渲染和交互，参数和事件是两者之间仅有的门。\n\n典型步骤：\n1. **确认缺口。** 先查看 Workshop 的 widget 目录（XY Chart、Vega Chart、Map、Gantt 等）；Vega Chart widget 已经能覆盖很多定制图表需求。\n2. **创建 widget set**，并定义每个 widget 的**参数**（将绑定到 Workshop 变量的输入和输出）和**事件**。\n3. **编写前端代码**，例如使用 React；当需要直接读取 Ontology 数据时，在 widget set 中使用 **OSDK**。\n4. **测试并发布** widget set 的一个版本到 Widget Registry。（Pilot 可以替你完成构建和发布步骤。）\n5. 在 Workshop 模块中**添加 Custom widget 这个 widget**，选择你的 widget set 和版本，并把参数绑定到模块变量。\n6. **配置事件**，让你的 widget 能触发 Workshop 事件，例如在签名采集完成后打开一个浮层，或者通过原生 Button Group 运行一个 Action。\n7. **有计划地升级**：发布新版本，并在准备好时更新各模块。\n\n文档中的 Troubleshooting 页面涵盖了常见问题。"
+    "en": "Under the hood a custom widget is a sandboxed piece of frontend code that talks to its host only through a declared contract.\n\n- **Widget set**: a Compass resource that holds versions of your frontend code. One version can contain several widgets, each with its own entry point, so related widgets share code and assets from one repository. Widgets inherit permissions from their widget set.\n- **Widget**: one component inside the set, plus a configuration that tells the host what it needs.\n- **Parameters**: how Workshop passes data in. Types include primitives, arrays of primitives, object sets and Ontology scenario references. In Workshop they bind to variables, so the widget reacts whenever the module state changes.\n- **Events**: how the widget talks back. An event can update parameter values or signal the host to do something; in Workshop it can be bound to a Workshop event.\n- **OSDK access** (optional): a widget set can carry an Ontology SDK to query the Ontology directly, which requires the Ontology APIs to be enabled for that widget set.\n- **Isolation and versions**: the code runs isolated from the host page, and each module pins a published version, so a new release never changes a live app until someone selects it.\n\nThe mental model: Workshop owns state, layout and writes; your code owns pixels and gestures inside its box.",
+    "zh": "从内部看，custom widget 是一段在沙箱中运行的前端代码，只通过声明好的契约与宿主通信。\n\n- **Widget set**：一个 Compass 资源，保存前端代码的各个版本。一个版本可以包含多个 widget，每个都有自己的入口，因此相关的 widget 可以共享同一仓库里的代码和资源。widget 继承所属 widget set 的权限。\n- **Widget**：set 中的一个组件，外加一份告诉宿主它需要什么的配置。\n- **参数（Parameters）**：Workshop 向内传数据的方式。类型包括基础类型、基础类型数组、对象集和 Ontology scenario 引用。在 Workshop 中它们绑定到变量，所以 module 状态一变，widget 就随之响应。\n- **事件（Events）**：widget 向外回话的方式。事件可以更新参数值，也可以通知宿主执行某个操作；在 Workshop 中可以绑定到 Workshop 事件。\n- **OSDK 访问**（可选）：widget set 可以带上 Ontology SDK 直接查询本体，这需要为该 widget set 开启 Ontology API。\n- **隔离与版本**：代码与宿主页面隔离运行，每个 module 锁定一个已发布的版本，因此新版本发布后，只有有人选用它，线上应用才会改变。\n\n心智模型：状态、布局和写入归 Workshop；方框内的像素和手势归你的代码。"
   },
   "features": [
-    { "en": "Embed custom frontend code inside a Workshop module", "zh": "在 Workshop 模块中嵌入自定义前端代码" },
-    { "en": "Parameters bind to Workshop variables; events trigger Workshop events", "zh": "参数绑定 Workshop 变量；事件触发 Workshop 事件" },
-    { "en": "Widget sets are versioned and published to the Widget Registry", "zh": "Widget set 带版本号并发布到 Widget Registry" },
-    { "en": "Use the OSDK inside a widget set to access Ontology data", "zh": "在 widget set 中使用 OSDK 访问 Ontology 数据" },
-    { "en": "Sandboxed execution, isolated from the host application", "zh": "沙箱化运行，与宿主应用隔离" },
-    { "en": "Supports a single full-page custom widget inside Workshop", "zh": "支持在 Workshop 中嵌入单个整页 custom widget" },
-    { "en": "Can be generated and published with Pilot", "zh": "可以用 Pilot 生成并发布" }
+    {
+      "en": "Embed custom frontend code inside a Workshop module",
+      "zh": "在 Workshop 模块中嵌入自定义前端代码"
+    },
+    {
+      "en": "Parameters bind to Workshop variables; events trigger Workshop events",
+      "zh": "参数绑定 Workshop 变量；事件触发 Workshop 事件"
+    },
+    {
+      "en": "Widget sets are versioned and published to the Widget Registry",
+      "zh": "Widget set 带版本号并发布到 Widget Registry"
+    },
+    {
+      "en": "Use the OSDK inside a widget set to access Ontology data",
+      "zh": "在 widget set 中使用 OSDK 访问 Ontology 数据"
+    },
+    {
+      "en": "Sandboxed execution, isolated from the host application",
+      "zh": "沙箱化运行，与宿主应用隔离"
+    },
+    {
+      "en": "Supports a single full-page custom widget inside Workshop",
+      "zh": "支持在 Workshop 中嵌入单个整页 custom widget"
+    },
+    {
+      "en": "Can be generated and published with Pilot",
+      "zh": "可以用 Pilot 生成并发布"
+    }
   ],
   "useWhen": {
     "en": "Use a custom widget when a Workshop app is 90% achievable with native widgets but one component is missing: a specialised visualisation, a domain-specific object view, a signature pad or an unusual input control.",
@@ -40,10 +64,34 @@
     "zh": "如果应用的大部分都需要定制，请构建 OSDK React 应用（osdk-react）或用 Pilot（pilot）生成。如果 Vega Chart 等原生 widget 就能实现，就留在 Workshop（workshop）的无代码世界里。custom widget 目前只能在 Workshop 中使用，因此不能用来扩展其他应用。如果要嵌入现有的 Slate 或 Developer Console 应用，请改用 Workshop 的 Iframe widget。"
   },
   "related": [
-    { "id": "workshop", "why": { "en": "The only host application for custom widgets today.", "zh": "目前 custom widget 唯一的宿主应用。" } },
-    { "id": "ontology-sdk", "why": { "en": "Widget sets use the OSDK to access Ontology data.", "zh": "Widget set 使用 OSDK 访问 Ontology 数据。" } },
-    { "id": "pilot", "why": { "en": "Can generate and publish custom widgets from a prompt.", "zh": "可以根据提示词生成并发布 custom widget。" } },
-    { "id": "osdk-react", "why": { "en": "The choice when the whole app, not one widget, must be custom.", "zh": "当需要定制的是整个应用而不是一个 widget 时的选择。" } }
+    {
+      "id": "workshop",
+      "why": {
+        "en": "The only host application for custom widgets today.",
+        "zh": "目前 custom widget 唯一的宿主应用。"
+      }
+    },
+    {
+      "id": "ontology-sdk",
+      "why": {
+        "en": "Widget sets use the OSDK to access Ontology data.",
+        "zh": "Widget set 使用 OSDK 访问 Ontology 数据。"
+      }
+    },
+    {
+      "id": "pilot",
+      "why": {
+        "en": "Can generate and publish custom widgets from a prompt.",
+        "zh": "可以根据提示词生成并发布 custom widget。"
+      }
+    },
+    {
+      "id": "osdk-react",
+      "why": {
+        "en": "The choice when the whole app, not one widget, must be custom.",
+        "zh": "当需要定制的是整个应用而不是一个 widget 时的选择。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,79 +104,559 @@
     }
   },
   "example": {
-    "title": { "en": "A digital sign-off at Coastline Aviation Services", "zh": "Coastline Aviation Services 的数字签核" },
+    "title": {
+      "en": "A digital sign-off at Coastline Aviation Services",
+      "zh": "Coastline Aviation Services 的数字签核"
+    },
     "story": {
       "en": "Coastline Aviation Services ran its maintenance work orders in a Workshop app, but regulators required a technician's handwritten-style signature on each completed task card, and no native widget captured signatures. Instead of rebuilding the app, developer Kenji wrote a small signature-pad widget set in React with one output parameter (the signature image data) and one event (signature completed). He published version 1.0 to the Widget Registry and dropped the Custom widget widget into the work-order module. When the technician signs, the event opens a confirmation overlay whose button runs the existing **Close task card** Action. The rest of the app stayed no-code.",
       "zh": "Coastline Aviation Services 用一个 Workshop 应用管理维修工单，但监管要求每张完成的任务卡都要有技术员的手写式签名，而没有任何原生 widget 能采集签名。开发者 Kenji 没有重建整个应用，而是用 React 写了一个小小的签名板 widget set，只有一个输出参数（签名图像数据）和一个事件（签名完成）。他把 1.0 版本发布到 Widget Registry，然后把 Custom widget 这个 widget 放进工单模块。技术员签名后，事件会打开一个确认浮层，浮层上的按钮运行已有的 **Close task card（关闭任务卡）** Action。应用的其余部分依然是无代码的。"
     }
   },
   "pitfalls": [
-    { "en": "Building a custom widget for something a native widget (for example Vega Chart) already does. Check the catalogue first.", "zh": "为原生 widget（例如 Vega Chart）已经能做的事情去开发 custom widget。先查看 widget 目录。" },
-    { "en": "Putting writeback logic inside widget code. Keep data changes in Ontology Actions so they stay governed and audited.", "zh": "把写回逻辑放在 widget 代码里。数据修改应保留在 Ontology Action 中，以保持受治理和可审计。" },
-    { "en": "Confusing the Custom widget widget with the Iframe widget. Custom widget embeds a published widget set; Iframe embeds a Slate app, a Developer Console app or a URL.", "zh": "混淆 Custom widget 与 Iframe widget。Custom widget 嵌入已发布的 widget set；Iframe 嵌入 Slate 应用、Developer Console 应用或 URL。" }
+    {
+      "en": "Building a custom widget for something a native widget (for example Vega Chart) already does. Check the catalogue first.",
+      "zh": "为原生 widget（例如 Vega Chart）已经能做的事情去开发 custom widget。先查看 widget 目录。"
+    },
+    {
+      "en": "Putting writeback logic inside widget code. Keep data changes in Ontology Actions so they stay governed and audited.",
+      "zh": "把写回逻辑放在 widget 代码里。数据修改应保留在 Ontology Action 中，以保持受治理和可审计。"
+    },
+    {
+      "en": "Confusing the Custom widget widget with the Iframe widget. Custom widget embeds a published widget set; Iframe embeds a Slate app, a Developer Console app or a URL.",
+      "zh": "混淆 Custom widget 与 Iframe widget。Custom widget 嵌入已发布的 widget set；Iframe 嵌入 Slate 应用、Developer Console 应用或 URL。"
+    }
   ],
   "diagram": {
-    "title": { "en": "How a custom widget plugs into Workshop", "zh": "custom widget 如何接入 Workshop" },
-    "caption": { "en": "Code is published as a versioned widget set and wired to Workshop through parameters and events.", "zh": "代码作为带版本号的 widget set 发布，并通过参数和事件接入 Workshop。" },
+    "title": {
+      "en": "How a custom widget plugs into Workshop",
+      "zh": "custom widget 如何接入 Workshop"
+    },
+    "caption": {
+      "en": "Code is published as a versioned widget set and wired to Workshop through parameters and events.",
+      "zh": "代码作为带版本号的 widget set 发布，并通过参数和事件接入 Workshop。"
+    },
     "nodes": [
-      { "id": "dev", "label": { "en": "Developer or Pilot", "zh": "开发者或 Pilot" }, "x": 120, "y": 300, "kind": "user", "app": "pilot", "note": { "en": "Writes the frontend code.", "zh": "编写前端代码。" } },
-      { "id": "reg", "label": { "en": "Widget set in Widget Registry", "zh": "Widget Registry 中的 widget set" }, "x": 340, "y": 300, "kind": "app", "app": "custom-widgets", "note": { "en": "Versioned and published.", "zh": "带版本号并已发布。" } },
-      { "id": "cw", "label": { "en": "Custom widget in module", "zh": "模块中的 Custom widget" }, "x": 560, "y": 300, "kind": "app", "app": "workshop", "note": { "en": "Sandboxed, inside Workshop.", "zh": "沙箱化，位于 Workshop 内。" } },
-      { "id": "vars", "label": { "en": "Workshop variables and events", "zh": "Workshop 变量与事件" }, "x": 780, "y": 300, "kind": "app", "app": "workshop", "note": { "en": "Parameters in, events out.", "zh": "参数输入，事件输出。" } },
-      { "id": "ont", "label": { "en": "Ontology via OSDK", "zh": "通过 OSDK 访问 Ontology" }, "x": 560, "y": 480, "kind": "app", "app": "ontology-sdk", "note": { "en": "Optional direct data access.", "zh": "可选的直接数据访问。" } }
+      {
+        "id": "dev",
+        "label": {
+          "en": "Developer or Pilot",
+          "zh": "开发者或 Pilot"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "user",
+        "app": "pilot",
+        "note": {
+          "en": "Writes the frontend code.",
+          "zh": "编写前端代码。"
+        }
+      },
+      {
+        "id": "reg",
+        "label": {
+          "en": "Widget set in Widget Registry",
+          "zh": "Widget Registry 中的 widget set"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "app",
+        "app": "custom-widgets",
+        "note": {
+          "en": "Versioned and published.",
+          "zh": "带版本号并已发布。"
+        }
+      },
+      {
+        "id": "cw",
+        "label": {
+          "en": "Custom widget in module",
+          "zh": "模块中的 Custom widget"
+        },
+        "x": 560,
+        "y": 300,
+        "kind": "app",
+        "app": "workshop",
+        "note": {
+          "en": "Sandboxed, inside Workshop.",
+          "zh": "沙箱化，位于 Workshop 内。"
+        }
+      },
+      {
+        "id": "vars",
+        "label": {
+          "en": "Workshop variables and events",
+          "zh": "Workshop 变量与事件"
+        },
+        "x": 780,
+        "y": 300,
+        "kind": "app",
+        "app": "workshop",
+        "note": {
+          "en": "Parameters in, events out.",
+          "zh": "参数输入，事件输出。"
+        }
+      },
+      {
+        "id": "ont",
+        "label": {
+          "en": "Ontology via OSDK",
+          "zh": "通过 OSDK 访问 Ontology"
+        },
+        "x": 560,
+        "y": 480,
+        "kind": "app",
+        "app": "ontology-sdk",
+        "note": {
+          "en": "Optional direct data access.",
+          "zh": "可选的直接数据访问。"
+        }
+      }
     ],
     "edges": [
-      { "from": "dev", "to": "reg", "label": { "en": "publish", "zh": "发布" } },
-      { "from": "reg", "to": "cw", "label": { "en": "select version", "zh": "选择版本" } },
-      { "from": "cw", "to": "vars", "label": { "en": "parameters and events", "zh": "参数与事件" } },
-      { "from": "cw", "to": "ont", "label": { "en": "reads", "zh": "读取" }, "dashed": true }
+      {
+        "from": "dev",
+        "to": "reg",
+        "label": {
+          "en": "publish",
+          "zh": "发布"
+        }
+      },
+      {
+        "from": "reg",
+        "to": "cw",
+        "label": {
+          "en": "select version",
+          "zh": "选择版本"
+        }
+      },
+      {
+        "from": "cw",
+        "to": "vars",
+        "label": {
+          "en": "parameters and events",
+          "zh": "参数与事件"
+        }
+      },
+      {
+        "from": "cw",
+        "to": "ont",
+        "label": {
+          "en": "reads",
+          "zh": "读取"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["dev", "reg"], "text": { "en": "Write the widget code and publish a version of the widget set.", "zh": "编写 widget 代码，并发布 widget set 的一个版本。" } },
-      { "nodes": ["cw"], "text": { "en": "Add the Custom widget widget to a module and pick the widget set.", "zh": "在模块中添加 Custom widget，并选择该 widget set。" } },
-      { "nodes": ["vars"], "text": { "en": "Bind parameters to Workshop variables and wire events.", "zh": "把参数绑定到 Workshop 变量，并配置事件。" } },
-      { "nodes": ["ont"], "text": { "en": "Optionally read Ontology data directly with the OSDK.", "zh": "可选择用 OSDK 直接读取 Ontology 数据。" } }
+      {
+        "nodes": [
+          "dev",
+          "reg"
+        ],
+        "text": {
+          "en": "Write the widget code and publish a version of the widget set.",
+          "zh": "编写 widget 代码，并发布 widget set 的一个版本。"
+        }
+      },
+      {
+        "nodes": [
+          "cw"
+        ],
+        "text": {
+          "en": "Add the Custom widget widget to a module and pick the widget set.",
+          "zh": "在模块中添加 Custom widget，并选择该 widget set。"
+        }
+      },
+      {
+        "nodes": [
+          "vars"
+        ],
+        "text": {
+          "en": "Bind parameters to Workshop variables and wire events.",
+          "zh": "把参数绑定到 Workshop 变量，并配置事件。"
+        }
+      },
+      {
+        "nodes": [
+          "ont"
+        ],
+        "text": {
+          "en": "Optionally read Ontology data directly with the OSDK.",
+          "zh": "可选择用 OSDK 直接读取 Ontology 数据。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/custom-widgets/custom-widgets-overview.png", "caption": { "en": "The custom widgets application displaying an example widget.", "zh": "custom widgets 应用中显示的一个示例 widget。" } },
-    { "src": "foundry/custom-widgets/creation-wizard.png", "caption": { "en": "The Create new widget set wizard, where you name a widget set and choose where your custom code will live.", "zh": "“Create new widget set”向导：为 widget set 命名并选择自定义代码的存放位置。" } },
-    { "src": "foundry/custom-widgets/widget-preview.png", "caption": { "en": "Previewing a custom widget during development, so you can check its behaviour before publishing it.", "zh": "在开发过程中预览 custom widget，在发布前检查它的表现。" } },
-    { "src": "foundry/custom-widgets/workshop-custom-widgets.png", "caption": { "en": "Embedding a custom widget in Workshop by selecting the custom widget renderer, the way it reaches end users.", "zh": "在 Workshop 中选择 custom widget 渲染器来嵌入自定义 widget，这是它到达最终用户的方式。" } }
+    {
+      "src": "foundry/custom-widgets/creation-wizard.png",
+      "caption": {
+        "en": "The Create new widget set wizard: name the set and choose In Foundry (built-in CI/CD) or Outside of Foundry (your own repository and the CLI).",
+        "zh": "创建 widget set 向导：为 set 命名，并选择 In Foundry（内置 CI/CD）或 Outside of Foundry（自有仓库加 CLI）。"
+      }
+    },
+    {
+      "src": "foundry/custom-widgets/custom-widgets-overview.png",
+      "caption": {
+        "en": "The custom widgets playground in dev mode: the widget renders in the centre, test parameter values on the right, a message log of events at the bottom.",
+        "zh": "dev mode 下的 custom widgets playground：中间渲染 widget，右侧填写测试参数值，底部是事件消息日志。"
+      }
+    },
+    {
+      "src": "foundry/custom-widgets/workshop-custom-widgets.png",
+      "caption": {
+        "en": "Adding a custom widget from the Workshop widget selector, alongside the native widgets.",
+        "zh": "在 Workshop 的 widget 选择器中添加 custom widget，与原生 widget 并列。"
+      }
+    },
+    {
+      "src": "foundry/custom-widgets/workshop-parameters-and-events.png",
+      "caption": {
+        "en": "The Widget setup panel in Workshop: parameters bound to Workshop variables with their current values, and widget events wired with Add event.",
+        "zh": "Workshop 中的 Widget setup 面板：参数绑定到 Workshop 变量并显示当前值，widget 事件通过 Add event 接线。"
+      }
+    }
   ],
   "cards": [
-    { "id": "custom-widgets-c1", "front": { "en": "Which application can host custom widgets today?", "zh": "目前哪个应用可以承载 custom widget？" }, "back": { "en": "Only Workshop.", "zh": "只有 Workshop。" } },
-    { "id": "custom-widgets-c2", "front": { "en": "How does a custom widget talk to its Workshop module?", "zh": "custom widget 如何与所在的 Workshop 模块通信？" }, "back": { "en": "Through parameters (bound to Workshop variables) and events (which trigger Workshop events).", "zh": "通过参数（绑定到 Workshop 变量）和事件（触发 Workshop 事件）。" } }
+    {
+      "id": "custom-widgets-c1",
+      "front": {
+        "en": "Which application can host custom widgets today?",
+        "zh": "目前哪个应用可以承载 custom widget？"
+      },
+      "back": {
+        "en": "Only Workshop.",
+        "zh": "只有 Workshop。"
+      }
+    },
+    {
+      "id": "custom-widgets-c2",
+      "front": {
+        "en": "How does a custom widget talk to its Workshop module?",
+        "zh": "custom widget 如何与所在的 Workshop 模块通信？"
+      },
+      "back": {
+        "en": "Through parameters (bound to Workshop variables) and events (which trigger Workshop events).",
+        "zh": "通过参数（绑定到 Workshop 变量）和事件（触发 Workshop 事件）。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A Workshop module needs a flight-plan view of an aircraft object that no native widget offers. The rest of the app works fine. What should you do?", "zh": "某 Workshop 模块需要一个原生 widget 不提供的飞机对象飞行计划视图，应用的其余部分都运行良好。应该怎么做？" },
+      "q": {
+        "en": "A Workshop module needs a flight-plan view of an aircraft object that no native widget offers. The rest of the app works fine. What should you do?",
+        "zh": "某 Workshop 模块需要一个原生 widget 不提供的飞机对象飞行计划视图，应用的其余部分都运行良好。应该怎么做？"
+      },
       "options": [
-        { "en": "Rewrite the whole app as an OSDK React application", "zh": "把整个应用重写成 OSDK React 应用" },
-        { "en": "Build a custom widget set and embed it with the Custom widget widget", "zh": "构建一个 custom widget set，并用 Custom widget 嵌入" },
-        { "en": "Create a Carbon module for the flight plan", "zh": "为飞行计划创建一个 Carbon 模块" },
-        { "en": "Use Solution Designer to draw the flight plan", "zh": "用 Solution Designer 画出飞行计划" }
+        {
+          "en": "Rewrite the whole app as an OSDK React application",
+          "zh": "把整个应用重写成 OSDK React 应用"
+        },
+        {
+          "en": "Build a custom widget set and embed it with the Custom widget widget",
+          "zh": "构建一个 custom widget set，并用 Custom widget 嵌入"
+        },
+        {
+          "en": "Create a Carbon module for the flight plan",
+          "zh": "为飞行计划创建一个 Carbon 模块"
+        },
+        {
+          "en": "Use Solution Designer to draw the flight plan",
+          "zh": "用 Solution Designer 画出飞行计划"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Custom widgets exist exactly for adding one missing component without leaving Workshop; an industry-specific object view such as a flight plan is a documented example. A full rewrite is overkill, Carbon curates apps, and Solution Designer draws architecture diagrams.", "zh": "custom widget 正是为了在不离开 Workshop 的情况下补上缺失的组件而存在；飞行计划这类行业专属对象视图就是文档中的示例。整体重写是大材小用，Carbon 用于整合应用，Solution Designer 用于绘制架构图。" }
+      "why": {
+        "en": "Custom widgets exist exactly for adding one missing component without leaving Workshop; an industry-specific object view such as a flight plan is a documented example. A full rewrite is overkill, Carbon curates apps, and Solution Designer draws architecture diagrams.",
+        "zh": "custom widget 正是为了在不离开 Workshop 的情况下补上缺失的组件而存在；飞行计划这类行业专属对象视图就是文档中的示例。整体重写是大材小用，Carbon 用于整合应用，Solution Designer 用于绘制架构图。"
+      }
     },
     {
-      "q": { "en": "You want to show an existing Slate application inside a Workshop module during a migration. Which widget fits?", "zh": "迁移期间，你想在 Workshop 模块中显示一个现有的 Slate 应用。哪个 widget 合适？" },
+      "q": {
+        "en": "You want to show an existing Slate application inside a Workshop module during a migration. Which widget fits?",
+        "zh": "迁移期间，你想在 Workshop 模块中显示一个现有的 Slate 应用。哪个 widget 合适？"
+      },
       "options": [
-        { "en": "The Custom widget widget, pointing at the Slate app", "zh": "Custom widget，指向该 Slate 应用" },
-        { "en": "The Embedded Module widget", "zh": "Embedded Module widget" },
-        { "en": "The Iframe widget, which embeds a Slate app, a Developer Console app or a URL", "zh": "Iframe widget，它可以嵌入 Slate 应用、Developer Console 应用或 URL" },
-        { "en": "The AIP Generated Content widget", "zh": "AIP Generated Content widget" }
+        {
+          "en": "The Custom widget widget, pointing at the Slate app",
+          "zh": "Custom widget，指向该 Slate 应用"
+        },
+        {
+          "en": "The Embedded Module widget",
+          "zh": "Embedded Module widget"
+        },
+        {
+          "en": "The Iframe widget, which embeds a Slate app, a Developer Console app or a URL",
+          "zh": "Iframe widget，它可以嵌入 Slate 应用、Developer Console 应用或 URL"
+        },
+        {
+          "en": "The AIP Generated Content widget",
+          "zh": "AIP Generated Content widget"
+        }
       ],
       "answer": 2,
-      "why": { "en": "The Iframe widget embeds Slate apps, Developer Console apps or other URLs, with bidirectional variables and events. Custom widget embeds a published widget set, and Embedded Module embeds another Workshop module.", "zh": "Iframe widget 可以嵌入 Slate 应用、Developer Console 应用或其他 URL，并支持双向的变量和事件。Custom widget 嵌入已发布的 widget set，Embedded Module 嵌入另一个 Workshop 模块。" }
+      "why": {
+        "en": "The Iframe widget embeds Slate apps, Developer Console apps or other URLs, with bidirectional variables and events. Custom widget embeds a published widget set, and Embedded Module embeds another Workshop module.",
+        "zh": "Iframe widget 可以嵌入 Slate 应用、Developer Console 应用或其他 URL，并支持双向的变量和事件。Custom widget 嵌入已发布的 widget set，Embedded Module 嵌入另一个 Workshop 模块。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/custom-widgets/overview/",
   "sources": [
-    { "title": "Custom widgets overview", "url": "https://www.palantir.com/docs/foundry/custom-widgets/overview/" },
-    { "title": "Use case development (application building)", "url": "https://www.palantir.com/docs/foundry/app-building/overview/" },
-    { "title": "Workshop widgets (Advanced and custom widgets)", "url": "https://www.palantir.com/docs/foundry/workshop-widgets/overview/" },
-    { "title": "Pilot overview", "url": "https://www.palantir.com/docs/foundry/pilot/overview/" }
+    {
+      "title": "Custom widgets overview",
+      "url": "https://www.palantir.com/docs/foundry/custom-widgets/overview/"
+    },
+    {
+      "title": "Custom widgets core concepts",
+      "url": "https://www.palantir.com/docs/foundry/custom-widgets/core-concepts/"
+    },
+    {
+      "title": "Create a widget set",
+      "url": "https://www.palantir.com/docs/foundry/custom-widgets/create/"
+    },
+    {
+      "title": "Embedding a widget in Workshop",
+      "url": "https://www.palantir.com/docs/foundry/custom-widgets/embedding-in-workshop/"
+    },
+    {
+      "title": "App building overview",
+      "url": "https://www.palantir.com/docs/foundry/app-building/overview/"
+    },
+    {
+      "title": "Workshop widgets overview",
+      "url": "https://www.palantir.com/docs/foundry/workshop-widgets/overview/"
+    },
+    {
+      "title": "Pilot overview",
+      "url": "https://www.palantir.com/docs/foundry/pilot/overview/"
+    }
+  ],
+  "layer": "apps",
+  "hook": {
+    "en": "Custom widget = your part, Workshop's socket",
+    "zh": "Custom widget = 你的零件，Workshop 的插座"
+  },
+  "remember": [
+    {
+      "en": "It fills one gap inside Workshop; it is not a way to build a whole app.",
+      "zh": "它只填补 Workshop 里的一个缺口，不是用来构建整个应用的。"
+    },
+    {
+      "en": "Parameters carry data in, events carry signals out: that contract is the only door.",
+      "zh": "参数把数据带进来，事件把信号带出去：这份契约是唯一的通道。"
+    },
+    {
+      "en": "Code lives in a versioned widget set; Workshop pins a version, so upgrades are deliberate.",
+      "zh": "代码存放在有版本的 widget set 里；Workshop 锁定某个版本，所以升级是有意为之的。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A maintenance team has a good Workshop app, except for one thing: regulators want a signature on every closed task card, and no native widget captures one. The options on the table are ugly. Rebuild the whole app as a custom React site and maintain it forever, or print the card, sign it on paper and scan it back. Either way, one missing component drags the whole app off the no-code path.",
+      "zh": "一个维修团队有一个不错的 Workshop 应用，只差一件事：监管要求每张关闭的工卡都要签名，而没有任何原生 widget 能采集签名。摆在面前的选项都很难看：要么把整个应用重写成自定义 React 网站并永远维护下去，要么把工卡打印出来，纸上签字再扫描回去。无论哪种，一个缺失的组件就把整个应用拖离了无代码路线。"
+    },
+    "after": {
+      "en": "A developer writes a small signature-pad widget, publishes it as a versioned widget set, and the app builder drops it into the existing module like any other widget. Workshop still owns the layout, the variables and the Actions; the custom code only draws the pad and fires a \"signed\" event. The app stays 95% no-code, and the one custom part is reviewed, versioned and reusable in other modules.",
+      "zh": "开发者写一个小小的签名板 widget，发布为有版本的 widget set，应用构建者就像使用其他 widget 一样，把它拖进现有的 module。布局、变量和 Action 仍由 Workshop 掌管；自定义代码只负责画出签名板，并触发一个“已签名”事件。应用依然 95% 无代码，而那一个定制零件经过评审、带版本，还能在其他 module 中复用。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Prove the gap before writing code",
+        "zh": "先证明缺口真的存在，再写代码"
+      },
+      "body": {
+        "en": "Open the Workshop widget catalogue and try hard to solve the need natively: XY Chart, Vega Chart, Map, Gantt and the AIP widgets cover far more than most people expect. Write down exactly what is missing (\"a candlestick chart\", \"a signature pad\", \"a flight-plan view of one object\") and what data goes in and out. That short spec becomes the parameter and event list in the next steps.",
+        "zh": "打开 Workshop 的 widget 目录，尽力用原生方式解决需求：XY Chart、Vega Chart、Map、Gantt 以及各类 AIP widget 覆盖的范围远超多数人的预期。准确写下缺少的是什么（“K 线图”“签名板”“某个对象的飞行计划视图”），以及哪些数据要进、哪些要出。这份简短的规格就是后面步骤中参数和事件的清单。"
+      },
+      "tip": {
+        "en": "If a Vega spec can draw it, a custom widget is probably overkill.",
+        "zh": "如果一段 Vega 规格就能画出来，custom widget 多半是大材小用。"
+      }
+    },
+    {
+      "title": {
+        "en": "Create a widget set and choose where the code lives",
+        "zh": "创建 widget set，并决定代码放在哪里"
+      },
+      "body": {
+        "en": "In Files, open the project and select **New > Widget set**; it inherits the folder's permissions. The creation wizard shown here asks for a name and one key decision: **In Foundry** creates a Foundry code repository with built-in CI/CD for testing and publishing, while **Outside of Foundry** lets you keep the source in your own repository (such as GitHub) and publish with the CLI. The wizard can also configure an Ontology SDK if the widget must query the Ontology itself.",
+        "zh": "在 Files 中打开项目，选择 **New > Widget set**；它会继承所在文件夹的权限。如图所示的创建向导会要求填写名称，并做一个关键决定：**In Foundry** 会创建一个自带 CI/CD 的 Foundry 代码仓库，用于测试和发布；**Outside of Foundry** 则让你把源码放在自己的仓库（例如 GitHub）里，用 CLI 发布。如果 widget 需要自己查询本体，向导还可以配置 Ontology SDK。"
+      },
+      "image": "foundry/custom-widgets/creation-wizard.png",
+      "tip": {
+        "en": "Enabling Ontology API access for the OSDK needs an Information Security Officer (or an equivalent custom role), so ask early.",
+        "zh": "为 OSDK 开启 Ontology API 访问需要 Information Security Officer（或具备同等权限的自定义角色），所以要尽早申请。"
+      }
+    },
+    {
+      "title": {
+        "en": "Declare parameters and events, then build in dev mode",
+        "zh": "声明参数和事件，然后在 dev mode 中开发"
+      },
+      "body": {
+        "en": "Each widget declares its contract: **parameters** the host passes in (primitives, arrays, object sets or Ontology scenario references) and **events** it fires back. Then write the React code and run **dev mode**. In the playground shown here, the centre renders the widget (\"Hello, World!\" with a counter), the right panel lets you type test values for each parameter, and the message log at the bottom records every \"Parameter updated\" event, so you can test the contract before anyone publishes anything.",
+        "zh": "每个 widget 都要声明自己的契约：宿主传入的**参数**（基础类型、数组、对象集或 Ontology scenario 引用），以及它回传的**事件**。然后编写 React 代码并运行 **dev mode**。如图所示的 playground 中，中间渲染 widget（带计数器的“Hello, World!”），右侧面板可以为每个参数填写测试值，底部的消息日志记录每一次“Parameter updated”事件，因此在发布之前就能先把契约测通。"
+      },
+      "image": "foundry/custom-widgets/custom-widgets-overview.png"
+    },
+    {
+      "title": {
+        "en": "Publish a version",
+        "zh": "发布一个版本"
+      },
+      "body": {
+        "en": "A widget must be released at least once before Workshop can see it. If you develop in Foundry, the first release starts automatically and usually finishes within minutes; follow it under **Tags** in Code Workspaces. If you develop outside Foundry, publish with the CLI. Every release is a new version of the widget set, and one widget set can ship several widgets that share code and assets, each with its own entry point.",
+        "zh": "widget 至少要发布一次，Workshop 才能看到它。如果在 Foundry 中开发，首次发布会自动开始，通常几分钟内完成，可以在 Code Workspaces 的 **Tags** 下跟踪进度。如果在 Foundry 之外开发，就用 CLI 发布。每次发布都会生成 widget set 的一个新版本；一个 widget set 可以包含多个共享代码和资源的 widget，每个都有自己的入口。"
+      }
+    },
+    {
+      "title": {
+        "en": "Drop it into Workshop and pick a version",
+        "zh": "把它放进 Workshop 并选定版本"
+      },
+      "body": {
+        "en": "In the Workshop editor, add a **custom widget** component, exactly as shown in the widget selector here, next to the native widgets. In the new **Widget setup** tab, choose **Select** to pick the widget set and the version to use. From the module's point of view it is now just another widget in the layout: it can sit in a section, a tab or an overlay like any table or chart.",
+        "zh": "在 Workshop 编辑器中添加一个 **custom widget** 组件，正如图中 widget 选择器所示，它就和原生 widget 排在一起。在新出现的 **Widget setup** 标签页里点 **Select**，选择要用的 widget set 和版本。从 module 的角度看，它现在只是布局里的又一个 widget：可以像表格或图表一样放在分区、标签页或浮层中。"
+      },
+      "image": "foundry/custom-widgets/workshop-custom-widgets.png"
+    },
+    {
+      "title": {
+        "en": "Bind parameters to variables and events to Workshop events",
+        "zh": "把参数绑定到变量，把事件绑定到 Workshop 事件"
+      },
+      "body": {
+        "en": "Now connect the contract to the module. In the Widget setup panel shown here, each parameter (\"Greeting name\", \"Counter value\") is bound to a Workshop variable and shows its current value, and each widget event (\"Set counter value\") can update a variable or trigger a Workshop event via **Add event**. This is where the custom part joins the app: a selected object flows in, a \"signed\" event flows out and opens the overlay whose button runs the Action.",
+        "zh": "现在把契约接入 module。如图所示的 Widget setup 面板中，每个参数（“Greeting name”“Counter value”）都绑定到一个 Workshop 变量并显示当前值；每个 widget 事件（“Set counter value”）都可以通过 **Add event** 更新变量或触发 Workshop 事件。定制零件正是在这里融入应用：选中的对象流进来，“已签名”事件流出去，打开那个带有执行 Action 按钮的浮层。"
+      },
+      "image": "foundry/custom-widgets/workshop-parameters-and-events.png",
+      "tip": {
+        "en": "Custom widgets reload when hidden and shown again; keep state in Workshop variables or turn on widget display optimization.",
+        "zh": "custom widget 被隐藏后再次显示时会重新加载；请把状态保存在 Workshop 变量中，或开启 widget display optimization。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "workshop",
+        "custom-widgets"
+      ],
+      "label": {
+        "en": "Fill one gap in a no-code app",
+        "zh": "为无代码应用补上一个缺口"
+      },
+      "why": {
+        "en": "The Ontology supplies objects, Workshop builds the app, and a single custom widget draws the one component the catalogue lacks.",
+        "zh": "本体提供对象，Workshop 搭建应用，一个 custom widget 画出目录里缺少的那一个组件。"
+      }
+    },
+    {
+      "apps": [
+        "ontology-sdk",
+        "custom-widgets",
+        "workshop"
+      ],
+      "label": {
+        "en": "Code that reads the Ontology",
+        "zh": "能读取本体的代码"
+      },
+      "why": {
+        "en": "The OSDK gives widget code typed access to objects; Workshop hosts the widget and passes selections in.",
+        "zh": "OSDK 让 widget 代码以类型安全的方式访问对象；Workshop 承载 widget 并把选中项传进去。"
+      }
+    },
+    {
+      "apps": [
+        "custom-widgets",
+        "action-types",
+        "workshop"
+      ],
+      "label": {
+        "en": "Custom input, governed write",
+        "zh": "定制输入，受治理的写入"
+      },
+      "why": {
+        "en": "The widget captures the unusual input and fires an event; a Workshop button runs an Action type, so the write stays audited.",
+        "zh": "widget 采集特殊输入并触发事件；Workshop 按钮执行 Action 类型，写入因此仍可审计。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "One special component inside an otherwise standard Workshop app",
+        "zh": "标准 Workshop 应用中的一个特殊组件"
+      },
+      "then": "custom-widgets",
+      "why": {
+        "en": "Keep everything else no-code and maintain only the small custom part.",
+        "zh": "其他部分保持无代码，只维护那个小小的定制零件。"
+      }
+    },
+    {
+      "if": {
+        "en": "A chart that a native widget or a Vega spec can already draw",
+        "zh": "原生 widget 或一段 Vega 规格就能画出的图表"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "No code to build, review, version or upgrade.",
+        "zh": "无需编写、评审、版本管理或升级任何代码。"
+      }
+    },
+    {
+      "if": {
+        "en": "Most of the app needs custom UI, or the app is external-facing",
+        "zh": "大部分界面都要定制，或应用面向外部用户"
+      },
+      "then": "osdk-react",
+      "why": {
+        "en": "A full React app on the OSDK gives complete control, instead of many widgets fighting the host layout.",
+        "zh": "基于 OSDK 的完整 React 应用提供完全控制，而不是让一堆 widget 与宿主布局较劲。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want the custom widget code drafted for you from a description",
+        "zh": "希望根据描述自动生成 custom widget 代码"
+      },
+      "then": "pilot",
+      "why": {
+        "en": "Pilot can generate and publish custom widgets from a prompt; review the code before relying on it.",
+        "zh": "Pilot 能根据提示生成并发布 custom widget；依赖之前要先审查代码。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "The widget set lives in a reviewed repository (Foundry or your own) with CI that tests before every release.",
+      "zh": "widget set 存放在经过评审的仓库（Foundry 或自有仓库）中，每次发布前都有 CI 测试。"
+    },
+    {
+      "en": "Modules pin a specific version, and upgrades are tested on a branch before being selected in production.",
+      "zh": "module 锁定特定版本，升级先在分支上测试，再在生产中选用。"
+    },
+    {
+      "en": "All data changes go through Workshop buttons running Action types, never through writes hidden in widget code.",
+      "zh": "所有数据修改都通过 Workshop 按钮执行 Action 类型完成，绝不藏在 widget 代码里写入。"
+    },
+    {
+      "en": "Parameters and events are documented in the widget configuration so app builders can wire them without reading code.",
+      "zh": "参数和事件在 widget 配置中写有说明，应用构建者无需读代码即可接线。"
+    },
+    {
+      "en": "OSDK and Ontology API access is approved by security and scoped to what the widget actually needs.",
+      "zh": "OSDK 和 Ontology API 访问经过安全部门批准，并限定在 widget 真正需要的范围内。"
+    },
+    {
+      "en": "State that must survive navigation is stored in Workshop variables, and the widget is tested with empty and large inputs.",
+      "zh": "需要在页面切换后保留的状态存放在 Workshop 变量中，并用空输入和大输入测试过 widget。"
+    }
   ]
 }

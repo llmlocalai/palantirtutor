@@ -88,7 +88,9 @@ async def main() -> None:
     cue_file = ROOT / "content" / "audio-cues.json"
     cues = json.loads(cue_file.read_text(encoding="utf-8")) if cue_file.exists() else {}
     only = set(a.only.split(",")) if a.only else None
-    lessons = sorted((json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "content" / "lessons").glob("*.json")), key=lambda l: l.get("order", 0))
+    # Palantir 101 lessons first, then Builder's Playbook chapters (ids p01.. and b01.. never clash).
+    lessons = [l for track in ("lessons", "playbook")
+               for l in sorted((json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "content" / track).glob("*.json")), key=lambda l: l.get("order", 0))]
     for lesson in lessons:
         if only and lesson["id"] not in only:
             continue
@@ -110,7 +112,8 @@ async def main() -> None:
             for lang, tag in (("zh", "中文 普通话"), ("en", "English")):
                 src = outdir / f"{lesson['id']}.{lang}.mp3"
                 if src.exists():
-                    shutil.copy2(src, dest / f"Palantir 101 {lesson['order']:02d} - {safe} ({tag}).mp3")
+                    series = "Builder's Playbook" if lesson["id"].startswith("b") else "Palantir 101"
+                    shutil.copy2(src, dest / f"{series} {lesson['order']:02d} - {safe} ({tag}).mp3")
         print(f"exported to {dest}")
 
 

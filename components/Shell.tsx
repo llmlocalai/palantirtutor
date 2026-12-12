@@ -22,8 +22,9 @@ export const NAV: NavGroup[] = [
   ] },
   { group: { en: 'Learn', zh: '学习' }, ico: '📚', items: [
     { href: '/101/', ico: '🧱', label: { en: 'Palantir 101', zh: 'Palantir 入门 101' }, desc: { en: 'Step 1 · 12 lessons from "what is Palantir" to production', zh: '第 1 步 · 12 节课，从“Palantir 是什么”到上线' } },
-    { href: '/apps/', ico: '🧩', label: { en: 'App atlas', zh: '应用图鉴' }, desc: { en: 'Step 2 · every Palantir app explained with an analogy', zh: '第 2 步 · 用类比讲透每一个 Palantir 应用' } },
-    { href: '/usecases/', ico: '🏭', label: { en: 'Use cases', zh: '用例' }, desc: { en: 'Step 3 · end-to-end stories with process maps', zh: '第 3 步 · 端到端案例与流程图' } },
+    { href: '/playbook/', ico: '🏗️', label: { en: "Builder's Playbook", zh: '构建者手册' }, desc: { en: 'Step 2 · how Palantir builders think and ship production products', zh: '第 2 步 · Palantir 构建者如何思考并交付可上生产的产品' } },
+    { href: '/apps/', ico: '🧩', label: { en: 'App atlas', zh: '应用图鉴' }, desc: { en: 'Step 3 · every app as a chapter: what, how, with what, production', zh: '第 3 步 · 每个应用一章：是什么、怎么用、与谁搭配、如何上生产' } },
+    { href: '/usecases/', ico: '🏭', label: { en: 'Use cases', zh: '用例' }, desc: { en: 'Step 4 · end-to-end stories with process maps', zh: '第 4 步 · 端到端案例与流程图' } },
     { href: '/compare/', ico: '⚖️', label: { en: 'Compare', zh: '对比' }, desc: { en: 'Palantir vs Databricks, UiPath, Snowflake, Fabric and more', zh: 'Palantir 与 Databricks、UiPath、Snowflake、Fabric 等对比' } },
     { href: '/listen/', ico: '🎧', label: UI.listen, desc: { en: 'Two-host audio lessons', zh: '双人对话音频课' } },
     { href: '/tutor/', ico: '🤖', label: UI.tutor, desc: { en: 'Ask the AI tutor', zh: '向 AI 导师提问' } },
@@ -33,6 +34,7 @@ export const NAV: NavGroup[] = [
     { href: '/quiz/', ico: '✅', label: { en: 'App quiz', zh: '应用测验' }, desc: { en: 'Which app would you open? Scenario checks', zh: '该打开哪个应用？场景测验' } },
   ] },
   { group: { en: 'Reference', zh: '参考' }, ico: '📖', items: [
+    { href: '/cheatsheet/', ico: '🧠', label: { en: 'Cheat sheet', zh: '速记表' }, desc: { en: 'Every app on one page with its memory hook', zh: '一页看全所有应用及其记忆口诀' } },
     { href: '/map/', ico: '🕸️', label: UI.map, desc: { en: 'How every app connects', zh: '所有应用如何相互连接' } },
     { href: '/glossary/', ico: '📖', label: UI.glossary, desc: { en: 'Bilingual Palantir terms', zh: '双语 Palantir 术语' } },
     { href: '/sources/', ico: '🔗', label: UI.sources, desc: { en: 'Palantir documentation and references used', zh: '使用的 Palantir 文档与参考资料' } },

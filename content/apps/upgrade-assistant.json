@@ -5,46 +5,102 @@
   "category": "admin",
   "status": "ga",
   "level": 2,
-  "audience": ["admin", "data-engineer", "app-builder", "developer"],
+  "audience": [
+    "admin",
+    "data-engineer",
+    "app-builder",
+    "developer"
+  ],
   "tagline": {
-    "en": "Shows upcoming platform changes that could affect your workflows, lists the exact resources impacted, assigns them to owners with remediation steps, and reminds them before the deadline.",
-    "zh": "展示可能影响你工作流的即将到来的平台变更，列出受影响的具体资源，把它们连同修复步骤分配给负责人，并在截止日期前发出提醒。"
+    "en": "The to-do list for upcoming platform changes: which of your resources will be affected, who must fix each one, how, and by when.",
+    "zh": "即将到来的平台变更的待办清单：你们哪些资源会受影响、每个资源由谁修复、怎么修、何时之前完成。"
   },
   "analogy": {
-    "en": "Upgrade Assistant is like a car manufacturer's recall notice that already knows which of your cars are affected, who drives each one, what the mechanic needs to do, and keeps texting the driver as the deadline nears. The analogy stops working because many platform changes are not defects at all, just deprecations or improvements that require a small change on your side.",
-    "zh": "Upgrade Assistant 就像汽车厂商的召回通知，而且它已经知道你名下哪些车受影响、每辆车由谁驾驶、修理工需要做什么，还会在截止日期临近时不断给司机发短信提醒。这个类比的局限在于：许多平台变更根本不是缺陷，只是弃用或改进，需要你这边做一点小改动。"
+    "en": "Upgrade Assistant is a car recall notice that already knows which of your cars are affected, who drives each one and what the mechanic must do, and keeps texting the driver as the deadline nears. Where the analogy stops: many platform changes are not defects at all. They are deprecations (Python 2 to Python 3), endpoint or library changes, or important fixes that may change results, and the \"repair\" is usually a small change on your side.",
+    "zh": "Upgrade Assistant 就像一份召回通知：它已经知道你的哪些车受影响、每辆车由谁驾驶、技师需要做什么，并在截止日期临近时不断给车主发短信。类比的边界在于：许多平台变更根本不是缺陷。它们是弃用（Python 2 换 Python 3）、端点或库的变更，或可能改变计算结果的重要修复；所谓「维修」通常只是你们这边的一处小改动。"
   },
   "what": {
-    "en": "**Upgrade Assistant** provides visibility on upcoming **platform changes**. Some changes, such as upgrades, can cause issues with existing workflows, so the app helps you adapt before anything breaks.\n\nFour ideas from the docs:\n\n- **Platform changes**: each upgrade or change is listed with information and a deadline.\n- **Impacted resources**: for each change, a list of resources identified as affected, with **instructions on how to remediate**.\n- **Resource assignment**: each impacted resource is assigned to users and groups using rules and heuristics, so someone is accountable.\n- **Notifications**: as the deadline approaches, assigned users get reminders to act and prevent disruption.\n\nThe docs section also covers ignoring resources, resource types and technical maintenance operators. Upgrade Assistant appears elsewhere in the docs too: when an LLM provider sets sunset or deprecation dates, Palantir moves the model's lifecycle status in Model Catalog and notifies users through Upgrade Assistant.\n\nUsers include platform admins tracking enrollment-wide readiness and builders who own the affected pipelines, functions and apps.",
-    "zh": "**Upgrade Assistant** 让你看到即将到来的**平台变更**。有些变更（比如升级）可能会给现有工作流带来问题，因此这个应用帮助你在问题出现之前做好调整。\n\n文档中的四个核心概念：\n\n- **平台变更（Platform changes）**：列出每次升级或变更的信息和截止日期。\n- **受影响资源（Impacted resources）**：针对每项变更，列出被识别为受影响的资源，并附有**修复说明**。\n- **资源分配（Resource assignment）**：基于规则和启发式方法，把每个受影响的资源分配给用户和用户组，确保有人负责。\n- **通知（Notifications）**：随着截止日期临近，被分配资源的用户会收到提醒，以便及时处理，避免中断。\n\n文档部分还介绍了忽略资源、资源类型以及技术维护负责人（technical maintenance operators）。Upgrade Assistant 也出现在文档的其他地方：当大模型提供商设定停用或弃用日期时，Palantir 会在 Model Catalog 中变更模型的生命周期状态，并通过 Upgrade Assistant 通知用户。\n\n其用户包括跟踪 enrollment 整体就绪情况的平台管理员，以及拥有受影响管道、函数和应用的构建者。"
+    "en": "**Upgrade Assistant** gives visibility on upcoming **platform changes**: upgrades or configuration changes to a backend service or frontend application that can, in some cases, break or alter existing workflows. Examples in the docs: changes to endpoints or libraries (semantics, names, arguments, payloads, full deprecation) and important bug fixes such as security fixes or Spark fixes that could change a job's result.\n\nFor each change you get:\n- A **due date**: the scheduled date the change goes into effect, and the definitive deadline for preparing (deployment may land later, but plan for the due date).\n- A list of **impacted resources**, identified by telemetry Palantir writes before announcing the change, with **instructions to remediate**.\n- **Assignees** for each resource, chosen by rules and heuristics based on resource type.\n- **Notifications**: reminders that get more frequent as the deadline approaches.\n\nResources come in three kinds: **Compass resources** (datasets, code repositories, data connection sources and agents...) shown by space, Project and resource; **enrollment resources**, resolved manually by Maintenance Operators; and **other resources** such as object types. The **Technical Compliance Officer** in each Organization is a Maintenance Operator by default. LLM lifecycle changes in Model Catalog are also announced here.",
+    "zh": "**Upgrade Assistant** 让你看到即将到来的**平台变更**：后端服务或前端应用的升级或配置变化，在某些情况下会破坏或改变现有工作流。文档中的例子包括：端点或库的变更（语义、名称、参数、负载格式或彻底弃用），以及重要的缺陷修复，例如安全修复或可能改变作业结果的 Spark 修复。\n\n对每一项变更，你会得到：\n- 一个**截止日期（due date）**：变更计划生效的日期，也是完成准备工作的最终期限（实际部署可能稍晚，但要按截止日期规划）。\n- 一份**受影响资源**清单：由 Palantir 在宣布变更前写入的遥测数据识别出来，并附有**修复说明**。\n- 每个资源的**负责人**：根据资源类型，由规则和启发式方法选出。\n- **通知**：截止日期越近，提醒越频繁。\n\n资源分为三类：**Compass 资源**（数据集、代码仓库、数据连接源和代理等），按空间、项目、资源分层显示；**enrollment 资源**，由 Maintenance Operator 手动标记为已解决；以及对象类型等**其他资源**。每个 Organization 中的 **Technical Compliance Officer** 默认就是 Maintenance Operator。Model Catalog 中 LLM 的生命周期变化也会在这里发布。"
   },
   "how": {
-    "en": "A typical cycle when a platform change is announced:\n\n1. **See the change**: open Upgrade Assistant to view upcoming platform changes, what each one means and its deadline.\n2. **Check impact**: open a change to see the list of impacted resources in your enrollment (for example, functions using an outdated version, or workflows built on a model that is being sunset).\n3. **Confirm ownership**: each resource is already assigned to users or groups by rules and heuristics; admins can review whether the right people are accountable, for example via technical maintenance operators.\n4. **Remediate**: owners follow the provided instructions to update each resource, such as upgrading a dependency or switching to a Stable model.\n5. **Handle exceptions**: resources that are no longer used can be ignored or retired rather than fixed (see the docs on ignoring resources).\n6. **Respond to reminders**: as the deadline approaches, notifications remind assignees with outstanding resources.\n7. **Track to zero**: admins monitor progress until no impacted resources remain, so the change lands without disruption.",
-    "zh": "平台变更公布后的典型处理周期：\n\n1. **查看变更**：打开 Upgrade Assistant，查看即将到来的平台变更、每项变更的含义及其截止日期。\n2. **检查影响**：打开某项变更，查看你的 enrollment 中受影响资源的列表（例如使用了过时版本的函数，或基于即将进入 Sunset 状态的模型构建的工作流）。\n3. **确认归属**：每个资源已通过规则和启发式方法分配给用户或用户组；管理员可以检查负责人是否正确，例如通过技术维护负责人来确认。\n4. **修复**：负责人按照提供的说明更新每个资源，例如升级某个依赖或切换到 Stable 模型。\n5. **处理例外**：不再使用的资源可以被忽略或下线，而不是修复（参见关于忽略资源的文档）。\n6. **响应提醒**：随着截止日期临近，仍有未处理资源的负责人会收到通知提醒。\n7. **跟踪清零**：管理员持续监控进度，直到没有受影响的资源，使变更平稳落地、不造成中断。"
+    "en": "**Impact comes from telemetry, and it lags.** Before announcing a change, Palantir writes telemetry that finds potentially impacted resources; for the Python 2 deprecation, it listed every repository still on Python 2. Most of this runs as a background task, so after you fix something it can take **up to 24 hours** to show as compliant. Each change is detected differently; the change description may explain how.\n\n**Assignment follows ownership signals.** For Compass resources, Upgrade Assistant assigns the Project's **point of contact**, or failing that the users and groups with the **Owner** role on the Project. Object types go to their editors or owners (restricted object types also to editors or owners of the backing datasets). Enrollment resources go to Maintenance Operators, users with **View progress in Upgrade Assistant** in Control Panel, such as the Technical Compliance Officer, or else the Organization administrator. When heuristics find **no one or too many people** (say, a 1,000-person owner group), the resource is assigned to Maintenance Operators as **Needs triage**. A resource can be assigned to at most 100 users or groups.\n\n**Notifications come in three kinds.** **Status change** emails tell Maintenance Operators a change is Pre-published or Published. **Summary** emails, at most every 30 days, list all changes where a user has open actions. **Reminders** for each change go out 30, 21, 14, 7, 5, 3, 2 and 1 days before the deadline by default. Ignored resources stop generating them. You can unsubscribe, but the docs discourage it.",
+    "zh": "**影响范围来自遥测，而且有延迟。** 在宣布变更之前，Palantir 会写入遥测数据，找出可能受影响的资源；以 Python 2 弃用为例，它列出了所有仍在使用 Python 2 的代码仓库。这些检测大多以后台任务运行，所以你修好之后，可能要**最多 24 小时**才会显示为合规。每项变更的检测方式各不相同，变更描述中可能会说明。\n\n**分配依据所有权信号。** 对于 Compass 资源，Upgrade Assistant 会分配给项目的**联系人（point of contact）**；如果没有，就分配给在项目上拥有 **Owner** 角色的用户和用户组。对象类型分配给其编辑者或所有者（受限对象类型还会分配给底层数据集的编辑者或所有者）。Enrollment 资源分配给 Maintenance Operator，即在 Control Panel 中拥有 **View progress in Upgrade Assistant** 的用户（例如 Technical Compliance Officer），否则分配给 Organization 管理员。如果启发式方法**找不到人或找到的人太多**（例如一个 1,000 人的所有者组），资源会以 **Needs triage（待分派）**的原因分配给 Maintenance Operator。一个资源最多同时分配给 100 个用户或用户组。\n\n**通知分三种。** **状态变更**邮件告诉 Maintenance Operator 某项变更已进入 Pre-published 或 Published 状态。**汇总**邮件最多每 30 天一封，列出用户有待办事项的所有变更。针对每项变更的**提醒**默认在截止前 30、21、14、7、5、3、2、1 天发送。被忽略的资源不再触发提醒。你可以退订，但文档不建议这样做。"
   },
   "features": [
-    { "en": "List of upcoming platform changes with explanations and deadlines", "zh": "列出即将到来的平台变更及其说明和截止日期" },
-    { "en": "Impacted resources identified for each change", "zh": "为每项变更识别受影响的资源" },
-    { "en": "Remediation instructions attached to each upgrade", "zh": "每次升级都附有修复说明" },
-    { "en": "Automatic assignment of resources to users and groups via rules and heuristics", "zh": "通过规则和启发式方法自动把资源分配给用户和用户组" },
-    { "en": "Deadline-driven notifications to assignees", "zh": "按截止日期向负责人发送通知" },
-    { "en": "Support for ignoring resources and designating technical maintenance operators", "zh": "支持忽略资源以及指定技术维护负责人" },
-    { "en": "Notices when LLMs move to sunset or deprecated status", "zh": "在大模型进入 Sunset 或 Deprecated 状态时发出通知" }
+    {
+      "en": "List of upcoming platform changes with explanations and deadlines",
+      "zh": "列出即将到来的平台变更及其说明和截止日期"
+    },
+    {
+      "en": "Impacted resources identified for each change",
+      "zh": "为每项变更识别受影响的资源"
+    },
+    {
+      "en": "Remediation instructions attached to each upgrade",
+      "zh": "每次升级都附有修复说明"
+    },
+    {
+      "en": "Automatic assignment of resources to users and groups via rules and heuristics",
+      "zh": "通过规则和启发式方法自动把资源分配给用户和用户组"
+    },
+    {
+      "en": "Deadline-driven notifications to assignees",
+      "zh": "按截止日期向负责人发送通知"
+    },
+    {
+      "en": "Support for ignoring resources and designating technical maintenance operators",
+      "zh": "支持忽略资源以及指定技术维护负责人"
+    },
+    {
+      "en": "Notices when LLMs move to sunset or deprecated status",
+      "zh": "在大模型进入 Sunset 或 Deprecated 状态时发出通知"
+    }
   ],
   "useWhen": {
-    "en": "Check Upgrade Assistant whenever you own production resources, and regularly if you are an admin. It is the place to answer 'will anything of ours break because of an upcoming platform or model change, and who is fixing it by when?'",
-    "zh": "只要你拥有生产资源，就应查看 Upgrade Assistant；如果你是管理员，更要定期查看。它是回答“即将到来的平台或模型变更会不会弄坏我们的东西？由谁在什么时候修好？”这一问题的地方。"
+    "en": "Check Upgrade Assistant whenever you own production resources, and regularly if you are a Maintenance Operator or admin. It answers one question: \"will anything of ours break or change because of an upcoming platform or model change, and who is fixing it by when?\"",
+    "zh": "只要你负责生产环境中的资源，就应该查看 Upgrade Assistant；如果你是 Maintenance Operator 或管理员，更要定期查看。它回答一个问题：「即将到来的平台或模型变更，会不会让我们的东西出故障或发生变化？谁在什么时候之前修好？」"
   },
   "notWhen": {
-    "en": "Upgrade Assistant does not perform deployments; Palantir's software delivery is handled by apollo. To release your own workflow changes between environments, use foundry-devops. For broken data, failing builds or stale datasets that are not caused by a platform change, use data-health and monitoring-views.",
-    "zh": "Upgrade Assistant 不负责部署；Palantir 的软件交付由 apollo 负责。若要在环境之间发布你自己的工作流变更，请使用 foundry-devops。对于并非由平台变更引起的数据错误、构建失败或数据集过期，请使用 data-health 和 monitoring-views。"
+    "en": "Upgrade Assistant does not deploy anything; Palantir's own software delivery is handled by Apollo (apollo). To release your own changes between environments, use Foundry DevOps (foundry-devops). For failing builds or stale data not caused by a platform change, use Data Health (data-health) and Monitoring views (monitoring-views). To choose a replacement model, use Model Catalog (model-catalog).",
+    "zh": "Upgrade Assistant 本身不部署任何东西；Palantir 自身的软件交付由 Apollo（apollo）负责。要在环境之间发布你们自己的变更，请用 Foundry DevOps（foundry-devops）。并非由平台变更导致的构建失败或数据陈旧，请用 Data Health（data-health）和 Monitoring views（monitoring-views）。要挑选替代模型，请用 Model Catalog（model-catalog）。"
   },
   "related": [
-    { "id": "apollo", "why": { "en": "Delivers the platform upgrades whose impacts Upgrade Assistant surfaces.", "zh": "交付平台升级，而 Upgrade Assistant 呈现这些升级带来的影响。" } },
-    { "id": "model-catalog", "why": { "en": "Model sunset and deprecation notices come through Upgrade Assistant.", "zh": "模型的停用和弃用通知通过 Upgrade Assistant 发出。" } },
-    { "id": "control-panel", "why": { "en": "Enrollment administration alongside upgrade readiness.", "zh": "与升级就绪工作并行的 enrollment 管理。" } },
-    { "id": "data-health", "why": { "en": "For data problems not caused by platform changes.", "zh": "用于处理非平台变更导致的数据问题。" } },
-    { "id": "functions", "why": { "en": "Functions and their dependencies are common impacted resources.", "zh": "Function 及其依赖是常见的受影响资源。" } }
+    {
+      "id": "apollo",
+      "why": {
+        "en": "Delivers the platform upgrades whose impacts Upgrade Assistant surfaces.",
+        "zh": "交付平台升级，而 Upgrade Assistant 呈现这些升级带来的影响。"
+      }
+    },
+    {
+      "id": "model-catalog",
+      "why": {
+        "en": "Model sunset and deprecation notices come through Upgrade Assistant.",
+        "zh": "模型的停用和弃用通知通过 Upgrade Assistant 发出。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Enrollment administration alongside upgrade readiness.",
+        "zh": "与升级就绪工作并行的 enrollment 管理。"
+      }
+    },
+    {
+      "id": "data-health",
+      "why": {
+        "en": "For data problems not caused by platform changes.",
+        "zh": "用于处理非平台变更导致的数据问题。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "Functions and their dependencies are common impacted resources.",
+        "zh": "Function 及其依赖是常见的受影响资源。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,10 +113,13 @@
     }
   },
   "example": {
-    "title": { "en": "Atlas Freight migrates off a sunset LLM", "zh": "Atlas Freight 迁移出即将停用的大模型" },
+    "title": {
+      "en": "Atlas Freight migrates off a sunset LLM",
+      "zh": "Atlas Freight 从即将下线的 LLM 迁移出来"
+    },
     "story": {
-      "en": "**Atlas Freight** (fictional logistics company) used an LLM in several AIP Logic functions that summarize shipment exceptions.\n\nWhen the model's provider announced a deprecation date, Palantir moved the model to Sunset and the change appeared in Upgrade Assistant. It listed seven impacted resources, each automatically assigned to the team that owned it, with instructions to switch to a supported model.\n\nFive owners updated their functions within a week and re-ran their AIP Evals. One function turned out to be unused, so its owner ignored it and retired it. The last owner was on leave; as the deadline neared, reminders went to the assigned group and a teammate finished the change. When the model was deprecated, nothing at Atlas broke.",
-      "zh": "**Atlas Freight**（虚构的物流公司）在多个用于汇总货运异常的 AIP Logic 函数中使用了某个大模型。\n\n当该模型的提供商宣布弃用日期后，Palantir 把模型状态改为 Sunset，这项变更随即出现在 Upgrade Assistant 中。它列出了七个受影响的资源，每个资源都自动分配给了拥有它的团队，并附有切换到受支持模型的说明。\n\n五位负责人在一周内更新了各自的函数，并重新运行了 AIP Evals。有一个函数其实已不再使用，于是其负责人将其忽略并下线。最后一位负责人正在休假；随着截止日期临近，提醒发送给了被分配的用户组，由一位同事完成了变更。等到该模型正式弃用时，Atlas 没有任何东西出问题。"
+      "en": "**Atlas Freight** (a fictional logistics company) used one LLM in several AIP Logic functions that summarize shipment exceptions. When the provider announced a deprecation date, the model moved to Sunset in Model Catalog and a change appeared in Upgrade Assistant with a due date and seven impacted resources.\n\nFive were assigned to Project points of contact, who switched to a supported model and re-ran their AIP Evals; the next day the resources showed as compliant. One function was unused, so its owner ignored and retired it. The seventh sat in a Project whose Owner group had hundreds of members, so it landed with the Technical Compliance Officer as **Needs triage**; she reassigned it to the right engineer. On deprecation day, nothing at Atlas broke.",
+      "zh": "**Atlas Freight**（一家虚构的物流公司）在多个用于总结货运异常的 AIP Logic 函数中使用了同一个 LLM。当模型提供方宣布弃用日期后，该模型在 Model Catalog 中转为 Sunset 状态，Upgrade Assistant 中随即出现一项带截止日期的变更，列出了七个受影响资源。\n\n其中五个被分配给项目联系人，他们换用了受支持的模型并重新运行 AIP Evals；第二天这些资源就显示为合规。有一个函数早已无人使用，负责人选择忽略并将其下线。第七个资源所在项目的 Owner 组有数百名成员，于是以 **Needs triage** 的原因落到了 Technical Compliance Officer 手上；她把它重新分配给了合适的工程师。到了弃用当天，Atlas 什么都没坏。"
     }
   },
   "aip": {
@@ -68,70 +127,562 @@
     "zh": "大模型的生命周期变化（从 Stable 到 Sunset 再到 Deprecated）通过 Upgrade Assistant 公布，因此 AIP 构建者应关注它，以便在模型停止服务其工作流之前完成迁移。"
   },
   "pitfalls": [
-    { "en": "Ignoring notifications until the deadline. Remediation sometimes needs testing; start early.", "zh": "直到截止日期才理会通知。修复有时需要测试，应尽早开始。" },
-    { "en": "Assuming assignments are always right. Heuristics can pick the wrong owner after team changes; admins should review and reassign.", "zh": "以为分配结果总是正确的。团队变动后，启发式方法可能选错负责人；管理员应检查并重新分配。" },
-    { "en": "Fixing resources nobody uses. Ignore or retire unused resources instead of spending effort remediating them.", "zh": "修复没人用的资源。对于不再使用的资源，应忽略或下线，而不是花精力修复。" }
+    {
+      "en": "Waiting for the last reminder. Fix: remediation often needs testing, and compliance can take up to 24 hours to show; start when the change is published.",
+      "zh": "等到最后一封提醒才动手。解决：修复往往需要测试，而合规状态最多要 24 小时才显示；变更一发布就开始。"
+    },
+    {
+      "en": "Leaving Projects without a point of contact and with huge Owner groups. Fix: set the point of contact and keep Owners focused, or everything lands on operators as Needs triage.",
+      "zh": "项目没有设置联系人，而且 Owner 组庞大。解决：设置联系人并精简 Owner，否则所有东西都会以 Needs triage 落到 Operator 头上。"
+    },
+    {
+      "en": "Expecting enrollment resources to turn green on their own. Fix: they are never updated automatically; a Maintenance Operator must mark them resolved.",
+      "zh": "以为 enrollment 资源会自己变绿。解决：它们从不自动更新，必须由 Maintenance Operator 标记为已解决。"
+    },
+    {
+      "en": "Unsubscribing from notifications or fixing resources nobody uses. Fix: stay subscribed, and ignore or retire unused resources instead of remediating them.",
+      "zh": "退订通知，或去修复没人用的资源。解决：保持订阅；对没人用的资源，选择忽略或下线，而不是修复。"
+    }
   ],
   "diagram": {
-    "title": { "en": "From platform change to no disruption", "zh": "从平台变更到零中断" },
-    "caption": { "en": "Changes are mapped to resources, owners and reminders.", "zh": "变更被映射到资源、负责人和提醒。" },
+    "title": {
+      "en": "From platform change to no disruption",
+      "zh": "从平台变更到零中断"
+    },
+    "caption": {
+      "en": "Changes are mapped to resources, owners and reminders.",
+      "zh": "变更被映射到资源、负责人和提醒。"
+    },
     "nodes": [
-      { "id": "chg", "label": { "en": "Upcoming platform change", "zh": "即将到来的平台变更" }, "x": 140, "y": 300, "kind": "external", "note": { "en": "Upgrade, deprecation, model sunset.", "zh": "升级、弃用、模型停用。" } },
-      { "id": "ua", "label": { "en": "Upgrade Assistant", "zh": "Upgrade Assistant" }, "x": 380, "y": 300, "kind": "app", "app": "upgrade-assistant", "note": { "en": "Finds impacted resources.", "zh": "找出受影响的资源。" } },
-      { "id": "res", "label": { "en": "Impacted resources", "zh": "受影响的资源" }, "x": 620, "y": 160, "kind": "data", "note": { "en": "With remediation steps.", "zh": "附有修复步骤。" } },
-      { "id": "own", "label": { "en": "Assigned owners", "zh": "被分配的负责人" }, "x": 620, "y": 440, "kind": "user", "note": { "en": "Chosen by rules and heuristics.", "zh": "由规则和启发式方法选定。" } },
-      { "id": "done", "label": { "en": "Fixed before deadline", "zh": "在截止日期前修复" }, "x": 860, "y": 300, "kind": "decision", "note": { "en": "Reminders until resolved.", "zh": "未解决前持续提醒。" } }
+      {
+        "id": "chg",
+        "label": {
+          "en": "Upcoming platform change",
+          "zh": "即将到来的平台变更"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "external",
+        "note": {
+          "en": "Upgrade, deprecation, model sunset.",
+          "zh": "升级、弃用、模型停用。"
+        }
+      },
+      {
+        "id": "ua",
+        "label": {
+          "en": "Upgrade Assistant",
+          "zh": "Upgrade Assistant"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "upgrade-assistant",
+        "note": {
+          "en": "Finds impacted resources.",
+          "zh": "找出受影响的资源。"
+        }
+      },
+      {
+        "id": "res",
+        "label": {
+          "en": "Impacted resources",
+          "zh": "受影响的资源"
+        },
+        "x": 620,
+        "y": 160,
+        "kind": "data",
+        "note": {
+          "en": "With remediation steps.",
+          "zh": "附有修复步骤。"
+        }
+      },
+      {
+        "id": "own",
+        "label": {
+          "en": "Assigned owners",
+          "zh": "被分配的负责人"
+        },
+        "x": 620,
+        "y": 440,
+        "kind": "user",
+        "note": {
+          "en": "Chosen by rules and heuristics.",
+          "zh": "由规则和启发式方法选定。"
+        }
+      },
+      {
+        "id": "done",
+        "label": {
+          "en": "Fixed before deadline",
+          "zh": "在截止日期前修复"
+        },
+        "x": 860,
+        "y": 300,
+        "kind": "decision",
+        "note": {
+          "en": "Reminders until resolved.",
+          "zh": "未解决前持续提醒。"
+        }
+      }
     ],
     "edges": [
-      { "from": "chg", "to": "ua" },
-      { "from": "ua", "to": "res", "label": { "en": "identifies", "zh": "识别" } },
-      { "from": "ua", "to": "own", "label": { "en": "assigns", "zh": "分配" } },
-      { "from": "own", "to": "done", "label": { "en": "remediate", "zh": "修复" } },
-      { "from": "res", "to": "done", "dashed": true }
+      {
+        "from": "chg",
+        "to": "ua"
+      },
+      {
+        "from": "ua",
+        "to": "res",
+        "label": {
+          "en": "identifies",
+          "zh": "识别"
+        }
+      },
+      {
+        "from": "ua",
+        "to": "own",
+        "label": {
+          "en": "assigns",
+          "zh": "分配"
+        }
+      },
+      {
+        "from": "own",
+        "to": "done",
+        "label": {
+          "en": "remediate",
+          "zh": "修复"
+        }
+      },
+      {
+        "from": "res",
+        "to": "done",
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["chg"], "text": { "en": "A platform change with a deadline is announced.", "zh": "一项带有截止日期的平台变更被公布。" } },
-      { "nodes": ["ua", "res"], "text": { "en": "Upgrade Assistant lists the resources it affects, with fix instructions.", "zh": "Upgrade Assistant 列出受影响的资源，并附修复说明。" } },
-      { "nodes": ["own"], "text": { "en": "Each resource is assigned to responsible users or groups.", "zh": "每个资源都被分配给负责的用户或用户组。" } },
-      { "nodes": ["done"], "text": { "en": "Reminders continue until every resource is fixed or ignored.", "zh": "提醒持续发送，直到每个资源都被修复或忽略。" } }
+      {
+        "nodes": [
+          "chg"
+        ],
+        "text": {
+          "en": "A platform change with a deadline is announced.",
+          "zh": "一项带有截止日期的平台变更被公布。"
+        }
+      },
+      {
+        "nodes": [
+          "ua",
+          "res"
+        ],
+        "text": {
+          "en": "Upgrade Assistant lists the resources it affects, with fix instructions.",
+          "zh": "Upgrade Assistant 列出受影响的资源，并附修复说明。"
+        }
+      },
+      {
+        "nodes": [
+          "own"
+        ],
+        "text": {
+          "en": "Each resource is assigned to responsible users or groups.",
+          "zh": "每个资源都被分配给负责的用户或用户组。"
+        }
+      },
+      {
+        "nodes": [
+          "done"
+        ],
+        "text": {
+          "en": "Reminders continue until every resource is fixed or ignored.",
+          "zh": "提醒持续发送，直到每个资源都被修复或忽略。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/upgrade-assistant/impacted-resources.png", "caption": { "en": "An Upgrade Assistant migration page listing impacted repositories and whether each one is compliant yet.", "zh": "Upgrade Assistant 的迁移页面，列出受影响的代码库及其是否已合规。" } },
-    { "src": "foundry/upgrade-assistant/compass-resources.png", "caption": { "en": "Progress bars drill from namespaces to projects to resources, showing how far a migration has come.", "zh": "进度条从命名空间逐级深入到项目和资源，显示迁移的完成程度。" } },
-    { "src": "foundry/upgrade-assistant/summary-notification-2.png", "caption": { "en": "A summary email grouping upcoming platform changes by due date, linking back to Upgrade Assistant.", "zh": "摘要邮件按截止日期汇总即将到来的平台变更，并链接回 Upgrade Assistant。" } }
+    {
+      "src": "foundry/upgrade-assistant/due-date.png",
+      "caption": {
+        "en": "A platform change card in Upgrade Assistant: the Python 2 to 3 migration, its due date and a progress bar of resources completed.",
+        "zh": "Upgrade Assistant 中的平台变更卡片：Python 2 到 3 的迁移、截止日期，以及已完成资源的进度条。"
+      }
+    },
+    {
+      "src": "foundry/upgrade-assistant/impacted-resources.png",
+      "caption": {
+        "en": "The impacted resources of one change: repositories found by telemetry and whether each is compliant yet.",
+        "zh": "某项变更的受影响资源：由遥测发现的代码仓库，以及每个是否已经合规。"
+      }
+    },
+    {
+      "src": "foundry/upgrade-assistant/compass-resources.png",
+      "caption": {
+        "en": "Compass resources shown hierarchically: first the space, then the Project, then the resources, with progress at each level.",
+        "zh": "Compass 资源分层显示：先是空间，再是项目，然后是资源，每一层都显示进度。"
+      }
+    },
+    {
+      "src": "foundry/upgrade-assistant/enrollment-resources.png",
+      "caption": {
+        "en": "Enrollment resources with a Pending label: a Maintenance Operator must mark them compliant manually.",
+        "zh": "带 Pending 标签的 enrollment 资源：必须由 Maintenance Operator 手动标记为合规。"
+      }
+    },
+    {
+      "src": "foundry/upgrade-assistant/summary-notification-2.png",
+      "caption": {
+        "en": "A summary email listing every upcoming change where you have an open action, linking back to Upgrade Assistant.",
+        "zh": "一封汇总邮件：列出所有你有待办事项的即将到来的变更，并链接回 Upgrade Assistant。"
+      }
+    }
   ],
   "cards": [
-    { "id": "upgrade-assistant-c1", "front": { "en": "What four things does Upgrade Assistant provide?", "zh": "Upgrade Assistant 提供哪四项内容？" }, "back": { "en": "Visibility of platform changes, impacted resources with remediation steps, owner assignment, and deadline notifications.", "zh": "平台变更的可见性、附修复步骤的受影响资源、负责人分配，以及按截止日期的通知。" } },
-    { "id": "upgrade-assistant-c2", "front": { "en": "How do LLM sunset notices reach builders?", "zh": "大模型停用通知如何传达给构建者？" }, "back": { "en": "Palantir updates the model's status in Model Catalog and notifies affected users through Upgrade Assistant.", "zh": "Palantir 在 Model Catalog 中更新模型状态，并通过 Upgrade Assistant 通知受影响的用户。" } }
+    {
+      "id": "upgrade-assistant-c1",
+      "front": {
+        "en": "What four things does Upgrade Assistant provide?",
+        "zh": "Upgrade Assistant 提供哪四项内容？"
+      },
+      "back": {
+        "en": "Visibility of platform changes, impacted resources with remediation steps, owner assignment, and deadline notifications.",
+        "zh": "平台变更的可见性、附修复步骤的受影响资源、负责人分配，以及按截止日期的通知。"
+      }
+    },
+    {
+      "id": "upgrade-assistant-c2",
+      "front": {
+        "en": "How do LLM sunset notices reach builders?",
+        "zh": "大模型停用通知如何传达给构建者？"
+      },
+      "back": {
+        "en": "Palantir updates the model's status in Model Catalog and notifies affected users through Upgrade Assistant.",
+        "zh": "Palantir 在 Model Catalog 中更新模型状态，并通过 Upgrade Assistant 通知受影响的用户。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "An admin wants to know which pipelines and functions in the enrollment will be affected by an upcoming platform change, and who must fix them. Where should she look?", "zh": "某管理员想知道 enrollment 中哪些管道和函数会受到即将到来的平台变更影响，以及谁必须修复它们。她应该看哪里？" },
+      "q": {
+        "en": "An admin wants to know which pipelines and functions in the enrollment will be affected by an upcoming platform change, and who must fix them. Where should she look?",
+        "zh": "某管理员想知道 enrollment 中哪些管道和函数会受到即将到来的平台变更影响，以及谁必须修复它们。她应该看哪里？"
+      },
       "options": [
-        { "en": "Resource Management usage accounts", "zh": "Resource Management 的使用账户" },
-        { "en": "Upgrade Assistant", "zh": "Upgrade Assistant" },
-        { "en": "Apollo release channels", "zh": "Apollo 的 release channels" },
-        { "en": "Compass Trash", "zh": "Compass 的回收站" }
+        {
+          "en": "Resource Management usage accounts",
+          "zh": "Resource Management 的使用账户"
+        },
+        {
+          "en": "Upgrade Assistant",
+          "zh": "Upgrade Assistant"
+        },
+        {
+          "en": "Apollo release channels",
+          "zh": "Apollo 的 release channels"
+        },
+        {
+          "en": "Compass Trash",
+          "zh": "Compass 的回收站"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Upgrade Assistant lists impacted resources for each platform change and assigns them to users and groups with remediation instructions. Apollo delivers software but does not assign your resources to owners.", "zh": "Upgrade Assistant 为每项平台变更列出受影响的资源，并把它们连同修复说明分配给用户和用户组。Apollo 负责交付软件，但不会把你的资源分配给负责人。" }
+      "why": {
+        "en": "Upgrade Assistant lists impacted resources for each platform change and assigns them to users and groups with remediation instructions. Apollo delivers software but does not assign your resources to owners.",
+        "zh": "Upgrade Assistant 为每项平台变更列出受影响的资源，并把它们连同修复说明分配给用户和用户组。Apollo 负责交付软件，但不会把你的资源分配给负责人。"
+      }
     },
     {
-      "q": { "en": "One impacted resource is an old function nobody uses anymore. What is the sensible response?", "zh": "某个受影响的资源是一个早已无人使用的旧函数。合理的处理方式是什么？" },
+      "q": {
+        "en": "One impacted resource is an old function nobody uses anymore. What is the sensible response?",
+        "zh": "某个受影响的资源是一个早已无人使用的旧函数。合理的处理方式是什么？"
+      },
       "options": [
-        { "en": "Remediate it anyway to clear the list", "zh": "无论如何都修复它，以清空列表" },
-        { "en": "Ask Apollo to skip the upgrade for the enrollment", "zh": "请求 Apollo 为整个 enrollment 跳过此次升级" },
-        { "en": "Move it to another user's home folder", "zh": "把它移到另一个用户的主文件夹" },
-        { "en": "Ignore it in Upgrade Assistant and retire it", "zh": "在 Upgrade Assistant 中忽略它并将其下线" }
+        {
+          "en": "Remediate it anyway to clear the list",
+          "zh": "无论如何都修复它，以清空列表"
+        },
+        {
+          "en": "Ask Apollo to skip the upgrade for the enrollment",
+          "zh": "请求 Apollo 为整个 enrollment 跳过此次升级"
+        },
+        {
+          "en": "Move it to another user's home folder",
+          "zh": "把它移到另一个用户的主文件夹"
+        },
+        {
+          "en": "Ignore it in Upgrade Assistant and retire it",
+          "zh": "在 Upgrade Assistant 中忽略它并将其下线"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Upgrade Assistant supports ignoring resources; retiring unused resources avoids wasted remediation effort.", "zh": "Upgrade Assistant 支持忽略资源；把不再使用的资源下线，可以避免浪费修复工作量。" }
+      "why": {
+        "en": "Upgrade Assistant supports ignoring resources; retiring unused resources avoids wasted remediation effort.",
+        "zh": "Upgrade Assistant 支持忽略资源；把不再使用的资源下线，可以避免浪费修复工作量。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/upgrade-assistant/overview/",
   "sources": [
-    { "title": "Upgrade Assistant overview", "url": "https://www.palantir.com/docs/foundry/upgrade-assistant/overview/" },
-    { "title": "Model Catalog overview (lifecycle and Upgrade Assistant)", "url": "https://www.palantir.com/docs/foundry/model-catalog/overview/" }
+    {
+      "title": "Upgrade Assistant overview",
+      "url": "https://www.palantir.com/docs/foundry/upgrade-assistant/overview/"
+    },
+    {
+      "title": "Model Catalog overview (lifecycle and Upgrade Assistant)",
+      "url": "https://www.palantir.com/docs/foundry/model-catalog/overview/"
+    },
+    {
+      "title": "Platform changes",
+      "url": "https://www.palantir.com/docs/foundry/upgrade-assistant/platform-changes/"
+    },
+    {
+      "title": "Identifying impacted resources",
+      "url": "https://www.palantir.com/docs/foundry/upgrade-assistant/impacted-resources/"
+    },
+    {
+      "title": "Resource assignment",
+      "url": "https://www.palantir.com/docs/foundry/upgrade-assistant/resource-assignment/"
+    },
+    {
+      "title": "Resource types in Upgrade Assistant",
+      "url": "https://www.palantir.com/docs/foundry/upgrade-assistant/resource-type/"
+    },
+    {
+      "title": "Upgrade Assistant notifications",
+      "url": "https://www.palantir.com/docs/foundry/upgrade-assistant/notifications/"
+    }
+  ],
+  "layer": "ship",
+  "hook": {
+    "en": "Upgrade Assistant = a recall that knows your cars",
+    "zh": "Upgrade Assistant = 知道你有哪些车的召回通知"
+  },
+  "remember": [
+    {
+      "en": "Every change has a due date, a list of impacted resources and fix instructions.",
+      "zh": "每项变更都有截止日期、受影响资源清单和修复说明。"
+    },
+    {
+      "en": "Assignment follows the Project point of contact, then Owners; unclear cases go to operators.",
+      "zh": "分配先看项目联系人，再看 Owner；不明确的情况交给 Operator。"
+    },
+    {
+      "en": "Compliance updates within about 24 hours; enrollment resources need manual resolution.",
+      "zh": "合规状态约 24 小时内更新；enrollment 资源需要手动标记解决。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A release note says a library function is deprecated next quarter. Nobody knows which of 400 repositories use it. The platform team posts in a chat channel, half the owners miss it, and on the day the change lands three pipelines fail overnight. The on-call engineer spends the morning finding out who owns them, while the dashboards they feed show yesterday's numbers.",
+      "zh": "一份发布说明写着某个库函数将在下个季度弃用。没人知道 400 个代码仓库里有哪些在用它。平台团队在聊天频道里发了通知，一半负责人没看到；变更生效当天，三条管道在夜里失败。值班工程师花了整个上午查它们归谁负责，而它们供数的仪表板还停留在昨天的数字。"
+    },
+    "after": {
+      "en": "Before the change is announced, Palantir's telemetry has already listed the affected repositories. Each one is assigned to its Project's point of contact, with instructions and a due date. Owners get a summary email and reminders that speed up as the date nears, and the progress bar shows the count of compliant resources climbing. The Technical Compliance Officer chases the stragglers, and the change lands quietly.",
+      "zh": "在变更宣布之前，Palantir 的遥测就已经列出了受影响的仓库。每个仓库都分配给所在项目的联系人，附有修复说明和截止日期。负责人会收到汇总邮件，以及随日期临近越来越频繁的提醒，进度条显示合规资源的数量不断攀升。Technical Compliance Officer 负责追赶掉队者，变更悄无声息地落地。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Read the change and its due date",
+        "zh": "阅读变更及其截止日期"
+      },
+      "body": {
+        "en": "Open Upgrade Assistant. Each platform change appears as a card like the one shown here: a title (here, the Python 2 to 3 migration), the **due date** and a progress bar of resources completed. Open it and read the description: what is changing, why it may break or alter your work, and how impact was detected. Treat the due date as the deadline even though deployment can land later.",
+        "zh": "打开 Upgrade Assistant。每项平台变更都以图中这样的卡片出现：标题（这里是 Python 2 到 3 的迁移）、**截止日期**和已完成资源的进度条。点开并阅读描述：要变更什么、为什么可能破坏或改变你的工作、影响是如何检测出来的。即使实际部署可能更晚，也要把截止日期当作最后期限。"
+      },
+      "image": "foundry/upgrade-assistant/due-date.png",
+      "tip": {
+        "en": "Use the point-of-contact filter to see only what is yours.",
+        "zh": "用联系人（Point of contact）筛选器只看属于你的内容。"
+      }
+    },
+    {
+      "title": {
+        "en": "Review the impacted resources",
+        "zh": "查看受影响资源"
+      },
+      "body": {
+        "en": "Inside the change, the list shown here names every resource Palantir's telemetry flagged, such as repositories still on Python 2, and whether each is compliant yet. Toggle **Show compliant resources** to see what is already done. Remember the telemetry runs in the background: a resource you fixed this morning may take up to 24 hours to turn compliant, so do not fix it twice.",
+        "zh": "在变更内部，图中的清单列出了 Palantir 遥测标记出的每一个资源（例如仍在使用 Python 2 的代码仓库），以及它们是否已经合规。打开 **Show compliant resources** 可以看到已完成的部分。记住遥测在后台运行：你今天上午修好的资源，最多可能要 24 小时才会变成合规，不要重复修。"
+      },
+      "image": "foundry/upgrade-assistant/impacted-resources.png"
+    },
+    {
+      "title": {
+        "en": "Find your part of the hierarchy",
+        "zh": "找到层级中属于你的部分"
+      },
+      "body": {
+        "en": "Compass resources (datasets, code repositories, data connection sources and agents, and similar) are shown hierarchically, as here: first the **space**, then the **Project**, then the resources, each level with its own progress. Use it to see which teams are behind. Object types and other resource types appear as a separate list with whatever detail the reporting service provides, such as resource type and Project.",
+        "zh": "Compass 资源（数据集、代码仓库、数据连接源和代理等）按层级显示，如图所示：先是**空间**，再是**项目**，然后是资源，每一层都有自己的进度。用它来看哪些团队落后了。对象类型和其他资源类型显示在单独的列表中，附带上报服务提供的信息，例如资源类型和所属项目。"
+      },
+      "image": "foundry/upgrade-assistant/compass-resources.png"
+    },
+    {
+      "title": {
+        "en": "Check who is assigned, and fix it",
+        "zh": "检查负责人，必要时纠正"
+      },
+      "body": {
+        "en": "Each resource shows its assignees. For Compass resources that is the Project's **point of contact**, or failing that its **Owners**; object types go to their editors or owners. If you see **Needs triage**, the heuristics found nobody, or too many people, and a Maintenance Operator must reassign it. The lasting fix is upstream: set a point of contact on every Project and keep the Owner role to a focused set of users.",
+        "zh": "每个资源都显示了负责人。对于 Compass 资源，负责人是项目的**联系人**，没有联系人时是项目的 **Owner**；对象类型分配给其编辑者或所有者。如果看到 **Needs triage**，说明启发式方法没找到人或找到的人太多，需要 Maintenance Operator 重新分配。治本之策在上游：为每个项目设置联系人，并把 Owner 角色限定在一小群人身上。"
+      }
+    },
+    {
+      "title": {
+        "en": "Remediate, or ignore what is dead",
+        "zh": "修复，或忽略已废弃的资源"
+      },
+      "body": {
+        "en": "Follow the change's remediation instructions: upgrade the library, move to the new endpoint, switch to a supported model, or review results that a correctness fix may change. Test on a branch the way you would any change. If a flagged resource is no longer used, ignore it (or retire it) rather than fixing it: ignored resources no longer trigger summary or reminder notifications.",
+        "zh": "按照变更附带的修复说明操作：升级库、改用新端点、换成受支持的模型，或审查可能因正确性修复而改变的结果。像对待其他任何变更一样，先在分支上测试。如果某个被标记的资源已经没人用了，就忽略它（或下线），而不是去修复：被忽略的资源不再触发汇总或提醒通知。"
+      },
+      "tip": {
+        "en": "For Spark correctness fixes, compare outputs before and after; nothing \"breaks\", but numbers may move.",
+        "zh": "对于 Spark 正确性修复，要对比修复前后的输出；什么都不会「坏」，但数字可能会变。"
+      }
+    },
+    {
+      "title": {
+        "en": "Operators: resolve enrollment resources by hand",
+        "zh": "Operator：手动解决 enrollment 资源"
+      },
+      "body": {
+        "en": "Some changes affect the enrollment itself rather than a Project. They appear with an enrollment icon and a **Pending** label, as shown here, and are assigned to Maintenance Operators (users with View progress in Upgrade Assistant, by default the Technical Compliance Officer). They are **never updated automatically**: once the required step is done, an operator must mark them as compliant manually.",
+        "zh": "有些变更影响的是 enrollment 本身，而不是某个项目。它们带有 enrollment 图标和 **Pending** 标签，如图所示，并分配给 Maintenance Operator（拥有 View progress in Upgrade Assistant 的用户，默认是 Technical Compliance Officer）。它们**从不自动更新**：完成必要步骤后，必须由 Operator 手动标记为合规。"
+      },
+      "image": "foundry/upgrade-assistant/enrollment-resources.png"
+    },
+    {
+      "title": {
+        "en": "Let the notifications work for you",
+        "zh": "让通知替你盯着"
+      },
+      "body": {
+        "en": "Upgrade Assistant sends email and in-platform notifications. Operators get **status change** emails when a change is Pre-published or Published. Assignees get a monthly **summary**, like the one shown here, listing every change where they have open actions, and per-change **reminders** at 30, 21, 14, 7, 5, 3, 2 and 1 days before the deadline. Stay subscribed; use the summary as your monthly upgrade backlog.",
+        "zh": "Upgrade Assistant 会发送邮件和平台内通知。变更进入 Pre-published 或 Published 状态时，Operator 会收到**状态变更**邮件。负责人每月会收到一封**汇总**邮件（如图所示），列出其有待办事项的所有变更；每项变更还会在截止前 30、21、14、7、5、3、2、1 天发送**提醒**。保持订阅，把汇总邮件当作每月的升级待办清单。"
+      },
+      "image": "foundry/upgrade-assistant/summary-notification-2.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "control-panel",
+        "upgrade-assistant"
+      ],
+      "label": {
+        "en": "Name the operator",
+        "zh": "指定 Operator"
+      },
+      "why": {
+        "en": "Control Panel grants the Technical Compliance Officer role; that person is the Upgrade Assistant Maintenance Operator.",
+        "zh": "Control Panel 授予 Technical Compliance Officer 角色；此人就是 Upgrade Assistant 的 Maintenance Operator。"
+      }
+    },
+    {
+      "apps": [
+        "model-catalog",
+        "upgrade-assistant",
+        "aip-logic"
+      ],
+      "label": {
+        "en": "Model lifecycle migration",
+        "zh": "模型生命周期迁移"
+      },
+      "why": {
+        "en": "Model Catalog marks a model Sunset, Upgrade Assistant lists the functions using it, owners switch their AIP Logic to a supported model.",
+        "zh": "Model Catalog 把模型标为 Sunset，Upgrade Assistant 列出使用它的函数，负责人把 AIP Logic 切换到受支持的模型。"
+      }
+    },
+    {
+      "apps": [
+        "upgrade-assistant",
+        "code-repositories",
+        "foundry-devops"
+      ],
+      "label": {
+        "en": "Fix and release",
+        "zh": "修复并发布"
+      },
+      "why": {
+        "en": "Upgrade Assistant says what to fix, the owner changes the code on a branch, DevOps ships it through environments.",
+        "zh": "Upgrade Assistant 指出要修什么，负责人在分支上修改代码，DevOps 将其发布到各个环境。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Find out what an upcoming platform or model change will affect, and who fixes it by when",
+        "zh": "弄清即将到来的平台或模型变更会影响什么、由谁在何时之前修复"
+      },
+      "then": "upgrade-assistant",
+      "why": {
+        "en": "Impacted resources, assignees, instructions and deadlines live here.",
+        "zh": "受影响资源、负责人、修复说明和截止日期都在这里。"
+      }
+    },
+    {
+      "if": {
+        "en": "A build fails or data is stale for reasons unrelated to a platform change",
+        "zh": "构建失败或数据陈旧，但原因与平台变更无关"
+      },
+      "then": "data-health",
+      "why": {
+        "en": "Health checks catch everyday pipeline problems; Upgrade Assistant only tracks announced changes.",
+        "zh": "健康检查捕捉日常的管道问题；Upgrade Assistant 只跟踪已宣布的变更。"
+      }
+    },
+    {
+      "if": {
+        "en": "Pick a replacement for a model being sunset",
+        "zh": "为即将下线的模型挑选替代品"
+      },
+      "then": "model-catalog",
+      "why": {
+        "en": "Model Catalog shows available models and their lifecycle status.",
+        "zh": "Model Catalog 显示可用模型及其生命周期状态。"
+      }
+    },
+    {
+      "if": {
+        "en": "Ship your own changes from development to production",
+        "zh": "把你们自己的变更从开发环境发布到生产环境"
+      },
+      "then": "foundry-devops",
+      "why": {
+        "en": "Upgrade Assistant tracks Palantir's changes; DevOps releases yours.",
+        "zh": "Upgrade Assistant 跟踪的是 Palantir 的变更；DevOps 发布的是你们的变更。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every Organization has a small, trained group holding the Technical Compliance Officer role.",
+      "zh": "每个 Organization 都有一小组受过培训、持有 Technical Compliance Officer 角色的人。"
+    },
+    {
+      "en": "Every production Project has a point of contact and a focused Owner group, so assignments land on the right people.",
+      "zh": "每个生产项目都有联系人和精简的 Owner 组，确保分配落到正确的人身上。"
+    },
+    {
+      "en": "Needs triage items are reassigned within a week of a change being published.",
+      "zh": "变更发布后一周内，所有 Needs triage 条目都已重新分配。"
+    },
+    {
+      "en": "Remediations are tested on a branch, and correctness-fix changes are checked by comparing outputs.",
+      "zh": "修复都在分支上测试；对正确性修复类变更，会通过对比输出进行核查。"
+    },
+    {
+      "en": "Unused resources are ignored or retired instead of fixed, and enrollment resources are marked resolved by an operator.",
+      "zh": "无人使用的资源被忽略或下线而不是修复；enrollment 资源由 Operator 标记为已解决。"
+    },
+    {
+      "en": "Owners stay subscribed to notifications, and operators review progress monthly until each change reaches zero open resources.",
+      "zh": "负责人保持通知订阅；Operator 每月复查进度，直到每项变更的待处理资源清零。"
+    }
   ]
 }

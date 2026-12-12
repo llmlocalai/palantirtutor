@@ -5,10 +5,14 @@
   "category": "model",
   "status": "ga",
   "level": 2,
-  "audience": ["analyst", "data-scientist", "data-engineer"],
+  "audience": [
+    "analyst",
+    "data-scientist",
+    "data-engineer"
+  ],
   "tagline": {
-    "en": "Foundry's no-code model development tool: pick a trainer, point it at datasets, and train production-grade forecasting, regression, classification or fine-tuned language models without writing code.",
-    "zh": "Foundry 的无代码模型开发工具：选择一个训练器，指向数据集，无需编写代码即可训练生产级的预测、回归、分类模型或微调语言模型。"
+    "en": "Train a forecasting, regression, classification or fine-tuned language model by filling in a wizard instead of writing code, with lineage, security and retraining built in.",
+    "zh": "通过填写向导而不是编写代码，训练预测、回归、分类模型或微调语言模型，并自带血缘、安全和自动重训能力。"
   },
   "analogy": {
     "en": "Model Studio is like a bread machine. You choose the program (forecast, classify, regress, fine-tune), pour in the ingredients (training datasets), optionally adjust settings, and press start; it tracks the bake and hands you a loaf (a model asset) ready to serve. The analogy stops working because a model can be retrained automatically every time new ingredients arrive.",
@@ -19,17 +23,38 @@
     "zh": "在 Foundry 中，**model（模型）** 是封装了机器学习逻辑的产物，可在管道、Ontology 和应用中使用。**Model Studio** 是创建模型的无代码方式。\n\n你选择一个**内置训练器**，选择数据集，并可选地调整参数。训练器涵盖：\n\n- **时间序列预测**、**回归**和**分类**。\n- **语言模型微调**：**SFT**（监督微调，适用于你有良好的示例对话或智能体轨迹时）、**DPO**（直接偏好优化，适用于你能把好的回答和较差的回答配对时）以及 **GRPO**（组相对策略优化，适用于你能可靠地为尝试打分时）。\n\n文档列出的特性包括：智能默认值和引导式流程、带指标的深入**实验（experiment）**跟踪、在受支持的配置中从检查点恢复中断的微调，以及完整的血缘和访问控制。Model Studio 适合希望快速得到受治理模型的分析师和数据科学家；偏好代码的团队则可以在 Code Repositories 或 Code Workspaces 中训练，所有路径产出的模型都能接入相同的下游工具。"
   },
   "how": {
-    "en": "The Model Studio workflow has four steps, then a choice of how to use the result:\n\n1. **Choose your trainer**: forecasting, regression, classification, or SFT, DPO or GRPO for language models.\n2. **Provide your data**: select a training dataset and, optionally, a testing dataset.\n3. **Configure**: keep the smart defaults or tune trainer parameters.\n4. **Launch the build**: the training runs as a transform job; metrics appear in an **experiment** created at runtime.\n\nThen put the model to work:\n\n- **Batch inference** for regression, classification or forecasting: use `ModelInput` in a Python transform or a trained model node in Pipeline Builder.\n- **Fine-tuned language models**: first deploy and register the model in AIP, then call it from a Python transform or select it under the **Registered** tab of a Use LLM node in Pipeline Builder.\n- **Live use**: publish the model as a function so Ontology apps can call it, or package it in Marketplace.\n- **Keep it fresh**: attach the training job to a build schedule so the model retrains whenever new data arrives.\n\nFor governed release, evaluation and deployment of competing models, pair this with Modeling Objectives.",
-    "zh": "Model Studio 的工作流有四个步骤，之后再选择如何使用结果：\n\n1. **选择训练器**：预测、回归、分类，或针对语言模型的 SFT、DPO、GRPO。\n2. **提供数据**：选择训练数据集，并可选择测试数据集。\n3. **配置**：保留智能默认值，或调整训练器参数。\n4. **启动构建**：训练以 transform 作业的形式运行；指标会出现在运行时创建的**实验**中。\n\n然后让模型投入使用：\n\n- **批量推理**（回归、分类或预测模型）：在 Python transform 中使用 `ModelInput`，或在 Pipeline Builder 中使用已训练模型节点。\n- **微调后的语言模型**：先在 AIP 中部署并注册该模型，然后从 Python transform 中调用，或在 Pipeline Builder 的 Use LLM 节点的 **Registered** 标签下选择它。\n- **实时使用**：把模型发布为 function，让 Ontology 应用可以调用，或将其打包到 Marketplace。\n- **保持更新**：把训练作业挂到构建调度上，使模型在新数据到来时自动重新训练。\n\n若要对多个候选模型进行受治理的发布、评估和部署，请与 Modeling Objectives 配合使用。"
+    "en": "Under the hood, Model Studio is a configuration editor sitting on top of ordinary Foundry machinery.\n\n- **Trainers** are the actual training implementations, each aimed at one task: time series forecasting, regression, classification, and language model fine-tuning with **SFT** (copy good examples), **DPO** (prefer the good response of a pair) or **GRPO** (favour attempts that score higher). Each trainer defines its own **parameters**, documented in the product.\n- A **configuration** is versioned. Every change bumps the configuration version, and a run always uses the latest configuration on the selected branch. Running twice with the same configuration can still give a different model because the input data changed.\n- A **training job** runs as a standard transform. That is why lineage is respected, markings on input datasets are applied to the output model, compute is metered in Foundry compute-seconds, and build schedules can retrain it.\n- Each run produces a new version of a **model**, the common interface Foundry uses for models everywhere, plus an **experiment** that records parameters, metrics and plots for that version.\n- **Global Branching** lets you change the configuration on a branch, train there, compare with `main` and merge.\n\nWhat happens next depends on the model type: classic models are consumed by Python transforms, Pipeline Builder, functions and modeling objectives; fine-tuned language models are deployed and registered in AIP and then selected like any other LLM.",
+    "zh": "从底层看，Model Studio 是架在 Foundry 常规机制之上的一个配置编辑器。\n\n- **训练器（Trainer）**是真正的训练实现，每个针对一种任务：时间序列预测、回归、分类，以及语言模型微调，包括 **SFT**（模仿好的示例）、**DPO**（在一对回答中偏好更好的那个）和 **GRPO**（偏向得分更高的尝试）。每个训练器定义自己的**参数**，并在产品内附有说明。\n- **配置**是有版本的。每次修改都会让配置版本加一，而每次运行总是使用所选分支上的最新配置。同一配置运行两次也可能得到不同的模型，因为输入数据变了。\n- **训练作业**以标准 transform 的形式运行。正因如此，血缘得以保留，输入数据集上的标记会施加到输出模型上，计算量按 Foundry compute-seconds 计量，并且可以用构建调度来重新训练。\n- 每次运行都会产生一个**模型（model）**的新版本（模型是 Foundry 处处通用的模型接口），外加一个**实验（experiment）**，记录该版本的参数、指标和图表。\n- **Global Branching** 让你在分支上修改配置、在分支上训练、与 `main` 对比后再合并。\n\n之后的去向取决于模型类型：传统模型由 Python transforms、Pipeline Builder、functions 和建模目标使用；微调后的语言模型先在 AIP 中部署并注册，然后像其他大模型一样被选用。"
   },
   "features": [
-    { "en": "Point-and-click configuration of training jobs; no code required", "zh": "点选式配置训练作业，无需编写代码" },
-    { "en": "Built-in trainers for time series forecasting, regression and classification", "zh": "内置时间序列预测、回归和分类训练器" },
-    { "en": "Language model fine-tuning with SFT, DPO and GRPO trainers", "zh": "使用 SFT、DPO 和 GRPO 训练器进行语言模型微调" },
-    { "en": "Smart defaults and guided workflows for newcomers to machine learning", "zh": "为机器学习新手提供智能默认值和引导式流程" },
-    { "en": "Experiment tracking with integrated performance metrics", "zh": "带集成性能指标的实验跟踪" },
-    { "en": "Resume interrupted fine-tuning runs from saved checkpoints in supported configurations", "zh": "在受支持的配置中从已保存的检查点恢复中断的微调" },
-    { "en": "Retrain automatically on build schedules; full lineage and access controls", "zh": "通过构建调度自动重新训练；具备完整血缘和访问控制" }
+    {
+      "en": "Point-and-click configuration of training jobs; no code required",
+      "zh": "点选式配置训练作业，无需编写代码"
+    },
+    {
+      "en": "Built-in trainers for time series forecasting, regression and classification",
+      "zh": "内置时间序列预测、回归和分类训练器"
+    },
+    {
+      "en": "Language model fine-tuning with SFT, DPO and GRPO trainers",
+      "zh": "使用 SFT、DPO 和 GRPO 训练器进行语言模型微调"
+    },
+    {
+      "en": "Smart defaults and guided workflows for newcomers to machine learning",
+      "zh": "为机器学习新手提供智能默认值和引导式流程"
+    },
+    {
+      "en": "Experiment tracking with integrated performance metrics",
+      "zh": "带集成性能指标的实验跟踪"
+    },
+    {
+      "en": "Resume interrupted fine-tuning runs from saved checkpoints in supported configurations",
+      "zh": "在受支持的配置中从已保存的检查点恢复中断的微调"
+    },
+    {
+      "en": "Retrain automatically on build schedules; full lineage and access controls",
+      "zh": "通过构建调度自动重新训练；具备完整血缘和访问控制"
+    }
   ],
   "useWhen": {
     "en": "Use Model Studio when a standard problem (forecast demand, classify tickets, predict a value) or an LLM fine-tune can be solved with a built-in trainer, and you want a governed model with lineage quickly, without maintaining training code.",
@@ -40,11 +65,41 @@
     "zh": "如果你需要自定义算法、用代码做特征工程或使用非常规的库，应改在 code-repositories 或 code-workspaces 中训练。要在治理之下比较、审批和部署候选模型，请使用 modeling-objectives。若只是想挑选现成的大模型而不做训练，请使用 model-catalog。若需要的是大模型提示词逻辑而不是训练，请使用 aip-logic。"
   },
   "related": [
-    { "id": "modeling-objectives", "why": { "en": "Evaluate, release and deploy the models you train.", "zh": "评估、发布并部署你训练出的模型。" } },
-    { "id": "pipeline-builder", "why": { "en": "Run batch inference with a trained model node or Use LLM node.", "zh": "用已训练模型节点或 Use LLM 节点进行批量推理。" } },
-    { "id": "code-workspaces", "why": { "en": "The code-first alternative for custom training in notebooks.", "zh": "在 notebook 中进行自定义训练的代码优先替代方案。" } },
-    { "id": "functions", "why": { "en": "Publish a model as a function for live use in apps.", "zh": "把模型发布为 function，供应用实时使用。" } },
-    { "id": "llm-models", "why": { "en": "Where fine-tuned language models are registered and used in AIP.", "zh": "微调后的语言模型在 AIP 中注册和使用的地方。" } }
+    {
+      "id": "modeling-objectives",
+      "why": {
+        "en": "Evaluate, release and deploy the models you train.",
+        "zh": "评估、发布并部署你训练出的模型。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Run batch inference with a trained model node or Use LLM node.",
+        "zh": "用已训练模型节点或 Use LLM 节点进行批量推理。"
+      }
+    },
+    {
+      "id": "code-workspaces",
+      "why": {
+        "en": "The code-first alternative for custom training in notebooks.",
+        "zh": "在 notebook 中进行自定义训练的代码优先替代方案。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "Publish a model as a function for live use in apps.",
+        "zh": "把模型发布为 function，供应用实时使用。"
+      }
+    },
+    {
+      "id": "llm-models",
+      "why": {
+        "en": "Where fine-tuned language models are registered and used in AIP.",
+        "zh": "微调后的语言模型在 AIP 中注册和使用的地方。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,7 +112,10 @@
     }
   },
   "example": {
-    "title": { "en": "Keystone Manufacturing forecasts spare-part demand", "zh": "Keystone Manufacturing 预测备件需求" },
+    "title": {
+      "en": "Keystone Manufacturing forecasts spare-part demand",
+      "zh": "Keystone Manufacturing 预测备件需求"
+    },
     "story": {
       "en": "Planners at **Keystone Manufacturing** (fictional) ordered spare parts based on gut feel, so some plants ran out while others overstocked.\n\nAn analyst with no ML background opened Model Studio, chose the time series forecasting trainer, selected two years of weekly part consumption as training data and the last quarter as test data, and kept the defaults. The experiment showed accuracy metrics she could explain to her manager.\n\nShe added a trained model node in Pipeline Builder to forecast every part weekly, and attached the training job to a schedule so it retrains when new consumption data lands. Forecasts flow into **Part** objects in the Ontology, where a Workshop app suggests reorder quantities that planners approve.",
       "zh": "**Keystone Manufacturing**（虚构）的计划员凭直觉订购备件，结果有的工厂缺货，有的工厂积压。\n\n一位没有机器学习背景的分析师打开 Model Studio，选择时间序列预测训练器，把两年的每周备件消耗数据作为训练数据、最近一个季度作为测试数据，并保留默认设置。实验结果显示了她能向经理解释清楚的准确率指标。\n\n她在 Pipeline Builder 中添加了一个已训练模型节点，每周为每个备件生成预测，并把训练作业挂到调度上，使新消耗数据到达时自动重新训练。预测结果流入 Ontology 中的 **Part** 对象，一个 Workshop 应用据此给出补货数量建议，由计划员审批。"
@@ -68,74 +126,591 @@
     "zh": "Model Studio 可以微调语言模型（SFT、DPO、GRPO）；在 AIP 中部署并注册后，它们可以在 Use LLM 节点和 Python transform 中被选用，与 Palantir 提供的大模型并列。"
   },
   "pitfalls": [
-    { "en": "Skipping a test dataset. Without held-out data the experiment metrics can look better than real-world performance; always provide testing data.", "zh": "省略测试数据集。没有留出的数据，实验指标可能比真实表现更好看；务必提供测试数据。" },
-    { "en": "Picking the wrong fine-tuning trainer. Use SFT for good examples, DPO for good-versus-worse pairs, GRPO when you can score attempts.", "zh": "选错微调训练器。有良好示例时用 SFT，有好坏配对时用 DPO，能为尝试打分时用 GRPO。" },
-    { "en": "Training once and forgetting. Attach the job to a build schedule and monitor performance, or the model drifts as data changes.", "zh": "训练一次就不管了。应把作业挂到构建调度上并监控表现，否则模型会随数据变化而漂移。" }
+    {
+      "en": "Not choosing the test data on purpose. If no test dataset is mapped, 20% of the training data is held out automatically; when time order matters (forecasts) map a deliberate test set such as the most recent period.",
+      "zh": "没有有意识地选择测试数据。如果没有映射测试集，系统会自动留出 20% 的训练数据；当时间顺序很重要（如预测）时，应专门映射一个测试集，例如最近一段时间的数据。"
+    },
+    {
+      "en": "Picking the wrong fine-tuning trainer. Use SFT for good examples, DPO for good-versus-worse pairs, GRPO when you can score attempts.",
+      "zh": "选错微调训练器。有良好示例时用 SFT，有好坏配对时用 DPO，能为尝试打分时用 GRPO。"
+    },
+    {
+      "en": "Training once and forgetting. Attach the job to a build schedule and monitor performance, or the model drifts as data changes.",
+      "zh": "训练一次就不管了。应把作业挂到构建调度上并监控表现，否则模型会随数据变化而漂移。"
+    },
+    {
+      "en": "Changing the configuration straight on main. Test parameter changes on a global branch, compare them on the Changes tab, then merge; on a protected main the studio pushes you to a branch anyway.",
+      "zh": "直接在 main 上修改配置。应在全局分支上测试参数变化，在 Changes 标签页中对比后再合并；在受保护的 main 上，studio 本来也会引导你新建分支。"
+    }
   ],
   "diagram": {
-    "title": { "en": "From dataset to model in use", "zh": "从数据集到投入使用的模型" },
-    "caption": { "en": "Model Studio trains; pipelines, functions and AIP consume.", "zh": "Model Studio 负责训练；管道、function 和 AIP 负责使用。" },
+    "title": {
+      "en": "From dataset to model in use",
+      "zh": "从数据集到投入使用的模型"
+    },
+    "caption": {
+      "en": "Model Studio trains; pipelines, functions and AIP consume.",
+      "zh": "Model Studio 负责训练；管道、function 和 AIP 负责使用。"
+    },
     "nodes": [
-      { "id": "data", "label": { "en": "Training and test datasets", "zh": "训练与测试数据集" }, "x": 140, "y": 300, "kind": "data", "note": { "en": "Clean, labeled history.", "zh": "干净、带标签的历史数据。" } },
-      { "id": "ms", "label": { "en": "Model Studio trainer", "zh": "Model Studio 训练器" }, "x": 380, "y": 300, "kind": "app", "app": "model-studio", "note": { "en": "Forecast, classify, regress, fine-tune.", "zh": "预测、分类、回归、微调。" } },
-      { "id": "exp", "label": { "en": "Experiment metrics", "zh": "实验指标" }, "x": 380, "y": 480, "kind": "decision", "note": { "en": "Is it good enough?", "zh": "效果是否足够好？" } },
-      { "id": "pb", "label": { "en": "Batch inference in pipelines", "zh": "管道中的批量推理" }, "x": 640, "y": 160, "kind": "app", "app": "pipeline-builder", "note": { "en": "Trained model node or ModelInput.", "zh": "已训练模型节点或 ModelInput。" } },
-      { "id": "fn", "label": { "en": "Function or registered LLM", "zh": "Function 或已注册大模型" }, "x": 640, "y": 420, "kind": "ai", "app": "functions", "note": { "en": "Live use in apps and AIP.", "zh": "在应用和 AIP 中实时使用。" } },
-      { "id": "ont", "label": { "en": "Ontology and apps", "zh": "Ontology 与应用" }, "x": 870, "y": 300, "kind": "app", "app": "ontology", "note": { "en": "Predictions drive decisions.", "zh": "预测驱动决策。" } }
+      {
+        "id": "data",
+        "label": {
+          "en": "Training and test datasets",
+          "zh": "训练与测试数据集"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "note": {
+          "en": "Clean, labeled history.",
+          "zh": "干净、带标签的历史数据。"
+        }
+      },
+      {
+        "id": "ms",
+        "label": {
+          "en": "Model Studio trainer",
+          "zh": "Model Studio 训练器"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "model-studio",
+        "note": {
+          "en": "Forecast, classify, regress, fine-tune.",
+          "zh": "预测、分类、回归、微调。"
+        }
+      },
+      {
+        "id": "exp",
+        "label": {
+          "en": "Experiment metrics",
+          "zh": "实验指标"
+        },
+        "x": 380,
+        "y": 480,
+        "kind": "decision",
+        "note": {
+          "en": "Is it good enough?",
+          "zh": "效果是否足够好？"
+        }
+      },
+      {
+        "id": "pb",
+        "label": {
+          "en": "Batch inference in pipelines",
+          "zh": "管道中的批量推理"
+        },
+        "x": 640,
+        "y": 160,
+        "kind": "app",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Trained model node or ModelInput.",
+          "zh": "已训练模型节点或 ModelInput。"
+        }
+      },
+      {
+        "id": "fn",
+        "label": {
+          "en": "Function or registered LLM",
+          "zh": "Function 或已注册大模型"
+        },
+        "x": 640,
+        "y": 420,
+        "kind": "ai",
+        "app": "functions",
+        "note": {
+          "en": "Live use in apps and AIP.",
+          "zh": "在应用和 AIP 中实时使用。"
+        }
+      },
+      {
+        "id": "ont",
+        "label": {
+          "en": "Ontology and apps",
+          "zh": "Ontology 与应用"
+        },
+        "x": 870,
+        "y": 300,
+        "kind": "app",
+        "app": "ontology",
+        "note": {
+          "en": "Predictions drive decisions.",
+          "zh": "预测驱动决策。"
+        }
+      }
     ],
     "edges": [
-      { "from": "data", "to": "ms" },
-      { "from": "ms", "to": "exp", "label": { "en": "tracks", "zh": "跟踪" }, "dashed": true },
-      { "from": "ms", "to": "pb", "label": { "en": "model asset", "zh": "模型资产" } },
-      { "from": "ms", "to": "fn" },
-      { "from": "pb", "to": "ont" },
-      { "from": "fn", "to": "ont" }
+      {
+        "from": "data",
+        "to": "ms"
+      },
+      {
+        "from": "ms",
+        "to": "exp",
+        "label": {
+          "en": "tracks",
+          "zh": "跟踪"
+        },
+        "dashed": true
+      },
+      {
+        "from": "ms",
+        "to": "pb",
+        "label": {
+          "en": "model asset",
+          "zh": "模型资产"
+        }
+      },
+      {
+        "from": "ms",
+        "to": "fn"
+      },
+      {
+        "from": "pb",
+        "to": "ont"
+      },
+      {
+        "from": "fn",
+        "to": "ont"
+      }
     ],
     "steps": [
-      { "nodes": ["data", "ms"], "text": { "en": "Pick a trainer and point it at training and test data.", "zh": "选择训练器，并指向训练和测试数据。" } },
-      { "nodes": ["exp"], "text": { "en": "Review metrics in the experiment created at runtime.", "zh": "在运行时创建的实验中查看指标。" } },
-      { "nodes": ["pb"], "text": { "en": "Run scheduled batch inference in a pipeline.", "zh": "在管道中运行定时批量推理。" } },
-      { "nodes": ["fn"], "text": { "en": "Or publish as a function or registered LLM for live use.", "zh": "或者发布为 function 或已注册的大模型，供实时使用。" } },
-      { "nodes": ["ont"], "text": { "en": "Predictions land on Ontology objects where people decide.", "zh": "预测结果落到 Ontology 对象上，由人来做决策。" } }
+      {
+        "nodes": [
+          "data",
+          "ms"
+        ],
+        "text": {
+          "en": "Pick a trainer and point it at training and test data.",
+          "zh": "选择训练器，并指向训练和测试数据。"
+        }
+      },
+      {
+        "nodes": [
+          "exp"
+        ],
+        "text": {
+          "en": "Review metrics in the experiment created at runtime.",
+          "zh": "在运行时创建的实验中查看指标。"
+        }
+      },
+      {
+        "nodes": [
+          "pb"
+        ],
+        "text": {
+          "en": "Run scheduled batch inference in a pipeline.",
+          "zh": "在管道中运行定时批量推理。"
+        }
+      },
+      {
+        "nodes": [
+          "fn"
+        ],
+        "text": {
+          "en": "Or publish as a function or registered LLM for live use.",
+          "zh": "或者发布为 function 或已注册的大模型，供实时使用。"
+        }
+      },
+      {
+        "nodes": [
+          "ont"
+        ],
+        "text": {
+          "en": "Predictions land on Ontology objects where people decide.",
+          "zh": "预测结果落到 Ontology 对象上，由人来做决策。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/model-studio/model-studio-homepage.png", "caption": { "en": "The Model Studio home page.", "zh": "Model Studio 首页。" } },
-    { "src": "foundry/model-studio/model-studio-setup-first-page-highlighted.png", "caption": { "en": "Setting up a model studio: pick a task such as regression, then create a new model or reuse one.", "zh": "创建 Model Studio：选择回归等任务类型，然后新建模型或复用已有模型。" } },
-    { "src": "foundry/model-studio/model-studio-wizard-steps-highlighted.png", "caption": { "en": "The four-step configuration wizard for inputs, parameters, resources and the output model, with no code needed.", "zh": "四步配置向导：依次设置输入、参数、资源和输出模型，无需编写代码。" } },
-    { "src": "foundry/model-studio/fine-tuning-evaluation-results.png", "caption": { "en": "Evaluating a fine-tuned language model: each test case with the model output and evaluator scores.", "zh": "评估微调后的语言模型：每个测试用例的模型输出和评估器得分。" } }
+    {
+      "src": "foundry/model-studio/model-studio-setup-first-page-highlighted.png",
+      "caption": {
+        "en": "Setting up a model studio on a branch: pick the task (here Regression) and create a new model or reuse an existing one.",
+        "zh": "在分支上设置 model studio：选择任务（此处为 Regression），新建模型或复用已有模型。"
+      }
+    },
+    {
+      "src": "foundry/model-integration/tutorial_model_studio_mapped_dataset.png",
+      "caption": {
+        "en": "The Inputs step: training dataset, target column, ignored columns, filters and an optional test dataset.",
+        "zh": "Inputs 步骤：训练数据集、目标列、忽略列、筛选器以及可选的测试数据集。"
+      }
+    },
+    {
+      "src": "foundry/model-studio/model-studio-wizard-steps-highlighted.png",
+      "caption": {
+        "en": "The four wizard steps, with Output selected and an existing model chosen as the destination.",
+        "zh": "向导的四个步骤，当前在 Output，选定一个已有模型作为输出位置。"
+      }
+    },
+    {
+      "src": "foundry/model-studio/model-studio-homepage.png",
+      "caption": {
+        "en": "The home page: recent training runs with configuration versions, and the sidebar for the selected run.",
+        "zh": "首页：带配置版本的最近训练运行列表，以及所选运行的侧边栏。"
+      }
+    },
+    {
+      "src": "foundry/model-studio/fine-tuning-evaluation-results.png",
+      "caption": {
+        "en": "A fine-tuned model scored in AIP Evals: each held-out case with the model used and both evaluator results.",
+        "zh": "在 AIP Evals 中给微调模型打分：每个留出用例所用的模型以及两个评估器的结果。"
+      }
+    }
   ],
   "cards": [
-    { "id": "model-studio-c1", "front": { "en": "What are the four steps in Model Studio?", "zh": "Model Studio 的四个步骤是什么？" }, "back": { "en": "Choose a trainer, provide data, configure parameters, launch the build (metrics land in an experiment).", "zh": "选择训练器、提供数据、配置参数、启动构建（指标记录在实验中）。" } },
-    { "id": "model-studio-c2", "front": { "en": "SFT vs DPO vs GRPO: when to use each?", "zh": "SFT、DPO、GRPO 分别在什么时候使用？" }, "back": { "en": "SFT: good examples to copy. DPO: pairs of better and worse responses. GRPO: you can score attempts without a correct answer.", "zh": "SFT：有可模仿的良好示例。DPO：有较好与较差回答的配对。GRPO：没有标准答案但能为尝试打分。" } }
+    {
+      "id": "model-studio-c1",
+      "front": {
+        "en": "What are the four steps in Model Studio?",
+        "zh": "Model Studio 的四个步骤是什么？"
+      },
+      "back": {
+        "en": "Choose a trainer, provide data, configure parameters, launch the build (metrics land in an experiment).",
+        "zh": "选择训练器、提供数据、配置参数、启动构建（指标记录在实验中）。"
+      }
+    },
+    {
+      "id": "model-studio-c2",
+      "front": {
+        "en": "SFT vs DPO vs GRPO: when to use each?",
+        "zh": "SFT、DPO、GRPO 分别在什么时候使用？"
+      },
+      "back": {
+        "en": "SFT: good examples to copy. DPO: pairs of better and worse responses. GRPO: you can score attempts without a correct answer.",
+        "zh": "SFT：有可模仿的良好示例。DPO：有较好与较差回答的配对。GRPO：没有标准答案但能为尝试打分。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "You fine-tuned a language model in Model Studio and want to use it in a Pipeline Builder Use LLM node. What must happen first?", "zh": "你在 Model Studio 中微调了一个语言模型，想在 Pipeline Builder 的 Use LLM 节点中使用它。首先必须做什么？" },
+      "q": {
+        "en": "You fine-tuned a language model in Model Studio and want to use it in a Pipeline Builder Use LLM node. What must happen first?",
+        "zh": "你在 Model Studio 中微调了一个语言模型，想在 Pipeline Builder 的 Use LLM 节点中使用它。首先必须做什么？"
+      },
       "options": [
-        { "en": "Publish it to Model Catalog as a stable model", "zh": "把它作为稳定模型发布到 Model Catalog" },
-        { "en": "Deploy and register it in AIP, then pick it from the Registered tab", "zh": "在 AIP 中部署并注册，然后从 Registered 标签中选择" },
-        { "en": "Convert it into an Ontology object type", "zh": "把它转换成 Ontology 对象类型" },
-        { "en": "Request Apollo to install it as a product", "zh": "请求 Apollo 将其作为产品安装" }
+        {
+          "en": "Publish it to Model Catalog as a stable model",
+          "zh": "把它作为稳定模型发布到 Model Catalog"
+        },
+        {
+          "en": "Deploy and register it in AIP, then pick it from the Registered tab",
+          "zh": "在 AIP 中部署并注册，然后从 Registered 标签中选择"
+        },
+        {
+          "en": "Convert it into an Ontology object type",
+          "zh": "把它转换成 Ontology 对象类型"
+        },
+        {
+          "en": "Request Apollo to install it as a product",
+          "zh": "请求 Apollo 将其作为产品安装"
+        }
       ],
       "answer": 1,
-      "why": { "en": "The docs say fine-tuned language models are first deployed and registered in AIP, then selected under the Registered tab of the Use LLM node. Model Catalog lists Palantir-provided LLMs, not custom ones.", "zh": "文档指出，微调后的语言模型要先在 AIP 中部署并注册，然后在 Use LLM 节点的 Registered 标签下选择。Model Catalog 列出的是 Palantir 提供的大模型，而不是自定义模型。" }
+      "why": {
+        "en": "The docs say fine-tuned language models are first deployed and registered in AIP, then selected under the Registered tab of the Use LLM node. Model Catalog lists Palantir-provided LLMs, not custom ones.",
+        "zh": "文档指出，微调后的语言模型要先在 AIP 中部署并注册，然后在 Use LLM 节点的 Registered 标签下选择。Model Catalog 列出的是 Palantir 提供的大模型，而不是自定义模型。"
+      }
     },
     {
-      "q": { "en": "A data scientist needs a custom gradient-boosting library and hand-written feature code. What is the better fit than Model Studio?", "zh": "一位数据科学家需要使用自定义的梯度提升库和手写的特征代码。比 Model Studio 更合适的是什么？" },
+      "q": {
+        "en": "A data scientist needs a custom gradient-boosting library and hand-written feature code. What is the better fit than Model Studio?",
+        "zh": "一位数据科学家需要使用自定义的梯度提升库和手写的特征代码。比 Model Studio 更合适的是什么？"
+      },
       "options": [
-        { "en": "AIP Threads", "zh": "AIP Threads" },
-        { "en": "Model Catalog playground", "zh": "Model Catalog 的 playground" },
-        { "en": "Training in Code Workspaces or Code Repositories", "zh": "在 Code Workspaces 或 Code Repositories 中训练" },
-        { "en": "Walkthroughs", "zh": "Walkthroughs" }
+        {
+          "en": "AIP Threads",
+          "zh": "AIP Threads"
+        },
+        {
+          "en": "Model Catalog playground",
+          "zh": "Model Catalog 的 playground"
+        },
+        {
+          "en": "Training in Code Workspaces or Code Repositories",
+          "zh": "在 Code Workspaces 或 Code Repositories 中训练"
+        },
+        {
+          "en": "Walkthroughs",
+          "zh": "Walkthroughs"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Model Studio uses built-in trainers. Custom libraries and code-based feature engineering belong in code-first environments, which still produce models usable downstream.", "zh": "Model Studio 使用内置训练器。自定义库和基于代码的特征工程属于代码优先的环境，这些环境产出的模型同样可以在下游使用。" }
+      "why": {
+        "en": "Model Studio uses built-in trainers. Custom libraries and code-based feature engineering belong in code-first environments, which still produce models usable downstream.",
+        "zh": "Model Studio 使用内置训练器。自定义库和基于代码的特征工程属于代码优先的环境，这些环境产出的模型同样可以在下游使用。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/model-studio/overview/",
   "sources": [
-    { "title": "Model Studio overview", "url": "https://www.palantir.com/docs/foundry/model-studio/overview/" },
-    { "title": "Model connectivity and development", "url": "https://www.palantir.com/docs/foundry/model-integration/overview/" }
+    {
+      "title": "Model Studio overview",
+      "url": "https://www.palantir.com/docs/foundry/model-studio/overview/"
+    },
+    {
+      "title": "Model connectivity and development",
+      "url": "https://www.palantir.com/docs/foundry/model-integration/overview/"
+    },
+    {
+      "title": "Model Studio core concepts",
+      "url": "https://www.palantir.com/docs/foundry/model-studio/core-concepts/"
+    },
+    {
+      "title": "Model Studio navigation",
+      "url": "https://www.palantir.com/docs/foundry/model-studio/navigation/"
+    },
+    {
+      "title": "Fine-tune a language model in Model Studio",
+      "url": "https://www.palantir.com/docs/foundry/model-studio/tutorial-fine-tune-a-language-model/"
+    },
+    {
+      "title": "Tutorial: train a model in Model Studio",
+      "url": "https://www.palantir.com/docs/foundry/model-integration/tutorial-train-model-studio/"
+    }
+  ],
+  "layer": "models",
+  "hook": {
+    "en": "Model Studio = a bread machine for models",
+    "zh": "Model Studio = 做模型的面包机"
+  },
+  "remember": [
+    {
+      "en": "Pick a trainer, map the columns, press start: there is no training code to write or maintain.",
+      "zh": "选训练器、映射列、点开始：没有需要编写和维护的训练代码。"
+    },
+    {
+      "en": "Every run is an ordinary Foundry build, so lineage, markings and branches come for free.",
+      "zh": "每次运行都是一次普通的 Foundry 构建，血缘、标记和分支都是自带的。"
+    },
+    {
+      "en": "Classic models plug straight into pipelines; fine-tuned LLMs must first be deployed and registered in AIP.",
+      "zh": "传统模型可直接接入管道；微调后的大模型必须先在 AIP 中部署并注册。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A supply planner wants a demand forecast, but the data science team has a three-month backlog. So she exports two years of history to her laptop, fits a model with a spreadsheet add-in and pastes the numbers into a report. Nobody can say which data the model saw, it is never retrained, and when she goes on leave the forecast simply stops. Security cannot tell whether restricted data left the platform.",
+      "zh": "一位供应计划员想要一份需求预测，但数据科学团队的待办已经排到三个月后。于是她把两年的历史数据导出到笔记本电脑，用表格插件拟合一个模型，再把数字粘贴进报告。没人说得清模型用过哪些数据，它从不重新训练；她一休假，预测就停了。安全团队也无法判断受限数据是否已经离开平台。"
+    },
+    "after": {
+      "en": "The same planner opens Model Studio in the project that already holds the data. She picks the forecasting trainer, maps the target column, keeps the defaults and starts a run. The model lands next to its datasets with full lineage and the inputs' markings, the experiment shows metrics she can defend, and a build schedule retrains it when new data arrives. A data scientist reviews the configuration instead of rebuilding it.",
+      "zh": "还是这位计划员，她在已经存放数据的项目里打开 Model Studio，选择预测训练器、映射目标列、保留默认值，然后启动一次运行。模型生成在数据集旁边，带有完整血缘并继承输入数据的标记；实验展示了她能拿来答辩的指标；构建调度会在新数据到达时自动重新训练。数据科学家只需审阅配置，而不必推倒重来。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Choose a trainer and the output model",
+        "zh": "选择训练器和输出模型"
+      },
+      "body": {
+        "en": "Create a model studio in your project with **+ New > Model studio**. The setup screen shown here asks what the model is for: **Time series forecasting**, **Regression** or **Classification** (fine-tuning an existing language model is a separate option where it is enabled). On the right, choose **Create a new model** with a name and location, or **Use an existing model** that has no versions yet or was produced by this studio. Note the branch selector in the header: you can set the studio up on a global branch instead of `main`.",
+        "zh": "在项目中通过 **+ New > Model studio** 创建一个 model studio。如图所示的设置界面会先问你模型的用途：**Time series forecasting**、**Regression** 还是 **Classification**（在已启用的环境中，微调现有语言模型是单独的选项）。右侧选择 **Create a new model** 并填写名称和位置，或选择 **Use an existing model**，复用一个尚无版本或由本 studio 产出的模型。注意页头的分支选择器：你可以在全局分支上而不是 `main` 上设置 studio。"
+      },
+      "image": "foundry/model-studio/model-studio-setup-first-page-highlighted.png",
+      "tip": {
+        "en": "Name the studio after the problem (for example median_house_price_model_studio) so the studio, model and objective are easy to find together.",
+        "zh": "按问题给 studio 命名（例如 median_house_price_model_studio），这样 studio、模型和建模目标放在一起很好找。"
+      }
+    },
+    {
+      "title": {
+        "en": "Map the training data",
+        "zh": "映射训练数据"
+      },
+      "body": {
+        "en": "The first wizard step is **Inputs**. In the screen shown here the problem type is Regression, the training dataset is `housing_features_and_labels`, and the **Target column** is `median_house_value`: the value the model learns to predict. **Ignore columns** drops identifiers or fields that would leak the answer, and **Filters** can trim rows. Add a **Test dataset** if you have one; the screen notes that otherwise 20% of the training data is held out for evaluation. For language model fine-tuning you instead map the **Messages** column of a conversations dataset.",
+        "zh": "向导的第一步是 **Inputs**。如图所示，问题类型是 Regression，训练数据集是 `housing_features_and_labels`，**Target column** 是 `median_house_value`，也就是模型要学会预测的值。**Ignore columns** 用来去掉标识符或会泄露答案的字段，**Filters** 可以筛掉部分行。如果有测试集，就加到 **Test dataset**；界面上写明，否则会留出 20% 的训练数据用于评估。微调语言模型时，你映射的则是对话数据集的 **Messages** 列。"
+      },
+      "image": "foundry/model-integration/tutorial_model_studio_mapped_dataset.png"
+    },
+    {
+      "title": {
+        "en": "Tune parameters and resources, then launch",
+        "zh": "调整参数和资源，然后启动"
+      },
+      "body": {
+        "en": "**Training configuration** lists the trainer's parameters, each with in-platform documentation; start from the defaults and change one thing at a time. **Resource configuration** sets vCPU and memory, or a GPU for fine-tuning. The **Output** step, shown here, keeps the current model or switches to another compatible one. Select **Start training run**, then give the configuration a **Version name** and a **Description** of what changed. On a protected `main`, the button becomes **Start training run on new branch**.",
+        "zh": "**Training configuration** 列出训练器的参数，每个参数都有平台内文档；先用默认值，每次只改一项。**Resource configuration** 设置 vCPU 和内存，微调时则选择 GPU。如图所示的 **Output** 步骤可以保留当前模型，或换成另一个兼容的模型。选择 **Start training run**，再为这次配置填写 **Version name** 和描述改动的 **Description**。在受保护的 `main` 上，按钮会变成 **Start training run on new branch**。"
+      },
+      "image": "foundry/model-studio/model-studio-wizard-steps-highlighted.png",
+      "tip": {
+        "en": "Write the description as if for a colleague comparing runs next month: \"added region filter, depth 6 to 8\".",
+        "zh": "把描述写给下个月要比较各次运行的同事看，例如「加入区域筛选，深度从 6 调到 8」。"
+      }
+    },
+    {
+      "title": {
+        "en": "Watch the runs on the home page",
+        "zh": "在首页查看训练运行"
+      },
+      "body": {
+        "en": "After launch you land on the home page shown here. **Recent training runs** lists each run with its start time, status, configuration version and a link to the build. The version number rises with every configuration change, so you can tell which settings produced which model. Select a run and the sidebar shows its inputs, parameters, resources and changelog. In this example the sidebar reads **Test dataset: No dataset mapped**, exactly the kind of detail to catch before anyone trusts the metrics.",
+        "zh": "启动后会进入如图所示的首页。**Recent training runs** 表列出每次运行的开始时间、状态、配置版本和构建链接。每改一次配置，版本号就加一，所以你能分清哪套设置产出了哪个模型。选中一行，侧边栏会显示这次运行的输入、参数、资源和变更说明。在这个例子里，侧边栏显示 **Test dataset: No dataset mapped**，这正是在有人相信这些指标之前应该发现的细节。"
+      },
+      "image": "foundry/model-studio/model-studio-homepage.png"
+    },
+    {
+      "title": {
+        "en": "Read the experiment and put the model to work",
+        "zh": "查看实验并让模型投入使用"
+      },
+      "body": {
+        "en": "In the sidebar, **View experiment** opens the run's metrics and plots, and the model name opens the model version it produced. Regression, classification and forecasting models go straight into pipelines: a trained model node in Pipeline Builder, or `ModelInput` in a Python transform, scores new data in batch. Publish the model as a function when an Ontology app needs predictions, or package it in Marketplace. A yellow icon beside the model name on the home page means the source data has changed and the model is out of date.",
+        "zh": "在侧边栏中，**View experiment** 打开这次运行的指标和图表，点击模型名称则打开它产出的模型版本。回归、分类和预测模型可直接接入管道：用 Pipeline Builder 中的已训练模型节点，或 Python transform 中的 `ModelInput`，对新数据做批量打分。当 Ontology 应用需要预测时，把模型发布为 function；也可以把它打包进 Marketplace。首页模型名称旁出现黄色图标，表示源数据已更新、模型已经过时。"
+      }
+    },
+    {
+      "title": {
+        "en": "Evaluate a fine-tuned language model in a real workflow",
+        "zh": "在真实工作流中评估微调后的语言模型"
+      },
+      "body": {
+        "en": "For SFT, DPO or GRPO runs, open the output model from the completed run, then deploy and register it in AIP; it then appears under the **Registered** tab of a Use LLM node. The docs' tutorial wraps the model in an AIP Logic function and scores it with AIP Evals on held-out cases. The results view shown here lists every test case with its target inputs (the registered model and the ticket) and both evaluator scores, so the tuned model can be compared with untuned baselines on identical inputs.",
+        "zh": "对于 SFT、DPO 或 GRPO 运行，从已完成的运行中打开输出模型，在 AIP 中部署并注册，之后它就会出现在 Use LLM 节点的 **Registered** 标签页中。文档中的教程把模型包装进一个 AIP Logic function，再用 AIP Evals 在留出的用例上打分。如图所示的结果视图列出每个测试用例的目标输入（已注册的模型和工单）以及两个评估器的得分，于是可以在完全相同的输入上把微调模型与未微调的基线进行比较。"
+      },
+      "image": "foundry/model-studio/fine-tuning-evaluation-results.png",
+      "tip": {
+        "en": "Keep evaluation cases out of training entirely; the tutorial holds back 160 tickets the model never sees.",
+        "zh": "评估用例必须完全不参与训练；教程中留出了 160 张模型从未见过的工单。"
+      }
+    },
+    {
+      "title": {
+        "en": "Schedule retraining and hand the model on",
+        "zh": "设置重训调度并移交模型"
+      },
+      "body": {
+        "en": "Select **Explore data lineage** in the top bar to see the studio's inputs and outputs, and set a build schedule there so the model retrains when fresh data lands. On a global branch, the **Changes** tab compares your configuration with `main` before you merge. When the model will drive real decisions, submit the produced version to a modeling objective so that every candidate is evaluated the same way, reviewed by stakeholders and deployed with a release history.",
+        "zh": "在顶部栏选择 **Explore data lineage**，查看 studio 的输入和输出，并在那里设置构建调度，让模型在新数据到达时自动重新训练。在全局分支上，**Changes** 标签页会在合并前把你的配置与 `main` 对比。当模型要驱动真实决策时，把产出的版本提交到一个建模目标（modeling objective），让每个候选模型以同样方式评估、由相关方审核，并带着发布历史部署。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "pipeline-builder",
+        "model-studio",
+        "modeling-objectives",
+        "workshop"
+      ],
+      "label": {
+        "en": "Train, govern, use",
+        "zh": "训练、治理、使用"
+      },
+      "why": {
+        "en": "Pipeline Builder prepares the feature dataset, Model Studio trains on it, the modeling objective approves and deploys the model, and a Workshop app shows its predictions to the people who act on them.",
+        "zh": "Pipeline Builder 准备特征数据集，Model Studio 基于它训练，建模目标负责审批和部署模型，Workshop 应用再把预测结果展示给据此行动的人。"
+      }
+    },
+    {
+      "apps": [
+        "model-studio",
+        "pipeline-builder",
+        "ontology-manager"
+      ],
+      "label": {
+        "en": "Batch scoring into the Ontology",
+        "zh": "批量打分写入本体"
+      },
+      "why": {
+        "en": "A trained model node scores fresh data on a schedule, and the output dataset backs an object type so every object carries its latest prediction.",
+        "zh": "已训练模型节点按调度为新数据打分，输出数据集支撑一个对象类型，于是每个对象都带着最新的预测值。"
+      }
+    },
+    {
+      "apps": [
+        "model-studio",
+        "llm-models",
+        "aip-logic",
+        "aip-evals"
+      ],
+      "label": {
+        "en": "Fine-tune and prove it",
+        "zh": "微调并加以证明"
+      },
+      "why": {
+        "en": "Fine-tune in Model Studio, register the model in AIP, call it from an AIP Logic function, and let AIP Evals compare it with untuned models on held-out cases.",
+        "zh": "在 Model Studio 中微调，在 AIP 中注册模型，在 AIP Logic function 中调用它，再用 AIP Evals 在留出的用例上把它与未微调的模型比较。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A standard forecast, regression or classification problem, or an LLM fine-tune, without maintaining code",
+        "zh": "标准的预测、回归或分类问题，或大模型微调，且不想维护代码"
+      },
+      "then": "model-studio",
+      "why": {
+        "en": "Built-in trainers, smart defaults and experiments give a governed model in hours.",
+        "zh": "内置训练器、智能默认值和实验记录，几小时内就能得到一个受治理的模型。"
+      }
+    },
+    {
+      "if": {
+        "en": "Custom algorithms, feature engineering in code or libraries the trainers do not cover",
+        "zh": "需要自定义算法、用代码做特征工程，或训练器不支持的库"
+      },
+      "then": "code-workspaces",
+      "why": {
+        "en": "Jupyter notebooks give full control and can still publish a model with lineage; move to Code Repositories for production training pipelines.",
+        "zh": "Jupyter notebook 提供完全的控制，同样能发布带血缘的模型；生产级训练管道再迁到 Code Repositories。"
+      }
+    },
+    {
+      "if": {
+        "en": "Several candidate models must be compared, approved and deployed with an audit trail",
+        "zh": "需要比较、审批并带审计记录地部署多个候选模型"
+      },
+      "then": "modeling-objectives",
+      "why": {
+        "en": "Model Studio trains; the objective evaluates every submission the same way and manages releases and deployments.",
+        "zh": "Model Studio 负责训练；建模目标以同样方式评估每个提交，并管理发布和部署。"
+      }
+    },
+    {
+      "if": {
+        "en": "You only need a ready-made LLM, not a trained one",
+        "zh": "只需要一个现成的大模型，而不是自己训练"
+      },
+      "then": "model-catalog",
+      "why": {
+        "en": "Browse, test and compare the Palantir-provided LLMs before deciding a fine-tune is worth it.",
+        "zh": "先浏览、试用并比较 Palantir 提供的大模型，再决定是否值得微调。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "A test dataset is mapped deliberately (not left to the automatic holdout) and the experiment metrics were reviewed by someone other than the builder.",
+      "zh": "测试集是有意识映射的（而不是交给自动留出），实验指标由构建者以外的人审阅过。"
+    },
+    {
+      "en": "Configuration changes are made and trained on a global branch, compared on the Changes tab and merged; every version has a name and description.",
+      "zh": "配置修改在全局分支上进行和训练，在 Changes 标签页对比后再合并；每个版本都有名称和说明。"
+    },
+    {
+      "en": "A build schedule retrains the model on new data, and someone watches for the out-of-date indicator and failed builds.",
+      "zh": "有构建调度在新数据到达时重新训练模型，并有人关注「已过时」标识和失败的构建。"
+    },
+    {
+      "en": "Markings inherited from the inputs were checked, and the model's project permissions match who may use its predictions.",
+      "zh": "已检查从输入继承的标记，模型所在项目的权限与可以使用其预测的人员相符。"
+    },
+    {
+      "en": "Resource configuration is right-sized and the run's compute-seconds are known before scheduling it daily.",
+      "zh": "资源配置大小合适，在设为每日调度前已了解单次运行的 compute-seconds。"
+    },
+    {
+      "en": "The model is submitted to a modeling objective, or for a fine-tuned LLM evaluated in AIP Evals against an untuned baseline, before it drives decisions.",
+      "zh": "在模型驱动决策之前，已提交到建模目标；如果是微调大模型，则已在 AIP Evals 中与未微调的基线比较。"
+    }
   ]
 }

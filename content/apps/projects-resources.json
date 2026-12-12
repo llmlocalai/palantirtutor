@@ -5,10 +5,17 @@
   "category": "platform",
   "status": "ga",
   "level": 1,
-  "audience": ["business", "analyst", "data-engineer", "app-builder", "developer", "admin"],
+  "audience": [
+    "business",
+    "analyst",
+    "data-engineer",
+    "app-builder",
+    "developer",
+    "admin"
+  ],
   "tagline": {
-    "en": "Compass is the platform's filesystem: everything you build is a resource with a unique RID, stored in a Project that defines who can collaborate and who can see it.",
-    "zh": "Compass 是平台的文件系统：你构建的一切都是带有唯一 RID 的资源，存放在 Project 中，而 Project 决定谁可以协作、谁可以查看。"
+    "en": "Compass is the platform's filesystem: open it to find, share and secure everything you build, because every resource has a RID and lives in a Project that decides who can see it.",
+    "zh": "Compass 是平台的文件系统：用它查找、共享和保护你构建的一切，因为每个资源都有 RID，并住在一个决定谁能看到它的 Project 里。"
   },
   "analogy": {
     "en": "Think of a shared office building. Each Project is a locked suite with a door list (Viewer, Editor, Owner); folders are the filing cabinets inside; resources are the documents, each with a unique barcode (the RID). Compass is the building directory and front desk. The analogy stops working because a 'document' here may be a whole pipeline or app, and data security labels can follow it even when copied elsewhere.",
@@ -19,32 +26,83 @@
     "zh": "**Compass** 是 Palantir 平台的文件系统。它组织三类基本构件：\n\n- **Resources（资源）**：你创建的任何东西，比如数据集、代码仓库、管道、分析、报告、应用，甚至智能体。Palantir 用 *resource* 而不是 *file*，是因为有些资源（如数据集、代码仓库）本身就包含文件。每个资源都有唯一的 **RID**（资源标识符），以及一些共同特性：最近更新信息、访问级别、评论、收藏、移动、共享和移入回收站。\n- **Projects（项目）**：为某个目的把人员、资源和文件夹组织在一起的协作空间。Project 是主要的**权限边界**：用户和用户组被授予 **Viewer**、**Editor** 或 **Owner** 角色。Project 还会显示活动、用量指标、文档、关键资源和数据健康状况。\n- **Folders（文件夹）**：Project 内部的结构。\n\n每个用户还有一个个人 Project（主文件夹），新建的资源默认会放在这里。Project 可以被归入 **Portfolio（项目组合）**。Project 还隶属于使用账户，Resource Management 正是借此来归集成本。"
   },
   "how": {
-    "en": "A typical way to work with Compass:\n\n1. **Find things**: select **Files** in the workspace sidebar. Tabs switch between **Portfolios**, **Projects**, **Your files** and **Shared with you**; quick filters show portfolios, projects or **Promoted items**. The Filters panel narrows by resource type, status, portfolio, project, organization and tag. Quicksearch finds resources by name.\n2. **Get access**: if a project is locked, use **Request access** to ask the owners.\n3. **Create a project**: give it a clear purpose, add groups with Viewer, Editor or Owner roles, and set its usage account.\n4. **Organize**: create folders, pin key resources so they appear at the top, add tags and documentation, and promote trusted resources.\n5. **Build inside it**: resources you create in apps are saved into the project. Resources created without a location appear under **Autosaved**.\n6. **Reuse across projects**: bring in data from other projects as **References** instead of copying, so lineage and permissions stay intact.\n7. **Clean up**: deleted resources go to **Trash**, where they can be recovered or permanently deleted. The **Sensitive Data Scanner** view helps review PII detections in the project.",
-    "zh": "使用 Compass 的典型方式：\n\n1. **查找内容**：在工作区侧边栏中选择 **Files**。顶部标签可在 **Portfolios**、**Projects**、**Your files** 和 **Shared with you** 之间切换；快速筛选卡片可显示项目组合、项目或 **Promoted items（推荐项）**。Filters 面板可按资源类型、状态、项目组合、项目、组织和标签缩小范围。Quicksearch 可按名称查找资源。\n2. **获取权限**：如果某个项目无法访问，可用 **Request access** 向项目所有者申请。\n3. **创建项目**：明确它的用途，添加具有 Viewer、Editor 或 Owner 角色的用户组，并设置其使用账户。\n4. **组织整理**：创建文件夹，置顶关键资源使其显示在最上方，添加标签和文档，并推荐可信的资源。\n5. **在其中构建**：你在各应用中创建的资源会保存到项目中。未指定位置而创建的资源会出现在 **Autosaved** 下。\n6. **跨项目复用**：以 **References（引用）** 的方式引入其他项目的数据，而不是复制，这样血缘和权限都能保持完整。\n7. **清理**：被删除的资源进入 **Trash（回收站）**，可以恢复或永久删除。**Sensitive Data Scanner** 视图可帮助审查项目中检测到的 PII。"
+    "en": "**Resources and RIDs.** A resource is anything you create: a dataset, repository, pipeline, analysis, Workshop module, agent. Palantir says *resource* rather than *file* because some resources contain files. Each has a resource identifier (RID) that is the same in every application, so links, lineage and APIs all point at the same thing even if it is renamed or moved.\n\n**Projects as security boundaries.** Roles (Viewer, Editor, Owner) are set on the Project and inherited by its folders and resources. That is why cross-project data flow needs special attention: a **file reference** is recorded whenever a Project uses a file from outside, so owners can see and control what crosses the boundary. **Markings** sit on top of roles as mandatory controls.\n\n**Spaces, organizations and portfolios.** A Project is created in a space, which sets defaults such as the initial default role. Portfolios group related Projects for navigation.\n\n**Autosave and personal projects.** Every user has a personal Project where new work lands by default. Resources created from an existing one go to the Project's **Autosaved** area, inheriting the folder's permissions, until you save them.\n\n**Search is permission-aware.** The Files page, filters and Quicksearch only show what you are allowed to see; for content you can discover but not open, you get a Request access prompt.\n\n**Trash is per project.** Trashing is immediate; the Trash listing is search-indexed, so it can lag. Restoring returns the item to its old place with its old permissions.",
+    "zh": "**资源与 RID。** 资源就是你创建的任何东西：数据集、代码仓库、管道、分析、Workshop 模块、智能体。Palantir 用 *resource* 而不是 *file*，是因为有些资源本身包含文件。每个资源都有一个在所有应用中一致的资源标识符（RID），因此即使被重命名或移动，链接、血缘和 API 指向的仍是同一个东西。\n\n**Project 是安全边界。** 角色（Viewer、Editor、Owner）设置在 Project 上，并由其中的文件夹和资源继承。这就是跨项目数据流需要特别留意的原因：每当某个 Project 使用外部文件，平台都会记录一条 **file reference**，让所有者能看到并控制哪些东西越过了边界。**Markings** 作为强制性控制叠加在角色之上。\n\n**Space、组织与 Portfolio。** Project 创建在某个 space 中，space 决定初始默认角色等默认设置。Portfolio 把相关 Project 归在一起，方便导航。\n\n**自动保存与个人项目。** 每个用户都有一个个人 Project，新工作默认落在这里。从现有资源新建的资源会进入 Project 的 **Autosaved** 区域，并继承所在文件夹的权限，直到你手动保存。\n\n**搜索遵循权限。** Files 页面、筛选器和 Quicksearch 只显示你有权看到的内容；对于可以发现但无权打开的内容，会提示 Request access。\n\n**回收站按项目划分。** 移入回收站立即生效；但回收站列表依赖搜索索引，可能会有延迟。恢复时，资源会回到原位置并恢复原权限。"
   },
   "features": [
-    { "en": "Every resource has a unique RID that is standardized across all applications", "zh": "每个资源都有在所有应用中统一的唯一 RID" },
-    { "en": "Projects as permission boundaries with Viewer, Editor and Owner roles for users and groups", "zh": "以 Project 作为权限边界，为用户和用户组分配 Viewer、Editor 和 Owner 角色" },
-    { "en": "Files page tabs: Portfolios, Projects, Your files, Shared with you", "zh": "Files 页面标签：Portfolios、Projects、Your files、Shared with you" },
-    { "en": "Filters by resource type, status, portfolio, project, organization and tag; Quicksearch by name", "zh": "可按资源类型、状态、项目组合、项目、组织和标签筛选；可用 Quicksearch 按名称查找" },
-    { "en": "Project dashboard areas: Files, Autosaved, References, Trash and Sensitive Data Scanner", "zh": "项目仪表板区域：Files、Autosaved、References、Trash 和 Sensitive Data Scanner" },
-    { "en": "Promoted items, pinned resources and project documentation to highlight what is trustworthy", "zh": "推荐项、置顶资源和项目文档，用于突出可信内容" },
-    { "en": "Request access workflow for locked projects", "zh": "针对无权访问项目的访问申请流程" }
+    {
+      "en": "Every resource has a unique RID that is standardized across all applications",
+      "zh": "每个资源都有在所有应用中统一的唯一 RID"
+    },
+    {
+      "en": "Projects as permission boundaries with Viewer, Editor and Owner roles for users and groups",
+      "zh": "以 Project 作为权限边界，为用户和用户组分配 Viewer、Editor 和 Owner 角色"
+    },
+    {
+      "en": "Files page tabs: Portfolios, Projects, Your files, Shared with you",
+      "zh": "Files 页面标签：Portfolios、Projects、Your files、Shared with you"
+    },
+    {
+      "en": "Filters by resource type, status, portfolio, project, organization and tag; Quicksearch by name",
+      "zh": "可按资源类型、状态、项目组合、项目、组织和标签筛选；可用 Quicksearch 按名称查找"
+    },
+    {
+      "en": "Project dashboard areas: Files, Autosaved, References, Trash and Sensitive Data Scanner",
+      "zh": "项目仪表板区域：Files、Autosaved、References、Trash 和 Sensitive Data Scanner"
+    },
+    {
+      "en": "Promoted items, pinned resources and project documentation to highlight what is trustworthy",
+      "zh": "推荐项、置顶资源和项目文档，用于突出可信内容"
+    },
+    {
+      "en": "Request access workflow for locked projects",
+      "zh": "针对无权访问项目的访问申请流程"
+    }
   ],
   "useWhen": {
-    "en": "You use Compass every day: to find data and apps, share work, set up a new team space, decide who can see what, and keep resources tidy. Create a new Project whenever a distinct team, use case or permission boundary appears.",
-    "zh": "你每天都会用到 Compass：查找数据和应用、分享成果、建立新的团队空间、决定谁能看到什么，以及保持资源整洁。每当出现一个独立的团队、用例或权限边界时，就应创建一个新的 Project。"
+    "en": "Every day: to find data and apps before building something new, to share work, to set up a space for a new team or use case, to decide who can see what, and to keep trusted outputs easy to find. Create a new Project whenever a distinct team, use case or permission boundary appears.",
+    "zh": "每天都会用到：在构建新东西之前查找已有的数据和应用、分享成果、为新团队或用例建立空间、决定谁能看到什么，以及让可信产出易于找到。每当出现独立的团队、用例或权限边界，就新建一个 Project。"
   },
   "notWhen": {
-    "en": "Compass is not where you edit the contents of a resource; each resource opens in its own app (pipeline-builder, workshop, contour and so on). For mandatory security labels on sensitive data, use markings in addition to project roles. To understand cost per project, open resource-management.",
-    "zh": "Compass 不是编辑资源内容的地方；每种资源都会在各自的应用中打开（pipeline-builder、workshop、contour 等）。对于敏感数据的强制性安全标签，除了项目角色外，还要使用 markings。要了解每个项目的成本，请打开 resource-management。"
+    "en": "Compass does not edit a resource's contents: each resource opens in its own app (pipeline-builder, workshop, contour and so on). For mandatory restrictions on sensitive data use markings on top of Project roles; to trace dependencies use data-lineage; to see cost per project use resource-management; enrollment-wide settings belong in control-panel.",
+    "zh": "Compass 不负责编辑资源内容：每种资源都在各自的应用中打开（pipeline-builder、workshop、contour 等）。对敏感数据的强制限制，要在 Project 角色之上使用 markings；追踪依赖用 data-lineage；查看每个项目的成本用 resource-management；enrollment 级别的设置属于 control-panel。"
   },
   "related": [
-    { "id": "markings", "why": { "en": "Mandatory controls that add to project roles for sensitive data.", "zh": "在项目角色之外为敏感数据增加的强制性控制。" } },
-    { "id": "resource-management", "why": { "en": "Attributes compute and storage usage to projects and usage accounts.", "zh": "把计算和存储用量归集到项目和使用账户。" } },
-    { "id": "data-lineage", "why": { "en": "Shows how resources across projects depend on each other.", "zh": "展示不同项目中的资源如何相互依赖。" } },
-    { "id": "sensitive-data-scanner", "why": { "en": "Detects PII, surfaced in each project's dashboard.", "zh": "检测 PII，并在每个项目的仪表板中呈现。" } },
-    { "id": "control-panel", "why": { "en": "Where admins configure organizations and enrollment-wide settings.", "zh": "管理员配置组织和 enrollment 级设置的地方。" } }
+    {
+      "id": "markings",
+      "why": {
+        "en": "Mandatory controls that add to project roles for sensitive data.",
+        "zh": "在项目角色之外为敏感数据增加的强制性控制。"
+      }
+    },
+    {
+      "id": "resource-management",
+      "why": {
+        "en": "Attributes compute and storage usage to projects and usage accounts.",
+        "zh": "把计算和存储用量归集到项目和使用账户。"
+      }
+    },
+    {
+      "id": "data-lineage",
+      "why": {
+        "en": "Shows how resources across projects depend on each other.",
+        "zh": "展示不同项目中的资源如何相互依赖。"
+      }
+    },
+    {
+      "id": "sensitive-data-scanner",
+      "why": {
+        "en": "Detects PII, surfaced in each project's dashboard.",
+        "zh": "检测 PII，并在每个项目的仪表板中呈现。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Where admins configure organizations and enrollment-wide settings.",
+        "zh": "管理员配置组织和 enrollment 级设置的地方。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,7 +115,10 @@
     }
   },
   "example": {
-    "title": { "en": "Redwood County Treasury organizes its audit work", "zh": "Redwood County Treasury 组织其审计工作" },
+    "title": {
+      "en": "Redwood County Treasury organizes its audit work",
+      "zh": "Redwood County Treasury 组织其审计工作"
+    },
     "story": {
       "en": "At **Redwood County Treasury** (fictional), analysts had saved datasets and dashboards in personal folders, so nobody knew which version auditors should trust.\n\nThe platform lead created three Projects: **Treasury Raw Data** (data engineers as Editors, everyone else no access), **Treasury Reporting** (analysts as Editors, finance managers as Viewers) and **Audit Evidence** (auditors as Viewers). Reporting pulls cleaned datasets in as References rather than copies, so lineage shows exactly where each number came from.\n\nThe final cash reconciliation dashboard is pinned and marked as a promoted item. When auditors arrive, they open Compass, filter to promoted items and find the one trusted version, with history of who changed it.",
       "zh": "在 **Redwood County Treasury**（虚构）中，分析师把数据集和仪表板都存在个人文件夹里，没人知道审计人员应该信任哪个版本。\n\n平台负责人创建了三个 Project：**Treasury Raw Data**（数据工程师为 Editor，其他人无权访问）、**Treasury Reporting**（分析师为 Editor，财务经理为 Viewer）以及 **Audit Evidence**（审计人员为 Viewer）。Reporting 项目以 References 的方式而不是复制的方式引入清洗后的数据集，因此血缘能准确显示每个数字的来源。\n\n最终的现金对账仪表板被置顶并标记为推荐项。审计人员到来时，打开 Compass，筛选推荐项，就能找到那个唯一可信的版本，以及谁修改过它的历史记录。"
@@ -68,75 +129,585 @@
     "zh": "AIP 智能体以 Compass 资源的形式发布，因此它们同样被组织在项目和文件夹中，并通过相同的资源权限加以保护。"
   },
   "pitfalls": [
-    { "en": "Building production work in your personal folder. Move it into a shared Project so access, ownership and cost tracking work properly.", "zh": "在个人文件夹中构建生产级工作。应把它移到共享 Project 中，这样访问、归属和成本追踪才能正常运作。" },
-    { "en": "Copying datasets between projects. Use References so lineage and permissions are preserved and there is one source of truth.", "zh": "在项目之间复制数据集。应使用 References，以保留血缘和权限，并保持唯一可信来源。" },
-    { "en": "Granting roles to individuals one by one. Grant to groups so joiners and leavers are handled centrally.", "zh": "一个一个地给个人授予角色。应授予用户组，这样人员入职和离职可以集中处理。" }
+    {
+      "en": "Building production work in your personal folder. Move it into a shared Project so access, ownership and cost tracking work properly.",
+      "zh": "在个人文件夹中构建生产级工作。应把它移到共享 Project 中，这样访问、归属和成本追踪才能正常运作。"
+    },
+    {
+      "en": "Copying datasets between projects. Use References so lineage and permissions are preserved and there is one source of truth.",
+      "zh": "在项目之间复制数据集。应使用 References，以保留血缘和权限，并保持唯一可信来源。"
+    },
+    {
+      "en": "Granting roles to individuals one by one. Grant to groups so joiners and leavers are handled centrally.",
+      "zh": "一个一个地给个人授予角色。应授予用户组，这样人员入职和离职可以集中处理。"
+    },
+    {
+      "en": "Accepting the default role without reading it. A default of Viewer for the whole organization may expose more than you intended.",
+      "zh": "不看就接受默认角色。对整个组织默认授予 Viewer，可能暴露超出预期的内容。"
+    }
   ],
   "diagram": {
-    "title": { "en": "How Compass organizes work", "zh": "Compass 如何组织工作" },
-    "caption": { "en": "Portfolios group projects; projects hold folders and resources and define access.", "zh": "Portfolio 把项目分组；项目容纳文件夹和资源，并定义访问权限。" },
+    "title": {
+      "en": "How Compass organizes work",
+      "zh": "Compass 如何组织工作"
+    },
+    "caption": {
+      "en": "Portfolios group projects; projects hold folders and resources and define access.",
+      "zh": "Portfolio 把项目分组；项目容纳文件夹和资源，并定义访问权限。"
+    },
     "nodes": [
-      { "id": "port", "label": { "en": "Portfolio", "zh": "Portfolio（项目组合）" }, "x": 140, "y": 300, "kind": "app", "note": { "en": "Groups related projects.", "zh": "把相关项目归为一组。" } },
-      { "id": "proj", "label": { "en": "Project", "zh": "Project（项目）" }, "x": 380, "y": 300, "kind": "app", "app": "projects-resources", "note": { "en": "Permission boundary and team space.", "zh": "权限边界与团队空间。" } },
-      { "id": "roles", "label": { "en": "Viewer / Editor / Owner", "zh": "Viewer / Editor / Owner" }, "x": 380, "y": 120, "kind": "user", "note": { "en": "Roles granted to groups.", "zh": "授予用户组的角色。" } },
-      { "id": "res", "label": { "en": "Folders and resources (RID)", "zh": "文件夹与资源（RID）" }, "x": 620, "y": 300, "kind": "data", "note": { "en": "Datasets, repos, apps, agents.", "zh": "数据集、代码仓库、应用、智能体。" } },
-      { "id": "ref", "label": { "en": "References from other projects", "zh": "来自其他项目的引用" }, "x": 620, "y": 480, "kind": "external", "note": { "en": "Reuse without copying.", "zh": "无需复制即可复用。" } },
-      { "id": "apps", "label": { "en": "Opens in its own app", "zh": "在各自的应用中打开" }, "x": 860, "y": 300, "kind": "app", "note": { "en": "Pipeline Builder, Workshop, Contour...", "zh": "Pipeline Builder、Workshop、Contour……" } }
+      {
+        "id": "port",
+        "label": {
+          "en": "Portfolio",
+          "zh": "Portfolio（项目组合）"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "app",
+        "note": {
+          "en": "Groups related projects.",
+          "zh": "把相关项目归为一组。"
+        }
+      },
+      {
+        "id": "proj",
+        "label": {
+          "en": "Project",
+          "zh": "Project（项目）"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "projects-resources",
+        "note": {
+          "en": "Permission boundary and team space.",
+          "zh": "权限边界与团队空间。"
+        }
+      },
+      {
+        "id": "roles",
+        "label": {
+          "en": "Viewer / Editor / Owner",
+          "zh": "Viewer / Editor / Owner"
+        },
+        "x": 380,
+        "y": 120,
+        "kind": "user",
+        "note": {
+          "en": "Roles granted to groups.",
+          "zh": "授予用户组的角色。"
+        }
+      },
+      {
+        "id": "res",
+        "label": {
+          "en": "Folders and resources (RID)",
+          "zh": "文件夹与资源（RID）"
+        },
+        "x": 620,
+        "y": 300,
+        "kind": "data",
+        "note": {
+          "en": "Datasets, repos, apps, agents.",
+          "zh": "数据集、代码仓库、应用、智能体。"
+        }
+      },
+      {
+        "id": "ref",
+        "label": {
+          "en": "References from other projects",
+          "zh": "来自其他项目的引用"
+        },
+        "x": 620,
+        "y": 480,
+        "kind": "external",
+        "note": {
+          "en": "Reuse without copying.",
+          "zh": "无需复制即可复用。"
+        }
+      },
+      {
+        "id": "apps",
+        "label": {
+          "en": "Opens in its own app",
+          "zh": "在各自的应用中打开"
+        },
+        "x": 860,
+        "y": 300,
+        "kind": "app",
+        "note": {
+          "en": "Pipeline Builder, Workshop, Contour...",
+          "zh": "Pipeline Builder、Workshop、Contour……"
+        }
+      }
     ],
     "edges": [
-      { "from": "port", "to": "proj", "label": { "en": "contains", "zh": "包含" } },
-      { "from": "roles", "to": "proj", "label": { "en": "access", "zh": "访问" }, "dashed": true },
-      { "from": "proj", "to": "res", "label": { "en": "holds", "zh": "容纳" } },
-      { "from": "ref", "to": "res", "label": { "en": "flows in", "zh": "流入" }, "dashed": true },
-      { "from": "res", "to": "apps" }
+      {
+        "from": "port",
+        "to": "proj",
+        "label": {
+          "en": "contains",
+          "zh": "包含"
+        }
+      },
+      {
+        "from": "roles",
+        "to": "proj",
+        "label": {
+          "en": "access",
+          "zh": "访问"
+        },
+        "dashed": true
+      },
+      {
+        "from": "proj",
+        "to": "res",
+        "label": {
+          "en": "holds",
+          "zh": "容纳"
+        }
+      },
+      {
+        "from": "ref",
+        "to": "res",
+        "label": {
+          "en": "flows in",
+          "zh": "流入"
+        },
+        "dashed": true
+      },
+      {
+        "from": "res",
+        "to": "apps"
+      }
     ],
     "steps": [
-      { "nodes": ["port", "proj"], "text": { "en": "Projects, optionally grouped into portfolios, are the main containers.", "zh": "Project 是主要容器，也可以归入项目组合。" } },
-      { "nodes": ["roles"], "text": { "en": "Groups get Viewer, Editor or Owner roles on a project.", "zh": "用户组在项目上获得 Viewer、Editor 或 Owner 角色。" } },
-      { "nodes": ["res"], "text": { "en": "Resources live in folders inside the project, each with a RID.", "zh": "资源存放在项目内的文件夹中，每个都有一个 RID。" } },
-      { "nodes": ["ref"], "text": { "en": "Data from other projects comes in as references, keeping lineage.", "zh": "来自其他项目的数据以引用方式引入，保留血缘。" } },
-      { "nodes": ["apps"], "text": { "en": "Opening a resource launches the app that edits it.", "zh": "打开资源时会启动编辑它的应用。" } }
+      {
+        "nodes": [
+          "port",
+          "proj"
+        ],
+        "text": {
+          "en": "Projects, optionally grouped into portfolios, are the main containers.",
+          "zh": "Project 是主要容器，也可以归入项目组合。"
+        }
+      },
+      {
+        "nodes": [
+          "roles"
+        ],
+        "text": {
+          "en": "Groups get Viewer, Editor or Owner roles on a project.",
+          "zh": "用户组在项目上获得 Viewer、Editor 或 Owner 角色。"
+        }
+      },
+      {
+        "nodes": [
+          "res"
+        ],
+        "text": {
+          "en": "Resources live in folders inside the project, each with a RID.",
+          "zh": "资源存放在项目内的文件夹中，每个都有一个 RID。"
+        }
+      },
+      {
+        "nodes": [
+          "ref"
+        ],
+        "text": {
+          "en": "Data from other projects comes in as references, keeping lineage.",
+          "zh": "来自其他项目的数据以引用方式引入，保留血缘。"
+        }
+      },
+      {
+        "nodes": [
+          "apps"
+        ],
+        "text": {
+          "en": "Opening a resource launches the app that edits it.",
+          "zh": "打开资源时会启动编辑它的应用。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/compass/compass-files-landing-page.png", "caption": { "en": "The Compass Files page with tabs, quick filters and file list.", "zh": "Compass 的 Files 页面，包含标签、快速筛选和文件列表。" } },
-    { "src": "foundry/compass/project-dashboard.png", "caption": { "en": "A project dashboard with Files, Autosaved, References and Trash.", "zh": "项目仪表板，包含 Files、Autosaved、References 和 Trash。" } },
-    { "src": "foundry/compass/quicksearch-top-tab.png", "caption": { "en": "Quicksearch full results: find projects, datasets, apps and objects across Foundry from one search box.", "zh": "Quicksearch 完整结果视图：在一个搜索框中跨 Foundry 查找项目、数据集、应用和对象。" } },
-    { "src": "foundry/compass/references.png", "caption": { "en": "The References view in a project lists resources from other projects that this project depends on.", "zh": "项目中的“引用”视图列出本项目所依赖的、来自其他项目的资源。" } }
+    {
+      "src": "foundry/compass/compass-files-landing-page.png",
+      "caption": {
+        "en": "The Compass Files page: tabs, quick filter cards, the Filters panel and the file list.",
+        "zh": "Compass 的 Files 页面：标签、快速筛选卡片、Filters 面板和文件列表。"
+      }
+    },
+    {
+      "src": "foundry/compass/quicksearch-top-tab.png",
+      "caption": {
+        "en": "Quicksearch full results: apps, objects, datasets and files from one search box, with metadata.",
+        "zh": "Quicksearch 完整结果视图：在一个搜索框中查找应用、对象、数据集和文件，并显示元数据。"
+      }
+    },
+    {
+      "src": "foundry/compass/create-new-project.png",
+      "caption": {
+        "en": "The Create new project pane: name, description, location and the default role.",
+        "zh": "Create new project 面板：名称、描述、位置和默认角色。"
+      }
+    },
+    {
+      "src": "foundry/compass/project-dashboard.png",
+      "caption": {
+        "en": "A project dashboard with Files, Autosaved, References and Trash.",
+        "zh": "项目仪表板，包含 Files、Autosaved、References 和 Trash。"
+      }
+    },
+    {
+      "src": "foundry/compass/references.png",
+      "caption": {
+        "en": "The References view lists resources from other projects that this project depends on.",
+        "zh": "References 视图列出本项目所依赖的、来自其他项目的资源。"
+      }
+    }
   ],
   "cards": [
-    { "id": "projects-resources-c1", "front": { "en": "Why does Palantir say 'resource' instead of 'file'?", "zh": "Palantir 为什么说“resource”而不是“file”？" }, "back": { "en": "Because some resources, such as datasets or code repositories, contain files themselves.", "zh": "因为有些资源本身就包含文件，例如数据集或代码仓库。" } },
-    { "id": "projects-resources-c2", "front": { "en": "What are the three project roles?", "zh": "项目的三种角色是什么？" }, "back": { "en": "Viewer, Editor and Owner.", "zh": "Viewer、Editor 和 Owner。" } },
-    { "id": "projects-resources-c3", "front": { "en": "What is a RID?", "zh": "什么是 RID？" }, "back": { "en": "A resource identifier: a unique ID for each resource, standardized across applications.", "zh": "资源标识符：每个资源的唯一 ID，在各应用中统一。" } }
+    {
+      "id": "projects-resources-c1",
+      "front": {
+        "en": "Why does Palantir say 'resource' instead of 'file'?",
+        "zh": "Palantir 为什么说“resource”而不是“file”？"
+      },
+      "back": {
+        "en": "Because some resources, such as datasets or code repositories, contain files themselves.",
+        "zh": "因为有些资源本身就包含文件，例如数据集或代码仓库。"
+      }
+    },
+    {
+      "id": "projects-resources-c2",
+      "front": {
+        "en": "What are the three project roles?",
+        "zh": "项目的三种角色是什么？"
+      },
+      "back": {
+        "en": "Viewer, Editor and Owner.",
+        "zh": "Viewer、Editor 和 Owner。"
+      }
+    },
+    {
+      "id": "projects-resources-c3",
+      "front": {
+        "en": "What is a RID?",
+        "zh": "什么是 RID？"
+      },
+      "back": {
+        "en": "A resource identifier: a unique ID for each resource, standardized across applications.",
+        "zh": "资源标识符：每个资源的唯一 ID，在各应用中统一。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "An analyst needs a cleaned dataset owned by another team's project in her own project. What is the recommended approach?", "zh": "一位分析师需要在自己的项目中使用另一个团队项目所拥有的清洗后数据集。推荐的做法是什么？" },
+      "q": {
+        "en": "An analyst needs a cleaned dataset owned by another team's project in her own project. What is the recommended approach?",
+        "zh": "一位分析师需要在自己的项目中使用另一个团队项目所拥有的清洗后数据集。推荐的做法是什么？"
+      },
       "options": [
-        { "en": "Download it and re-upload it into her project", "zh": "下载后再重新上传到她的项目" },
-        { "en": "Ask an admin to change its RID", "zh": "请管理员修改它的 RID" },
-        { "en": "Move it into her personal folder", "zh": "把它移到她的个人文件夹" },
-        { "en": "Bring it in as a reference so lineage and permissions are kept", "zh": "以引用方式引入，保留血缘和权限" }
+        {
+          "en": "Download it and re-upload it into her project",
+          "zh": "下载后再重新上传到她的项目"
+        },
+        {
+          "en": "Ask an admin to change its RID",
+          "zh": "请管理员修改它的 RID"
+        },
+        {
+          "en": "Move it into her personal folder",
+          "zh": "把它移到她的个人文件夹"
+        },
+        {
+          "en": "Bring it in as a reference so lineage and permissions are kept",
+          "zh": "以引用方式引入，保留血缘和权限"
+        }
       ],
       "answer": 3,
-      "why": { "en": "References let resources flow into a project without copying, preserving lineage, permissions and a single source of truth.", "zh": "引用让资源无需复制即可流入项目，保留血缘、权限和唯一可信来源。" }
+      "why": {
+        "en": "References let resources flow into a project without copying, preserving lineage, permissions and a single source of truth.",
+        "zh": "引用让资源无需复制即可流入项目，保留血缘、权限和唯一可信来源。"
+      }
     },
     {
-      "q": { "en": "Where does a resource land if you create it in an app without choosing a location?", "zh": "如果你在应用中创建资源时没有选择位置，它会存放在哪里？" },
+      "q": {
+        "en": "Where does a resource land if you create it in an app without choosing a location?",
+        "zh": "如果你在应用中创建资源时没有选择位置，它会存放在哪里？"
+      },
       "options": [
-        { "en": "In Trash until you move it", "zh": "在回收站中，直到你移动它" },
-        { "en": "In your personal project, or under Autosaved within a project", "zh": "在你的个人项目中，或在项目内的 Autosaved 下" },
-        { "en": "In the Control Panel resource list", "zh": "在 Control Panel 的资源列表中" },
-        { "en": "In Marketplace as a draft product", "zh": "在 Marketplace 中作为草稿产品" }
+        {
+          "en": "In Trash until you move it",
+          "zh": "在回收站中，直到你移动它"
+        },
+        {
+          "en": "In your personal project, or under Autosaved within a project",
+          "zh": "在你的个人项目中，或在项目内的 Autosaved 下"
+        },
+        {
+          "en": "In the Control Panel resource list",
+          "zh": "在 Control Panel 的资源列表中"
+        },
+        {
+          "en": "In Marketplace as a draft product",
+          "zh": "在 Marketplace 中作为草稿产品"
+        }
       ],
       "answer": 1,
-      "why": { "en": "New resources go to your personal project by default, and resources created in a project without a designated location appear under Autosaved.", "zh": "新资源默认进入你的个人项目；在项目中创建但未指定位置的资源会出现在 Autosaved 下。" }
+      "why": {
+        "en": "New resources go to your personal project by default, and resources created in a project without a designated location appear under Autosaved.",
+        "zh": "新资源默认进入你的个人项目；在项目中创建但未指定位置的资源会出现在 Autosaved 下。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/compass/overview/",
   "sources": [
-    { "title": "Compass overview", "url": "https://www.palantir.com/docs/foundry/compass/overview/" },
-    { "title": "Projects and resources", "url": "https://www.palantir.com/docs/foundry/getting-started/projects-and-resources/" },
-    { "title": "The Agent Stack", "url": "https://www.palantir.com/docs/foundry/aip/agent-stack/" }
+    {
+      "title": "Compass overview",
+      "url": "https://www.palantir.com/docs/foundry/compass/overview/"
+    },
+    {
+      "title": "Projects and resources",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/projects-and-resources/"
+    },
+    {
+      "title": "Create a Project",
+      "url": "https://www.palantir.com/docs/foundry/compass/create-a-project/"
+    },
+    {
+      "title": "Use Project navigation panel",
+      "url": "https://www.palantir.com/docs/foundry/compass/use-project-navigation-panel/"
+    },
+    {
+      "title": "Quicksearch",
+      "url": "https://www.palantir.com/docs/foundry/compass/quicksearch/"
+    },
+    {
+      "title": "The Agent Stack",
+      "url": "https://www.palantir.com/docs/foundry/aip/agent-stack/"
+    }
+  ],
+  "layer": "foundation",
+  "hook": {
+    "en": "Projects = locked rooms that hold every resource",
+    "zh": "Project = 装着所有资源、带门禁的房间"
+  },
+  "remember": [
+    {
+      "en": "Everything you build is a resource with a unique RID, and it lives in a Project.",
+      "zh": "你构建的一切都是带唯一 RID 的资源，而且都住在某个 Project 里。"
+    },
+    {
+      "en": "The Project is the main permission boundary: grant Viewer, Editor or Owner to groups, not people.",
+      "zh": "Project 是主要的权限边界：把 Viewer、Editor 或 Owner 授予用户组，而不是个人。"
+    },
+    {
+      "en": "Bring data in from other Projects as References, never as copies.",
+      "zh": "从其他 Project 引入数据要用 References，绝不复制。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Analysts save datasets, notebooks and dashboards wherever they happen to be working: a personal folder, a shared drive, an email attachment. Three versions of \"final revenue\" exist and nobody knows which one the board saw. Access is granted file by file to named people, so when someone leaves, their work is either orphaned or still visible to the wrong people. Nobody can say what depends on what.",
+      "zh": "分析师把数据集、笔记本和仪表板随手存在当下工作的地方：个人文件夹、共享盘、邮件附件。“最终收入”存在三个版本，没人知道董事会看到的是哪一个。权限按文件逐个授予具名个人，于是有人离职时，他的成果要么变成孤儿，要么仍被不该看的人看到。也没人说得清什么依赖于什么。"
+    },
+    "after": {
+      "en": "Each team or use case gets a Project with a clear purpose and a door list of groups. Every pipeline, dataset and app inside it has a RID, an owner and a history. Data from other Projects arrives as References, so lineage shows where each number came from. Trusted resources are pinned and promoted, so a new joiner finds the right dashboard in seconds, and leavers drop out of access automatically when their group membership ends.",
+      "zh": "每个团队或用例都有一个用途明确的 Project，以及一份由用户组组成的门禁名单。其中的每条管道、每个数据集和应用都有 RID、所有者和历史记录。来自其他 Project 的数据以 References 的方式进入，因此血缘能显示每个数字的来源。可信资源被置顶并推荐，新人几秒钟就能找到正确的仪表板；离职者一旦退出用户组，访问权限就自动失效。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Find what already exists",
+        "zh": "先找找已经有什么"
+      },
+      "body": {
+        "en": "Before building anything, search. Select **Files** in the workspace sidebar to open Compass. In the page shown here, the tabs at the top switch between **Portfolios**, **Projects**, **Your files** and **Shared with you**; the quick filter cards narrow to projects or **Promoted items**; the left **Filters** panel narrows by resource type, status, project, organization and tag. If a project you need is locked, use **Request access** instead of asking someone to email you a copy.",
+        "zh": "动手构建之前，先搜索。在工作区侧边栏选择 **Files** 打开 Compass。如图所示的页面中，顶部标签可在 **Portfolios**、**Projects**、**Your files** 和 **Shared with you** 之间切换；快速筛选卡片可缩小到项目或 **Promoted items（推荐项）**；左侧 **Filters** 面板可按资源类型、状态、项目、组织和标签筛选。如果需要的项目没有权限，就用 **Request access** 申请，而不是让别人把副本发邮件给你。"
+      },
+      "image": "foundry/compass/compass-files-landing-page.png",
+      "tip": {
+        "en": "Filter to Promoted items first: that is where owners put the versions they stand behind.",
+        "zh": "先筛选推荐项：那里放着所有者愿意背书的版本。"
+      }
+    },
+    {
+      "title": {
+        "en": "Search across the whole platform",
+        "zh": "在整个平台范围内搜索"
+      },
+      "body": {
+        "en": "For anything beyond one project, open Quicksearch with `Ctrl+J` (`Cmd+J` on macOS). Jump-to mode matches titles only and is built for navigation; press Enter for the full results view shown here, which searches descriptions, column names and file paths, and splits results into **Apps**, **Objects**, **Datasets** and **Files** tabs with metadata such as path, view count and last update. Results respect permissions: you never see what you cannot access.",
+        "zh": "如果要找的东西不止在一个项目里，就用 `Ctrl+J`（macOS 上为 `Cmd+J`）打开 Quicksearch。Jump-to 模式只匹配标题，专为快速跳转而设计；按 Enter 进入图中的完整结果视图，它会搜索描述、列名和文件路径，并把结果分为 **Apps**、**Objects**、**Datasets** 和 **Files** 标签页，同时显示路径、浏览次数、最近更新时间等元数据。结果遵循权限：你看不到无权访问的内容。"
+      },
+      "image": "foundry/compass/quicksearch-top-tab.png",
+      "tip": {
+        "en": "Quicksearch covers a limited set of object types; for deep object search use Object Explorer.",
+        "zh": "Quicksearch 只覆盖有限数量的对象类型；要深入搜索对象请用 Object Explorer。"
+      }
+    },
+    {
+      "title": {
+        "en": "Create a Project for one purpose",
+        "zh": "为一个明确目的创建 Project"
+      },
+      "body": {
+        "en": "When a new team, use case or permission boundary appears, create a Project: on the Projects page select **+ New project**, then **Project**. The pane shown here asks for a name, an optional description, the space where the Project will live, and the **Default role** that people in your organization get. Decide that default carefully: \"Viewer\" means everyone in the organization can see the contents. Then add groups with Viewer, Editor or Owner roles.",
+        "zh": "每当出现新的团队、用例或权限边界，就创建一个 Project：在 Projects 页面选择 **+ New project**，再选 **Project**。如图所示的面板会要求填写名称、可选的描述、Project 所在的 space，以及组织内成员默认获得的 **Default role**。这个默认角色要慎重：选“Viewer”意味着组织里所有人都能看到其中内容。然后为用户组分配 Viewer、Editor 或 Owner 角色。"
+      },
+      "image": "foundry/compass/create-new-project.png",
+      "tip": {
+        "en": "Separate raw, curated and app Projects so you can give each a different audience.",
+        "zh": "把原始数据、整理后数据和应用分成不同 Project，这样每个都能面向不同受众。"
+      }
+    },
+    {
+      "title": {
+        "en": "Organize the project dashboard",
+        "zh": "整理项目仪表板"
+      },
+      "body": {
+        "en": "Open the Project and you land on the dashboard shown here. The navigation panel lists **Files** (pinned resources at the top), **Autosaved** (things created from another resource without a chosen location), **References**, **Trash** and **Sensitive Data Scanner**. Create folders, pin the three or four resources people actually need, write a cover page or drop a `README.md` into a folder, and add tags so filters work.",
+        "zh": "打开 Project，就会进入图中的仪表板。导航面板列出 **Files**（置顶资源排在最上方）、**Autosaved**（从其他资源新建但未选位置的内容）、**References**、**Trash** 和 **Sensitive Data Scanner**。创建文件夹，置顶大家真正需要的三四个资源，写一个封面页或把 `README.md` 拖进文件夹，再加上标签，让筛选发挥作用。"
+      },
+      "image": "foundry/compass/project-dashboard.png",
+      "tip": {
+        "en": "Autosaved files must be saved manually before you can share them; tidy them up weekly.",
+        "zh": "Autosaved 文件需要手动保存后才能共享；每周整理一次。"
+      }
+    },
+    {
+      "title": {
+        "en": "Reuse data across projects with References",
+        "zh": "用 References 跨项目复用数据"
+      },
+      "body": {
+        "en": "When a pipeline or analysis in this Project reads a dataset from another Project, the platform records it as a **file reference**. The References view shown here lists everything that flows in, alongside **External references** such as code packages added for builds. Editors can add references and remove them with **Remove References**. Because nothing is copied, lineage stays intact and there is still one source of truth.",
+        "zh": "当本 Project 里的管道或分析读取另一个 Project 的数据集时，平台会把它记录为 **file reference（文件引用）**。图中的 References 视图列出所有流入的内容，以及为构建而自动添加的代码包等 **External references**。Editor 可以添加引用，也可以用 **Remove References** 移除。由于没有复制，血缘保持完整，唯一可信来源依然只有一个。"
+      },
+      "image": "foundry/compass/references.png"
+    },
+    {
+      "title": {
+        "en": "Govern, measure and clean up",
+        "zh": "治理、度量与清理"
+      },
+      "body": {
+        "en": "Owners keep the Project healthy. Use the access graph to see which markings and groups apply, add markings for sensitive data, and check **Project usage** in Resource Management to see what the Project costs. Delete with **Move to trash**: items can be restored to their old place with their old permissions, or permanently deleted with the X button. Mark the trusted outputs as promoted so the next person finds them.",
+        "zh": "Owner 负责让 Project 保持健康。用 access graph 查看生效的 markings 和用户组，为敏感数据添加 markings，并在 Resource Management 中查看 **Project usage**，了解这个 Project 的成本。删除用 **Move to trash**：移入回收站的内容可以恢复到原位置并恢复原权限，也可以用 X 按钮永久删除。把可信的产出标记为推荐，让下一个人能找到它们。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "projects-resources",
+        "data-connection",
+        "pipeline-builder",
+        "workshop"
+      ],
+      "label": {
+        "en": "A use case in its own house",
+        "zh": "让一个用例住进自己的房子"
+      },
+      "why": {
+        "en": "The Project is created first; sources, pipelines and apps are then built inside it, so they share one door list and one owner.",
+        "zh": "先建 Project；之后数据源、管道和应用都在其中构建，因此共享同一份门禁名单和同一个负责人。"
+      }
+    },
+    {
+      "apps": [
+        "projects-resources",
+        "markings",
+        "data-lineage"
+      ],
+      "label": {
+        "en": "Who can see it, and where did it come from",
+        "zh": "谁能看，从哪来"
+      },
+      "why": {
+        "en": "Project roles grant access, markings add mandatory restrictions that follow the data, and Data Lineage shows how resources across Projects depend on each other.",
+        "zh": "Project 角色授予访问权，markings 增加跟随数据的强制限制，Data Lineage 展示跨 Project 的资源如何相互依赖。"
+      }
+    },
+    {
+      "apps": [
+        "projects-resources",
+        "resource-management"
+      ],
+      "label": {
+        "en": "Know what each project costs",
+        "zh": "知道每个项目花了多少"
+      },
+      "why": {
+        "en": "Projects belong to usage accounts, so Resource Management can attribute compute and storage to the team that spent it.",
+        "zh": "Project 隶属于使用账户，因此 Resource Management 能把计算和存储用量归到实际花费的团队。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A new team, use case or audience that needs its own access rules",
+        "zh": "新的团队、用例或受众，需要自己的访问规则"
+      },
+      "then": "projects-resources",
+      "why": {
+        "en": "A Project is the unit of collaboration and permissions; folders inside one Project share the same door list.",
+        "zh": "Project 是协作和权限的单元；同一个 Project 里的文件夹共用一份门禁名单。"
+      }
+    },
+    {
+      "if": {
+        "en": "Data must stay restricted wherever it flows, for example PII or classified data",
+        "zh": "数据无论流向哪里都必须受限，例如 PII 或涉密数据"
+      },
+      "then": "markings",
+      "why": {
+        "en": "Project roles are discretionary; markings are mandatory and propagate to derived data.",
+        "zh": "Project 角色是自主授予的；markings 是强制性的，并会传递到派生数据。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to trace how a dataset was built across projects",
+        "zh": "需要追踪某个数据集跨项目的构建过程"
+      },
+      "then": "data-lineage",
+      "why": {
+        "en": "Compass shows where resources live; Data Lineage shows how they connect.",
+        "zh": "Compass 展示资源住在哪里；Data Lineage 展示它们如何相连。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Production work lives in a shared Project with a stated purpose, never in a personal folder.",
+      "zh": "生产工作放在用途明确的共享 Project 中，绝不放在个人文件夹里。"
+    },
+    {
+      "en": "Roles are granted to groups, and the Project has at least two Owners.",
+      "zh": "角色授予用户组，且 Project 至少有两位 Owner。"
+    },
+    {
+      "en": "The default role on creation was chosen deliberately, and sensitive data carries markings.",
+      "zh": "创建时的默认角色经过慎重选择，敏感数据带有 markings。"
+    },
+    {
+      "en": "Cross-project inputs come in as References; nothing is copied.",
+      "zh": "跨项目输入都以 References 引入，没有任何复制。"
+    },
+    {
+      "en": "A cover page or README explains the Project, and trusted outputs are pinned and promoted.",
+      "zh": "有封面页或 README 说明 Project，可信产出已置顶并推荐。"
+    },
+    {
+      "en": "The Project is on the right usage account and its usage is reviewed in Resource Management.",
+      "zh": "Project 归属正确的使用账户，并在 Resource Management 中定期查看用量。"
+    }
   ]
 }

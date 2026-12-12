@@ -5,10 +5,14 @@
   "category": "apps",
   "status": "ga",
   "level": 2,
-  "audience": ["app-builder", "admin", "business"],
+  "audience": [
+    "app-builder",
+    "admin",
+    "business"
+  ],
   "tagline": {
-    "en": "Package the right apps and resources into a focused, branded workspace for one user group, so operational users see only what their workflow needs and none of the platform's complexity.",
-    "zh": "把合适的应用和资源打包成一个面向特定用户群的聚焦工作区，让运营用户只看到工作流所需的内容，而看不到平台的复杂性。"
+    "en": "Wraps the apps one user group needs into a single branded workspace with its own home page and menu bar: open it when operational users should see their job, not the whole platform.",
+    "zh": "把某个用户群需要的应用打包成一个品牌化工作区，配有专属主页和菜单栏：当一线用户只该看到自己的工作、而不是整个平台时，就打开它。"
   },
   "analogy": {
     "en": "Carbon is like a profile on a streaming service. The whole catalogue (all of Foundry) is still there, but the 'Kids' profile shows a curated home screen with only the shows that fit, and can stop the child from wandering into the rest. A Carbon workspace gives maintenance technicians, analysts or external partners their own home screen with their apps, in the order they need them. The analogy stops at content: Carbon does not create the apps; it arranges apps you built elsewhere, and permissions still come from the platform.",
@@ -19,17 +23,38 @@
     "zh": "**Carbon** 用于为特定用户群配置定制的平台体验，称为**工作区（workspace）**。它的设计目的是为技术背景较弱的用户提供一个聚焦的体验，帮助他们完成关键的运营工作流。\n\n一个工作区包括：\n- 一个**定制落地页**。\n- 一组配置好的**模块（module）**：Workshop 模块、Quiver 分析和其他资源，以及用户需要的 Action。\n- 控制谁可以使用它的**权限**。\n\n例如，一个飞机零部件维修工作区可能包含：一个列出需要维修零部件的 Workshop 模块、用于对每个零部件进行分诊的 Foundry Action、一个用于调查每个零部件问题的模块，以及一个展示维修趋势的 Quiver 分析。\n\n管理员可以为不同的用户画像创建多个工作区，突出相关的工作流和应用，**隐藏**整个平台的**复杂性**，并在必要时**限制用户离开工作区**浏览其他内容。当用户通过 Carbon 工作区访问 Foundry 时，他们只会看到其工作流所需的那一部分应用和资源。\n\nCarbon 可以从 **Applications Portal** 中的 **Carbon workspaces** 进入；工作区可以被推荐为门户中的应用、打包进 Marketplace 产品，并在 consumer mode 中作为平台内的消费者应用使用。"
   },
   "how": {
-    "en": "The idea: build the workflows first, then curate them into a workspace per audience.\n\nTypical steps:\n1. **Build the pieces** in their own tools: Workshop modules, Quiver analyses, Notepad documents, Actions.\n2. **Open Carbon** from the Applications Portal (Carbon workspaces) and **create a workspace** for a specific user profile, for example 'Line maintenance technicians'.\n3. **Design the landing page**: what users see first, such as their task inbox and key links.\n4. **Add modules**: the apps and resources they need, in the order they use them.\n5. **Configure permissions** so only the intended groups can open the workspace, and decide whether to **restrict navigation** outside it.\n6. **Publish and promote**: promote the workspace as an available app in the Applications Portal so users can find it under Promoted apps.\n7. **Scale out**: create further workspaces for other user groups, package a workspace in a Marketplace product for other environments, or use it as an in-platform consumer application for external users in consumer mode.\n\nBecause modules point to existing resources, improving a Workshop module improves every workspace that includes it.",
-    "zh": "思路是：先构建工作流，再按受众把它们整理成工作区。\n\n典型步骤：\n1. 在各自的工具中**构建组件**：Workshop 模块、Quiver 分析、Notepad 文档、Action。\n2. 从 Applications Portal（Carbon workspaces）**打开 Carbon**，为特定用户画像**创建工作区**，例如「航线维修技术员」。\n3. **设计落地页**：用户首先看到什么，例如他们的任务收件箱和关键链接。\n4. **添加模块**：按使用顺序加入他们需要的应用和资源。\n5. **配置权限**，确保只有目标用户组能打开该工作区，并决定是否**限制**用户离开工作区。\n6. **发布与推荐**：把工作区推荐为 Applications Portal 中的可用应用，让用户可以在 Promoted apps 下找到它。\n7. **扩展**：为其他用户群创建更多工作区，把工作区打包进 Marketplace 产品部署到其他环境，或在 consumer mode 中作为面向外部用户的平台内消费者应用。\n\n由于模块指向的是现有资源，改进一个 Workshop 模块，就会同时改进所有包含它的工作区。"
+    "en": "Under the hood a Carbon workspace is a versioned configuration (editable in the UI or as YAML) that wraps existing resources in a curated shell.\n\n- **Home page**: an Ontology-aware search bar plus configurable columns of featured items (modules, object types, explorations, links), or any module set as the home page.\n- **Menu bar**: a Navigation Menu dropdown of promoted workspaces and external links, tabs of anchored modules, an optional button for new-tab modules, and utility buttons (help, notifications, profile).\n- **Modules**: references to existing resources such as Workshop modules and Quiver analyses. Nothing is copied, so improving a module improves every workspace that includes it.\n- **Navigation**: workspace builders can configure how a user steps from one resource to the next for a given object, and add the workspace to Object Explorer's **Open in** menu.\n- **Access**: workspace permissions, launcher visibility, default workspaces per group, and optional restriction of navigation outside the workspace. Promoted workspaces appear for every user who has access, across the organizations they belong to.\n- **Reach**: a workspace can be promoted in the Applications Portal, packaged in a Marketplace product, and used for consumer-mode applications.\n\nThe mental model: Workshop and friends build the rooms; Carbon builds the front door and the corridors for one team.",
+    "zh": "从内部看，Carbon 工作区是一份带版本的配置（可在界面中或以 YAML 编辑），用一个精心策划的外壳包住现有资源。\n\n- **主页**：一个懂本体的搜索栏，加上可配置的精选内容栏（module、对象类型、探索、链接），也可以把任意 module 设为主页。\n- **菜单栏**：包含推广工作区和外部链接的 Navigation Menu 下拉框、固定 module 的标签页、可选的新标签页 module 按钮，以及实用按钮（帮助、通知、个人资料）。\n- **Module**：对现有资源（例如 Workshop module 和 Quiver 分析）的引用。不会复制任何东西，所以改进一个 module，所有包含它的工作区都会随之改进。\n- **导航**：工作区构建者可以配置用户如何针对某个对象从一个资源走到下一个资源，还可以把工作区加入 Object Explorer 的 **Open in** 菜单。\n- **访问**：工作区权限、启动器可见性、各用户组的默认工作区，以及可选的限制跳出工作区的导航。推广的工作区会对所有有权访问的用户显示，覆盖他们所属的所有组织。\n- **覆盖范围**：工作区可以在 Applications Portal 中推广，打包进 Marketplace 产品，并用于 consumer mode 应用。\n\n心智模型：Workshop 等工具负责建造房间；Carbon 为一个团队修建大门和走廊。"
   },
   "features": [
-    { "en": "Workspaces tailored to specific user groups and profiles", "zh": "针对特定用户群和用户画像定制的工作区" },
-    { "en": "Customised landing page as the users' home screen", "zh": "作为用户首页的定制落地页" },
-    { "en": "Modules that bundle Workshop apps, Quiver analyses and other resources", "zh": "把 Workshop 应用、Quiver 分析和其他资源组合在一起的模块" },
-    { "en": "Hide platform complexity and optionally restrict navigation outside the workspace", "zh": "隐藏平台复杂性，并可选择限制用户离开工作区" },
-    { "en": "Granular workspace permissions", "zh": "细粒度的工作区权限" },
-    { "en": "Promote workspaces in the Applications Portal and package them with Marketplace", "zh": "在 Applications Portal 中推荐工作区，并通过 Marketplace 打包" },
-    { "en": "Usable as an in-platform consumer application in consumer mode", "zh": "可在 consumer mode 中作为平台内消费者应用使用" }
+    {
+      "en": "Workspaces tailored to specific user groups and profiles",
+      "zh": "针对特定用户群和用户画像定制的工作区"
+    },
+    {
+      "en": "Customised landing page as the users' home screen",
+      "zh": "作为用户首页的定制落地页"
+    },
+    {
+      "en": "Modules that bundle Workshop apps, Quiver analyses and other resources",
+      "zh": "把 Workshop 应用、Quiver 分析和其他资源组合在一起的模块"
+    },
+    {
+      "en": "Hide platform complexity and optionally restrict navigation outside the workspace",
+      "zh": "隐藏平台复杂性，并可选择限制用户离开工作区"
+    },
+    {
+      "en": "Granular workspace permissions",
+      "zh": "细粒度的工作区权限"
+    },
+    {
+      "en": "Promote workspaces in the Applications Portal and package them with Marketplace",
+      "zh": "在 Applications Portal 中推荐工作区，并通过 Marketplace 打包"
+    },
+    {
+      "en": "Usable as an in-platform consumer application in consumer mode",
+      "zh": "可在 consumer mode 中作为平台内消费者应用使用"
+    }
   ],
   "useWhen": {
     "en": "Use Carbon when a group of operational or less technical users needs several apps and resources for one job, and you want them to land in a clean, guided environment instead of the full Foundry interface, including external or consumer users who should never see the broader platform.",
@@ -40,11 +65,41 @@
     "zh": "Carbon 并不构建应用：请先在 Workshop（workshop）或 OSDK React（osdk-react）中创建界面。如果用户只需要一个应用，直接共享那个 Workshop 模块可能就足够了。Carbon 本身不是安全边界：数据访问仍由 Project、markings 和 Ontology 权限控制（markings、object-permissioning）。如果要做完全定制、托管在外部的产品，请使用 OSDK React 应用。"
   },
   "related": [
-    { "id": "workshop", "why": { "en": "Workshop modules are the most common content of a Carbon workspace.", "zh": "Workshop 模块是 Carbon 工作区最常见的内容。" } },
-    { "id": "quiver", "why": { "en": "Quiver analyses can be included as workspace modules.", "zh": "Quiver 分析可以作为工作区模块加入。" } },
-    { "id": "marketplace", "why": { "en": "Carbon workspaces can be added to Marketplace products.", "zh": "Carbon 工作区可以加入 Marketplace 产品。" } },
-    { "id": "markings", "why": { "en": "Underlying data security still comes from markings, roles and organisations.", "zh": "底层数据安全仍来自 markings、角色和组织。" } },
-    { "id": "control-panel", "why": { "en": "Administrators configure application access and consumer-mode settings.", "zh": "管理员在此配置应用访问和 consumer mode 设置。" } }
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Workshop modules are the most common content of a Carbon workspace.",
+        "zh": "Workshop 模块是 Carbon 工作区最常见的内容。"
+      }
+    },
+    {
+      "id": "quiver",
+      "why": {
+        "en": "Quiver analyses can be included as workspace modules.",
+        "zh": "Quiver 分析可以作为工作区模块加入。"
+      }
+    },
+    {
+      "id": "marketplace",
+      "why": {
+        "en": "Carbon workspaces can be added to Marketplace products.",
+        "zh": "Carbon 工作区可以加入 Marketplace 产品。"
+      }
+    },
+    {
+      "id": "markings",
+      "why": {
+        "en": "Underlying data security still comes from markings, roles and organisations.",
+        "zh": "底层数据安全仍来自 markings、角色和组织。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Administrators configure application access and consumer-mode settings.",
+        "zh": "管理员在此配置应用访问和 consumer mode 设置。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,80 +112,560 @@
     }
   },
   "example": {
-    "title": { "en": "A focused workspace for ward nurses at St. Aurelia Hospital", "zh": "St. Aurelia Hospital 为病房护士打造的聚焦工作区" },
+    "title": {
+      "en": "A focused workspace for ward nurses at St. Aurelia Hospital",
+      "zh": "St. Aurelia Hospital 为病房护士打造的聚焦工作区"
+    },
     "story": {
       "en": "St. Aurelia Hospital's Foundry environment had dozens of projects, pipelines and analyst tools, and nurses found it overwhelming. The digital team built a Carbon workspace called 'Ward Operations'. Its landing page shows the shift's bed-status Workshop module first, followed by a discharge-planning module with Actions to request transport, and a Quiver analysis of weekly occupancy for charge nurses. Navigation outside the workspace was restricted for the nursing group, and the workspace was promoted in the Applications Portal. Training time dropped from a half-day session to fifteen minutes, because nurses only see the three things they use.",
       "zh": "St. Aurelia Hospital 的 Foundry 环境里有几十个项目、数据管道和分析工具，护士们觉得无从下手。数字化团队构建了一个名为「Ward Operations（病房运营）」的 Carbon 工作区。落地页首先显示当班的床位状态 Workshop 模块，其次是一个带有申请转运 Action 的出院计划模块，再然后是供护士长查看每周床位占用率的 Quiver 分析。护理用户组被限制离开该工作区，工作区也在 Applications Portal 中被推荐展示。培训时间从半天缩短到十五分钟，因为护士们只看到自己会用的三样东西。"
     }
   },
   "pitfalls": [
-    { "en": "Treating Carbon as the security layer. Hiding an app is not the same as restricting data; enforce access with Projects, markings and Ontology permissions.", "zh": "把 Carbon 当作安全层。隐藏应用并不等于限制数据访问；应通过 Project、markings 和 Ontology 权限来控制访问。" },
-    { "en": "Building one giant workspace for everyone. Create separate workspaces per user profile so each stays focused.", "zh": "为所有人构建一个巨大的工作区。应按用户画像分别创建工作区，让每个都保持聚焦。" },
-    { "en": "Forgetting discoverability. Promote the workspace in the Applications Portal so users can actually find it.", "zh": "忽略可发现性。应在 Applications Portal 中推荐该工作区，让用户真正能找到它。" }
+    {
+      "en": "Treating Carbon as the security layer. Hiding an app is not the same as restricting data; enforce access with Projects, markings and Ontology permissions.",
+      "zh": "把 Carbon 当作安全层。隐藏应用并不等于限制数据访问；应通过 Project、markings 和 Ontology 权限来控制访问。"
+    },
+    {
+      "en": "Building one giant workspace for everyone. Create separate workspaces per user profile so each stays focused.",
+      "zh": "为所有人构建一个巨大的工作区。应按用户画像分别创建工作区，让每个都保持聚焦。"
+    },
+    {
+      "en": "Forgetting discoverability. Promote the workspace in the Applications Portal so users can actually find it.",
+      "zh": "忽略可发现性。应在 Applications Portal 中推荐该工作区，让用户真正能找到它。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Carbon curates apps for a user group", "zh": "Carbon 为用户群整合应用" },
-    "caption": { "en": "Apps are built elsewhere; Carbon packages them behind one landing page.", "zh": "应用在别处构建；Carbon 把它们打包到同一个落地页之后。" },
+    "title": {
+      "en": "Carbon curates apps for a user group",
+      "zh": "Carbon 为用户群整合应用"
+    },
+    "caption": {
+      "en": "Apps are built elsewhere; Carbon packages them behind one landing page.",
+      "zh": "应用在别处构建；Carbon 把它们打包到同一个落地页之后。"
+    },
     "nodes": [
-      { "id": "ws", "label": { "en": "Workshop modules", "zh": "Workshop 模块" }, "x": 120, "y": 140, "kind": "app", "app": "workshop" },
-      { "id": "qv", "label": { "en": "Quiver analysis", "zh": "Quiver 分析" }, "x": 120, "y": 300, "kind": "app", "app": "quiver" },
-      { "id": "act", "label": { "en": "Actions", "zh": "Action" }, "x": 120, "y": 460, "kind": "app", "app": "action-types" },
-      { "id": "carbon", "label": { "en": "Carbon workspace", "zh": "Carbon 工作区" }, "x": 420, "y": 300, "kind": "app", "app": "carbon", "note": { "en": "Landing page, modules, permissions.", "zh": "落地页、模块、权限。" } },
-      { "id": "portal", "label": { "en": "Applications Portal", "zh": "Applications Portal" }, "x": 680, "y": 160, "kind": "app", "note": { "en": "Promoted apps.", "zh": "推荐应用。" } },
-      { "id": "users", "label": { "en": "Operational user group", "zh": "运营用户群" }, "x": 680, "y": 420, "kind": "user", "note": { "en": "Sees only their workflow.", "zh": "只看到自己的工作流。" } }
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop modules",
+          "zh": "Workshop 模块"
+        },
+        "x": 120,
+        "y": 140,
+        "kind": "app",
+        "app": "workshop"
+      },
+      {
+        "id": "qv",
+        "label": {
+          "en": "Quiver analysis",
+          "zh": "Quiver 分析"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "app",
+        "app": "quiver"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Actions",
+          "zh": "Action"
+        },
+        "x": 120,
+        "y": 460,
+        "kind": "app",
+        "app": "action-types"
+      },
+      {
+        "id": "carbon",
+        "label": {
+          "en": "Carbon workspace",
+          "zh": "Carbon 工作区"
+        },
+        "x": 420,
+        "y": 300,
+        "kind": "app",
+        "app": "carbon",
+        "note": {
+          "en": "Landing page, modules, permissions.",
+          "zh": "落地页、模块、权限。"
+        }
+      },
+      {
+        "id": "portal",
+        "label": {
+          "en": "Applications Portal",
+          "zh": "Applications Portal"
+        },
+        "x": 680,
+        "y": 160,
+        "kind": "app",
+        "note": {
+          "en": "Promoted apps.",
+          "zh": "推荐应用。"
+        }
+      },
+      {
+        "id": "users",
+        "label": {
+          "en": "Operational user group",
+          "zh": "运营用户群"
+        },
+        "x": 680,
+        "y": 420,
+        "kind": "user",
+        "note": {
+          "en": "Sees only their workflow.",
+          "zh": "只看到自己的工作流。"
+        }
+      }
     ],
     "edges": [
-      { "from": "ws", "to": "carbon", "label": { "en": "module", "zh": "模块" } },
-      { "from": "qv", "to": "carbon", "label": { "en": "module", "zh": "模块" } },
-      { "from": "act", "to": "carbon", "label": { "en": "triage", "zh": "分诊" } },
-      { "from": "carbon", "to": "portal", "label": { "en": "promoted", "zh": "推荐" }, "dashed": true },
-      { "from": "carbon", "to": "users", "label": { "en": "focused view", "zh": "聚焦视图" } }
+      {
+        "from": "ws",
+        "to": "carbon",
+        "label": {
+          "en": "module",
+          "zh": "模块"
+        }
+      },
+      {
+        "from": "qv",
+        "to": "carbon",
+        "label": {
+          "en": "module",
+          "zh": "模块"
+        }
+      },
+      {
+        "from": "act",
+        "to": "carbon",
+        "label": {
+          "en": "triage",
+          "zh": "分诊"
+        }
+      },
+      {
+        "from": "carbon",
+        "to": "portal",
+        "label": {
+          "en": "promoted",
+          "zh": "推荐"
+        },
+        "dashed": true
+      },
+      {
+        "from": "carbon",
+        "to": "users",
+        "label": {
+          "en": "focused view",
+          "zh": "聚焦视图"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["ws", "qv", "act"], "text": { "en": "Builders create the apps, analyses and Actions a workflow needs.", "zh": "构建者创建工作流所需的应用、分析和 Action。" } },
-      { "nodes": ["carbon"], "text": { "en": "An admin assembles them into a workspace with a landing page and permissions.", "zh": "管理员把它们组装成一个带落地页和权限的工作区。" } },
-      { "nodes": ["portal"], "text": { "en": "The workspace is promoted in the Applications Portal.", "zh": "工作区在 Applications Portal 中被推荐展示。" } },
-      { "nodes": ["users"], "text": { "en": "Users land in a focused experience and can be kept from wandering into the wider platform.", "zh": "用户进入聚焦的体验，并可被限制进入更广泛的平台。" } }
+      {
+        "nodes": [
+          "ws",
+          "qv",
+          "act"
+        ],
+        "text": {
+          "en": "Builders create the apps, analyses and Actions a workflow needs.",
+          "zh": "构建者创建工作流所需的应用、分析和 Action。"
+        }
+      },
+      {
+        "nodes": [
+          "carbon"
+        ],
+        "text": {
+          "en": "An admin assembles them into a workspace with a landing page and permissions.",
+          "zh": "管理员把它们组装成一个带落地页和权限的工作区。"
+        }
+      },
+      {
+        "nodes": [
+          "portal"
+        ],
+        "text": {
+          "en": "The workspace is promoted in the Applications Portal.",
+          "zh": "工作区在 Applications Portal 中被推荐展示。"
+        }
+      },
+      {
+        "nodes": [
+          "users"
+        ],
+        "text": {
+          "en": "Users land in a focused experience and can be kept from wandering into the wider platform.",
+          "zh": "用户进入聚焦的体验，并可被限制进入更广泛的平台。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/carbon/carbon-workspace.png", "caption": { "en": "An example Carbon workspace.", "zh": "一个 Carbon 工作区示例。" } },
-    { "src": "foundry/carbon/application-portal-carbon.png", "caption": { "en": "Opening Carbon from the Applications Portal.", "zh": "从 Applications Portal 打开 Carbon。" } },
-    { "src": "foundry/carbon/getting-started-zero-state.png", "caption": { "en": "A new Carbon workspace in edit mode, where builders lay out the home page, menu bar and modules.", "zh": "编辑模式下的新 Carbon 工作区，构建者在这里布置首页、菜单栏和模块。" } },
-    { "src": "foundry/carbon/getting-started-end-state.png", "caption": { "en": "A finished Aviation workspace, showing how Carbon bundles several applications into one focused end-user experience.", "zh": "完成的 Aviation 工作区，展示 Carbon 如何将多个应用整合为统一的最终用户体验。" } }
+    {
+      "src": "foundry/carbon/carbon-workspace.png",
+      "caption": {
+        "en": "The Claim Portal workspace: a company logo, Ontology-aware search, anchored tabs for triage and investigation, and cards linking to the work.",
+        "zh": "Claim Portal 工作区：公司标志、懂本体的搜索、用于分诊和调查的固定标签页，以及链接到工作内容的卡片。"
+      }
+    },
+    {
+      "src": "foundry/carbon/application-portal-carbon.png",
+      "caption": {
+        "en": "Opening Carbon workspaces from the Applications Portal.",
+        "zh": "从 Applications Portal 打开 Carbon workspaces。"
+      }
+    },
+    {
+      "src": "foundry/carbon/getting-started-zero-state.png",
+      "caption": {
+        "en": "A new workspace in edit mode, with the General, Home, Menu and Access tabs in the right sidebar.",
+        "zh": "编辑模式下的新工作区，右侧边栏有 General、Home、Menu 和 Access 标签页。"
+      }
+    },
+    {
+      "src": "foundry/carbon/getting-started-top-bar.png",
+      "caption": {
+        "en": "The Menu tab: Route Alert Inbox and Flight Command Center added as anchored modules, which become permanent top-bar tabs.",
+        "zh": "Menu 标签页：Route Alert Inbox 和 Flight Command Center 作为固定 module 加入，成为顶部栏的常驻标签页。"
+      }
+    },
+    {
+      "src": "foundry/carbon/getting-started-end-state.png",
+      "caption": {
+        "en": "The finished Aviation workspace as users see it: search, object types, saved explorations and anchored tabs.",
+        "zh": "用户看到的完成版 Aviation 工作区：搜索、对象类型、保存的探索和固定标签页。"
+      }
+    }
   ],
   "cards": [
-    { "id": "carbon-c1", "front": { "en": "What is a Carbon workspace made of?", "zh": "Carbon 工作区由什么组成？" }, "back": { "en": "A customised landing page, a configured set of modules (apps and resources) and permissions for a specific user group.", "zh": "一个定制落地页、一组配置好的模块（应用和资源），以及面向特定用户群的权限。" } },
-    { "id": "carbon-c2", "front": { "en": "Does Carbon build applications?", "zh": "Carbon 会构建应用吗？" }, "back": { "en": "No. It curates apps built elsewhere (for example Workshop, Quiver) into focused experiences.", "zh": "不会。它把在别处构建的应用（例如 Workshop、Quiver）整合成聚焦的体验。" } }
+    {
+      "id": "carbon-c1",
+      "front": {
+        "en": "What is a Carbon workspace made of?",
+        "zh": "Carbon 工作区由什么组成？"
+      },
+      "back": {
+        "en": "A customised landing page, a configured set of modules (apps and resources) and permissions for a specific user group.",
+        "zh": "一个定制落地页、一组配置好的模块（应用和资源），以及面向特定用户群的权限。"
+      }
+    },
+    {
+      "id": "carbon-c2",
+      "front": {
+        "en": "Does Carbon build applications?",
+        "zh": "Carbon 会构建应用吗？"
+      },
+      "back": {
+        "en": "No. It curates apps built elsewhere (for example Workshop, Quiver) into focused experiences.",
+        "zh": "不会。它把在别处构建的应用（例如 Workshop、Quiver）整合成聚焦的体验。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "Field technicians are confused by the full Foundry interface. They need a task Workshop app, two Actions and a trend chart, and nothing else. What should you configure?", "zh": "外勤技术员被完整的 Foundry 界面弄得一头雾水。他们只需要一个任务 Workshop 应用、两个 Action 和一张趋势图。应该配置什么？" },
+      "q": {
+        "en": "Field technicians are confused by the full Foundry interface. They need a task Workshop app, two Actions and a trend chart, and nothing else. What should you configure?",
+        "zh": "外勤技术员被完整的 Foundry 界面弄得一头雾水。他们只需要一个任务 Workshop 应用、两个 Action 和一张趋势图。应该配置什么？"
+      },
       "options": [
-        { "en": "A Solution Designer diagram of their workflow", "zh": "一张描述其工作流的 Solution Designer 图" },
-        { "en": "A Carbon workspace with those modules and restricted navigation", "zh": "一个包含这些模块并限制导航的 Carbon 工作区" },
-        { "en": "A Slate landing page that links to each app", "zh": "一个链接到各个应用的 Slate 落地页" },
-        { "en": "An Automate rule that emails them links every morning", "zh": "一条每天早上给他们发送链接的 Automate 规则" }
+        {
+          "en": "A Solution Designer diagram of their workflow",
+          "zh": "一张描述其工作流的 Solution Designer 图"
+        },
+        {
+          "en": "A Carbon workspace with those modules and restricted navigation",
+          "zh": "一个包含这些模块并限制导航的 Carbon 工作区"
+        },
+        {
+          "en": "A Slate landing page that links to each app",
+          "zh": "一个链接到各个应用的 Slate 落地页"
+        },
+        {
+          "en": "An Automate rule that emails them links every morning",
+          "zh": "一条每天早上给他们发送链接的 Automate 规则"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Carbon creates focused workspaces for specific user groups, hides platform complexity and can restrict navigation. Solution Designer documents architecture, Slate is legacy, and emailing links does not change their experience.", "zh": "Carbon 为特定用户群创建聚焦的工作区，隐藏平台复杂性，并可限制导航。Solution Designer 用于记录架构，Slate 已属 legacy，发送链接邮件也无法改变他们的使用体验。" }
+      "why": {
+        "en": "Carbon creates focused workspaces for specific user groups, hides platform complexity and can restrict navigation. Solution Designer documents architecture, Slate is legacy, and emailing links does not change their experience.",
+        "zh": "Carbon 为特定用户群创建聚焦的工作区，隐藏平台复杂性，并可限制导航。Solution Designer 用于记录架构，Slate 已属 legacy，发送链接邮件也无法改变他们的使用体验。"
+      }
     },
     {
-      "q": { "en": "An admin hides a sensitive dataset's app from a Carbon workspace and assumes the data is now protected. What is the problem?", "zh": "管理员把一个敏感数据集对应的应用从 Carbon 工作区中隐藏，并认为数据因此得到了保护。问题在哪里？" },
+      "q": {
+        "en": "An admin hides a sensitive dataset's app from a Carbon workspace and assumes the data is now protected. What is the problem?",
+        "zh": "管理员把一个敏感数据集对应的应用从 Carbon 工作区中隐藏，并认为数据因此得到了保护。问题在哪里？"
+      },
       "options": [
-        { "en": "Nothing; hiding an app in Carbon revokes data permissions", "zh": "没有问题；在 Carbon 中隐藏应用就会撤销数据权限" },
-        { "en": "Carbon workspaces cannot hide apps at all", "zh": "Carbon 工作区根本无法隐藏应用" },
-        { "en": "Data access is governed by Projects, markings and Ontology permissions, not by what a workspace displays", "zh": "数据访问由 Project、markings 和 Ontology 权限控制，而不是由工作区显示什么来决定" },
-        { "en": "Only Workflow Lineage can remove access to data", "zh": "只有 Workflow Lineage 能移除数据访问权限" }
+        {
+          "en": "Nothing; hiding an app in Carbon revokes data permissions",
+          "zh": "没有问题；在 Carbon 中隐藏应用就会撤销数据权限"
+        },
+        {
+          "en": "Carbon workspaces cannot hide apps at all",
+          "zh": "Carbon 工作区根本无法隐藏应用"
+        },
+        {
+          "en": "Data access is governed by Projects, markings and Ontology permissions, not by what a workspace displays",
+          "zh": "数据访问由 Project、markings 和 Ontology 权限控制，而不是由工作区显示什么来决定"
+        },
+        {
+          "en": "Only Workflow Lineage can remove access to data",
+          "zh": "只有 Workflow Lineage 能移除数据访问权限"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Carbon shapes the experience; real data security comes from the platform's permission model. Use markings, roles and object permissions to restrict data.", "zh": "Carbon 塑造的是使用体验；真正的数据安全来自平台的权限模型。应使用 markings、角色和对象权限来限制数据访问。" }
+      "why": {
+        "en": "Carbon shapes the experience; real data security comes from the platform's permission model. Use markings, roles and object permissions to restrict data.",
+        "zh": "Carbon 塑造的是使用体验；真正的数据安全来自平台的权限模型。应使用 markings、角色和对象权限来限制数据访问。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/carbon/overview/",
   "sources": [
-    { "title": "Carbon overview", "url": "https://www.palantir.com/docs/foundry/carbon/overview/" },
-    { "title": "Use case development (Carbon)", "url": "https://www.palantir.com/docs/foundry/app-building/overview/" },
-    { "title": "Consumer mode overview", "url": "https://www.palantir.com/docs/foundry/consumer-mode/overview/" }
+    {
+      "title": "Carbon overview",
+      "url": "https://www.palantir.com/docs/foundry/carbon/overview/"
+    },
+    {
+      "title": "Carbon getting started",
+      "url": "https://www.palantir.com/docs/foundry/carbon/getting-started/"
+    },
+    {
+      "title": "Carbon workspaces",
+      "url": "https://www.palantir.com/docs/foundry/carbon/workspaces-overview/"
+    },
+    {
+      "title": "Carbon example workspaces",
+      "url": "https://www.palantir.com/docs/foundry/carbon/example-workspaces/"
+    },
+    {
+      "title": "App building overview",
+      "url": "https://www.palantir.com/docs/foundry/app-building/overview/"
+    },
+    {
+      "title": "Consumer mode overview",
+      "url": "https://www.palantir.com/docs/foundry/consumer-mode/overview/"
+    }
+  ],
+  "layer": "apps",
+  "hook": {
+    "en": "Carbon = one team's own front door",
+    "zh": "Carbon = 为一个团队定制的大门"
+  },
+  "remember": [
+    {
+      "en": "Carbon builds no apps: it arranges Workshop modules, analyses and objects you built elsewhere.",
+      "zh": "Carbon 不构建应用：它编排你在别处构建好的 Workshop module、分析和对象。"
+    },
+    {
+      "en": "One workspace per user profile: home page, anchored menu tabs, access settings.",
+      "zh": "一个用户画像一个工作区：主页、固定的菜单标签页、访问设置。"
+    },
+    {
+      "en": "Hiding is not securing: data access still comes from Projects, markings and Ontology permissions.",
+      "zh": "隐藏不等于保护：数据访问仍由 Projects、markings 和本体权限决定。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Customer support analysts log into Foundry and land on a platform built for engineers: hundreds of projects, pipelines and tools. Their real job uses three screens, an alert inbox, an investigator and an order view, but finding them means bookmarks, a wiki page and a half-day training session. New hires open the wrong module, and some wander into datasets they should never need.",
+      "zh": "客户支持分析师登录 Foundry 后，面对的是一个为工程师打造的平台：成百上千的项目、管道和工具。他们真正的工作只用到三个界面：告警收件箱、调查器和订单视图，可要找到它们，得靠书签、一页 wiki 和半天培训。新员工会打开错误的 module，有些人还会误入他们根本不需要的数据集。"
+    },
+    "after": {
+      "en": "The team opens a \"Claim Portal\" workspace instead. The company logo and an Ontology-aware search sit on top, the inbox and investigator are permanent tabs, and the home page links straight to the alert types with live counts. Nothing else is visible, navigation outside can be restricted, and onboarding takes minutes because the screen only shows the job.",
+      "zh": "团队改为打开一个“Claim Portal”工作区。顶部是公司标志和懂本体的搜索栏，收件箱和调查器是固定标签页，主页直接链接到各类告警并显示实时数量。其他内容一概不显示，还可以限制跳出工作区的导航；由于界面上只有工作本身，入职培训只要几分钟。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Start from the user's day, not from Carbon",
+        "zh": "从用户的一天出发，而不是从 Carbon 出发"
+      },
+      "body": {
+        "en": "Pick one user profile and list the few things they do: triage alerts, investigate one, look at an order. Make sure each piece already exists as a Workshop module, Quiver analysis, saved exploration or object type, with the Actions they need. The Claim Portal shown here is the target shape: a menu bar of four tabs (Explore data, Alert Triaging, Alert Investigator, Order View), a logo, a search bar and cards linking to the work.",
+        "zh": "选定一种用户画像，列出他们要做的几件事：分诊告警、调查某条告警、查看订单。确认每一项都已经以 Workshop module、Quiver 分析、保存的探索或对象类型的形式存在，并具备所需的 Action。如图所示的 Claim Portal 就是目标形态：菜单栏上四个标签页（Explore data、Alert Triaging、Alert Investigator、Order View）、一个标志、一个搜索栏，以及链接到各项工作的卡片。"
+      },
+      "image": "foundry/carbon/carbon-workspace.png"
+    },
+    {
+      "title": {
+        "en": "Open Carbon and create a workspace",
+        "zh": "打开 Carbon，创建工作区"
+      },
+      "body": {
+        "en": "From the Applications Portal, choose **Carbon workspaces**, as shown here, and create a new workspace. You need workspace editor permissions to do this. Name the workspace after the audience and the job (\"Aviation Route Management\", \"Ward Operations\"), not after the data, because that name is what users will see in the navigation menu.",
+        "zh": "如图所示，在 Applications Portal 中选择 **Carbon workspaces**，然后新建一个工作区。这需要工作区编辑者权限。按受众和工作来命名（“Aviation Route Management”“Ward Operations”），而不是按数据命名，因为用户在导航菜单里看到的就是这个名字。"
+      },
+      "image": "foundry/carbon/application-portal-carbon.png"
+    },
+    {
+      "title": {
+        "en": "Get oriented in edit mode",
+        "zh": "熟悉编辑模式"
+      },
+      "body": {
+        "en": "A new workspace opens in edit mode, shown here, with four configuration tabs in the right sidebar: **General** (name, description, global settings), **Home** (logo, search and column contents, or a custom resource as the home page), **Menu** (the resources in the top bar) and **Access** (visibility in the launcher, where the workspace is stored, and default workspaces for groups). Start by filling in Name and Description on General.",
+        "zh": "新建的工作区会以编辑模式打开，如图所示，右侧边栏有四个配置标签页：**General**（名称、描述、全局设置）、**Home**（标志、搜索和栏目内容，或用某个自定义资源作为主页）、**Menu**（顶部栏中的资源）以及 **Access**（启动器中的可见性、工作区存放位置，以及各用户组的默认工作区）。先在 General 中填写名称和描述。"
+      },
+      "image": "foundry/carbon/getting-started-zero-state.png",
+      "tip": {
+        "en": "Workspaces can also be edited as YAML, which is handy for review and reuse.",
+        "zh": "工作区也可以以 YAML 形式编辑，便于评审和复用。"
+      }
+    },
+    {
+      "title": {
+        "en": "Anchor the key modules in the menu bar",
+        "zh": "把关键 module 固定在菜单栏"
+      },
+      "body": {
+        "en": "On the **Menu** tab, add **Anchored Modules**: permanent tabs for the apps used every day. In the screen shown here, Route Alert Inbox and Flight Command Center become tabs across the top of the workspace. Less frequent resources go under **New-Tab Modules**, available from the \"+\" menu. Back on the Home tab, an \"All menu bar items\" block lists these modules automatically after you save.",
+        "zh": "在 **Menu** 标签页添加 **Anchored Modules**：为每天都用的应用设置固定标签页。如图所示，Route Alert Inbox 和 Flight Command Center 成了工作区顶部的标签页。不常用的资源放在 **New-Tab Modules** 下，从“+”菜单打开。回到 Home 标签页，“All menu bar items”区块会在保存后自动列出这些 module。"
+      },
+      "image": "foundry/carbon/getting-started-top-bar.png"
+    },
+    {
+      "title": {
+        "en": "Design the home page, then save and review as a user",
+        "zh": "设计主页，然后保存并以用户视角检查"
+      },
+      "body": {
+        "en": "The default home page has an optional logo, an Object Explorer search bar and three columns of featured items. Restrict the search to the relevant object types, add an object type list in one column and quick links in another. Select **Save** to create a new version, then close edit mode to see it as users will: the finished Aviation workspace shown here has its search, object types with live counts, saved explorations and two anchored tabs.",
+        "zh": "默认主页包含一个可选的标志、一个 Object Explorer 搜索栏和三栏精选内容。把搜索限定在相关的对象类型上，在一栏中加入对象类型列表，在另一栏放快捷链接。点击 **Save** 生成新版本，再关闭编辑模式，以用户的视角查看：如图所示，完成的 Aviation 工作区有搜索栏、带实时数量的对象类型、保存的探索以及两个固定标签页。"
+      },
+      "image": "foundry/carbon/getting-started-end-state.png"
+    },
+    {
+      "title": {
+        "en": "Set access and make it findable",
+        "zh": "设置访问权限并让人找得到"
+      },
+      "body": {
+        "en": "On the **Access** tab, decide who can see the workspace in the launcher and make it the default workspace for the target group. Restrict navigation outside the workspace where the audience should not roam. Promote it as an available app in the Applications Portal, and promote it in the navigation menu at organization level. Wire navigation between modules so a user can step from inbox to investigator on the same object.",
+        "zh": "在 **Access** 标签页中，决定谁能在启动器中看到工作区，并把它设为目标用户组的默认工作区。对于不该四处浏览的用户，限制其跳出工作区的导航。在 Applications Portal 中把它推广为可用应用，并在组织层面把它推广到导航菜单。再配置 module 之间的导航，让用户能针对同一个对象从收件箱直接走到调查器。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "workshop",
+        "quiver",
+        "carbon"
+      ],
+      "label": {
+        "en": "Assemble the team's product",
+        "zh": "组装团队的产品"
+      },
+      "why": {
+        "en": "Workshop modules handle the operational work, Quiver analyses show trends, and Carbon puts both behind one home page and menu bar.",
+        "zh": "Workshop module 处理运营工作，Quiver 分析展示趋势，Carbon 把两者放在同一个主页和菜单栏后面。"
+      }
+    },
+    {
+      "apps": [
+        "carbon",
+        "marketplace"
+      ],
+      "label": {
+        "en": "Ship the workspace elsewhere",
+        "zh": "把工作区交付到别处"
+      },
+      "why": {
+        "en": "Package the workspace with its modules in a Marketplace product to install it in other environments.",
+        "zh": "把工作区连同其 module 打包进 Marketplace 产品，安装到其他环境中。"
+      }
+    },
+    {
+      "apps": [
+        "markings",
+        "workshop",
+        "carbon"
+      ],
+      "label": {
+        "en": "Secure, then simplify",
+        "zh": "先保护，再简化"
+      },
+      "why": {
+        "en": "Markings and permissions decide what data each user can see; the Workshop app acts on it; Carbon only decides what is shown.",
+        "zh": "Markings 和权限决定每个用户能看到哪些数据；Workshop 应用在其上执行操作；Carbon 只决定显示什么。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A user group needs several apps for one job in a clean, guided environment",
+        "zh": "一个用户群需要在整洁、有引导的环境中用多个应用完成一项工作"
+      },
+      "then": "carbon",
+      "why": {
+        "en": "One branded workspace with a home page, anchored tabs and restricted navigation.",
+        "zh": "一个品牌化工作区，配有主页、固定标签页和受限导航。"
+      }
+    },
+    {
+      "if": {
+        "en": "Users only need a single operational screen",
+        "zh": "用户只需要一个运营界面"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "Share the Workshop module directly; a workspace adds little for one app.",
+        "zh": "直接分享 Workshop module；对单个应用来说，工作区没有太大价值。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need a fully custom, externally hosted product",
+        "zh": "需要一个完全定制、外部托管的产品"
+      },
+      "then": "osdk-react",
+      "why": {
+        "en": "An OSDK React app gives complete control over branding and hosting beyond what a workspace offers.",
+        "zh": "OSDK React 应用在品牌和托管方面提供完全控制，超出工作区的能力。"
+      }
+    },
+    {
+      "if": {
+        "en": "You must stop a group from seeing certain data",
+        "zh": "必须阻止某个用户组看到某些数据"
+      },
+      "then": "markings",
+      "why": {
+        "en": "Hiding a link is not access control; markings and permissions are.",
+        "zh": "隐藏链接不是访问控制；markings 和权限才是。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Each workspace serves one named user profile and has an owner and a description.",
+      "zh": "每个工作区服务于一个明确的用户画像，并有负责人和说明。"
+    },
+    {
+      "en": "Data access is enforced with Projects, markings and Ontology permissions, independent of what the workspace hides.",
+      "zh": "数据访问由 Projects、markings 和本体权限强制执行，与工作区隐藏了什么无关。"
+    },
+    {
+      "en": "The workspace has been reviewed in view mode as a member of the target group, including restricted navigation.",
+      "zh": "已以目标用户组成员的身份在查看模式下检查过工作区，包括受限导航。"
+    },
+    {
+      "en": "It is promoted in the Applications Portal or set as the group's default workspace so users land in it.",
+      "zh": "已在 Applications Portal 中推广，或设为该用户组的默认工作区，让用户直接进入。"
+    },
+    {
+      "en": "Changes are saved as new versions, and the configuration is kept as YAML or packaged with Marketplace for other environments.",
+      "zh": "改动以新版本保存，配置以 YAML 留存，或通过 Marketplace 打包到其他环境。"
+    }
   ]
 }

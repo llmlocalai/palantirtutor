@@ -5,10 +5,15 @@
   "category": "model",
   "status": "ga",
   "level": 2,
-  "audience": ["app-builder", "developer", "data-scientist", "analyst"],
+  "audience": [
+    "app-builder",
+    "developer",
+    "data-scientist",
+    "analyst"
+  ],
   "tagline": {
-    "en": "An AIP application for discovering, testing and comparing the large language models available in your enrollment, and starting a workflow with the right one.",
-    "zh": "一个 AIP 应用，用于发现、测试和比较你的 enrollment 中可用的大语言模型，并选用合适的模型开始构建工作流。"
+    "en": "The showroom of LLMs your enrollment can use: open it to see each model's status and specs, try it in a playground, compare two side by side, and start a Function or Transform with the one you pick.",
+    "zh": "你的 enrollment 可用大模型的展厅：打开它可以查看每个模型的状态和规格，在 playground 中试用，并排比较两个模型，再用选中的模型创建 Function 或 Transform。"
   },
   "analogy": {
     "en": "Model Catalog is like a car dealership showroom for LLMs. Each model has a spec sheet (context window, training cutoff), you can take two for a test drive side by side, and a sticker tells you whether it is a new experimental model, a stable one, or being phased out. The analogy stops at buying: you do not purchase anything here; the admin decides which models are on the lot.",
@@ -19,17 +24,38 @@
     "zh": "**Model Catalog** 是 Foundry 中的一个 AIP 应用，用于发现和了解所有 **Palantir 提供的模型**。管理员在 Control Panel 中启用它。它让构建者查看 AIP 中可用的模型、为某个用例选择合适的模型、从模板开始（包括通过 Marketplace 提供的完整用例模板），并在 playground 中测试模型。\n\n重要的范围规则：Model Catalog **只列出大语言模型**，不包括自定义的机器学习或 AI 模型；那些放在 **Modeling Objectives** 中。\n\n首页可以按以下维度筛选：\n\n- **生命周期状态**：**Experimental**（新模型，可能变化或受限）、**Stable**（被认可用于生产）、**Sunset**（即将弃用，仍支持现有工作流）和 **Deprecated**（已移除，现有工作流将停止工作）。\n- **类型**：**completion（补全）**、**embedding（嵌入）**和 **vision（视觉）**模型。\n- **模型创建者**：例如 OpenAI、Anthropic、Google 和 Mistral AI，有时通过 Azure 或 AWS 等合作方提供；部分模型如 Llama 和 Mixtral 由 Palantir 托管。\n\n显示为灰色的模型表示未在你的 enrollment 中启用。"
   },
   "how": {
-    "en": "A typical path through Model Catalog:\n\n1. **Browse the homepage**: see every LLM available to you; filter by lifecycle status, type and creator.\n2. **Open a model entity page**: it has three sections: a **Playground** to try the model, **How to use it** to create a pre-populated resource (currently Functions and Transforms are supported), and a **Model description** with a legal disclaimer, context window (token limits), training data cutoff and more.\n3. **Compare**: on the comparison page, pick two LLMs and run them on the same completion or vision task to see which fits.\n4. **Start building**: create a Function or Transform from the entity page, or begin from a Marketplace template.\n5. **Plan for lifecycle**: prefer Stable models for production. When a provider announces sunset or deprecation dates, Palantir moves the model's status and notifies affected users through **Upgrade Assistant**; migrate before deprecation, because deprecated models cannot serve existing workflows or new API calls (historical data and logs are retained).\n\nAdmins can hide Experimental models in the **AIP settings** of Control Panel so only Stable models appear.",
-    "zh": "使用 Model Catalog 的典型路径：\n\n1. **浏览首页**：查看你可用的每个大模型；按生命周期状态、类型和创建者筛选。\n2. **打开模型详情页**：它包含三个部分：用于试用模型的 **Playground**；**How to use it**，用于创建已预填内容的资源（目前支持 Functions 和 Transforms）；以及 **Model description**，包含法律免责声明、上下文窗口（token 上限）、训练数据截止时间等信息。\n3. **比较**：在比较页面选择两个大模型，让它们执行相同的补全或视觉任务，看看哪个更合适。\n4. **开始构建**：从详情页创建 Function 或 Transform，或从 Marketplace 模板开始。\n5. **规划生命周期**：生产环境优先使用 Stable 模型。当模型提供商公布停用或弃用日期时，Palantir 会更改模型状态，并通过 **Upgrade Assistant** 通知受影响的用户；应在弃用前完成迁移，因为已弃用的模型无法再支持现有工作流或新的 API 调用（历史数据和日志会被保留）。\n\n管理员可以在 Control Panel 的 **AIP settings** 中隐藏 Experimental 模型，只显示 Stable 模型。"
+    "en": "Under the hood, Model Catalog is a read-and-launch view over the language models registered for your enrollment, not a place where models are configured.\n\n- **What appears** is decided by administrators. Models must be enabled for the enrollment; others show grayed out. Admins can also hide Experimental models in the **AIP settings** of Control Panel so only Stable models are listed.\n- **Lifecycle status** is set by Palantir. Every model starts as **Experimental** and is promoted to **Stable** once it meets Palantir's standards for throughput, availability, usability in all AIP applications and regional availability. When the provider announces dates, the model moves to **Sunset** (existing workflows keep working, new ones are blocked after the date, less support) and then **Deprecated** (all calls fail; history and logs retained). Each move is announced through Upgrade Assistant.\n- **Types** describe what a model does: completion models generate text, embedding models turn text into vectors for semantic search, vision models interpret images.\n- **Entity pages** combine the Playground, How to use it (generating a TypeScript Function or Python Transform) and the model description and details such as RID, creator and context window.\n- **Comparison** runs two models on the same completion or vision task.\n\nThe model you choose here is then used wherever the model selector appears: Pipeline Builder's Use LLM node, AIP Logic, AIP Chatbot Studio, AIP Evals, Workshop, Quiver, Code Workspaces and code.",
+    "zh": "从底层看，Model Catalog 是基于你的 enrollment 中已注册语言模型的一个「查看并启动」视图，而不是配置模型的地方。\n\n- **显示哪些模型**由管理员决定。模型必须为 enrollment 启用，否则显示为灰色。管理员还可以在 Control Panel 的 **AIP settings** 中隐藏 Experimental 模型，只列出 Stable 模型。\n- **生命周期状态**由 Palantir 设定。每个模型最初都是 **Experimental**，在满足 Palantir 关于吞吐量、可用性、在所有 AIP 应用中可用以及区域覆盖的标准后升为 **Stable**。提供方公布日期后，模型会进入 **Sunset**（现有工作流仍可运行，到期后不能用于新工作流，支持减少），然后进入 **Deprecated**（所有调用失败；保留历史数据和日志）。每次变化都通过 Upgrade Assistant 通知。\n- **类型**说明模型做什么：completion 模型生成文本，embedding 模型把文本转为向量用于语义搜索，vision 模型解读图像。\n- **详情页**集合了 Playground、How to use it（生成 TypeScript Function 或 Python Transform）以及模型描述和 RID、创建者、上下文窗口等详情。\n- **比较**让两个模型执行同一个补全或视觉任务。\n\n在这里选定的模型，随后用于所有出现模型选择器的地方：Pipeline Builder 的 Use LLM 节点、AIP Logic、AIP Chatbot Studio、AIP Evals、Workshop、Quiver、Code Workspaces 以及代码中。"
   },
   "features": [
-    { "en": "Homepage listing every LLM available in your enrollment", "zh": "首页列出你的 enrollment 中可用的所有大模型" },
-    { "en": "Filters by lifecycle status (Experimental, Stable, Sunset, Deprecated), type and creator", "zh": "按生命周期状态（Experimental、Stable、Sunset、Deprecated）、类型和创建者筛选" },
-    { "en": "Model types: completion, embedding and vision", "zh": "模型类型：补全、嵌入和视觉" },
-    { "en": "Playground on each model page to try prompts", "zh": "每个模型页面都有用于试用提示词的 Playground" },
-    { "en": "Comparison page to test two LLMs on the same completion or vision task", "zh": "比较页面，可让两个大模型执行相同的补全或视觉任务" },
-    { "en": "'How to use it' creates pre-populated Functions or Transforms", "zh": "“How to use it”可创建预填内容的 Functions 或 Transforms" },
-    { "en": "Model descriptions with context window, training cutoff and legal disclaimer", "zh": "模型描述包括上下文窗口、训练截止时间和法律免责声明" }
+    {
+      "en": "Homepage listing every LLM available in your enrollment",
+      "zh": "首页列出你的 enrollment 中可用的所有大模型"
+    },
+    {
+      "en": "Filters by lifecycle status (Experimental, Stable, Sunset, Deprecated), type and creator",
+      "zh": "按生命周期状态（Experimental、Stable、Sunset、Deprecated）、类型和创建者筛选"
+    },
+    {
+      "en": "Model types: completion, embedding and vision",
+      "zh": "模型类型：补全、嵌入和视觉"
+    },
+    {
+      "en": "Playground on each model page to try prompts",
+      "zh": "每个模型页面都有用于试用提示词的 Playground"
+    },
+    {
+      "en": "Comparison page to test two LLMs on the same completion or vision task",
+      "zh": "比较页面，可让两个大模型执行相同的补全或视觉任务"
+    },
+    {
+      "en": "'How to use it' creates pre-populated Functions or Transforms",
+      "zh": "“How to use it”可创建预填内容的 Functions 或 Transforms"
+    },
+    {
+      "en": "Model descriptions with context window, training cutoff and legal disclaimer",
+      "zh": "模型描述包括上下文窗口、训练截止时间和法律免责声明"
+    }
   ],
   "useWhen": {
     "en": "Open Model Catalog when you are starting an LLM-powered workflow and need to know which models you can use, which are production-ready, how big their context windows are, or which of two candidates handles your task better.",
@@ -40,12 +66,48 @@
     "zh": "自定义机器学习模型（预测、分类）不在 Model Catalog 中；请使用 modeling-objectives 和 model-studio。若要在大量测试用例上做系统化评估，而不是快速并排比较，请使用 aip-evals。若要为 enrollment 启用或禁用模型，需由管理员在 control-panel 中操作。若要连接你自己的大模型，请参阅 llm-models。"
   },
   "related": [
-    { "id": "aip-evals", "why": { "en": "Rigorous, repeatable model comparison beyond the playground.", "zh": "超越 playground 的严谨、可重复的模型比较。" } },
-    { "id": "upgrade-assistant", "why": { "en": "Notifies you when a model moves to sunset or deprecated.", "zh": "在模型进入 Sunset 或 Deprecated 状态时通知你。" } },
-    { "id": "control-panel", "why": { "en": "Admins enable Model Catalog and choose whether Experimental models show.", "zh": "管理员在此启用 Model Catalog，并决定是否显示 Experimental 模型。" } },
-    { "id": "modeling-objectives", "why": { "en": "Where custom, non-LLM models are managed.", "zh": "管理自定义非大模型类模型的地方。" } },
-    { "id": "llm-models", "why": { "en": "Details on Palantir-provided and registered LLMs.", "zh": "关于 Palantir 提供的大模型和已注册大模型的详细信息。" } },
-    { "id": "aip-logic", "why": { "en": "A common place to use the model you pick.", "zh": "使用你所选模型的常见场所。" } }
+    {
+      "id": "aip-evals",
+      "why": {
+        "en": "Rigorous, repeatable model comparison beyond the playground.",
+        "zh": "超越 playground 的严谨、可重复的模型比较。"
+      }
+    },
+    {
+      "id": "upgrade-assistant",
+      "why": {
+        "en": "Notifies you when a model moves to sunset or deprecated.",
+        "zh": "在模型进入 Sunset 或 Deprecated 状态时通知你。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Admins enable Model Catalog and choose whether Experimental models show.",
+        "zh": "管理员在此启用 Model Catalog，并决定是否显示 Experimental 模型。"
+      }
+    },
+    {
+      "id": "modeling-objectives",
+      "why": {
+        "en": "Where custom, non-LLM models are managed.",
+        "zh": "管理自定义非大模型类模型的地方。"
+      }
+    },
+    {
+      "id": "llm-models",
+      "why": {
+        "en": "Details on Palantir-provided and registered LLMs.",
+        "zh": "关于 Palantir 提供的大模型和已注册大模型的详细信息。"
+      }
+    },
+    {
+      "id": "aip-logic",
+      "why": {
+        "en": "A common place to use the model you pick.",
+        "zh": "使用你所选模型的常见场所。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -58,7 +120,10 @@
     }
   },
   "example": {
-    "title": { "en": "Lakeshore Health picks a model for discharge notes", "zh": "Lakeshore Health 为出院记录挑选模型" },
+    "title": {
+      "en": "Lakeshore Health picks a model for discharge notes",
+      "zh": "Lakeshore Health 为出院记录挑选模型"
+    },
     "story": {
       "en": "A builder at **Lakeshore Health** (fictional hospital network) needed an LLM to draft plain-language discharge instructions.\n\nIn Model Catalog she filtered to **Stable** completion models, since the workflow would go to production. Two candidates looked promising, so she used the comparison page to run both on the same de-identified sample note. One handled the longer notes better because of its larger context window, which she confirmed on its model description.\n\nFrom the entity page she chose **How to use it** to create a pre-populated Function and continued in AIP Logic. Months later, Upgrade Assistant notified her that the model was moving to Sunset, giving her time to switch to a newer Stable model and re-run her AIP Evals suite.",
       "zh": "**Lakeshore Health**（虚构的医院网络）的一位构建者需要一个大模型来起草通俗易懂的出院指导。\n\n由于该工作流要投入生产，她在 Model Catalog 中筛选出 **Stable** 的补全模型。有两个候选模型看起来不错，于是她用比较页面让两者处理同一份去标识化的样例记录。其中一个模型因为上下文窗口更大，处理较长的记录效果更好，她在其模型描述中确认了这一点。\n\n她在详情页选择 **How to use it**，创建了一个预填内容的 Function，然后在 AIP Logic 中继续构建。几个月后，Upgrade Assistant 通知她该模型即将进入 Sunset 状态，让她有时间切换到更新的 Stable 模型，并重新运行她的 AIP Evals 测试集。"
@@ -69,74 +134,566 @@
     "zh": "Model Catalog 本身就是一个 AIP 应用。在这里选定的模型为 AIP Logic、Chatbot Studio、Pipeline Builder 的 Use LLM 节点、Functions 和 Transforms 提供支撑。"
   },
   "pitfalls": [
-    { "en": "Building production workflows on Experimental models. Their APIs, capacity or behavior may change; prefer Stable models for production.", "zh": "在 Experimental 模型上构建生产工作流。它们的 API、容量或行为可能会变；生产环境应优先使用 Stable 模型。" },
-    { "en": "Ignoring Sunset notices. Deprecated models stop serving existing workflows, so migrate when Upgrade Assistant warns you.", "zh": "忽视 Sunset 通知。已弃用的模型将不再服务现有工作流，因此在 Upgrade Assistant 发出警告时就应迁移。" },
-    { "en": "Looking for your custom ML model here. Model Catalog covers LLMs only; check Modeling Objectives.", "zh": "在这里寻找你的自定义机器学习模型。Model Catalog 只涵盖大模型；请查看 Modeling Objectives。" },
-    { "en": "Treating one playground test as proof. Use AIP Evals with many cases before choosing a production model.", "zh": "把一次 playground 测试当作定论。选择生产模型之前，应使用包含大量用例的 AIP Evals。" }
+    {
+      "en": "Building production workflows on Experimental models. Their APIs, capacity or behavior may change; prefer Stable models for production.",
+      "zh": "在 Experimental 模型上构建生产工作流。它们的 API、容量或行为可能会变；生产环境应优先使用 Stable 模型。"
+    },
+    {
+      "en": "Ignoring Sunset notices. Deprecated models stop serving existing workflows, so migrate when Upgrade Assistant warns you.",
+      "zh": "忽视 Sunset 通知。已弃用的模型将不再服务现有工作流，因此在 Upgrade Assistant 发出警告时就应迁移。"
+    },
+    {
+      "en": "Looking for your custom ML model here. Model Catalog covers LLMs only; check Modeling Objectives.",
+      "zh": "在这里寻找你的自定义机器学习模型。Model Catalog 只涵盖大模型；请查看 Modeling Objectives。"
+    },
+    {
+      "en": "Treating one playground test as proof. Use AIP Evals with many cases before choosing a production model.",
+      "zh": "把一次 playground 测试当作定论。选择生产模型之前，应使用包含大量用例的 AIP Evals。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Choosing an LLM with Model Catalog", "zh": "用 Model Catalog 选择大模型" },
-    "caption": { "en": "Browse, compare, build, and watch the lifecycle.", "zh": "浏览、比较、构建，并关注生命周期。" },
+    "title": {
+      "en": "Choosing an LLM with Model Catalog",
+      "zh": "用 Model Catalog 选择大模型"
+    },
+    "caption": {
+      "en": "Browse, compare, build, and watch the lifecycle.",
+      "zh": "浏览、比较、构建，并关注生命周期。"
+    },
     "nodes": [
-      { "id": "admin", "label": { "en": "Admin enables models", "zh": "管理员启用模型" }, "x": 140, "y": 160, "kind": "user", "app": "control-panel", "note": { "en": "Control Panel AIP settings.", "zh": "Control Panel 的 AIP 设置。" } },
-      { "id": "home", "label": { "en": "Catalog homepage", "zh": "目录首页" }, "x": 380, "y": 300, "kind": "app", "app": "model-catalog", "note": { "en": "Filter by status, type, creator.", "zh": "按状态、类型、创建者筛选。" } },
-      { "id": "cmp", "label": { "en": "Playground and compare", "zh": "Playground 与比较" }, "x": 620, "y": 160, "kind": "decision", "note": { "en": "Test two models on one task.", "zh": "让两个模型执行同一任务。" } },
-      { "id": "build", "label": { "en": "Function or Transform", "zh": "Function 或 Transform" }, "x": 620, "y": 440, "kind": "ai", "app": "functions", "note": { "en": "Created from 'How to use it'.", "zh": "通过“How to use it”创建。" } },
-      { "id": "ua", "label": { "en": "Upgrade Assistant", "zh": "Upgrade Assistant" }, "x": 860, "y": 300, "kind": "app", "app": "upgrade-assistant", "note": { "en": "Sunset and deprecation notices.", "zh": "Sunset 与弃用通知。" } }
+      {
+        "id": "admin",
+        "label": {
+          "en": "Admin enables models",
+          "zh": "管理员启用模型"
+        },
+        "x": 140,
+        "y": 160,
+        "kind": "user",
+        "app": "control-panel",
+        "note": {
+          "en": "Control Panel AIP settings.",
+          "zh": "Control Panel 的 AIP 设置。"
+        }
+      },
+      {
+        "id": "home",
+        "label": {
+          "en": "Catalog homepage",
+          "zh": "目录首页"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "model-catalog",
+        "note": {
+          "en": "Filter by status, type, creator.",
+          "zh": "按状态、类型、创建者筛选。"
+        }
+      },
+      {
+        "id": "cmp",
+        "label": {
+          "en": "Playground and compare",
+          "zh": "Playground 与比较"
+        },
+        "x": 620,
+        "y": 160,
+        "kind": "decision",
+        "note": {
+          "en": "Test two models on one task.",
+          "zh": "让两个模型执行同一任务。"
+        }
+      },
+      {
+        "id": "build",
+        "label": {
+          "en": "Function or Transform",
+          "zh": "Function 或 Transform"
+        },
+        "x": 620,
+        "y": 440,
+        "kind": "ai",
+        "app": "functions",
+        "note": {
+          "en": "Created from 'How to use it'.",
+          "zh": "通过“How to use it”创建。"
+        }
+      },
+      {
+        "id": "ua",
+        "label": {
+          "en": "Upgrade Assistant",
+          "zh": "Upgrade Assistant"
+        },
+        "x": 860,
+        "y": 300,
+        "kind": "app",
+        "app": "upgrade-assistant",
+        "note": {
+          "en": "Sunset and deprecation notices.",
+          "zh": "Sunset 与弃用通知。"
+        }
+      }
     ],
     "edges": [
-      { "from": "admin", "to": "home", "label": { "en": "enabled models", "zh": "已启用模型" }, "dashed": true },
-      { "from": "home", "to": "cmp" },
-      { "from": "home", "to": "build" },
-      { "from": "cmp", "to": "build", "label": { "en": "chosen model", "zh": "选定模型" } },
-      { "from": "ua", "to": "build", "label": { "en": "migrate before deprecation", "zh": "在弃用前迁移" }, "dashed": true }
+      {
+        "from": "admin",
+        "to": "home",
+        "label": {
+          "en": "enabled models",
+          "zh": "已启用模型"
+        },
+        "dashed": true
+      },
+      {
+        "from": "home",
+        "to": "cmp"
+      },
+      {
+        "from": "home",
+        "to": "build"
+      },
+      {
+        "from": "cmp",
+        "to": "build",
+        "label": {
+          "en": "chosen model",
+          "zh": "选定模型"
+        }
+      },
+      {
+        "from": "ua",
+        "to": "build",
+        "label": {
+          "en": "migrate before deprecation",
+          "zh": "在弃用前迁移"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["admin"], "text": { "en": "Admins decide which models, and whether Experimental ones, are visible.", "zh": "管理员决定哪些模型可见，以及是否显示 Experimental 模型。" } },
-      { "nodes": ["home"], "text": { "en": "Builders browse and filter the catalog.", "zh": "构建者浏览并筛选目录。" } },
-      { "nodes": ["cmp"], "text": { "en": "They try models in the playground and compare two side by side.", "zh": "他们在 playground 中试用模型，并将两个模型并排比较。" } },
-      { "nodes": ["build"], "text": { "en": "They create a Function or Transform with the chosen model.", "zh": "他们用选定的模型创建 Function 或 Transform。" } },
-      { "nodes": ["ua"], "text": { "en": "Upgrade Assistant warns when the model is sunset or deprecated.", "zh": "当模型进入 Sunset 或被弃用时，Upgrade Assistant 会发出提醒。" } }
+      {
+        "nodes": [
+          "admin"
+        ],
+        "text": {
+          "en": "Admins decide which models, and whether Experimental ones, are visible.",
+          "zh": "管理员决定哪些模型可见，以及是否显示 Experimental 模型。"
+        }
+      },
+      {
+        "nodes": [
+          "home"
+        ],
+        "text": {
+          "en": "Builders browse and filter the catalog.",
+          "zh": "构建者浏览并筛选目录。"
+        }
+      },
+      {
+        "nodes": [
+          "cmp"
+        ],
+        "text": {
+          "en": "They try models in the playground and compare two side by side.",
+          "zh": "他们在 playground 中试用模型，并将两个模型并排比较。"
+        }
+      },
+      {
+        "nodes": [
+          "build"
+        ],
+        "text": {
+          "en": "They create a Function or Transform with the chosen model.",
+          "zh": "他们用选定的模型创建 Function 或 Transform。"
+        }
+      },
+      {
+        "nodes": [
+          "ua"
+        ],
+        "text": {
+          "en": "Upgrade Assistant warns when the model is sunset or deprecated.",
+          "zh": "当模型进入 Sunset 或被弃用时，Upgrade Assistant 会发出提醒。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/model-catalog/model-catalog-home.png", "caption": { "en": "The Model Catalog homepage with filters.", "zh": "带筛选器的 Model Catalog 首页。" } },
-    { "src": "foundry/model-catalog/model-catalog-comparison.png", "caption": { "en": "Comparing two LLMs on the same task.", "zh": "让两个大模型执行同一任务进行比较。" } },
-    { "src": "foundry/model-catalog/model-catalog-model.png", "caption": { "en": "A model entity page in Model Catalog, showing the model description, capabilities and usage details.", "zh": "Model Catalog 中的模型详情页，展示单个模型的说明、能力和使用详情。" } },
-    { "src": "foundry/model-catalog/model-deprecation-list-view.png", "caption": { "en": "When a model is deprecated, Model Catalog lists every resource that still uses it and needs migrating.", "zh": "模型被弃用时，Model Catalog 会列出仍在使用它、需要迁移的所有资源。" } }
+    {
+      "src": "foundry/model-catalog/model-catalog-home.png",
+      "caption": {
+        "en": "The Model Catalog homepage, filterable by lifecycle status, type and model creator.",
+        "zh": "Model Catalog 首页，可按生命周期状态、类型和模型创建者筛选。"
+      }
+    },
+    {
+      "src": "foundry/model-catalog/model-catalog-model.png",
+      "caption": {
+        "en": "A model entity page: Playground, How to use it with generated code, and the model description and details.",
+        "zh": "模型详情页：Playground、附生成代码的 How to use it，以及模型描述和详情。"
+      }
+    },
+    {
+      "src": "foundry/model-catalog/model-catalog-comparison.png",
+      "caption": {
+        "en": "The comparison page: two LLMs answering the same task side by side.",
+        "zh": "比较页面：两个大模型并排回答同一任务。"
+      }
+    },
+    {
+      "src": "foundry/model-catalog/model-deprecation-list-view.png",
+      "caption": {
+        "en": "Upgrade Assistant's list of resources still using a model that is being deprecated.",
+        "zh": "Upgrade Assistant 中仍在使用即将弃用模型的资源列表。"
+      }
+    },
+    {
+      "src": "foundry/model-catalog/model-deprecation-sunset-view.png",
+      "caption": {
+        "en": "A Sunset alert next to a model in a resource's settings, with recommended substitutes.",
+        "zh": "资源设置中模型旁的 Sunset 警示，并附推荐的替代模型。"
+      }
+    }
   ],
   "cards": [
-    { "id": "model-catalog-c1", "front": { "en": "What are the four lifecycle statuses in Model Catalog?", "zh": "Model Catalog 中的四种生命周期状态是什么？" }, "back": { "en": "Experimental, Stable, Sunset and Deprecated.", "zh": "Experimental、Stable、Sunset 和 Deprecated。" } },
-    { "id": "model-catalog-c2", "front": { "en": "Does Model Catalog include custom ML models?", "zh": "Model Catalog 包含自定义机器学习模型吗？" }, "back": { "en": "No. It lists LLMs only; custom ML/AI models are in Modeling Objectives.", "zh": "不包含。它只列出大模型；自定义机器学习/AI 模型在 Modeling Objectives 中。" } },
-    { "id": "model-catalog-c3", "front": { "en": "Three sections of a model entity page?", "zh": "模型详情页的三个部分是什么？" }, "back": { "en": "Playground, How to use it, and Model description.", "zh": "Playground、How to use it 和 Model description。" } }
+    {
+      "id": "model-catalog-c1",
+      "front": {
+        "en": "What are the four lifecycle statuses in Model Catalog?",
+        "zh": "Model Catalog 中的四种生命周期状态是什么？"
+      },
+      "back": {
+        "en": "Experimental, Stable, Sunset and Deprecated.",
+        "zh": "Experimental、Stable、Sunset 和 Deprecated。"
+      }
+    },
+    {
+      "id": "model-catalog-c2",
+      "front": {
+        "en": "Does Model Catalog include custom ML models?",
+        "zh": "Model Catalog 包含自定义机器学习模型吗？"
+      },
+      "back": {
+        "en": "No. It lists LLMs only; custom ML/AI models are in Modeling Objectives.",
+        "zh": "不包含。它只列出大模型；自定义机器学习/AI 模型在 Modeling Objectives 中。"
+      }
+    },
+    {
+      "id": "model-catalog-c3",
+      "front": {
+        "en": "Three sections of a model entity page?",
+        "zh": "模型详情页的三个部分是什么？"
+      },
+      "back": {
+        "en": "Playground, How to use it, and Model description.",
+        "zh": "Playground、How to use it 和 Model description。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A model your production function uses has been marked Sunset. What does that mean?", "zh": "你的生产函数所用的模型被标记为 Sunset。这意味着什么？" },
+      "q": {
+        "en": "A model your production function uses has been marked Sunset. What does that mean?",
+        "zh": "你的生产函数所用的模型被标记为 Sunset。这意味着什么？"
+      },
       "options": [
-        { "en": "It has already stopped working for all workflows", "zh": "它已经对所有工作流停止工作" },
-        { "en": "It is new and its API may change", "zh": "它是新模型，API 可能会变" },
-        { "en": "It will deprecate in coming months; existing workflows may still run, so plan migration", "zh": "它将在未来几个月内被弃用；现有工作流可能仍能运行，因此应规划迁移" },
-        { "en": "It has been promoted to production-grade", "zh": "它已被提升为生产级" }
+        {
+          "en": "It has already stopped working for all workflows",
+          "zh": "它已经对所有工作流停止工作"
+        },
+        {
+          "en": "It is new and its API may change",
+          "zh": "它是新模型，API 可能会变"
+        },
+        {
+          "en": "It will deprecate in coming months; existing workflows may still run, so plan migration",
+          "zh": "它将在未来几个月内被弃用；现有工作流可能仍能运行，因此应规划迁移"
+        },
+        {
+          "en": "It has been promoted to production-grade",
+          "zh": "它已被提升为生产级"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Sunset models are deprecating soon as announced by the provider; they may still support existing workflows but get less support. Deprecated is when they stop working.", "zh": "Sunset 模型是提供商宣布即将弃用的模型；它们可能仍支持现有工作流，但获得的支持较少。Deprecated 才是停止工作的状态。" }
+      "why": {
+        "en": "Sunset models are deprecating soon as announced by the provider; they may still support existing workflows but get less support. Deprecated is when they stop working.",
+        "zh": "Sunset 模型是提供商宣布即将弃用的模型；它们可能仍支持现有工作流，但获得的支持较少。Deprecated 才是停止工作的状态。"
+      }
     },
     {
-      "q": { "en": "A builder wants to see whether two LLMs handle the same image-description task differently before choosing one. Where is the quickest place?", "zh": "一位构建者想在选择之前，看看两个大模型处理同一个图片描述任务时有何不同。最快捷的地方是哪里？" },
+      "q": {
+        "en": "A builder wants to see whether two LLMs handle the same image-description task differently before choosing one. Where is the quickest place?",
+        "zh": "一位构建者想在选择之前，看看两个大模型处理同一个图片描述任务时有何不同。最快捷的地方是哪里？"
+      },
       "options": [
-        { "en": "Model Catalog's comparison page", "zh": "Model Catalog 的比较页面" },
-        { "en": "Modeling Objectives' batch deployment", "zh": "Modeling Objectives 的批量部署" },
-        { "en": "Resource Management's usage view", "zh": "Resource Management 的用量视图" },
-        { "en": "Compass's Shared with you tab", "zh": "Compass 的 Shared with you 标签" }
+        {
+          "en": "Model Catalog's comparison page",
+          "zh": "Model Catalog 的比较页面"
+        },
+        {
+          "en": "Modeling Objectives' batch deployment",
+          "zh": "Modeling Objectives 的批量部署"
+        },
+        {
+          "en": "Resource Management's usage view",
+          "zh": "Resource Management 的用量视图"
+        },
+        {
+          "en": "Compass's Shared with you tab",
+          "zh": "Compass 的 Shared with you 标签"
+        }
       ],
       "answer": 0,
-      "why": { "en": "The comparison page lets builders select two LLMs and test them on the same completion or vision task. For many test cases, follow up with AIP Evals.", "zh": "比较页面让构建者选择两个大模型，并在同一补全或视觉任务上测试。如需大量测试用例，可再用 AIP Evals 跟进。" }
+      "why": {
+        "en": "The comparison page lets builders select two LLMs and test them on the same completion or vision task. For many test cases, follow up with AIP Evals.",
+        "zh": "比较页面让构建者选择两个大模型，并在同一补全或视觉任务上测试。如需大量测试用例，可再用 AIP Evals 跟进。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/model-catalog/overview/",
   "sources": [
-    { "title": "Model Catalog overview", "url": "https://www.palantir.com/docs/foundry/model-catalog/overview/" },
-    { "title": "Supported LLMs", "url": "https://www.palantir.com/docs/foundry/aip/supported-llms/" }
+    {
+      "title": "Model Catalog overview",
+      "url": "https://www.palantir.com/docs/foundry/model-catalog/overview/"
+    },
+    {
+      "title": "Supported LLMs",
+      "url": "https://www.palantir.com/docs/foundry/aip/supported-llms/"
+    },
+    {
+      "title": "Model deprecation",
+      "url": "https://www.palantir.com/docs/foundry/model-catalog/model-deprecation/"
+    }
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "Model Catalog = the LLM showroom with spec sheets",
+    "zh": "Model Catalog = 附规格表的大模型展厅"
+  },
+  "remember": [
+    {
+      "en": "LLMs only: custom ML models live in Modeling Objectives, not here.",
+      "zh": "只收录大模型：自定义机器学习模型在 Modeling Objectives 中，不在这里。"
+    },
+    {
+      "en": "Lifecycle runs Experimental, Stable, Sunset, Deprecated; build production on Stable.",
+      "zh": "生命周期依次为 Experimental、Stable、Sunset、Deprecated；生产应建立在 Stable 上。"
+    },
+    {
+      "en": "A side-by-side test picks a shortlist; AIP Evals makes the final call.",
+      "zh": "并排试用只能选出候选名单；最终决定交给 AIP Evals。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A builder needs an LLM to summarise maintenance reports. She asks in a chat channel which models \"we have\", gets three different answers, and picks the one a colleague used last year. Nobody checks its context window, so long reports are silently cut off. Eight months later the provider retires the model, the nightly pipeline fails with a \"model not available\" error, and nobody knew it was coming.",
+      "zh": "一位构建者需要一个大模型来总结维修报告。她在聊天频道里问「我们有哪些」模型，得到三个不同的答案，最后选了同事去年用过的那个。没人查过它的上下文窗口，长报告被悄无声息地截断。八个月后，提供方下线了这个模型，夜间管道报出「模型不可用」的错误，事先没有任何人知道。"
+    },
+    "after": {
+      "en": "She opens Model Catalog, filters to Stable completion models, and reads each spec sheet: creator, context window, training cutoff. She runs her longest report through two candidates on the comparison page, then creates a pre-populated Function from the winner. When the provider later announces a sunset, Upgrade Assistant lists her pipeline as affected, recommends substitutes, and gives her months, not minutes, to migrate.",
+      "zh": "现在她打开 Model Catalog，筛选出 Stable 的补全模型，逐一阅读规格：创建者、上下文窗口、训练数据截止时间。她在比较页面用两个候选模型处理她最长的一份报告，再用胜出的模型创建一个预填内容的 Function。后来提供方宣布该模型进入 sunset，Upgrade Assistant 把她的管道列为受影响资源，推荐替代模型，给她留出的是几个月而不是几分钟的迁移时间。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Filter the homepage to what you may use in production",
+        "zh": "把首页筛选到可用于生产的模型"
+      },
+      "body": {
+        "en": "The homepage shown here lists every LLM available to you in the enrollment. Narrow it with the filters: **lifecycle status** (Experimental, Stable, Sunset, Deprecated), **type** (completion for text generation, embedding for semantic search, vision for images) and **model creator** (for example OpenAI, Anthropic, Google or Mistral AI, sometimes through Azure or AWS, or models hosted by Palantir such as Llama). A grayed-out model is not enabled for your enrollment; ask your platform administrator rather than looking for a workaround.",
+        "zh": "如图所示的首页列出了你在 enrollment 中可用的所有大模型。用筛选器缩小范围：**生命周期状态**（Experimental、Stable、Sunset、Deprecated）、**类型**（completion 用于文本生成，embedding 用于语义搜索，vision 用于图像）以及**模型创建者**（例如 OpenAI、Anthropic、Google 或 Mistral AI，有时经由 Azure 或 AWS 提供，也有 Llama 这类由 Palantir 托管的模型）。灰色的模型表示你的 enrollment 未启用它；请联系平台管理员，而不是去找变通办法。"
+      },
+      "image": "foundry/model-catalog/model-catalog-home.png",
+      "tip": {
+        "en": "For a production workflow, filter to Stable first; Experimental models may change APIs or have limited token capacity.",
+        "zh": "面向生产的工作流，先筛选 Stable；Experimental 模型的 API 可能变化，token 容量也可能受限。"
+      }
+    },
+    {
+      "title": {
+        "en": "Read the spec sheet and try a prompt",
+        "zh": "阅读规格表并试一个提示词"
+      },
+      "body": {
+        "en": "Open a model to reach its entity page, shown here for GPT-4o. On the right, **Model description** explains what the model is for and its legal terms, and **Details** gives the model RID, creator and context window (here 128,000 tokens). On the left, the **Playground** lets you type a prompt, attach an image for vision models, and select **Run**. Use a real, de-identified example from your workflow, not \"hello\": the point is to see how the model handles your data.",
+        "zh": "打开一个模型进入其详情页，图中以 GPT-4o 为例。右侧的 **Model description** 说明模型的用途和法律条款，**Details** 给出模型 RID、创建者和上下文窗口（此处为 128,000 tokens）。左侧的 **Playground** 可以输入提示词、为视觉模型附上图片，然后点击 **Run**。请用你工作流中真实且已去标识化的样例，而不是「hello」：目的是看模型如何处理你的数据。"
+      },
+      "image": "foundry/model-catalog/model-catalog-model.png"
+    },
+    {
+      "title": {
+        "en": "Compare two candidates on the same task",
+        "zh": "让两个候选模型完成同一任务"
+      },
+      "body": {
+        "en": "Select **Compare** to open the comparison page shown here. Choose two LLMs and run them on the same completion or vision task, with the responses side by side. This is the fastest way to see differences in tone, structure, length handling and refusals. Try the hardest case you have, such as the longest document, the messiest scan or an ambiguous request, because easy prompts make every model look alike. Note what you saw; it becomes the starting set of test cases for the next step.",
+        "zh": "选择 **Compare** 打开如图所示的比较页面。选两个大模型，在同一个补全或视觉任务上运行，回答并排显示。这是看清语气、结构、长文本处理和拒答差异的最快办法。用你手上最难的样例，例如最长的文档、最乱的扫描件或含糊的请求，因为简单的提示词会让每个模型看起来都差不多。记下你的观察，它们会成为下一步的初始测试用例。"
+      },
+      "image": "foundry/model-catalog/model-catalog-comparison.png"
+    },
+    {
+      "title": {
+        "en": "Start building from How to use it",
+        "zh": "从 How to use it 开始构建"
+      },
+      "body": {
+        "en": "Back on the entity page, the **How to use it** section creates a resource already filled with the code needed to call the model. Model Catalog currently supports two: a TypeScript Function, which combines the LLM with the Ontology for use in apps and Actions, and a Python Transform, which batch-processes a dataset with the LLM. The page warns when a path has a limitation, for example that TypeScript functions do not yet accept media inputs. From there, continue in your repository or switch to AIP Logic for no-code logic.",
+        "zh": "回到详情页，**How to use it** 区域会创建一个已经填好调用模型所需代码的资源。Model Catalog 目前支持两种：TypeScript Function，把大模型与本体结合，供应用和 Action 使用；Python Transform，用大模型批量处理数据集。若某条路径有限制，页面会给出提示，例如 TypeScript function 暂不支持媒体输入。之后在代码仓库中继续开发，或改用 AIP Logic 编写无代码逻辑。"
+      }
+    },
+    {
+      "title": {
+        "en": "Prove the choice with AIP Evals",
+        "zh": "用 AIP Evals 证明你的选择"
+      },
+      "body": {
+        "en": "A playground run is an anecdote. Before production, turn the cases you collected into an AIP Evals suite and run your function against each candidate model on the same inputs. The docs recommend exactly this when choosing a replacement for a deprecated model, and it is just as useful for the first choice. Keep the suite: every future model change, whether forced by a deprecation or tempted by a newer release, becomes a rerun rather than a debate.",
+        "zh": "一次 playground 运行只是个案。投入生产前，把收集到的用例变成一个 AIP Evals 测试集，用同样的输入让你的 function 分别跑每个候选模型。文档在为弃用模型选择替代品时正是这样建议的，对第一次选型同样适用。保留这个测试集：以后每一次换模型，无论是被弃用逼着换，还是被新版本吸引，都只是重跑一遍，而不是一场争论。"
+      },
+      "tip": {
+        "en": "Record the model choice and the eval result in the function's description so the next maintainer knows why.",
+        "zh": "把模型选择和评估结果写进 function 的说明里，让下一位维护者知道原因。"
+      }
+    },
+    {
+      "title": {
+        "en": "Watch the lifecycle in Upgrade Assistant",
+        "zh": "在 Upgrade Assistant 中关注生命周期"
+      },
+      "body": {
+        "en": "Palantir moves a model from Stable to Sunset, and later to Deprecated, when the provider announces the dates, and notifies affected users through Upgrade Assistant. Open the model's page under **Active upgrades**; the **Resources** list shown here names every resource that still calls it, marked `PENDING` or `COMPLETED`. Brownouts, deliberate temporary outages, start before the final date. Resources that were not used during the migration period do not appear, so also check pipelines that run rarely.",
+        "zh": "当提供方公布日期后，Palantir 会把模型从 Stable 改为 Sunset，之后再改为 Deprecated，并通过 Upgrade Assistant 通知受影响的用户。在 **Active upgrades** 下打开该模型的页面；如图所示的 **Resources** 列表列出所有仍在调用它的资源，标记为 `PENDING` 或 `COMPLETED`。在最终日期之前会先有 brownout，即刻意安排的临时中断。迁移期内没有被使用过的资源不会出现在列表中，因此也要检查那些很少运行的管道。"
+      },
+      "image": "foundry/model-catalog/model-deprecation-list-view.png"
+    },
+    {
+      "title": {
+        "en": "Migrate before the deprecation date",
+        "zh": "在弃用日期之前完成迁移"
+      },
+      "body": {
+        "en": "Open each affected resource. Where the model was picked with the model selector (Pipeline Builder, AIP Logic, AIP Chatbot Studio, AIP Evals, Workshop, Quiver and others) an alert sits next to it, as shown here, with recommended substitutes; choose a new model, save and republish. In code, replace the model import or alias. Then update consumers, for example bump the function version in Workshop. After the deprecation date, calls fail with \"language model is deprecated\", though historical data and logs are kept.",
+        "zh": "逐个打开受影响的资源。如果模型是通过模型选择器选定的（Pipeline Builder、AIP Logic、AIP Chatbot Studio、AIP Evals、Workshop、Quiver 等），它旁边会出现如图所示的警示，并列出推荐的替代模型；选择新模型、保存并重新发布。在代码中则替换模型的导入或别名。然后更新使用方，例如在 Workshop 中升级 function 版本。过了弃用日期，调用会报「language model is deprecated」错误，不过历史数据和日志会被保留。"
+      },
+      "image": "foundry/model-catalog/model-deprecation-sunset-view.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "model-catalog",
+        "aip-logic",
+        "aip-evals"
+      ],
+      "label": {
+        "en": "Choose, build, prove",
+        "zh": "选型、构建、验证"
+      },
+      "why": {
+        "en": "Shortlist a model in Model Catalog, build the logic around it in AIP Logic, and confirm the choice with an AIP Evals suite on real cases.",
+        "zh": "在 Model Catalog 中选出候选模型，在 AIP Logic 中围绕它构建逻辑，再用基于真实用例的 AIP Evals 测试集确认选择。"
+      }
+    },
+    {
+      "apps": [
+        "model-catalog",
+        "pipeline-builder",
+        "ontology-manager"
+      ],
+      "label": {
+        "en": "LLM in a batch pipeline",
+        "zh": "批量管道中的大模型"
+      },
+      "why": {
+        "en": "Pick a model, use it in a Use LLM node to enrich a dataset (summaries, classifications), and back an object type with the result.",
+        "zh": "选定模型，在 Use LLM 节点中用它丰富数据集（摘要、分类），再用结果支撑一个对象类型。"
+      }
+    },
+    {
+      "apps": [
+        "upgrade-assistant",
+        "model-catalog",
+        "aip-evals"
+      ],
+      "label": {
+        "en": "Survive a model deprecation",
+        "zh": "平稳度过模型弃用"
+      },
+      "why": {
+        "en": "Upgrade Assistant lists affected resources, Model Catalog shows the substitutes and how to call them, and AIP Evals checks the replacement before you switch.",
+        "zh": "Upgrade Assistant 列出受影响的资源，Model Catalog 展示替代模型及其调用方式，AIP Evals 在切换前检验替代模型。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You need to know which LLMs you can use and try one or two quickly",
+        "zh": "你想知道能用哪些大模型，并快速试一两个"
+      },
+      "then": "model-catalog",
+      "why": {
+        "en": "Status, specs, playground and side-by-side comparison in one place.",
+        "zh": "状态、规格、playground 和并排比较都在一个地方。"
+      }
+    },
+    {
+      "if": {
+        "en": "You must choose a model for production based on many cases",
+        "zh": "你需要基于大量用例为生产选择模型"
+      },
+      "then": "aip-evals",
+      "why": {
+        "en": "Repeatable suites with evaluators beat a single playground run.",
+        "zh": "带评估器、可重复运行的测试集，胜过一次 playground 运行。"
+      }
+    },
+    {
+      "if": {
+        "en": "Your model is a custom forecasting or classification model",
+        "zh": "你的模型是自定义的预测或分类模型"
+      },
+      "then": "modeling-objectives",
+      "why": {
+        "en": "Model Catalog lists LLMs only; custom ML models are managed and deployed in objectives.",
+        "zh": "Model Catalog 只列出大模型；自定义机器学习模型在建模目标中管理和部署。"
+      }
+    },
+    {
+      "if": {
+        "en": "A model must be enabled, or Experimental models hidden, for everyone",
+        "zh": "需要为所有人启用某个模型，或隐藏 Experimental 模型"
+      },
+      "then": "control-panel",
+      "why": {
+        "en": "These are enrollment settings that administrators change in Control Panel.",
+        "zh": "这些是 enrollment 级设置，由管理员在 Control Panel 中修改。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "The production workflow uses a Stable model, and Experimental models were used only for exploration.",
+      "zh": "生产工作流使用 Stable 模型，Experimental 模型只用于探索。"
+    },
+    {
+      "en": "The model's context window was checked against your largest real input.",
+      "zh": "已用最大的真实输入核对过模型的上下文窗口。"
+    },
+    {
+      "en": "An AIP Evals suite exists for the workflow and was run against the chosen model and at least one alternative.",
+      "zh": "该工作流有 AIP Evals 测试集，并已在选定模型和至少一个替代模型上运行过。"
+    },
+    {
+      "en": "Someone owns Upgrade Assistant notices for the models you use and migrates before brownouts begin.",
+      "zh": "有专人负责所用模型的 Upgrade Assistant 通知，并在 brownout 开始前完成迁移。"
+    },
+    {
+      "en": "Model choices live in one place (a Logic function, a model alias), so a swap is one change rather than many call sites.",
+      "zh": "模型选择集中在一处（一个 Logic function 或一个模型别名），换模型只需改一处，而不是改很多调用点。"
+    }
   ]
 }

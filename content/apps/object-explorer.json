@@ -5,10 +5,13 @@
   "category": "ontology",
   "status": "ga",
   "level": 1,
-  "audience": ["business", "analyst"],
+  "audience": [
+    "business",
+    "analyst"
+  ],
   "tagline": {
-    "en": "A point-and-click search engine for the Ontology: find objects, filter and chart them, hop to linked objects, compare sets and take bulk actions, with almost no setup.",
-    "zh": "面向 Ontology 的点选式搜索引擎：查找对象、筛选并绘图、跳转到关联对象、比较对象集并执行批量操作，几乎无需配置。"
+    "en": "A point-and-click search engine for the Ontology: open it when you have a question about your organization's things and no app has been built to answer it yet.",
+    "zh": "面向 Ontology 的点选式搜索引擎：当你对组织里的「事物」有疑问、却还没有现成应用能回答时，就打开它。"
   },
   "analogy": {
     "en": "Object Explorer is like an online shopping site for your organization's things. You type a keyword or tick filters on the left (price, brand, rating, or here: status, region, owner), charts summarize what you found, you click a product to see its full page, and you can 'add all to cart' by applying a bulk action. The analogy stops working because instead of buying products you are exploring live business objects, and following links lets you jump from, say, a supplier to all of its late orders.",
@@ -19,17 +22,38 @@
     "zh": "**Object Explorer** 是一个搜索与分析工具，用来回答关于 Ontology 中任何事物的问题。它几乎不需要配置，主要面向技术背景较少的用户。\n\n你可以做的事情：\n\n- **搜索**：从简单的关键词搜索到全面的属性筛选，全部点选完成。\n- **探索**：探索视图提供预设和可配置的可视化（例如图表和地图），点击即可下钻到子集。\n- 以表格形式 **查看结果**，或打开某个对象的 **Object View**。\n- **跳转（pivot）** 到关联对象，例如从客户跳到他们的订单。\n- **比较** 对象集，看看有何不同。\n- **执行操作**：对一个对象集执行批量操作（写回）。\n- **共享与复用**：保存探索和列表，之后再次打开即可看到最新结果；把对象集在 Quiver 等兼容应用中打开，或导出。\n\n文档将它与 Insight 做了对比：Object Explorer 更适合在不熟悉的 Ontology 数据中进行发现和搜索，而 Insight 适合对已知数据进行分析。对大多数业务用户来说，Object Explorer 是进入 Ontology 的大门。"
   },
   "how": {
-    "en": "1. **Search**: type a keyword or choose an object type, for example `Invoice`.\n2. **Filter**: add property filters (status = Overdue, amount > 10,000, region = West). The result is an **object set**.\n3. **Explore**: use the exploration view's charts and maps; clicking a bar or a region filters further.\n4. **Pivot**: jump across a link type, for example from overdue invoices to the `Customers` who owe them.\n5. **Inspect**: open an object to see its Object View, or switch to the table of results.\n6. **Compare**: compare this set with another (this month versus last month) to see what is new.\n7. **Act or hand off**: apply a bulk action such as *Assign Collector*, open the set in Quiver for deeper analysis, or export it.\n8. **Save**: save the exploration or a list so you and colleagues can come back to live results.\n\nBecause everything reads from the Ontology, security is applied automatically: users only see objects and properties they are permitted to see.",
-    "zh": "1. **搜索**：输入关键词或选择一个对象类型，例如 `Invoice（发票）`。\n2. **筛选**：添加属性筛选条件（状态 = 逾期，金额 > 10,000，地区 = 西部）。结果就是一个 **对象集**。\n3. **探索**：使用探索视图中的图表和地图；点击某个柱子或某个区域即可进一步筛选。\n4. **跳转**：沿链接类型跳转，例如从逾期发票跳到欠款的 `Customers（客户）`。\n5. **查看**：打开某个对象查看它的 Object View，或切换到结果表格。\n6. **比较**：把这个集合与另一个集合比较（本月与上月），看看有哪些新增。\n7. **执行操作或移交**：执行 *Assign Collector（分配催收员）* 之类的批量操作，在 Quiver 中打开以做更深入的分析，或者导出。\n8. **保存**：保存这次探索或一个列表，让你和同事之后可以回来查看实时结果。\n\n由于一切都从 Ontology 读取，安全控制会自动生效：用户只能看到他们有权限看到的对象和属性。"
+    "en": "Under the hood, everything in Object Explorer is an **object set**: a query over the Ontology, not a copy of the data. A keyword search, a property filter, a click on a chart bar and a jump across a link each produce a new object set, and the charts, the results table and bulk actions all run on whichever set you are holding.\n\nKey mechanics:\n- **Search scope.** The global search bar matches titles and metadata of object types, property types and saved explorations, plus any title or property of individual objects. If more than 250 object types are discoverable, keyword search covers only the first 250; narrow to an object type group to search the rest.\n- **Groups and prominence.** Object types are arranged in configurable groups, and prominent types are listed before non-prominent ones in results.\n- **Links as paths.** A Search Around follows a link type, so 'flights arriving at SFO' is the airport's object set pushed across the Flight link.\n- **Saved artifacts.** Explorations, lists and comparison views are saved as artifacts; reopening one re-runs the query, so you always see the latest data.\n- **Security by inheritance.** Hidden object and property types never appear anywhere in Object Explorer, and users only see the objects and properties they are permitted to see.",
+    "zh": "从内部机制看，Object Explorer 里的一切都是**对象集（object set）**：它是对 Ontology 的一个查询，而不是数据副本。关键词搜索、属性筛选、点击图表中的某根柱子、沿链接跳转，每一步都会产生一个新的对象集；图表、结果表和批量 Action 都作用在你当前持有的那个对象集上。\n\n关键机制：\n- **搜索范围。** 全局搜索栏会匹配对象类型、属性类型和已保存探索的标题与元数据，以及单个对象的任意标题或属性。如果可发现的对象类型超过 250 个，关键词搜索只覆盖前 250 个；要搜索其余类型，需要先限定到某个对象类型分组。\n- **分组与突出度。** 对象类型按可配置的分组排列，在结果中 prominent（突出）类型排在非突出类型之前。\n- **链接即路径。** Search Around 沿着某个链接类型前进，所以「抵达 SFO 的航班」就是把机场这个对象集沿 Flight 链接推过去得到的结果。\n- **保存的工件。** 探索（exploration）、列表（list）和比较视图都以工件（artifact）形式保存；重新打开时会重新执行查询，因此看到的总是最新数据。\n- **继承式安全。** 被隐藏的对象类型和属性类型在 Object Explorer 中任何地方都不会出现，用户只能看到自己有权限的对象和属性。"
   },
   "features": [
-    { "en": "Keyword search and point-and-click property filters across object types.", "zh": "跨对象类型的关键词搜索和点选式属性筛选。" },
-    { "en": "Exploration view with preset and configurable charts and maps for drill-down.", "zh": "探索视图提供预设和可配置的图表与地图，用于下钻分析。" },
-    { "en": "Pivot to linked objects to follow relationships.", "zh": "跳转到关联对象，沿关系进行追踪。" },
-    { "en": "Compare and contrast object sets.", "zh": "比较和对照不同的对象集。" },
-    { "en": "Bulk actions (writeback) on a whole object set.", "zh": "对整个对象集执行批量操作（写回）。" },
-    { "en": "Save explorations and lists that refresh with the latest data.", "zh": "保存会随最新数据刷新的探索和列表。" },
-    { "en": "Open results in Quiver and other compatible apps, or export them.", "zh": "在 Quiver 等兼容应用中打开结果，或将其导出。" }
+    {
+      "en": "Keyword search and point-and-click property filters across object types.",
+      "zh": "跨对象类型的关键词搜索和点选式属性筛选。"
+    },
+    {
+      "en": "Exploration view with preset and configurable charts and maps for drill-down.",
+      "zh": "探索视图提供预设和可配置的图表与地图，用于下钻分析。"
+    },
+    {
+      "en": "Pivot to linked objects to follow relationships.",
+      "zh": "跳转到关联对象，沿关系进行追踪。"
+    },
+    {
+      "en": "Compare and contrast object sets.",
+      "zh": "比较和对照不同的对象集。"
+    },
+    {
+      "en": "Bulk actions (writeback) on a whole object set.",
+      "zh": "对整个对象集执行批量操作（写回）。"
+    },
+    {
+      "en": "Save explorations and lists that refresh with the latest data.",
+      "zh": "保存会随最新数据刷新的探索和列表。"
+    },
+    {
+      "en": "Open results in Quiver and other compatible apps, or export them.",
+      "zh": "在 Quiver 等兼容应用中打开结果，或将其导出。"
+    }
   ],
   "useWhen": {
     "en": "Use Object Explorer for ad hoc questions about objects ('which suppliers in Asia have more than three late orders?'), for discovering what data exists, and for quick bulk actions on a filtered set, without asking anyone to build an app.",
@@ -40,11 +64,41 @@
     "zh": "对于团队每天使用的可重复、有引导的工作流，请构建 workshop 应用。若要进行深入的时间序列分析、绘图和计算，请用 quiver。若要以关系图的方式查看，请用 vertex；地理空间分析请用 map。对于尚未进入 Ontology 的数据，请用 contour 或 dataset-preview。"
   },
   "related": [
-    { "id": "object-views", "why": { "en": "Selecting an object opens its Object View.", "zh": "选中一个对象会打开它的 Object View。" } },
-    { "id": "quiver", "why": { "en": "Open an object set in Quiver for deeper analysis.", "zh": "在 Quiver 中打开对象集，做更深入的分析。" } },
-    { "id": "action-types", "why": { "en": "Bulk actions on object sets use action types.", "zh": "对对象集执行的批量操作使用的就是操作类型。" } },
-    { "id": "insight", "why": { "en": "Better for analysis on known data; Object Explorer is for discovery.", "zh": "更适合对已知数据做分析；Object Explorer 用于发现。" } },
-    { "id": "workshop", "why": { "en": "Turn a useful exploration into a repeatable app.", "zh": "把有用的探索变成可重复使用的应用。" } }
+    {
+      "id": "object-views",
+      "why": {
+        "en": "Selecting an object opens its Object View.",
+        "zh": "选中一个对象会打开它的 Object View。"
+      }
+    },
+    {
+      "id": "quiver",
+      "why": {
+        "en": "Open an object set in Quiver for deeper analysis.",
+        "zh": "在 Quiver 中打开对象集，做更深入的分析。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "Bulk actions on object sets use action types.",
+        "zh": "对对象集执行的批量操作使用的就是操作类型。"
+      }
+    },
+    {
+      "id": "insight",
+      "why": {
+        "en": "Better for analysis on known data; Object Explorer is for discovery.",
+        "zh": "更适合对已知数据做分析；Object Explorer 用于发现。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Turn a useful exploration into a repeatable app.",
+        "zh": "把有用的探索变成可重复使用的应用。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,80 +111,576 @@
     }
   },
   "example": {
-    "title": { "en": "Finding at-risk store orders in minutes", "zh": "几分钟内找出有风险的门店订单" },
+    "title": {
+      "en": "Finding at-risk store orders in minutes",
+      "zh": "几分钟内找出有风险的门店订单"
+    },
     "story": {
       "en": "A regional manager at **Maple Grocers** heard that a storm would close a distribution center. She opened Object Explorer, searched `Store Order`, and filtered to orders due this week from that center. The exploration view's map showed which stores were affected; she clicked the worst-hit district to narrow the set, then pivoted to the linked `Stores` to see their managers. She compared the set with yesterday's saved list to spot new orders, applied a bulk *Flag for Reallocation* action to 140 orders, and saved the exploration so the planning team could check it again tomorrow with fresh data. No app had to be built.",
       "zh": "**Maple Grocers** 的一位区域经理听说一场风暴将迫使某个配送中心关闭。她打开 Object Explorer，搜索 `Store Order（门店订单）`，筛选出本周由该中心配送的订单。探索视图中的地图显示了受影响的门店；她点击受影响最严重的片区来缩小范围，然后跳转到关联的 `Stores（门店）` 查看各店经理。她把当前集合与昨天保存的列表进行比较，找出新增订单，对 140 个订单批量执行 *Flag for Reallocation（标记为待重新分配）* 操作，并保存这次探索，方便计划团队明天用最新数据再次查看。整个过程无需构建任何应用。"
     }
   },
   "pitfalls": [
-    { "en": "Expecting to see data that is not in the Ontology. Object Explorer only searches objects; raw datasets must be mapped to object types first.", "zh": "以为能看到不在 Ontology 中的数据。Object Explorer 只搜索对象；原始数据集必须先映射为对象类型。" },
-    { "en": "Rebuilding the same exploration every morning. Save it (or save a list) and reopen it for live results, or turn it into a Workshop app.", "zh": "每天早上都重新做一遍同样的探索。应保存它（或保存一个列表），之后打开即可看到实时结果，或者把它做成 Workshop 应用。" },
-    { "en": "Running bulk actions without checking the set size and filters. Review the result table before applying an action to thousands of objects.", "zh": "不检查集合大小和筛选条件就执行批量操作。在对成千上万个对象执行操作之前，请先查看结果表。" }
+    {
+      "en": "Expecting to see data that is not in the Ontology. Object Explorer only searches objects; raw datasets must be mapped to object types first.",
+      "zh": "以为能看到不在 Ontology 中的数据。Object Explorer 只搜索对象；原始数据集必须先映射为对象类型。"
+    },
+    {
+      "en": "Rebuilding the same exploration every morning. Save it (or save a list) and reopen it for live results, or turn it into a Workshop app.",
+      "zh": "每天早上都重新做一遍同样的探索。应保存它（或保存一个列表），之后打开即可看到实时结果，或者把它做成 Workshop 应用。"
+    },
+    {
+      "en": "Running bulk actions without checking the set size and filters. Review the result table before applying an action to thousands of objects.",
+      "zh": "不检查集合大小和筛选条件就执行批量操作。在对成千上万个对象执行操作之前，请先查看结果表。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Search, explore, act", "zh": "搜索、探索、执行" },
-    "caption": { "en": "A typical Object Explorer session goes from a question to a bulk action.", "zh": "一次典型的 Object Explorer 会话：从提出问题到执行批量操作。" },
+    "title": {
+      "en": "Search, explore, act",
+      "zh": "搜索、探索、执行"
+    },
+    "caption": {
+      "en": "A typical Object Explorer session goes from a question to a bulk action.",
+      "zh": "一次典型的 Object Explorer 会话：从提出问题到执行批量操作。"
+    },
     "nodes": [
-      { "id": "q", "label": { "en": "Business question", "zh": "业务问题" }, "x": 120, "y": 300, "kind": "user" },
-      { "id": "search", "label": { "en": "Search and filter", "zh": "搜索与筛选" }, "x": 340, "y": 300, "kind": "app", "app": "object-explorer", "note": { "en": "Produces an object set.", "zh": "生成一个对象集。" } },
-      { "id": "explore", "label": { "en": "Charts, maps, pivot", "zh": "图表、地图、跳转" }, "x": 560, "y": 300, "kind": "app", "app": "object-explorer" },
-      { "id": "view", "label": { "en": "Object View", "zh": "Object View" }, "x": 780, "y": 160, "kind": "app", "app": "object-views" },
-      { "id": "act", "label": { "en": "Bulk action", "zh": "批量操作" }, "x": 780, "y": 300, "kind": "app", "app": "action-types" },
-      { "id": "quiver", "label": { "en": "Quiver or export", "zh": "Quiver 或导出" }, "x": 780, "y": 440, "kind": "app", "app": "quiver" }
+      {
+        "id": "q",
+        "label": {
+          "en": "Business question",
+          "zh": "业务问题"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "search",
+        "label": {
+          "en": "Search and filter",
+          "zh": "搜索与筛选"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "app",
+        "app": "object-explorer",
+        "note": {
+          "en": "Produces an object set.",
+          "zh": "生成一个对象集。"
+        }
+      },
+      {
+        "id": "explore",
+        "label": {
+          "en": "Charts, maps, pivot",
+          "zh": "图表、地图、跳转"
+        },
+        "x": 560,
+        "y": 300,
+        "kind": "app",
+        "app": "object-explorer"
+      },
+      {
+        "id": "view",
+        "label": {
+          "en": "Object View",
+          "zh": "Object View"
+        },
+        "x": 780,
+        "y": 160,
+        "kind": "app",
+        "app": "object-views"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Bulk action",
+          "zh": "批量操作"
+        },
+        "x": 780,
+        "y": 300,
+        "kind": "app",
+        "app": "action-types"
+      },
+      {
+        "id": "quiver",
+        "label": {
+          "en": "Quiver or export",
+          "zh": "Quiver 或导出"
+        },
+        "x": 780,
+        "y": 440,
+        "kind": "app",
+        "app": "quiver"
+      }
     ],
     "edges": [
-      { "from": "q", "to": "search" },
-      { "from": "search", "to": "explore", "label": { "en": "object set", "zh": "对象集" } },
-      { "from": "explore", "to": "view", "label": { "en": "inspect one", "zh": "查看单个" } },
-      { "from": "explore", "to": "act", "label": { "en": "act on all", "zh": "对全部执行" } },
-      { "from": "explore", "to": "quiver", "label": { "en": "hand off", "zh": "移交" }, "dashed": true }
+      {
+        "from": "q",
+        "to": "search"
+      },
+      {
+        "from": "search",
+        "to": "explore",
+        "label": {
+          "en": "object set",
+          "zh": "对象集"
+        }
+      },
+      {
+        "from": "explore",
+        "to": "view",
+        "label": {
+          "en": "inspect one",
+          "zh": "查看单个"
+        }
+      },
+      {
+        "from": "explore",
+        "to": "act",
+        "label": {
+          "en": "act on all",
+          "zh": "对全部执行"
+        }
+      },
+      {
+        "from": "explore",
+        "to": "quiver",
+        "label": {
+          "en": "hand off",
+          "zh": "移交"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["q", "search"], "text": { "en": "Start with a question and narrow it down with search and filters.", "zh": "从一个问题开始，用搜索和筛选缩小范围。" } },
-      { "nodes": ["explore"], "text": { "en": "Charts, maps and link pivots reveal patterns.", "zh": "图表、地图和链接跳转揭示规律。" } },
-      { "nodes": ["view"], "text": { "en": "Open any object's Object View for detail.", "zh": "打开任意对象的 Object View 查看详情。" } },
-      { "nodes": ["act", "quiver"], "text": { "en": "Apply a bulk action, or hand the set to Quiver or an export.", "zh": "执行批量操作，或把集合移交给 Quiver 或导出。" } }
+      {
+        "nodes": [
+          "q",
+          "search"
+        ],
+        "text": {
+          "en": "Start with a question and narrow it down with search and filters.",
+          "zh": "从一个问题开始，用搜索和筛选缩小范围。"
+        }
+      },
+      {
+        "nodes": [
+          "explore"
+        ],
+        "text": {
+          "en": "Charts, maps and link pivots reveal patterns.",
+          "zh": "图表、地图和链接跳转揭示规律。"
+        }
+      },
+      {
+        "nodes": [
+          "view"
+        ],
+        "text": {
+          "en": "Open any object's Object View for detail.",
+          "zh": "打开任意对象的 Object View 查看详情。"
+        }
+      },
+      {
+        "nodes": [
+          "act",
+          "quiver"
+        ],
+        "text": {
+          "en": "Apply a bulk action, or hand the set to Quiver or an export.",
+          "zh": "执行批量操作，或把集合移交给 Quiver 或导出。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/object-explorer/home_general.png", "caption": { "en": "The Object Explorer home page, with global search and object types grouped for quick browsing.", "zh": "Object Explorer 首页：提供全局搜索，并按分组列出对象类型便于浏览。" } },
-    { "src": "foundry/object-explorer/OE_search_results_general_annotated.png", "caption": { "en": "An annotated search results page showing filters, the result set and options to explore further.", "zh": "带标注的搜索结果页：展示筛选器、结果集以及进一步探索的选项。" } },
-    { "src": "foundry/object-explorer/results_view.png", "caption": { "en": "The Results View, where a filtered object set is summarized with charts and property breakdowns.", "zh": "Results View：用图表和属性分布汇总筛选后的对象集。" } },
-    { "src": "foundry/object-explorer/results_results_preview.png", "caption": { "en": "Previewing an individual result to inspect its properties without leaving the search.", "zh": "预览单个结果，在不离开搜索页的情况下查看其属性。" } },
-    { "src": "foundry/object-explorer/results_results_preview_compare.png", "caption": { "en": "Comparing selected objects side by side to spot differences in their properties.", "zh": "并排比较所选对象，快速发现它们属性上的差异。" } }
+    {
+      "src": "foundry/object-explorer/home_general.png",
+      "caption": {
+        "en": "The Object Explorer home page: global search (A), object type groups (B-D), type previews (E) and favourites (F).",
+        "zh": "Object Explorer 首页：全局搜索（A）、对象类型分组（B-D）、类型预览（E）和收藏（F）。"
+      }
+    },
+    {
+      "src": "foundry/object-explorer/OE_search_results_general_annotated.png",
+      "caption": {
+        "en": "The search results page, with matches split into Objects, Object types and Artifacts tabs and a navigation sidebar.",
+        "zh": "搜索结果页：匹配结果分为 Objects、Object types 和 Artifacts 标签页，并带有导航侧边栏。"
+      }
+    },
+    {
+      "src": "foundry/object-explorer/OE_search_results_search_around.png",
+      "caption": {
+        "en": "Hovering over a search result to start an exploration across one of its links, such as flights arriving at an airport.",
+        "zh": "悬停在搜索结果上，沿其某个链接开始探索，例如抵达某机场的航班。"
+      }
+    },
+    {
+      "src": "foundry/object-explorer/results_view.png",
+      "caption": {
+        "en": "The Results View shows the current object set as a sortable, configurable table.",
+        "zh": "Results View 把当前对象集显示为可排序、可配置的表格。"
+      }
+    },
+    {
+      "src": "foundry/object-explorer/results_results_preview_compare.png",
+      "caption": {
+        "en": "Compare objects puts two Object Views side by side in the Selection Preview panel.",
+        "zh": "Compare objects 在 Selection Preview 面板中并排显示两个 Object View。"
+      }
+    }
   ],
   "cards": [
-    { "id": "object-explorer-c1", "front": { "en": "Object Explorer vs Insight: which is for discovery?", "zh": "Object Explorer 和 Insight：哪个用于发现？" }, "back": { "en": "Object Explorer: discovery and search across unfamiliar Ontology data. Insight: analysis on known data.", "zh": "Object Explorer：在不熟悉的 Ontology 数据中发现和搜索。Insight：对已知数据做分析。" } },
-    { "id": "object-explorer-c2", "front": { "en": "Name three things you can do with an object set in Object Explorer besides viewing it.", "zh": "除了查看之外，说出在 Object Explorer 中可以对对象集做的三件事。" }, "back": { "en": "Compare it with another set, apply bulk actions, save it, open it in Quiver, or export it.", "zh": "与另一个集合比较、执行批量操作、保存、在 Quiver 中打开，或导出。" } }
+    {
+      "id": "object-explorer-c1",
+      "front": {
+        "en": "Object Explorer vs Insight: which is for discovery?",
+        "zh": "Object Explorer 和 Insight：哪个用于发现？"
+      },
+      "back": {
+        "en": "Object Explorer: discovery and search across unfamiliar Ontology data. Insight: analysis on known data.",
+        "zh": "Object Explorer：在不熟悉的 Ontology 数据中发现和搜索。Insight：对已知数据做分析。"
+      }
+    },
+    {
+      "id": "object-explorer-c2",
+      "front": {
+        "en": "Name three things you can do with an object set in Object Explorer besides viewing it.",
+        "zh": "除了查看之外，说出在 Object Explorer 中可以对对象集做的三件事。"
+      },
+      "back": {
+        "en": "Compare it with another set, apply bulk actions, save it, open it in Quiver, or export it.",
+        "zh": "与另一个集合比较、执行批量操作、保存、在 Quiver 中打开，或导出。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A compliance officer needs to find all vendors with expired certificates and tag them for review today, without waiting for an app. Which tool fits best?", "zh": "一位合规官需要找出所有证书过期的供应商并标记待审，今天就要完成，不能等别人构建应用。哪个工具最合适？" },
+      "q": {
+        "en": "A compliance officer needs to find all vendors with expired certificates and tag them for review today, without waiting for an app. Which tool fits best?",
+        "zh": "一位合规官需要找出所有证书过期的供应商并标记待审，今天就要完成，不能等别人构建应用。哪个工具最合适？"
+      },
       "options": [
-        { "en": "Pipeline Builder, adding a filter and a new column", "zh": "Pipeline Builder，添加一个筛选和一个新列" },
-        { "en": "Object Explorer, filtering vendors and applying a bulk action", "zh": "Object Explorer，筛选供应商并执行批量操作" },
-        { "en": "Vertex, building a system graph of vendors", "zh": "Vertex，构建供应商的系统图" },
-        { "en": "Ontology Manager, editing the Vendor object type", "zh": "Ontology Manager，编辑 Vendor 对象类型" }
+        {
+          "en": "Pipeline Builder, adding a filter and a new column",
+          "zh": "Pipeline Builder，添加一个筛选和一个新列"
+        },
+        {
+          "en": "Object Explorer, filtering vendors and applying a bulk action",
+          "zh": "Object Explorer，筛选供应商并执行批量操作"
+        },
+        {
+          "en": "Vertex, building a system graph of vendors",
+          "zh": "Vertex，构建供应商的系统图"
+        },
+        {
+          "en": "Ontology Manager, editing the Vendor object type",
+          "zh": "Ontology Manager，编辑 Vendor 对象类型"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Object Explorer is built for less technical users to search, filter and take bulk actions on object sets. Pipeline Builder changes data pipelines, Vertex models cause and effect, and Ontology Manager changes the schema, not individual objects.", "zh": "Object Explorer 正是为技术背景较少的用户设计的，用于搜索、筛选对象集并执行批量操作。Pipeline Builder 修改的是数据管道，Vertex 建模的是因果关系，Ontology Manager 修改的是模式，而不是具体对象。" }
+      "why": {
+        "en": "Object Explorer is built for less technical users to search, filter and take bulk actions on object sets. Pipeline Builder changes data pipelines, Vertex models cause and effect, and Ontology Manager changes the schema, not individual objects.",
+        "zh": "Object Explorer 正是为技术背景较少的用户设计的，用于搜索、筛选对象集并执行批量操作。Pipeline Builder 修改的是数据管道，Vertex 建模的是因果关系，Ontology Manager 修改的是模式，而不是具体对象。"
+      }
     },
     {
-      "q": { "en": "What happens when you reopen a saved exploration in Object Explorer a week later?", "zh": "一周后重新打开 Object Explorer 中保存的探索，会发生什么？" },
+      "q": {
+        "en": "What happens when you reopen a saved exploration in Object Explorer a week later?",
+        "zh": "一周后重新打开 Object Explorer 中保存的探索，会发生什么？"
+      },
       "options": [
-        { "en": "It shows the results exactly as they were when saved", "zh": "显示保存时的原始结果，完全不变" },
-        { "en": "It must be rebuilt because filters are not saved", "zh": "必须重新构建，因为筛选条件不会被保存" },
-        { "en": "It shows the latest results for the saved filters", "zh": "按保存的筛选条件显示最新结果" },
-        { "en": "It opens as a read-only Workshop module", "zh": "以只读的 Workshop 模块形式打开" }
+        {
+          "en": "It shows the results exactly as they were when saved",
+          "zh": "显示保存时的原始结果，完全不变"
+        },
+        {
+          "en": "It must be rebuilt because filters are not saved",
+          "zh": "必须重新构建，因为筛选条件不会被保存"
+        },
+        {
+          "en": "It shows the latest results for the saved filters",
+          "zh": "按保存的筛选条件显示最新结果"
+        },
+        {
+          "en": "It opens as a read-only Workshop module",
+          "zh": "以只读的 Workshop 模块形式打开"
+        }
       ],
       "answer": 2,
-      "why": { "en": "The docs say users can save explorations and revisit them at any time to see the latest results.", "zh": "文档指出，用户可以保存探索，并随时重新打开以查看最新结果。" }
+      "why": {
+        "en": "The docs say users can save explorations and revisit them at any time to see the latest results.",
+        "zh": "文档指出，用户可以保存探索，并随时重新打开以查看最新结果。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/object-explorer/overview/",
   "sources": [
-    { "title": "Object Explorer overview", "url": "https://www.palantir.com/docs/foundry/object-explorer/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Object Explorer overview",
+      "url": "https://www.palantir.com/docs/foundry/object-explorer/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Object Explorer: getting started",
+      "url": "https://www.palantir.com/docs/foundry/object-explorer/getting-started/"
+    },
+    {
+      "title": "Search for objects",
+      "url": "https://www.palantir.com/docs/foundry/object-explorer/search-objects/"
+    },
+    {
+      "title": "View results",
+      "url": "https://www.palantir.com/docs/foundry/object-explorer/view-results/"
+    }
+  ],
+  "layer": "analytics",
+  "hook": {
+    "en": "Object Explorer = a search engine for your business",
+    "zh": "Object Explorer = 企业自己的搜索引擎"
+  },
+  "remember": [
+    {
+      "en": "It only searches the Ontology: data not mapped to an object type is invisible here.",
+      "zh": "它只搜索 Ontology：没有映射成对象类型的数据，在这里是看不见的。"
+    },
+    {
+      "en": "Every search, filter and link jump produces an object set you can chart, act on or open elsewhere.",
+      "zh": "每一次搜索、筛选和链接跳转都会产生一个对象集，可以作图、执行 Action 或在别的应用中打开。"
+    },
+    {
+      "en": "Save explorations and lists: reopening them re-runs the query on live data.",
+      "zh": "保存探索和列表：重新打开时会基于实时数据重新执行查询。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A manager wants to know which suppliers in Asia have more than three late orders. Nobody has built an app for that question, so she files a request with the data team, waits two days for a SQL extract, and receives a spreadsheet that is stale by the time it lands. A follow-up question ('and who are their account owners?') starts the whole cycle again.",
+      "zh": "一位经理想知道亚洲有哪些供应商的逾期订单超过三笔。没有人为这个问题做过应用，于是她向数据团队提需求，等两天拿到一份 SQL 导出，收到的电子表格在到手时就已过时。再追问一句「它们的客户负责人是谁？」，整个流程又要从头来一遍。"
+    },
+    "after": {
+      "en": "She opens Object Explorer, searches `Supplier`, filters by region, follows the link to `Orders`, and filters to late ones: the answer appears in minutes, with charts that let her click into the worst cases. One more hop answers the follow-up. She saves the exploration, and next week it shows fresh numbers without anyone writing a query.",
+      "zh": "她打开 Object Explorer，搜索 `Supplier`，按区域筛选，沿链接跳到 `Orders`，再筛出逾期订单：几分钟就得到答案，还能在图表上点进最严重的情况。再跳一次链接，追问也有了答案。她保存了这次探索，下周打开时数字自动更新，不需要任何人写查询。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Orient yourself on the home page",
+        "zh": "在首页找准方向"
+      },
+      "body": {
+        "en": "Object Explorer opens on an orientation hub. In the home page shown here, the global search bar (A) searches across the whole Ontology; below it, object types are arranged in groups (B, C) that you can also view as a graph of how the types link (D). Clicking a card opens a quick preview of an object type, with its description, properties and linked types (E), and the star adds it to your favourites. Saved explorations and lists appear at the top for quick access.",
+        "zh": "Object Explorer 打开后是一个导航首页。如图所示，全局搜索栏（A）可以在整个 Ontology 中搜索；下方的对象类型按分组排列（B、C），还可以切换成图，看各类型之间如何链接（D）。点击卡片会打开对象类型的快速预览，显示说明、属性和关联类型（E），点星标即可加入收藏。已保存的探索和列表会显示在页面顶部，方便直接打开。"
+      },
+      "image": "foundry/object-explorer/home_general.png",
+      "tip": {
+        "en": "New to a domain? Open a group's graph view first: it is the fastest map of what data exists and how it connects.",
+        "zh": "初次接触某个业务领域？先打开分组的图视图：这是了解有哪些数据、彼此如何关联的最快方式。"
+      }
+    },
+    {
+      "title": {
+        "en": "Search and read the results page",
+        "zh": "搜索并读懂结果页"
+      },
+      "body": {
+        "en": "Type a keyword such as an airport code or a customer name and choose **Search for...** to see every match. The results page shown here keeps your query editable at the top (A) and splits matches into tabs (B): **All**, **Objects** (C), **Object types** (D) and **Artifacts** (E), meaning saved explorations, lists, comparison views and modules. The sidebar (F) jumps between categories. Type-ahead suggestions already show matching object and property types while you type.",
+        "zh": "输入一个关键词，例如机场代码或客户名称，选择 **Search for...** 查看全部匹配项。如图所示的结果页，顶部保留可编辑的查询（A），并把匹配结果分到几个标签页（B）：**All**、**Objects**（C）、**Object types**（D）和 **Artifacts**（E），后者包括已保存的探索、列表、比较视图和模块。左侧边栏（F）可以在各类别之间跳转。输入时的联想提示已会显示匹配的对象类型和属性类型。"
+      },
+      "image": "foundry/object-explorer/OE_search_results_general_annotated.png"
+    },
+    {
+      "title": {
+        "en": "Pivot from one object to its neighbours",
+        "zh": "从一个对象跳到它的邻居"
+      },
+      "body": {
+        "en": "The real power is following links. Hover over an individual object in the results and you get options to start an exploration across one of its links. In the example shown here, searching for the airport SFO and hovering over it lets you explore the flights arriving there. You have moved from 'one airport' to 'all its arriving flights' without writing a join, because the link type in the Ontology already knows how the two relate.",
+        "zh": "真正的威力在于沿链接前进。在结果中把鼠标悬停在某个对象上，就会出现沿其某个链接开始探索的选项。如图中的例子，搜索机场 SFO 并悬停，就可以探索抵达该机场的航班。你从「一个机场」走到了「它的全部到港航班」，完全不用写 join，因为 Ontology 中的链接类型已经知道两者如何关联。"
+      },
+      "image": "foundry/object-explorer/OE_search_results_search_around.png"
+    },
+    {
+      "title": {
+        "en": "Narrow the set with filters and charts",
+        "zh": "用筛选和图表收窄对象集"
+      },
+      "body": {
+        "en": "Inside an exploration, add property filters (status, region, amount) to shape the object set. The exploration view shows preset and configurable visualizations, such as charts and maps; clicking a bar or a region drills into that subset, and every click produces a new, smaller object set. Work like a detective: start broad, watch the charts for the outlier, click into it, and repeat until the set holds exactly the objects your question is about.",
+        "zh": "在一次探索中，添加属性筛选（状态、区域、金额）来塑造对象集。探索视图提供预设和可配置的可视化，例如图表和地图；点击某根柱子或某个区域就能下钻到对应子集，每次点击都会产生一个更小的新对象集。像侦探一样工作：先放宽范围，在图表中找出异常，点进去，反复几次，直到对象集里恰好是你要问的那些对象。"
+      }
+    },
+    {
+      "title": {
+        "en": "Work the results table",
+        "zh": "使用结果表"
+      },
+      "body": {
+        "en": "Switch to the Results View to see the set as a table, shown here; scroll to load more objects. Sort by any property marked sortable from the column header, drag columns to reorder them, freeze the leftmost columns, and use **Configure columns** to show or hide many at once. Time series properties appear as the latest value plus a sparkline of history, and inline edits let permitted users change values directly. Administrators can save a layout as the default for everyone.",
+        "zh": "切换到 Results View，以表格形式查看对象集，如图所示；向下滚动可加载更多对象。在列标题中可以按任何标记为可排序的属性排序，拖动列来调整顺序，冻结左侧若干列，并用 **Configure columns** 一次性显示或隐藏多列。时间序列属性会显示最新值和一条历史迷你折线图，有权限的用户还可以通过内联编辑直接修改值。管理员可以把某个布局保存为所有人的默认布局。"
+      },
+      "image": "foundry/object-explorer/results_view.png"
+    },
+    {
+      "title": {
+        "en": "Inspect and compare individual objects",
+        "zh": "查看并比较单个对象"
+      },
+      "body": {
+        "en": "Select a row and a Selection Preview panel opens on the right with that object's Object View, so you can read details without leaving the table. Clicking the Title column instead opens the full Object View in a new tab. With several rows selected you can preview any of the first twenty, and the **Compare objects** option, shown here, puts two Object Views side by side so differences jump out.",
+        "zh": "选中一行，右侧会打开 Selection Preview 面板，显示该对象的 Object View，无需离开表格就能查看详情。如果点击 Title 列，则会在新标签页打开完整的 Object View。选中多行时，可以预览前二十个中的任意一个；图中所示的 **Compare objects** 选项会把两个 Object View 并排显示，让差异一目了然。"
+      },
+      "image": "foundry/object-explorer/results_results_preview_compare.png"
+    },
+    {
+      "title": {
+        "en": "Act, hand off and save",
+        "zh": "执行、移交并保存"
+      },
+      "body": {
+        "en": "Now close the loop. Apply a bulk Action to the whole set (for example, assign every overdue invoice to a collector), open the set in a compatible app such as Quiver for deeper analysis, or export it. Then save the exploration or a list: it appears on your home page and in the Artifacts tab, and colleagues who reopen it see the latest results. If the same exploration is rebuilt every week by many people, that is the signal to turn it into a Workshop app.",
+        "zh": "最后完成闭环。对整个对象集执行批量 Action（例如把所有逾期发票分配给催收员），在 Quiver 等兼容应用中打开对象集做更深入的分析，或者导出。然后保存这次探索或一个列表：它会出现在你的首页和 Artifacts 标签页中，同事重新打开时看到的也是最新结果。如果很多人每周都在重建同一个探索，那就说明该把它做成 Workshop 应用了。"
+      },
+      "tip": {
+        "en": "Before a bulk Action, check the object count and filters in the results table: the Action runs on everything in the set.",
+        "zh": "执行批量 Action 之前，先在结果表中核对对象数量和筛选条件：Action 会作用于对象集里的每一个对象。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "object-views",
+        "object-explorer"
+      ],
+      "label": {
+        "en": "Make objects findable",
+        "zh": "让对象可被找到"
+      },
+      "why": {
+        "en": "Ontology Manager defines the types and links Object Explorer searches; Object Views decide what each result looks like when opened.",
+        "zh": "Ontology Manager 定义 Object Explorer 搜索的类型和链接；Object View 决定每个结果被打开时的样子。"
+      }
+    },
+    {
+      "apps": [
+        "object-explorer",
+        "quiver"
+      ],
+      "label": {
+        "en": "Find, then analyse",
+        "zh": "先找到，再分析"
+      },
+      "why": {
+        "en": "Object Explorer narrows the object set; Quiver takes that set for time series, calculations and richer charts.",
+        "zh": "Object Explorer 负责收窄对象集；Quiver 接手这个对象集，做时间序列、计算和更丰富的图表。"
+      }
+    },
+    {
+      "apps": [
+        "object-explorer",
+        "action-types"
+      ],
+      "label": {
+        "en": "Find and fix in bulk",
+        "zh": "批量发现并处理"
+      },
+      "why": {
+        "en": "A filtered set from Object Explorer becomes the input of an Action, so a whole category of problems is fixed in one governed step.",
+        "zh": "Object Explorer 中筛选出的对象集成为 Action 的输入，一整类问题可以在一个受治理的步骤中处理完。"
+      }
+    },
+    {
+      "apps": [
+        "object-explorer",
+        "workshop"
+      ],
+      "label": {
+        "en": "From ad hoc question to daily app",
+        "zh": "从临时问题到日常应用"
+      },
+      "why": {
+        "en": "When an exploration becomes a routine, a builder turns it into a guided Workshop module for the team.",
+        "zh": "当某个探索变成例行工作时，构建者把它做成面向团队、有引导的 Workshop 模块。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "An ad hoc question about objects, answered by a non-technical user in minutes",
+        "zh": "非技术用户要在几分钟内回答的、关于对象的临时问题"
+      },
+      "then": "object-explorer",
+      "why": {
+        "en": "Point-and-click search, filters, links and bulk Actions with almost no setup.",
+        "zh": "点选式搜索、筛选、链接和批量 Action，几乎无需配置。"
+      }
+    },
+    {
+      "if": {
+        "en": "A repeatable workflow the same team runs every day",
+        "zh": "同一个团队每天都要执行的可重复工作流"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "Workshop gives users a guided screen with fixed filters and buttons instead of a blank search box.",
+        "zh": "Workshop 给用户一个带固定筛选和按钮的引导式界面，而不是一个空白搜索框。"
+      }
+    },
+    {
+      "if": {
+        "en": "Time series, calculations and multi-step charting on a known set",
+        "zh": "针对已知对象集做时间序列、计算和多步图表分析"
+      },
+      "then": "quiver",
+      "why": {
+        "en": "Quiver is built for deeper analysis; Object Explorer is built for finding the set.",
+        "zh": "Quiver 专为深入分析而设计；Object Explorer 专为找到对象集而设计。"
+      }
+    },
+    {
+      "if": {
+        "en": "Location or movement is the question",
+        "zh": "问题的核心是位置或移动轨迹"
+      },
+      "then": "map",
+      "why": {
+        "en": "Map searches by shape and area, shows tracks over time and keeps geography in view.",
+        "zh": "Map 可以按形状和区域搜索、展示随时间变化的轨迹，并始终以地理视角呈现。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Object types, properties and links have clear display names and descriptions, so search results make sense to business users.",
+      "zh": "对象类型、属性和链接都有清晰的显示名称和说明，让业务用户能看懂搜索结果。"
+    },
+    {
+      "en": "Object type groups and prominence are configured so users land on the important types first.",
+      "zh": "配置好对象类型分组和突出度，让用户首先看到重要的类型。"
+    },
+    {
+      "en": "Internal or technical types and properties are hidden, so they never appear in Object Explorer.",
+      "zh": "内部或技术性的类型和属性已设为隐藏，因此不会出现在 Object Explorer 中。"
+    },
+    {
+      "en": "Default results-table layouts are saved by an administrator for the most-used object types.",
+      "zh": "管理员已为最常用的对象类型保存了默认的结果表布局。"
+    },
+    {
+      "en": "Bulk Actions available on large sets have submission criteria that block unsafe or out-of-scope edits.",
+      "zh": "可对大对象集执行的批量 Action 配有提交条件，拦截不安全或超出范围的修改。"
+    },
+    {
+      "en": "Shared explorations and lists are named clearly and saved in a project the intended audience can access.",
+      "zh": "共享的探索和列表命名清晰，并保存在目标受众有权访问的项目中。"
+    }
   ]
 }

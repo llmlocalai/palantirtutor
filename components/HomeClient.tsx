@@ -9,9 +9,10 @@ import { Ring } from './ui';
 
 const STEPS = [
   { href: '/101/', ico: '🧱', n: 1, t: { en: 'Palantir 101', zh: 'Palantir 入门 101' }, d: { en: 'Twelve lessons: what Palantir is, the Ontology, the platform tour, data, apps, analytics, AIP, models, security, competitors, delivery.', zh: '12 节课：Palantir 是什么、本体、平台导览、数据、应用、分析、AIP、模型、安全、竞品与交付。' } },
-  { href: '/apps/', ico: '🧩', n: 2, t: { en: 'App atlas', zh: '应用图鉴' }, d: { en: 'Every app with an everyday analogy, how it works, when not to use it, and its Databricks equivalent.', zh: '每个应用都配有生活化类比、工作原理、何时不该用，以及对应的 Databricks 功能。' } },
-  { href: '/usecases/', ico: '🏭', n: 3, t: { en: 'Use cases', zh: '用例' }, d: { en: 'Follow real-world problems end to end, from source systems to Ontology to the decision, on a process map.', zh: '沿着流程图端到端跟随真实问题：从源系统到本体，再到最终决策。' } },
-  { href: '/compare/', ico: '⚖️', n: 4, t: { en: 'Compare', zh: '对比' }, d: { en: 'Where Palantir, Databricks, Snowflake, Microsoft Fabric, UiPath and others fit, and how they work together.', zh: 'Palantir、Databricks、Snowflake、Microsoft Fabric、UiPath 等各自的定位，以及如何协同。' } },
+  { href: '/playbook/', ico: '🏗️', n: 2, t: { en: "Builder's Playbook", zh: '构建者手册' }, d: { en: 'How Palantir builders think: the decision loop, designing the Ontology, where logic and AI belong, building the app, and shipping a production-ready product.', zh: 'Palantir 构建者如何思考：决策闭环、本体设计、逻辑与 AI 放在哪里、构建应用，以及交付可上生产的产品。' } },
+  { href: '/apps/', ico: '🧩', n: 3, t: { en: 'App atlas', zh: '应用图鉴' }, d: { en: 'Every app as a short chapter: a memory hook, the problem it solves, a step-by-step walkthrough with real screens, what it works with, and a production checklist.', zh: '每个应用一章：记忆口诀、它解决的问题、配真实界面的分步讲解、常见搭配，以及上生产清单。' } },
+  { href: '/usecases/', ico: '🏭', n: 4, t: { en: 'Use cases', zh: '用例' }, d: { en: 'Follow real-world problems end to end, from source systems to Ontology to the decision, on a process map.', zh: '沿着流程图端到端跟随真实问题：从源系统到本体，再到最终决策。' } },
+  { href: '/compare/', ico: '⚖️', n: 5, t: { en: 'Compare', zh: '对比' }, d: { en: 'Where Palantir, Databricks, Snowflake, Microsoft Fabric, UiPath and others fit, and how they work together.', zh: 'Palantir、Databricks、Snowflake、Microsoft Fabric、UiPath 等各自的定位，以及如何协同。' } },
 ];
 
 // The platform in four layers, bottom to top. Each layer links to its part of the atlas.
@@ -62,7 +63,7 @@ export default function HomeClient({ lessons, apps, cats, cards, useCases }: { l
 
       <section className="card pad-lg">
         <div className="eyebrow">🗺️ <T v={{ en: 'Learning path', zh: '学习路径' }} /></div>
-        <div className="grid g4" style={{ marginTop: 12 }}>
+        <div className="grid g5" style={{ marginTop: 12 }}>
           {STEPS.map((st) => (
             <Link key={st.href} href={st.href} className="tile" style={{ alignItems: 'flex-start', textAlign: 'left' }}>
               <span className="row" style={{ gap: 8 }}><span className="pill">{st.n}</span><b>{st.ico} <T v={st.t} /></b></span>

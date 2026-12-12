@@ -5,10 +5,15 @@
   "category": "security",
   "status": "ga",
   "level": 1,
-  "audience": ["business", "admin", "analyst", "data-engineer"],
+  "audience": [
+    "business",
+    "admin",
+    "analyst",
+    "data-engineer"
+  ],
   "tagline": {
-    "en": "The inbox where requests for changes you are not allowed to make yourself, such as Project access, group membership, Marking access or Ontology proposals, are reviewed, approved and then automatically applied.",
-    "zh": "一个收件箱：凡是你无权自行完成的变更请求（如 Project 访问、组成员资格、Marking 访问或 Ontology 提案），都会在这里接受审核、获得批准，然后自动生效。"
+    "en": "The inbox where requests for changes you cannot make yourself (Project access, group or Marking membership, Ontology proposals) are reviewed by the right people and applied automatically once every task is approved.",
+    "zh": "一个收件箱：你无权自行完成的变更请求（Project 访问、用户组或 Marking 成员资格、Ontology 提案）在这里由合适的人审核，所有任务获批后自动生效。"
   },
   "analogy": {
     "en": "Approvals works like a building's access desk with a sign-off form. You fill in one form asking for a key to the lab and a parking pass; the lab manager signs the key part, facilities signs the parking part, and only when every signature is there does the desk actually hand over both. The form is filed forever, so anyone can later see who approved what. Unlike a paper desk, the change is applied automatically the moment the last approval lands.",
@@ -19,32 +24,83 @@
     "zh": "当用户没有权限完成某项变更时，就提交一个**请求（request）**；请求会被路由给有权批准的人，在所有必需的批准到齐后被**执行（invoke）**，即变更被实际应用。**Approvals** 应用负责管理这一“请求—批准—执行”的流程，既可以在 Foundry 中直接访问，也可以在 Control Panel 中处理某些管理类工作流。它把合规、治理和同行评审等工作流整合在一起。\n\n核心概念：\n- **请求（Request）**：一次提交，包含一个或多个**任务**；所有任务都获批后才会执行。\n- **任务（Task）**：一项具体的变更，例如组成员资格、Project 访问（在 Project 上授予角色）、Marking 访问、向 Project 添加引用，或 Ontology 提案。\n- **Approvals 收件箱**：列出所有请求，可按类型、创建者或状态筛选，并提供 **Your inbox** 和 **Created by you** 筛选器。\n- **必需的检查点（Required checkpoints）**：如果某个操作配置了 Checkpoints，请求还需要附上理由说明。\n\n已完成的请求会被保留，因此收件箱同时也是一份**历史决策的审计记录**。每个人都会用到 Approvals：请求者（任何用户）、审核者（Project Owner、组和 Marking 管理员、Ontology 所有者）以及治理团队。文档将审批步骤称为一种隐私最佳实践，适用于需要由指定人员负责的敏感或重大变更。"
   },
   "how": {
-    "en": "1. **Request**: a user asks for something they cannot do directly, for example access to a Project or membership of a Marking. The request may bundle several tasks.\n2. **Justify**: if Checkpoints are configured for that change, the requester fills in the justification (reviewers can complete it on their behalf if it was skipped).\n3. **Route**: each task goes to its eligible reviewers. For example, Project Owners approve Project access; administrators with Manage permissions on a Marking approve Marking access; Ontology owners approve Ontology proposals; Editors or Owners approve adding a reference.\n4. **Notify**: reviewers are notified by email or in Foundry (for group-based reviewers, only if the group has fewer than 50 members). Requesters can **nudge** reviewers.\n5. **Review**: reviewers can approve, reject, reject and close, or request changes. A reviewer's action only applies to the tasks they are eligible for.\n6. **Track state**: requests move through Pending approval, Changes requested, Action required (for example, approved but checkpoints incomplete), Closed, Rejected and Closed, or Completed.\n7. **Invoke**: when every task is approved, the change is applied automatically and the request is kept as a record.",
-    "zh": "1. **发起请求**：用户申请自己无法直接完成的事情，例如访问某个 Project 或成为某个 Marking 的成员。一个请求可以打包多个任务。\n2. **说明理由**：如果该变更配置了 Checkpoints，请求者需要填写理由（如果请求者跳过了，审核者可以代为填写）。\n3. **路由**：每个任务都会发给其合格审核者。例如，Project Owner 审批 Project 访问；在 Marking 上拥有 Manage permissions 的管理员审批 Marking 访问；Ontology 所有者审批 Ontology 提案；Editor 或 Owner 审批添加引用。\n4. **通知**：审核者会通过邮件或在 Foundry 内收到通知（若审核者是通过组成员身份指定的，则只有该组成员少于 50 人时才会通知）。请求者可以**催办（nudge）**审核者。\n5. **审核**：审核者可以批准、驳回、驳回并关闭，或要求修改。审核者的操作只对其有资格审核的任务生效。\n6. **跟踪状态**：请求会经历待批准（Pending approval）、要求修改（Changes requested）、需要操作（Action required，例如已批准但检查点未完成）、已关闭（Closed）、已驳回并关闭（Rejected and Closed）或已完成（Completed）等状态。\n7. **执行**：所有任务都获批后，变更会自动生效，请求则作为记录保留下来。"
+    "en": "Under the hood, Approvals is a small state machine with one firm rule: **nothing is applied until every task is approved**.\n\n- **Request and tasks.** A request bundles one or more tasks; each task is one concrete change (group membership, Project role, Marking membership, adding a reference, an Ontology proposal). Different tasks can have different reviewers.\n- **Who may review.** By default, anyone who has the permission to make the change themselves is an eligible reviewer: Project Owners for Project roles, Marking administrators with Manage permissions for Marking access, Ontology Owners for proposals, Editors or Owners for references. **Invite reviewers** notifies someone, but does not give them permission to approve.\n- **Actions apply per eligibility.** Approve, reject or reject and close are taken on the whole request but apply only to the tasks that reviewer is eligible for. A rejected task can later be overridden with an approval while the request is still open.\n- **Request states.** Pending approval, Changes requested, Action required (all approved but checkpoints incomplete), Closed, Rejected and Closed, Completed. Closed requests cannot be reopened.\n- **Checkpoints** attach a required justification; reviewers can complete it for the requester.\n- **Notifications** go by email or in Foundry; group-based reviewers are only notified when the group has fewer than 50 members.\n- **Invocation** applies all changes together, and the request is kept forever as an audit record. Some administrative workflows are handled in Control Panel instead.",
+    "zh": "从内部看，Approvals 是一个小型状态机，只有一条铁律：**所有任务都获批之前，什么都不会生效**。\n\n- **请求与任务。** 一个请求打包一个或多个任务；每个任务是一项具体变更（用户组成员资格、Project 角色、Marking 成员资格、添加引用、Ontology 提案）。不同任务可以有不同的审核者。\n- **谁能审核。** 默认情况下，凡是自己有权做这项变更的人都是合格审核者：Project 角色由 Project Owner 审批，Marking 访问由拥有 Manage permissions 的 Marking 管理员审批，提案由 Ontology Owner 审批，添加引用由 Editor 或 Owner 审批。**Invite reviewers** 只会通知某人，并不会赋予其审批权限。\n- **操作按资格生效。** 批准、驳回、驳回并关闭都在整个请求上操作，但只作用于该审核者有资格审核的任务。只要请求尚未关闭，被驳回的任务之后仍可被改为批准。\n- **请求状态。** Pending approval、Changes requested、Action required（全部获批但检查点未完成）、Closed、Rejected and Closed、Completed。已关闭的请求无法重新打开。\n- **检查点（Checkpoints）**要求附上理由说明；审核者可以代请求者完成。\n- **通知**通过邮件或 Foundry 内送达；通过用户组指定的审核者，只有在组成员少于 50 人时才会收到通知。\n- **执行（Invocation）**会把所有变更一起应用，请求则作为审计记录永久保留。部分管理类工作流改在 Control Panel 中处理。"
   },
   "features": [
-    { "en": "One inbox for access, membership, Marking, reference and Ontology proposal requests", "zh": "统一的收件箱，处理访问、成员资格、Marking、引用和 Ontology 提案请求" },
-    { "en": "Requests bundle multiple tasks; all must be approved before the change is invoked", "zh": "一个请求可包含多个任务；全部获批后变更才会执行" },
-    { "en": "Different tasks routed to different eligible reviewers automatically", "zh": "不同任务自动路由给不同的合格审核者" },
-    { "en": "Approve, reject, reject and close, or request changes", "zh": "可批准、驳回、驳回并关闭，或要求修改" },
-    { "en": "Required checkpoints add a justification step to sensitive requests", "zh": "必需的检查点为敏感请求增加理由说明环节" },
-    { "en": "Completed requests persist as an audit log of decisions", "zh": "已完成的请求会保留，形成决策审计记录" },
-    { "en": "Email and in-platform notifications, including reviewer nudges", "zh": "邮件和平台内通知，包括对审核者的催办" }
+    {
+      "en": "One inbox for access, membership, Marking, reference and Ontology proposal requests",
+      "zh": "统一的收件箱，处理访问、成员资格、Marking、引用和 Ontology 提案请求"
+    },
+    {
+      "en": "Requests bundle multiple tasks; all must be approved before the change is invoked",
+      "zh": "一个请求可包含多个任务；全部获批后变更才会执行"
+    },
+    {
+      "en": "Different tasks routed to different eligible reviewers automatically",
+      "zh": "不同任务自动路由给不同的合格审核者"
+    },
+    {
+      "en": "Approve, reject, reject and close, or request changes",
+      "zh": "可批准、驳回、驳回并关闭，或要求修改"
+    },
+    {
+      "en": "Required checkpoints add a justification step to sensitive requests",
+      "zh": "必需的检查点为敏感请求增加理由说明环节"
+    },
+    {
+      "en": "Completed requests persist as an audit log of decisions",
+      "zh": "已完成的请求会保留，形成决策审计记录"
+    },
+    {
+      "en": "Email and in-platform notifications, including reviewer nudges",
+      "zh": "邮件和平台内通知，包括对审核者的催办"
+    }
   ],
   "useWhen": {
-    "en": "Use Approvals whenever someone needs access or a governed change they cannot grant themselves, and whenever an organization wants a named person accountable for sensitive changes, with a permanent record.",
-    "zh": "当某人需要自己无法授予的访问权限或受治理的变更，或者组织希望由指定人员对敏感变更负责并留下永久记录时，使用 Approvals。"
+    "en": "Use Approvals whenever someone needs access or a governed platform change they cannot grant themselves, and whenever the organization wants a named, accountable person to sign off sensitive changes with a permanent record of who approved what and why.",
+    "zh": "当某人需要自己无法授予的访问权限或受治理的平台变更时，或者组织希望由指定的、可问责的人签批敏感变更，并永久记录谁、为何批准了什么时，就使用 Approvals。"
   },
   "notWhen": {
     "en": "To ask users why they are doing something (without blocking on a reviewer), use **checkpoints**. To design what Markings, roles and Organizations exist, see **markings** and **control-panel**. For business approvals on operational data (approve an invoice, a purchase order), model them as Ontology **action-types** in a **workshop** app; Approvals governs platform changes, not your business records. To investigate who did what afterwards, use **audit-explorer**.",
     "zh": "如果只是想询问用户为什么要做某件事（而不必等待审核者），请用 **checkpoints**。若要设计有哪些 Marking、角色和 Organization，请参考 **markings** 和 **control-panel**。针对运营数据的业务审批（批准发票、采购订单），应在 **workshop** 应用中建模为 Ontology **action-types**；Approvals 管理的是平台变更，而不是你的业务记录。事后调查谁做了什么，请用 **audit-explorer**。"
   },
   "related": [
-    { "id": "checkpoints", "why": { "en": "Checkpoints can be required on requests, adding justifications.", "zh": "请求可以要求填写 Checkpoints，增加理由说明。" } },
-    { "id": "markings", "why": { "en": "Marking access requests are a common Approvals task.", "zh": "Marking 访问申请是常见的 Approvals 任务。" } },
-    { "id": "ontology-manager", "why": { "en": "Ontology proposals are reviewed through Approvals.", "zh": "Ontology 提案通过 Approvals 审核。" } },
-    { "id": "control-panel", "why": { "en": "Some administrative approval workflows live in Control Panel.", "zh": "部分管理类审批工作流位于 Control Panel 中。" } },
-    { "id": "projects-resources", "why": { "en": "Project access and references are approved by Project Owners and Editors.", "zh": "Project 访问和引用由 Project Owner 和 Editor 审批。" } }
+    {
+      "id": "checkpoints",
+      "why": {
+        "en": "Checkpoints can be required on requests, adding justifications.",
+        "zh": "请求可以要求填写 Checkpoints，增加理由说明。"
+      }
+    },
+    {
+      "id": "markings",
+      "why": {
+        "en": "Marking access requests are a common Approvals task.",
+        "zh": "Marking 访问申请是常见的 Approvals 任务。"
+      }
+    },
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "Ontology proposals are reviewed through Approvals.",
+        "zh": "Ontology 提案通过 Approvals 审核。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Some administrative approval workflows live in Control Panel.",
+        "zh": "部分管理类审批工作流位于 Control Panel 中。"
+      }
+    },
+    {
+      "id": "projects-resources",
+      "why": {
+        "en": "Project access and references are approved by Project Owners and Editors.",
+        "zh": "Project 访问和引用由 Project Owner 和 Editor 审批。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,81 +113,563 @@
     }
   },
   "example": {
-    "title": { "en": "St. Aldric Health grants a researcher access, properly", "zh": "St. Aldric Health 规范地为研究员开通访问权限" },
+    "title": {
+      "en": "St. Aldric Health grants a researcher access, properly",
+      "zh": "St. Aldric Health 规范地为研究员开通访问权限"
+    },
     "story": {
-      "en": "At **St. Aldric Health**, a hospital network, epidemiologist Dr. Okafor needs to study readmissions. She requests the Viewer role on the 'Readmissions Analytics' Project and membership of the **PHI** Marking in one request. A checkpoint asks her to state the purpose; she cites the approved study protocol number.\n\nThe Project Owner approves the Project task the same afternoon. The privacy office, which manages the PHI Marking, first requests changes, asking for the protocol's end date, then approves. Only now is the request **invoked** and both changes applied together. Six months later, an internal auditor filters the inbox for completed PHI requests and sees who approved each one, when, and with what justification.",
-      "zh": "在医院集团 **St. Aldric Health**，流行病学家 Okafor 博士需要研究再入院情况。她在一个请求中同时申请了“Readmissions Analytics”Project 的 Viewer 角色和 **PHI** Marking 的成员资格。一个检查点要求她说明用途，她填写了已获批研究方案的编号。\n\nProject Owner 当天下午就批准了 Project 任务。负责管理 PHI Marking 的隐私办公室先要求修改，请她补充研究方案的结束日期，随后才批准。直到此时，请求才被**执行**，两项变更同时生效。六个月后，一位内部审计员在收件箱中筛选已完成的 PHI 请求，就能看到每一项是谁、在什么时候、基于什么理由批准的。"
+      "en": "At **St. Aldric Health**, a hospital network, epidemiologist Dr. Okafor needs to study readmissions. She files one request: the Viewer role on the *Readmissions Analytics* Project and membership of the **PHI** Marking. A checkpoint asks for her purpose; she cites the approved study protocol number.\n\nThe Project Owner approves the Project task the same afternoon; the request now shows 1 of 2 tasks approved, and she still has no access. The privacy office, which manages the PHI Marking, asks in the task's comments for the protocol's end date, gets it, and approves. Only then is the request **invoked** and both changes applied together. Six months later an internal auditor filters the inbox for completed PHI requests and sees who approved each one, when, and why.",
+      "zh": "在医院集团 **St. Aldric Health**，流行病学家 Okafor 博士需要研究再入院情况。她提交了一个请求：*Readmissions Analytics* Project 的 Viewer 角色，以及 **PHI** Marking 的成员资格。一个检查点要求她说明用途，她填写了已获批研究方案的编号。\n\nProject Owner 当天下午就批准了 Project 任务；请求显示 2 个任务中已批准 1 个，而她仍然没有任何访问权限。负责 PHI Marking 的隐私办公室在该任务的评论中询问研究方案的结束日期，拿到答复后批准。直到此时，请求才被**执行**，两项变更同时生效。六个月后，一位内部审计员在收件箱中筛选已完成的 PHI 请求，就能看到每一项是谁、在什么时候、基于什么理由批准的。"
     }
   },
   "pitfalls": [
-    { "en": "Expecting partial access when one task is approved. Fix: a request is invoked only when all its tasks are approved; split unrelated asks into separate requests.", "zh": "以为某个任务获批后就能获得部分访问权限。解决办法：只有所有任务都获批，请求才会执行；把互不相关的申请拆成不同的请求。" },
-    { "en": "Using Approvals for business decisions such as invoice approval. Fix: model business approvals as Actions in Workshop.", "zh": "把 Approvals 用于发票审批等业务决策。解决办法：把业务审批建模为 Workshop 中的 Action。" },
-    { "en": "Large reviewer groups never notified. Fix: notifications for group-based reviewers are only sent when the group has fewer than 50 members; use a smaller reviewer group or nudge.", "zh": "大型审核组从未收到通知。解决办法：对于基于组指定的审核者，只有当组成员少于 50 人时才发送通知；请使用更小的审核组或进行催办。" }
+    {
+      "en": "Expecting partial access when one task is approved. A request is invoked only when all its tasks are approved; split unrelated asks into separate requests.",
+      "zh": "以为某个任务获批后就能获得部分访问权限。只有所有任务都获批，请求才会执行；把互不相关的申请拆成不同的请求。"
+    },
+    {
+      "en": "Using Approvals for business decisions such as approving an invoice. Model business approvals as Action types in a Workshop app.",
+      "zh": "把 Approvals 用于批准发票等业务决策。业务审批应在 Workshop 应用中建模为 Action 类型。"
+    },
+    {
+      "en": "Large reviewer groups never notified. Group-based reviewers are only notified when the group has fewer than 50 members; use a smaller reviewer group or nudge.",
+      "zh": "大型审核组从未收到通知。通过用户组指定的审核者，只有在组成员少于 50 人时才会收到通知；请使用更小的审核组或进行催办。"
+    },
+    {
+      "en": "Inviting a colleague to review and expecting them to approve. An invitation notifies them, but only users with permission to make the change can approve the task.",
+      "zh": "邀请同事审核，就以为对方能批准。邀请只是通知，只有本身有权做这项变更的用户才能批准该任务。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Request, approve, invoke", "zh": "请求、批准、执行" },
-    "caption": { "en": "Each task goes to its own reviewers; the change applies only when all are approved.", "zh": "每个任务发给各自的审核者；全部获批后变更才会生效。" },
+    "title": {
+      "en": "Request, approve, invoke",
+      "zh": "请求、批准、执行"
+    },
+    "caption": {
+      "en": "Each task goes to its own reviewers; the change applies only when all are approved.",
+      "zh": "每个任务发给各自的审核者；全部获批后变更才会生效。"
+    },
     "nodes": [
-      { "id": "user", "label": { "en": "Requester", "zh": "请求者" }, "x": 140, "y": 300, "kind": "user" },
-      { "id": "cp", "label": { "en": "Checkpoint justification", "zh": "检查点理由" }, "x": 380, "y": 120, "kind": "app", "app": "checkpoints" },
-      { "id": "req", "label": { "en": "Request with tasks", "zh": "包含任务的请求" }, "x": 380, "y": 300, "kind": "app", "app": "approvals" },
-      { "id": "r1", "label": { "en": "Project Owner reviews", "zh": "Project Owner 审核" }, "x": 640, "y": 200, "kind": "user" },
-      { "id": "r2", "label": { "en": "Marking admin reviews", "zh": "Marking 管理员审核" }, "x": 640, "y": 400, "kind": "user" },
-      { "id": "inv", "label": { "en": "All approved: invoked", "zh": "全部获批：执行" }, "x": 880, "y": 300, "kind": "decision" }
+      {
+        "id": "user",
+        "label": {
+          "en": "Requester",
+          "zh": "请求者"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "cp",
+        "label": {
+          "en": "Checkpoint justification",
+          "zh": "检查点理由"
+        },
+        "x": 380,
+        "y": 120,
+        "kind": "app",
+        "app": "checkpoints"
+      },
+      {
+        "id": "req",
+        "label": {
+          "en": "Request with tasks",
+          "zh": "包含任务的请求"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "approvals"
+      },
+      {
+        "id": "r1",
+        "label": {
+          "en": "Project Owner reviews",
+          "zh": "Project Owner 审核"
+        },
+        "x": 640,
+        "y": 200,
+        "kind": "user"
+      },
+      {
+        "id": "r2",
+        "label": {
+          "en": "Marking admin reviews",
+          "zh": "Marking 管理员审核"
+        },
+        "x": 640,
+        "y": 400,
+        "kind": "user"
+      },
+      {
+        "id": "inv",
+        "label": {
+          "en": "All approved: invoked",
+          "zh": "全部获批：执行"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "decision"
+      }
     ],
     "edges": [
-      { "from": "user", "to": "req", "label": { "en": "submit", "zh": "提交" } },
-      { "from": "cp", "to": "req", "label": { "en": "if required", "zh": "若需要" }, "dashed": true },
-      { "from": "req", "to": "r1" },
-      { "from": "req", "to": "r2" },
-      { "from": "r1", "to": "inv", "label": { "en": "approve", "zh": "批准" } },
-      { "from": "r2", "to": "inv", "label": { "en": "approve", "zh": "批准" } }
+      {
+        "from": "user",
+        "to": "req",
+        "label": {
+          "en": "submit",
+          "zh": "提交"
+        }
+      },
+      {
+        "from": "cp",
+        "to": "req",
+        "label": {
+          "en": "if required",
+          "zh": "若需要"
+        },
+        "dashed": true
+      },
+      {
+        "from": "req",
+        "to": "r1"
+      },
+      {
+        "from": "req",
+        "to": "r2"
+      },
+      {
+        "from": "r1",
+        "to": "inv",
+        "label": {
+          "en": "approve",
+          "zh": "批准"
+        }
+      },
+      {
+        "from": "r2",
+        "to": "inv",
+        "label": {
+          "en": "approve",
+          "zh": "批准"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["user", "req"], "text": { "en": "A user submits one request that may contain several tasks.", "zh": "用户提交一个请求，其中可能包含多个任务。" } },
-      { "nodes": ["cp"], "text": { "en": "If Checkpoints are configured, a justification is attached.", "zh": "如果配置了 Checkpoints，需附上理由说明。" } },
-      { "nodes": ["r1", "r2"], "text": { "en": "Each task is routed to its eligible reviewers.", "zh": "每个任务被路由给其合格审核者。" } },
-      { "nodes": ["inv"], "text": { "en": "When every task is approved, the change is applied and the request is kept as a record.", "zh": "所有任务都获批后，变更生效，请求作为记录保留。" } }
+      {
+        "nodes": [
+          "user",
+          "req"
+        ],
+        "text": {
+          "en": "A user submits one request that may contain several tasks.",
+          "zh": "用户提交一个请求，其中可能包含多个任务。"
+        }
+      },
+      {
+        "nodes": [
+          "cp"
+        ],
+        "text": {
+          "en": "If Checkpoints are configured, a justification is attached.",
+          "zh": "如果配置了 Checkpoints，需附上理由说明。"
+        }
+      },
+      {
+        "nodes": [
+          "r1",
+          "r2"
+        ],
+        "text": {
+          "en": "Each task is routed to its eligible reviewers.",
+          "zh": "每个任务被路由给其合格审核者。"
+        }
+      },
+      {
+        "nodes": [
+          "inv"
+        ],
+        "text": {
+          "en": "When every task is approved, the change is applied and the request is kept as a record.",
+          "zh": "所有任务都获批后，变更生效，请求作为记录保留。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/approvals/approvals_inbox.png", "caption": { "en": "The Approvals inbox lists requests waiting for you, with filters in the left sidebar to narrow them down.", "zh": "Approvals 收件箱列出等待你处理的请求，左侧边栏的筛选器可帮助缩小范围。" } },
-    { "src": "foundry/approvals/request_example.png", "caption": { "en": "An access request with its reviewer tasks, comments and the Approve and Reject buttons.", "zh": "一个访问请求，包含审阅任务、评论区以及“批准”和“拒绝”按钮。" } },
-    { "src": "foundry/approvals/partially_approved_request.png", "caption": { "en": "A partially approved request: each task is tracked separately, so some can be approved while others wait.", "zh": "部分批准的请求：每个任务单独跟踪，部分任务可先获批，其余继续等待。" } }
+    {
+      "src": "foundry/approvals/request_example.png",
+      "caption": {
+        "en": "An access request to the \"Aircrafts\" Project: two reviewer tasks, a comments panel, and Close, Edit, Reject and Approve buttons.",
+        "zh": "对“Aircrafts”Project 的访问请求：两个审核任务、评论面板，以及 Close、Edit、Reject 和 Approve 按钮。"
+      }
+    },
+    {
+      "src": "foundry/approvals/task_checkpoints.png",
+      "caption": {
+        "en": "Checkpoint status per task: one completed, one still waiting for the requester before the request can be invoked.",
+        "zh": "每个任务的检查点状态：一个已完成，另一个仍需请求者完成后请求才能执行。"
+      }
+    },
+    {
+      "src": "foundry/approvals/approvals_inbox.png",
+      "caption": {
+        "en": "The Approvals inbox, with filters in the left sidebar to find the requests waiting for you.",
+        "zh": "Approvals 收件箱，左侧边栏的筛选器帮你找到等待处理的请求。"
+      }
+    },
+    {
+      "src": "foundry/approvals/approving_a_task.png",
+      "caption": {
+        "en": "Reviewing task by task: the Review menu offers Approve or Reject, while the comments thread clarifies the request.",
+        "zh": "逐个任务审核：Review 菜单提供 Approve 或 Reject，评论区用来澄清请求。"
+      }
+    },
+    {
+      "src": "foundry/approvals/partially_approved_request.png",
+      "caption": {
+        "en": "A partially approved request: group membership approved, Marking access still in progress, 1/2 tasks approved.",
+        "zh": "部分获批的请求：用户组成员资格已批准，Marking 访问仍在审核中，已批准 1/2 个任务。"
+      }
+    }
   ],
   "cards": [
-    { "id": "approvals-c1", "front": { "en": "When is an Approvals request invoked?", "zh": "Approvals 请求在什么时候执行？" }, "back": { "en": "Only when all of its tasks are approved; then the requested changes are applied automatically.", "zh": "只有当其所有任务都获批时；之后所请求的变更会自动生效。" } },
-    { "id": "approvals-c2", "front": { "en": "Who approves a Marking access request?", "zh": "谁来审批 Marking 访问申请？" }, "back": { "en": "Administrators who have Manage permissions on that Marking.", "zh": "在该 Marking 上拥有 Manage permissions 的管理员。" } },
-    { "id": "approvals-c3", "front": { "en": "What does the 'Action required' state mean?", "zh": "“Action required”状态是什么意思？" }, "back": { "en": "All tasks are approved but the request cannot be invoked without user action, for example incomplete required checkpoints.", "zh": "所有任务都已获批，但需要用户进一步操作才能执行，例如必需的检查点尚未完成。" } }
+    {
+      "id": "approvals-c1",
+      "front": {
+        "en": "When is an Approvals request invoked?",
+        "zh": "Approvals 请求在什么时候执行？"
+      },
+      "back": {
+        "en": "Only when all of its tasks are approved; then the requested changes are applied automatically.",
+        "zh": "只有当其所有任务都获批时；之后所请求的变更会自动生效。"
+      }
+    },
+    {
+      "id": "approvals-c2",
+      "front": {
+        "en": "Who approves a Marking access request?",
+        "zh": "谁来审批 Marking 访问申请？"
+      },
+      "back": {
+        "en": "Administrators who have Manage permissions on that Marking.",
+        "zh": "在该 Marking 上拥有 Manage permissions 的管理员。"
+      }
+    },
+    {
+      "id": "approvals-c3",
+      "front": {
+        "en": "What does the 'Action required' state mean?",
+        "zh": "“Action required”状态是什么意思？"
+      },
+      "back": {
+        "en": "All tasks are approved but the request cannot be invoked without user action, for example incomplete required checkpoints.",
+        "zh": "所有任务都已获批，但需要用户进一步操作才能执行，例如必需的检查点尚未完成。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A request contains two tasks: Project access (approved by the Project Owner) and Marking access (still in review). What happens now?", "zh": "某个请求包含两个任务：Project 访问（已由 Project Owner 批准）和 Marking 访问（仍在审核中）。现在会怎样？" },
+      "q": {
+        "en": "A request contains two tasks: Project access (approved by the Project Owner) and Marking access (still in review). What happens now?",
+        "zh": "某个请求包含两个任务：Project 访问（已由 Project Owner 批准）和 Marking 访问（仍在审核中）。现在会怎样？"
+      },
       "options": [
-        { "en": "The Project access is applied immediately; the Marking access follows later", "zh": "Project 访问立即生效；Marking 访问稍后生效" },
-        { "en": "Nothing is applied yet; the request is invoked only when all tasks are approved", "zh": "暂时都不生效；只有所有任务获批后请求才会执行" },
-        { "en": "The request is automatically closed because the reviewers disagree", "zh": "由于审核者意见不一致，请求被自动关闭" },
-        { "en": "The Project Owner can approve the Marking task on the admin's behalf", "zh": "Project Owner 可以代替管理员批准 Marking 任务" }
+        {
+          "en": "The Project access is applied immediately; the Marking access follows later",
+          "zh": "Project 访问立即生效；Marking 访问稍后生效"
+        },
+        {
+          "en": "Nothing is applied yet; the request is invoked only when all tasks are approved",
+          "zh": "暂时都不生效；只有所有任务获批后请求才会执行"
+        },
+        {
+          "en": "The request is automatically closed because the reviewers disagree",
+          "zh": "由于审核者意见不一致，请求被自动关闭"
+        },
+        {
+          "en": "The Project Owner can approve the Marking task on the admin's behalf",
+          "zh": "Project Owner 可以代替管理员批准 Marking 任务"
+        }
       ],
       "answer": 1,
-      "why": { "en": "All tasks must be approved for a request to be invoked, and reviewers can only act on tasks they are eligible to review.", "zh": "只有所有任务都获批，请求才会执行；审核者只能对其有资格审核的任务进行操作。" }
+      "why": {
+        "en": "All tasks must be approved for a request to be invoked, and reviewers can only act on tasks they are eligible to review.",
+        "zh": "只有所有任务都获批，请求才会执行；审核者只能对其有资格审核的任务进行操作。"
+      }
     },
     {
-      "q": { "en": "Compliance wants evidence of who approved access to sensitive data last year. Where can they start?", "zh": "合规部门需要证据，证明去年是谁批准了对敏感数据的访问。他们可以从哪里入手？" },
+      "q": {
+        "en": "Compliance wants evidence of who approved access to sensitive data last year. Where can they start?",
+        "zh": "合规部门需要证据，证明去年是谁批准了对敏感数据的访问。他们可以从哪里入手？"
+      },
       "options": [
-        { "en": "The Approvals inbox, filtered to completed requests, since requests persist as a record", "zh": "Approvals 收件箱，筛选已完成的请求，因为请求会作为记录保留" },
-        { "en": "Notepad, because approvals are written up there automatically", "zh": "Notepad，因为审批结果会自动写在那里" },
-        { "en": "Sensitive Data Scanner, which logs every approval", "zh": "Sensitive Data Scanner，它会记录每一次审批" },
-        { "en": "Data Lifetime, which keeps approval history for retention", "zh": "Data Lifetime，它为保留需要而存储审批历史" }
+        {
+          "en": "The Approvals inbox, filtered to completed requests, since requests persist as a record",
+          "zh": "Approvals 收件箱，筛选已完成的请求，因为请求会作为记录保留"
+        },
+        {
+          "en": "Notepad, because approvals are written up there automatically",
+          "zh": "Notepad，因为审批结果会自动写在那里"
+        },
+        {
+          "en": "Sensitive Data Scanner, which logs every approval",
+          "zh": "Sensitive Data Scanner，它会记录每一次审批"
+        },
+        {
+          "en": "Data Lifetime, which keeps approval history for retention",
+          "zh": "Data Lifetime，它为保留需要而存储审批历史"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Requests are persisted even after completion and can be referenced as an audit log of past decisions. Audit Explorer can add detail from audit logs.", "zh": "请求即使完成后也会被保留，可作为历史决策的审计记录查阅。Audit Explorer 还能从审计日志中补充细节。" }
+      "why": {
+        "en": "Requests are persisted even after completion and can be referenced as an audit log of past decisions. Audit Explorer can add detail from audit logs.",
+        "zh": "请求即使完成后也会被保留，可作为历史决策的审计记录查阅。Audit Explorer 还能从审计日志中补充细节。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/approvals/overview/",
   "sources": [
-    { "title": "Approvals overview", "url": "https://www.palantir.com/docs/foundry/approvals/overview/" },
-    { "title": "Checkpoints overview", "url": "https://www.palantir.com/docs/foundry/checkpoints/overview/" },
-    { "title": "Security and governance overview", "url": "https://www.palantir.com/docs/foundry/security/overview/" }
+    {
+      "title": "Approvals overview",
+      "url": "https://www.palantir.com/docs/foundry/approvals/overview/"
+    },
+    {
+      "title": "Checkpoints overview",
+      "url": "https://www.palantir.com/docs/foundry/checkpoints/overview/"
+    },
+    {
+      "title": "Security and governance overview",
+      "url": "https://www.palantir.com/docs/foundry/security/overview/"
+    },
+    {
+      "title": "Review a request",
+      "url": "https://www.palantir.com/docs/foundry/approvals/review-a-request/"
+    }
+  ],
+  "layer": "govern",
+  "hook": {
+    "en": "Approvals = a sign-off sheet that applies itself",
+    "zh": "Approvals = 签齐即自动生效的审批单"
+  },
+  "remember": [
+    {
+      "en": "A request applies nothing until every one of its tasks is approved.",
+      "zh": "请求中的每个任务都获批之前，什么都不会生效。"
+    },
+    {
+      "en": "Only people who could make the change themselves can approve it.",
+      "zh": "只有自己本来就能做这项变更的人，才能批准它。"
+    },
+    {
+      "en": "Approvals governs platform changes; business approvals belong in Actions and Workshop.",
+      "zh": "Approvals 管的是平台变更；业务审批属于 Action 和 Workshop。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "An analyst needs access to a sensitive Project. She emails her manager, who forwards it to whoever he thinks owns the data; that person grants the role by hand, maybe forgetting the Marking it also needs. Two weeks later, access half works. A year later the auditor asks who approved it and why, and the answer is buried in someone's mailbox, if it exists at all.",
+      "zh": "一位分析师需要访问一个敏感的 Project。她发邮件给经理，经理再转给他认为拥有数据的人；那个人手工授予角色，可能还忘了同时需要的 Marking。两周后，访问权限只通了一半。一年后审计员问是谁批准的、为什么，答案埋在某人的邮箱里，甚至根本不存在。"
+    },
+    "after": {
+      "en": "She files **one request** with both tasks and a justification. Each task goes automatically to the people who hold that permission: the Project Owner and the Marking administrator. Questions are asked in comments on the request. When the last task is approved, both changes apply **together**, and the request stays in the inbox as a permanent record of who approved what, when and why.",
+      "zh": "她提交**一个请求**，包含两个任务和一段理由。每个任务自动送到拥有相应权限的人手中：Project Owner 和 Marking 管理员。有疑问就在请求的评论里提出。最后一个任务获批时，两项变更**同时**生效，请求则留在收件箱里，成为谁、何时、为何批准了什么的永久记录。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Submit one request for one purpose",
+        "zh": "为一个目的提交一个请求"
+      },
+      "body": {
+        "en": "A requester asks for what they cannot do themselves, for example from a Project's access request flow. The request shown here bundles two tasks, a **Marking access request** and a **Group membership**, under one title and description, with the target Project in the details and the state *Pending approval*. The footer reads 0/2 tasks approved: all tasks must be approved before anything happens.",
+        "zh": "请求者申请自己无法完成的事情，例如通过某个 Project 的访问申请流程。图中的请求在一个标题和描述下打包了两个任务：**Marking access request** 和 **Group membership**，详情里标明目标 Project，状态为 *Pending approval*。底部显示 0/2 个任务已批准：所有任务都获批之前，什么都不会发生。"
+      },
+      "image": "foundry/approvals/request_example.png",
+      "tip": {
+        "en": "Write the description for the reviewer: what you need, for what work, and for how long.",
+        "zh": "描述是写给审核者看的：需要什么、做什么工作、需要多久。"
+      }
+    },
+    {
+      "title": {
+        "en": "Complete the required checkpoints",
+        "zh": "完成必需的检查点"
+      },
+      "body": {
+        "en": "If checkpoints are configured for the change, such as adding a user to a group, each affected task shows its justification status. In the request shown here, one Group membership task reads *Checkpoints completed* with a link to view the answer; the other warns that the requester must complete checkpoints before the request can be invoked. Reviewers can complete a skipped checkpoint on the requester's behalf.",
+        "zh": "如果该变更配置了检查点（例如把用户加入用户组），每个相关任务都会显示理由说明的状态。在图中的请求里，一个 Group membership 任务显示 *Checkpoints completed*，并可点击查看填写内容；另一个则提示请求者必须先完成检查点，请求才能执行。审核者可以代请求者补填被跳过的检查点。"
+      },
+      "image": "foundry/approvals/task_checkpoints.png"
+    },
+    {
+      "title": {
+        "en": "Open your inbox as a reviewer",
+        "zh": "以审核者身份打开收件箱"
+      },
+      "body": {
+        "en": "Reviewers are notified by email or in Foundry. In the Approvals inbox shown here, the left sidebar filters requests by type, creator and status; select **Requests to review** (or **Your inbox**) to see only what is waiting for you, and **Created by you** to track your own. Completed requests stay listed, so the same inbox doubles as the audit log of past decisions.",
+        "zh": "审核者会通过邮件或 Foundry 内通知收到提醒。在图中的 Approvals 收件箱里，左侧边栏可按类型、创建者和状态筛选请求；选择 **Requests to review**（或 **Your inbox**）只看等待你处理的请求，选择 **Created by you** 跟踪自己提交的请求。已完成的请求仍会保留，因此同一个收件箱也是历史决策的审计日志。"
+      },
+      "image": "foundry/approvals/approvals_inbox.png"
+    },
+    {
+      "title": {
+        "en": "Check which tasks are yours and ask questions",
+        "zh": "确认哪些任务归你，并提出疑问"
+      },
+      "body": {
+        "en": "Under **Tasks eligible for your approval** you see only tasks you have the permission to grant: with Manage permissions on a group but not on a Marking, you can approve the membership but not the Marking access. Consider the whole request anyway. If you need context, comment on the request or on a single task, and attach links or documents. Use **Invite reviewers** to bring in someone who was not assigned automatically.",
+        "zh": "在 **Tasks eligible for your approval** 下，你只会看到自己有权授予的任务：如果你对某个用户组有 Manage permissions，但对某个 Marking 没有，那么你能批准成员资格，却不能批准 Marking 访问。尽管如此，仍要通盘考虑整个请求。需要更多背景时，可以在整个请求或单个任务上评论，并附上链接或文件。用 **Invite reviewers** 请来没有被自动分配的人。"
+      }
+    },
+    {
+      "title": {
+        "en": "Review task by task",
+        "zh": "逐个任务审核"
+      },
+      "body": {
+        "en": "Select **+ Review** on a task and choose **Approve** or **Reject**, as shown here, while the comments thread on the right records the clarification (\"Do you only need Viewer permission?\"). To act on everything you are eligible for at once, use **Approve all** or **Reject all** in the **Actions** menu. Choose **Changes requested** when the request is fixable, and **Reject and close** when it should not happen.",
+        "zh": "如图所示，在任务上点击 **+ Review**，选择 **Approve** 或 **Reject**；右侧的评论区记录了澄清过程（“你只需要 Viewer 权限吗？”）。如果想一次处理所有你有资格审核的任务，可在 **Actions** 菜单中使用 **Approve all** 或 **Reject all**。请求可以修正时选择 **Changes requested**，不应批准时选择 **Reject and close**。"
+      },
+      "image": "foundry/approvals/approving_a_task.png"
+    },
+    {
+      "title": {
+        "en": "Wait for every task, then let it invoke",
+        "zh": "等待所有任务获批，再自动执行"
+      },
+      "body": {
+        "en": "Different reviewers work at different speeds. The request shown here is partially approved: the Group membership task carries a green tick, the Marking access request is still *In progress, waiting on review*, and the footer says 1/2 tasks approved. The requester gains nothing yet. Requesters can nudge reviewers. When the last task is approved and checkpoints are complete, the request is invoked and all changes apply together.",
+        "zh": "不同审核者的处理速度不同。图中的请求处于部分获批状态：Group membership 任务带有绿色对勾，Marking access request 仍是 *In progress, waiting on review*，底部显示 1/2 个任务已批准。此时请求者还没有获得任何权限。请求者可以催办审核者。最后一个任务获批且检查点完成后，请求被执行，所有变更一起生效。"
+      },
+      "image": "foundry/approvals/partially_approved_request.png"
+    },
+    {
+      "title": {
+        "en": "Use the record when someone asks why",
+        "zh": "有人追问时，调出记录"
+      },
+      "body": {
+        "en": "A completed request is never deleted. Months later, an auditor or data owner can filter the inbox by type, creator or status and open the request to see each task, who approved it, the checkpoint justifications and the comment thread. For broader investigations of who did what across the platform, move on to Audit Explorer; for the justification records themselves, review checkpoint records.",
+        "zh": "已完成的请求永远不会被删除。几个月后，审计员或数据所有者可以按类型、创建者或状态筛选收件箱，打开请求查看每个任务、批准人、检查点理由和评论记录。如需更大范围地调查平台上谁做了什么，请转到 Audit Explorer；如需查看理由记录本身，请查阅检查点记录。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "markings",
+        "checkpoints",
+        "approvals"
+      ],
+      "label": {
+        "en": "Governed access to sensitive data",
+        "zh": "对敏感数据的受治理访问"
+      },
+      "why": {
+        "en": "Markings restrict the data, checkpoints capture the justification, and Approvals routes the request to the Marking administrator.",
+        "zh": "Marking 限制数据访问，检查点记录申请理由，Approvals 把请求送到 Marking 管理员手中。"
+      }
+    },
+    {
+      "apps": [
+        "projects-resources",
+        "approvals",
+        "audit-explorer"
+      ],
+      "label": {
+        "en": "Request, grant, prove",
+        "zh": "申请、授予、举证"
+      },
+      "why": {
+        "en": "A Project access request is approved by the Project Owner, and audit logs later show what the new access was used for.",
+        "zh": "Project 访问请求由 Project Owner 批准，之后的审计日志能说明新权限被用来做了什么。"
+      }
+    },
+    {
+      "apps": [
+        "ontology-manager",
+        "approvals"
+      ],
+      "label": {
+        "en": "Reviewed ontology changes",
+        "zh": "经过评审的本体变更"
+      },
+      "why": {
+        "en": "An Ontology proposal becomes an Approvals task that the Ontology Owner reviews before the change lands.",
+        "zh": "Ontology 提案会变成一个 Approvals 任务，由 Ontology Owner 审核后变更才落地。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Someone needs access or a platform change they cannot grant themselves",
+        "zh": "某人需要自己无法授予的访问权限或平台变更"
+      },
+      "then": "approvals",
+      "why": {
+        "en": "The request is routed to the right permission holders and applied only when all approve.",
+        "zh": "请求会被送到合适的权限持有者，全部批准后才生效。"
+      }
+    },
+    {
+      "if": {
+        "en": "You only need users to state why they are doing something, without a reviewer",
+        "zh": "你只需要用户说明为什么要做某件事，不需要审核者"
+      },
+      "then": "checkpoints",
+      "why": {
+        "en": "Checkpoints capture a justification at the moment of action and do not block on anyone.",
+        "zh": "检查点在操作发生时记录理由，不必等待任何人。"
+      }
+    },
+    {
+      "if": {
+        "en": "Approving business records such as invoices or purchase orders",
+        "zh": "批准发票、采购订单等业务记录"
+      },
+      "then": "action-types",
+      "why": {
+        "en": "Business approvals are Ontology Actions with submission criteria, shown in a Workshop app.",
+        "zh": "业务审批应是带提交条件的 Ontology Action，呈现在 Workshop 应用中。"
+      }
+    },
+    {
+      "if": {
+        "en": "Investigating who did what across the platform after the fact",
+        "zh": "事后调查平台上谁做了什么"
+      },
+      "then": "audit-explorer",
+      "why": {
+        "en": "Audit logs cover all activity, not just approved requests.",
+        "zh": "审计日志覆盖所有活动，而不仅仅是审批过的请求。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Sensitive Markings and Projects have named, reachable owners, so every task has an eligible reviewer.",
+      "zh": "敏感的 Marking 和 Project 都有具名且可联系到的负责人，确保每个任务都有合格审核者。"
+    },
+    {
+      "en": "Reviewer groups stay under 50 members, or reviewers know to check the inbox, so notifications are not lost.",
+      "zh": "审核组保持在 50 人以下，或审核者知道要主动查看收件箱，避免通知丢失。"
+    },
+    {
+      "en": "Checkpoints are configured on sensitive changes such as group and Marking membership, so every approval has a justification.",
+      "zh": "在用户组、Marking 成员资格等敏感变更上配置了检查点，确保每次审批都有理由。"
+    },
+    {
+      "en": "Requesters are taught to file one request per purpose, with a clear description and end date.",
+      "zh": "培训请求者按目的分别提交请求，写清描述和截止日期。"
+    },
+    {
+      "en": "Completed requests are periodically reviewed alongside audit logs for access that is no longer needed.",
+      "zh": "定期结合审计日志复查已完成的请求，找出不再需要的访问权限。"
+    }
   ]
 }

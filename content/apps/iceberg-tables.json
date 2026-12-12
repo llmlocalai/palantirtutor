@@ -5,10 +5,14 @@
   "category": "data",
   "status": "ga",
   "level": 3,
-  "audience": ["data-engineer", "developer", "analyst"],
+  "audience": [
+    "data-engineer",
+    "developer",
+    "analyst"
+  ],
   "tagline": {
-    "en": "Apache Iceberg tables as an open alternative to Foundry datasets, plus SQL in Foundry: query tables and Ontology objects from SQL Studio or external tools.",
-    "zh": "以 Apache Iceberg 表作为 Foundry dataset 的开放替代形式，再加上 Foundry 中的 SQL：可在 SQL Studio 或外部工具中查询表和 Ontology 对象。"
+    "en": "Apache Iceberg tables in Foundry plus SQL access: open one copy of your data to Spark, Snowflake or Trino, edit it row by row, process only what changed, and query it with plain SQL.",
+    "zh": "Foundry 中的 Apache Iceberg 表与 SQL 访问：把同一份数据开放给 Spark、Snowflake 或 Trino，按行修改，只处理变化的部分，并用普通 SQL 查询。"
   },
   "analogy": {
     "en": "Iceberg is the standard shipping container of data. Before containers, every port had its own crates and cranes; once everyone agreed on one box size, any crane in any port could lift any box. An Iceberg table is that standard box, and Foundry's Iceberg REST catalog is the port office that tracks where every container is, so Spark, Flink, Trino, Snowflake or a Jupyter notebook can all load and unload it. The analogy has a limit: unlike a steel box, an Iceberg table also keeps a history of snapshots, so you can see what changed between loads.",
@@ -19,32 +23,83 @@
     "zh": "**Apache Iceberg** 是一种被广泛采用的开源表格式和规范。在 Foundry 中，它作为表格数据的另一种资源类型，与经典的 **Foundry dataset** 并列。平台概述把 Iceberg 描述为 Foundry 用于与 Databricks、Snowflake 等平台互通的主要开放表格式。\n\nFoundry 提供两种形式：\n- **托管 Iceberg 表（managed）**：由 Foundry 自己的 Iceberg catalog 管理，存储在 Foundry 托管的存储中，或客户自带的存储桶（bring your own bucket）中。\n- **虚拟 Iceberg 表（virtual）**：由外部存储支撑、由外部 catalog（如 Glue、Horizon、Polaris 或 Unity）管理的 virtual table。\n\nFoundry 原生实现了 **Iceberg REST Catalog** 规范，因此外部引擎可以读写 Foundry 的 Iceberg 表，Foundry 也能连接 Databricks Unity Catalog 等第三方 catalog。\n\n**SQL 数仓** 部分涵盖 **Foundry 中的 SQL**：使用统一的 Spark SQL 方言，通过 **Furnace** 引擎查询表格数据，通过 **Ontology SQL** 查询 Ontology object type；可在 **SQL Studio**、嵌入式 **SQL console** 中使用，也可由外部客户端通过 **Arrow Flight SQL** 和 SQL REST API 访问。你还可以用 SQL 创建和修改表格数据。"
   },
   "how": {
-    "en": "Getting started, following the docs:\n1. **Configure storage and encryption**: an administrator chooses Foundry-managed storage or bring-your-own-bucket, then enables Iceberg in **Control Panel** with enrollment-wide defaults or per-project overrides.\n2. **Build pipelines**: use the `transforms-tables` library in Python transforms, or Pipeline Builder, to read and write Iceberg tables. Use **changelogs and CDC** to process only what changed between runs.\n3. **Ingest**: sync data from external systems straight into Iceberg tables with Data Connection syncs.\n4. **Maintain**: schedule **compaction**, **snapshot expiration** and **orphan file cleanup** so tables do not accumulate small files and old snapshots.\n5. **Understand catalog behavior**: Foundry adds all-or-nothing **transactions** (mapping Iceberg snapshot types to Foundry transaction types), **branch isolation** for schema, sort order and partition-spec changes, and Foundry-specific table properties.\n6. **Connect external clients**: each needs **authentication** (API token or OAuth2) and **network access** to both the REST catalog endpoint and the storage bucket. Worked examples cover a local Jupyter notebook and Snowflake.\n7. **Query with SQL**: open SQL Studio or the SQL console, or connect BI and other tools through Arrow Flight SQL.\n\nIceberg brings row-level `DELETE`, `UPDATE` and `MERGE INTO`, but not all Foundry dataset functionality is supported yet, so check the comparison page before switching.",
-    "zh": "按照文档，入门步骤如下：\n1. **配置存储与加密**：管理员选择 Foundry 托管存储或自带存储桶，然后在 **Control Panel** 中启用 Iceberg，设置实例级默认值或按 project 覆盖。\n2. **构建管道**：在 Python transform 中使用 `transforms-tables` 库，或使用 Pipeline Builder，来读写 Iceberg 表。借助 **changelog 和 CDC**，每次只处理两次运行之间发生变化的数据。\n3. **摄取**：通过 Data Connection 同步，把外部系统的数据直接写入 Iceberg 表。\n4. **维护**：调度 **compaction（文件合并）**、**snapshot expiration（快照过期）** 和 **orphan file cleanup（孤立文件清理）**，避免表中堆积小文件和旧快照。\n5. **了解 catalog 行为**：Foundry 增加了全有或全无的 **事务**（把 Iceberg 快照类型映射为 Foundry 事务类型）、针对结构、排序和分区规范变更的 **分支隔离**，以及 Foundry 特有的表属性。\n6. **连接外部客户端**：每个客户端都需要 **认证**（API token 或 OAuth2），以及对 REST catalog 端点和存储桶两者的 **网络访问**。文档中有连接本地 Jupyter notebook 和 Snowflake 的示例。\n7. **用 SQL 查询**：打开 SQL Studio 或 SQL console，或通过 Arrow Flight SQL 连接 BI 等工具。\n\nIceberg 提供行级 `DELETE`、`UPDATE` 和 `MERGE INTO`，但目前并非所有 Foundry dataset 功能都受支持，切换前请查看对比页面。"
+    "en": "**Under the hood**, an Iceberg table is a set of data files plus metadata that a catalog points to.\n\n- **Snapshots.** Every commit creates a new snapshot listing the table's current files. Foundry maps Iceberg snapshot types (append, overwrite, delete, replace) to its own all-or-nothing **transactions**, and builds give **branch isolation** for schema, sort order and partition-spec changes.\n- **The catalog.** Foundry natively implements the **Iceberg REST Catalog** specification. Any engine that speaks it can find the current metadata, then read the files directly from storage, which is why clients need access to both endpoint and bucket. Foundry can also attach external catalogs such as Databricks Unity Catalog as virtual tables.\n- **Incremental reads.** A build reads the snapshot range since its last run. **append-only** mode works when the range holds only appends or compactions; otherwise Foundry falls back to a full read or fails, depending on `require_incremental`. **changelog** mode reads appends, overwrites, deletes and replaces for CDC-style pipelines.\n- **Row-level writes.** Copy-on-write rewrites affected files; merge-on-read writes delete files that readers apply at query time until compaction. Changelog scans cannot read delete files.\n- **Ontology indexing.** Object types backed by a copy-on-write Iceberg table index incrementally at row level.\n- **SQL.** SQL Studio, the SQL console and Arrow Flight SQL use a common Spark SQL dialect over tables (Furnace engine) and object types (Ontology SQL).",
+    "zh": "**底层原理**：一张 Iceberg 表就是一组数据文件，加上由 catalog 指向的元数据。\n\n- **快照。** 每次提交都会生成一个列出当前文件的新快照。Foundry 把 Iceberg 的快照类型（append、overwrite、delete、replace）映射为自己的“全有或全无”**事务**，构建还为 schema、排序和分区规范的变更提供**分支隔离**。\n- **Catalog。** Foundry 原生实现了 **Iceberg REST Catalog** 规范。任何支持该规范的引擎都能找到当前元数据，然后直接从存储读取文件，这就是为什么客户端需要同时访问端点和存储桶。Foundry 还能把 Databricks Unity Catalog 等外部 catalog 作为虚拟表接入。\n- **增量读取。** 构建会读取自上次运行以来的快照范围。**append-only** 模式只在范围内全是追加或压缩快照时可用；否则按 `require_incremental` 的设置回退为全量读取或直接失败。**changelog** 模式能读取追加、覆盖、删除和替换，适合 CDC 式管道。\n- **行级写入。** copy-on-write 重写受影响的文件；merge-on-read 写入删除文件，读取方在查询时应用，直到压缩为止。changelog 扫描无法读取删除文件。\n- **本体索引。** 由 copy-on-write Iceberg 表支撑的对象类型会按行增量索引。\n- **SQL。** SQL Studio、SQL console 和 Arrow Flight SQL 使用统一的 Spark SQL 方言，查询表（Furnace 引擎）和对象类型（Ontology SQL）。"
   },
   "features": [
-    { "en": "Managed Iceberg tables in Foundry storage or your own bucket; virtual tables via external catalogs", "zh": "托管 Iceberg 表可存于 Foundry 存储或自带存储桶；虚拟表通过外部 catalog 接入" },
-    { "en": "Native Iceberg REST Catalog lets external engines read and write Foundry tables", "zh": "原生 Iceberg REST Catalog，外部引擎可读写 Foundry 表" },
-    { "en": "Row edits with DELETE, UPDATE and MERGE INTO; changelog-based incremental processing", "zh": "支持 DELETE、UPDATE、MERGE INTO 行级编辑；基于 changelog 的增量处理" },
-    { "en": "Maintenance tasks: compaction, snapshot expiration and orphan file cleanup", "zh": "维护任务：文件合并、快照过期和孤立文件清理" },
-    { "en": "Foundry transactions and branch isolation extend standard Iceberg", "zh": "Foundry 事务与分支隔离扩展了标准 Iceberg" },
-    { "en": "SQL Studio and SQL console query tables (Furnace) and object types (Ontology SQL)", "zh": "SQL Studio 与 SQL console 可查询表（Furnace）和 object type（Ontology SQL）" },
-    { "en": "External SQL access via Arrow Flight SQL and a SQL REST API", "zh": "通过 Arrow Flight SQL 和 SQL REST API 实现外部 SQL 访问" }
+    {
+      "en": "Managed Iceberg tables in Foundry storage or your own bucket; virtual tables via external catalogs",
+      "zh": "托管 Iceberg 表可存于 Foundry 存储或自带存储桶；虚拟表通过外部 catalog 接入"
+    },
+    {
+      "en": "Native Iceberg REST Catalog lets external engines read and write Foundry tables",
+      "zh": "原生 Iceberg REST Catalog，外部引擎可读写 Foundry 表"
+    },
+    {
+      "en": "Row edits with DELETE, UPDATE and MERGE INTO; changelog-based incremental processing",
+      "zh": "支持 DELETE、UPDATE、MERGE INTO 行级编辑；基于 changelog 的增量处理"
+    },
+    {
+      "en": "Maintenance tasks: compaction, snapshot expiration and orphan file cleanup",
+      "zh": "维护任务：文件合并、快照过期和孤立文件清理"
+    },
+    {
+      "en": "Foundry transactions and branch isolation extend standard Iceberg",
+      "zh": "Foundry 事务与分支隔离扩展了标准 Iceberg"
+    },
+    {
+      "en": "SQL Studio and SQL console query tables (Furnace) and object types (Ontology SQL)",
+      "zh": "SQL Studio 与 SQL console 可查询表（Furnace）和 object type（Ontology SQL）"
+    },
+    {
+      "en": "External SQL access via Arrow Flight SQL and a SQL REST API",
+      "zh": "通过 Arrow Flight SQL 和 SQL REST API 实现外部 SQL 访问"
+    }
   ],
   "useWhen": {
-    "en": "Choose Iceberg tables when data must be shared with engines outside Foundry without copying, when you need row-level updates and merges, or when large tables benefit from changelog-based incremental processing. Use SQL in Foundry when people or BI tools want to query tables and objects with plain SQL.",
-    "zh": "当数据需要在不复制的情况下与 Foundry 之外的引擎共享、需要行级更新和合并，或大表能从基于 changelog 的增量处理中受益时，选择 Iceberg 表。当人员或 BI 工具希望用普通 SQL 查询表和对象时，使用 Foundry 中的 SQL。"
+    "en": "Choose Iceberg tables when data must be shared with engines outside Foundry without copying, when you need row-level updates and merges, or when large tables benefit from changelog-based incremental processing. Use SQL in Foundry when people or tools want to query tables and objects with plain SQL.",
+    "zh": "当数据需要在不复制的情况下与 Foundry 之外的引擎共享、需要行级更新和合并，或大表能从基于 changelog 的增量处理中获益时，选择 Iceberg 表。当用户或工具想用普通 SQL 查询表和对象时，使用 Foundry 中的 SQL。"
   },
   "notWhen": {
-    "en": "If your pipeline relies on dataset features not yet supported for Iceberg, stay with classic datasets built in pipeline-builder or transforms. For simply browsing a table, dataset-preview is quicker than SQL. For connecting to non-Iceberg external systems, start in data-connection.",
-    "zh": "如果你的管道依赖 Iceberg 尚不支持的 dataset 功能，就继续使用在 pipeline-builder 或 transforms 中构建的经典 dataset。只是浏览一张表时，dataset-preview 比 SQL 更快。要连接非 Iceberg 的外部系统，从 data-connection 开始。"
+    "en": "If your pipeline relies on dataset features not yet supported for Iceberg, or on Faster pipelines incremental builds in Pipeline Builder, stay with classic datasets built in pipeline-builder or transforms. For BI tools that only need to read, analytics-connectivity is enough. For simply browsing a table, dataset-preview is quicker than SQL. For connecting to non-Iceberg external systems, start in data-connection.",
+    "zh": "如果管道依赖 Iceberg 尚不支持的数据集功能，或依赖 Pipeline Builder 中 Faster pipelines 的增量构建，请继续在 pipeline-builder 或 transforms 中使用经典数据集。只需读取数据的 BI 工具用 analytics-connectivity 就够了。只是浏览一张表，用 dataset-preview 比写 SQL 更快。要连接非 Iceberg 的外部系统，请从 data-connection 开始。"
   },
   "related": [
-    { "id": "transforms", "why": { "en": "The transforms-tables library reads and writes Iceberg tables in Python.", "zh": "transforms-tables 库可在 Python 中读写 Iceberg 表。" } },
-    { "id": "pipeline-builder", "why": { "en": "Also reads and writes Iceberg tables; external pipelines use virtual tables.", "zh": "同样可读写 Iceberg 表；外部管道使用 virtual table。" } },
-    { "id": "data-connection", "why": { "en": "Syncs can land data directly in Iceberg tables.", "zh": "同步可以把数据直接写入 Iceberg 表。" } },
-    { "id": "control-panel", "why": { "en": "Administrators enable Iceberg and set storage defaults there.", "zh": "管理员在这里启用 Iceberg 并设置存储默认值。" } },
-    { "id": "analytics-connectivity", "why": { "en": "Connect external analytics tools to Foundry data.", "zh": "把外部分析工具连接到 Foundry 数据。" } }
+    {
+      "id": "transforms",
+      "why": {
+        "en": "The transforms-tables library reads and writes Iceberg tables in Python.",
+        "zh": "transforms-tables 库可在 Python 中读写 Iceberg 表。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Also reads and writes Iceberg tables; external pipelines use virtual tables.",
+        "zh": "同样可读写 Iceberg 表；外部管道使用 virtual table。"
+      }
+    },
+    {
+      "id": "data-connection",
+      "why": {
+        "en": "Syncs can land data directly in Iceberg tables.",
+        "zh": "同步可以把数据直接写入 Iceberg 表。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Administrators enable Iceberg and set storage defaults there.",
+        "zh": "管理员在这里启用 Iceberg 并设置存储默认值。"
+      }
+    },
+    {
+      "id": "analytics-connectivity",
+      "why": {
+        "en": "Connect external analytics tools to Foundry data.",
+        "zh": "把外部分析工具连接到 Foundry 数据。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,80 +112,571 @@
     }
   },
   "example": {
-    "title": { "en": "A telecom shares network data with its data science team on Snowflake", "zh": "一家电信公司与使用 Snowflake 的数据科学团队共享网络数据" },
+    "title": {
+      "en": "A telecom shares network data with its data science team on Snowflake",
+      "zh": "一家电信公司与使用 Snowflake 的数据科学团队共享网络数据"
+    },
     "story": {
-      "en": "**Clearwave Telecom** builds cell-tower performance tables in Foundry, but its data science team works in Snowflake and previously received nightly copies that were always a day stale. The platform team enables **managed Iceberg tables** in Control Panel, rewrites the final transform with the `transforms-tables` library, and uses **changelogs** so each run only processes new readings. They connect Snowflake to Foundry's **Iceberg REST catalog** with OAuth2 and open network access to the catalog endpoint and bucket. Now both sides query the same table with no copies. A weekly **compaction** and **snapshot expiration** task keeps it fast, and operations analysts run quick checks in **SQL Studio**.",
-      "zh": "**Clearwave Telecom** 在 Foundry 中构建基站性能表，但其数据科学团队在 Snowflake 中工作，以前每晚收到的数据副本总是晚了一天。平台团队在 Control Panel 中启用了 **托管 Iceberg 表**，用 `transforms-tables` 库重写了最后一个 transform，并借助 **changelog** 让每次运行只处理新的读数。他们用 OAuth2 把 Snowflake 连接到 Foundry 的 **Iceberg REST catalog**，并开放对 catalog 端点和存储桶的网络访问。现在双方查询的是同一张表，无需任何副本。每周一次的 **文件合并** 和 **快照过期** 任务保持表的查询速度，运营分析师则在 **SQL Studio** 中做快速核查。"
+      "en": "**Clearwave Telecom** builds cell-tower performance tables in Foundry, but its data science team works in Snowflake and used to receive nightly copies that were always a day stale. The platform team enables **managed Iceberg tables** in Control Panel and switches the final transform's `Output` to `TableOutput`. An incremental transform in **changelog** mode now merges only new and corrected readings, and the table stays copy-on-write because it also backs the Tower object type. They connect Snowflake to Foundry's **Iceberg REST catalog** with OAuth2 and open network access to the endpoint and bucket. Both sides now query one table. A weekly compaction and snapshot expiration task keeps it fast, and operations analysts run quick checks in **SQL Studio**.",
+      "zh": "**Clearwave Telecom** 在 Foundry 中构建基站性能表，但数据科学团队在 Snowflake 中工作，过去每晚收到的副本总是晚一天。平台团队在 Control Panel 中启用**托管 Iceberg 表**，把最后一个 transform 的 `Output` 换成 `TableOutput`。现在一个 **changelog** 模式的增量 transform 只合并新增和更正的读数；由于这张表还支撑着 Tower 对象类型，它保持 copy-on-write。团队用 OAuth2 把 Snowflake 连接到 Foundry 的 **Iceberg REST catalog**，并开放对端点和存储桶的网络访问。如今双方查询的是同一张表。每周一次的压缩和快照过期任务让它保持高速，运营分析师则在 **SQL Studio** 中快速核查。"
     }
   },
   "pitfalls": [
-    { "en": "Assuming Iceberg tables support everything datasets do. Fix: check the Iceberg vs datasets comparison before migrating a pipeline.", "zh": "以为 Iceberg 表支持 dataset 的一切功能。解决办法：迁移管道前先查看 Iceberg 与 dataset 的对比页面。" },
-    { "en": "Granting an external engine catalog access but not bucket access. Fix: external clients need network access to both the REST catalog endpoint and the storage bucket.", "zh": "只给外部引擎开放了 catalog 访问，却没有开放存储桶访问。解决办法：外部客户端需要同时能访问 REST catalog 端点和存储桶。" },
-    { "en": "Never maintaining tables. Fix: schedule compaction, snapshot expiration and orphan file cleanup to avoid small-file slowdowns.", "zh": "从不维护表。解决办法：调度文件合并、快照过期和孤立文件清理，避免小文件导致变慢。" }
+    {
+      "en": "Assuming Iceberg tables support everything datasets do. Fix: check the Iceberg vs datasets comparison before migrating a pipeline.",
+      "zh": "以为 Iceberg 表支持数据集的所有功能。纠正：迁移管道前先查看 Iceberg 与数据集的对比。"
+    },
+    {
+      "en": "Granting an external engine catalog access but not bucket access. Fix: external clients need network access to both the REST catalog endpoint and the storage bucket.",
+      "zh": "只给外部引擎 catalog 访问权，却没给存储桶访问权。纠正：外部客户端需要同时能访问 REST catalog 端点和存储桶。"
+    },
+    {
+      "en": "Switching a table to merge-on-read and breaking downstream changelog reads or object indexing. Fix: keep those tables on copy-on-write, the default.",
+      "zh": "把表切换为 merge-on-read，导致下游 changelog 读取或对象索引失败。纠正：这类表保持默认的 copy-on-write。"
+    },
+    {
+      "en": "Never maintaining tables. Fix: schedule compaction, snapshot expiration and orphan file cleanup to avoid small-file slowdowns.",
+      "zh": "从不维护表。纠正：安排压缩、快照过期和孤儿文件清理，避免小文件拖慢性能。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Iceberg in Foundry", "zh": "Foundry 中的 Iceberg" },
-    "caption": { "en": "One open table, many engines, one catalog.", "zh": "一张开放的表，多种引擎，一个 catalog。" },
+    "title": {
+      "en": "Iceberg in Foundry",
+      "zh": "Foundry 中的 Iceberg"
+    },
+    "caption": {
+      "en": "One open table, many engines, one catalog.",
+      "zh": "一张开放的表，多种引擎，一个 catalog。"
+    },
     "nodes": [
-      { "id": "pipe", "label": { "en": "Transforms / Pipeline Builder", "zh": "Transforms / Pipeline Builder" }, "x": 140, "y": 200, "kind": "app", "app": "transforms", "note": { "en": "Write with transforms-tables or Pipeline Builder.", "zh": "用 transforms-tables 或 Pipeline Builder 写入。" } },
-      { "id": "sync", "label": { "en": "Data Connection sync", "zh": "Data Connection 同步" }, "x": 140, "y": 400, "kind": "app", "app": "data-connection", "note": { "en": "Ingest straight into Iceberg tables.", "zh": "直接摄取到 Iceberg 表。" } },
-      { "id": "tbl", "label": { "en": "Managed Iceberg table", "zh": "托管 Iceberg 表" }, "x": 420, "y": 300, "kind": "data", "app": "iceberg-tables", "note": { "en": "Foundry storage or your own bucket.", "zh": "Foundry 存储或自带存储桶。" } },
-      { "id": "cat", "label": { "en": "Iceberg REST catalog", "zh": "Iceberg REST catalog" }, "x": 660, "y": 200, "kind": "app", "note": { "en": "Foundry implements the open specification.", "zh": "Foundry 实现了这一开放规范。" } },
-      { "id": "ext", "label": { "en": "Snowflake / Spark / Jupyter", "zh": "Snowflake / Spark / Jupyter" }, "x": 880, "y": 200, "kind": "external", "note": { "en": "Authenticate with token or OAuth2.", "zh": "使用 token 或 OAuth2 认证。" } },
-      { "id": "sql", "label": { "en": "SQL Studio", "zh": "SQL Studio" }, "x": 660, "y": 420, "kind": "user", "note": { "en": "Query tables and object types with SQL.", "zh": "用 SQL 查询表和 object type。" } }
+      {
+        "id": "pipe",
+        "label": {
+          "en": "Transforms / Pipeline Builder",
+          "zh": "Transforms / Pipeline Builder"
+        },
+        "x": 140,
+        "y": 200,
+        "kind": "app",
+        "app": "transforms",
+        "note": {
+          "en": "Write with transforms-tables or Pipeline Builder.",
+          "zh": "用 transforms-tables 或 Pipeline Builder 写入。"
+        }
+      },
+      {
+        "id": "sync",
+        "label": {
+          "en": "Data Connection sync",
+          "zh": "Data Connection 同步"
+        },
+        "x": 140,
+        "y": 400,
+        "kind": "app",
+        "app": "data-connection",
+        "note": {
+          "en": "Ingest straight into Iceberg tables.",
+          "zh": "直接摄取到 Iceberg 表。"
+        }
+      },
+      {
+        "id": "tbl",
+        "label": {
+          "en": "Managed Iceberg table",
+          "zh": "托管 Iceberg 表"
+        },
+        "x": 420,
+        "y": 300,
+        "kind": "data",
+        "app": "iceberg-tables",
+        "note": {
+          "en": "Foundry storage or your own bucket.",
+          "zh": "Foundry 存储或自带存储桶。"
+        }
+      },
+      {
+        "id": "cat",
+        "label": {
+          "en": "Iceberg REST catalog",
+          "zh": "Iceberg REST catalog"
+        },
+        "x": 660,
+        "y": 200,
+        "kind": "app",
+        "note": {
+          "en": "Foundry implements the open specification.",
+          "zh": "Foundry 实现了这一开放规范。"
+        }
+      },
+      {
+        "id": "ext",
+        "label": {
+          "en": "Snowflake / Spark / Jupyter",
+          "zh": "Snowflake / Spark / Jupyter"
+        },
+        "x": 880,
+        "y": 200,
+        "kind": "external",
+        "note": {
+          "en": "Authenticate with token or OAuth2.",
+          "zh": "使用 token 或 OAuth2 认证。"
+        }
+      },
+      {
+        "id": "sql",
+        "label": {
+          "en": "SQL Studio",
+          "zh": "SQL Studio"
+        },
+        "x": 660,
+        "y": 420,
+        "kind": "user",
+        "note": {
+          "en": "Query tables and object types with SQL.",
+          "zh": "用 SQL 查询表和 object type。"
+        }
+      }
     ],
     "edges": [
-      { "from": "pipe", "to": "tbl" },
-      { "from": "sync", "to": "tbl" },
-      { "from": "tbl", "to": "cat", "label": { "en": "registered in", "zh": "注册于" } },
-      { "from": "cat", "to": "ext", "label": { "en": "read / write", "zh": "读 / 写" } },
-      { "from": "tbl", "to": "sql", "label": { "en": "query", "zh": "查询" }, "dashed": true }
+      {
+        "from": "pipe",
+        "to": "tbl"
+      },
+      {
+        "from": "sync",
+        "to": "tbl"
+      },
+      {
+        "from": "tbl",
+        "to": "cat",
+        "label": {
+          "en": "registered in",
+          "zh": "注册于"
+        }
+      },
+      {
+        "from": "cat",
+        "to": "ext",
+        "label": {
+          "en": "read / write",
+          "zh": "读 / 写"
+        }
+      },
+      {
+        "from": "tbl",
+        "to": "sql",
+        "label": {
+          "en": "query",
+          "zh": "查询"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["pipe", "sync"], "text": { "en": "Pipelines and syncs write Iceberg tables inside Foundry.", "zh": "管道和同步在 Foundry 内写入 Iceberg 表。" } },
-      { "nodes": ["tbl"], "text": { "en": "The managed table supports row edits, changelogs and maintenance.", "zh": "托管表支持行级编辑、changelog 和维护任务。" } },
-      { "nodes": ["cat", "ext"], "text": { "en": "Through the REST catalog, external engines use the same table without copies.", "zh": "通过 REST catalog，外部引擎无需副本即可使用同一张表。" } },
-      { "nodes": ["sql"], "text": { "en": "Analysts query tables and objects with SQL in Foundry.", "zh": "分析师在 Foundry 中用 SQL 查询表和对象。" } }
+      {
+        "nodes": [
+          "pipe",
+          "sync"
+        ],
+        "text": {
+          "en": "Pipelines and syncs write Iceberg tables inside Foundry.",
+          "zh": "管道和同步在 Foundry 内写入 Iceberg 表。"
+        }
+      },
+      {
+        "nodes": [
+          "tbl"
+        ],
+        "text": {
+          "en": "The managed table supports row edits, changelogs and maintenance.",
+          "zh": "托管表支持行级编辑、changelog 和维护任务。"
+        }
+      },
+      {
+        "nodes": [
+          "cat",
+          "ext"
+        ],
+        "text": {
+          "en": "Through the REST catalog, external engines use the same table without copies.",
+          "zh": "通过 REST catalog，外部引擎无需副本即可使用同一张表。"
+        }
+      },
+      {
+        "nodes": [
+          "sql"
+        ],
+        "text": {
+          "en": "Analysts query tables and objects with SQL in Foundry.",
+          "zh": "分析师在 Foundry 中用 SQL 查询表和对象。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/iceberg/iceberg-table-metadata.png", "caption": { "en": "Iceberg catalog metadata JSON shown on the Details tab of a dataset.", "zh": "在 dataset 的 Details 标签页中显示的 Iceberg catalog 元数据 JSON。" } },
-    { "src": "foundry/iceberg/cow-mor.png", "caption": { "en": "Copy-on-write versus merge-on-read: two ways Iceberg tables apply updates, trading write cost against read cost.", "zh": "写时复制与读时合并：Iceberg 表应用更新的两种方式，在写入成本和读取成本之间取舍。" } }
+    {
+      "src": "foundry/iceberg/iceberg-table-metadata.png",
+      "caption": {
+        "en": "The Iceberg catalog metadata JSON on the Details tab of the dataset application.",
+        "zh": "数据集应用 Details 标签页中的 Iceberg catalog 元数据 JSON。"
+      }
+    },
+    {
+      "src": "foundry/iceberg/cow-mor.png",
+      "caption": {
+        "en": "Copy-on-write versus merge-on-read when one row is edited: rewrite the file, or add a delete file.",
+        "zh": "修改一行时 copy-on-write 与 merge-on-read 的区别：重写文件，还是追加删除文件。"
+      }
+    }
   ],
   "cards": [
-    { "id": "iceberg-tables-c1", "front": { "en": "Managed vs virtual Iceberg tables?", "zh": "托管 Iceberg 表与虚拟 Iceberg 表的区别？" }, "back": { "en": "Managed: administered by Foundry's catalog (Foundry storage or your bucket). Virtual: external storage and an external catalog such as Glue, Horizon, Polaris or Unity.", "zh": "托管：由 Foundry 的 catalog 管理（Foundry 存储或自带存储桶）。虚拟：外部存储加外部 catalog，如 Glue、Horizon、Polaris 或 Unity。" } },
-    { "id": "iceberg-tables-c2", "front": { "en": "What two things does an external client need to use Foundry Iceberg tables?", "zh": "外部客户端使用 Foundry Iceberg 表需要哪两样东西？" }, "back": { "en": "Authentication (API token or OAuth2) and network access to both the REST catalog endpoint and the storage bucket.", "zh": "认证（API token 或 OAuth2），以及对 REST catalog 端点和存储桶两者的网络访问。" } },
-    { "id": "iceberg-tables-c3", "front": { "en": "Which engines power SQL in Foundry?", "zh": "Foundry 中的 SQL 由哪些引擎驱动？" }, "back": { "en": "Furnace for tabular data and Ontology SQL for object types, sharing a Spark SQL dialect.", "zh": "Furnace 负责表格数据，Ontology SQL 负责 object type，两者共用 Spark SQL 方言。" } }
+    {
+      "id": "iceberg-tables-c1",
+      "front": {
+        "en": "Managed vs virtual Iceberg tables?",
+        "zh": "托管 Iceberg 表与虚拟 Iceberg 表的区别？"
+      },
+      "back": {
+        "en": "Managed: administered by Foundry's catalog (Foundry storage or your bucket). Virtual: external storage and an external catalog such as Glue, Horizon, Polaris or Unity.",
+        "zh": "托管：由 Foundry 的 catalog 管理（Foundry 存储或自带存储桶）。虚拟：外部存储加外部 catalog，如 Glue、Horizon、Polaris 或 Unity。"
+      }
+    },
+    {
+      "id": "iceberg-tables-c2",
+      "front": {
+        "en": "What two things does an external client need to use Foundry Iceberg tables?",
+        "zh": "外部客户端使用 Foundry Iceberg 表需要哪两样东西？"
+      },
+      "back": {
+        "en": "Authentication (API token or OAuth2) and network access to both the REST catalog endpoint and the storage bucket.",
+        "zh": "认证（API token 或 OAuth2），以及对 REST catalog 端点和存储桶两者的网络访问。"
+      }
+    },
+    {
+      "id": "iceberg-tables-c3",
+      "front": {
+        "en": "Which engines power SQL in Foundry?",
+        "zh": "Foundry 中的 SQL 由哪些引擎驱动？"
+      },
+      "back": {
+        "en": "Furnace for tabular data and Ontology SQL for object types, sharing a Spark SQL dialect.",
+        "zh": "Furnace 负责表格数据，Ontology SQL 负责 object type，两者共用 Spark SQL 方言。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A Snowflake team must query a table built in Foundry, without nightly copies. What fits best?", "zh": "一个 Snowflake 团队需要查询在 Foundry 中构建的表，而且不能依赖每晚复制。哪种方式最合适？" },
+      "q": {
+        "en": "A Snowflake team must query a table built in Foundry, without nightly copies. What fits best?",
+        "zh": "一个 Snowflake 团队需要查询在 Foundry 中构建的表，而且不能依赖每晚复制。哪种方式最合适？"
+      },
       "options": [
-        { "en": "A Data Connection file export every night", "zh": "每晚执行一次 Data Connection 文件导出" },
-        { "en": "Downloading files from Dataset Preview", "zh": "从 Dataset Preview 下载文件" },
-        { "en": "A Linter fix proposal", "zh": "一个 Linter 修复提案" },
-        { "en": "A managed Iceberg table accessed through Foundry's Iceberg REST catalog", "zh": "通过 Foundry 的 Iceberg REST catalog 访问托管 Iceberg 表" }
+        {
+          "en": "A Data Connection file export every night",
+          "zh": "每晚执行一次 Data Connection 文件导出"
+        },
+        {
+          "en": "Downloading files from Dataset Preview",
+          "zh": "从 Dataset Preview 下载文件"
+        },
+        {
+          "en": "A Linter fix proposal",
+          "zh": "一个 Linter 修复提案"
+        },
+        {
+          "en": "A managed Iceberg table accessed through Foundry's Iceberg REST catalog",
+          "zh": "通过 Foundry 的 Iceberg REST catalog 访问托管 Iceberg 表"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Foundry implements the Iceberg REST Catalog spec, so Snowflake can read the same table directly. Exports and downloads are copies, and Linter gives recommendations.", "zh": "Foundry 实现了 Iceberg REST Catalog 规范，Snowflake 可以直接读取同一张表。导出和下载都是副本，而 Linter 只提供建议。" }
+      "why": {
+        "en": "Foundry implements the Iceberg REST Catalog spec, so Snowflake can read the same table directly. Exports and downloads are copies, and Linter gives recommendations.",
+        "zh": "Foundry 实现了 Iceberg REST Catalog 规范，Snowflake 可以直接读取同一张表。导出和下载都是副本，而 Linter 只提供建议。"
+      }
     },
     {
-      "q": { "en": "An Iceberg table has slowed down after months of frequent small writes. What should you schedule?", "zh": "一张 Iceberg 表在数月频繁小批量写入后变慢了。应该调度什么？" },
+      "q": {
+        "en": "An Iceberg table has slowed down after months of frequent small writes. What should you schedule?",
+        "zh": "一张 Iceberg 表在数月频繁小批量写入后变慢了。应该调度什么？"
+      },
       "options": [
-        { "en": "Maintenance such as compaction and snapshot expiration", "zh": "文件合并和快照过期等维护任务" },
-        { "en": "A Global Branching merge", "zh": "一次 Global Branching 合并" },
-        { "en": "A HyperAuto rediscovery", "zh": "一次 HyperAuto 重新发现" },
-        { "en": "A new health check", "zh": "一个新的 health check" }
+        {
+          "en": "Maintenance such as compaction and snapshot expiration",
+          "zh": "文件合并和快照过期等维护任务"
+        },
+        {
+          "en": "A Global Branching merge",
+          "zh": "一次 Global Branching 合并"
+        },
+        {
+          "en": "A HyperAuto rediscovery",
+          "zh": "一次 HyperAuto 重新发现"
+        },
+        {
+          "en": "A new health check",
+          "zh": "一个新的 health check"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Iceberg tables accumulate small files and snapshots; compaction, snapshot expiration and orphan file cleanup optimize them. A health check would only alert, not fix.", "zh": "Iceberg 表会堆积小文件和快照；文件合并、快照过期和孤立文件清理可以优化它们。Health check 只会告警，不会修复。" }
+      "why": {
+        "en": "Iceberg tables accumulate small files and snapshots; compaction, snapshot expiration and orphan file cleanup optimize them. A health check would only alert, not fix.",
+        "zh": "Iceberg 表会堆积小文件和快照；文件合并、快照过期和孤立文件清理可以优化它们。Health check 只会告警，不会修复。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/iceberg/overview/",
   "sources": [
-    { "title": "Iceberg tables in Foundry", "url": "https://www.palantir.com/docs/foundry/iceberg/overview/" },
-    { "title": "SQL in Foundry", "url": "https://www.palantir.com/docs/foundry/sql-warehousing/overview/" },
-    { "title": "SQL transforms", "url": "https://www.palantir.com/docs/foundry/transforms-sql/overview/" },
-    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+    {
+      "title": "Iceberg tables in Foundry",
+      "url": "https://www.palantir.com/docs/foundry/iceberg/overview/"
+    },
+    {
+      "title": "SQL in Foundry",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/overview/"
+    },
+    {
+      "title": "SQL transforms",
+      "url": "https://www.palantir.com/docs/foundry/transforms-sql/overview/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    },
+    {
+      "title": "Incremental processing with Iceberg tables",
+      "url": "https://www.palantir.com/docs/foundry/iceberg/incremental-overview/"
+    },
+    {
+      "title": "Iceberg code examples",
+      "url": "https://www.palantir.com/docs/foundry/iceberg/code-examples/"
+    },
+    {
+      "title": "Incremental Iceberg code examples",
+      "url": "https://www.palantir.com/docs/foundry/iceberg/incremental-code-examples/"
+    }
+  ],
+  "layer": "transform",
+  "hook": {
+    "en": "Iceberg = the shipping container every engine lifts",
+    "zh": "Iceberg = 任何引擎都能吊装的标准集装箱"
+  },
+  "remember": [
+    {
+      "en": "Managed tables live in Foundry's catalog; virtual tables stay in Glue, Unity, Polaris or Horizon.",
+      "zh": "托管表由 Foundry 的 catalog 管理；虚拟表仍留在 Glue、Unity、Polaris 或 Horizon 中。"
+    },
+    {
+      "en": "Foundry speaks the Iceberg REST Catalog spec, so outside engines read and write without copies.",
+      "zh": "Foundry 实现了 Iceberg REST Catalog 规范，外部引擎无需复制即可读写。"
+    },
+    {
+      "en": "Keep tables that back objects or feed changelogs on copy-on-write, the default.",
+      "zh": "支撑对象或被当作 changelog 读取的表，要保持默认的 copy-on-write。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "The data science team works in Snowflake; the operations team works in Foundry. Every night a job exports the big sensor table to a bucket, a second job loads it into Snowflake, and by morning it is a day stale and twice paid for. Correcting one bad reading means rewriting the whole table, and each pipeline reprocesses billions of rows because it cannot tell what changed since yesterday.",
+      "zh": "数据科学团队用 Snowflake，运营团队用 Foundry。每天夜里，一个作业把巨大的传感器表导出到存储桶，另一个作业再把它加载进 Snowflake；到早上，数据已经旧了一天，而且存储和计算都付了两遍钱。修正一条错误读数要重写整张表，而每条管道都要重新处理几十亿行，因为它不知道自昨天以来到底变了什么。"
+    },
+    "after": {
+      "en": "The table is a **managed Iceberg table**. Foundry pipelines write it, and Snowflake reads the very same table through Foundry's **Iceberg REST catalog**: one copy, no export job. A bad reading is fixed with a `DELETE` or `MERGE INTO` that touches only the affected rows, and downstream transforms read only the new snapshots. Analysts check results with plain SQL in **SQL Studio**.",
+      "zh": "这张表成了一张**托管 Iceberg 表**。Foundry 管道写入它，Snowflake 通过 Foundry 的 **Iceberg REST catalog** 读取的是同一张表：只有一份数据，不再需要导出作业。修正错误读数只需一条只影响相关行的 `DELETE` 或 `MERGE INTO`，下游转换只读取新的快照。分析师在 **SQL Studio** 中用普通 SQL 检查结果。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Decide where the table lives and turn Iceberg on",
+        "zh": "决定表存放在哪里并启用 Iceberg"
+      },
+      "body": {
+        "en": "An administrator makes the first decision: **managed** Iceberg tables in Foundry-managed storage or in a bring-your-own bucket, or **virtual** Iceberg tables that stay in an external catalog such as Glue, Horizon, Polaris or Unity. Then they enable Iceberg in **Control Panel**, with enrollment-wide defaults or per-project overrides for storage and encryption. Builders cannot create Iceberg tables until this is done.",
+        "zh": "第一个决定由管理员做出：使用存放在 Foundry 托管存储或自带存储桶（bring-your-own bucket）中的**托管** Iceberg 表，还是使用仍保留在 Glue、Horizon、Polaris 或 Unity 等外部 catalog 中的**虚拟** Iceberg 表。然后在 **Control Panel** 中启用 Iceberg，为存储和加密设置全局默认值或按项目覆盖。在此之前，构建者无法创建 Iceberg 表。"
+      },
+      "tip": {
+        "en": "Read the Iceberg vs datasets comparison page before choosing: not every dataset feature is supported yet.",
+        "zh": "选择之前先读 Iceberg 与数据集的对比页面：并非所有数据集功能都已支持。"
+      }
+    },
+    {
+      "title": {
+        "en": "Write your first table from a pipeline",
+        "zh": "从管道写出第一张表"
+      },
+      "body": {
+        "en": "In a Python transform, the `transforms-tables` library adds `TableInput` and `TableOutput`. Swap `Output(...)` for `TableOutput(...)` and `write_table` (Polars, pandas, DuckDB) or `write_dataframe` (Spark) produces an Iceberg table instead of a dataset; inputs and outputs can mix tables and datasets freely. Pipeline Builder can also read and write Iceberg tables, and Data Connection syncs can land external data straight into one.",
+        "zh": "在 Python transform 中，`transforms-tables` 库提供了 `TableInput` 和 `TableOutput`。把 `Output(...)` 换成 `TableOutput(...)`，`write_table`（Polars、pandas、DuckDB）或 `write_dataframe`（Spark）产出的就是 Iceberg 表而不是数据集；输入和输出可以自由混用表和数据集。Pipeline Builder 也能读写 Iceberg 表，Data Connection 同步也可以把外部数据直接落地到 Iceberg 表中。"
+      }
+    },
+    {
+      "title": {
+        "en": "Inspect the table and its catalog metadata",
+        "zh": "查看表及其 catalog 元数据"
+      },
+      "body": {
+        "en": "Open the table in the dataset application. Under the **Details** tab, shown here, Foundry exposes the Iceberg catalog metadata as a JSON file: schema, partition spec, snapshots and table properties. This is the same metadata an external engine sees through the REST catalog, so it is the first place to look when a reader and a writer disagree about the schema or the current snapshot.",
+        "zh": "在数据集应用中打开这张表。如图所示，在 **Details** 标签页下，Foundry 以 JSON 文件形式展示 Iceberg catalog 元数据：schema、分区规范、快照和表属性。外部引擎通过 REST catalog 看到的正是这份元数据，所以当读方和写方对 schema 或当前快照有分歧时，这里是第一个要查看的地方。"
+      },
+      "image": "foundry/iceberg/iceberg-table-metadata.png"
+    },
+    {
+      "title": {
+        "en": "Go incremental and choose a write strategy",
+        "zh": "改为增量处理并选择写入策略"
+      },
+      "body": {
+        "en": "Decorate the transform with `@incremental(v2_semantics=True)` and pick a read mode: **append-only** (default) resolves incrementally only over appends and compactions; **changelog** also handles overwrites, updates and deletes, and is supported on Spark Python transforms. Write with `INSERT INTO`, `MERGE INTO` (or Foundry's `apply_changelog`), `UPDATE` or `DELETE FROM`. The diagram here shows the trade-off for row edits: copy-on-write rewrites files (slower writes, faster reads), merge-on-read adds delete files (faster writes, slower reads).",
+        "zh": "给 transform 加上 `@incremental(v2_semantics=True)`，并选择读取模式：**append-only**（默认）只在追加和压缩快照上增量解析；**changelog** 还能处理覆盖、更新和删除，在 Spark Python transforms 上受支持。写入时使用 `INSERT INTO`、`MERGE INTO`（或 Foundry 的 `apply_changelog`）、`UPDATE` 或 `DELETE FROM`。图中展示了行级修改的权衡：copy-on-write 重写数据文件（写慢读快），merge-on-read 追加删除文件（写快读慢）。"
+      },
+      "image": "foundry/iceberg/cow-mor.png",
+      "tip": {
+        "en": "Merge-on-read tables cannot be read as changelogs or back incrementally indexed object types; keep those on copy-on-write.",
+        "zh": "merge-on-read 表无法作为 changelog 读取，也无法支撑增量索引的对象类型；这类表请保持 copy-on-write。"
+      }
+    },
+    {
+      "title": {
+        "en": "Schedule table maintenance",
+        "zh": "安排表维护任务"
+      },
+      "body": {
+        "en": "Iceberg tables age: every write adds files and snapshots. Schedule **maintenance tasks** for compaction (the `Rewrite data files` task, which also applies outstanding delete files on merge-on-read tables), snapshot expiration and orphan file cleanup. Without them, reads slow down under thousands of small files and storage grows with history nobody needs.",
+        "zh": "Iceberg 表会“老化”：每次写入都会增加文件和快照。请为压缩（`Rewrite data files` 任务，它还会在 merge-on-read 表上应用未处理的删除文件）、快照过期和孤儿文件清理安排**维护任务**。缺少这些任务，读取会在成千上万个小文件下变慢，存储也会被没人需要的历史数据撑大。"
+      }
+    },
+    {
+      "title": {
+        "en": "Open the table to outside engines and SQL",
+        "zh": "向外部引擎和 SQL 开放这张表"
+      },
+      "body": {
+        "en": "An external engine such as Spark, Trino, Snowflake or a local Jupyter notebook with PyIceberg needs two things: **authentication** with an API token or OAuth2, and **network access** to both the REST catalog endpoint and the storage bucket. Inside Foundry, people query tables and object types with Spark SQL in **SQL Studio** or the embedded **SQL console**; BI and other tools connect through **Arrow Flight SQL**.",
+        "zh": "外部引擎（例如 Spark、Trino、Snowflake，或装有 PyIceberg 的本地 Jupyter notebook）需要两样东西：使用 API token 或 OAuth2 的**认证**，以及对 REST catalog 端点和存储桶两者的**网络访问**。在 Foundry 内部，用户可以在 **SQL Studio** 或嵌入式 **SQL console** 中用 Spark SQL 查询表和对象类型；BI 等工具则通过 **Arrow Flight SQL** 连接。"
+      },
+      "tip": {
+        "en": "Give each external client its own OAuth2 client and least-privilege project access, so audit logs show who read what.",
+        "zh": "为每个外部客户端分配独立的 OAuth2 客户端和最小权限的项目访问，让审计日志能看出谁读了什么。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "data-connection",
+        "iceberg-tables",
+        "transforms"
+      ],
+      "label": {
+        "en": "Open lakehouse pipeline",
+        "zh": "开放式湖仓管道"
+      },
+      "why": {
+        "en": "Syncs land raw data in Iceberg tables, and incremental Python transforms read only new snapshots and merge changes downstream.",
+        "zh": "同步把原始数据落地为 Iceberg 表，增量 Python transforms 只读取新快照并把变化合并到下游。"
+      }
+    },
+    {
+      "apps": [
+        "transforms",
+        "iceberg-tables",
+        "ontology-manager"
+      ],
+      "label": {
+        "en": "Row-level changes into objects",
+        "zh": "行级变化直达对象"
+      },
+      "why": {
+        "en": "An object type backed by a copy-on-write Iceberg table is indexed incrementally, so a deleted row deletes just one object.",
+        "zh": "由 copy-on-write Iceberg 表支撑的对象类型会增量索引，删除一行只删除对应的一个对象。"
+      }
+    },
+    {
+      "apps": [
+        "pipeline-builder",
+        "iceberg-tables",
+        "analytics-connectivity"
+      ],
+      "label": {
+        "en": "Build in Foundry, read anywhere",
+        "zh": "在 Foundry 中构建，在任何地方读取"
+      },
+      "why": {
+        "en": "Pipeline Builder writes the table; external engines use the REST catalog and BI tools use SQL connectivity against the same data.",
+        "zh": "Pipeline Builder 写入表；外部引擎通过 REST catalog、BI 工具通过 SQL 连接访问同一份数据。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "External engines must read or write the same table, or you need row-level DELETE, UPDATE and MERGE",
+        "zh": "外部引擎必须读写同一张表，或需要行级 DELETE、UPDATE 和 MERGE"
+      },
+      "then": "iceberg-tables",
+      "why": {
+        "en": "The open format and REST catalog remove export jobs, and row edits avoid full rewrites.",
+        "zh": "开放格式和 REST catalog 免去了导出作业，行级修改避免整表重写。"
+      }
+    },
+    {
+      "if": {
+        "en": "A pipeline that relies on dataset features Iceberg does not yet support, or on Faster pipelines incremental",
+        "zh": "依赖 Iceberg 尚不支持的数据集功能，或依赖 Faster pipelines 增量的管道"
+      },
+      "then": "pipeline-builder",
+      "why": {
+        "en": "Classic Foundry datasets remain the fully supported default; check the comparison page first.",
+        "zh": "经典 Foundry 数据集仍是功能完整的默认选择；先查看对比页面。"
+      }
+    },
+    {
+      "if": {
+        "en": "Power BI, Tableau or Excel users who just need to query Foundry data",
+        "zh": "只需查询 Foundry 数据的 Power BI、Tableau 或 Excel 用户"
+      },
+      "then": "analytics-connectivity",
+      "why": {
+        "en": "Drivers and connectors authenticate through Foundry without changing the table format.",
+        "zh": "驱动和连接器通过 Foundry 认证，无需改变表格式。"
+      }
+    },
+    {
+      "if": {
+        "en": "Just looking at the rows and schema of a table",
+        "zh": "只是想看看表的行和 schema"
+      },
+      "then": "dataset-preview",
+      "why": {
+        "en": "Opening the table is faster than writing SQL or connecting an engine.",
+        "zh": "直接打开表比写 SQL 或连接引擎更快。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Storage location, encryption and per-project overrides are set deliberately in Control Panel, with bucket ownership documented.",
+      "zh": "在 Control Panel 中有意识地设置存储位置、加密和按项目覆盖，并记录存储桶的归属。"
+    },
+    {
+      "en": "Maintenance tasks (compaction, snapshot expiration, orphan file cleanup) are scheduled for every large table.",
+      "zh": "每张大表都安排了维护任务（压缩、快照过期、孤儿文件清理）。"
+    },
+    {
+      "en": "Write mode is a pipeline decision: tables read as changelogs or backing object types stay copy-on-write.",
+      "zh": "写入模式是管道层面的决定：作为 changelog 读取或支撑对象类型的表保持 copy-on-write。"
+    },
+    {
+      "en": "Incremental transforms set require_incremental deliberately, so an unexpected overwrite fails loudly or falls back by design.",
+      "zh": "增量 transform 有意识地设置 require_incremental，让意外的覆盖要么明确失败，要么按设计回退。"
+    },
+    {
+      "en": "External clients use dedicated tokens or OAuth2 clients with least-privilege access to both catalog and bucket.",
+      "zh": "外部客户端使用专用 token 或 OAuth2 客户端，对 catalog 和存储桶都只授予最小权限。"
+    },
+    {
+      "en": "Schema, sort order and partition-spec changes are built on a branch before they reach consumers.",
+      "zh": "schema、排序和分区规范的变更先在分支上构建，再交付给使用方。"
+    }
   ]
 }

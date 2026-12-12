@@ -5,10 +5,14 @@
   "category": "devtools",
   "status": "ga",
   "level": 2,
-  "audience": ["data-scientist", "analyst", "developer"],
+  "audience": [
+    "data-scientist",
+    "analyst",
+    "developer"
+  ],
   "tagline": {
-    "en": "Familiar IDEs (JupyterLab, RStudio Workbench and VS Code) running inside Foundry on governed data, with Git, transforms, models and Dash/Streamlit/Shiny apps built in.",
-    "zh": "在 Foundry 内运行熟悉的 IDE（JupyterLab、RStudio Workbench 和 VS Code），直接使用受治理的数据，并内置 Git、transforms、模型以及 Dash/Streamlit/Shiny 应用。"
+    "en": "JupyterLab, RStudio Workbench and VS Code running inside Foundry, so data scientists can explore governed data in their favourite IDE and publish the result as a transform, model or app.",
+    "zh": "在 Foundry 内运行的 JupyterLab、RStudio Workbench 和 VS Code，让数据科学家用自己最喜欢的 IDE 探索受治理的数据，并把成果发布为 transform、模型或应用。"
   },
   "analogy": {
     "en": "Code Workspaces is like a fully equipped laboratory bench inside a secure research building. You use your favourite instruments (Jupyter, RStudio, VS Code), but the samples (data) never leave the building, the door badge (Foundry permissions) decides which freezers you can open, and every experiment is logged in a lab notebook (Git). The analogy stops working at scale: the bench is a single workstation, not a factory floor, so very large jobs belong elsewhere.",
@@ -19,18 +23,42 @@
     "zh": "**Code Workspaces** 把第三方 IDE **JupyterLab**、**RStudio Workbench** 和 **VS Code** 带进 Foundry，让数据科学家和统计人员用自己喜欢的工具处理达到 Ontology 质量的数据。工作区运行在容器中，与 Foundry 的安全、分支、构建调度和资源管理原生集成。\n\n对管理员来说，这是一种完全托管、安全、可用于生产的方式来提供这些 IDE，并内置 Foundry 的治理能力，包括符合 FedRAMP、GxP 等标准。\n\n在工作区中，你可以构建分析、transforms、模型、应用乃至完整的工作流。你可以发布 **Dash** 和 **Streamlit**（Python）或 **Shiny**（R）应用，创建由建模目标（modeling objectives）跟踪的**模型资产**，还能把 Python/Jupyter 或 R 逻辑发布为 **transforms**，接入 Foundry 的构建、调度、血缘和健康检查。只读的**代码查看器（code viewer）**让人无需启动编辑器即可浏览已提交的代码。\n\n主要用户是会写代码的数据科学家、统计人员和分析师。与基于 Spark 的工具不同，Code Workspaces 运行在单个节点上。"
   },
   "how": {
-    "en": "Key concepts: **workspace** (a container running one IDE), **environment profile** (packages and compute size), **backing repository** (Git via Code Repositories infrastructure), and **sources** (governed connections to external systems).\n\n1. **Create a workspace** in a project and pick JupyterLab, RStudio or VS Code.\n2. **Choose resources**: select or define a custom environment profile and scale CPU/memory up or down.\n3. **Load data** you are permitted to see; restricting a dataset in Foundry restricts it in the IDE too.\n4. **Explore and build**: write notebooks or scripts, optionally asking the sidebar **AIP agent** (JupyterLab and RStudio, when AIP is enabled) to generate or explain code, install libraries or clean data.\n5. **Commit** to the backing Git repository, use branches and merges so several people can share a workspace safely.\n6. **Publish** results: a transform (enters builds, schedules, lineage and health checks), a model asset, or a Dash/Streamlit/Shiny application.\n7. **Connect out** to internal systems through **sources**, which manage secrets, egress and export controls.\n8. **Share** code read-only via the code viewer, and stop the workspace when finished to release compute.",
-    "zh": "核心概念：**工作区**（运行某个 IDE 的容器）、**环境配置文件**（软件包和计算规格）、**底层仓库**（基于 Code Repositories 基础设施的 Git）以及 **sources**（对外部系统的受治理连接）。\n\n1. 在项目中**创建工作区**，选择 JupyterLab、RStudio 或 VS Code。\n2. **选择资源**：选择或定义自定义环境配置文件，并调高或调低 CPU/内存。\n3. **加载**你有权查看的数据；在 Foundry 中限制某个数据集，IDE 中也会同样受限。\n4. **探索与构建**：编写笔记本或脚本，必要时让侧边栏的 **AIP 智能体**（JupyterLab 和 RStudio 中，需启用 AIP）生成或解释代码、安装库或清洗数据。\n5. **提交**到底层 Git 仓库，使用分支和合并，让多人安全地共享同一个工作区。\n6. **发布**成果：transform（进入构建、调度、血缘和健康检查）、模型资产，或 Dash/Streamlit/Shiny 应用。\n7. 通过 **sources** **连接**内部系统，由它管理密钥、出站流量和导出控制。\n8. 通过代码查看器以只读方式**共享**代码，用完后停止工作区以释放计算资源。"
+    "en": "A code workspace is a **container running one IDE**, attached to a **backing code repository**. Four ideas explain its behaviour.\n\n- **Sessions are personal and temporary.** Each user who launches a workspace gets an isolated session. After the auto-shutdown period (30 minutes by default, at most 6 hours; sessions last at most 24 hours) the container stops: committed code survives, but imported data, in-memory variables and installed packages must be restored.\n- **Git is the memory.** The backing repository gives branches, merges and history. Your edits become visible to others only when you sync them to the branch, which also runs CI checks and republishes any registered workspace applications. New workspaces and their repository are a single resource.\n- **Data arrives by alias, with its security attached.** You register each dataset, restricted view, Iceberg table or virtual table under an alias, and the generated snippet loads it as pandas, Polars, Arrow or raw files. Reads follow the workspace's branch, falling back to `master`. The workspace inherits the markings and classifications of everything loaded into it (the *workspace lineage*), and restricted views force restricted outputs mode.\n- **One machine, not a cluster.** Workspaces run on a single virtual machine, by default up to 8 CPUs and 64 GB of memory within your resource queue. That makes them ideal for exploration, statistics, models and small apps, and the wrong place for Spark-scale pipelines.\n\nOutputs leave through published channels: Python or R **transforms** (which join builds, schedules, lineage and health checks), **model assets** tracked by modeling objectives, and **Dash**, **Streamlit** or **Shiny** applications. External systems are reached through **sources**, which manage secrets, egress and export controls.",
+    "zh": "一个 code workspace 就是**运行某个 IDE 的容器**，并挂接一个**后端代码仓库**。理解它的行为只需要四个概念。\n\n- **会话是个人的、临时的。** 每个启动 workspace 的用户都会得到一个隔离的会话。超过自动关闭时长（默认 30 分钟，最长 6 小时；单次会话最长 24 小时）后容器会停止：已提交的代码会保留，但导入的数据、内存中的变量和安装的包都需要重新恢复。\n- **Git 就是记忆。** 后端仓库提供分支、合并和提交历史。你的修改只有同步到分支后其他人才能看到，同步还会运行 CI 检查，并重新发布已注册的 workspace 应用。新建的 workspace 与其仓库是同一个资源。\n- **数据通过别名进入，并带着安全属性。** 每个数据集、restricted view、Iceberg 表或虚拟表都要以一个别名注册，生成的代码片段会把它加载为 pandas、Polars、Arrow 或原始文件。读取遵循 workspace 所在的分支，找不到时回退到 `master`。workspace 会继承所有加载进来的数据的 marking 和分类（即 *workspace lineage*），而 restricted view 会强制启用受限输出模式。\n- **一台机器，而不是集群。** workspace 运行在单台虚拟机上，在资源队列允许范围内默认最多 8 个 CPU、64 GB 内存。这让它非常适合探索、统计、建模和小型应用，却不适合 Spark 规模的数据管道。\n\n成果通过正式渠道发布：Python 或 R 的 **transform**（加入构建、调度、血缘和健康检查）、由 modeling objective 跟踪的**模型资产**，以及 **Dash**、**Streamlit** 或 **Shiny** 应用。访问外部系统则通过 **source**，由它管理密钥、出站访问和导出控制。"
   },
   "features": [
-    { "en": "JupyterLab, RStudio Workbench and VS Code as managed, governed IDEs", "zh": "JupyterLab、RStudio Workbench 和 VS Code 作为托管且受治理的 IDE" },
-    { "en": "Foundry permissions apply in the IDE: restrict a dataset and it is restricted there too", "zh": "Foundry 权限同样作用于 IDE：限制某个数据集，在 IDE 中也会受限" },
-    { "en": "Custom environment profiles and adjustable compute resources", "zh": "自定义环境配置文件和可调整的计算资源" },
-    { "en": "Git branching, merging and history via Code Repositories infrastructure", "zh": "基于 Code Repositories 基础设施的 Git 分支、合并和历史记录" },
-    { "en": "Publish Dash, Streamlit and Shiny applications", "zh": "发布 Dash、Streamlit 和 Shiny 应用" },
-    { "en": "Publish Python/Jupyter and R transforms and create model assets", "zh": "发布 Python/Jupyter 和 R transforms，并创建模型资产" },
-    { "en": "AIP agent in the JupyterLab and RStudio sidebar when AIP is enabled", "zh": "启用 AIP 后，JupyterLab 和 RStudio 侧边栏中提供 AIP 智能体" },
-    { "en": "Read-only code viewer to browse and share committed code without starting a workspace", "zh": "只读代码查看器，无需启动工作区即可浏览和共享已提交的代码" }
+    {
+      "en": "JupyterLab, RStudio Workbench and VS Code as managed, governed IDEs",
+      "zh": "JupyterLab、RStudio Workbench 和 VS Code 作为托管且受治理的 IDE"
+    },
+    {
+      "en": "Foundry permissions apply in the IDE: restrict a dataset and it is restricted there too",
+      "zh": "Foundry 权限同样作用于 IDE：限制某个数据集，在 IDE 中也会受限"
+    },
+    {
+      "en": "Custom environment profiles and adjustable compute resources",
+      "zh": "自定义环境配置文件和可调整的计算资源"
+    },
+    {
+      "en": "Git branching, merging and history via Code Repositories infrastructure",
+      "zh": "基于 Code Repositories 基础设施的 Git 分支、合并和历史记录"
+    },
+    {
+      "en": "Publish Dash, Streamlit and Shiny applications",
+      "zh": "发布 Dash、Streamlit 和 Shiny 应用"
+    },
+    {
+      "en": "Publish Python/Jupyter and R transforms and create model assets",
+      "zh": "发布 Python/Jupyter 和 R transforms，并创建模型资产"
+    },
+    {
+      "en": "AIP agent in the JupyterLab and RStudio sidebar when AIP is enabled",
+      "zh": "启用 AIP 后，JupyterLab 和 RStudio 侧边栏中提供 AIP 智能体"
+    },
+    {
+      "en": "Read-only code viewer to browse and share committed code without starting a workspace",
+      "zh": "只读代码查看器，无需启动工作区即可浏览和共享已提交的代码"
+    }
   ],
   "useWhen": {
     "en": "Use Code Workspaces for exploratory data science, statistics, model prototyping and small interactive apps in Python or R, especially when people already love Jupyter or RStudio and you need Foundry's governance around them.",
@@ -41,12 +69,48 @@
     "zh": "大规模数据转换应使用 pipeline-builder 或 code-repositories，它们运行在 Spark 上，而 Code Workspaces 是单节点的。连接和同步使用 data-connection；流式处理使用 Foundry Streaming。偏好点选操作的分析师更适合用 contour。需要拉取请求评审的生产管道代码，code-repositories 才是首选工具。"
   },
   "related": [
-    { "id": "vs-code-workspaces", "why": { "en": "The VS Code flavour of Code Workspaces, aimed at production code.", "zh": "Code Workspaces 的 VS Code 版本，面向生产代码。" } },
-    { "id": "code-repositories", "why": { "en": "Provides the Git backing and the Spark-scale alternative.", "zh": "提供 Git 底层支持，也是 Spark 规模的替代方案。" } },
-    { "id": "transforms", "why": { "en": "Workspace logic can be published as transforms.", "zh": "工作区中的逻辑可发布为 transforms。" } },
-    { "id": "modeling-objectives", "why": { "en": "Tracks model assets created in a workspace.", "zh": "跟踪在工作区中创建的模型资产。" } },
-    { "id": "code-workbook", "why": { "en": "The legacy notebook-style tool Code Workspaces largely supersedes.", "zh": "Code Workspaces 在很大程度上取代的旧版笔记本式工具。" } },
-    { "id": "contour", "why": { "en": "The low-code choice for analysts who do not code.", "zh": "面向不写代码的分析师的低代码选择。" } }
+    {
+      "id": "vs-code-workspaces",
+      "why": {
+        "en": "The VS Code flavour of Code Workspaces, aimed at production code.",
+        "zh": "Code Workspaces 的 VS Code 版本，面向生产代码。"
+      }
+    },
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "Provides the Git backing and the Spark-scale alternative.",
+        "zh": "提供 Git 底层支持，也是 Spark 规模的替代方案。"
+      }
+    },
+    {
+      "id": "transforms",
+      "why": {
+        "en": "Workspace logic can be published as transforms.",
+        "zh": "工作区中的逻辑可发布为 transforms。"
+      }
+    },
+    {
+      "id": "modeling-objectives",
+      "why": {
+        "en": "Tracks model assets created in a workspace.",
+        "zh": "跟踪在工作区中创建的模型资产。"
+      }
+    },
+    {
+      "id": "code-workbook",
+      "why": {
+        "en": "The legacy notebook-style tool Code Workspaces largely supersedes.",
+        "zh": "Code Workspaces 在很大程度上取代的旧版笔记本式工具。"
+      }
+    },
+    {
+      "id": "contour",
+      "why": {
+        "en": "The low-code choice for analysts who do not code.",
+        "zh": "面向不写代码的分析师的低代码选择。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -59,7 +123,10 @@
     }
   },
   "example": {
-    "title": { "en": "Meridian Pharma's statisticians stay in RStudio", "zh": "Meridian Pharma 的统计师继续使用 RStudio" },
+    "title": {
+      "en": "Meridian Pharma's statisticians stay in RStudio",
+      "zh": "Meridian Pharma 的统计师继续使用 RStudio"
+    },
     "story": {
       "en": "**Meridian Pharma** runs clinical trials under GxP rules. Its biostatisticians refuse to give up RStudio, and IT refuses to let trial data sit on laptops. Code Workspaces settles the argument: each statistician opens an RStudio workspace in the trial project, reads only datasets their permissions allow, and commits analysis scripts to Git.\n\nWhen an adverse-event summary stabilises, they publish it as an R transform so it rebuilds on schedule with lineage and health checks. A Shiny app for the safety board is published from the same workspace. Auditors later browse the exact committed code in the code viewer without anyone spinning up a session.",
       "zh": "**Meridian Pharma** 在 GxP 规范下开展临床试验。生物统计师坚决不肯放弃 RStudio，而 IT 部门坚决不允许试验数据存放在笔记本电脑上。Code Workspaces 解决了这场争论：每位统计师在试验项目中打开一个 RStudio 工作区，只读取权限允许的数据集，并把分析脚本提交到 Git。\n\n当不良事件汇总分析稳定下来后，他们把它发布为 R transform，使其按计划重新构建，并带有血缘和健康检查。面向安全委员会的 Shiny 应用也从同一个工作区发布。后来审计人员在代码查看器中浏览了确切的已提交代码，无需任何人启动会话。"
@@ -70,97 +137,561 @@
     "zh": "JupyterLab 和 RStudio 工作区的侧边栏内置 AIP 智能体，连接受支持的 AIP LLM。它可以生成和解释代码、分析数据、自动完成安装库和清洗数据等琐事，并帮助构建 Dash 和 Streamlit 应用。启用 AIP 后即可使用。"
   },
   "pitfalls": [
-    { "en": "Running billion-row transformations in a workspace. It is single-node; move heavy jobs to Pipeline Builder or Code Repositories on Spark.", "zh": "在工作区中运行数十亿行的数据转换。它是单节点的；繁重任务应迁移到基于 Spark 的 Pipeline Builder 或 Code Repositories。" },
-    { "en": "Leaving workspaces running after work is done, which keeps consuming compute. Stop them when idle.", "zh": "工作结束后让工作区一直运行，持续消耗计算资源。空闲时应停止。" },
-    { "en": "Hard-coding credentials for external systems in notebooks. Use sources, which manage secrets, egress and export controls.", "zh": "在笔记本中硬编码外部系统的凭据。应使用 sources，由它管理密钥、出站流量和导出控制。" }
+    {
+      "en": "Running billion-row transformations in a workspace. It is single-node; move heavy jobs to Pipeline Builder or Code Repositories on Spark.",
+      "zh": "在工作区中运行数十亿行的数据转换。它是单节点的；繁重任务应迁移到基于 Spark 的 Pipeline Builder 或 Code Repositories。"
+    },
+    {
+      "en": "Leaving workspaces running after work is done, which keeps consuming compute. Stop them when idle.",
+      "zh": "工作结束后让工作区一直运行，持续消耗计算资源。空闲时应停止。"
+    },
+    {
+      "en": "Hard-coding credentials for external systems in notebooks. Use sources, which manage secrets, egress and export controls.",
+      "zh": "在笔记本中硬编码外部系统的凭据。应使用 sources，由它管理密钥、出站流量和导出控制。"
+    }
   ],
   "diagram": {
-    "title": { "en": "From exploration to production in Code Workspaces", "zh": "在 Code Workspaces 中从探索走向生产" },
-    "caption": { "en": "Governed data flows into a familiar IDE; results are published back as Foundry resources.", "zh": "受治理的数据流入熟悉的 IDE；成果再作为 Foundry 资源发布回去。" },
+    "title": {
+      "en": "From exploration to production in Code Workspaces",
+      "zh": "在 Code Workspaces 中从探索走向生产"
+    },
+    "caption": {
+      "en": "Governed data flows into a familiar IDE; results are published back as Foundry resources.",
+      "zh": "受治理的数据流入熟悉的 IDE；成果再作为 Foundry 资源发布回去。"
+    },
     "nodes": [
-      { "id": "data", "label": { "en": "Governed datasets", "zh": "受治理的数据集" }, "x": 140, "y": 300, "kind": "data" },
-      { "id": "ws", "label": { "en": "Jupyter / RStudio workspace", "zh": "Jupyter / RStudio 工作区" }, "x": 400, "y": 300, "kind": "app", "app": "code-workspaces" },
-      { "id": "git", "label": { "en": "Git repository", "zh": "Git 仓库" }, "x": 400, "y": 120, "kind": "app", "app": "code-repositories" },
-      { "id": "tr", "label": { "en": "Published transform", "zh": "已发布的 transform" }, "x": 680, "y": 160, "kind": "app", "app": "transforms" },
-      { "id": "model", "label": { "en": "Model asset", "zh": "模型资产" }, "x": 680, "y": 300, "kind": "app", "app": "modeling-objectives" },
-      { "id": "appx", "label": { "en": "Dash / Streamlit / Shiny app", "zh": "Dash / Streamlit / Shiny 应用" }, "x": 680, "y": 440, "kind": "app" }
+      {
+        "id": "data",
+        "label": {
+          "en": "Governed datasets",
+          "zh": "受治理的数据集"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Jupyter / RStudio workspace",
+          "zh": "Jupyter / RStudio 工作区"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "app",
+        "app": "code-workspaces"
+      },
+      {
+        "id": "git",
+        "label": {
+          "en": "Git repository",
+          "zh": "Git 仓库"
+        },
+        "x": 400,
+        "y": 120,
+        "kind": "app",
+        "app": "code-repositories"
+      },
+      {
+        "id": "tr",
+        "label": {
+          "en": "Published transform",
+          "zh": "已发布的 transform"
+        },
+        "x": 680,
+        "y": 160,
+        "kind": "app",
+        "app": "transforms"
+      },
+      {
+        "id": "model",
+        "label": {
+          "en": "Model asset",
+          "zh": "模型资产"
+        },
+        "x": 680,
+        "y": 300,
+        "kind": "app",
+        "app": "modeling-objectives"
+      },
+      {
+        "id": "appx",
+        "label": {
+          "en": "Dash / Streamlit / Shiny app",
+          "zh": "Dash / Streamlit / Shiny 应用"
+        },
+        "x": 680,
+        "y": 440,
+        "kind": "app"
+      }
     ],
     "edges": [
-      { "from": "data", "to": "ws", "label": { "en": "read (permissions apply)", "zh": "读取（权限生效）" } },
-      { "from": "ws", "to": "git", "label": { "en": "commit", "zh": "提交" } },
-      { "from": "ws", "to": "tr", "label": { "en": "publish", "zh": "发布" } },
-      { "from": "ws", "to": "model", "label": { "en": "create", "zh": "创建" } },
-      { "from": "ws", "to": "appx", "label": { "en": "publish", "zh": "发布" } }
+      {
+        "from": "data",
+        "to": "ws",
+        "label": {
+          "en": "read (permissions apply)",
+          "zh": "读取（权限生效）"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "git",
+        "label": {
+          "en": "commit",
+          "zh": "提交"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "tr",
+        "label": {
+          "en": "publish",
+          "zh": "发布"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "model",
+        "label": {
+          "en": "create",
+          "zh": "创建"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "appx",
+        "label": {
+          "en": "publish",
+          "zh": "发布"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["data", "ws"], "text": { "en": "Open a workspace and read only the data your permissions allow.", "zh": "打开工作区，只读取权限允许的数据。" } },
-      { "nodes": ["git"], "text": { "en": "Commit work to the backing Git repository and use branches.", "zh": "把工作提交到底层 Git 仓库并使用分支。" } },
-      { "nodes": ["tr", "model"], "text": { "en": "Publish stable logic as a transform or create a model asset.", "zh": "把稳定的逻辑发布为 transform，或创建模型资产。" } },
-      { "nodes": ["appx"], "text": { "en": "Share an interactive Dash, Streamlit or Shiny app with stakeholders.", "zh": "与相关方分享交互式 Dash、Streamlit 或 Shiny 应用。" } }
+      {
+        "nodes": [
+          "data",
+          "ws"
+        ],
+        "text": {
+          "en": "Open a workspace and read only the data your permissions allow.",
+          "zh": "打开工作区，只读取权限允许的数据。"
+        }
+      },
+      {
+        "nodes": [
+          "git"
+        ],
+        "text": {
+          "en": "Commit work to the backing Git repository and use branches.",
+          "zh": "把工作提交到底层 Git 仓库并使用分支。"
+        }
+      },
+      {
+        "nodes": [
+          "tr",
+          "model"
+        ],
+        "text": {
+          "en": "Publish stable logic as a transform or create a model asset.",
+          "zh": "把稳定的逻辑发布为 transform，或创建模型资产。"
+        }
+      },
+      {
+        "nodes": [
+          "appx"
+        ],
+        "text": {
+          "en": "Share an interactive Dash, Streamlit or Shiny app with stakeholders.",
+          "zh": "与相关方分享交互式 Dash、Streamlit 或 Shiny 应用。"
+        }
+      }
     ]
   },
   "images": [
     {
-      "src": "foundry/code-workspaces/code-viewer-browse.png",
+      "src": "foundry/code-workspaces/launch-code-workspace-1.png",
       "caption": {
-        "en": "The code viewer: browse committed code without starting a workspace.",
-        "zh": "代码查看器：无需启动工作区即可浏览已提交的代码。"
+        "en": "Launching a code workspace: choose JupyterLab or RStudio Workbench.",
+        "zh": "启动 code workspace：选择 JupyterLab 或 RStudio Workbench。"
       }
     },
     {
-      "src": "foundry/code-workspaces/launch-code-workspace-1.png",
+      "src": "foundry/code-workspaces/code-workspace-advanced-settings.png",
       "caption": {
-        "en": "Launching a new Code Workspace by choosing JupyterLab or RStudio as the environment.",
-        "zh": "启动新的 Code Workspace，选择 JupyterLab 或 RStudio 作为开发环境。"
+        "en": "Advanced settings: auto-shutdown, compute resources and network policies.",
+        "zh": "高级设置：自动关闭、计算资源和网络策略。"
       }
     },
     {
       "src": "foundry/code-workspaces/add-data.png",
       "caption": {
-        "en": "The Add data dropdown, which brings Foundry datasets into the workspace for analysis.",
-        "zh": "Add data 下拉菜单：把 Foundry 数据集引入工作区进行分析。"
+        "en": "The Add data menu, which registers Foundry data under an alias or uploads a local file.",
+        "zh": "Add data 菜单：以别名注册 Foundry 数据，或上传本地文件。"
       }
     },
     {
       "src": "foundry/code-workspaces/source-control.png",
       "caption": {
-        "en": "The source control side panel, where notebook changes are committed to a Git-backed repository.",
-        "zh": "源代码管理侧边栏：在这里把 notebook 的修改提交到基于 Git 的仓库。"
+        "en": "The Source control panel, where unpublished changes are synced to the backing repository.",
+        "zh": "Source control 面板：把未发布的修改同步到后端仓库。"
+      }
+    },
+    {
+      "src": "foundry/code-workspaces/code-viewer-browse.png",
+      "caption": {
+        "en": "The code viewer: browse committed code without starting a workspace.",
+        "zh": "代码查看器：无需启动 workspace 即可浏览已提交的代码。"
       }
     }
   ],
   "cards": [
-    { "id": "code-workspaces-c1", "front": { "en": "Which three IDEs does Code Workspaces support?", "zh": "Code Workspaces 支持哪三种 IDE？" }, "back": { "en": "JupyterLab, RStudio Workbench and VS Code.", "zh": "JupyterLab、RStudio Workbench 和 VS Code。" } },
-    { "id": "code-workspaces-c2", "front": { "en": "Why not run huge transformations in Code Workspaces?", "zh": "为什么不在 Code Workspaces 中运行超大规模的数据转换？" }, "back": { "en": "It runs on a single node; Pipeline Builder and Code Repositories use Spark for large-scale work.", "zh": "它运行在单个节点上；Pipeline Builder 和 Code Repositories 使用 Spark 处理大规模任务。" } },
-    { "id": "code-workspaces-c3", "front": { "en": "Which app frameworks can you publish from Code Workspaces?", "zh": "可以从 Code Workspaces 发布哪些应用框架？" }, "back": { "en": "Dash and Streamlit (Python) and Shiny (R).", "zh": "Dash 和 Streamlit（Python）以及 Shiny（R）。" } }
+    {
+      "id": "code-workspaces-c1",
+      "front": {
+        "en": "Which three IDEs does Code Workspaces support?",
+        "zh": "Code Workspaces 支持哪三种 IDE？"
+      },
+      "back": {
+        "en": "JupyterLab, RStudio Workbench and VS Code.",
+        "zh": "JupyterLab、RStudio Workbench 和 VS Code。"
+      }
+    },
+    {
+      "id": "code-workspaces-c2",
+      "front": {
+        "en": "Why not run huge transformations in Code Workspaces?",
+        "zh": "为什么不在 Code Workspaces 中运行超大规模的数据转换？"
+      },
+      "back": {
+        "en": "It runs on a single node; Pipeline Builder and Code Repositories use Spark for large-scale work.",
+        "zh": "它运行在单个节点上；Pipeline Builder 和 Code Repositories 使用 Spark 处理大规模任务。"
+      }
+    },
+    {
+      "id": "code-workspaces-c3",
+      "front": {
+        "en": "Which app frameworks can you publish from Code Workspaces?",
+        "zh": "可以从 Code Workspaces 发布哪些应用框架？"
+      },
+      "back": {
+        "en": "Dash and Streamlit (Python) and Shiny (R).",
+        "zh": "Dash 和 Streamlit（Python）以及 Shiny（R）。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A data scientist wants to prototype a churn model in Jupyter on governed customer data and later share a small Streamlit app. Which tool fits?", "zh": "一位数据科学家想在 Jupyter 中基于受治理的客户数据开发流失模型原型，之后再分享一个小型 Streamlit 应用。哪个工具合适？" },
+      "q": {
+        "en": "A data scientist wants to prototype a churn model in Jupyter on governed customer data and later share a small Streamlit app. Which tool fits?",
+        "zh": "一位数据科学家想在 Jupyter 中基于受治理的客户数据开发流失模型原型，之后再分享一个小型 Streamlit 应用。哪个工具合适？"
+      },
       "options": [
-        { "en": "Code Workspaces", "zh": "Code Workspaces" },
-        { "en": "Pipeline Builder", "zh": "Pipeline Builder" },
-        { "en": "Workshop", "zh": "Workshop" },
-        { "en": "Data Connection", "zh": "Data Connection" }
+        {
+          "en": "Code Workspaces",
+          "zh": "Code Workspaces"
+        },
+        {
+          "en": "Pipeline Builder",
+          "zh": "Pipeline Builder"
+        },
+        {
+          "en": "Workshop",
+          "zh": "Workshop"
+        },
+        {
+          "en": "Data Connection",
+          "zh": "Data Connection"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Code Workspaces offers JupyterLab on governed data and can publish Streamlit apps and model assets. Pipeline Builder is for pipelines, Workshop for no-code operational apps, Data Connection for ingestion.", "zh": "Code Workspaces 提供基于受治理数据的 JupyterLab，并可发布 Streamlit 应用和模型资产。Pipeline Builder 用于数据管道，Workshop 用于无代码业务应用，Data Connection 用于数据接入。" }
+      "why": {
+        "en": "Code Workspaces offers JupyterLab on governed data and can publish Streamlit apps and model assets. Pipeline Builder is for pipelines, Workshop for no-code operational apps, Data Connection for ingestion.",
+        "zh": "Code Workspaces 提供基于受治理数据的 JupyterLab，并可发布 Streamlit 应用和模型资产。Pipeline Builder 用于数据管道，Workshop 用于无代码业务应用，Data Connection 用于数据接入。"
+      }
     },
     {
-      "q": { "en": "A team must reprocess five years of sensor data (billions of rows) every night. Their prototype lives in a Code Workspace. What should they do?", "zh": "某团队每晚需要重新处理五年的传感器数据（数十亿行）。他们的原型在一个 Code Workspace 中。应该怎么做？" },
+      "q": {
+        "en": "A team must reprocess five years of sensor data (billions of rows) every night. Their prototype lives in a Code Workspace. What should they do?",
+        "zh": "某团队每晚需要重新处理五年的传感器数据（数十亿行）。他们的原型在一个 Code Workspace 中。应该怎么做？"
+      },
       "options": [
-        { "en": "Increase the workspace memory and schedule the notebook", "zh": "增加工作区内存并定时运行笔记本" },
-        { "en": "Run it as a Shiny app", "zh": "把它作为 Shiny 应用运行" },
-        { "en": "Move it to Pipeline Builder or Code Repositories, which run on Spark", "zh": "迁移到运行在 Spark 上的 Pipeline Builder 或 Code Repositories" },
-        { "en": "Copy the data to a laptop for faster processing", "zh": "把数据复制到笔记本电脑上以加快处理" }
+        {
+          "en": "Increase the workspace memory and schedule the notebook",
+          "zh": "增加工作区内存并定时运行笔记本"
+        },
+        {
+          "en": "Run it as a Shiny app",
+          "zh": "把它作为 Shiny 应用运行"
+        },
+        {
+          "en": "Move it to Pipeline Builder or Code Repositories, which run on Spark",
+          "zh": "迁移到运行在 Spark 上的 Pipeline Builder 或 Code Repositories"
+        },
+        {
+          "en": "Copy the data to a laptop for faster processing",
+          "zh": "把数据复制到笔记本电脑上以加快处理"
+        }
       ],
       "answer": 2,
-      "why": { "en": "The docs recommend Pipeline Builder or Code Repositories for large-scale transformations because Code Workspaces is single-node. Shiny is for apps, and copying data out defeats governance.", "zh": "文档建议大规模转换使用 Pipeline Builder 或 Code Repositories，因为 Code Workspaces 是单节点的。Shiny 用于应用，而把数据复制出去会破坏治理。" }
+      "why": {
+        "en": "The docs recommend Pipeline Builder or Code Repositories for large-scale transformations because Code Workspaces is single-node. Shiny is for apps, and copying data out defeats governance.",
+        "zh": "文档建议大规模转换使用 Pipeline Builder 或 Code Repositories，因为 Code Workspaces 是单节点的。Shiny 用于应用，而把数据复制出去会破坏治理。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/code-workspaces/overview/",
   "sources": [
-    { "title": "Code Workspaces overview", "url": "https://www.palantir.com/docs/foundry/code-workspaces/overview/" },
-    { "title": "VS Code workspaces overview", "url": "https://www.palantir.com/docs/foundry/vs-code/overview/" }
+    {
+      "title": "Code Workspaces overview",
+      "url": "https://www.palantir.com/docs/foundry/code-workspaces/overview/"
+    },
+    {
+      "title": "Getting started with Code Workspaces",
+      "url": "https://www.palantir.com/docs/foundry/code-workspaces/getting-started/"
+    },
+    {
+      "title": "Interact with data in Code Workspaces",
+      "url": "https://www.palantir.com/docs/foundry/code-workspaces/data/"
+    },
+    {
+      "title": "Code viewer",
+      "url": "https://www.palantir.com/docs/foundry/code-workspaces/code-viewer/"
+    },
+    {
+      "title": "VS Code workspaces",
+      "url": "https://www.palantir.com/docs/foundry/vs-code/overview/"
+    }
+  ],
+  "layer": "devtools",
+  "hook": {
+    "en": "Code Workspaces = your notebook inside Foundry's vault",
+    "zh": "Code Workspaces = 放进 Foundry 保险库的笔记本"
+  },
+  "remember": [
+    {
+      "en": "Familiar IDEs, but Foundry permissions and markings follow every dataset you load.",
+      "zh": "IDE 还是熟悉的那些，但 Foundry 的权限和 marking 会跟着你加载的每个数据集走。"
+    },
+    {
+      "en": "One machine, not Spark: perfect for exploration and apps, wrong for huge pipelines.",
+      "zh": "一台机器而不是 Spark：适合探索和应用，不适合超大规模管道。"
+    },
+    {
+      "en": "Only committed code survives shutdown; publish results as transforms, models or apps.",
+      "zh": "只有已提交的代码能在关闭后保留；成果要发布为 transform、模型或应用。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Data scientists want Jupyter and RStudio, so they export CSVs to their laptops, install packages by hand and keep notebooks in personal folders. Security worries about copies of sensitive data on unmanaged machines. When a notebook finally produces something useful, an engineer has to rewrite it as a pipeline, and nobody can tell which version of the data the original result came from.",
+      "zh": "数据科学家想用 Jupyter 和 RStudio，于是把 CSV 导出到自己的笔记本电脑，手动安装依赖包，把 notebook 放在个人文件夹里。安全团队担心敏感数据的副本散落在无人管理的机器上。等某个 notebook 终于做出有价值的结果时，还得由工程师重写成数据管道，而且没人说得清最初的结果是基于哪个版本的数据。"
+    },
+    "after": {
+      "en": "The same people open JupyterLab or RStudio inside Foundry. Data is loaded by alias with its permissions and markings attached, never copied to a laptop, and code lives in a Git-backed repository with branches. When an analysis stabilises, it is published as a transform with lineage and a schedule, a tracked model, or a Dash, Streamlit or Shiny app, straight from the workspace.",
+      "zh": "同样这些人现在在 Foundry 内打开 JupyterLab 或 RStudio。数据通过别名加载，自带权限和 marking，绝不会复制到笔记本电脑上；代码存放在有分支的 Git 仓库中。分析一旦稳定，就可以直接从 workspace 发布为带血缘和调度的 transform、受跟踪的模型，或 Dash、Streamlit、Shiny 应用。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Launch a workspace and pick the IDE",
+        "zh": "启动 workspace 并选择 IDE"
+      },
+      "body": {
+        "en": "Open the Code Workspaces application, choose a folder in the project that holds your data, and pick the environment, as shown here: JupyterLab for Python notebooks, RStudio Workbench for R. (VS Code workspaces have their own chapter.) Name the backing code repository; for RStudio a license is usually selected automatically. Project Editors and Owners can change the workspace's settings; Viewers can launch it.",
+        "zh": "打开 Code Workspaces 应用，在存放数据的项目中选择一个文件夹，然后如图所示选择环境：Python notebook 选 JupyterLab，R 选 RStudio Workbench。（VS Code workspace 另有专门章节。）为后端代码仓库命名；RStudio 通常会自动选好许可证。项目的 Editor 和 Owner 可以修改 workspace 设置，Viewer 可以启动它。"
+      },
+      "image": "foundry/code-workspaces/launch-code-workspace-1.png",
+      "tip": {
+        "en": "Avoid your home folder as the location; it can restrict the workspace and its data to that one project.",
+        "zh": "不要把个人主文件夹当作位置，它可能把 workspace 及其数据限制在那一个项目里。"
+      }
+    },
+    {
+      "title": {
+        "en": "Size the machine and set auto-shutdown",
+        "zh": "确定机器规格并设置自动关闭"
+      },
+      "body": {
+        "en": "In the advanced settings shown here (also reachable later from the gear icon), set the auto-shutdown period and compute resources. The default shutdown after 30 minutes of inactivity saves money; the maximum is 6 hours. CPU and memory can scale up to what your project's resource queue allows, and larger profiles cost more. If your administrator allows it, attach network policies so code can call external APIs.",
+        "zh": "在图中的高级设置里（之后也可以通过齿轮图标进入）设置自动关闭时长和计算资源。默认闲置 30 分钟后自动关闭，能节省成本；最长可设为 6 小时。CPU 和内存最多可扩展到项目资源队列允许的上限，规格越大成本越高。如果管理员允许，还可以附加网络策略，让代码调用外部 API。"
+      },
+      "image": "foundry/code-workspaces/code-workspace-advanced-settings.png"
+    },
+    {
+      "title": {
+        "en": "Bring data in by alias",
+        "zh": "通过别名导入数据"
+      },
+      "body": {
+        "en": "Open the Data tab and choose **Add > Read data**, shown here, to register a dataset, restricted view, Iceberg table or virtual table, or **Upload data** for a file that is not in Foundry yet. Give each one an alias and pick a read strategy, such as a pandas DataFrame or Polars LazyFrame; Code Workspaces generates the snippet to load it. The workspace now carries that data's markings, and reads follow your current branch.",
+        "zh": "打开 Data 标签页，选择图中的 **Add > Read data**，注册数据集、restricted view、Iceberg 表或虚拟表；对于尚未进入 Foundry 的文件，选择 **Upload data**。为每个数据源起一个别名并选择读取方式，例如 pandas DataFrame 或 Polars LazyFrame，Code Workspaces 会生成加载它的代码片段。此后 workspace 就带上了这些数据的 marking，读取也会遵循你当前所在的分支。"
+      },
+      "image": "foundry/code-workspaces/add-data.png"
+    },
+    {
+      "title": {
+        "en": "Explore, install packages and ask the AIP agent",
+        "zh": "探索数据、安装依赖、询问 AIP 智能体"
+      },
+      "body": {
+        "en": "Now work as you normally would. Install packages from the Packages tab, with `maestro env conda install` or `maestro env pip install` in JupyterLab, or `renv::install()` in RStudio. If the data is too big for memory, push filters down before collecting rows. When AIP is enabled, the agent in the JupyterLab and RStudio sidebar can generate or explain code, analyse data and handle chores such as installing libraries.",
+        "zh": "接下来就像平时一样工作。在 Packages 标签页安装依赖包：JupyterLab 中使用 `maestro env conda install` 或 `maestro env pip install`，RStudio 中使用 `renv::install()`。如果数据大到内存装不下，先把筛选条件下推，再拉取数据行。启用 AIP 后，JupyterLab 和 RStudio 侧边栏里的智能体可以生成或解释代码、分析数据，并处理安装库之类的杂事。"
+      },
+      "tip": {
+        "en": "Installing directly with mamba or pip is deprecated; use the managed commands so environments can be restored.",
+        "zh": "直接用 mamba 或 pip 安装已被弃用；请使用受管命令，这样环境才能被恢复。"
+      }
+    },
+    {
+      "title": {
+        "en": "Commit, branch and propose changes",
+        "zh": "提交、开分支并发起合并"
+      },
+      "body": {
+        "en": "Others see your code only after you publish it. The Source control panel shown here lists unpublished changes; add a message and select **Sync changes**, which also runs CI checks. Use the branch selector to work on a branch: data reads and writes then follow that branch too. When the work is ready, select **Propose changes** to open a pull request into master.",
+        "zh": "只有发布之后，其他人才能看到你的代码。图中的 Source control 面板列出了未发布的修改；填写说明后选择 **Sync changes**，同时会运行 CI 检查。用分支选择器切换到某个分支工作，此后数据的读写也会跟随该分支。工作完成后，选择 **Propose changes**，发起合并到 master 的 pull request。"
+      },
+      "image": "foundry/code-workspaces/source-control.png"
+    },
+    {
+      "title": {
+        "en": "Publish a transform, model or app",
+        "zh": "发布 transform、模型或应用"
+      },
+      "body": {
+        "en": "Turn stable work into something the platform can run without you. Publish Python or R logic as a transform so it joins builds, schedules, lineage and health checks; create a model asset and track it in a modeling objective; or publish a Dash, Streamlit or Shiny application that other users can open. Publishing happens from the workspace itself, not from the underlying repository. If the job outgrows one machine, move it to Pipeline Builder or Code Repositories on Spark.",
+        "zh": "把稳定下来的工作变成平台可以在你不在时运行的东西。把 Python 或 R 逻辑发布为 transform，让它加入构建、调度、血缘和健康检查；创建模型资产并在 modeling objective 中跟踪；或者发布其他用户可以打开的 Dash、Streamlit 或 Shiny 应用。发布要在 workspace 内完成，而不是在底层仓库中。如果任务超出单台机器的能力，就迁移到运行在 Spark 上的 Pipeline Builder 或 Code Repositories。"
+      }
+    },
+    {
+      "title": {
+        "en": "Share and let others read the code",
+        "zh": "共享并让他人阅读代码"
+      },
+      "body": {
+        "en": "Use **Share** in the upper right to give colleagues access. Reviewers, auditors and managers often only need to read code, not run it: the code viewer shown here browses, searches and compares the committed state of the repository on any branch, tag or commit without starting a session. Finally, stop your workspace when you are done so it releases compute.",
+        "zh": "用右上角的 **Share** 把访问权限给同事。审阅者、审计人员和经理通常只需要阅读代码而不需要运行：图中的代码查看器可以在任意分支、标签或提交上浏览、搜索和比较仓库已提交的状态，无需启动会话。最后，工作结束后停止你的 workspace，释放计算资源。"
+      },
+      "image": "foundry/code-workspaces/code-viewer-browse.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "pipeline-builder",
+        "code-workspaces",
+        "modeling-objectives"
+      ],
+      "label": {
+        "en": "From clean data to a tracked model",
+        "zh": "从清洗后的数据到受跟踪的模型"
+      },
+      "why": {
+        "en": "Pipelines deliver clean datasets, the workspace explores and trains, and the model asset is tracked in a modeling objective.",
+        "zh": "管道提供清洗后的数据集，workspace 负责探索和训练，模型资产在 modeling objective 中跟踪。"
+      }
+    },
+    {
+      "apps": [
+        "code-workspaces",
+        "transforms"
+      ],
+      "label": {
+        "en": "Notebook to scheduled pipeline",
+        "zh": "从 notebook 到定时管道"
+      },
+      "why": {
+        "en": "Logic proven in a notebook is published as a transform and gains builds, schedules, lineage and health checks.",
+        "zh": "在 notebook 中验证过的逻辑发布为 transform，从而获得构建、调度、血缘和健康检查。"
+      }
+    },
+    {
+      "apps": [
+        "code-workspaces",
+        "code-repositories"
+      ],
+      "label": {
+        "en": "Graduate to production code",
+        "zh": "升级为生产代码"
+      },
+      "why": {
+        "en": "When data outgrows one machine or needs pull-request review, the logic moves to a Spark-backed repository.",
+        "zh": "当数据超出单机能力或需要 pull request 审查时，逻辑就迁移到基于 Spark 的代码仓库。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Interactive data science, statistics or a small app in Python or R",
+        "zh": "用 Python 或 R 做交互式数据科学、统计或小型应用"
+      },
+      "then": "code-workspaces",
+      "why": {
+        "en": "Familiar IDEs with Foundry governance and a path to transforms, models and apps.",
+        "zh": "熟悉的 IDE，加上 Foundry 的治理，以及通往 transform、模型和应用的路径。"
+      }
+    },
+    {
+      "if": {
+        "en": "Transformations over very large datasets",
+        "zh": "对超大数据集做转换"
+      },
+      "then": "pipeline-builder",
+      "why": {
+        "en": "It runs on Spark; a code workspace is a single node.",
+        "zh": "它运行在 Spark 上；code workspace 只有一个节点。"
+      }
+    },
+    {
+      "if": {
+        "en": "Production pipeline code with pull-request review, including Java or SQL",
+        "zh": "需要 pull request 审查的生产管道代码，包括 Java 或 SQL"
+      },
+      "then": "code-repositories",
+      "why": {
+        "en": "Code Repositories is the intended home for reviewed, Spark-scale transforms.",
+        "zh": "Code Repositories 才是经过审查的、Spark 规模 transform 的正式归宿。"
+      }
+    },
+    {
+      "if": {
+        "en": "Point-and-click analysis without code",
+        "zh": "无需代码的点选式分析"
+      },
+      "then": "contour",
+      "why": {
+        "en": "Contour gives analysts boards and charts with no environment to manage.",
+        "zh": "Contour 为分析师提供分析面板和图表，没有环境需要管理。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Everything that matters is committed and synced; nothing important lives only in a session.",
+      "zh": "所有重要内容都已提交并同步；没有重要东西只存在于某个会话中。"
+    },
+    {
+      "en": "Auto-shutdown is short and the compute profile is right-sized for the work.",
+      "zh": "自动关闭时间设得较短，计算规格与工作量匹配。"
+    },
+    {
+      "en": "External calls go through sources and approved network policies; no credentials are hard-coded.",
+      "zh": "外部调用通过 source 和获批的网络策略进行；没有硬编码的凭证。"
+    },
+    {
+      "en": "Workspace lineage and markings are checked before any output is published.",
+      "zh": "发布任何输出之前都检查过 workspace lineage 和 marking。"
+    },
+    {
+      "en": "Recurring logic runs as a published transform with a schedule and health checks, not as a notebook someone reruns.",
+      "zh": "周期性逻辑以发布的 transform 形式运行，带调度和健康检查，而不是靠人重跑 notebook。"
+    },
+    {
+      "en": "Each workspace serves one kind of task (analysis, app, transform or model), as the docs recommend.",
+      "zh": "按照文档建议，每个 workspace 只承担一类任务（分析、应用、transform 或模型）。"
+    }
   ]
 }

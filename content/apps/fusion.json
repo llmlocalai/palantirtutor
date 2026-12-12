@@ -5,10 +5,13 @@
   "category": "analytics",
   "status": "ga",
   "level": 2,
-  "audience": ["business", "analyst"],
+  "audience": [
+    "business",
+    "analyst"
+  ],
   "tagline": {
-    "en": "Foundry's spreadsheet: query datasets with lookups, use familiar cell formulas and dropdowns, and write results back to Foundry as datasets for downstream use.",
-    "zh": "Foundry 的电子表格：通过查找函数查询数据集，使用熟悉的单元格公式和下拉框，并把结果作为数据集写回 Foundry 供下游使用。"
+    "en": "Foundry's own spreadsheet: type formulas next to live Foundry data, collaborate in real time, and write a table back as a dataset, so the assumptions that used to live in emailed Excel files become governed platform data.",
+    "zh": "Foundry 自带的电子表格：在实时 Foundry 数据旁边写公式，多人实时协作，还能把表格写回为数据集，让过去躲在邮件附件 Excel 里的假设，变成受治理的平台数据。"
   },
   "analogy": {
     "en": "Fusion is Excel that lives inside the data warehouse instead of on your laptop. You still type formulas into cells and build dropdowns, but the cells can pull values straight from governed Foundry datasets, and when you are done the sheet can hand its table back to the platform instead of being emailed around. The analogy breaks at scale and governance: Fusion is for human-sized tables and inputs, not for billion-row processing, and it sits under Foundry permissions.",
@@ -19,16 +22,34 @@
     "zh": "Fusion 是一款**面向 Foundry 的电子表格应用**；应用参考文档称之为**双向**电子表格，因为数据既可以流入也可以流出。使用 Fusion，你可以：\n- 通过搜索和数据查找**查询 Foundry 数据集**\n- 使用函数库中的**单元格引用和电子表格函数**\n- 借助下拉框、锁定单元格和链接单元格构建**交互式表格**\n- **提交结果并把数据集写回** Foundry 供下游使用\n\n文档还涵盖了导入 XLS 文件、定义表格区域并把表格区域同步到数据集、演示视图、编辑历史、模板以及时间序列可视化等内容。\n\nFusion 的使用者是习惯用电子表格思考的业务人员和分析师：计划人员、财务团队，以及需要录入假设、核对清单或结合平台数据做假设分析（what-if）的运营人员。分析概览文档将其描述为把表格计算与 Ontology 及基于对象的查询结合在一起。\n\n文档中有一条重要指引：**如果你要向 Ontology 添加数据，请考虑使用 Action**，而不是从电子表格写出数据集，因为 Action 能为对象提供校验、权限控制和编辑历史。"
   },
   "how": {
-    "en": "1. **Create a Fusion sheet** in a Project, or import an existing XLS file.\n2. **Find and use data**: search for a Foundry dataset and pull values into cells with lookup functions, or index a dataset for faster lookups.\n3. **Calculate** with cell references, Boolean logic and functions from the function library, just like a desktop spreadsheet.\n4. **Make it interactive**: add dropdowns, lock cells that should not be edited, and link cells so one choice drives others.\n5. **Define a table region** for the rows you want to publish, then **sync it to a dataset**. Downstream pipelines, Contour or the Ontology can now use that dataset; re-sync when values change.\n6. **Review and present**: use edit history to see changes and presentation view to show the sheet cleanly.\n7. **Choose Actions for object edits**: if the goal is to change Ontology objects (for example, approve a budget line), use an Action-backed workflow in Workshop instead of a synced sheet.\n\nThink of Fusion as the place for human judgment in tabular form: assumptions, mappings, targets and small reference tables that do not exist in any source system.",
-    "zh": "1. 在某个 Project 中**新建 Fusion 表格**，或导入现有的 XLS 文件。\n2. **查找并使用数据**：搜索某个 Foundry 数据集，用查找函数把值拉进单元格；也可以为数据集建立索引以加快查找。\n3. 像使用桌面电子表格一样，用单元格引用、布尔逻辑和函数库中的函数进行**计算**。\n4. **让表格可交互**：添加下拉框，锁定不允许编辑的单元格，并链接单元格，让一个选择驱动其他单元格。\n5. 为需要发布的行**定义表格区域**，然后**将其同步到数据集**。下游的管道、Contour 或 Ontology 就能使用该数据集；数值变化时重新同步即可。\n6. **审阅与展示**：用编辑历史查看变更，用演示视图整洁地展示表格。\n7. **对象编辑请用 Action**：如果目标是修改 Ontology 对象（例如批准某个预算条目），请在 Workshop 中使用基于 Action 的工作流，而不是同步表格。\n\n可以把 Fusion 视为以表格形式承载人工判断的地方：假设、映射关系、目标值，以及任何源系统中都不存在的小型参考表。"
+    "en": "**A spreadsheet with Foundry types.** A Fusion sheet behaves like other spreadsheets: type anywhere, reference cells (=A1, =A1:A3, =Sheet2!A1:A3), fill down with the handle. Cells are typed: string, number, date, timestamp, boolean, array and null. One quirk catches everyone: strings use **single quotes** ('Fusion'), not double quotes. Decimals are right-aligned so you can spot them.\n\n**The function library is two languages in one.** It combines the Contour expression language with Fusion-specific spreadsheet functions; type = and a letter to get suggestions. The docs group formulas into validation, Boolean logic, performing Actions and visualizing time series.\n\n**Data flows both ways.** Cells can query Foundry datasets through search and data lookups, so a sheet starts from governed data rather than a pasted export. In the other direction, a sheet can submit results and **write back datasets** to Foundry for downstream pipelines and analyses.\n\n**Table regions give structure.** Turning a range into a table region enforces a strictly tabular shape with column headers you can reference by name. Appending a row grows the region and pushes content below it down. Sorting physically rearranges the rows; it is not a view you can switch off.\n\n**Collaboration and reuse.** Several users can edit at once and see each other's named cursors; a change becomes visible to others once it is submitted. Any sheet can be marked as a **template**: opening it creates a copy, and the master is edited through Actions > Edit template Fusion sheet.\n\n**Know the boundary.** For adding data to the Ontology, the docs recommend **Actions** rather than a spreadsheet, because Actions bring validation, permissions and edit history on objects.",
+    "zh": "**带有 Foundry 类型的电子表格。** Fusion 表格的使用方式和其他电子表格一样：随处输入、引用单元格（=A1、=A1:A3、=Sheet2!A1:A3）、拖动填充柄向下填充。单元格是有类型的：字符串、数字、日期、时间戳、布尔值、数组和空值。有一个特点几乎人人都会踩坑：字符串用**单引号**（'Fusion'），而不是双引号。小数靠右对齐，一眼就能分辨。\n\n**函数库是两种语言合一。** 它结合了 Contour 表达式语言和 Fusion 专属的电子表格函数；输入 = 再加一个字母即可获得提示。文档把公式分为校验、布尔逻辑、执行 Action 和时间序列可视化几类。\n\n**数据双向流动。** 单元格可以通过搜索和数据查找来查询 Foundry 数据集，因此表格从受治理的数据出发，而不是从粘贴进来的导出文件出发。反过来，表格也可以提交结果，把数据集**写回** Foundry，供下游管道和分析使用。\n\n**表格区域提供结构。** 把一个区域设为表格区域（table region），会强制它保持严格的表格形态，并可按名称引用列标题。追加一行时，区域会扩大，并把下方的内容往下推。排序会真正重新排列行的物理顺序，而不是一个可以关掉的视图。\n\n**协作与复用。** 多个用户可以同时编辑，并看到彼此带用户名的光标；修改提交之后才会对他人可见。任何表格都可以标记为**模板**：打开模板会生成一份副本，母版则通过 Actions > Edit template Fusion sheet 编辑。\n\n**认清边界。** 如果要向 Ontology 添加数据，文档建议使用 **Action** 而不是电子表格，因为 Action 能为对象提供校验、权限控制和修改历史。"
   },
   "features": [
-    { "en": "Query Foundry datasets with search and lookup functions", "zh": "通过搜索和查找函数查询 Foundry 数据集" },
-    { "en": "Familiar cell references, formulas and a spreadsheet function library", "zh": "熟悉的单元格引用、公式和电子表格函数库" },
-    { "en": "Dropdowns, locked cells and linked cells for interactive sheets", "zh": "下拉框、锁定单元格和链接单元格，打造交互式表格" },
-    { "en": "Sync a table region to a Foundry dataset for downstream use", "zh": "把表格区域同步为 Foundry 数据集，供下游使用" },
-    { "en": "Import XLS files and keep an edit history", "zh": "导入 XLS 文件，并保留编辑历史" },
-    { "en": "Presentation view and templates for repeatable sheets", "zh": "演示视图和模板，便于重复使用表格" }
+    {
+      "en": "Query Foundry datasets with search and lookup functions",
+      "zh": "通过搜索和查找函数查询 Foundry 数据集"
+    },
+    {
+      "en": "Familiar cell references, formulas and a spreadsheet function library",
+      "zh": "熟悉的单元格引用、公式和电子表格函数库"
+    },
+    {
+      "en": "Dropdowns, locked cells and linked cells for interactive sheets",
+      "zh": "下拉框、锁定单元格和链接单元格，打造交互式表格"
+    },
+    {
+      "en": "Sync a table region to a Foundry dataset for downstream use",
+      "zh": "把表格区域同步为 Foundry 数据集，供下游使用"
+    },
+    {
+      "en": "Import XLS files and keep an edit history",
+      "zh": "导入 XLS 文件，并保留编辑历史"
+    },
+    {
+      "en": "Presentation view and templates for repeatable sheets",
+      "zh": "演示视图和模板，便于重复使用表格"
+    }
   ],
   "useWhen": {
     "en": "Choose Fusion when users need a spreadsheet experience next to platform data: entering planning assumptions, maintaining a small mapping table, reconciling a list against a dataset, or building a what-if model whose output should become a dataset.",
@@ -39,11 +60,41 @@
     "zh": "如需在有校验和审计的前提下创建或编辑 Ontology 对象，请在 **workshop** 应用中使用 **action-types**。大规模表格分析请用 **contour**。对象和时间序列图表请用 **quiver**。叙事性报告请用 **notepad**。如果用户只是想在桌面 Excel 或 Power BI 中使用 Foundry 数据，请参考 **analytics-connectivity**。"
   },
   "related": [
-    { "id": "action-types", "why": { "en": "The docs recommend Actions when adding data to the Ontology.", "zh": "文档建议向 Ontology 添加数据时使用 Action。" } },
-    { "id": "contour", "why": { "en": "Analyze the synced dataset at scale.", "zh": "对同步出来的数据集进行大规模分析。" } },
-    { "id": "analytics-connectivity", "why": { "en": "Use desktop Excel with Foundry data via connectors instead.", "zh": "也可以通过连接器在桌面 Excel 中使用 Foundry 数据。" } },
-    { "id": "pipeline-builder", "why": { "en": "Pipelines can consume datasets written back from Fusion.", "zh": "管道可以使用从 Fusion 写回的数据集。" } },
-    { "id": "workshop", "why": { "en": "Build governed input forms on objects instead of free-form sheets.", "zh": "在对象上构建受治理的录入表单，而不是自由格式的表格。" } }
+    {
+      "id": "action-types",
+      "why": {
+        "en": "The docs recommend Actions when adding data to the Ontology.",
+        "zh": "文档建议向 Ontology 添加数据时使用 Action。"
+      }
+    },
+    {
+      "id": "contour",
+      "why": {
+        "en": "Analyze the synced dataset at scale.",
+        "zh": "对同步出来的数据集进行大规模分析。"
+      }
+    },
+    {
+      "id": "analytics-connectivity",
+      "why": {
+        "en": "Use desktop Excel with Foundry data via connectors instead.",
+        "zh": "也可以通过连接器在桌面 Excel 中使用 Foundry 数据。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Pipelines can consume datasets written back from Fusion.",
+        "zh": "管道可以使用从 Fusion 写回的数据集。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Build governed input forms on objects instead of free-form sheets.",
+        "zh": "在对象上构建受治理的录入表单，而不是自由格式的表格。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,79 +107,531 @@
     }
   },
   "example": {
-    "title": { "en": "Prairie Gold Co-op sets harvest price assumptions", "zh": "Prairie Gold Co-op 设定收获季价格假设" },
+    "title": {
+      "en": "Prairie Gold Co-op sets harvest price assumptions",
+      "zh": "Prairie Gold Co-op 设定收获季价格假设"
+    },
     "story": {
       "en": "**Prairie Gold Co-op**, a grain cooperative, forecasts member payouts in a Foundry pipeline, but the price assumptions per crop and month were living in an emailed Excel file. Planner Gwen builds a Fusion sheet that looks up last season's actual prices from a Foundry dataset, then adds columns for her assumed prices with dropdowns for scenario (low, base, high). Formulas show the variance against last year.\n\nShe defines the assumption block as a table region and **syncs it to a dataset**. The forecasting pipeline now reads that dataset directly, and lineage shows exactly which sheet the numbers came from. When the board later asks to approve a payout per member, the team uses a Workshop Action instead, because those are edits to Member objects.",
       "zh": "**Prairie Gold Co-op** 是一家谷物合作社，用 Foundry 管道预测社员的分红，但各作物、各月份的价格假设却放在一个靠邮件流转的 Excel 文件里。计划员 Gwen 制作了一张 Fusion 表格：从 Foundry 数据集中查找上一季的实际价格，再添加几列自己设定的假设价格，并用下拉框选择情景（低、基准、高）。公式会显示与去年的差异。\n\n她把这块假设区域定义为表格区域，并**同步到数据集**。预测管道现在直接读取该数据集，血缘关系也清楚地显示数字来自哪张表格。后来理事会要求逐个批准社员的分红时，团队改用了 Workshop 中的 Action，因为那属于对 Member 对象的编辑。"
     }
   },
   "pitfalls": [
-    { "en": "Using a synced Fusion sheet to edit operational records that should be Ontology objects. Fix: the docs recommend Actions for adding data to the Ontology.", "zh": "用同步的 Fusion 表格编辑本应属于 Ontology 对象的运营记录。解决办法：文档建议向 Ontology 添加数据时使用 Action。" },
-    { "en": "Forgetting to re-sync after editing, so downstream sees stale values. Fix: re-sync the table region and check the dataset's latest version.", "zh": "编辑后忘记重新同步，导致下游看到的是旧值。解决办法：重新同步表格区域，并检查数据集的最新版本。" },
-    { "en": "Rebuilding heavy analysis in cells. Fix: do large-scale joins and aggregations in Contour or a pipeline and look up the results.", "zh": "在单元格里重建繁重的分析。解决办法：在 Contour 或管道中完成大规模关联和聚合，再查找其结果。" }
+    {
+      "en": "Using a synced Fusion sheet to edit operational records that should be Ontology objects. Fix: the docs recommend Actions for adding data to the Ontology.",
+      "zh": "用同步的 Fusion 表格编辑本应属于 Ontology 对象的运营记录。解决办法：文档建议向 Ontology 添加数据时使用 Action。"
+    },
+    {
+      "en": "Forgetting to re-sync after editing, so downstream sees stale values. Fix: re-sync the table region and check the dataset's latest version.",
+      "zh": "编辑后忘记重新同步，导致下游看到的是旧值。解决办法：重新同步表格区域，并检查数据集的最新版本。"
+    },
+    {
+      "en": "Rebuilding heavy analysis in cells. Fix: do large-scale joins and aggregations in Contour or a pipeline and look up the results.",
+      "zh": "在单元格里重建繁重的分析。解决办法：在 Contour 或管道中完成大规模关联和聚合，再查找其结果。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Fusion as a two-way spreadsheet", "zh": "作为双向电子表格的 Fusion" },
-    "caption": { "en": "Look up governed data, add human inputs, write back a dataset.", "zh": "查找受治理的数据，补充人工输入，写回数据集。" },
+    "title": {
+      "en": "Fusion as a two-way spreadsheet",
+      "zh": "作为双向电子表格的 Fusion"
+    },
+    "caption": {
+      "en": "Look up governed data, add human inputs, write back a dataset.",
+      "zh": "查找受治理的数据，补充人工输入，写回数据集。"
+    },
     "nodes": [
-      { "id": "ds", "label": { "en": "Foundry datasets", "zh": "Foundry 数据集" }, "x": 140, "y": 300, "kind": "data" },
-      { "id": "fu", "label": { "en": "Fusion sheet", "zh": "Fusion 表格" }, "x": 400, "y": 300, "kind": "app", "app": "fusion" },
-      { "id": "user", "label": { "en": "Planner inputs", "zh": "计划员输入" }, "x": 400, "y": 120, "kind": "user" },
-      { "id": "out", "label": { "en": "Synced dataset", "zh": "同步的数据集" }, "x": 660, "y": 300, "kind": "data" },
-      { "id": "pb", "label": { "en": "Pipelines / Contour", "zh": "管道 / Contour" }, "x": 880, "y": 300, "kind": "app", "app": "pipeline-builder" },
-      { "id": "act", "label": { "en": "Object edits: use Actions", "zh": "对象编辑：用 Action" }, "x": 660, "y": 480, "kind": "decision", "app": "action-types" }
+      {
+        "id": "ds",
+        "label": {
+          "en": "Foundry datasets",
+          "zh": "Foundry 数据集"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "fu",
+        "label": {
+          "en": "Fusion sheet",
+          "zh": "Fusion 表格"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "app",
+        "app": "fusion"
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Planner inputs",
+          "zh": "计划员输入"
+        },
+        "x": 400,
+        "y": 120,
+        "kind": "user"
+      },
+      {
+        "id": "out",
+        "label": {
+          "en": "Synced dataset",
+          "zh": "同步的数据集"
+        },
+        "x": 660,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "pb",
+        "label": {
+          "en": "Pipelines / Contour",
+          "zh": "管道 / Contour"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "app",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Object edits: use Actions",
+          "zh": "对象编辑：用 Action"
+        },
+        "x": 660,
+        "y": 480,
+        "kind": "decision",
+        "app": "action-types"
+      }
     ],
     "edges": [
-      { "from": "ds", "to": "fu", "label": { "en": "lookup", "zh": "查找" } },
-      { "from": "user", "to": "fu", "label": { "en": "assumptions", "zh": "假设" } },
-      { "from": "fu", "to": "out", "label": { "en": "sync table region", "zh": "同步表格区域" } },
-      { "from": "out", "to": "pb" },
-      { "from": "fu", "to": "act", "dashed": true, "label": { "en": "if editing objects", "zh": "若编辑对象" } }
+      {
+        "from": "ds",
+        "to": "fu",
+        "label": {
+          "en": "lookup",
+          "zh": "查找"
+        }
+      },
+      {
+        "from": "user",
+        "to": "fu",
+        "label": {
+          "en": "assumptions",
+          "zh": "假设"
+        }
+      },
+      {
+        "from": "fu",
+        "to": "out",
+        "label": {
+          "en": "sync table region",
+          "zh": "同步表格区域"
+        }
+      },
+      {
+        "from": "out",
+        "to": "pb"
+      },
+      {
+        "from": "fu",
+        "to": "act",
+        "dashed": true,
+        "label": {
+          "en": "if editing objects",
+          "zh": "若编辑对象"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["ds", "fu"], "text": { "en": "Pull governed values into cells with lookups.", "zh": "用查找函数把受治理的数值拉进单元格。" } },
-      { "nodes": ["user"], "text": { "en": "Add human judgment: assumptions, mappings, targets.", "zh": "补充人工判断：假设、映射、目标值。" } },
-      { "nodes": ["out", "pb"], "text": { "en": "Sync a table region to a dataset that downstream tools use.", "zh": "把表格区域同步为下游工具使用的数据集。" } },
-      { "nodes": ["act"], "text": { "en": "For Ontology object changes, switch to Actions.", "zh": "若要修改 Ontology 对象，改用 Action。" } }
+      {
+        "nodes": [
+          "ds",
+          "fu"
+        ],
+        "text": {
+          "en": "Pull governed values into cells with lookups.",
+          "zh": "用查找函数把受治理的数值拉进单元格。"
+        }
+      },
+      {
+        "nodes": [
+          "user"
+        ],
+        "text": {
+          "en": "Add human judgment: assumptions, mappings, targets.",
+          "zh": "补充人工判断：假设、映射、目标值。"
+        }
+      },
+      {
+        "nodes": [
+          "out",
+          "pb"
+        ],
+        "text": {
+          "en": "Sync a table region to a dataset that downstream tools use.",
+          "zh": "把表格区域同步为下游工具使用的数据集。"
+        }
+      },
+      {
+        "nodes": [
+          "act"
+        ],
+        "text": {
+          "en": "For Ontology object changes, switch to Actions.",
+          "zh": "若要修改 Ontology 对象，改用 Action。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/fusion/presentation_preview.png", "caption": { "en": "A Fusion spreadsheet in presentation view: a country filter drives a summary and a conditionally formatted table of plants.", "zh": "演示视图中的 Fusion 电子表格：国家筛选器驱动汇总值和带条件格式的电站表格。" } },
-    { "src": "foundry/fusion/table.png", "caption": { "en": "Defining a table region over a cell range, which lets Fusion sync spreadsheet data to and from Foundry datasets.", "zh": "在单元格区域上定义表格区域，使 Fusion 能与 Foundry 数据集双向同步数据。" } },
-    { "src": "foundry/fusion/templates.png", "caption": { "en": "The Document toolbar with template settings, used to turn a spreadsheet into a reusable template for others.", "zh": "带模板设置的 Document 工具栏，可把电子表格变成供他人复用的模板。" } }
+    {
+      "src": "foundry/fusion/collab.png",
+      "caption": {
+        "en": "Two users editing the same Fusion sheet at once, each cursor labelled with its user's name.",
+        "zh": "两位用户同时编辑同一个 Fusion 表格，每个光标都标有对应的用户名。"
+      }
+    },
+    {
+      "src": "foundry/fusion/table.png",
+      "caption": {
+        "en": "A cell range turned into a table region with named column headers, ready to be written back as a dataset.",
+        "zh": "一个被设为表格区域的单元格范围，带有命名的列标题，可以写回为数据集。"
+      }
+    },
+    {
+      "src": "foundry/fusion/templates.png",
+      "caption": {
+        "en": "The Document tab of the toolbar, where any sheet can be converted into a template.",
+        "zh": "工具栏中的 Document 标签页，任何表格都可以在这里转换为模板。"
+      }
+    },
+    {
+      "src": "foundry/fusion/presentation_preview.png",
+      "caption": {
+        "en": "A sheet in presentation view with the grid hidden: a country filter drives a summary and a conditionally formatted table of plants.",
+        "zh": "隐藏网格后的演示视图：一个国家筛选器驱动着摘要和一张带条件格式的电厂表格。"
+      }
+    }
   ],
   "cards": [
-    { "id": "fusion-c1", "front": { "en": "What is Fusion?", "zh": "Fusion 是什么？" }, "back": { "en": "Foundry's bidirectional spreadsheet: look up datasets, use formulas and dropdowns, write results back as datasets.", "zh": "Foundry 的双向电子表格：查找数据集、使用公式和下拉框、把结果作为数据集写回。" } },
-    { "id": "fusion-c2", "front": { "en": "Adding data to the Ontology from a spreadsheet: what do the docs recommend?", "zh": "从电子表格向 Ontology 添加数据，文档有何建议？" }, "back": { "en": "Consider using Actions instead.", "zh": "考虑改用 Action。" } }
+    {
+      "id": "fusion-c1",
+      "front": {
+        "en": "What is Fusion?",
+        "zh": "Fusion 是什么？"
+      },
+      "back": {
+        "en": "Foundry's bidirectional spreadsheet: look up datasets, use formulas and dropdowns, write results back as datasets.",
+        "zh": "Foundry 的双向电子表格：查找数据集、使用公式和下拉框、把结果作为数据集写回。"
+      }
+    },
+    {
+      "id": "fusion-c2",
+      "front": {
+        "en": "Adding data to the Ontology from a spreadsheet: what do the docs recommend?",
+        "zh": "从电子表格向 Ontology 添加数据，文档有何建议？"
+      },
+      "back": {
+        "en": "Consider using Actions instead.",
+        "zh": "考虑改用 Action。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A budget office wants staff to enter next year's assumptions in a familiar grid, with values looked up from a Foundry dataset, and to publish the result as a dataset for a forecasting pipeline. Which app fits?", "zh": "某预算办公室希望员工在熟悉的表格界面中录入明年的假设，数值可从 Foundry 数据集中查找，并把结果发布为数据集供预测管道使用。哪个应用合适？" },
+      "q": {
+        "en": "A budget office wants staff to enter next year's assumptions in a familiar grid, with values looked up from a Foundry dataset, and to publish the result as a dataset for a forecasting pipeline. Which app fits?",
+        "zh": "某预算办公室希望员工在熟悉的表格界面中录入明年的假设，数值可从 Foundry 数据集中查找，并把结果发布为数据集供预测管道使用。哪个应用合适？"
+      },
       "options": [
-        { "en": "Notepad", "zh": "Notepad" },
-        { "en": "Quiver", "zh": "Quiver" },
-        { "en": "Reports", "zh": "Reports" },
-        { "en": "Fusion", "zh": "Fusion" }
+        {
+          "en": "Notepad",
+          "zh": "Notepad"
+        },
+        {
+          "en": "Quiver",
+          "zh": "Quiver"
+        },
+        {
+          "en": "Reports",
+          "zh": "Reports"
+        },
+        {
+          "en": "Fusion",
+          "zh": "Fusion"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Fusion queries datasets via lookups, supports formulas and dropdowns, and writes back datasets. Notepad is a document editor, Quiver is for object analysis, and Reports is sunset.", "zh": "Fusion 可通过查找函数查询数据集，支持公式和下拉框，并能写回数据集。Notepad 是文档编辑器，Quiver 用于对象分析，Reports 已进入 sunset 阶段。" }
+      "why": {
+        "en": "Fusion queries datasets via lookups, supports formulas and dropdowns, and writes back datasets. Notepad is a document editor, Quiver is for object analysis, and Reports is sunset.",
+        "zh": "Fusion 可通过查找函数查询数据集，支持公式和下拉框，并能写回数据集。Notepad 是文档编辑器，Quiver 用于对象分析，Reports 已进入 sunset 阶段。"
+      }
     },
     {
-      "q": { "en": "The same office now wants managers to approve or reject individual Budget Line objects, with validation and a record of who changed what. What should they use?", "zh": "该办公室现在希望经理能逐条批准或驳回 Budget Line 对象，并带有校验以及“谁改了什么”的记录。应该使用什么？" },
+      "q": {
+        "en": "The same office now wants managers to approve or reject individual Budget Line objects, with validation and a record of who changed what. What should they use?",
+        "zh": "该办公室现在希望经理能逐条批准或驳回 Budget Line 对象，并带有校验以及“谁改了什么”的记录。应该使用什么？"
+      },
       "options": [
-        { "en": "An Action, for example from a Workshop app", "zh": "Action，例如从 Workshop 应用中触发" },
-        { "en": "A Fusion sheet synced to the Budget Line dataset every hour", "zh": "每小时同步到 Budget Line 数据集的 Fusion 表格" },
-        { "en": "A Notepad template with a conditional section", "zh": "带条件区块的 Notepad 模板" },
-        { "en": "A Contour dashboard with a parameter", "zh": "带参数的 Contour 仪表盘" }
+        {
+          "en": "An Action, for example from a Workshop app",
+          "zh": "Action，例如从 Workshop 应用中触发"
+        },
+        {
+          "en": "A Fusion sheet synced to the Budget Line dataset every hour",
+          "zh": "每小时同步到 Budget Line 数据集的 Fusion 表格"
+        },
+        {
+          "en": "A Notepad template with a conditional section",
+          "zh": "带条件区块的 Notepad 模板"
+        },
+        {
+          "en": "A Contour dashboard with a parameter",
+          "zh": "带参数的 Contour 仪表盘"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Edits to Ontology objects belong in Actions, which the Fusion docs explicitly recommend for adding data to the Ontology.", "zh": "对 Ontology 对象的编辑应通过 Action 进行，Fusion 文档也明确建议向 Ontology 添加数据时使用 Action。" }
+      "why": {
+        "en": "Edits to Ontology objects belong in Actions, which the Fusion docs explicitly recommend for adding data to the Ontology.",
+        "zh": "对 Ontology 对象的编辑应通过 Action 进行，Fusion 文档也明确建议向 Ontology 添加数据时使用 Action。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/fusion/overview/",
   "sources": [
-    { "title": "Fusion overview", "url": "https://www.palantir.com/docs/foundry/fusion/overview/" },
-    { "title": "Analytics overview", "url": "https://www.palantir.com/docs/foundry/analytics/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Fusion overview",
+      "url": "https://www.palantir.com/docs/foundry/fusion/overview/"
+    },
+    {
+      "title": "Analytics overview",
+      "url": "https://www.palantir.com/docs/foundry/analytics/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Fusion sheets",
+      "url": "https://www.palantir.com/docs/foundry/fusion/sheets-overview/"
+    },
+    {
+      "title": "Create and use table regions",
+      "url": "https://www.palantir.com/docs/foundry/fusion/create-use-table-regions/"
+    },
+    {
+      "title": "Create templates",
+      "url": "https://www.palantir.com/docs/foundry/fusion/create-templates/"
+    },
+    {
+      "title": "Presentation view",
+      "url": "https://www.palantir.com/docs/foundry/fusion/presentation-view/"
+    }
+  ],
+  "layer": "analytics",
+  "hook": {
+    "en": "Fusion = a spreadsheet that writes back to Foundry",
+    "zh": "Fusion = 能写回 Foundry 的电子表格"
+  },
+  "remember": [
+    {
+      "en": "Cells can look up Foundry datasets, and a table region can be written back as a dataset.",
+      "zh": "单元格可以查找 Foundry 数据集，表格区域可以写回为数据集。"
+    },
+    {
+      "en": "Changing Ontology objects? Use an Action, not a synced spreadsheet.",
+      "zh": "要修改 Ontology 对象？用 Action，而不是同步的电子表格。"
+    },
+    {
+      "en": "Strings take single quotes, and sorting permanently rearranges the rows.",
+      "zh": "字符串用单引号，排序会永久改变行的顺序。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A co-op's payout forecast runs in a Foundry pipeline, but the price assumptions per crop and month live in an Excel file a planner emails around. Every month someone pastes the latest version into an upload, two versions disagree, and when the board asks where a number came from, the answer is \"probably Gwen's file from March\".",
+      "zh": "一家合作社的分红预测在 Foundry 管道中运行，但每种作物每个月的价格假设却放在一位计划员通过邮件传来传去的 Excel 文件里。每个月都有人把最新版本粘贴进去上传，两个版本对不上；当董事会问某个数字从何而来，答案是「大概是 Gwen 三月份那个文件」。"
+    },
+    "after": {
+      "en": "Gwen builds a Fusion sheet that looks up last season's actual prices from a Foundry dataset, adds her assumptions with formulas for the variance, and writes the assumption table back as a dataset. The pipeline reads that dataset directly, colleagues edit the same sheet at the same time, and lineage shows exactly which sheet every number came from.",
+      "zh": "Gwen 建了一个 Fusion 表格：从 Foundry 数据集中查找上一季的实际价格，在旁边填上她的假设并用公式计算差异，再把假设表写回为数据集。管道直接读取这个数据集，同事们可以同时编辑同一张表，血缘关系清楚地显示每个数字来自哪张表格。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Create a sheet and learn its two quirks",
+        "zh": "创建表格，并记住它的两个特点"
+      },
+      "body": {
+        "en": "Create a Fusion spreadsheet in a project, or import an existing XLS file. It looks and behaves like the spreadsheets you know, with two differences worth learning on day one: strings are written in single quotes ('North'), and the function library mixes Contour expressions with Fusion spreadsheet functions. Type = and a letter to see suggestions; the Keyboard Shortcuts button on the Document tab lists the familiar shortcuts.",
+        "zh": "在项目中新建一个 Fusion 电子表格，或导入现有的 XLS 文件。它的外观和用法与你熟悉的电子表格相同，但有两点值得第一天就记住：字符串用单引号书写（'North'）；函数库混合了 Contour 表达式和 Fusion 电子表格函数。输入 = 和一个字母即可看到提示；Document 标签页上的 Keyboard Shortcuts 按钮列出了常用快捷键。"
+      }
+    },
+    {
+      "title": {
+        "en": "Pull governed data into the cells",
+        "zh": "把受治理的数据拉进单元格"
+      },
+      "body": {
+        "en": "Instead of pasting an export, query Foundry datasets with search and data lookups so the sheet starts from the same numbers everyone else uses. Put looked-up reference values (last season's prices, the list of plants) in one area and your own inputs next to them, then calculate with cell references, Boolean logic and functions. Add dropdowns and linked cells where users should choose rather than type.",
+        "zh": "不要粘贴导出文件，而是通过搜索和数据查找来查询 Foundry 数据集，让表格从所有人共用的同一组数字出发。把查到的参考值（上一季价格、电厂清单）放在一个区域，把你自己的输入放在旁边，然后用单元格引用、布尔逻辑和函数进行计算。在需要用户选择而非手输的地方，加上下拉框和联动单元格。"
+      },
+      "tip": {
+        "en": "Do heavy joins and aggregations in a pipeline or Contour and look up the result; a sheet is for human-sized tables.",
+        "zh": "繁重的关联和聚合放到管道或 Contour 中完成，再查找结果；电子表格适合人能看得过来的表格。"
+      }
+    },
+    {
+      "title": {
+        "en": "Work on it together, live",
+        "zh": "一起实时编辑"
+      },
+      "body": {
+        "en": "Share the sheet with colleagues in the project. As shown here, several people can edit at once and see each other's cursors labelled with their names. A change appears for others when it is submitted, for example with Enter, so half-typed values never leak. Agree who owns which block of inputs, and use edit history to see who changed what.",
+        "zh": "在项目中与同事共享表格。如图所示，多人可以同时编辑，并看到彼此标有名字的光标。修改在提交后（例如按下 Enter）才会对他人可见，所以输入到一半的值不会被别人看到。约定好谁负责哪一块输入，并利用修改历史查看谁改了什么。"
+      },
+      "image": "foundry/fusion/collab.png"
+    },
+    {
+      "title": {
+        "en": "Make the output a table region and write it back",
+        "zh": "把输出设为表格区域并写回"
+      },
+      "body": {
+        "en": "Select the block other systems should consume and turn it into a **table region**, as shown: a strict tabular shape with named column headers you can reference by name. Appending a row grows the region. Then write the region back to Foundry as a dataset so pipelines, Contour or other tools can read it with lineage. Remember that sorting a region physically reorders its rows.",
+        "zh": "选中需要被其他系统使用的区块，把它设为**表格区域**，如图所示：它具有严格的表格形态和可按名称引用的列标题。追加一行，区域就会扩大。然后把该区域作为数据集写回 Foundry，让管道、Contour 或其他工具带着血缘关系读取它。记住，对区域排序会真正改变行的物理顺序。"
+      },
+      "image": "foundry/fusion/table.png",
+      "tip": {
+        "en": "Give the table region clear column names before writing it back; they become the dataset's columns that downstream code depends on.",
+        "zh": "写回之前先为表格区域起好清晰的列名；它们会成为下游代码所依赖的数据集列。"
+      }
+    },
+    {
+      "title": {
+        "en": "Turn a good sheet into a template",
+        "zh": "把好用的表格变成模板"
+      },
+      "body": {
+        "en": "If every region or month needs the same sheet, open the **Document** tab of the toolbar shown here and convert the sheet into a template. Opening a template now creates a copy in a location the user chooses, so the master stays clean. To change the master, right-click it and select **Actions > Edit template Fusion sheet**. Links can even create a copy with specific cell values pre-filled.",
+        "zh": "如果每个区域或每个月都需要同样的表格，就打开图中工具栏的 **Document** 标签页，把表格转换为模板。此后打开模板会在用户选择的位置生成一份副本，母版保持干净。要修改母版，右键点击它并选择 **Actions > Edit template Fusion sheet**。链接甚至可以在创建副本时预先填好特定单元格的值。"
+      },
+      "image": "foundry/fusion/templates.png"
+    },
+    {
+      "title": {
+        "en": "Present it to a wide audience",
+        "zh": "向更多人展示"
+      },
+      "body": {
+        "en": "For readers rather than editors, switch to **presentation view** from the toolbar dropdown and hide the grid. The result, shown here, reads like a small app: a country filter at the top drives a summary and a conditionally formatted table of plants. You can make presentation view the default viewing experience in settings, so most people never see raw cells.",
+        "zh": "面向读者而非编辑者时，从工具栏下拉菜单切换到**演示视图（presentation view）**并隐藏网格。图中的效果读起来就像一个小应用：顶部的国家筛选器驱动着摘要和一张带条件格式的电厂表格。你可以在设置中把演示视图设为默认查看方式，这样大多数人根本看不到原始单元格。"
+      },
+      "image": "foundry/fusion/presentation_preview.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "fusion",
+        "pipeline-builder"
+      ],
+      "label": {
+        "en": "Human assumptions into the pipeline",
+        "zh": "把人的假设送进管道"
+      },
+      "why": {
+        "en": "Planners maintain assumptions in a sheet, the table region is written back as a dataset, and the pipeline reads it with full lineage.",
+        "zh": "计划员在表格中维护假设，表格区域被写回为数据集，管道带着完整血缘关系读取它。"
+      }
+    },
+    {
+      "apps": [
+        "pipeline-builder",
+        "fusion"
+      ],
+      "label": {
+        "en": "Curated numbers, spreadsheet thinking",
+        "zh": "精选的数字，表格式的思考"
+      },
+      "why": {
+        "en": "A pipeline publishes a curated dataset, and Fusion sheets look up from it so every what-if starts from the same governed figures.",
+        "zh": "管道发布一个精选数据集，Fusion 表格从中查找数据，让每一次假设分析都从同一组受治理的数字出发。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Planners need a spreadsheet next to platform data and their inputs must become a dataset",
+        "zh": "计划员需要一个紧挨平台数据的电子表格，而且他们的输入必须成为数据集"
+      },
+      "then": "fusion",
+      "why": {
+        "en": "Familiar cells and formulas, live lookups and writeback to Foundry in one place.",
+        "zh": "熟悉的单元格和公式、实时查找、写回 Foundry，集于一处。"
+      }
+    },
+    {
+      "if": {
+        "en": "Users must create or change Ontology objects with validation and audit",
+        "zh": "用户需要带校验和审计地创建或修改 Ontology 对象"
+      },
+      "then": "action-types",
+      "why": {
+        "en": "The docs recommend Actions for adding data to the Ontology, usually from a Workshop app.",
+        "zh": "文档建议用 Action 向 Ontology 添加数据，通常在 Workshop 应用中进行。"
+      }
+    },
+    {
+      "if": {
+        "en": "Analysis over millions of rows with joins and aggregations",
+        "zh": "对数百万行数据进行关联和聚合分析"
+      },
+      "then": "contour",
+      "why": {
+        "en": "Contour is built for large tabular analysis; Fusion is for human-sized tables.",
+        "zh": "Contour 专为大规模表格分析而设计；Fusion 适合人能看得过来的表格。"
+      }
+    },
+    {
+      "if": {
+        "en": "People simply want Foundry data inside desktop Excel or Power BI",
+        "zh": "用户只是想在桌面版 Excel 或 Power BI 里使用 Foundry 数据"
+      },
+      "then": "analytics-connectivity",
+      "why": {
+        "en": "Connectors let existing tools read Foundry data without a new spreadsheet in the platform.",
+        "zh": "连接器让现有工具直接读取 Foundry 数据，无需在平台中新建电子表格。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every written-back table region has clear column names, an owner, and documented downstream consumers.",
+      "zh": "每个写回的表格区域都有清晰的列名、负责人，并记录了下游使用方。"
+    },
+    {
+      "en": "The team re-syncs after edits and downstream checks catch stale or missing values.",
+      "zh": "团队在编辑后重新同步，下游检查能发现过期或缺失的值。"
+    },
+    {
+      "en": "Edits to Ontology objects go through Actions, never through a synced sheet.",
+      "zh": "对 Ontology 对象的修改一律通过 Action，绝不通过同步的表格。"
+    },
+    {
+      "en": "Sheets live in a project with the right permissions, and recurring sheets are templates with a controlled master.",
+      "zh": "表格保存在权限正确的项目中，反复使用的表格做成模板，并管控好母版。"
+    },
+    {
+      "en": "Heavy calculation happens in pipelines or Contour; the sheet looks up results instead of recomputing them.",
+      "zh": "繁重的计算在管道或 Contour 中完成；表格查找结果，而不是重复计算。"
+    },
+    {
+      "en": "Sheets for broad audiences open in presentation view with the grid hidden.",
+      "zh": "面向广泛读者的表格默认以隐藏网格的演示视图打开。"
+    }
   ]
 }

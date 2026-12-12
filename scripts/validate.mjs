@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const C = (...p) => path.join(root, 'content', ...p);
 const SHOTS = path.join(root, 'references', 'screenshots', 'docs');
-const filter = process.argv[2] || '';
+const filter = process.argv.slice(2).find((a) => !a.startsWith('-')) || '';
 const errors = [];
 const warns = [];
 const err = (f, m) => errors.push(`${f}: ${m}`);
@@ -66,6 +66,7 @@ function images(f, a) {
   (a || []).forEach((im, i) => {
     if (!im.src) return err(f, `images[${i}] no src`);
     if (!fs.existsSync(path.join(SHOTS, im.src))) err(f, `images[${i}] missing file references/screenshots/docs/${im.src}`);
+    else if (fs.statSync(path.join(SHOTS, im.src)).size > 4 * 1048576) err(f, `images[${i}] over 4 MB: ${im.src}`);
     bi(f, `images[${i}].caption`, im.caption);
   });
 }
@@ -94,17 +95,34 @@ for (const fn of files(C('apps'))) {
   cards(f, 'cards', A.cards, 2);
   checks(f, 'checks', A.checks, 2);
   sources(f, 'sources', A.sources);
+  // Chapter v2 (CONTENT-SPEC 1b). Missing v2 fields are warnings until every app is migrated, malformed ones are errors.
+  const LAYERS = ['foundation', 'connect', 'transform', 'ontology', 'logic', 'apps', 'analytics', 'models', 'ai', 'devtools', 'govern', 'ship'];
+  if (A.layer === undefined) warn(f, 'v2: no layer'); else if (!LAYERS.includes(A.layer)) err(f, `bad layer ${A.layer}`);
+  if (A.hook !== undefined) bi(f, 'hook', A.hook); else warn(f, 'v2: no hook');
+  if (A.remember !== undefined) biList(f, 'remember', A.remember, 3);
+  if (A.problem !== undefined) { bi(f, 'problem.before', A.problem.before); bi(f, 'problem.after', A.problem.after); }
+  if (A.walkthrough !== undefined) {
+    if (A.walkthrough.length < 4) err(f, 'walkthrough needs 4+ steps');
+    const imgs = new Set((A.images || []).map((x) => x.src)); const used = new Set();
+    A.walkthrough.forEach((w, i) => { bi(f, `walkthrough[${i}].title`, w.title); bi(f, `walkthrough[${i}].body`, w.body); bi(f, `walkthrough[${i}].tip`, w.tip, false);
+      if (w.image) { if (!imgs.has(w.image)) err(f, `walkthrough[${i}].image not in images: ${w.image}`); if (used.has(w.image)) err(f, `walkthrough image used twice: ${w.image}`); used.add(w.image); } });
+    for (const s of imgs) if (!used.has(s)) warn(f, `image not placed in walkthrough: ${s}`);
+  }
+  (A.pairs || []).forEach((p, i) => { appRefs(f, `pairs[${i}].apps`, p.apps); if (!p.apps?.includes(A.id)) err(f, `pairs[${i}] must include ${A.id}`); bi(f, `pairs[${i}].label`, p.label); bi(f, `pairs[${i}].why`, p.why); });
+  (A.decide || []).forEach((d, i) => { bi(f, `decide[${i}].if`, d.if); bi(f, `decide[${i}].why`, d.why); if (!appIds.has(d.then)) err(f, `decide[${i}].then unknown app ${d.then}`); });
+  if (A.production !== undefined) biList(f, 'production', A.production, 4);
 }
 
 // Lessons
-for (const fn of files(C('lessons'))) {
-  const f = `lessons/${fn}`; if (filter && !f.includes(filter)) continue;
-  const L = load(C('lessons'), fn); if (!L) continue;
+for (const track of ['lessons', 'playbook']) for (const fn of files(C(track))) {
+  const f = `${track}/${fn}`; if (filter && !f.includes(filter)) continue;
+  const L = load(C(track), fn); if (!L) continue;
   if (`${L.id}.json` !== fn) err(f, `id "${L.id}" does not match file name`);
   bi(f, 'title', L.title); bi(f, 'summary', L.summary);
   biList(f, 'objectives', L.objectives, 2);
   if (!Array.isArray(L.sections) || L.sections.length < 3) err(f, 'needs 3+ sections');
-  (L.sections || []).forEach((s, i) => { if (!s.id) err(f, `sections[${i}] no id`); bi(f, `sections[${i}].heading`, s.heading); bi(f, `sections[${i}].body`, s.body); });
+  (L.sections || []).forEach((s, i) => { if (!s.id) err(f, `sections[${i}] no id`); bi(f, `sections[${i}].heading`, s.heading); bi(f, `sections[${i}].body`, s.body);
+    if (s.image) { if (!fs.existsSync(path.join(SHOTS, s.image))) err(f, `sections[${i}].image missing file ${s.image}`); bi(f, `sections[${i}].caption`, s.caption); } });
   biList(f, 'keyPoints', L.keyPoints, 3); biList(f, 'traps', L.traps, 1);
   diagram(f, 'diagram', L.diagram);
   (L.maps || []).forEach((d, i) => diagram(f, `maps[${i}]`, d));
@@ -144,7 +162,7 @@ if (!filter || 'glossary'.includes(filter)) {
 }
 
 const written = files(C('apps')).length;
-console.log(`apps written: ${written}/${appIds.size} · lessons: ${files(C('lessons')).length} · use cases: ${files(C('usecases')).length}`);
-if (warns.length) console.log(`\n${warns.length} warning(s):\n` + warns.slice(0, 80).join('\n'));
+console.log(`apps written: ${written}/${appIds.size} · lessons: ${files(C('lessons')).length} · playbook: ${files(C('playbook')).length} · use cases: ${files(C('usecases')).length}`);
+if (warns.length) console.log(`\n${warns.length} warning(s)` + (process.argv.includes('-v') ? ':\n' + warns.join('\n') : ' (run with -v to list)'));
 if (errors.length) { console.log(`\n${errors.length} error(s):\n` + errors.join('\n')); process.exit(1); }
 console.log('\nOK');

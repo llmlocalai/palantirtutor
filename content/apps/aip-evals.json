@@ -5,10 +5,15 @@
   "category": "aip",
   "status": "ga",
   "level": 2,
-  "audience": ["app-builder", "data-scientist", "developer", "analyst"],
+  "audience": [
+    "app-builder",
+    "data-scientist",
+    "developer",
+    "analyst"
+  ],
   "tagline": {
-    "en": "The test bench for LLM-backed functions and agents: run suites of test cases, score outputs with evaluation functions, and compare versions and models before you trust them in production.",
-    "zh": "面向 LLM 函数和智能体的测试台：运行测试用例套件，用评估函数为输出打分，在投入生产之前比较不同版本和模型。"
+    "en": "The exam room for anything an LLM drives: run Logic functions, chatbot functions, code functions and agents against agreed test cases, score every answer, and compare versions and models before you trust them.",
+    "zh": "一切由大模型驱动之物的考场：让 Logic 函数、聊天助手函数、代码函数和 agent 在达成共识的测试用例上运行，为每个答案打分，并在信任它们之前比较不同版本和模型。"
   },
   "analogy": {
     "en": "AIP Evals is like a driving test course with cones. Before you hand over the keys, the new driver (your LLM function) runs the same course many times: tight turns, wet roads, a sudden stop. An examiner with a scoring sheet (evaluation functions) marks each attempt, and you compare this driver with last year's driver or a different car (another model). Because LLMs are non-deterministic, you run the course more than once and look at the spread. The analogy stops at the real road: passing the course raises confidence, but it does not cover every situation, so production monitoring still matters.",
@@ -19,17 +24,38 @@
     "zh": "AIP Evals 是一个**用于评估基于 LLM 的逻辑的测试环境**，专门针对 LLM 的**不确定性**而设计。它可以评估 **AIP Logic 函数**、**AIP Chatbot 函数**、**代码编写的函数**（包括代码型智能体）以及 **Agent Stack 智能体**。\n\n整个应用围绕五个概念：\n- **评估套件（Evaluation suite）：** 由测试用例、目标函数和评估函数组成的集合，用作基准。\n- **目标函数（Target function）：** 被评估的函数；一个套件可以同时测试多个目标函数。\n- **评估函数（Evaluation function）：** 用来把实际输出与预期输出进行比较或判定的方法。\n- **测试用例（Test cases）：** 定义好的输入和预期输出。\n- **指标（Metrics）：** 评估函数的结果，按测试用例生成，可以在不同运行之间整体或逐条比较。\n\n你可以用它创建测试用例和评估标准、调试并改进提示词、在同一个函数上**比较不同模型**，以及**考察多次运行之间的差异**。AIP Logic 和聊天助手的构建者用得最多；它还作为工具集成在 **AI FDE** 中，可以通过对话创建和运行套件，并按根因分析失败的用例。"
   },
   "how": {
-    "en": "A typical evaluation loop, as taught in Palantir's agentic AIP speedrun:\n\n1. **Pick the target.** For an AIP Logic function, you can expose an intermediate block's output (for example the Use LLM block) for evaluation, so you test the non-deterministic step separately from the Ontology edit.\n2. **Create a suite** from the function (or from AIP Evals for general functions) and accept any output schema changes.\n3. **Add test cases**: real inputs, such as patient and trial objects, with expected outputs that subject-matter experts agree on. Cover easy, hard and edge cases, including cases where the right answer is 'needs manual review'.\n4. **Choose evaluation functions**: deterministic checks such as an exact match on a category, or more flexible judgements for free text. Ontology edits the function would make can be evaluated too.\n5. **Run the suite**, configuring run settings such as which model to use and how many times to repeat, to see variance. Experiments let you try combinations of parameters.\n6. **Analyse results** per test case and in aggregate, compare against previous runs, and use the metrics dashboard or write results to a dataset for further analysis.\n7. **Iterate**: change the prompt, tools or model, rerun, and only promote the version that holds up. Keep the suite as a regression test for future changes, including model migrations.",
-    "zh": "下面是一个典型的评估循环，与 Palantir 智能体式 AIP speedrun 课程中讲授的一致：\n\n1. **选择目标**：对于 AIP Logic 函数，你可以把某个中间块（例如 Use LLM 块）的输出暴露出来用于评估，从而把不确定的步骤与 Ontology 编辑分开测试。\n2. **创建套件**：从函数中创建（或针对一般函数从 AIP Evals 中创建），并接受输出结构的变更。\n3. **添加测试用例**：使用真实输入，例如患者和临床试验对象，以及业务专家认可的预期输出。覆盖简单、困难和边缘情况，包括正确答案是“需要人工审核”的情况。\n4. **选择评估函数**：确定性检查，例如对类别做精确匹配；或对自由文本采用更灵活的判定。函数将要进行的 Ontology 编辑也可以被评估。\n5. **运行套件**：配置运行设置，例如使用哪个模型、重复运行几次，以观察差异。实验（Experiments）功能可以让你尝试不同的参数组合。\n6. **分析结果**：按测试用例和整体查看结果，与之前的运行比较，可使用指标看板，或把结果写入数据集做进一步分析。\n7. **迭代**：修改提示词、工具或模型后重新运行，只推广经得起检验的版本。把套件保留为回归测试，用于今后的变更，包括模型迁移。"
+    "en": "**Five nouns carry the whole app.** An **evaluation suite** bundles **test cases** (inputs plus expected values), one or more **target functions**, and **evaluators**. Running the suite executes each target on each case and produces **metrics**, per case and in aggregate.\n\n**Evaluators turn outputs into numbers.** Built-in ones range from exact matches (string, boolean, numeric, object, arrays), ranges, regex, keyword checks and Levenshtein distance to ROUGE scores and **LLM-as-a-judge**, including a judge for the **Ontology edits** a case produced. Custom evaluators are published functions (code or Logic) returning booleans or numbers. Each metric gets an objective: a passing condition for booleans, a goal (increase or decrease) and optional threshold for numbers.\n\n**Pass and fail are computed, not eyeballed.** A test case fails if any metric fails in any iteration, passes if at least one metric passes and none fail, and otherwise shows \"Ran successfully\".\n\n**Runs happen in a sandbox.** Edits made during a run, including **Ontology setup actions** that prepare state for a case, apply only to that case's Ontology simulation; the real Ontology is never touched.\n\n**Non-determinism is a setting.** Each case can run 1 to 100 iterations (up to 15,000 executions per run); Palantir recommends at least three for LLM-backed functions. Up to 100 cases run in parallel (default 10), throttled automatically on rate limits.\n\n**Who sees results depends on execution mode.** Project-scoped runs (default) are visible to project members, persist indefinitely and can be written to a run history dataset. User-scoped runs use your permissions and their results are visible only to you for 24 hours. AIP Chatbot functions require user-scoped runs.",
+    "zh": "**整个应用靠五个名词撑起来。** **评估套件（evaluation suite）**把**测试用例**（输入加期望值）、一个或多个**目标函数**以及**评估器（evaluator）**打包在一起。运行套件时，每个目标函数都会在每个用例上执行，并产出逐用例和汇总的**指标（metrics）**。\n\n**评估器把输出变成数字。** 内置评估器包括各种精确匹配（字符串、布尔、数值、对象、数组）、范围检查、正则、关键词检查、Levenshtein 距离、ROUGE 分数，以及 **LLM-as-a-judge（大模型评审）**，其中还有专门评判用例所产生 **Ontology 修改**的评审器。自定义评估器是返回布尔值或数值的已发布函数（代码或 Logic）。每个指标都有目标：布尔指标设通过条件，数值指标设方向（越高越好或越低越好）和可选阈值。\n\n**通过与否是算出来的，而不是凭眼睛看。** 只要任一指标在任一迭代中失败，用例即失败；至少一个指标通过且没有失败时，用例通过；否则显示「Ran successfully」。\n\n**运行发生在沙箱里。** 运行中产生的修改，包括为用例准备状态的 **Ontology setup actions**，只作用于该用例的 Ontology 模拟环境，真实的 Ontology 永远不会被改动。\n\n**非确定性是一个可配置项。** 每个用例可以迭代 1 到 100 次（每次运行最多 15,000 次执行）；Palantir 建议大模型函数至少迭代三次。最多可并行 100 个用例（默认 10 个），遇到限流会自动降速。\n\n**谁能看到结果取决于执行模式。** project-scoped 运行（默认）对项目成员可见、永久保存，并可写入运行历史数据集。user-scoped 运行使用你的权限，结果仅你本人在 24 小时内可见。AIP Chatbot 函数只能用 user-scoped 方式运行。"
   },
   "features": [
-    { "en": "Evaluates AIP Logic, AIP Chatbot functions, code functions, pro-code agents and Agent Stack agents", "zh": "可评估 AIP Logic、AIP Chatbot 函数、代码函数、代码型智能体和 Agent Stack 智能体" },
-    { "en": "Suites combining test cases, one or more target functions and evaluation functions", "zh": "套件把测试用例、一个或多个目标函数以及评估函数组合在一起" },
-    { "en": "Per-test-case metrics, compared in aggregate or individually across runs and versions", "zh": "按测试用例生成指标，可在不同运行和版本之间整体或逐条比较" },
-    { "en": "Compare models on the same function and examine variance across repeated runs", "zh": "在同一函数上比较模型，并考察重复运行之间的差异" },
-    { "en": "Experiments over parameter combinations, plus evaluation of intermediate outputs and Ontology edits", "zh": "支持参数组合实验，以及对中间输出和 Ontology 编辑的评估" },
-    { "en": "Metrics dashboard and results datasets for deeper analysis", "zh": "提供指标看板和结果数据集，便于深入分析" },
-    { "en": "Available inside AI FDE to create and run suites conversationally", "zh": "可在 AI FDE 中通过对话创建和运行套件" }
+    {
+      "en": "Evaluates AIP Logic, AIP Chatbot functions, code functions, pro-code agents and Agent Stack agents",
+      "zh": "可评估 AIP Logic、AIP Chatbot 函数、代码函数、代码型智能体和 Agent Stack 智能体"
+    },
+    {
+      "en": "Suites combining test cases, one or more target functions and evaluation functions",
+      "zh": "套件把测试用例、一个或多个目标函数以及评估函数组合在一起"
+    },
+    {
+      "en": "Per-test-case metrics, compared in aggregate or individually across runs and versions",
+      "zh": "按测试用例生成指标，可在不同运行和版本之间整体或逐条比较"
+    },
+    {
+      "en": "Compare models on the same function and examine variance across repeated runs",
+      "zh": "在同一函数上比较模型，并考察重复运行之间的差异"
+    },
+    {
+      "en": "Experiments over parameter combinations, plus evaluation of intermediate outputs and Ontology edits",
+      "zh": "支持参数组合实验，以及对中间输出和 Ontology 编辑的评估"
+    },
+    {
+      "en": "Metrics dashboard and results datasets for deeper analysis",
+      "zh": "提供指标看板和结果数据集，便于深入分析"
+    },
+    {
+      "en": "Available inside AI FDE to create and run suites conversationally",
+      "zh": "可在 AI FDE 中通过对话创建和运行套件"
+    }
   ],
   "useWhen": {
     "en": "Use AIP Evals before putting any LLM-backed function or agent into production, before switching models or rewriting prompts, and whenever stakeholders ask 'how do we know it works?'. It turns impressions from a few demos into measured results on agreed cases.",
@@ -40,12 +66,48 @@
     "zh": "AIP Evals 针对已知案例测试行为，而不是实时监控。要查看生产运行的成功和失败率、延迟、token 用量和追踪，请使用 AIP Observability（aip-observability）。要自动寻找更好的提示词或更便宜的模型，AIP Evolve（aip-evolve）会编排以评估作为验证手段的智能体。对于传统机器学习模型（而非 LLM 函数），请使用 Model Studio 和 Modeling Objectives（modeling-objectives）中的模型评估功能。"
   },
   "related": [
-    { "id": "aip-logic", "why": { "en": "The most common target; Logic has a built-in path to set up evals.", "zh": "最常见的评估目标；Logic 内置了设置评估的入口。" } },
-    { "id": "agent-studio", "why": { "en": "Chatbots published as functions can be evaluated.", "zh": "发布为函数的聊天助手可以被评估。" } },
-    { "id": "ai-fde", "why": { "en": "Creates and runs suites by conversation and analyses failures.", "zh": "通过对话创建和运行套件，并分析失败原因。" } },
-    { "id": "aip-evolve", "why": { "en": "Uses evaluation results to validate candidate improvements.", "zh": "使用评估结果来验证候选改进方案。" } },
-    { "id": "aip-observability", "why": { "en": "Complements offline evals with production metrics and traces.", "zh": "以生产指标和追踪补充离线评估。" } },
-    { "id": "llm-models", "why": { "en": "Evals are how you choose between models with evidence.", "zh": "评估是有依据地在模型之间做选择的方式。" } }
+    {
+      "id": "aip-logic",
+      "why": {
+        "en": "The most common target; Logic has a built-in path to set up evals.",
+        "zh": "最常见的评估目标；Logic 内置了设置评估的入口。"
+      }
+    },
+    {
+      "id": "agent-studio",
+      "why": {
+        "en": "Chatbots published as functions can be evaluated.",
+        "zh": "发布为函数的聊天助手可以被评估。"
+      }
+    },
+    {
+      "id": "ai-fde",
+      "why": {
+        "en": "Creates and runs suites by conversation and analyses failures.",
+        "zh": "通过对话创建和运行套件，并分析失败原因。"
+      }
+    },
+    {
+      "id": "aip-evolve",
+      "why": {
+        "en": "Uses evaluation results to validate candidate improvements.",
+        "zh": "使用评估结果来验证候选改进方案。"
+      }
+    },
+    {
+      "id": "aip-observability",
+      "why": {
+        "en": "Complements offline evals with production metrics and traces.",
+        "zh": "以生产指标和追踪补充离线评估。"
+      }
+    },
+    {
+      "id": "llm-models",
+      "why": {
+        "en": "Evals are how you choose between models with evidence.",
+        "zh": "评估是有依据地在模型之间做选择的方式。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -58,7 +120,10 @@
     }
   },
   "example": {
-    "title": { "en": "Trusting a trial eligibility agent at Meridian Health Research", "zh": "Meridian Health Research 如何建立对试验资格智能体的信任" },
+    "title": {
+      "en": "Trusting a trial eligibility agent at Meridian Health Research",
+      "zh": "Meridian Health Research 如何建立对试验资格智能体的信任"
+    },
     "story": {
       "en": "Meridian Health Research built an AIP Logic agent that reads a clinical trial's criteria and a patient's record, then marks the patient Suitable, Not suitable, or Manual review required. Before letting Automate run it on every new candidate, the team exposed the Use LLM block's output and created an evaluation suite with 60 patients whose eligibility two coordinators had already agreed on.\n\nAn exact-match evaluation function checked the decision field. The first run scored well but showed variance on patients with missing lab results, so they tightened the prompt to send those to manual review. They then compared a larger and a smaller model: the smaller one matched the score at lower cost. The suite now runs before every prompt change.",
       "zh": "Meridian Health Research 构建了一个 AIP Logic 智能体，它读取临床试验的入选标准和患者记录，然后把患者标记为“符合”“不符合”或“需要人工审核”。在让 Automate 对每位新候选人运行它之前，团队暴露了 Use LLM 块的输出，并用 60 位患者建立了评估套件，这些患者的资格已由两位协调员达成一致。\n\n一个精确匹配的评估函数检查决策字段。第一次运行得分不错，但在缺少化验结果的患者上表现出波动，于是他们收紧提示词，把这类患者转为人工审核。随后他们比较了一大一小两个模型：小模型以更低成本达到了相同分数。现在，每次修改提示词之前都会运行这个套件。"
@@ -69,74 +134,568 @@
     "zh": "评估是 AIP 把“演示时看起来没问题”变成证据的方式。Palantir 的观点是，对 LLM 工作流的信任来自可解释性、透明度和严格的评估，而 AIP Evals 正是“严格评估”这一环。"
   },
   "pitfalls": [
-    { "en": "Running each test once. LLMs are non-deterministic; repeat runs and look at variance before drawing conclusions.", "zh": "每个测试只跑一次。LLM 具有不确定性；在下结论之前要重复运行并观察差异。" },
-    { "en": "Testing only easy examples. Include edge cases and cases where the correct answer is to escalate to a human.", "zh": "只测简单的例子。要包含边缘情况，以及正确答案是转交人工处理的情况。" },
-    { "en": "Evaluating the whole function when only one step is uncertain. Expose the LLM block's intermediate output and test it directly.", "zh": "只有一个步骤不确定时却评估整个函数。应暴露 LLM 块的中间输出并直接测试它。" },
-    { "en": "Treating a passing suite as permanent proof. Rerun it after every prompt, tool or model change, and watch production with observability tools.", "zh": "把一次通过的套件当作永久证明。每次修改提示词、工具或模型后都要重新运行，并用可观测性工具监控生产环境。" }
+    {
+      "en": "Running each test once. LLMs are non-deterministic; repeat runs and look at variance before drawing conclusions.",
+      "zh": "每个测试只跑一次。LLM 具有不确定性；在下结论之前要重复运行并观察差异。"
+    },
+    {
+      "en": "Testing only easy examples. Include edge cases and cases where the correct answer is to escalate to a human.",
+      "zh": "只测简单的例子。要包含边缘情况，以及正确答案是转交人工处理的情况。"
+    },
+    {
+      "en": "Evaluating the whole function when only one step is uncertain. Expose the LLM block's intermediate output and test it directly.",
+      "zh": "只有一个步骤不确定时却评估整个函数。应暴露 LLM 块的中间输出并直接测试它。"
+    },
+    {
+      "en": "Treating a passing suite as permanent proof. Rerun it after every prompt, tool or model change, and watch production with observability tools.",
+      "zh": "把一次通过的套件当作永久证明。每次修改提示词、工具或模型后都要重新运行，并用可观测性工具监控生产环境。"
+    }
   ],
   "diagram": {
-    "title": { "en": "The AIP Evals loop", "zh": "AIP Evals 循环" },
-    "caption": { "en": "Test cases run through a target function; evaluation functions produce metrics that guide the next change.", "zh": "测试用例经过目标函数运行；评估函数生成指标，指导下一次修改。" },
+    "title": {
+      "en": "The AIP Evals loop",
+      "zh": "AIP Evals 循环"
+    },
+    "caption": {
+      "en": "Test cases run through a target function; evaluation functions produce metrics that guide the next change.",
+      "zh": "测试用例经过目标函数运行；评估函数生成指标，指导下一次修改。"
+    },
     "nodes": [
-      { "id": "cases", "label": { "en": "Test cases (input + expected)", "zh": "测试用例（输入 + 预期）" }, "x": 150, "y": 300, "kind": "data" },
-      { "id": "target", "label": { "en": "Target function (Logic, agent)", "zh": "目标函数（Logic、智能体）" }, "x": 400, "y": 300, "kind": "ai", "app": "aip-logic" },
-      { "id": "evalfn", "label": { "en": "Evaluation functions", "zh": "评估函数" }, "x": 650, "y": 300, "kind": "decision", "app": "aip-evals" },
-      { "id": "metrics", "label": { "en": "Metrics per case and run", "zh": "按用例和运行的指标" }, "x": 650, "y": 470, "kind": "data" },
-      { "id": "builder", "label": { "en": "Builder iterates prompt/model", "zh": "构建者迭代提示词/模型" }, "x": 400, "y": 470, "kind": "user" }
+      {
+        "id": "cases",
+        "label": {
+          "en": "Test cases (input + expected)",
+          "zh": "测试用例（输入 + 预期）"
+        },
+        "x": 150,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "target",
+        "label": {
+          "en": "Target function (Logic, agent)",
+          "zh": "目标函数（Logic、智能体）"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "ai",
+        "app": "aip-logic"
+      },
+      {
+        "id": "evalfn",
+        "label": {
+          "en": "Evaluation functions",
+          "zh": "评估函数"
+        },
+        "x": 650,
+        "y": 300,
+        "kind": "decision",
+        "app": "aip-evals"
+      },
+      {
+        "id": "metrics",
+        "label": {
+          "en": "Metrics per case and run",
+          "zh": "按用例和运行的指标"
+        },
+        "x": 650,
+        "y": 470,
+        "kind": "data"
+      },
+      {
+        "id": "builder",
+        "label": {
+          "en": "Builder iterates prompt/model",
+          "zh": "构建者迭代提示词/模型"
+        },
+        "x": 400,
+        "y": 470,
+        "kind": "user"
+      }
     ],
     "edges": [
-      { "from": "cases", "to": "target", "label": { "en": "inputs", "zh": "输入" } },
-      { "from": "target", "to": "evalfn", "label": { "en": "actual output", "zh": "实际输出" } },
-      { "from": "evalfn", "to": "metrics", "label": { "en": "scores", "zh": "打分" } },
-      { "from": "metrics", "to": "builder", "label": { "en": "compare runs", "zh": "比较运行" } },
-      { "from": "builder", "to": "target", "label": { "en": "new version", "zh": "新版本" }, "dashed": true }
+      {
+        "from": "cases",
+        "to": "target",
+        "label": {
+          "en": "inputs",
+          "zh": "输入"
+        }
+      },
+      {
+        "from": "target",
+        "to": "evalfn",
+        "label": {
+          "en": "actual output",
+          "zh": "实际输出"
+        }
+      },
+      {
+        "from": "evalfn",
+        "to": "metrics",
+        "label": {
+          "en": "scores",
+          "zh": "打分"
+        }
+      },
+      {
+        "from": "metrics",
+        "to": "builder",
+        "label": {
+          "en": "compare runs",
+          "zh": "比较运行"
+        }
+      },
+      {
+        "from": "builder",
+        "to": "target",
+        "label": {
+          "en": "new version",
+          "zh": "新版本"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["cases"], "text": { "en": "Define test cases with inputs and expected outputs agreed by experts.", "zh": "定义由专家认可的输入和预期输出组成的测试用例。" } },
-      { "nodes": ["target"], "text": { "en": "Run them through the target function, repeating to measure variance.", "zh": "让它们经过目标函数运行，并重复运行以衡量差异。" } },
-      { "nodes": ["evalfn", "metrics"], "text": { "en": "Evaluation functions compare actual with expected and produce metrics.", "zh": "评估函数比较实际输出与预期输出并生成指标。" } },
-      { "nodes": ["builder"], "text": { "en": "The builder compares runs and models, changes the prompt, and reruns.", "zh": "构建者比较不同运行和模型，修改提示词后重新运行。" } }
+      {
+        "nodes": [
+          "cases"
+        ],
+        "text": {
+          "en": "Define test cases with inputs and expected outputs agreed by experts.",
+          "zh": "定义由专家认可的输入和预期输出组成的测试用例。"
+        }
+      },
+      {
+        "nodes": [
+          "target"
+        ],
+        "text": {
+          "en": "Run them through the target function, repeating to measure variance.",
+          "zh": "让它们经过目标函数运行，并重复运行以衡量差异。"
+        }
+      },
+      {
+        "nodes": [
+          "evalfn",
+          "metrics"
+        ],
+        "text": {
+          "en": "Evaluation functions compare actual with expected and produce metrics.",
+          "zh": "评估函数比较实际输出与预期输出并生成指标。"
+        }
+      },
+      {
+        "nodes": [
+          "builder"
+        ],
+        "text": {
+          "en": "The builder compares runs and models, changes the prompt, and reruns.",
+          "zh": "构建者比较不同运行和模型，修改提示词后重新运行。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/aip-evals/aip-evals-overview.png", "caption": { "en": "An AIP Evals suite and its results.", "zh": "一个 AIP Evals 套件及其结果。" } },
-    { "src": "foundry/aip-evals/aip-evals-getting-started-add-test-cases.png", "caption": { "en": "Adding test cases to an evaluation suite, each with input parameters and the output you expect.", "zh": "向评估套件添加测试用例，每个用例包含输入参数和期望输出。" } },
-    { "src": "foundry/aip-evals/aip-evals-create-suite-evaluator-selection.png", "caption": { "en": "Selecting evaluators such as exact match or LLM-as-judge to score how well the function answered each test case.", "zh": "选择评估器（如精确匹配或 LLM 评审）为函数对每个测试用例的回答打分。" } },
-    { "src": "foundry/aip-evals/aip-evals-run-result-comparison-view.png", "caption": { "en": "Comparing results across evaluation runs to see whether a prompt or model change made the function better or worse.", "zh": "比较多次评估运行的结果，判断提示词或模型的修改是改进还是退步。" } }
+    {
+      "src": "foundry/aip-evals/aip-evals-getting-started-create.png",
+      "caption": {
+        "en": "Creating an evaluation suite from the Evals panel inside AIP Logic: set up tests manually or generate them with AI FDE.",
+        "zh": "在 AIP Logic 内的 Evals 面板中创建评估套件：手动设置测试，或用 AI FDE 生成。"
+      }
+    },
+    {
+      "src": "foundry/aip-evals/aip-evals-getting-started-add-test-cases.png",
+      "caption": {
+        "en": "The test case editor: each row is a named case with input values, ready for expected-value columns.",
+        "zh": "测试用例编辑器：每一行都是一个命名用例及其输入值，可以继续添加期望值列。"
+      }
+    },
+    {
+      "src": "foundry/aip-evals/aip-evals-create-suite-evaluator-selection.png",
+      "caption": {
+        "en": "The evaluator picker, listing built-in evaluators such as exact matches, ranges and LLM-as-a-judge alongside custom ones.",
+        "zh": "评估器选择面板，列出精确匹配、范围检查、LLM-as-a-judge 等内置评估器以及自定义评估器。"
+      }
+    },
+    {
+      "src": "foundry/aip-evals/aip-evals-run-configuration.png",
+      "caption": {
+        "en": "The run configuration dialog: target version or branch, input mapping, execution mode, iterations and parallelism.",
+        "zh": "运行配置对话框：目标版本或分支、输入映射、执行模式、迭代次数和并行度。"
+      }
+    },
+    {
+      "src": "foundry/aip-evals/aip-evals-run-result-comparison-view.png",
+      "caption": {
+        "en": "Two runs side by side with View diff on, highlighting where outputs changed after a prompt or model change.",
+        "zh": "开启 View diff 后并排显示两次运行，高亮提示词或模型修改后输出发生变化的地方。"
+      }
+    }
   ],
   "cards": [
-    { "id": "aip-evals-c1", "front": { "en": "The five core concepts of AIP Evals?", "zh": "AIP Evals 的五个核心概念？" }, "back": { "en": "Evaluation suite, target function, evaluation function, test cases, metrics.", "zh": "评估套件、目标函数、评估函数、测试用例、指标。" } },
-    { "id": "aip-evals-c2", "front": { "en": "Why run an eval suite several times?", "zh": "为什么要多次运行评估套件？" }, "back": { "en": "LLMs are non-deterministic; repeated runs reveal variance in outputs.", "zh": "LLM 具有不确定性；重复运行可以揭示输出的波动。" } },
-    { "id": "aip-evals-c3", "front": { "en": "Which targets can AIP Evals test?", "zh": "AIP Evals 可以测试哪些目标？" }, "back": { "en": "AIP Logic functions, AIP Chatbot functions, code-authored functions including pro-code agents, and Agent Stack agents.", "zh": "AIP Logic 函数、AIP Chatbot 函数、代码编写的函数（包括代码型智能体）以及 Agent Stack 智能体。" } }
+    {
+      "id": "aip-evals-c1",
+      "front": {
+        "en": "The five core concepts of AIP Evals?",
+        "zh": "AIP Evals 的五个核心概念？"
+      },
+      "back": {
+        "en": "Evaluation suite, target function, evaluation function, test cases, metrics.",
+        "zh": "评估套件、目标函数、评估函数、测试用例、指标。"
+      }
+    },
+    {
+      "id": "aip-evals-c2",
+      "front": {
+        "en": "Why run an eval suite several times?",
+        "zh": "为什么要多次运行评估套件？"
+      },
+      "back": {
+        "en": "LLMs are non-deterministic; repeated runs reveal variance in outputs.",
+        "zh": "LLM 具有不确定性；重复运行可以揭示输出的波动。"
+      }
+    },
+    {
+      "id": "aip-evals-c3",
+      "front": {
+        "en": "Which targets can AIP Evals test?",
+        "zh": "AIP Evals 可以测试哪些目标？"
+      },
+      "back": {
+        "en": "AIP Logic functions, AIP Chatbot functions, code-authored functions including pro-code agents, and Agent Stack agents.",
+        "zh": "AIP Logic 函数、AIP Chatbot 函数、代码编写的函数（包括代码型智能体）以及 Agent Stack 智能体。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A team wants to switch their AIP Logic classifier to a cheaper model but fears quality will drop. What is the most direct way to decide?", "zh": "某团队想把 AIP Logic 分类器换成更便宜的模型，但担心质量下降。最直接的决策方式是什么？" },
+      "q": {
+        "en": "A team wants to switch their AIP Logic classifier to a cheaper model but fears quality will drop. What is the most direct way to decide?",
+        "zh": "某团队想把 AIP Logic 分类器换成更便宜的模型，但担心质量下降。最直接的决策方式是什么？"
+      },
       "options": [
-        { "en": "Watch P95 duration in AIP Observability for a week", "zh": "在 AIP Observability 中观察一周的 P95 时长" },
-        { "en": "Ask AIP Assist which model is better", "zh": "问 AIP Assist 哪个模型更好" },
-        { "en": "Check the model's lifecycle status in Model Catalog", "zh": "在 Model Catalog 中查看模型的生命周期状态" },
-        { "en": "Run the same AIP Evals suite with both models and compare metrics", "zh": "用两个模型运行同一个 AIP Evals 套件并比较指标" }
+        {
+          "en": "Watch P95 duration in AIP Observability for a week",
+          "zh": "在 AIP Observability 中观察一周的 P95 时长"
+        },
+        {
+          "en": "Ask AIP Assist which model is better",
+          "zh": "问 AIP Assist 哪个模型更好"
+        },
+        {
+          "en": "Check the model's lifecycle status in Model Catalog",
+          "zh": "在 Model Catalog 中查看模型的生命周期状态"
+        },
+        {
+          "en": "Run the same AIP Evals suite with both models and compare metrics",
+          "zh": "用两个模型运行同一个 AIP Evals 套件并比较指标"
+        }
       ],
       "answer": 3,
-      "why": { "en": "AIP Evals is built to compare model performance on your own function with agreed test cases. Observability shows production health, not quality on known answers.", "zh": "AIP Evals 就是为在你自己的函数上用约定测试用例比较模型表现而设计的。可观测性展示的是生产运行状况，而不是在已知答案上的质量。" }
+      "why": {
+        "en": "AIP Evals is built to compare model performance on your own function with agreed test cases. Observability shows production health, not quality on known answers.",
+        "zh": "AIP Evals 就是为在你自己的函数上用约定测试用例比较模型表现而设计的。可观测性展示的是生产运行状况，而不是在已知答案上的质量。"
+      }
     },
     {
-      "q": { "en": "In AIP Evals, what is an 'evaluation function'?", "zh": "在 AIP Evals 中，“评估函数”指的是什么？" },
+      "q": {
+        "en": "In AIP Evals, what is an 'evaluation function'?",
+        "zh": "在 AIP Evals 中，“评估函数”指的是什么？"
+      },
       "options": [
-        { "en": "The LLM function being tested", "zh": "被测试的 LLM 函数" },
-        { "en": "The method that compares or judges actual output against expected output", "zh": "把实际输出与预期输出进行比较或判定的方法" },
-        { "en": "An Automate trigger that runs the suite nightly", "zh": "每晚运行套件的 Automate 触发器" },
-        { "en": "A list of inputs and expected outputs", "zh": "一组输入和预期输出" }
+        {
+          "en": "The LLM function being tested",
+          "zh": "被测试的 LLM 函数"
+        },
+        {
+          "en": "The method that compares or judges actual output against expected output",
+          "zh": "把实际输出与预期输出进行比较或判定的方法"
+        },
+        {
+          "en": "An Automate trigger that runs the suite nightly",
+          "zh": "每晚运行套件的 Automate 触发器"
+        },
+        {
+          "en": "A list of inputs and expected outputs",
+          "zh": "一组输入和预期输出"
+        }
       ],
       "answer": 1,
-      "why": { "en": "The function under test is the target function, and inputs with expected outputs are test cases. The evaluation function produces the metrics.", "zh": "被测函数是目标函数，输入和预期输出是测试用例。评估函数负责生成指标。" }
+      "why": {
+        "en": "The function under test is the target function, and inputs with expected outputs are test cases. The evaluation function produces the metrics.",
+        "zh": "被测函数是目标函数，输入和预期输出是测试用例。评估函数负责生成指标。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/aip-evals/overview/",
   "sources": [
-    { "title": "AIP Evals overview", "url": "https://www.palantir.com/docs/foundry/aip-evals/overview/" },
-    { "title": "AIP features", "url": "https://www.palantir.com/docs/foundry/aip/aip-features/" },
-    { "title": "AIP overview", "url": "https://www.palantir.com/docs/foundry/aip/overview/" }
+    {
+      "title": "AIP Evals overview",
+      "url": "https://www.palantir.com/docs/foundry/aip-evals/overview/"
+    },
+    {
+      "title": "AIP features",
+      "url": "https://www.palantir.com/docs/foundry/aip/aip-features/"
+    },
+    {
+      "title": "AIP overview",
+      "url": "https://www.palantir.com/docs/foundry/aip/overview/"
+    },
+    {
+      "title": "Evaluation suites for Logic functions",
+      "url": "https://www.palantir.com/docs/foundry/aip-evals/getting-started/"
+    },
+    {
+      "title": "Create an evaluation suite",
+      "url": "https://www.palantir.com/docs/foundry/aip-evals/create-suite/"
+    },
+    {
+      "title": "Run an evaluation suite",
+      "url": "https://www.palantir.com/docs/foundry/aip-evals/run-suite/"
+    }
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "AIP Evals = the exam before production",
+    "zh": "AIP Evals = 上线前的考试"
+  },
+  "remember": [
+    {
+      "en": "It tests Logic functions, chatbot functions, code functions and agents against cases experts agreed on.",
+      "zh": "它用专家达成共识的用例来测试 Logic 函数、聊天助手函数、代码函数和 agent。"
+    },
+    {
+      "en": "Run every case at least three times: LLMs vary, so judge the spread, not one lucky answer.",
+      "zh": "每个用例至少运行三次：大模型的输出会波动，要看分布，而不是一次幸运的回答。"
+    },
+    {
+      "en": "Edits made during a run stay in a simulation; the real Ontology is never touched.",
+      "zh": "运行中产生的修改只存在于模拟环境中，真实的 Ontology 从不被改动。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A team ships an LLM function after a good demo with five hand-picked examples. Two weeks later a new model version arrives, someone \"improves\" the prompt, and complaints start: certain cases are now misrouted. Nobody can say whether it was the prompt, the model or bad luck, because nothing was measured before and nothing can be rerun the same way now.",
+      "zh": "一个团队在用五个精挑细选的例子做了一场漂亮的演示后，就上线了一个大模型函数。两周后来了新模型版本，有人顺手「优化」了提示词，投诉随之而来：某些案例被分错了。没人说得清是提示词、模型还是运气的问题，因为之前什么都没测量，现在也无法用同样方式重跑。"
+    },
+    "after": {
+      "en": "The same team keeps a suite of 60 agreed cases, half drawn from an object set and half hand-written edge cases. Every change is a run: three iterations per case, exact-match and LLM-judge metrics, pass or fail computed automatically, and a side-by-side diff against the last accepted run. Switching to a cheaper model becomes a measured decision taken in an afternoon.",
+      "zh": "同一个团队维护着一个包含 60 个共识用例的套件，一半来自对象集，一半是手写的边缘用例。每次修改都是一次运行：每个用例迭代三次，用精确匹配和大模型评审打分，自动计算通过或失败，并与上一次被接受的运行并排对比差异。换用更便宜的模型，变成了一个下午就能做出的、有数据支撑的决定。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Choose the target and define \"right\"",
+        "zh": "选定目标，定义什么是「对」"
+      },
+      "body": {
+        "en": "Decide what you are testing: an AIP Logic function, a chatbot published as a function, a function from Code Repositories (including pro-code agents), or an Agent Stack agent. Agents return no value, so have them write results to Ontology objects and evaluate those edits. Then sit with the people who own the decision and agree what the correct output is for real examples, including cases where the right answer is \"send to a human\".",
+        "zh": "先确定测试对象：AIP Logic 函数、发布为函数的聊天助手、Code Repositories 中的函数（包括 pro-code agent），还是 Agent Stack agent。agent 不返回值，所以要让它把结果写入 Ontology 对象，再评估这些修改。然后与负责这项决策的人坐下来，就真实样例的正确输出达成一致，包括「应转交人工」才是正确答案的情况。"
+      },
+      "tip": {
+        "en": "If two experts disagree on a case, that case is a requirements problem, not a test case.",
+        "zh": "如果两位专家对某个用例意见不一，那是需求问题，而不是测试用例。"
+      }
+    },
+    {
+      "title": {
+        "en": "Create the suite where the function lives",
+        "zh": "在函数所在的地方创建套件"
+      },
+      "body": {
+        "en": "For a Logic function, open the **Evals** panel shown here and choose **Set up tests manually** for an empty suite or **Generate with AI FDE** to have test cases and evaluators drafted for you. You can also select **Add as test case** in the Preview panel or Run history. Chatbot functions use the Evaluation tab in Chatbot Studio, and code functions open suites from the Published tab of their repository.",
+        "zh": "对于 Logic 函数，打开图中的 **Evals** 面板，选择 **Set up tests manually** 创建空套件，或选择 **Generate with AI FDE** 让 AI FDE 为你起草测试用例和评估器。你也可以在 Preview 面板或 Run history 中点击 **Add as test case**。聊天助手函数使用 Chatbot Studio 中的 Evaluation 标签页，代码函数则从其代码仓库的 Published 标签页打开套件。"
+      },
+      "image": "foundry/aip-evals/aip-evals-getting-started-create.png"
+    },
+    {
+      "title": {
+        "en": "Write test cases: real data plus sharp edges",
+        "zh": "编写测试用例：真实数据加尖锐的边缘情况"
+      },
+      "body": {
+        "en": "Select **Edit tests** to open the editor shown here. Each row is a case with inputs and, once you add columns, expected values; the AIP star suggests descriptive names. Add **Object set** cases to test at scale on real objects, then **Manual** cases for edge cases your data rarely contains. If a case needs particular Ontology state first, add **Ontology setup actions**; they apply only inside that case's simulation.",
+        "zh": "点击 **Edit tests** 打开图中的编辑器。每一行是一个用例，包含输入值，添加列后还可填写期望值；AIP 星形图标可以建议描述性名称。添加 **Object set** 用例，以真实对象进行规模化测试；再添加 **Manual** 用例，覆盖数据中很少出现的边缘情况。如果某个用例需要先具备特定的 Ontology 状态，就添加 **Ontology setup actions**，它们只在该用例的模拟环境中生效。"
+      },
+      "image": "foundry/aip-evals/aip-evals-getting-started-add-test-cases.png"
+    },
+    {
+      "title": {
+        "en": "Add evaluators and set objectives",
+        "zh": "添加评估器并设定目标"
+      },
+      "body": {
+        "en": "Select **+ Add** above the test case table to open the picker shown here. Use deterministic evaluators where you can (exact string match on a category, numeric range on a score) and LLM-as-a-judge for free text, with a clear, verifiable condition. Map the function output to **Actual value** and a column to **Expected value**. Set each metric's passing condition or goal and threshold so pass and fail are computed for you.",
+        "zh": "点击测试用例表格上方的 **+ Add**，打开图中的选择面板。能用确定性评估器的地方就用（对类别做精确字符串匹配、对分数做数值范围检查），自由文本则用 LLM-as-a-judge，并写出清晰、可验证的判定条件。把函数输出映射到 **Actual value**，把某一列映射到 **Expected value**。为每个指标设置通过条件或方向与阈值，让通过与失败自动算出。"
+      },
+      "image": "foundry/aip-evals/aip-evals-create-suite-evaluator-selection.png"
+    },
+    {
+      "title": {
+        "en": "Configure and run the suite",
+        "zh": "配置并运行套件"
+      },
+      "body": {
+        "en": "Select the cog next to **Run evaluation suite** to open the dialog shown here. Pick the target version (latest saved or a published version) and branch, check the input mapping, choose project-scoped or user-scoped execution, set **iterations** to at least three, and lower parallelism if the function hits rate limits. Name the run and add metadata such as \"prompt v4\" so you can find it later. For quick fixes, run a single case with its play icon.",
+        "zh": "点击 **Run evaluation suite** 旁的齿轮图标，打开图中的对话框。选择目标版本（最新保存版或某个已发布版本）和分支，检查输入映射，选择 project-scoped 或 user-scoped 执行模式，把**迭代次数**设为至少三次；如果函数遇到限流，就调低并行度。为运行命名并添加元数据，例如「prompt v4」，方便日后查找。做快速修复时，可以点击单个用例旁的播放图标只运行它。"
+      },
+      "image": "foundry/aip-evals/aip-evals-run-configuration.png"
+    },
+    {
+      "title": {
+        "en": "Compare runs before you promote anything",
+        "zh": "在推广任何版本之前先对比运行结果"
+      },
+      "body": {
+        "en": "Open the result from **Most recent run** to see aggregate metrics and each case's pass or fail. Then select **Click to compare to another run**: as shown, the two runs sit side by side and **View diff** highlights changed outputs. Promote a prompt or model only when it wins on the cases that matter. High variance on a numeric metric usually means the case or evaluator needs refining.",
+        "zh": "从 **Most recent run** 打开结果，查看汇总指标以及每个用例的通过或失败情况。然后点击 **Click to compare to another run**：如图所示，两次运行并排显示，**View diff** 会高亮发生变化的输出。只有在关键用例上胜出，才推广新的提示词或模型。数值指标波动很大，通常说明用例或评估器需要改进。"
+      },
+      "image": "foundry/aip-evals/aip-evals-run-result-comparison-view.png"
+    },
+    {
+      "title": {
+        "en": "Keep the suite as a regression gate",
+        "zh": "把套件留作回归测试的关口"
+      },
+      "body": {
+        "en": "A suite is most valuable after launch. Rerun it before every prompt, tool or model change, add each production failure as a new case, and add more target functions to compare implementations on the same cases. When failures pile up, ask AI FDE to analyse them by root cause and suggest prompt fixes. Remember that Evals tests known cases; live behaviour still needs observability.",
+        "zh": "套件在上线之后价值最大。每次修改提示词、工具或模型前都重新运行；把每个生产故障加为新用例；添加更多目标函数，在同一批用例上比较不同实现。失败用例堆积时，让 AI FDE 按根因分析并给出提示词修改建议。记住，Evals 测试的是已知用例，线上行为仍然需要可观测性工具来监控。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "aip-logic",
+        "aip-evals",
+        "automate"
+      ],
+      "label": {
+        "en": "Test before you automate",
+        "zh": "先测试，再自动化"
+      },
+      "why": {
+        "en": "The Logic function is built, AIP Evals proves it on agreed cases, and only then does Automate run it on every new object.",
+        "zh": "先构建 Logic 函数，再用 AIP Evals 在共识用例上验证，之后才让 Automate 在每个新对象上运行它。"
+      }
+    },
+    {
+      "apps": [
+        "agent-studio",
+        "aip-evals"
+      ],
+      "label": {
+        "en": "Grade the chatbot",
+        "zh": "给聊天助手打分"
+      },
+      "why": {
+        "en": "A chatbot published as a function gets a suite from the Evaluation tab, scored with LLM-as-a-judge on real questions.",
+        "zh": "发布为函数的聊天助手可以从 Evaluation 标签页创建套件，并用 LLM-as-a-judge 在真实问题上打分。"
+      }
+    },
+    {
+      "apps": [
+        "aip-evals",
+        "ai-fde",
+        "aip-logic"
+      ],
+      "label": {
+        "en": "Diagnose and fix",
+        "zh": "诊断并修复"
+      },
+      "why": {
+        "en": "Failing cases go to AI FDE, which groups them by root cause and proposes prompt changes to the Logic function, which you rerun.",
+        "zh": "失败用例交给 AI FDE，它按根因归类，并为 Logic 函数提出提示词修改建议，然后你再重新运行。"
+      }
+    },
+    {
+      "apps": [
+        "aip-evals",
+        "aip-observability"
+      ],
+      "label": {
+        "en": "Before and after launch",
+        "zh": "上线前与上线后"
+      },
+      "why": {
+        "en": "Evals measures known cases before release; observability watches real runs afterwards.",
+        "zh": "Evals 在发布前衡量已知用例；可观测性工具在发布后监控真实运行。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Before releasing an LLM function or agent, or before changing its prompt or model",
+        "zh": "在发布大模型函数或 agent 之前，或修改其提示词或模型之前"
+      },
+      "then": "aip-evals",
+      "why": {
+        "en": "Agreed cases, repeated iterations and computed pass or fail turn opinions into evidence.",
+        "zh": "共识用例、多次迭代和自动计算的通过与否，把意见变成证据。"
+      }
+    },
+    {
+      "if": {
+        "en": "Watching success rates, latency and token use of real production runs",
+        "zh": "监控真实生产运行的成功率、延迟和 token 用量"
+      },
+      "then": "aip-observability",
+      "why": {
+        "en": "Evals tests known cases on demand; observability covers live traffic.",
+        "zh": "Evals 按需测试已知用例；可观测性覆盖线上流量。"
+      }
+    },
+    {
+      "if": {
+        "en": "Automatically searching many prompt and model variants for the best score or cost",
+        "zh": "自动搜索大量提示词和模型组合，寻找最佳分数或成本"
+      },
+      "then": "aip-evolve",
+      "why": {
+        "en": "AIP Evolve orchestrates agents that use evaluations as their validation step.",
+        "zh": "AIP Evolve 编排多个 agent，并把评估作为它们的验证步骤。"
+      }
+    },
+    {
+      "if": {
+        "en": "Evaluating a classic machine learning model rather than an LLM function",
+        "zh": "评估传统机器学习模型而不是大模型函数"
+      },
+      "then": "modeling-objectives",
+      "why": {
+        "en": "Model evaluation and release live with modeling objectives.",
+        "zh": "模型评估与发布由 Modeling Objectives 负责。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "The suite mixes object-set cases for realistic scale with manual edge cases, including correct \"escalate to a human\" answers.",
+      "zh": "套件同时包含体现真实规模的对象集用例和手写的边缘用例，包括正确答案为「转交人工」的情况。"
+    },
+    {
+      "en": "Every metric has an objective and threshold, so pass or fail is computed rather than judged by eye.",
+      "zh": "每个指标都有目标和阈值，通过与否由系统计算，而不是凭肉眼判断。"
+    },
+    {
+      "en": "LLM-backed targets run at least three iterations per case, and high-variance cases are investigated.",
+      "zh": "大模型目标的每个用例至少运行三次迭代，并调查波动大的用例。"
+    },
+    {
+      "en": "Release runs are project-scoped, named and tagged with metadata, with results kept in a run history dataset where configured.",
+      "zh": "用于发布决策的运行采用 project-scoped 模式，有命名和元数据标签，并在配置后把结果保存到运行历史数据集。"
+    },
+    {
+      "en": "The suite reruns before every prompt, tool or model change and is compared with the last accepted run.",
+      "zh": "每次修改提示词、工具或模型前都会重新运行套件，并与上一次被接受的运行对比。"
+    },
+    {
+      "en": "Parallelism is tuned so runs do not trigger rate limits for production users of the same models.",
+      "zh": "调整并行度，避免运行触发限流，影响使用同一模型的生产用户。"
+    }
   ]
 }

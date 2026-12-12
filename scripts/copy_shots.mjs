@@ -23,7 +23,7 @@ function referenced() {
   const out = new Set();
   for (const f of jsonFiles(path.join(root, 'content'))) {
     const text = fs.readFileSync(f, 'utf8');
-    for (const m of text.matchAll(/"src"\s*:\s*"([^"]+\.(?:png|jpe?g|gif|webp|svg))"/gi)) out.add(m[1]);
+    for (const m of text.matchAll(/"(?:src|image)"\s*:\s*"([^"]+\.(?:png|jpe?g|gif|webp|svg))"/gi)) out.add(m[1]);
   }
   return [...out].sort();
 }

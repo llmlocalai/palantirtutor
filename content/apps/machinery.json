@@ -5,10 +5,14 @@
   "category": "ontology",
   "status": "ga",
   "level": 3,
-  "audience": ["analyst", "app-builder", "business"],
+  "audience": [
+    "analyst",
+    "app-builder",
+    "business"
+  ],
   "tagline": {
-    "en": "Model a business process as states and transitions over Ontology objects, spot bottlenecks and unwanted paths, and orchestrate multi-step AIP and human workflows.",
-    "zh": "把业务流程建模为 Ontology 对象上的状态与转换，发现瓶颈和异常路径，并编排多步骤的 AIP 与人工工作流。"
+    "en": "A process map that runs on live Ontology objects: open it to see how cases really flow through states, where they get stuck, and to orchestrate the Actions, automations and AI steps that move them.",
+    "zh": "一张运行在实时 Ontology 对象上的流程图：当你想看清案件在各状态之间真实如何流转、卡在哪里，并编排推动它们前进的 Action、自动化和 AI 步骤时，就打开它。"
   },
   "analogy": {
     "en": "Machinery is like the departures board and tracking system of an airport, but for paperwork. Every claim, order or patient is a 'passenger' moving through gates: filed, checked, approved, paid. The board shows where everyone is, how long each step takes, who is stuck at security, and which passengers took a strange detour. The analogy stops working because Machinery can also put robots (AI agents and automations) at some gates and let humans supervise them.",
@@ -19,16 +23,34 @@
     "zh": "许多现实世界中的事件都是 **流程**：业务工作流、政府运作、医疗程序。在一个流程中，文件、设备或人员等实体会 **随时间改变状态**。**Machinery** 让你理解和管理流程的方方面面，识别异常行为，并朝着期望的结果持续改进。\n\n借助 AIP 的 LLM 能力，Machinery 还可以作为 **在多步骤 AIP 工作流中编排多个自动化** 的框架。文档列出的支持场景：\n\n- 借助 AIP 和自动化解决流程低效问题。\n- 通过编排多个 AI 智能体，端到端地管理一个 AIP 用例。\n- 从外部事件日志中 **挖掘（mining）** 正在进行的流程，以获得可见性。\n- 定义并监控 **绩效指标和预期**，找出瓶颈。\n- 构建运营应用，在 AIP 工作流运行时实时进行 **人工干预** 和监督。\n\n核心产物是 **process graph（流程图）**：实体可能处于的各种状态以及状态之间的转换。典型用户是流程负责人、运营分析师和 AIP 构建者。文档中的示例领域包括保险理赔、医院病人就诊流程、采购到付款（purchase-to-pay）和订单到收款（order-to-cash）。"
   },
   "how": {
-    "en": "1. **Pick the entity** that moves through the process, an Ontology object type such as `Claim`, with a property holding its current state.\n2. **Draw or mine the graph**: either draw the intended states and transitions by hand, or connect event-log data and use **process mining** to discover the paths the process really takes.\n3. **Connect data and logic**: attach the actions, automations and AIP logic that move an entity from one state to the next, for example an AIP step that extracts data from a claim document.\n4. **Set expectations**: define metrics such as time in state and expected durations so bottlenecks and unwanted paths stand out.\n5. **Analyze and monitor**: see volumes on each path, where items wait longest, and which cases took unexpected routes.\n6. **Supervise**: build operational apps (for example in Workshop) where humans review, approve or correct what the automations did, in real time.\n7. **Improve**: change the process, add automation where it helps, and watch the metrics move.",
-    "zh": "1. **选定实体**：即在流程中流转的那个 Ontology 对象类型，例如 `Claim（理赔）`，它有一个属性记录当前状态。\n2. **绘制或挖掘流程图**：要么手工画出预期的状态和转换，要么接入事件日志数据，用 **流程挖掘** 发现流程实际走过的路径。\n3. **连接数据与逻辑**：把推动实体从一个状态进入下一个状态的操作、自动化和 AIP 逻辑关联起来，例如一个从理赔文件中提取数据的 AIP 步骤。\n4. **设定预期**：定义各状态停留时间、预期耗时等指标，让瓶颈和异常路径凸显出来。\n5. **分析与监控**：查看每条路径的流量、事项在哪里等待最久、哪些案例走了意料之外的路线。\n6. **监督**：构建运营应用（例如在 Workshop 中），让人实时审核、批准或纠正自动化所做的工作。\n7. **改进**：调整流程，在有帮助的地方增加自动化，并观察指标变化。"
+    "en": "Under the hood, Machinery maps a few precise ideas onto the Ontology:\n- **Process object and state.** The entity moving through the process is an object type (Claim, Flight, Employee) with a **string property that holds its state**. States must be enumerable, and every object is in exactly one state at a time. Backing the property with an enumeration **value type** keeps data and graph in sync and prevents typos.\n- **Process containers.** A container holds the states and actions of one state property on one object type. Containers can be linked, placed in parallel or nested, so a parent process (is this employee payable?) can sit above child processes (onboarding, payroll).\n- **Actions and automations as transitions.** Actions cause state changes. Edges into an action are its **input states**, which Foundry can enforce through submission criteria; edges out are possible **output states**, which are documented, not enforced. An **automation** is an action triggered automatically when an input state is reached, and can also send notifications.\n- **The log.** The object type only stores the latest state, so history lives in a **log object type** (old state, new state, timestamp, plus optional duration, path, Action type and source application). Machinery can install a standard log as a Marketplace product with a Pipeline Builder pipeline; it lags the process object by one build and indexing job, typically 2-5 minutes.\n\nRenaming a state in Machinery changes only its label: it never rewrites data or submission criteria.",
+    "zh": "从内部机制看，Machinery 把几个精确的概念映射到 Ontology 上：\n- **流程对象与状态。** 在流程中流转的实体是一个对象类型（Claim、Flight、Employee），它带有一个**存放状态的字符串属性**。状态必须是可枚举的，每个对象在任一时刻恰好处于一个状态。用枚举型 **value type** 支撑该属性，可以让数据和流程图保持同步，并防止拼写错误。\n- **流程容器（process container）。** 一个容器承载某个对象类型上一个状态属性的全部状态和动作。容器之间可以链接、并列或嵌套，于是父流程（这名员工是否可以发薪？）可以位于子流程（入职、薪资）之上。\n- **Action 与自动化即流转。** Action 是状态变化的起因。指向 Action 的边是它的**输入状态**，Foundry 可以通过提交条件（submission criteria）强制执行；从 Action 引出的边是可能的**输出状态**，只作说明，不强制执行。**自动化（automation）**是在到达某个输入状态时自动触发的 Action，也可以发送通知。\n- **日志。** 对象类型只保存最新状态，所以历史记录存放在**日志对象类型（log object type）**中（旧状态、新状态、时间戳，以及可选的持续时长、路径、Action 类型和来源应用）。Machinery 可以以 Marketplace 产品的形式安装一套标准日志，其中包含一条 Pipeline Builder 管道；日志会比流程对象晚一次构建和一次索引，通常约 2-5 分钟。\n\n在 Machinery 中重命名某个状态只会改变显示标签：既不会改写数据，也不会改动提交条件。"
   },
   "features": [
-    { "en": "Process graphs of states and transitions over Ontology objects.", "zh": "基于 Ontology 对象的状态与转换流程图。" },
-    { "en": "Process mining from external event logs to reveal how work really flows.", "zh": "从外部事件日志中进行流程挖掘，揭示工作的真实流转方式。" },
-    { "en": "Performance metrics and expectations to locate bottlenecks.", "zh": "通过绩效指标和预期定位瓶颈。" },
-    { "en": "Identify unwanted behavior, such as loops, skipped steps or unusual paths.", "zh": "识别异常行为，例如循环、跳过步骤或不寻常的路径。" },
-    { "en": "Orchestrate several automations and AI agents in multi-step AIP workflows.", "zh": "在多步骤 AIP 工作流中编排多个自动化和 AI 智能体。" },
-    { "en": "Operational apps for real-time human supervision of AI workflows.", "zh": "用于实时人工监督 AI 工作流的运营应用。" }
+    {
+      "en": "Process graphs of states and transitions over Ontology objects.",
+      "zh": "基于 Ontology 对象的状态与转换流程图。"
+    },
+    {
+      "en": "Process mining from external event logs to reveal how work really flows.",
+      "zh": "从外部事件日志中进行流程挖掘，揭示工作的真实流转方式。"
+    },
+    {
+      "en": "Performance metrics and expectations to locate bottlenecks.",
+      "zh": "通过绩效指标和预期定位瓶颈。"
+    },
+    {
+      "en": "Identify unwanted behavior, such as loops, skipped steps or unusual paths.",
+      "zh": "识别异常行为，例如循环、跳过步骤或不寻常的路径。"
+    },
+    {
+      "en": "Orchestrate several automations and AI agents in multi-step AIP workflows.",
+      "zh": "在多步骤 AIP 工作流中编排多个自动化和 AI 智能体。"
+    },
+    {
+      "en": "Operational apps for real-time human supervision of AI workflows.",
+      "zh": "用于实时人工监督 AI 工作流的运营应用。"
+    }
   ],
   "useWhen": {
     "en": "Use Machinery when the thing you care about is a flow of cases through stages, such as claims, orders, permits or patients, and you want to see where they get stuck, enforce a target path, or coordinate several AI and human steps end to end.",
@@ -39,11 +61,41 @@
     "zh": "对于单一的“触发—效果”规则（“当 X 发生时通知 Y”），用 automate 更简单。若要分析资产网络中的因果关系，请用 vertex。行级业务规则和告警请用 foundry-rules。如果只是单个 LLM 步骤，请用 aip-logic。"
   },
   "related": [
-    { "id": "automate", "why": { "en": "Automations that Machinery can orchestrate across steps.", "zh": "Machinery 可以跨步骤编排的自动化。" } },
-    { "id": "aip-logic", "why": { "en": "LLM-powered steps inside a Machinery process.", "zh": "Machinery 流程中由 LLM 驱动的步骤。" } },
-    { "id": "action-types", "why": { "en": "Actions move entities between states.", "zh": "操作推动实体在状态之间转换。" } },
-    { "id": "workshop", "why": { "en": "Build supervision apps for humans in the loop.", "zh": "为人在回路（human-in-the-loop）构建监督应用。" } },
-    { "id": "vertex", "why": { "en": "Network cause-and-effect rather than process flow.", "zh": "关注网络因果关系而非流程流转。" } }
+    {
+      "id": "automate",
+      "why": {
+        "en": "Automations that Machinery can orchestrate across steps.",
+        "zh": "Machinery 可以跨步骤编排的自动化。"
+      }
+    },
+    {
+      "id": "aip-logic",
+      "why": {
+        "en": "LLM-powered steps inside a Machinery process.",
+        "zh": "Machinery 流程中由 LLM 驱动的步骤。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "Actions move entities between states.",
+        "zh": "操作推动实体在状态之间转换。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Build supervision apps for humans in the loop.",
+        "zh": "为人在回路（human-in-the-loop）构建监督应用。"
+      }
+    },
+    {
+      "id": "vertex",
+      "why": {
+        "en": "Network cause-and-effect rather than process flow.",
+        "zh": "关注网络因果关系而非流程流转。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,7 +108,10 @@
     }
   },
   "example": {
-    "title": { "en": "Speeding up insurance claims", "zh": "加快保险理赔速度" },
+    "title": {
+      "en": "Speeding up insurance claims",
+      "zh": "加快保险理赔速度"
+    },
     "story": {
       "en": "**Harborline Insurance** knew claims were slow but not why. Analysts connected claim event logs and used Machinery's process mining to draw the real process graph: *Filed → Documents Received → Assessed → Approved → Paid*. It revealed that 30% of claims looped back from *Assessed* to *Documents Received*, usually because a form was missing. The team added an AIP step that reads uploaded documents with OCR and flags missing items at filing, plus an expectation that assessment should take under two days. A Workshop supervision app lets adjusters review the AI's extractions before approval. Within a quarter the loop rate halved, and the metrics showed exactly where the remaining waiting time sat.",
       "zh": "**Harborline Insurance** 知道理赔很慢，却不知道原因。分析师接入理赔事件日志，用 Machinery 的流程挖掘画出真实的流程图：*提交 → 收到材料 → 评估 → 批准 → 付款*。结果发现 30% 的理赔会从 *评估* 回退到 *收到材料*，通常是因为缺少某份表格。团队增加了一个 AIP 步骤：在提交时用 OCR 读取上传的文件并标记缺失项，同时设定评估应在两天内完成的预期。一个 Workshop 监督应用让理赔员在批准前审核 AI 的提取结果。一个季度内，回退率减半，指标也清楚显示了剩余等待时间集中在哪里。"
@@ -67,71 +122,545 @@
     "zh": "Machinery 正是为 AIP 工作流设计的：它可以在流程的各个步骤中编排多个 AI 智能体和自动化，同时由人通过运营应用进行监督和干预。"
   },
   "pitfalls": [
-    { "en": "Modeling a process without a clear state property or event log. Machinery needs to know which state each entity is in and when it changed.", "zh": "在没有清晰状态属性或事件日志的情况下建模流程。Machinery 需要知道每个实体处于什么状态、何时发生了变化。" },
-    { "en": "Drawing the ideal process and ignoring reality. Mine the real event logs first; the gap between ideal and actual is where the value is.", "zh": "只画理想流程而忽略现实。应先挖掘真实事件日志；理想与实际之间的差距正是价值所在。" },
-    { "en": "Fully automating high-stakes steps. Keep humans in the loop with supervision apps where errors are costly.", "zh": "把高风险步骤完全自动化。在出错代价高的地方，应通过监督应用保留人在回路。" }
+    {
+      "en": "Modeling a process without a clear state property or event log. Machinery needs to know which state each entity is in and when it changed.",
+      "zh": "在没有清晰状态属性或事件日志的情况下建模流程。Machinery 需要知道每个实体处于什么状态、何时发生了变化。"
+    },
+    {
+      "en": "Drawing the ideal process and ignoring reality. Mine the real event logs first; the gap between ideal and actual is where the value is.",
+      "zh": "只画理想流程而忽略现实。应先挖掘真实事件日志；理想与实际之间的差距正是价值所在。"
+    },
+    {
+      "en": "Fully automating high-stakes steps. Keep humans in the loop with supervision apps where errors are costly.",
+      "zh": "把高风险步骤完全自动化。在出错代价高的地方，应通过监督应用保留人在回路。"
+    }
   ],
   "diagram": {
-    "title": { "en": "A claim process in Machinery", "zh": "Machinery 中的理赔流程" },
-    "caption": { "en": "States and transitions, with AI and humans at different steps.", "zh": "状态与转换，不同步骤分别由 AI 和人负责。" },
+    "title": {
+      "en": "A claim process in Machinery",
+      "zh": "Machinery 中的理赔流程"
+    },
+    "caption": {
+      "en": "States and transitions, with AI and humans at different steps.",
+      "zh": "状态与转换，不同步骤分别由 AI 和人负责。"
+    },
     "nodes": [
-      { "id": "filed", "label": { "en": "Filed", "zh": "已提交" }, "x": 120, "y": 300, "kind": "data" },
-      { "id": "docs", "label": { "en": "AI document check", "zh": "AI 材料检查" }, "x": 340, "y": 300, "kind": "ai", "app": "aip-logic", "note": { "en": "OCR and extraction.", "zh": "OCR 与信息提取。" } },
-      { "id": "assess", "label": { "en": "Assessed", "zh": "已评估" }, "x": 560, "y": 300, "kind": "decision", "note": { "en": "Expected under 2 days.", "zh": "预期 2 天内完成。" } },
-      { "id": "human", "label": { "en": "Adjuster review", "zh": "理赔员审核" }, "x": 560, "y": 450, "kind": "user", "app": "workshop" },
-      { "id": "paid", "label": { "en": "Approved and paid", "zh": "已批准并付款" }, "x": 800, "y": 300, "kind": "data" }
+      {
+        "id": "filed",
+        "label": {
+          "en": "Filed",
+          "zh": "已提交"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "docs",
+        "label": {
+          "en": "AI document check",
+          "zh": "AI 材料检查"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "OCR and extraction.",
+          "zh": "OCR 与信息提取。"
+        }
+      },
+      {
+        "id": "assess",
+        "label": {
+          "en": "Assessed",
+          "zh": "已评估"
+        },
+        "x": 560,
+        "y": 300,
+        "kind": "decision",
+        "note": {
+          "en": "Expected under 2 days.",
+          "zh": "预期 2 天内完成。"
+        }
+      },
+      {
+        "id": "human",
+        "label": {
+          "en": "Adjuster review",
+          "zh": "理赔员审核"
+        },
+        "x": 560,
+        "y": 450,
+        "kind": "user",
+        "app": "workshop"
+      },
+      {
+        "id": "paid",
+        "label": {
+          "en": "Approved and paid",
+          "zh": "已批准并付款"
+        },
+        "x": 800,
+        "y": 300,
+        "kind": "data"
+      }
     ],
     "edges": [
-      { "from": "filed", "to": "docs" },
-      { "from": "docs", "to": "assess" },
-      { "from": "assess", "to": "human", "label": { "en": "needs review", "zh": "需要审核" } },
-      { "from": "human", "to": "paid", "label": { "en": "approve", "zh": "批准" } },
-      { "from": "assess", "to": "paid", "label": { "en": "auto path", "zh": "自动路径" } },
-      { "from": "assess", "to": "docs", "label": { "en": "loop back", "zh": "回退" }, "dashed": true }
+      {
+        "from": "filed",
+        "to": "docs"
+      },
+      {
+        "from": "docs",
+        "to": "assess"
+      },
+      {
+        "from": "assess",
+        "to": "human",
+        "label": {
+          "en": "needs review",
+          "zh": "需要审核"
+        }
+      },
+      {
+        "from": "human",
+        "to": "paid",
+        "label": {
+          "en": "approve",
+          "zh": "批准"
+        }
+      },
+      {
+        "from": "assess",
+        "to": "paid",
+        "label": {
+          "en": "auto path",
+          "zh": "自动路径"
+        }
+      },
+      {
+        "from": "assess",
+        "to": "docs",
+        "label": {
+          "en": "loop back",
+          "zh": "回退"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["filed", "docs"], "text": { "en": "A new claim is checked by an AI step at filing.", "zh": "新理赔在提交时由 AI 步骤进行检查。" } },
-      { "nodes": ["assess"], "text": { "en": "Expectations flag claims that wait too long.", "zh": "预期设置会标记等待过久的理赔。" } },
-      { "nodes": ["human"], "text": { "en": "Humans review cases the automation is unsure about.", "zh": "人来审核自动化没有把握的案例。" } },
-      { "nodes": ["paid"], "text": { "en": "Process mining shows loops and bottlenecks to fix.", "zh": "流程挖掘显示需要修复的回退和瓶颈。" } }
+      {
+        "nodes": [
+          "filed",
+          "docs"
+        ],
+        "text": {
+          "en": "A new claim is checked by an AI step at filing.",
+          "zh": "新理赔在提交时由 AI 步骤进行检查。"
+        }
+      },
+      {
+        "nodes": [
+          "assess"
+        ],
+        "text": {
+          "en": "Expectations flag claims that wait too long.",
+          "zh": "预期设置会标记等待过久的理赔。"
+        }
+      },
+      {
+        "nodes": [
+          "human"
+        ],
+        "text": {
+          "en": "Humans review cases the automation is unsure about.",
+          "zh": "人来审核自动化没有把握的案例。"
+        }
+      },
+      {
+        "nodes": [
+          "paid"
+        ],
+        "text": {
+          "en": "Process mining shows loops and bottlenecks to fix.",
+          "zh": "流程挖掘显示需要修复的回退和瓶颈。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/machinery/process-graph-example.png", "caption": { "en": "An example Machinery process graph.", "zh": "Machinery 流程图示例。" } },
-    { "src": "foundry/machinery/drawing-1.png", "caption": { "en": "Drawing a new process on a blank Machinery canvas, the first step in modeling a workflow.", "zh": "在空白的 Machinery 画布上绘制新流程，这是建模工作流的第一步。" } },
-    { "src": "foundry/machinery/multiple-object-type-processes.png", "caption": { "en": "A process spanning multiple object types, showing how states and transitions connect across entities.", "zh": "跨多个对象类型的流程，展示状态与转换如何在不同实体之间衔接。" } }
+    {
+      "src": "foundry/machinery/drawing-1.png",
+      "caption": {
+        "en": "Starting a new process: adding a process container on a blank Machinery canvas.",
+        "zh": "开始一个新流程：在空白的 Machinery 画布上添加流程容器。"
+      }
+    },
+    {
+      "src": "foundry/machinery/process-graph-example.png",
+      "caption": {
+        "en": "An Order and Invoice process: states with counts, actions between them, and a nested Invoice container.",
+        "zh": "Order and Invoice 流程：带数量的状态、状态之间的动作，以及嵌套的 Invoice 容器。"
+      }
+    },
+    {
+      "src": "foundry/machinery/multiple-object-type-processes.png",
+      "caption": {
+        "en": "Several processes linked with nesting and hierarchy, including two state properties on one object type.",
+        "zh": "多个流程通过嵌套和层级相连，其中一个对象类型带有两个状态属性。"
+      }
+    },
+    {
+      "src": "foundry/machinery/install-object-log-type.png",
+      "caption": {
+        "en": "Installing Machinery's log object type from object edit history and/or an external log dataset.",
+        "zh": "基于对象编辑历史和/或外部日志数据集安装 Machinery 的日志对象类型。"
+      }
+    }
   ],
   "cards": [
-    { "id": "machinery-c1", "front": { "en": "What changes over time in a Machinery process?", "zh": "在 Machinery 流程中，什么会随时间变化？" }, "back": { "en": "The state of entities (documents, equipment, people) as they move through the process.", "zh": "实体（文件、设备、人员）在流程中流转时的状态。" } },
-    { "id": "machinery-c2", "front": { "en": "How can Machinery build a process graph when you do not know the real process?", "zh": "如果你不知道真实流程，Machinery 如何构建流程图？" }, "back": { "en": "By process mining from external event logs.", "zh": "通过对外部事件日志进行流程挖掘。" } }
+    {
+      "id": "machinery-c1",
+      "front": {
+        "en": "What changes over time in a Machinery process?",
+        "zh": "在 Machinery 流程中，什么会随时间变化？"
+      },
+      "back": {
+        "en": "The state of entities (documents, equipment, people) as they move through the process.",
+        "zh": "实体（文件、设备、人员）在流程中流转时的状态。"
+      }
+    },
+    {
+      "id": "machinery-c2",
+      "front": {
+        "en": "How can Machinery build a process graph when you do not know the real process?",
+        "zh": "如果你不知道真实流程，Machinery 如何构建流程图？"
+      },
+      "back": {
+        "en": "By process mining from external event logs.",
+        "zh": "通过对外部事件日志进行流程挖掘。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A purchasing team suspects invoices are often approved before goods are received, and wants to see how often this path occurs. Which app is designed for this?", "zh": "某采购团队怀疑发票经常在收货之前就被批准，想知道这种路径出现的频率。哪个应用是为此设计的？" },
+      "q": {
+        "en": "A purchasing team suspects invoices are often approved before goods are received, and wants to see how often this path occurs. Which app is designed for this?",
+        "zh": "某采购团队怀疑发票经常在收货之前就被批准，想知道这种路径出现的频率。哪个应用是为此设计的？"
+      },
       "options": [
-        { "en": "Vertex, building a graph of suppliers", "zh": "Vertex，构建供应商关系图" },
-        { "en": "Object Explorer, filtering invoices by status", "zh": "Object Explorer，按状态筛选发票" },
-        { "en": "Machinery, mining the purchase-to-pay process", "zh": "Machinery，挖掘采购到付款流程" },
-        { "en": "Ontology Manager, adding an approval property", "zh": "Ontology Manager，添加一个审批属性" }
+        {
+          "en": "Vertex, building a graph of suppliers",
+          "zh": "Vertex，构建供应商关系图"
+        },
+        {
+          "en": "Object Explorer, filtering invoices by status",
+          "zh": "Object Explorer，按状态筛选发票"
+        },
+        {
+          "en": "Machinery, mining the purchase-to-pay process",
+          "zh": "Machinery，挖掘采购到付款流程"
+        },
+        {
+          "en": "Ontology Manager, adding an approval property",
+          "zh": "Ontology Manager，添加一个审批属性"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Detecting unwanted paths through a process, such as purchase-to-pay, is a core Machinery use case. A status filter only shows the current state, not the order of steps each invoice took.", "zh": "检测流程中的异常路径（例如采购到付款流程）是 Machinery 的核心用例。按状态筛选只能看到当前状态，看不到每张发票经历的步骤顺序。" }
+      "why": {
+        "en": "Detecting unwanted paths through a process, such as purchase-to-pay, is a core Machinery use case. A status filter only shows the current state, not the order of steps each invoice took.",
+        "zh": "检测流程中的异常路径（例如采购到付款流程）是 Machinery 的核心用例。按状态筛选只能看到当前状态，看不到每张发票经历的步骤顺序。"
+      }
     },
     {
-      "q": { "en": "Which statement about Machinery and AIP is accurate?", "zh": "关于 Machinery 与 AIP，下列哪项描述是准确的？" },
+      "q": {
+        "en": "Which statement about Machinery and AIP is accurate?",
+        "zh": "关于 Machinery 与 AIP，下列哪项描述是准确的？"
+      },
       "options": [
-        { "en": "Machinery replaces AIP Logic for building LLM functions", "zh": "Machinery 取代 AIP Logic 来构建 LLM 函数" },
-        { "en": "Machinery can orchestrate several automations and AI agents with human supervision", "zh": "Machinery 可以在人工监督下编排多个自动化和 AI 智能体" },
-        { "en": "Machinery only works on processes without any automation", "zh": "Machinery 只适用于没有任何自动化的流程" },
-        { "en": "Machinery hosts and fine-tunes language models", "zh": "Machinery 托管并微调语言模型" }
+        {
+          "en": "Machinery replaces AIP Logic for building LLM functions",
+          "zh": "Machinery 取代 AIP Logic 来构建 LLM 函数"
+        },
+        {
+          "en": "Machinery can orchestrate several automations and AI agents with human supervision",
+          "zh": "Machinery 可以在人工监督下编排多个自动化和 AI 智能体"
+        },
+        {
+          "en": "Machinery only works on processes without any automation",
+          "zh": "Machinery 只适用于没有任何自动化的流程"
+        },
+        {
+          "en": "Machinery hosts and fine-tunes language models",
+          "zh": "Machinery 托管并微调语言模型"
+        }
       ],
       "answer": 1,
-      "why": { "en": "The docs describe Machinery as a framework for orchestrating multiple automations in multi-step AIP workflows, with operational apps for real-time human intervention. LLM functions are built in AIP Logic, and models are managed elsewhere.", "zh": "文档把 Machinery 描述为在多步骤 AIP 工作流中编排多个自动化的框架，并提供运营应用支持实时人工干预。LLM 函数在 AIP Logic 中构建，模型则在别处管理。" }
+      "why": {
+        "en": "The docs describe Machinery as a framework for orchestrating multiple automations in multi-step AIP workflows, with operational apps for real-time human intervention. LLM functions are built in AIP Logic, and models are managed elsewhere.",
+        "zh": "文档把 Machinery 描述为在多步骤 AIP 工作流中编排多个自动化的框架，并提供运营应用支持实时人工干预。LLM 函数在 AIP Logic 中构建，模型则在别处管理。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/machinery/overview/",
   "sources": [
-    { "title": "Machinery overview", "url": "https://www.palantir.com/docs/foundry/machinery/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Machinery overview",
+      "url": "https://www.palantir.com/docs/foundry/machinery/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Machinery core concepts",
+      "url": "https://www.palantir.com/docs/foundry/machinery/core-concepts/"
+    },
+    {
+      "title": "Draw a Machinery process",
+      "url": "https://www.palantir.com/docs/foundry/machinery/draw-a-graph/"
+    },
+    {
+      "title": "Connect data to Machinery",
+      "url": "https://www.palantir.com/docs/foundry/machinery/connect-data/"
+    }
+  ],
+  "layer": "logic",
+  "hook": {
+    "en": "Machinery = the departures board for your paperwork",
+    "zh": "Machinery = 文书工作的航班动态屏"
+  },
+  "remember": [
+    {
+      "en": "A process is an object type with one enumerable state property; Actions are the arrows between states.",
+      "zh": "流程就是一个带可枚举状态属性的对象类型；Action 就是状态之间的箭头。"
+    },
+    {
+      "en": "The object knows only its current state; the log object type holds the history mining needs.",
+      "zh": "对象只知道自己的当前状态；流程挖掘所需的历史保存在日志对象类型里。"
+    },
+    {
+      "en": "Draw the ideal process, mine the real one, and manage the gap with automations and humans.",
+      "zh": "画出理想流程，挖掘真实流程，再用自动化和人工来管理两者之间的差距。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Everyone at the insurer agrees claims are slow, but nobody can say where. The process exists as a slide drawn two years ago; the real path is buried in status changes across three systems. Each fix (a new form, an OCR tool, an extra approval) is bolted on without knowing whether it helped, and AI pilots run beside the process rather than inside it.",
+      "zh": "保险公司里人人都认同理赔太慢，却没人说得清慢在哪里。流程只存在于两年前画的一张幻灯片上；真实路径埋在三个系统的状态变化记录里。每一次改进（新表单、OCR 工具、多一道审批）都是硬加上去的，没人知道到底有没有用；AI 试点也只是在流程旁边跑，而不是嵌在流程里。"
+    },
+    "after": {
+      "en": "The Claim object's state history feeds a Machinery graph that shows every path claims actually take, with counts on each state. Loops and slow steps are visible on the first day. Actions and automations, including an AIP step that checks documents, are attached to the exact transitions they drive, and expectations flag claims that overstay. Changes are measured against the same graph.",
+      "zh": "Claim 对象的状态历史驱动一张 Machinery 流程图，展示理赔实际走过的每条路径，每个状态上都有数量。回环和慢步骤第一天就暴露出来。Action 和自动化（包括一个检查材料的 AIP 步骤）被挂接在它们所驱动的那条流转上，预期值会标出停留过久的理赔。每次改进的效果都在同一张图上度量。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Choose the process object and its state",
+        "zh": "选定流程对象及其状态"
+      },
+      "body": {
+        "en": "Decide which entity moves through the process (an Invoice, a Claim, an Employee) and make sure it is an object type with a string property that holds its state. List the possible states: they must be a fixed set, and each object must be in exactly one of them. If an entity has two independent progressions, such as onboarding and payroll, plan two processes rather than one tangled state. Back the property with an enumeration value type so the data cannot drift from the graph.",
+        "zh": "先确定在流程中流转的实体（Invoice、Claim 或 Employee），并确认它是一个对象类型，且有一个存放状态的字符串属性。列出所有可能的状态：它们必须是固定的集合，每个对象必须恰好处于其中之一。如果一个实体有两条相互独立的进程，比如入职和薪资，就规划成两个流程，而不是一个纠缠的状态。用枚举型 value type 支撑该属性，让数据无法偏离流程图。"
+      },
+      "tip": {
+        "en": "If you catch yourself wanting an object to be in two states at once, you have found a process hierarchy.",
+        "zh": "如果你发现自己希望一个对象同时处于两个状态，那你其实找到了一个流程层级。"
+      }
+    },
+    {
+      "title": {
+        "en": "Start a process container on a blank canvas",
+        "zh": "在空白画布上创建流程容器"
+      },
+      "body": {
+        "en": "Create a Machinery resource. As shown here, the first step on the blank canvas is to add a **process container** for your entity, for example Claim. The container will hold that entity's states and the actions between them. You can derive the model automatically from history with process mining, or draw it by hand when you have a target process in mind or want to refine a mined one. Focus a container full screen when you edit it.",
+        "zh": "新建一个 Machinery 资源。如图所示，在空白画布上的第一步是为实体添加一个**流程容器**，例如 Claim。这个容器将承载该实体的各个状态以及它们之间的动作。你可以通过流程挖掘从历史中自动推导出模型；如果心中已有目标流程，或者想完善挖掘出的模型，也可以手工绘制。编辑时可以把某个容器全屏聚焦。"
+      },
+      "image": "foundry/machinery/drawing-1.png"
+    },
+    {
+      "title": {
+        "en": "Draw states, then the actions between them",
+        "zh": "画出状态，再画出状态之间的动作"
+      },
+      "body": {
+        "en": "Add an initial state, draw the following states, then place actions and automations between them. In the Order and Invoice process shown here, Order created leads to the Issue invoice action, which produces Invoice issued; the Verify invoice step then branches to Invoice verified or Invoice rejected. Badges on state nodes show counts, and the toolbar offers Configure, Mine, Add and Auto Layout. Link each node to a real Action or automation, and the drawing gradually becomes the implementation.",
+        "zh": "先加一个初始状态，画出后续状态，再在它们之间放置动作和自动化。如图中的 Order and Invoice 流程：Order created 指向 Issue invoice 动作，产生 Invoice issued；随后 Verify invoice 步骤分叉到 Invoice verified 或 Invoice rejected。状态节点上的徽标显示数量，工具栏提供 Configure、Mine、Add 和 Auto Layout。把每个节点关联到真实的 Action 或自动化，这张图就会逐步从模型变成实现。"
+      },
+      "image": "foundry/machinery/process-graph-example.png",
+      "tip": {
+        "en": "Input states can be enforced with submission criteria on the Action; check them in the action node's Details panel.",
+        "zh": "输入状态可以通过 Action 上的提交条件来强制执行；可在动作节点的 Details 面板中查看。"
+      }
+    },
+    {
+      "title": {
+        "en": "Link several entities with nested containers",
+        "zh": "用嵌套容器连接多个实体"
+      },
+      "body": {
+        "en": "Real processes involve more than one thing: an order creates an invoice, a claim spawns a payment. Add a process container per entity and connect them, in parallel or nested. The example shown here combines several processes with nesting and hierarchy, including one object type tracked by two state properties, a coarse state and a granular one. Each container captures exactly one state property, and actions belong in the container of the object they take as input.",
+        "zh": "真实流程往往涉及不止一种事物：订单会生成发票，理赔会派生付款。为每个实体添加一个流程容器，再把它们并列或嵌套连接起来。图中示例组合了多个流程，带有嵌套和层级，其中一个对象类型由两个状态属性跟踪：一个粗粒度状态，一个细粒度状态。每个容器只对应一个状态属性，动作应放在其输入对象所在的容器中。"
+      },
+      "image": "foundry/machinery/multiple-object-type-processes.png"
+    },
+    {
+      "title": {
+        "en": "Install the log so history is captured",
+        "zh": "安装日志以记录历史"
+      },
+      "body": {
+        "en": "The process object only knows its latest state, so Machinery needs a log of transitions. The installer shown here combines your object type with a log source: object edit history for changes made in Foundry, and a changelog dataset (process ID, state, timestamp) for changes from external systems. It installs a Marketplace product with a Pipeline Builder pipeline and the log object type, linked to your process object. After the first build and indexing, the data is ready for mining and monitoring.",
+        "zh": "流程对象只知道自己的最新状态，因此 Machinery 需要一份流转日志。图中的安装器把你的对象类型和日志来源组合起来：Foundry 内的修改来自对象编辑历史，外部系统的修改来自变更日志数据集（process ID、state、timestamp）。它会安装一个 Marketplace 产品，其中包含 Pipeline Builder 管道和日志对象类型，并链接到你的流程对象。完成首次构建和索引后，数据即可用于挖掘和监控。"
+      },
+      "image": "foundry/machinery/install-object-log-type.png",
+      "tip": {
+        "en": "The standard log runs a few minutes behind. For real-time needs, map a custom log object type that meets the minimal schema.",
+        "zh": "标准日志会滞后几分钟。如需实时，请映射一个满足最小 schema 的自定义日志对象类型。"
+      }
+    },
+    {
+      "title": {
+        "en": "Mine the real process and set expectations",
+        "zh": "挖掘真实流程并设定预期"
+      },
+      "body": {
+        "en": "With the log in place, use process mining to discover the paths cases really take and compare them with your drawn model. Define performance metrics and expectations, such as how long a case should stay in a state, so bottlenecks and unwanted paths stand out. Look for the loops (assessed back to documents requested), the states where volume piles up, and transitions made outside any Action, which show up as external changes in the log.",
+        "zh": "日志就位后，用流程挖掘发现案件实际走过的路径，并与你绘制的模型对比。定义性能指标和预期，例如一个案件在某状态应停留多久，让瓶颈和不希望出现的路径凸显出来。重点寻找回环（从已评估退回到补充材料）、数量堆积的状态，以及不经过任何 Action 发生的流转，它们会在日志中显示为外部修改。"
+      }
+    },
+    {
+      "title": {
+        "en": "Automate, supervise and improve",
+        "zh": "自动化、监督与改进"
+      },
+      "body": {
+        "en": "Attach automations and AIP logic to the transitions where they help, for example an AIP step that extracts data from a claim document, and keep people in control of the costly steps. Build an operational app, typically in Workshop, where reviewers see what the automations did and approve or correct it in real time. Then change the process and watch the same metrics move: the graph is both the design and the scoreboard.",
+        "zh": "在有帮助的流转上挂接自动化和 AIP 逻辑，例如从理赔材料中提取数据的 AIP 步骤，同时让人掌控代价高的步骤。构建一个运营应用（通常用 Workshop），让审核人员实时查看自动化做了什么，并批准或纠正。然后调整流程，观察同一组指标的变化：这张图既是设计图，也是记分牌。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "action-types",
+        "machinery"
+      ],
+      "label": {
+        "en": "States and the verbs that move them",
+        "zh": "状态及推动它们的动词"
+      },
+      "why": {
+        "en": "Ontology Manager holds the object and its state property, Action types define the transitions, Machinery lays them out as a process.",
+        "zh": "Ontology Manager 承载对象及其状态属性，Action 类型定义流转，Machinery 把它们排成一个流程。"
+      }
+    },
+    {
+      "apps": [
+        "data-connection",
+        "pipeline-builder",
+        "machinery"
+      ],
+      "label": {
+        "en": "Mine an external process",
+        "zh": "挖掘外部系统中的流程"
+      },
+      "why": {
+        "en": "Status changes from source systems arrive as a changelog dataset; the Pipeline Builder log pipeline turns them into the history Machinery mines.",
+        "zh": "源系统的状态变化以变更日志数据集的形式进入；Pipeline Builder 日志管道把它们转成 Machinery 用于挖掘的历史记录。"
+      }
+    },
+    {
+      "apps": [
+        "machinery",
+        "automate",
+        "aip-logic",
+        "workshop"
+      ],
+      "label": {
+        "en": "AI workflow with humans in the loop",
+        "zh": "有人参与的 AI 工作流"
+      },
+      "why": {
+        "en": "Machinery orchestrates the steps, Automate and AIP Logic do the automatic ones, and a Workshop app lets people supervise and correct.",
+        "zh": "Machinery 编排各个步骤，Automate 和 AIP Logic 完成自动化部分，Workshop 应用让人进行监督和纠正。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Cases flow through many states and you need to see and steer the whole path",
+        "zh": "案件要流经多个状态，你需要看清并引导整条路径"
+      },
+      "then": "machinery",
+      "why": {
+        "en": "Machinery models the full process, mines reality and measures bottlenecks.",
+        "zh": "Machinery 为完整流程建模、挖掘真实情况并度量瓶颈。"
+      }
+    },
+    {
+      "if": {
+        "en": "One trigger and one effect: when X happens, do Y",
+        "zh": "一个触发、一个结果：当 X 发生时执行 Y"
+      },
+      "then": "automate",
+      "why": {
+        "en": "A single automation is simpler than modelling a whole process.",
+        "zh": "单个自动化比为整个流程建模简单得多。"
+      }
+    },
+    {
+      "if": {
+        "en": "Cause and effect across a network of assets, not a sequence of states",
+        "zh": "资产网络中的因果关系，而不是一连串状态"
+      },
+      "then": "vertex",
+      "why": {
+        "en": "Vertex draws the connected system and runs what-if scenarios across it.",
+        "zh": "Vertex 绘制相连的系统，并在其上运行「如果」情景。"
+      }
+    },
+    {
+      "if": {
+        "en": "Business users maintain condition-based alerts on rows or objects",
+        "zh": "业务用户维护基于条件的行或对象告警"
+      },
+      "then": "foundry-rules",
+      "why": {
+        "en": "Foundry Rules lets users author rules without code; it is not a process model.",
+        "zh": "Foundry Rules 让用户不写代码就能编写规则；它不是流程模型。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "The state property is backed by an enumeration value type, and every state value in the data appears on the graph.",
+      "zh": "状态属性由枚举型 value type 支撑，数据中的每个状态值都出现在流程图上。"
+    },
+    {
+      "en": "Input states are enforced by submission criteria on each Action, not just drawn on the graph.",
+      "zh": "输入状态通过每个 Action 上的提交条件强制执行，而不只是画在图上。"
+    },
+    {
+      "en": "A log object type is installed, its pipeline builds on schedule, and its known lag (or a custom real-time log) is documented.",
+      "zh": "已安装日志对象类型，其管道按计划构建，并记录了已知的滞后（或已采用自定义实时日志）。"
+    },
+    {
+      "en": "Expectations and metrics are defined for each critical state and reviewed with the process owner.",
+      "zh": "为每个关键状态定义了预期和指标，并与流程负责人一起复核。"
+    },
+    {
+      "en": "High-stakes automated steps have a human review point in a supervision app.",
+      "zh": "高风险的自动化步骤在监督应用中设有人工审核环节。"
+    },
+    {
+      "en": "No one edits the log object type directly; it is maintained only by Machinery's pipeline.",
+      "zh": "任何人都不直接编辑日志对象类型；它只由 Machinery 的管道维护。"
+    }
   ]
 }

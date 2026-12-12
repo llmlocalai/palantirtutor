@@ -5,46 +5,102 @@
   "category": "ontology",
   "status": "ga",
   "level": 1,
-  "audience": ["app-builder", "data-engineer", "business", "developer"],
+  "audience": [
+    "app-builder",
+    "data-engineer",
+    "business",
+    "developer"
+  ],
   "tagline": {
-    "en": "The verbs of the Ontology: governed, reusable transactions that let people (and AI) change objects, links and properties, and trigger side effects, the same way everywhere.",
-    "zh": "Ontology 的“动词”：受控、可复用的事务，让人（以及 AI）以统一的方式修改对象、链接和属性，并触发副作用。"
+    "en": "The verbs of the Ontology: you define an action type once (inputs, edits, checks, side effects) so that people, automations and AI agents can change real objects safely, the same way in every app.",
+    "zh": "Ontology 的动词：一个 Action 类型只需定义一次（输入、修改、校验、副作用），人、自动化和 AI agent 就能在所有应用中以同样方式安全地修改真实对象。"
   },
   "analogy": {
-    "en": "An action type is like a bank's official deposit slip. You cannot walk into the vault and rearrange the cash yourself; you fill in a standard form (parameters), the teller checks you are allowed and the numbers make sense (submission criteria), the ledger is updated in one go (rules), and you get a receipt or a text message (side effects). The analogy stops working because the same 'slip' can be offered in any app, button or AI agent, and it always enforces the same checks.",
-    "zh": "操作类型就像银行的正式存款单。你不能自己走进金库去挪动现金；你要填写一张标准表单（参数），柜员检查你是否有权限、数字是否合理（提交条件），账本一次性更新（规则），然后你会拿到一张回执或收到一条短信（副作用）。这个比喻的局限在于：同一张“存款单”可以出现在任何应用、按钮或 AI 智能体中，而且始终执行同样的检查。"
+    "en": "An action type is like a bank's official deposit slip. You cannot walk into the vault and rearrange the cash yourself; you fill in a standard form (parameters), the teller checks you are allowed and the numbers make sense (submission criteria), the ledger is updated in one go (rules), and you get a receipt or a text message (side effects). The analogy stops working because the same slip can be offered in any app, button, API call or AI agent, and it always enforces the same checks.",
+    "zh": "Action 类型就像银行的标准存款单。你不能走进金库自己挪动现金；你要填一张标准表单（参数），柜员核对你是否有权限、数字是否合理（提交条件），账本一次性更新（规则），然后你会收到一张回执或一条短信（副作用）。这个类比的局限在于：同一张「存款单」可以出现在任何应用、按钮、API 调用或 AI agent 中，而且始终执行同样的检查。"
   },
   "what": {
     "en": "If objects, properties and links are the **nouns** of the Ontology, actions are its **verbs**. An **action** is a single transaction that changes one or more objects based on defined logic; an **action type** is the definition of that set of edits plus its side effects.\n\nAn action type bundles:\n\n- **Parameters**: the inputs a user provides (an object, a text field, a dropdown).\n- **Rules**: the logic that turns parameters into Ontology edits, such as creating, modifying or deleting objects and links.\n- **Submission criteria**: conditions that must hold before the action can be submitted, covering business logic and permissions.\n- **Side effects**: notifications and webhooks to existing systems, and optionally rules that trigger schedule builds.\n\nFor complex logic you can make an action **function-backed**, so a function computes the edits. Action types are defined in Ontology Manager by builders and used by everyone: operators in Workshop, Object Views and Object Explorer, developers through the APIs and OSDK, and AI agents as tools. The edits are committed to the Ontology, show up in every app, and are captured in the object type's **writeback dataset**. This is what makes the Ontology operational instead of read-only.",
     "zh": "如果说对象、属性和链接是 Ontology 的 **名词**，那么操作就是它的 **动词**。**Action（操作）** 是一个单一事务，根据既定逻辑修改一个或多个对象；**action type（操作类型）** 则是这组编辑及其副作用的定义。\n\n一个操作类型包含：\n\n- **Parameters（参数）**：用户提供的输入（一个对象、一个文本框、一个下拉列表）。\n- **Rules（规则）**：把参数转换为 Ontology 编辑的逻辑，例如创建、修改或删除对象和链接。\n- **Submission criteria（提交条件）**：操作提交前必须满足的条件，涵盖业务逻辑和权限。\n- **Side effects（副作用）**：发送通知和调用 webhook 与现有系统集成，还可以配置在执行操作时触发 schedule 构建的规则。\n\n对于复杂逻辑，可以把操作设为 **function-backed（由函数支撑）**，由 function 计算要做的编辑。操作类型由构建者在 Ontology Manager 中定义，供所有人使用：Workshop、Object Views 和 Object Explorer 中的业务人员，通过 API 和 OSDK 调用的开发者，以及把它当作工具的 AI 智能体。编辑会提交到 Ontology，在每个应用中可见，并被记录到该对象类型的 **writeback dataset（写回数据集）** 中。正是这一点让 Ontology 成为可运营的系统，而不是只读的。"
   },
   "how": {
-    "en": "The decision loop of the platform runs through actions: **data → objects → apps → actions → write-back**. Here is how you build and use one:\n\n1. **Pick the object type** and the decision to capture, for example `Assign Employee` on `Employee`.\n2. **Create the action type** in Ontology Manager and add **parameters** (the employee, the new role, the new manager), with defaults, filters and dropdowns.\n3. **Add rules**: modify the `role` property, create a link to the new `Manager`, or create a new object. For logic too complex for declarative rules, back the action with a **function**.\n4. **Set submission criteria**, for example only HR may submit, or the new role must differ from the old one.\n5. **Add side effects**: notify the old and new manager, call a webhook to update the HR system, or trigger a schedule build.\n6. **Test and expose it**: put it on a Workshop button, an Object View, a bulk action in Object Explorer, or call it from the API, OSDK, Automate or an AIP agent.\n7. **Monitor**: an action log and action metrics (30 days in Ontology Manager's Observability tab) show who changed what; some actions can be reverted.\n\nEvery submission is applied as one transaction, so either all its edits land or none do.",
-    "zh": "平台的决策闭环贯穿于操作之中：**数据 → 对象 → 应用 → 操作 → 写回**。构建和使用一个操作类型的步骤如下：\n\n1. **选定对象类型** 和要记录的决策，例如在 `Employee` 上定义 `Assign Employee（分配员工）`。\n2. 在 Ontology Manager 中 **创建操作类型**，并添加 **参数**（员工、新角色、新经理），可设置默认值、筛选条件和下拉列表。\n3. **添加规则**：修改 `role` 属性、创建指向新 `Manager` 的链接，或创建新对象。如果逻辑过于复杂、无法用声明式规则表达，就用 **function** 来支撑这个操作。\n4. **设置提交条件**：例如只有 HR 才能提交，或新角色必须与旧角色不同。\n5. **添加副作用**：通知新旧经理，调用 webhook 更新 HR 系统，或触发 schedule 构建。\n6. **测试并发布**：把它放到 Workshop 按钮、Object View、Object Explorer 的批量操作中，或通过 API、OSDK、Automate 或 AIP 智能体调用。\n7. **监控**：操作日志和操作指标（Ontology Manager 的 Observability 标签页展示 30 天数据）记录谁修改了什么；部分操作还可以撤销（revert）。\n\n每次提交都作为一个事务执行，要么所有编辑全部生效，要么全部不生效。"
+    "en": "**Under the hood**, an action type is a small, typed contract stored in the Ontology:\n\n- **Parameters** are typed variables (an object, a string, a date, a list). They can be shown in the form or hidden, given defaults (including values passed in by the host app, such as the current object), and constrained to a dropdown, a filtered object set or a value type.\n- **Rules** turn parameter values into Ontology edits: create, modify or delete objects, add or remove links. Rules can also hand the whole job to a **function** (a function-backed action), which returns the edits to apply.\n- **Submission criteria** are conditions on the parameters and the current user, combined with all/any logic. Each has a failure message the user sees when it blocks.\n- **Side effects** such as notifications and webhooks run alongside the edits.\n\nWhen someone submits, the platform checks permissions and criteria, computes the edits, and commits them as **one transaction**. In Object Storage v2 the edits are layered over the backing datasource and indexed so every app sees them; if a later datasource update touches the same object, the object type's **conflict resolution strategy** decides which value wins (by default, user edits). The most up-to-date object data, with edits applied, is also captured in the object type's writeback dataset. The action type itself lives in Ontology Manager, with **Overview, Rules, Parameters, Security & Submission Criteria, History and Observability** pages; Observability shows 30 days of near real-time usage and monitoring rules.",
+    "zh": "**底层原理**：Action 类型是存放在 Ontology 中的一份小型、带类型的契约：\n\n- **参数（Parameters）**是带类型的变量（一个对象、字符串、日期、列表）。它们可以在表单中显示或隐藏，可以设置默认值（包括宿主应用传入的值，例如当前对象），也可以被约束为下拉选项、经过筛选的对象集或某个 value type。\n- **规则（Rules）**把参数值变成 Ontology 修改：创建、修改或删除对象，添加或移除链接。规则也可以把整个工作交给一个 **Function**（即 function-backed action），由它返回要应用的修改。\n- **提交条件（Submission criteria）**是针对参数和当前用户的条件，可以用「全部满足 / 任一满足」组合。每个条件都有一条失败提示，在阻止提交时显示给用户。\n- **副作用（Side effects）**，例如通知和 webhook，与修改一同执行。\n\n当有人提交时，平台检查权限和条件、计算修改，并把它们作为**一个事务**提交。在 Object Storage v2 中，这些修改叠加在底层数据源之上并被索引，所有应用都能看到；如果之后数据源更新又改到同一个对象，就由该对象类型的**冲突解决策略**决定以谁为准（默认以用户编辑为准）。包含编辑结果的最新对象数据也会记录在对象类型的 writeback 数据集中。Action 类型本身存放在 Ontology Manager 中，有 **Overview、Rules、Parameters、Security & Submission Criteria、History 和 Observability** 等页面；Observability 显示最近 30 天近实时的使用情况和监控规则。"
   },
   "features": [
-    { "en": "Parameters with default values, filters and dropdowns give users a standardized form.", "zh": "带默认值、筛选条件和下拉列表的参数，为用户提供标准化表单。" },
-    { "en": "Rules create, modify or delete objects and links as a single transaction.", "zh": "规则以单一事务的方式创建、修改或删除对象和链接。" },
-    { "en": "Submission criteria enforce business logic and permissions before anything changes.", "zh": "提交条件在任何改动发生之前强制执行业务逻辑和权限检查。" },
-    { "en": "Side effects: notifications and webhooks to external systems; schedule-build triggers.", "zh": "副作用：发送通知、调用外部系统的 webhook，以及触发 schedule 构建。" },
-    { "en": "Function-backed actions for complex edits across many objects.", "zh": "由函数支撑的操作，可处理跨大量对象的复杂编辑。" },
-    { "en": "One definition reused in Workshop, Object Views, Object Explorer, APIs, OSDK and AIP agents.", "zh": "同一个定义可在 Workshop、Object Views、Object Explorer、API、OSDK 和 AIP 智能体中复用。" },
-    { "en": "Action log, metrics, monitoring rules and reverts for auditability.", "zh": "操作日志、指标、监控规则和撤销功能，保障可审计性。" }
+    {
+      "en": "Parameters with default values, filters and dropdowns give users a standardized form.",
+      "zh": "带默认值、筛选条件和下拉列表的参数，为用户提供标准化表单。"
+    },
+    {
+      "en": "Rules create, modify or delete objects and links as a single transaction.",
+      "zh": "规则以单一事务的方式创建、修改或删除对象和链接。"
+    },
+    {
+      "en": "Submission criteria enforce business logic and permissions before anything changes.",
+      "zh": "提交条件在任何改动发生之前强制执行业务逻辑和权限检查。"
+    },
+    {
+      "en": "Side effects: notifications and webhooks to external systems; schedule-build triggers.",
+      "zh": "副作用：发送通知、调用外部系统的 webhook，以及触发 schedule 构建。"
+    },
+    {
+      "en": "Function-backed actions for complex edits across many objects.",
+      "zh": "由函数支撑的操作，可处理跨大量对象的复杂编辑。"
+    },
+    {
+      "en": "One definition reused in Workshop, Object Views, Object Explorer, APIs, OSDK and AIP agents.",
+      "zh": "同一个定义可在 Workshop、Object Views、Object Explorer、API、OSDK 和 AIP 智能体中复用。"
+    },
+    {
+      "en": "Action log, metrics, monitoring rules and reverts for auditability.",
+      "zh": "操作日志、指标、监控规则和撤销功能，保障可审计性。"
+    }
   ],
   "useWhen": {
-    "en": "Use an action type whenever a person, automation or AI agent needs to record a decision or change the state of real-world things: approve, assign, reroute, close, flag, create. Especially when the change must be validated, permissioned, audited and consistent across apps.",
-    "zh": "只要人员、自动化流程或 AI 智能体需要记录一个决策或改变现实事物的状态——批准、分配、改道、关闭、标记、创建——就应该使用操作类型。尤其适用于需要校验、权限控制、审计并在各应用之间保持一致的改动。"
+    "en": "Use an action type whenever a person, automation or AI agent needs to record a decision or change the state of real-world things: approve, assign, reroute, close, flag, create. It is essential when the change must be validated, permissioned, audited and identical across Workshop, Object Views, the API and agents.",
+    "zh": "当人、自动化或 AI agent 需要记录一个决策，或改变真实事物的状态时（批准、分派、改道、关闭、标记、创建），就用 Action 类型。当修改必须经过校验、有权限控制、可审计，并且在 Workshop、Object View、API 和 agent 中完全一致时，它更是必不可少。"
   },
   "notWhen": {
-    "en": "Do not use actions to load or bulk-transform source data; that belongs in pipeline-builder or transforms. For read-only calculations (a score, a derived column) use functions without edits. To fire actions automatically on a condition or schedule, wrap them with automate. For simple data entry forms outside the Ontology, the forms app may be enough.",
-    "zh": "不要用操作来加载或批量转换源数据，那属于 pipeline-builder 或 transforms 的工作。只读计算（例如评分、派生列）应使用不做编辑的 functions。若要在满足条件或按计划时自动执行操作，请用 automate 来包装。对于 Ontology 之外的简单数据录入表单，forms 应用可能就足够了。"
+    "en": "Do not use actions to load or bulk-transform source data; that belongs in pipeline-builder or transforms. For read-only calculations (a score, a derived column) write functions without edits. To fire an action automatically on a condition or a schedule, wrap it with automate. If the edit logic needs loops, lookups across many objects or external calls, keep the action but back it with functions.",
+    "zh": "不要用 Action 来加载或批量转换源数据，那是 pipeline-builder 或 transforms 的工作。只读计算（一个评分、一列派生值）请写不带修改的 functions。若要在满足条件或按计划时自动触发 Action，用 automate 包装它。如果修改逻辑需要循环、跨大量对象查找或调用外部系统，仍然使用 Action，但让它由 functions 支撑。"
   },
   "related": [
-    { "id": "ontology-manager", "why": { "en": "Where action types are created, configured and monitored.", "zh": "创建、配置和监控操作类型的地方。" } },
-    { "id": "functions", "why": { "en": "Function-backed actions use code for complex edit logic.", "zh": "由函数支撑的操作使用代码实现复杂的编辑逻辑。" } },
-    { "id": "workshop", "why": { "en": "The most common place users press the action button.", "zh": "用户最常点击操作按钮的地方。" } },
-    { "id": "automate", "why": { "en": "Runs actions automatically when conditions are met.", "zh": "在满足条件时自动执行操作。" } },
-    { "id": "aip-logic", "why": { "en": "LLM-powered logic can propose or apply edits through actions.", "zh": "由 LLM 驱动的逻辑可以通过操作提出或应用编辑。" } }
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "Where action types are created, configured and monitored.",
+        "zh": "创建、配置和监控操作类型的地方。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "Function-backed actions use code for complex edit logic.",
+        "zh": "由函数支撑的操作使用代码实现复杂的编辑逻辑。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "The most common place users press the action button.",
+        "zh": "用户最常点击操作按钮的地方。"
+      }
+    },
+    {
+      "id": "automate",
+      "why": {
+        "en": "Runs actions automatically when conditions are met.",
+        "zh": "在满足条件时自动执行操作。"
+      }
+    },
+    {
+      "id": "aip-logic",
+      "why": {
+        "en": "LLM-powered logic can propose or apply edits through actions.",
+        "zh": "由 LLM 驱动的逻辑可以通过操作提出或应用编辑。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,10 +113,13 @@
     }
   },
   "example": {
-    "title": { "en": "Rerouting a delayed shipment", "zh": "为延误的货物改道" },
+    "title": {
+      "en": "Rerouting a delayed shipment",
+      "zh": "为延误的货运改道"
+    },
     "story": {
-      "en": "At **Cascade Foods**, a cold-chain distributor, planners used to email the warehouse when a truck was late and then update three spreadsheets. The team built a *Reroute Shipment* action type on the `Shipment` object. Its parameters are the shipment and a new destination `Warehouse` (a dropdown filtered to warehouses with free cold storage). Rules update the destination link and set status to 'Rerouted'. Submission criteria allow only planners, and only for shipments not yet delivered. Side effects notify the receiving warehouse and call a webhook into the transport system. Now one click in the Workshop dashboard changes the digital twin, the source system and the people involved, and the action log shows who decided what.",
-      "zh": "冷链分销商 **Cascade Foods** 过去的做法是：卡车一旦晚点，计划员就给仓库发邮件，然后更新三张电子表格。团队在 `Shipment` 对象上构建了一个 *Reroute Shipment（货物改道）* 操作类型。参数是货物和新的目的地 `Warehouse`（一个只列出仍有冷藏空间的仓库的下拉列表）。规则会更新目的地链接，并把状态设为“Rerouted”。提交条件规定只有计划员可以操作，且仅限尚未送达的货物。副作用会通知接收仓库，并调用运输系统的 webhook。现在，在 Workshop 仪表盘中点击一次，就能同时更新数字孪生、源系统和相关人员，操作日志也会记录谁做了什么决定。"
+      "en": "At **Cascade Foods**, a cold-chain distributor, planners used to email the warehouse when a truck was late and then update three spreadsheets; half the time one of them was forgotten. The team built a *Reroute Shipment* action type on the `Shipment` object. Its parameters are the shipment (hidden, defaulted to the selected one) and a new destination `Warehouse`, offered as a dropdown filtered to warehouses with free cold storage. A rule updates the destination link and sets status to Rerouted. Submission criteria allow only the Planners group, and only for shipments not yet delivered, with the message 'Delivered shipments cannot be rerouted'. A side effect notifies the receiving warehouse. Now one button in the Workshop dashboard updates the digital twin and the people involved, and the action log shows who decided what.",
+      "zh": "在冷链分销商 **Cascade Foods**，过去卡车一晚点，计划员就得给仓库发邮件，再更新三张电子表格，而且常常漏掉其中一张。团队在 `Shipment` 对象上建了一个 *Reroute Shipment（货运改道）* Action 类型。它的参数是货运单（隐藏，默认取当前选中的那一个）和新的目的地 `Warehouse`，后者以下拉框呈现，只列出仍有冷库空位的仓库。一条规则更新目的地链接，并把状态设为 Rerouted。提交条件只允许 Planners 组提交，且仅限尚未送达的货运，失败提示为「已送达的货运不能改道」。一个副作用会通知接收仓库。如今，Workshop 仪表板上的一个按钮就能同时更新数字孪生和相关人员，操作日志记录着谁做了什么决定。"
     }
   },
   "aip": {
@@ -68,107 +127,609 @@
     "zh": "操作是 AI 安全地改变现实世界的方式。AIP Logic function 可以调用 apply action 块，其结果还可以被包装成操作类型（例如一个运行 AIP Logic function 的 *Classify Incidents（事件分类）* 操作）。AIP 智能体和 Ontology MCP 把操作作为工具开放出来，因此 AI 只能做构建者允许的改动，并且要经过同样的检查。"
   },
   "pitfalls": [
-    { "en": "Editing backing datasets directly to 'fix' an object. User edits live in the Ontology and its writeback dataset; capture changes through actions so they are validated and audited.", "zh": "直接修改底层数据集来“修正”对象。用户编辑保存在 Ontology 及其写回数据集中；应通过操作记录改动，以便校验和审计。" },
-    { "en": "Putting all validation in the app UI. Put it in submission criteria so it holds everywhere the action is used, including APIs and AI agents.", "zh": "把所有校验都放在应用界面里。应放在提交条件中，这样无论在哪里使用该操作（包括 API 和 AI 智能体），校验都会生效。" },
-    { "en": "Building one giant action for every case. Prefer small, clearly named verbs (Approve, Reject, Reassign) that match real decisions.", "zh": "为所有情况构建一个巨型操作。更好的做法是使用小而命名清晰、与真实决策对应的动词（批准、拒绝、重新分配）。" },
-    { "en": "Forgetting that actions are not yet supported on object types backed by Foundry stream datasources. Check the backing source before designing the workflow.", "zh": "忽略了由 Foundry 流式数据源支撑的对象类型目前尚不支持操作。设计工作流之前请先确认底层数据源。" }
+    {
+      "en": "Editing backing datasets directly to 'fix' an object. User edits live in the Ontology on top of the datasource; capture changes through actions so they are validated and audited.",
+      "zh": "直接改底层数据集来「修正」对象。用户编辑是叠加在数据源之上的 Ontology 层；应通过 Action 记录修改，才能被校验和审计。"
+    },
+    {
+      "en": "Putting all validation in the app UI. Put it in submission criteria so it holds everywhere the action is used, including APIs and AI agents.",
+      "zh": "把所有校验都放在应用界面里。应把校验写进提交条件，这样在使用该 Action 的任何地方都生效，包括 API 和 AI agent。"
+    },
+    {
+      "en": "Building one giant action for every case. Prefer small, clearly named verbs (Approve, Reject, Reassign) that match real decisions.",
+      "zh": "做一个包罗万象的巨型 Action。更好的做法是小而命名清晰的动词（Approve、Reject、Reassign），与真实决策一一对应。"
+    },
+    {
+      "en": "Leaving the object parameter visible and empty on a form. Default it to the current object and hide it, or users can edit the wrong record.",
+      "zh": "在表单上让对象参数可见且为空。应把它默认设为当前对象并隐藏，否则用户可能改错记录。"
+    }
   ],
   "diagram": {
-    "title": { "en": "The decision loop through an action", "zh": "通过操作形成的决策闭环" },
-    "caption": { "en": "A user decision becomes a governed edit that updates every app and can notify other systems.", "zh": "用户的决策变成受控的编辑，更新所有应用，并可以通知其他系统。" },
+    "title": {
+      "en": "The decision loop through an action",
+      "zh": "通过操作形成的决策闭环"
+    },
+    "caption": {
+      "en": "A user decision becomes a governed edit that updates every app and can notify other systems.",
+      "zh": "用户的决策变成受控的编辑，更新所有应用，并可以通知其他系统。"
+    },
     "nodes": [
-      { "id": "user", "label": { "en": "Planner in Workshop", "zh": "Workshop 中的计划员" }, "x": 120, "y": 300, "kind": "user", "app": "workshop", "note": { "en": "Clicks Reroute and fills parameters.", "zh": "点击“改道”并填写参数。" } },
-      { "id": "check", "label": { "en": "Submission criteria", "zh": "提交条件" }, "x": 340, "y": 300, "kind": "decision", "app": "action-types", "note": { "en": "Allowed? Valid?", "zh": "是否有权限？是否有效？" } },
-      { "id": "rules", "label": { "en": "Rules or function", "zh": "规则或函数" }, "x": 560, "y": 300, "kind": "app", "app": "functions", "note": { "en": "Compute the object and link edits.", "zh": "计算对象和链接的编辑。" } },
-      { "id": "onto", "label": { "en": "Ontology objects", "zh": "Ontology 对象" }, "x": 800, "y": 200, "kind": "data", "app": "ontology", "note": { "en": "Edits visible in every app; kept in writeback dataset.", "zh": "编辑在所有应用中可见，并保存在写回数据集中。" } },
-      { "id": "ext", "label": { "en": "Notifications, webhooks", "zh": "通知、webhook" }, "x": 800, "y": 400, "kind": "external", "note": { "en": "Side effects to people and systems.", "zh": "面向人员和系统的副作用。" } }
+      {
+        "id": "user",
+        "label": {
+          "en": "Planner in Workshop",
+          "zh": "Workshop 中的计划员"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "user",
+        "app": "workshop",
+        "note": {
+          "en": "Clicks Reroute and fills parameters.",
+          "zh": "点击“改道”并填写参数。"
+        }
+      },
+      {
+        "id": "check",
+        "label": {
+          "en": "Submission criteria",
+          "zh": "提交条件"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "decision",
+        "app": "action-types",
+        "note": {
+          "en": "Allowed? Valid?",
+          "zh": "是否有权限？是否有效？"
+        }
+      },
+      {
+        "id": "rules",
+        "label": {
+          "en": "Rules or function",
+          "zh": "规则或函数"
+        },
+        "x": 560,
+        "y": 300,
+        "kind": "app",
+        "app": "functions",
+        "note": {
+          "en": "Compute the object and link edits.",
+          "zh": "计算对象和链接的编辑。"
+        }
+      },
+      {
+        "id": "onto",
+        "label": {
+          "en": "Ontology objects",
+          "zh": "Ontology 对象"
+        },
+        "x": 800,
+        "y": 200,
+        "kind": "data",
+        "app": "ontology",
+        "note": {
+          "en": "Edits visible in every app; kept in writeback dataset.",
+          "zh": "编辑在所有应用中可见，并保存在写回数据集中。"
+        }
+      },
+      {
+        "id": "ext",
+        "label": {
+          "en": "Notifications, webhooks",
+          "zh": "通知、webhook"
+        },
+        "x": 800,
+        "y": 400,
+        "kind": "external",
+        "note": {
+          "en": "Side effects to people and systems.",
+          "zh": "面向人员和系统的副作用。"
+        }
+      }
     ],
     "edges": [
-      { "from": "user", "to": "check", "label": { "en": "submit", "zh": "提交" } },
-      { "from": "check", "to": "rules", "label": { "en": "passes", "zh": "通过" } },
-      { "from": "rules", "to": "onto", "label": { "en": "one transaction", "zh": "单一事务" } },
-      { "from": "rules", "to": "ext", "label": { "en": "side effects", "zh": "副作用" } },
-      { "from": "onto", "to": "user", "label": { "en": "updated view", "zh": "更新后的视图" }, "dashed": true }
+      {
+        "from": "user",
+        "to": "check",
+        "label": {
+          "en": "submit",
+          "zh": "提交"
+        }
+      },
+      {
+        "from": "check",
+        "to": "rules",
+        "label": {
+          "en": "passes",
+          "zh": "通过"
+        }
+      },
+      {
+        "from": "rules",
+        "to": "onto",
+        "label": {
+          "en": "one transaction",
+          "zh": "单一事务"
+        }
+      },
+      {
+        "from": "rules",
+        "to": "ext",
+        "label": {
+          "en": "side effects",
+          "zh": "副作用"
+        }
+      },
+      {
+        "from": "onto",
+        "to": "user",
+        "label": {
+          "en": "updated view",
+          "zh": "更新后的视图"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["user"], "text": { "en": "A user picks an object and fills in the action's parameters.", "zh": "用户选择一个对象并填写操作参数。" } },
-      { "nodes": ["check"], "text": { "en": "Submission criteria check permissions and business rules.", "zh": "提交条件检查权限和业务规则。" } },
-      { "nodes": ["rules", "onto"], "text": { "en": "Rules or a function apply all edits as one transaction.", "zh": "规则或函数以单一事务应用所有编辑。" } },
-      { "nodes": ["ext"], "text": { "en": "Side effects notify people and external systems.", "zh": "副作用通知相关人员和外部系统。" } },
-      { "nodes": ["onto", "user"], "text": { "en": "Every app now shows the new state: the loop is closed.", "zh": "所有应用都显示新状态：闭环完成。" } }
+      {
+        "nodes": [
+          "user"
+        ],
+        "text": {
+          "en": "A user picks an object and fills in the action's parameters.",
+          "zh": "用户选择一个对象并填写操作参数。"
+        }
+      },
+      {
+        "nodes": [
+          "check"
+        ],
+        "text": {
+          "en": "Submission criteria check permissions and business rules.",
+          "zh": "提交条件检查权限和业务规则。"
+        }
+      },
+      {
+        "nodes": [
+          "rules",
+          "onto"
+        ],
+        "text": {
+          "en": "Rules or a function apply all edits as one transaction.",
+          "zh": "规则或函数以单一事务应用所有编辑。"
+        }
+      },
+      {
+        "nodes": [
+          "ext"
+        ],
+        "text": {
+          "en": "Side effects notify people and external systems.",
+          "zh": "副作用通知相关人员和外部系统。"
+        }
+      },
+      {
+        "nodes": [
+          "onto",
+          "user"
+        ],
+        "text": {
+          "en": "Every app now shows the new state: the loop is closed.",
+          "zh": "所有应用都显示新状态：闭环完成。"
+        }
+      }
     ]
   },
   "images": [
     {
-      "src": "foundry/ontology-manager/oma-user-interface-action-type.png",
+      "src": "foundry/action-types/actions_wizard.png",
       "caption": {
-        "en": "The action type view in Ontology Manager, with Overview, Logic and Observability pages.",
-        "zh": "Ontology Manager 中的操作类型视图，包含 Overview、Logic 和 Observability 页面。"
+        "en": "The Create a new action type wizard: pick the kind of action (Object, Link, Function, Webhook, Interface, Notification...), the object type, and whether it creates or modifies objects.",
+        "zh": "「Create a new action type」向导：选择 Action 的种类（Object、Link、Function、Webhook、Interface、Notification……）、对象类型，以及是创建还是修改对象。"
       }
     },
     {
-      "src": "foundry/action-types/actions_wizard.png",
+      "src": "foundry/ontology-manager/oma-user-interface-action-type.png",
       "caption": {
-        "en": "The new action type wizard, where you pick the object type and the kind of edit the action will make.",
-        "zh": "新建 Action type 向导：在这里选择对象类型以及该操作要执行的编辑类型。"
+        "en": "An action type in Ontology Manager: inputs on the left of the overview diagram, rules (modify Patient, create Alert) on the right, and the apps that depend on it below.",
+        "zh": "Ontology Manager 中的一个 Action 类型：概览图左侧是输入，右侧是规则（修改 Patient、创建 Alert），下方是依赖它的应用。"
       }
     },
     {
       "src": "foundry/action-types/actions_form.png",
       "caption": {
-        "en": "The action form editor, where you arrange parameters and define what users fill in before submitting.",
-        "zh": "Action 表单编辑器：在这里排列参数，定义用户提交前需要填写的内容。"
+        "en": "The Parameters tab: the inputs generated from the rule, ready to be constrained, defaulted or hidden.",
+        "zh": "Parameters 标签页：根据规则自动生成的输入，可以进一步约束、设默认值或隐藏。"
       }
     },
     {
       "src": "foundry/action-types/actions_submission_criteria.png",
       "caption": {
-        "en": "Submission criteria rules that block an action unless conditions on the user or the object are met.",
-        "zh": "提交条件（submission criteria）规则：只有满足用户或对象上的条件时，操作才允许执行。"
+        "en": "Submission criteria: the current user must be admin and the ticket's Status must be Open, with a failure message shown when the check blocks.",
+        "zh": "提交条件：当前用户必须是 admin，且工单的 Status 必须为 Open；检查不通过时显示失败提示。"
       }
     },
     {
       "src": "foundry/action-types/getting_started_apply_action.png",
       "caption": {
-        "en": "The finished result: a user changes a ticket priority through the action form on an Object View.",
-        "zh": "最终效果：用户在 Object View 上通过 Action 表单修改工单优先级。"
+        "en": "The finished action on an Object View: the user picks a new priority from the allowed values and submits.",
+        "zh": "Object View 上完成的 Action：用户从允许的取值中选择新的优先级并提交。"
       }
     }
   ],
   "cards": [
-    { "id": "action-types-c1", "front": { "en": "Name the four building blocks of an action type.", "zh": "说出操作类型的四个组成部分。" }, "back": { "en": "Parameters, rules, submission criteria and side effects (optionally function-backed logic).", "zh": "参数、规则、提交条件和副作用（逻辑也可以由函数支撑）。" } },
-    { "id": "action-types-c2", "front": { "en": "Where does the latest object data including user edits end up?", "zh": "包含用户编辑的最新对象数据最终保存在哪里？" }, "back": { "en": "In the Ontology (visible in all apps) and in the object type's writeback dataset.", "zh": "保存在 Ontology 中（所有应用可见），以及该对象类型的写回数据集中。" } },
-    { "id": "action-types-c3", "front": { "en": "Does Databricks have a direct equivalent of action types?", "zh": "Databricks 有与操作类型直接对应的功能吗？" }, "back": { "en": "No. You would hand-build write-back with Databricks Apps, tables and your own validation and audit.", "zh": "没有。你需要用 Databricks Apps、数据表以及自建的校验和审计来手工实现写回。" } }
+    {
+      "id": "action-types-c1",
+      "front": {
+        "en": "Name the four building blocks of an action type.",
+        "zh": "说出操作类型的四个组成部分。"
+      },
+      "back": {
+        "en": "Parameters, rules, submission criteria and side effects (optionally function-backed logic).",
+        "zh": "参数、规则、提交条件和副作用（逻辑也可以由函数支撑）。"
+      }
+    },
+    {
+      "id": "action-types-c2",
+      "front": {
+        "en": "Where does the latest object data including user edits end up?",
+        "zh": "包含用户编辑的最新对象数据最终保存在哪里？"
+      },
+      "back": {
+        "en": "In the Ontology (visible in all apps) and in the object type's writeback dataset.",
+        "zh": "保存在 Ontology 中（所有应用可见），以及该对象类型的写回数据集中。"
+      }
+    },
+    {
+      "id": "action-types-c3",
+      "front": {
+        "en": "Does Databricks have a direct equivalent of action types?",
+        "zh": "Databricks 有与操作类型直接对应的功能吗？"
+      },
+      "back": {
+        "en": "No. You would hand-build write-back with Databricks Apps, tables and your own validation and audit.",
+        "zh": "没有。你需要用 Databricks Apps、数据表以及自建的校验和审计来手工实现写回。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "An insurer wants only senior adjusters to approve claims above $50,000, whether they approve in Workshop, through the API or via an AI agent. Where should this rule live?", "zh": "某保险公司希望只有高级理赔员才能批准超过 5 万美元的理赔，无论是在 Workshop、通过 API 还是通过 AI 智能体批准。这条规则应该放在哪里？" },
+      "q": {
+        "en": "An insurer wants only senior adjusters to approve claims above $50,000, whether they approve in Workshop, through the API or via an AI agent. Where should this rule live?",
+        "zh": "某保险公司希望只有高级理赔员才能批准超过 5 万美元的理赔，无论是在 Workshop、通过 API 还是通过 AI 智能体批准。这条规则应该放在哪里？"
+      },
       "options": [
-        { "en": "In a Workshop visibility condition that hides the button", "zh": "放在隐藏按钮的 Workshop 可见性条件中" },
-        { "en": "In a Pipeline Builder filter on the claims dataset", "zh": "放在 claims 数据集的 Pipeline Builder 筛选中" },
-        { "en": "In the submission criteria of the Approve Claim action type", "zh": "放在 Approve Claim 操作类型的提交条件中" },
-        { "en": "In an Object View tab that only senior adjusters can see", "zh": "放在只有高级理赔员能看到的 Object View 标签页中" }
+        {
+          "en": "In a Workshop visibility condition that hides the button",
+          "zh": "放在隐藏按钮的 Workshop 可见性条件中"
+        },
+        {
+          "en": "In a Pipeline Builder filter on the claims dataset",
+          "zh": "放在 claims 数据集的 Pipeline Builder 筛选中"
+        },
+        {
+          "en": "In the submission criteria of the Approve Claim action type",
+          "zh": "放在 Approve Claim 操作类型的提交条件中"
+        },
+        {
+          "en": "In an Object View tab that only senior adjusters can see",
+          "zh": "放在只有高级理赔员能看到的 Object View 标签页中"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Submission criteria are part of the action type itself, so they are enforced wherever the action is applied. Hiding a button or a tab only changes one interface, and a pipeline filter changes data, not who may decide.", "zh": "提交条件是操作类型本身的一部分，因此无论在哪里执行该操作都会被强制执行。隐藏按钮或标签页只改变某一个界面，而管道筛选改变的是数据，而不是谁有权做决定。" }
+      "why": {
+        "en": "Submission criteria are part of the action type itself, so they are enforced wherever the action is applied. Hiding a button or a tab only changes one interface, and a pipeline filter changes data, not who may decide.",
+        "zh": "提交条件是操作类型本身的一部分，因此无论在哪里执行该操作都会被强制执行。隐藏按钮或标签页只改变某一个界面，而管道筛选改变的是数据，而不是谁有权做决定。"
+      }
     },
     {
-      "q": { "en": "What is an action in the Foundry Ontology?", "zh": "在 Foundry Ontology 中，什么是一个 action（操作）？" },
+      "q": {
+        "en": "What is an action in the Foundry Ontology?",
+        "zh": "在 Foundry Ontology 中，什么是一个 action（操作）？"
+      },
       "options": [
-        { "en": "A single transaction that changes one or more objects based on defined logic", "zh": "根据既定逻辑修改一个或多个对象的单一事务" },
-        { "en": "A scheduled pipeline build that refreshes an object type", "zh": "刷新某个对象类型的定时管道构建" },
-        { "en": "A saved filter that defines a dynamic object set", "zh": "定义动态对象集的已保存筛选条件" },
-        { "en": "A function that returns an aggregated number to a chart", "zh": "向图表返回聚合数值的函数" }
+        {
+          "en": "A single transaction that changes one or more objects based on defined logic",
+          "zh": "根据既定逻辑修改一个或多个对象的单一事务"
+        },
+        {
+          "en": "A scheduled pipeline build that refreshes an object type",
+          "zh": "刷新某个对象类型的定时管道构建"
+        },
+        {
+          "en": "A saved filter that defines a dynamic object set",
+          "zh": "定义动态对象集的已保存筛选条件"
+        },
+        {
+          "en": "A function that returns an aggregated number to a chart",
+          "zh": "向图表返回聚合数值的函数"
+        }
       ],
       "answer": 0,
-      "why": { "en": "The docs define an action as a single transaction that changes the properties of one or more objects based on user-defined logic. Builds refresh data, saved filters are object sets, and read-only functions return values without editing.", "zh": "文档把操作定义为根据用户定义的逻辑修改一个或多个对象属性的单一事务。构建刷新的是数据，已保存的筛选条件是对象集，而只读函数返回数值但不做编辑。" }
+      "why": {
+        "en": "The docs define an action as a single transaction that changes the properties of one or more objects based on user-defined logic. Builds refresh data, saved filters are object sets, and read-only functions return values without editing.",
+        "zh": "文档把操作定义为根据用户定义的逻辑修改一个或多个对象属性的单一事务。构建刷新的是数据，已保存的筛选条件是对象集，而只读函数返回数值但不做编辑。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/action-types/overview/",
   "sources": [
-    { "title": "Action types overview", "url": "https://www.palantir.com/docs/foundry/action-types/overview/" },
-    { "title": "Object edits and materializations", "url": "https://www.palantir.com/docs/foundry/object-edits/overview/" },
-    { "title": "Ontology core concepts", "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/" },
-    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+    {
+      "title": "Action types overview",
+      "url": "https://www.palantir.com/docs/foundry/action-types/overview/"
+    },
+    {
+      "title": "Object edits and materializations",
+      "url": "https://www.palantir.com/docs/foundry/object-edits/overview/"
+    },
+    {
+      "title": "Ontology core concepts",
+      "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    },
+    {
+      "title": "Action types: getting started",
+      "url": "https://www.palantir.com/docs/foundry/action-types/getting-started/"
+    },
+    {
+      "title": "Action parameters",
+      "url": "https://www.palantir.com/docs/foundry/action-types/parameter-overview/"
+    },
+    {
+      "title": "Ontology Manager overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-manager/overview/"
+    }
+  ],
+  "layer": "logic",
+  "hook": {
+    "en": "Action type = the official form for changing reality",
+    "zh": "Action 类型 = 改变现实的官方表单"
+  },
+  "remember": [
+    {
+      "en": "Parameters are the inputs, rules are the edits, submission criteria are the gate.",
+      "zh": "参数是输入，规则是修改，提交条件是闸门。"
+    },
+    {
+      "en": "One submission is one transaction: all its edits land, or none do.",
+      "zh": "一次提交就是一个事务：所有修改要么全部生效，要么全部不生效。"
+    },
+    {
+      "en": "Put validation in submission criteria, not in the app, so it holds everywhere.",
+      "zh": "把校验写进提交条件而不是应用里，这样它在任何地方都成立。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A planner sees a late truck on a dashboard, then emails the warehouse, edits a spreadsheet and raises a ticket so IT updates the source system overnight. Nobody can say who decided what, or why. Validation lives in people's heads, so a delivered shipment gets rerouted by mistake. When a second app needs the same change, the logic is rebuilt there, slightly differently.",
+      "zh": "计划员在仪表板上看到一辆卡车晚点，于是给仓库发邮件、改电子表格，再提一个工单让 IT 在夜里更新源系统。没人说得清是谁做了什么决定、为什么。校验规则只存在于人的脑子里，于是已经送达的货运会被误改道。等第二个应用也需要同样的修改时，逻辑又在那里重写一遍，还略有出入。"
+    },
+    "after": {
+      "en": "The planner clicks **Reroute** next to the shipment, picks a warehouse from a filtered list and submits. The criteria refuse delivered shipments with a clear message. The edit lands in one transaction, every app shows the new destination at once, the warehouse is notified, and the log records who, what and when. Workshop, the API and an AI agent all call the same action.",
+      "zh": "计划员在货运单旁点击 **Reroute**，从筛选后的列表中选一个仓库并提交。提交条件会以清晰的提示拒绝已送达的货运。修改作为一个事务生效，所有应用立即显示新的目的地，仓库收到通知，日志记录了谁、做了什么、何时做的。Workshop、API 和 AI agent 调用的都是同一个 Action。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Name the decision as a verb",
+        "zh": "把决策命名为一个动词"
+      },
+      "body": {
+        "en": "Start from the decision, not the data: who decides, about which object, and what changes when they do. 'A planner reroutes a Shipment to another Warehouse; the destination link and status change; the warehouse must hear about it.' One decision, one action type, named as a verb (Reroute Shipment, not Shipment Update). Check that the object type has edits enabled; in Object Storage v2 that is a toggle on the object type.",
+        "zh": "从决策出发，而不是从数据出发：谁做决定，针对哪个对象，决定之后什么会改变。「计划员把一个 Shipment 改道到另一个 Warehouse；目的地链接和状态随之改变；仓库必须得到通知。」一个决策对应一个 Action 类型，用动词命名（Reroute Shipment，而不是 Shipment Update）。确认该对象类型已开启编辑；在 Object Storage v2 中，这是对象类型上的一个开关。"
+      },
+      "tip": {
+        "en": "If you cannot describe the action in one sentence with one verb, it is probably two actions.",
+        "zh": "如果无法用一个动词、一句话描述这个 Action，它多半应该拆成两个。"
+      }
+    },
+    {
+      "title": {
+        "en": "Create it with the wizard",
+        "zh": "用向导创建它"
+      },
+      "body": {
+        "en": "In Ontology Manager choose **Action types**, then **New action type**. The wizard shown here walks through Action type, Mapping, Metadata, Submission criteria and Save location. The tabs on the first step are the kinds of action you can build: Object, Link, Function, Webhook, Interface, Notification and more. For a simple edit pick **Object**, choose the object type and select **Modify object(s)**; then map the properties to change and give the action a name.",
+        "zh": "在 Ontology Manager 中选择 **Action types**，再点 **New action type**。图中的向导依次经过 Action type、Mapping、Metadata、Submission criteria 和 Save location 几步。第一步的标签页就是你能构建的 Action 种类：Object、Link、Function、Webhook、Interface、Notification 等。简单的修改选 **Object**，选好对象类型并选择 **Modify object(s)**；然后映射要修改的属性，并为 Action 命名。"
+      },
+      "image": "foundry/action-types/actions_wizard.png"
+    },
+    {
+      "title": {
+        "en": "Shape the rules: what exactly changes",
+        "zh": "设计规则：到底改变什么"
+      },
+      "body": {
+        "en": "Rules are the heart of the action. The overview diagram shown here reads left to right: inputs (Patient, Care Recommendation, Escalation Reason) feed rules that **modify** the Patient and **create** an Alert, all in one submission. Add rules for each object, property or link the decision touches. When the logic outgrows declarative rules (loops, lookups, many objects), switch to a **function-backed** rule and let a function return the edits. The Dependents panel shows which apps already use the action.",
+        "zh": "规则是 Action 的核心。图中的概览图从左往右读：输入（Patient、Care Recommendation、Escalation Reason）流入规则，在一次提交中**修改** Patient 并**创建**一条 Alert。为决策涉及的每个对象、属性或链接添加规则。当逻辑超出声明式规则的能力（循环、查找、涉及大量对象）时，改用 **function-backed** 规则，由 Function 返回修改。Dependents 面板显示哪些应用已经在使用这个 Action。"
+      },
+      "image": "foundry/ontology-manager/oma-user-interface-action-type.png"
+    },
+    {
+      "title": {
+        "en": "Design the parameters users fill in",
+        "zh": "设计用户要填写的参数"
+      },
+      "body": {
+        "en": "The Parameters tab shown here lists the inputs the rules created, such as Ticket and Priority. Make each one hard to get wrong: change free text to **Multiple choice** (P0, P1, P2), filter object dropdowns (only warehouses with capacity), set defaults, and hide the object parameter while defaulting it to the current object. Hidden parameters can also capture context from the app, such as the previous status, for the rules to use.",
+        "zh": "图中的 Parameters 标签页列出了规则生成的输入，例如 Ticket 和 Priority。让每个参数都尽量不容易填错：把自由文本改成 **Multiple choice**（P0、P1、P2），给对象下拉框加筛选（只列出有容量的仓库），设置默认值，并把对象参数隐藏、默认设为当前对象。隐藏参数还可以从应用中带入上下文，例如修改前的状态，供规则使用。"
+      },
+      "image": "foundry/action-types/actions_form.png"
+    },
+    {
+      "title": {
+        "en": "Guard it with submission criteria",
+        "zh": "用提交条件把好关"
+      },
+      "body": {
+        "en": "Open **Security & Submission Criteria** and add conditions that must hold before anyone can submit. In the example shown here, two conditions must both match: the **Current User** is admin, and the **Ticket > Status** is Open. Each condition has a **failure message** ('You can only change open Tickets') that users see instead of a cryptic error. Because criteria live in the action, they apply in Workshop, Object Views, the API and AI agents alike.",
+        "zh": "打开 **Security & Submission Criteria**，添加提交前必须满足的条件。在图中的例子里，两个条件必须同时满足：**Current User** 是 admin，且 **Ticket > Status** 为 Open。每个条件都有一条**失败提示**（「你只能修改未关闭的工单」），用户看到的是它，而不是晦涩的报错。由于条件属于 Action 本身，它在 Workshop、Object View、API 和 AI agent 中同样生效。"
+      },
+      "image": "foundry/action-types/actions_submission_criteria.png",
+      "tip": {
+        "en": "Base permissions on groups and object properties, not on named individuals, so the action survives team changes.",
+        "zh": "权限条件应基于用户组和对象属性，而不是具体个人，这样团队变动后 Action 仍然可用。"
+      }
+    },
+    {
+      "title": {
+        "en": "Put it in front of users and try to break it",
+        "zh": "把它交给用户，并尝试把它弄坏"
+      },
+      "body": {
+        "en": "Run a **test run** in Ontology Manager to check criteria, rules and resulting edits without touching real data. Then expose the action: a Button Group or Inline Action Form in Workshop, an Actions widget on an Object View, a bulk action in Object Explorer, an Automate effect, or a tool for an AIP agent. The screen shown here is the result on an Object View: the form opens and Priority only offers the allowed values. Now try a closed ticket and confirm the failure message appears.",
+        "zh": "先在 Ontology Manager 中做一次 **test run（试运行）**，在不触碰真实数据的情况下检查条件、规则和产生的修改。然后把 Action 暴露出去：Workshop 中的 Button Group 或 Inline Action Form、Object View 上的 Actions widget、Object Explorer 中的批量操作、Automate 的效果，或者 AIP agent 的工具。图中就是它在 Object View 上的效果：表单弹出，Priority 只提供允许的取值。接着试一张已关闭的工单，确认失败提示会出现。"
+      },
+      "image": "foundry/action-types/getting_started_apply_action.png"
+    },
+    {
+      "title": {
+        "en": "Watch it in production",
+        "zh": "在生产中持续观察"
+      },
+      "body": {
+        "en": "Once people use the action, its **Observability** page in Ontology Manager shows near real-time submissions and failures over the last 30 days, and you can attach monitoring rules to be alerted when failures spike. The action log tells you who changed what. When the business rule changes, edit the criteria or rules on a branch, check the dependents, and release; every app picks up the new behaviour because they all call the same action type.",
+        "zh": "用户开始使用后，Ontology Manager 中该 Action 的 **Observability** 页面会显示最近 30 天近实时的提交和失败情况，你还可以挂上监控规则，在失败激增时收到告警。操作日志告诉你谁改了什么。当业务规则变化时，在分支上修改条件或规则、检查依赖方，然后发布；所有应用都会自动采用新行为，因为它们调用的是同一个 Action 类型。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "action-types",
+        "workshop"
+      ],
+      "label": {
+        "en": "The operational app core",
+        "zh": "运营应用的核心组合"
+      },
+      "why": {
+        "en": "Model the object, define the verb, put a button on the screen that submits it.",
+        "zh": "为对象建模，定义动词，再在界面上放一个提交它的按钮。"
+      }
+    },
+    {
+      "apps": [
+        "functions",
+        "action-types",
+        "workshop"
+      ],
+      "label": {
+        "en": "Function-backed action",
+        "zh": "由 Function 支撑的 Action"
+      },
+      "why": {
+        "en": "A function computes complex edits across many objects; the action adds parameters, criteria and audit; Workshop exposes it.",
+        "zh": "Function 计算跨多个对象的复杂修改；Action 补上参数、提交条件和审计；Workshop 把它呈现给用户。"
+      }
+    },
+    {
+      "apps": [
+        "action-types",
+        "automate"
+      ],
+      "label": {
+        "en": "Hands-free decisions",
+        "zh": "无人值守的决策"
+      },
+      "why": {
+        "en": "Automate submits the same action when a condition or schedule fires, with the same checks as a human click.",
+        "zh": "Automate 在条件满足或到达计划时间时提交同一个 Action，检查与人工点击完全相同。"
+      }
+    },
+    {
+      "apps": [
+        "action-types",
+        "aip-logic",
+        "agent-studio"
+      ],
+      "label": {
+        "en": "AI that can act, safely",
+        "zh": "能安全行动的 AI"
+      },
+      "why": {
+        "en": "Agents and AIP Logic propose or submit actions as tools, so AI changes go through the same governed verbs as people.",
+        "zh": "Agent 和 AIP Logic 把 Action 当作工具来提议或提交，让 AI 的修改与人一样经过受治理的动词。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A user, automation or agent records a decision that changes objects",
+        "zh": "用户、自动化或 agent 记录一个会改变对象的决策"
+      },
+      "then": "action-types",
+      "why": {
+        "en": "Parameters, criteria, one transaction and an audit trail, reused in every app.",
+        "zh": "参数、提交条件、单一事务和审计记录，并在所有应用中复用。"
+      }
+    },
+    {
+      "if": {
+        "en": "The edit needs loops, lookups across many objects or external calls",
+        "zh": "修改需要循环、跨大量对象查找或调用外部系统"
+      },
+      "then": "functions",
+      "why": {
+        "en": "Write the logic as an edit function and back the action with it; the action still governs submission.",
+        "zh": "把逻辑写成编辑类 Function，再让 Action 由它支撑；提交仍由 Action 治理。"
+      }
+    },
+    {
+      "if": {
+        "en": "The change should happen automatically on a condition or schedule",
+        "zh": "修改应在满足条件或按计划时自动发生"
+      },
+      "then": "automate",
+      "why": {
+        "en": "Automate watches objects and time, then submits the action for you.",
+        "zh": "Automate 监视对象和时间，然后替你提交 Action。"
+      }
+    },
+    {
+      "if": {
+        "en": "You are loading or reshaping source data in bulk",
+        "zh": "要批量加载或重塑源数据"
+      },
+      "then": "pipeline-builder",
+      "why": {
+        "en": "Pipelines are built for bulk data; actions are for individual governed decisions.",
+        "zh": "管道为批量数据而生；Action 用于单个受治理的决策。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every action has a verb name, a description and (if agents use it) a clear tool description.",
+      "zh": "每个 Action 都有动词式名称、描述，以及（若供 agent 使用）清晰的工具描述。"
+    },
+    {
+      "en": "Submission criteria enforce both permissions (groups) and business rules, each with a readable failure message.",
+      "zh": "提交条件同时约束权限（用户组）和业务规则，并各自配有易懂的失败提示。"
+    },
+    {
+      "en": "Object parameters are defaulted from context and hidden; free text is replaced by constrained choices where possible.",
+      "zh": "对象参数从上下文取默认值并隐藏；能约束的地方都用受限选项替代自由文本。"
+    },
+    {
+      "en": "Validated with test runs and as a restricted user, including the blocked cases, on a branch before release.",
+      "zh": "发布前在分支上做过试运行，并以受限用户身份验证过，包括应被拦截的情况。"
+    },
+    {
+      "en": "The conflict resolution strategy between user edits and datasource updates is chosen deliberately for each edited object type.",
+      "zh": "为每个可编辑的对象类型有意识地选定了用户编辑与数据源更新之间的冲突解决策略。"
+    },
+    {
+      "en": "Monitoring rules on the Observability tab alert the owner when failures spike.",
+      "zh": "Observability 标签页上的监控规则会在失败激增时通知负责人。"
+    }
   ]
 }

@@ -5,10 +5,13 @@
   "category": "data",
   "status": "ga",
   "level": 3,
-  "audience": ["admin", "data-engineer"],
+  "audience": [
+    "admin",
+    "data-engineer"
+  ],
   "tagline": {
-    "en": "A regular sweep of your Foundry enrollment that finds anti-patterns and recommends fixes to cut cost and make pipelines more stable and resilient.",
-    "zh": "定期扫描你的 Foundry 实例，找出反模式并给出修复建议，以降低成本、提升管道的稳定性和韧性。"
+    "en": "A recurring sweep of your Foundry resources that flags anti-patterns and ranks fixes by impact, so you know which changes will cut the most cost or make pipelines more resilient.",
+    "zh": "定期扫描 Foundry 资源，标出反模式并按影响对修复排序，让你知道哪些改动最能降低成本、或最能提升管道的稳定性。"
   },
   "analogy": {
     "en": "Linter is like a home energy auditor who walks through every room on a schedule, notes the drafty windows, the heater left running in an empty room and the outdated wiring, and hands you a list sorted by how much each fix would save. Sometimes the auditor even fills in the contractor's work order for you, but nothing changes until you sign it. Unlike a once-a-year audit, Linter sweeps repeatedly, and its checklist grows as Foundry itself adds new capabilities.",
@@ -19,16 +22,34 @@
     "zh": "**Linter** 应用检查 Foundry 中的 **反模式**，并建议如何把资源调整到更好的状态，帮助你降低成本、提升管道的稳定性和韧性。它还能帮助团队发现可能对其用例有益的 Foundry 能力和平台更新，例如能提升可读性、降低成本或改善可维护性的可选升级或迁移。\n\n关键术语：\n- **Resource scope（资源范围）**：被扫描的资源集合，由 **space** 定义。\n- **Rule（规则）与 rule scope（规则范围）**：针对资源评估的预定义逻辑；规则可以组合成预设，例如 `PIPELINE_COST_RULES`。\n- **Sweep schedule（扫描计划）**：资源范围和规则范围的配置，归属于某个 space。一次 **sweep（扫描）** 就是它的一次运行。\n- **Recommendation（建议）**：与某条规则、某个资源和某个 project 关联的建议，说明受影响的内容以及如何应用修复。\n- **Fix proposal（修复提案）**：一项拟议的实现，例如修改配置的 pull request，在用户接受之前不会改变任何东西。\n\n平台管理员和资深数据工程师使用 Linter 来保持不断增长的实例高效运行。可能需要实例管理员先在 Control Panel 的 **Application access** 中启用它。"
   },
   "how": {
-    "en": "Linter works as a recurring, reactive analysis:\n1. **Enable access**: an administrator turns on Linter in Control Panel if needed; then open it from the workspace or by searching for Linter.\n2. **Pick objectives with modes**: choose recommendation **modes** that match your goal. A prototype may optimize for speed of delivery; a production workflow may later optimize for reliability, data latency or cost.\n3. **Create a sweep schedule** in a space: its resource scope defaults to that space, and you select the rules or rule presets to run.\n4. **Let sweeps run** on the environment-wide schedule. Each sweep records status, queue start and end times, and any errors.\n5. **Review recommendations**, which are sorted by estimated impact across the enrollment. Each explains the issue, the affected resources and how to fix it.\n6. **Apply fixes**: some recommendations include a **fix proposal**, for example a pull request you can review and merge. Fix proposals never change resources on their own, so they are safe to create.\n7. **Repeat**: results are dynamic and change from day to day as data, applications and Foundry's own capabilities evolve.",
-    "zh": "Linter 以周期性、响应式分析的方式工作：\n1. **开通访问**：如有需要，由管理员在 Control Panel 中启用 Linter；之后可以从工作区打开，或搜索 Linter。\n2. **用 mode 选择目标**：选择与目标匹配的建议 **mode（模式）**。原型阶段可能优先追求交付速度；进入生产后，可能转而优化可靠性、数据延迟或成本。\n3. 在某个 space 中 **创建 sweep schedule**：资源范围默认就是该 space，再选择要运行的规则或规则预设。\n4. **让扫描按计划运行**：扫描遵循全环境统一的计划。每次扫描都会记录状态、排队开始和结束时间以及可能出现的错误。\n5. **审阅建议**：建议按在整个实例中的预估影响排序，每条都说明问题所在、受影响的资源以及如何修复。\n6. **应用修复**：部分建议附带 **fix proposal（修复提案）**，例如一个可以审查并合并的 pull request。修复提案本身从不会改变资源，因此可以放心创建。\n7. **持续重复**：随着数据、应用以及 Foundry 自身能力的演进，结果是动态的，每天都会变化。"
+    "en": "**The moving parts.** A **sweep schedule** belongs to a **space**, which is also its default **resource scope**, and names a **rule scope**: individual rules or presets such as `PIPELINE_COST_RULES`. Each **sweep** is one run of a schedule on an environment-wide cadence and records its status, queue start and end times and any errors.\n\n**Rules are small, explicit diagnoses.** Each rule documents its logic, why it matters, the recommendation and, for cost rules, how savings are estimated. Examples from the rule reference:\n- *Dataset should be view*: input and output statistics show the transform applies no logic, so a Foundry view would avoid reading and rewriting the data.\n- *Overlapping schedules*: two schedules build the same dataset, wasting compute and making latency unreliable.\n- *Executor high memory ratio*: a transform asks for more memory per core than the 7.5 GB default.\n- *Default branch unprotected*: a repository's default branch is not protected.\n\n**Modes group rules by objective.** **Resource Savings** targets infrastructure cost, for example compute or storage not delivering an outcome. **Pipeline Resilience** targets stability and debuggability and is recommended for pipelines behind critical workflows.\n\n**Recommendations follow permissions.** A recommendation ties one rule to a resource and its projects; you see it only if you can see the resource. Savings are estimates, often based on last calendar month's usage, not guarantees.\n\n**Nothing changes by itself.** A **fix proposal**, such as a pull request for a profile change, is safe to create because it changes nothing until a user accepts it. After someone acts, the recommendation disappears only when the next sweep confirms the rule no longer matches. Rules evolve with Foundry, so new recommendations can appear even when your resources did not change.",
+    "zh": "**组成部分。** **Sweep schedule** 属于某个 **space**，该 space 同时也是它默认的**资源范围**；它还指定一个**规则范围**：单条规则，或 `PIPELINE_COST_RULES` 这样的预设。每一次 **sweep** 都是 schedule 按环境统一节奏执行的一次运行，并记录状态、排队开始和结束时间以及任何错误。\n\n**规则是一条条小而明确的诊断。** 每条规则都写明了逻辑、为什么重要、建议做法，成本类规则还写明了节省量的估算方法。规则参考中的例子：\n- *Dataset should be view*：输入输出统计显示该 transform 没有施加任何逻辑，用 Foundry view 就能省去读入再写出的开销。\n- *Overlapping schedules*：两个 schedule 构建同一个 dataset，浪费算力，也让延迟变得不可靠。\n- *Executor high memory ratio*：某个 transform 每核申请的内存超过默认的 7.5 GB。\n- *Default branch unprotected*：代码仓库的默认分支没有受保护。\n\n**模式按目标对规则分组。** **Resource Savings** 面向基础设施成本，例如没有产出价值的计算或存储。**Pipeline Resilience** 面向稳定性和可调试性，建议用于支撑关键工作流的管道。\n\n**建议跟随权限。** 一条建议把一条规则与一个资源及其所属 project 关联起来；只有能看到该资源的人才能看到这条建议。节省量是估算值，通常基于上一个自然月的用量，而不是保证。\n\n**不会自行改动。** **修复提案**（例如一个修改配置的 pull request）可以放心创建，因为在用户接受之前它不会改变任何东西。有人处理之后，要等下一次 sweep 确认规则不再匹配，这条建议才会消失。规则会随 Foundry 演进，所以即使你的资源没变，也可能出现新的建议。"
   },
   "features": [
-    { "en": "Regular sweeps detect anti-patterns across the resources in a space", "zh": "定期扫描，发现某个 space 内资源中的反模式" },
-    { "en": "Recommendations sorted by estimated impact across the enrollment", "zh": "建议按在整个实例中的预估影响排序" },
-    { "en": "Modes align recommendations with goals such as speed, reliability, latency or cost", "zh": "通过 mode 让建议与速度、可靠性、延迟或成本等目标对齐" },
-    { "en": "Rules and presets such as PIPELINE_COST_RULES, evolving as Foundry changes", "zh": "规则及预设（如 PIPELINE_COST_RULES），随 Foundry 的变化而演进" },
-    { "en": "Fix proposals such as pull requests that apply only after user approval", "zh": "修复提案（如 pull request）只有在用户批准后才会生效" },
-    { "en": "Surfaces optional upgrades and migrations that improve cost or maintainability", "zh": "发现能改善成本或可维护性的可选升级和迁移" }
+    {
+      "en": "Regular sweeps detect anti-patterns across the resources in a space",
+      "zh": "定期扫描，发现某个 space 内资源中的反模式"
+    },
+    {
+      "en": "Recommendations sorted by estimated impact across the enrollment",
+      "zh": "建议按在整个实例中的预估影响排序"
+    },
+    {
+      "en": "Modes align recommendations with goals such as speed, reliability, latency or cost",
+      "zh": "通过 mode 让建议与速度、可靠性、延迟或成本等目标对齐"
+    },
+    {
+      "en": "Rules and presets such as PIPELINE_COST_RULES, evolving as Foundry changes",
+      "zh": "规则及预设（如 PIPELINE_COST_RULES），随 Foundry 的变化而演进"
+    },
+    {
+      "en": "Fix proposals such as pull requests that apply only after user approval",
+      "zh": "修复提案（如 pull request）只有在用户批准后才会生效"
+    },
+    {
+      "en": "Surfaces optional upgrades and migrations that improve cost or maintainability",
+      "zh": "发现能改善成本或可维护性的可选升级和迁移"
+    }
   ],
   "useWhen": {
     "en": "Use Linter once an enrollment has many pipelines and applications and you want a systematic way to find waste, fragile patterns and outdated approaches, especially when moving a prototype into production or when compute costs are climbing.",
@@ -39,10 +60,34 @@
     "zh": "Linter 不是数据质量监控工具：数据延迟、为空或格式错误请用 data-health。它也不做详细的花费追踪；成本、预算和用量由 resource-management 负责。它也不是编辑器里的代码检查工具：Code Repositories 有自己的编辑器内代码检查和错误检查（见 code-repositories）。"
   },
   "related": [
-    { "id": "resource-management", "why": { "en": "Tracks the costs and usage that Linter recommendations aim to reduce.", "zh": "追踪 Linter 建议所要降低的成本和用量。" } },
-    { "id": "data-health", "why": { "en": "Complements Linter by monitoring data quality and freshness.", "zh": "通过监控数据质量和新鲜度与 Linter 形成互补。" } },
-    { "id": "code-repositories", "why": { "en": "Fix proposals can arrive as pull requests to review and merge.", "zh": "修复提案可以以 pull request 的形式出现，供审查和合并。" } },
-    { "id": "control-panel", "why": { "en": "Administrators may need to enable Linter under Application access.", "zh": "管理员可能需要在 Application access 中启用 Linter。" } }
+    {
+      "id": "resource-management",
+      "why": {
+        "en": "Tracks the costs and usage that Linter recommendations aim to reduce.",
+        "zh": "追踪 Linter 建议所要降低的成本和用量。"
+      }
+    },
+    {
+      "id": "data-health",
+      "why": {
+        "en": "Complements Linter by monitoring data quality and freshness.",
+        "zh": "通过监控数据质量和新鲜度与 Linter 形成互补。"
+      }
+    },
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "Fix proposals can arrive as pull requests to review and merge.",
+        "zh": "修复提案可以以 pull request 的形式出现，供审查和合并。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Administrators may need to enable Linter under Application access.",
+        "zh": "管理员可能需要在 Application access 中启用 Linter。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -55,53 +100,376 @@
     }
   },
   "example": {
-    "title": { "en": "A bank trims pipeline cost after a pilot goes live", "zh": "一家银行在试点上线后削减管道成本" },
+    "title": {
+      "en": "A bank trims pipeline cost after a pilot goes live",
+      "zh": "一家银行在试点上线后削减管道成本"
+    },
     "story": {
       "en": "**Harborview Bank** built a fraud-alert prototype at speed, then promoted it to production. Six months later, compute bills had doubled. The platform team creates a **sweep schedule** in the fraud program's space with the `PIPELINE_COST_RULES` preset and switches the **mode** toward cost. The first sweep ranks recommendations by impact: several pipelines rebuild unchanged data on frequent schedules, and some transforms request more compute than they use. For one profile change, Linter offers a **fix proposal** as a pull request; the pipeline owner reviews and merges it. Each week the team works down the list, and costs fall without any surprise changes to production.",
       "zh": "**Harborview Bank** 快速搭建了一个欺诈告警原型，随后将其推上生产。六个月后，算力账单翻了一倍。平台团队在欺诈项目的 space 中创建了一个 **sweep schedule**，选用 `PIPELINE_COST_RULES` 预设，并把 **mode** 切换为侧重成本。第一次扫描按影响排出建议：几条管道按高频调度反复重建未变化的数据，还有一些 transform 申请的算力远超实际使用。对于其中一项配置修改，Linter 以 pull request 的形式给出 **修复提案**；管道负责人审查后将其合并。团队每周按清单逐项处理，成本下降了，生产环境也没有出现任何意外改动。"
     }
   },
   "pitfalls": [
-    { "en": "Expecting Linter to change things automatically. Fix: it only recommends; fix proposals must be accepted by a user.", "zh": "期望 Linter 自动修改。解决办法：它只提供建议；修复提案必须由用户接受。" },
-    { "en": "Treating one sweep as permanent truth. Fix: results change daily as the platform and your resources evolve; review regularly.", "zh": "把一次扫描结果当作永久结论。解决办法：随着平台和资源的演进，结果每天都会变化；请定期审阅。" },
-    { "en": "Using the wrong mode for the project stage. Fix: optimize prototypes for speed, then switch modes toward reliability or cost in production.", "zh": "对项目所处阶段使用了错误的 mode。解决办法：原型阶段优化速度，进入生产后再把 mode 切换为侧重可靠性或成本。" }
+    {
+      "en": "Expecting Linter to change things automatically. Fix: it only recommends; fix proposals must be reviewed and accepted by a user.",
+      "zh": "期望 Linter 自动改动。解决办法：它只提建议；修复提案必须由用户审查并接受。"
+    },
+    {
+      "en": "Treating one sweep as permanent truth. Fix: results change as resources and rules evolve, and fixed items clear only after the next sweep; review regularly.",
+      "zh": "把一次 sweep 当作永久结论。解决办法：结果会随资源和规则演进而变化，已修复项要等下一次 sweep 才会清除；请定期审视。"
+    },
+    {
+      "en": "Reading estimated savings as guaranteed. Fix: estimates are heuristics, often based on last month's usage; measure after the change.",
+      "zh": "把预估节省量当成保证。解决办法：估算是启发式的，通常基于上月用量；改动之后要实际测量。"
+    }
   ],
   "images": [
-    { "src": "foundry/linter/splash.png", "caption": { "en": "The Linter landing page.", "zh": "Linter 的首页。" } },
-    { "src": "foundry/linter/snooze.png", "caption": { "en": "Linter recommendations with estimated monthly savings; selected items can be snoozed until a chosen time.", "zh": "Linter 建议列表附带预计每月节省量；选中的建议可以暂缓到指定时间。" } },
-    { "src": "foundry/linter/assign-recommendation-action-bar.png", "caption": { "en": "The action bar for selected recommendations: copy, snooze or assign them to a teammate to fix.", "zh": "选中建议后的操作栏：可以复制、暂缓，或指派给同事去修复。" } }
+    {
+      "src": "foundry/linter/splash.png",
+      "caption": {
+        "en": "The Linter landing page with its two modes, Pipeline Resilience and Resource Savings.",
+        "zh": "Linter 首页及其两种模式：Pipeline Resilience 和 Resource Savings。"
+      }
+    },
+    {
+      "src": "foundry/linter/assign-recommendation-action-bar.png",
+      "caption": {
+        "en": "Recommendations ranked with estimated monthly savings; the action bar copies, snoozes or assigns the selected rows.",
+        "zh": "附带预估每月节省量的建议列表；操作栏可复制、暂缓或指派选中的行。"
+      }
+    },
+    {
+      "src": "foundry/linter/assign-recommendation-context-panel.png",
+      "caption": {
+        "en": "The Context panel: resource, rule, assignee and the suggested fix.",
+        "zh": "Context 面板：资源、规则、负责人和建议的修复方式。"
+      }
+    },
+    {
+      "src": "foundry/linter/snooze.png",
+      "caption": {
+        "en": "Snoozing selected recommendations until a chosen time.",
+        "zh": "把选中的建议暂缓到指定时间。"
+      }
+    }
   ],
   "cards": [
-    { "id": "linter-c1", "front": { "en": "Is a Linter fix proposal applied automatically?", "zh": "Linter 的修复提案会自动生效吗？" }, "back": { "en": "No. It does not change resources until a user accepts it, for example by merging a pull request.", "zh": "不会。在用户接受之前（例如合并 pull request），它不会改变任何资源。" } },
-    { "id": "linter-c2", "front": { "en": "What defines Linter's resource scope?", "zh": "Linter 的资源范围由什么定义？" }, "back": { "en": "Spaces. A sweep schedule belongs to a space, which is its default resource scope.", "zh": "由 space 定义。Sweep schedule 归属于某个 space，该 space 就是它默认的资源范围。" } }
+    {
+      "id": "linter-c1",
+      "front": {
+        "en": "Is a Linter fix proposal applied automatically?",
+        "zh": "Linter 的修复提案会自动生效吗？"
+      },
+      "back": {
+        "en": "No. It does not change resources until a user accepts it, for example by merging a pull request.",
+        "zh": "不会。在用户接受之前（例如合并 pull request），它不会改变任何资源。"
+      }
+    },
+    {
+      "id": "linter-c2",
+      "front": {
+        "en": "What defines Linter's resource scope?",
+        "zh": "Linter 的资源范围由什么定义？"
+      },
+      "back": {
+        "en": "Spaces. A sweep schedule belongs to a space, which is its default resource scope.",
+        "zh": "由 space 定义。Sweep schedule 归属于某个 space，该 space 就是它默认的资源范围。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "Compute costs for a production program keep rising. Which app gives ranked recommendations to reduce them?", "zh": "某生产项目的算力成本持续上升。哪个应用能给出按影响排序的降本建议？" },
+      "q": {
+        "en": "Compute costs for a production program keep rising. Which app gives ranked recommendations to reduce them?",
+        "zh": "某生产项目的算力成本持续上升。哪个应用能给出按影响排序的降本建议？"
+      },
       "options": [
-        { "en": "Data Lineage", "zh": "Data Lineage" },
-        { "en": "Data Health", "zh": "Data Health" },
-        { "en": "Dataset Preview's resource usage metrics", "zh": "Dataset Preview 的资源用量指标" },
-        { "en": "Linter with cost-focused rules", "zh": "使用侧重成本规则的 Linter" }
+        {
+          "en": "Data Lineage",
+          "zh": "Data Lineage"
+        },
+        {
+          "en": "Data Health",
+          "zh": "Data Health"
+        },
+        {
+          "en": "Dataset Preview's resource usage metrics",
+          "zh": "Dataset Preview 的资源用量指标"
+        },
+        {
+          "en": "Linter with cost-focused rules",
+          "zh": "使用侧重成本规则的 Linter"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Linter sweeps resources against rules such as the PIPELINE_COST_RULES preset and sorts recommendations by impact. Usage metrics show one dataset's consumption but give no ranked advice.", "zh": "Linter 按 PIPELINE_COST_RULES 预设等规则扫描资源，并按影响对建议排序。资源用量指标只显示单个 dataset 的消耗，不会给出排序后的建议。" }
+      "why": {
+        "en": "Linter sweeps resources against rules such as the PIPELINE_COST_RULES preset and sorts recommendations by impact. Usage metrics show one dataset's consumption but give no ranked advice.",
+        "zh": "Linter 按 PIPELINE_COST_RULES 预设等规则扫描资源，并按影响对建议排序。资源用量指标只显示单个 dataset 的消耗，不会给出排序后的建议。"
+      }
     },
     {
-      "q": { "en": "Which statement about Linter sweeps is correct?", "zh": "关于 Linter 扫描，下列哪项说法正确？" },
+      "q": {
+        "en": "Which statement about Linter sweeps is correct?",
+        "zh": "关于 Linter 扫描，下列哪项说法正确？"
+      },
       "options": [
-        { "en": "They run once at setup and never change", "zh": "只在配置时运行一次，之后永不变化" },
-        { "en": "They recur, and results change as data, apps and Foundry capabilities evolve", "zh": "会周期性运行，结果随数据、应用和 Foundry 能力的演进而变化" },
-        { "en": "They block builds that violate rules", "zh": "会阻止违反规则的构建" },
-        { "en": "They only scan code in Code Repositories", "zh": "只扫描 Code Repositories 中的代码" }
+        {
+          "en": "They run once at setup and never change",
+          "zh": "只在配置时运行一次，之后永不变化"
+        },
+        {
+          "en": "They recur, and results change as data, apps and Foundry capabilities evolve",
+          "zh": "会周期性运行，结果随数据、应用和 Foundry 能力的演进而变化"
+        },
+        {
+          "en": "They block builds that violate rules",
+          "zh": "会阻止违反规则的构建"
+        },
+        {
+          "en": "They only scan code in Code Repositories",
+          "zh": "只扫描 Code Repositories 中的代码"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Linter performs a regularly occurring sweep, and its results are dynamic. Blocking builds is what data expectations and output checks do, and Linter scans many resource types, not just code.", "zh": "Linter 会定期执行扫描，结果是动态的。阻止构建是 data expectations 和输出检查的职责，而且 Linter 扫描多种资源类型，不只是代码。" }
+      "why": {
+        "en": "Linter performs a regularly occurring sweep, and its results are dynamic. Blocking builds is what data expectations and output checks do, and Linter scans many resource types, not just code.",
+        "zh": "Linter 会定期执行扫描，结果是动态的。阻止构建是 data expectations 和输出检查的职责，而且 Linter 扫描多种资源类型，不只是代码。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/linter/overview/",
   "sources": [
-    { "title": "Linter overview", "url": "https://www.palantir.com/docs/foundry/linter/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Linter overview",
+      "url": "https://www.palantir.com/docs/foundry/linter/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Linter modes",
+      "url": "https://www.palantir.com/docs/foundry/linter/modes/"
+    },
+    {
+      "title": "Linter recommendations",
+      "url": "https://www.palantir.com/docs/foundry/linter/recommendations/"
+    },
+    {
+      "title": "Linter rules",
+      "url": "https://www.palantir.com/docs/foundry/linter/rules/"
+    }
+  ],
+  "layer": "ship",
+  "hook": {
+    "en": "Linter = an energy auditor for your enrollment",
+    "zh": "Linter = 给整个平台做能耗审计的审计员"
+  },
+  "remember": [
+    {
+      "en": "Linter sweeps resources against rules and ranks recommendations by estimated impact.",
+      "zh": "Linter 按规则扫描资源，并按预估影响对建议排序。"
+    },
+    {
+      "en": "Two modes: Resource Savings cuts cost, Pipeline Resilience makes critical pipelines stable.",
+      "zh": "两种模式：Resource Savings 降低成本，Pipeline Resilience 让关键管道更稳定。"
+    },
+    {
+      "en": "It never changes anything itself: fix proposals wait for a person to accept them.",
+      "zh": "它自己从不改动任何东西：修复提案要等人来接受。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Two years in, the enrollment has hundreds of pipelines built by a dozen teams. The compute bill keeps climbing, but nobody can say which schedules rebuild unchanged data, which transforms ask for twice the memory they use, or which repositories stopped taking upgrades. Platform engineers audit by hand when finance complains, fix the few things they happen to find, and the same patterns quietly reappear in the next project.",
+      "zh": "两年下来，平台上有十几个团队搭建的数百条管道。算力账单不断攀升，却没人说得清哪些 schedule 在反复重建没有变化的数据、哪些 transform 申请了两倍于实际用量的内存、哪些代码仓库早已停止接受升级。平台工程师只在财务抱怨时手工审计，修掉碰巧发现的几处，同样的模式又在下一个项目里悄悄重现。"
+    },
+    "after": {
+      "en": "A sweep schedule runs Linter's rules across each program's space. Recommendations arrive ranked by estimated monthly savings in compute-hours, each with the rule, the resource and a suggested fix. Owners are assigned, work that must wait is snoozed with a reason, and some fixes arrive as ready-made pull requests. The next sweep confirms what was fixed, and the list becomes a standing backlog instead of an annual fire drill.",
+      "zh": "Sweep schedule 在每个项目的 space 上运行 Linter 规则。建议按预估每月节省的 compute-hours 排序送达，每条都附有规则、资源和建议的修复方式。负责人被逐一指派，暂时做不了的事带着理由被暂缓，有些修复直接以现成的 pull request 形式出现。下一次 sweep 会确认哪些已经修好，这份清单从一年一次的救火演练变成了常设的待办列表。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Open Linter and pick an objective",
+        "zh": "打开 Linter，选择目标"
+      },
+      "body": {
+        "en": "Open Linter from the workspace or by search; an enrollment administrator may first need to enable it under **Application access** in Control Panel. The landing page shown here offers the two modes as cards, each with its rule count and a link to its recommendations: **Pipeline Resilience** for stability of pipelines behind critical workflows, and **Resource Savings** for infrastructure cost. Choose by project stage: a prototype optimized for speed later needs one or both.",
+        "zh": "从工作区或搜索中打开 Linter；可能需要企业管理员先在 Control Panel 的 **Application access** 中启用它。图中的首页以卡片形式展示两种模式，每张卡片都有规则数量和查看建议的链接：**Pipeline Resilience** 关注支撑关键工作流的管道稳定性，**Resource Savings** 关注基础设施成本。按项目阶段选择：为了速度而做的原型，后期往往需要其中一种或两种。"
+      },
+      "image": "foundry/linter/splash.png"
+    },
+    {
+      "title": {
+        "en": "Scope a sweep schedule to a space",
+        "zh": "把 sweep schedule 限定在一个 space"
+      },
+      "body": {
+        "en": "Create a sweep schedule inside the space that owns the resources you care about; that space becomes its resource scope. Then choose the rule scope, either individual rules or a preset such as `PIPELINE_COST_RULES`. Sweeps run on an environment-wide schedule, and each one records its status, queue times and any errors, so check that the first sweep finished before trusting an empty list.",
+        "zh": "在拥有目标资源的 space 中创建一个 sweep schedule；这个 space 就成为它的资源范围。然后选择规则范围：单条规则，或 `PIPELINE_COST_RULES` 这样的预设。Sweep 按环境统一的节奏运行，每次都会记录状态、排队时间和任何错误；所以在相信一份空清单之前，先确认第一次 sweep 已经完成。"
+      },
+      "tip": {
+        "en": "Start with one program's space rather than the whole enrollment, so the first list is small enough to act on.",
+        "zh": "先从一个项目的 space 开始，而不是整个平台，让第一份清单小到可以真正处理。"
+      }
+    },
+    {
+      "title": {
+        "en": "Triage the ranked list and assign owners",
+        "zh": "分诊排序后的清单并指派负责人"
+      },
+      "body": {
+        "en": "Open a mode's recommendations. As shown here, each row names the rule (for example *Dataset build time exceeds threshold*), the resource, when it was first detected and, in Resource Savings, the estimated monthly savings in compute-hours. Filter by resource type, rule, project or assignee in the left sidebar. Select several rows and use the action bar to copy them, snooze them, or **Assign** them to the person who owns the resource.",
+        "zh": "打开某个模式下的建议。如图所示，每一行都写明规则（例如 *Dataset build time exceeds threshold*）、资源、首次发现时间，在 Resource Savings 模式下还有以 compute-hours 计的预估每月节省量。用左侧边栏按资源类型、规则、project 或负责人筛选。选中多行后，用操作栏复制、暂缓，或 **Assign**（指派）给拥有该资源的人。"
+      },
+      "image": "foundry/linter/assign-recommendation-action-bar.png"
+    },
+    {
+      "title": {
+        "en": "Read the context, then apply the fix",
+        "zh": "阅读上下文，然后实施修复"
+      },
+      "body": {
+        "en": "Select one recommendation and open the **Context** panel on the right. The panel shown here names the resource and the rule (here *Schedule potentially unused*), links to the rule's documentation, holds the **Assignee** selector and spells out the suggestion: all datasets built by this schedule are unused, so consider pausing or deleting it. Make the change yourself, or accept a fix proposal such as a pull request after reviewing it like any other code change.",
+        "zh": "选中一条建议，打开右侧的 **Context** 面板。图中的面板写明了资源和规则（这里是 *Schedule potentially unused*），链接到规则文档，提供 **Assignee** 选择器，并给出具体建议：这个 schedule 构建的所有 dataset 都没人使用，考虑暂停或删除它。你可以自己动手修改，也可以像审查其他代码改动一样审查修复提案（例如一个 pull request），然后再接受它。"
+      },
+      "image": "foundry/linter/assign-recommendation-context-panel.png"
+    },
+    {
+      "title": {
+        "en": "Snooze what cannot be done yet",
+        "zh": "暂缓暂时做不了的事"
+      },
+      "body": {
+        "en": "Some fixes have to wait for a release window or another team. Select them and choose **Snooze** in the action bar: the menu shown here offers one hour, two hours, this evening, tomorrow morning, next week or a custom date, and you enter a reason. Snoozed rows get an orange dot and an alarm symbol and return in the snooze expired state when time runs out, so nothing is silently forgotten.",
+        "zh": "有些修复必须等待发布窗口或其他团队。选中它们，在操作栏中选择 **Snooze**：图中的菜单提供一小时、两小时、今晚、明早、下周或自定义日期等选项，并需要填写原因。被暂缓的行会显示橙色圆点和闹钟图标，到期后以“暂缓已过期”的状态重新出现，因此不会被悄悄遗忘。"
+      },
+      "image": "foundry/linter/snooze.png"
+    },
+    {
+      "title": {
+        "en": "Let the next sweep confirm, and repeat",
+        "zh": "让下一次 sweep 确认，然后循环"
+      },
+      "body": {
+        "en": "A recommendation does not vanish when you click; it disappears after the next sweep confirms that the rule no longer matches. Keep **Hide fixed recommendations** on so the list shows only what is left. Review the list on a regular rhythm, because results change as data and applications grow and as Foundry adds rules for new capabilities, such as a newly available migration.",
+        "zh": "建议不会因为你点了一下就消失；要等下一次 sweep 确认规则不再匹配，它才会消失。保持 **Hide fixed recommendations** 开启，让清单只显示剩下的事项。按固定节奏审视清单，因为随着数据和应用增长、以及 Foundry 为新能力（例如新推出的迁移方式）增加规则，结果都会变化。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "linter",
+        "code-repositories"
+      ],
+      "label": {
+        "en": "Recommendation to merged fix",
+        "zh": "从建议到合并的修复"
+      },
+      "why": {
+        "en": "Linter detects an anti-pattern and can propose a pull request; the owner reviews and merges it in Code Repositories.",
+        "zh": "Linter 发现反模式，并可能提出一个 pull request；负责人在 Code Repositories 中审查并合并。"
+      }
+    },
+    {
+      "apps": [
+        "resource-management",
+        "linter"
+      ],
+      "label": {
+        "en": "See the spend, then cut it",
+        "zh": "先看清开支，再削减"
+      },
+      "why": {
+        "en": "Resource Management shows where compute goes; Linter names the specific schedules and transforms to change.",
+        "zh": "Resource Management 显示算力花在哪里；Linter 指出具体要修改哪些 schedule 和 transform。"
+      }
+    },
+    {
+      "apps": [
+        "data-lineage",
+        "data-health",
+        "linter"
+      ],
+      "label": {
+        "en": "Healthy and efficient pipelines",
+        "zh": "健康且高效的管道"
+      },
+      "why": {
+        "en": "Lineage maps the pipeline, health checks keep the data correct and on time, Linter keeps the pipeline lean and resilient.",
+        "zh": "血缘图描绘管道，health check 保证数据正确准时，Linter 让管道保持精简和稳定。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You want a ranked list of cost and stability improvements across many pipelines",
+        "zh": "想要一份覆盖多条管道、按优先级排序的成本和稳定性改进清单"
+      },
+      "then": "linter",
+      "why": {
+        "en": "Linter sweeps against documented rules and estimates the impact of each fix.",
+        "zh": "Linter 按成文规则扫描，并估算每项修复的影响。"
+      }
+    },
+    {
+      "if": {
+        "en": "Data is late, empty or wrong and you need alerts",
+        "zh": "数据延迟、为空或出错，需要告警"
+      },
+      "then": "data-health",
+      "why": {
+        "en": "Health checks monitor data quality and timeliness; Linter does not.",
+        "zh": "Health check 监控数据质量和及时性；Linter 不做这些。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to track usage, budgets and who is spending compute",
+        "zh": "需要追踪用量、预算以及谁在消耗算力"
+      },
+      "then": "resource-management",
+      "why": {
+        "en": "Resource Management reports and governs spend; Linter recommends specific changes.",
+        "zh": "Resource Management 负责报告和管控开支；Linter 给出具体的改动建议。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want to enable Linter or other applications for the enrollment",
+        "zh": "需要为整个平台启用 Linter 或其他应用"
+      },
+      "then": "control-panel",
+      "why": {
+        "en": "Application access is configured by administrators in Control Panel.",
+        "zh": "应用访问权限由管理员在 Control Panel 中配置。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Each production space has a sweep schedule with the rules or presets that match its objective.",
+      "zh": "每个生产 space 都有一个 sweep schedule，配有与其目标相匹配的规则或预设。"
+    },
+    {
+      "en": "Pipelines behind critical workflows are reviewed in Pipeline Resilience mode before go-live.",
+      "zh": "支撑关键工作流的管道在上线前经过 Pipeline Resilience 模式的审查。"
+    },
+    {
+      "en": "Every open recommendation on critical resources has an assignee or a snooze with a reason.",
+      "zh": "关键资源上的每条未处理建议都有负责人，或带有理由的暂缓。"
+    },
+    {
+      "en": "Fix proposals are reviewed and merged like any code change, never accepted blindly.",
+      "zh": "修复提案像任何代码改动一样经过审查后再合并，绝不盲目接受。"
+    },
+    {
+      "en": "The recommendation list is reviewed on a fixed cadence, and fixes are confirmed by the next sweep.",
+      "zh": "按固定节奏审视建议清单，并由下一次 sweep 确认修复结果。"
+    }
   ]
 }

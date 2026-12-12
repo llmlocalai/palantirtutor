@@ -5,10 +5,13 @@
   "category": "apps",
   "status": "legacy",
   "level": 3,
-  "audience": ["business", "app-builder"],
+  "audience": [
+    "business",
+    "app-builder"
+  ],
   "tagline": {
-    "en": "A no-code form builder for data entry that is in the sunset phase: still supported, but new input workflows should use Ontology Actions in Workshop.",
-    "zh": "一个用于数据录入的无代码表单构建器，目前处于 sunset（日落）阶段：仍受支持，但新的录入工作流应在 Workshop 中使用 Ontology Action。"
+    "en": "A sunset no-code form builder that writes answers to a Fusion sheet or an object type: open it to maintain an existing form, and build anything new with Actions in Workshop.",
+    "zh": "一个处于 sunset 阶段的无代码表单构建器，把答案写入 Fusion 表格或对象类型：打开它是为了维护现有表单，任何新需求都用 Workshop 中的 Action 来构建。"
   },
   "analogy": {
     "en": "Forms is like the paper clipboard at a clinic's front desk: quick to set up, anyone can design one, and the answers land in a filing cabinet (a Fusion spreadsheet). The clinic is now moving to a digital front desk where each answer updates the patient record directly, checks who is allowed to change what, and logs every edit; that front desk is Ontology Actions. The clipboard still works today, but nobody should design a new one.",
@@ -19,15 +22,30 @@
     "zh": "**Forms** 是一个能与其他 Foundry 应用集成的表单构建界面。没有编程经验的用户也能创建和管理定制的数据录入与存储方案，例如：\n- 定义**动态字段**，引导填写者提交数据。\n- 把表单作为分区嵌入 **Object Explorer** 和 **Slate**。\n- 把收集到的信息存入 **Fusion** 电子表格。\n- 用**校验器（validators）**检查输入，并在提交后**审阅和编辑回复**。\n\n**状态：sunset（日落）。** Forms 处于 sunset 开发阶段，未来将被弃用；目前仍提供完整支持。（本教程用「legacy」标识显示它，因为它已不再推荐用于新工作。）\n\nPalantir 推荐改为在 **Ontology** 上构建用户录入工作流：把数据表示为对象类型，并用 **Action** 配置写回，复杂逻辑可由 **Function** 支撑。Action 能更细粒度地控制谁可以新增、编辑和删除数据，遵守受限视图（restricted views），支持条件权限，原生适用于 Workshop，并会自动生成平台 API 绑定，使写入也能到达外部系统。"
   },
   "how": {
-    "en": "How an existing Form works:\n1. **Create a form** and add fields, including dynamic fields whose options or visibility depend on earlier answers.\n2. **Add validators** to enforce rules on inputs.\n3. **Choose where it lives**: embed it as a section in Object Explorer or in a Slate app.\n4. **Collect responses**, which are stored in Fusion.\n5. **Review and edit responses** as needed.\n\nHow to build the same thing the recommended way:\n1. **Model the data** as an object type in Ontology Manager (for example `InspectionReport`).\n2. **Create an Action type** such as 'Submit inspection report', with parameters, validation (submission criteria) and permissions.\n3. **Back it with a Function** if the logic is complex, for example computing a risk score or creating linked objects.\n4. **Expose it in Workshop** through an Inline Action Form or a Button Group, or call it from an OSDK app.\n5. **Automate follow-ups** with Automate, for example notifying a supervisor when a high-risk report is created.\n\nThe result is data that lands directly in the Ontology, where every app, permission rule and audit trail can use it.",
-    "zh": "现有 Form 的工作方式：\n1. **创建表单**并添加字段，包括其选项或可见性取决于前面答案的动态字段。\n2. **添加校验器**，对输入施加规则。\n3. **决定放在哪里**：作为分区嵌入 Object Explorer 或 Slate 应用。\n4. **收集回复**，这些回复存储在 Fusion 中。\n5. 根据需要**审阅和编辑回复**。\n\n用推荐方式实现同样的功能：\n1. 在 Ontology Manager 中把数据**建模**为对象类型（例如 `InspectionReport`）。\n2. **创建 Action 类型**，例如「提交检查报告」，配置参数、校验（submission criteria）和权限。\n3. 如果逻辑复杂，**用 Function 支撑**，例如计算风险分数或创建关联对象。\n4. 通过 Inline Action Form 或 Button Group **在 Workshop 中呈现**，或从 OSDK 应用中调用。\n5. 用 Automate **自动化后续步骤**，例如在创建高风险报告时通知主管。\n\n这样，数据会直接落入 Ontology，所有应用、权限规则和审计记录都能使用它。"
+    "en": "Under the hood a Form is a configurable document that writes each submission to a dataset.\n\n- **Building blocks**: sheets group fields. Field families are simple fields, data-backed fields (linked to existing Foundry data), auto-populating fields (metadata such as creator and time) and the attachments field. A Code Editor unlocks extra configuration.\n- **Response destination**: a Fusion spreadsheet (the form's `results` sheet, written on every change) or an Ontology object type if permissioned (which needs a scheduled build of the writeback dataset). It can be changed later by remapping fields to properties.\n- **Validators**: per-field rules such as Required, Regex and Range; submission is blocked until all pass.\n- **Transforms**: conditional logic (hide, show, disable, update configuration, change field type), combinable with And/Or condition trees.\n- **Multiplicity**: free or parameterized multiple-entry sheets turn one submission into many rows or objects. Multiple-entry forms do not support Default Value or UrlParams configuration.\n- **Review**: followers get a notification per submission and can open a row in Fusion to edit it.\n\nWhy the Ontology route wins: Actions give granular permissions on add, edit and delete, respect restricted views, support conditional permissions, run natively in Workshop and Slate, and generate platform API bindings for downstream systems.",
+    "zh": "从内部看，Form 是一份可配置的文档，把每次提交写入一个数据集。\n\n- **构件**：sheet 用来对字段分组。字段家族包括简单字段、数据支撑字段（关联现有 Foundry 数据）、自动填充字段（创建人、时间等元数据）和附件字段。Code Editor 可以解锁更多配置。\n- **响应目标**：Fusion 表格（表单的 `results` 表，每次修改即写入），或在有权限时写入 Ontology 对象类型（需要为回写数据集安排构建）。之后可以通过把字段重新映射到属性来更改。\n- **Validator**：逐字段的规则，例如 Required、Regex、Range；全部通过之前无法提交。\n- **Transform**：条件逻辑（隐藏、显示、禁用、更新配置、改变字段类型），可用 And/Or 条件树组合。\n- **多条目（Multiplicity）**：自由或参数化的多条目 sheet 让一次提交生成多行或多个对象。多条目表单不支持 Default Value 和 UrlParams 配置。\n- **审阅**：关注者每次提交都会收到通知，可以在 Fusion 中打开某一行进行编辑。\n\n为什么本体路线更好：Action 对新增、编辑和删除提供细粒度权限，尊重受限视图，支持条件权限，原生运行于 Workshop 和 Slate，并为下游系统自动生成平台 API 绑定。"
   },
   "features": [
-    { "en": "No-code form designer for non-technical users", "zh": "面向非技术用户的无代码表单设计器" },
-    { "en": "Dynamic fields that adapt to respondents' answers", "zh": "会根据填写者回答而变化的动态字段" },
-    { "en": "Validators to check input before submission", "zh": "提交前检查输入的校验器" },
-    { "en": "Embeddable as sections in Object Explorer and Slate", "zh": "可作为分区嵌入 Object Explorer 和 Slate" },
-    { "en": "Responses stored in Fusion, with review and editing", "zh": "回复存储在 Fusion 中，并支持审阅和编辑" }
+    {
+      "en": "No-code form designer for non-technical users",
+      "zh": "面向非技术用户的无代码表单设计器"
+    },
+    {
+      "en": "Dynamic fields that adapt to respondents' answers",
+      "zh": "会根据填写者回答而变化的动态字段"
+    },
+    {
+      "en": "Validators to check input before submission",
+      "zh": "提交前检查输入的校验器"
+    },
+    {
+      "en": "Embeddable as sections in Object Explorer and Slate",
+      "zh": "可作为分区嵌入 Object Explorer 和 Slate"
+    },
+    {
+      "en": "Responses stored in Fusion, with review and editing",
+      "zh": "回复存储在 Fusion 中，并支持审阅和编辑"
+    }
   ],
   "useWhen": {
     "en": "Use Forms only to maintain existing forms that still work, while planning their move to Ontology Actions. Full support remains available during the sunset phase.",
@@ -38,11 +56,41 @@
     "zh": "任何新的数据录入工作流，都应把数据建模为对象类型并使用 Action 类型（action-types），逻辑复杂时用 Function（functions）支撑，再通过 Inline Action Form 或 Button Group 在 Workshop（workshop）中呈现。面向外部用户时，可考虑 OSDK React 应用（osdk-react）或 consumer mode 应用。若需要电子表格式的编辑，Fusion（fusion）才是专门的工具。"
   },
   "related": [
-    { "id": "action-types", "why": { "en": "The recommended replacement for data entry and writeback.", "zh": "数据录入与写回的推荐替代方案。" } },
-    { "id": "workshop", "why": { "en": "Where Action-based input forms are built today.", "zh": "如今构建基于 Action 的录入表单的地方。" } },
-    { "id": "functions", "why": { "en": "Back Actions with Functions for complex writeback logic.", "zh": "用 Function 支撑 Action，实现复杂的写回逻辑。" } },
-    { "id": "fusion", "why": { "en": "Where Forms stores collected responses.", "zh": "Forms 存储收集到的回复的地方。" } },
-    { "id": "object-explorer", "why": { "en": "Forms can be embedded as sections in Object Explorer.", "zh": "Forms 可以作为分区嵌入 Object Explorer。" } }
+    {
+      "id": "action-types",
+      "why": {
+        "en": "The recommended replacement for data entry and writeback.",
+        "zh": "数据录入与写回的推荐替代方案。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Where Action-based input forms are built today.",
+        "zh": "如今构建基于 Action 的录入表单的地方。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "Back Actions with Functions for complex writeback logic.",
+        "zh": "用 Function 支撑 Action，实现复杂的写回逻辑。"
+      }
+    },
+    {
+      "id": "fusion",
+      "why": {
+        "en": "Where Forms stores collected responses.",
+        "zh": "Forms 存储收集到的回复的地方。"
+      }
+    },
+    {
+      "id": "object-explorer",
+      "why": {
+        "en": "Forms can be embedded as sections in Object Explorer.",
+        "zh": "Forms 可以作为分区嵌入 Object Explorer。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -55,79 +103,547 @@
     }
   },
   "example": {
-    "title": { "en": "Retiring site-inspection forms at Summit Ridge Construction", "zh": "Summit Ridge Construction 淘汰现场检查表单" },
+    "title": {
+      "en": "Retiring site-inspection forms at Summit Ridge Construction",
+      "zh": "Summit Ridge Construction 淘汰现场检查表单"
+    },
     "story": {
       "en": "Summit Ridge Construction had used a Form embedded in Object Explorer for weekly site-safety inspections, with answers piling up in a Fusion sheet that a coordinator copied into reports. When the platform team learned Forms was in sunset, they kept it running but rebuilt the workflow: an `Inspection` object type linked to `Site`, a **Submit inspection** Action with submission criteria (photos required when a hazard is flagged), and an Inline Action Form in the site supervisors' Workshop app. An automation now notifies the regional safety manager whenever a hazard is flagged. Once supervisors had switched, the old Form was retired on the team's own schedule.",
       "zh": "Summit Ridge Construction 一直用一个嵌入 Object Explorer 的 Form 做每周的工地安全检查，答案堆积在一个 Fusion 表格里，再由协调员复制到报告中。平台团队得知 Forms 已进入 sunset 阶段后，保留了它的运行，同时重建了工作流：建立与 `Site` 关联的 `Inspection` 对象类型，创建一个带提交条件（标记危险时必须上传照片）的 **Submit inspection（提交检查）** Action，并在工地主管的 Workshop 应用中放置了 Inline Action Form。现在，每当有危险被标记，一个自动化流程就会通知区域安全经理。主管们切换完成后，团队按自己的节奏淘汰了旧 Form。"
     }
   },
   "pitfalls": [
-    { "en": "Building a new data-entry process in Forms. It is sunset; use Actions in Workshop instead.", "zh": "在 Forms 中构建新的数据录入流程。它已处于 sunset 阶段，请改用 Workshop 中的 Action。" },
-    { "en": "Treating responses in a Fusion sheet as operational data. Data that drives decisions belongs in Ontology objects, written by Actions with permissions and audit.", "zh": "把 Fusion 表格中的回复当作运营数据。驱动决策的数据应放在 Ontology 对象中，由带权限和审计的 Action 写入。" },
-    { "en": "Assuming sunset means it stops working tomorrow. Full support remains for now; plan a calm migration.", "zh": "以为 sunset 意味着明天就会停止工作。目前仍有完整支持，请从容规划迁移。" }
+    {
+      "en": "Building a new data-entry process in Forms. It is sunset; use Actions in Workshop instead.",
+      "zh": "在 Forms 中构建新的数据录入流程。它已处于 sunset 阶段，请改用 Workshop 中的 Action。"
+    },
+    {
+      "en": "Treating responses in a Fusion sheet as operational data. Data that drives decisions belongs in Ontology objects, written by Actions with permissions and audit.",
+      "zh": "把 Fusion 表格中的回复当作运营数据。驱动决策的数据应放在 Ontology 对象中，由带权限和审计的 Action 写入。"
+    },
+    {
+      "en": "Assuming sunset means it stops working tomorrow. Full support remains for now; plan a calm migration.",
+      "zh": "以为 sunset 意味着明天就会停止工作。目前仍有完整支持，请从容规划迁移。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Old path versus recommended path", "zh": "旧路径与推荐路径" },
-    "caption": { "en": "Forms writes responses to Fusion; the recommended pattern writes objects through Actions.", "zh": "Forms 把回复写入 Fusion；推荐模式则通过 Action 写入对象。" },
+    "title": {
+      "en": "Old path versus recommended path",
+      "zh": "旧路径与推荐路径"
+    },
+    "caption": {
+      "en": "Forms writes responses to Fusion; the recommended pattern writes objects through Actions.",
+      "zh": "Forms 把回复写入 Fusion；推荐模式则通过 Action 写入对象。"
+    },
     "nodes": [
-      { "id": "user", "label": { "en": "Person entering data", "zh": "录入数据的人" }, "x": 120, "y": 300, "kind": "user" },
-      { "id": "form", "label": { "en": "Form (sunset)", "zh": "Form（sunset）" }, "x": 360, "y": 160, "kind": "app", "app": "forms", "note": { "en": "Embedded in Object Explorer or Slate.", "zh": "嵌入 Object Explorer 或 Slate。" } },
-      { "id": "fusion", "label": { "en": "Fusion sheet", "zh": "Fusion 表格" }, "x": 640, "y": 160, "kind": "data", "app": "fusion" },
-      { "id": "ws", "label": { "en": "Workshop action form", "zh": "Workshop Action 表单" }, "x": 360, "y": 440, "kind": "app", "app": "workshop", "note": { "en": "Inline Action Form or Button Group.", "zh": "Inline Action Form 或 Button Group。" } },
-      { "id": "act", "label": { "en": "Action type", "zh": "Action 类型" }, "x": 600, "y": 440, "kind": "app", "app": "action-types", "note": { "en": "Permissions, validation, audit.", "zh": "权限、校验、审计。" } },
-      { "id": "obj", "label": { "en": "Ontology objects", "zh": "Ontology 对象" }, "x": 840, "y": 440, "kind": "data", "app": "ontology" }
+      {
+        "id": "user",
+        "label": {
+          "en": "Person entering data",
+          "zh": "录入数据的人"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "form",
+        "label": {
+          "en": "Form (sunset)",
+          "zh": "Form（sunset）"
+        },
+        "x": 360,
+        "y": 160,
+        "kind": "app",
+        "app": "forms",
+        "note": {
+          "en": "Embedded in Object Explorer or Slate.",
+          "zh": "嵌入 Object Explorer 或 Slate。"
+        }
+      },
+      {
+        "id": "fusion",
+        "label": {
+          "en": "Fusion sheet",
+          "zh": "Fusion 表格"
+        },
+        "x": 640,
+        "y": 160,
+        "kind": "data",
+        "app": "fusion"
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop action form",
+          "zh": "Workshop Action 表单"
+        },
+        "x": 360,
+        "y": 440,
+        "kind": "app",
+        "app": "workshop",
+        "note": {
+          "en": "Inline Action Form or Button Group.",
+          "zh": "Inline Action Form 或 Button Group。"
+        }
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Action type",
+          "zh": "Action 类型"
+        },
+        "x": 600,
+        "y": 440,
+        "kind": "app",
+        "app": "action-types",
+        "note": {
+          "en": "Permissions, validation, audit.",
+          "zh": "权限、校验、审计。"
+        }
+      },
+      {
+        "id": "obj",
+        "label": {
+          "en": "Ontology objects",
+          "zh": "Ontology 对象"
+        },
+        "x": 840,
+        "y": 440,
+        "kind": "data",
+        "app": "ontology"
+      }
     ],
     "edges": [
-      { "from": "user", "to": "form", "label": { "en": "old", "zh": "旧" }, "dashed": true },
-      { "from": "form", "to": "fusion", "label": { "en": "stores", "zh": "存储" }, "dashed": true },
-      { "from": "user", "to": "ws", "label": { "en": "recommended", "zh": "推荐" } },
-      { "from": "ws", "to": "act", "label": { "en": "submits", "zh": "提交" } },
-      { "from": "act", "to": "obj", "label": { "en": "edits", "zh": "修改" } }
+      {
+        "from": "user",
+        "to": "form",
+        "label": {
+          "en": "old",
+          "zh": "旧"
+        },
+        "dashed": true
+      },
+      {
+        "from": "form",
+        "to": "fusion",
+        "label": {
+          "en": "stores",
+          "zh": "存储"
+        },
+        "dashed": true
+      },
+      {
+        "from": "user",
+        "to": "ws",
+        "label": {
+          "en": "recommended",
+          "zh": "推荐"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "act",
+        "label": {
+          "en": "submits",
+          "zh": "提交"
+        }
+      },
+      {
+        "from": "act",
+        "to": "obj",
+        "label": {
+          "en": "edits",
+          "zh": "修改"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["user", "form", "fusion"], "text": { "en": "Legacy: a Form collects answers and stores them in Fusion.", "zh": "旧方式：Form 收集答案并存入 Fusion。" } },
-      { "nodes": ["ws"], "text": { "en": "Recommended: the user fills an Action form inside a Workshop app.", "zh": "推荐方式：用户在 Workshop 应用中填写 Action 表单。" } },
-      { "nodes": ["act", "obj"], "text": { "en": "The Action checks permissions and rules, then edits Ontology objects that every app can use.", "zh": "Action 检查权限和规则，再修改所有应用都能使用的 Ontology 对象。" } }
+      {
+        "nodes": [
+          "user",
+          "form",
+          "fusion"
+        ],
+        "text": {
+          "en": "Legacy: a Form collects answers and stores them in Fusion.",
+          "zh": "旧方式：Form 收集答案并存入 Fusion。"
+        }
+      },
+      {
+        "nodes": [
+          "ws"
+        ],
+        "text": {
+          "en": "Recommended: the user fills an Action form inside a Workshop app.",
+          "zh": "推荐方式：用户在 Workshop 应用中填写 Action 表单。"
+        }
+      },
+      {
+        "nodes": [
+          "act",
+          "obj"
+        ],
+        "text": {
+          "en": "The Action checks permissions and rules, then edits Ontology objects that every app can use.",
+          "zh": "Action 检查权限和规则，再修改所有应用都能使用的 Ontology 对象。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/forms/simple-form.png", "caption": { "en": "A sketch of a simple form: each submission of the entry fields becomes a new row in the backing table.", "zh": "简单表单示意图：每次提交表单字段都会在后端表中新增一行。" } },
-    { "src": "foundry/forms/add-new-field.png", "caption": { "en": "Adding the first field to an empty form, choosing from field types such as attachments, dropdowns and date pickers.", "zh": "向空表单添加第一个字段，可选择附件、下拉框、日期选择器等字段类型。" } },
-    { "src": "foundry/forms/add-validators-to-form.png", "caption": { "en": "The form editor with the Validators tab open, making a dropdown field required before the form can be submitted.", "zh": "打开 Validators 标签页的表单编辑器，将下拉字段设为必填后才能提交。" } },
-    { "src": "foundry/forms/parameterized-multiple.gif", "caption": { "en": "Configuring a parameterized multiple-entry form, so one submission can capture several related records at once.", "zh": "配置参数化多条目表单，使一次提交即可录入多条相关记录。" } }
+    {
+      "src": "foundry/forms/add-new-field.png",
+      "caption": {
+        "en": "Adding the first field to an empty form, choosing from field types such as attachments, dropdowns and date pickers.",
+        "zh": "为空表单添加第一个字段，可从附件、下拉框、日期选择器等字段类型中选择。"
+      }
+    },
+    {
+      "src": "foundry/forms/add-validators-to-form.png",
+      "caption": {
+        "en": "The Visual Editor with the Validators tab open, making a dropdown field required before the form can be submitted.",
+        "zh": "打开 Validators 标签页的 Visual Editor，把一个下拉字段设为提交前必填。"
+      }
+    },
+    {
+      "src": "foundry/forms/simple-form.png",
+      "caption": {
+        "en": "A sketch of a simple form: each submission of the entry fields becomes one new row in the backing table.",
+        "zh": "简单表单的草图：每次提交录入字段，都会在底层表中生成一行新数据。"
+      }
+    },
+    {
+      "src": "foundry/forms/parameterized-multiple.gif",
+      "caption": {
+        "en": "Configuring a parameterized multiple-entry form, so one submission captures a record for each value of a shared field.",
+        "zh": "配置参数化多条目表单，让一次提交为共享字段的每个取值各采集一条记录。"
+      }
+    }
   ],
   "cards": [
-    { "id": "forms-c1", "front": { "en": "What is the development status of Forms?", "zh": "Forms 处于什么开发阶段？" }, "back": { "en": "Sunset: still fully supported, but it will be deprecated at a future date.", "zh": "Sunset（日落）：目前仍完整支持，但未来将被弃用。" } },
-    { "id": "forms-c2", "front": { "en": "What does Palantir recommend instead of Forms for user input?", "zh": "对于用户录入，Palantir 推荐用什么替代 Forms？" }, "back": { "en": "Model data as object types and write it with Actions (optionally backed by Functions), surfaced in Workshop.", "zh": "把数据建模为对象类型，并用 Action（可由 Function 支撑）写入，在 Workshop 中呈现。" } }
+    {
+      "id": "forms-c1",
+      "front": {
+        "en": "What is the development status of Forms?",
+        "zh": "Forms 处于什么开发阶段？"
+      },
+      "back": {
+        "en": "Sunset: still fully supported, but it will be deprecated at a future date.",
+        "zh": "Sunset（日落）：目前仍完整支持，但未来将被弃用。"
+      }
+    },
+    {
+      "id": "forms-c2",
+      "front": {
+        "en": "What does Palantir recommend instead of Forms for user input?",
+        "zh": "对于用户录入，Palantir 推荐用什么替代 Forms？"
+      },
+      "back": {
+        "en": "Model data as object types and write it with Actions (optionally backed by Functions), surfaced in Workshop.",
+        "zh": "把数据建模为对象类型，并用 Action（可由 Function 支撑）写入，在 Workshop 中呈现。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A department wants a new intake form for equipment requests that managers can approve. What is the recommended build?", "zh": "某部门想要一个新的设备申请录入表单，并由经理审批。推荐的构建方式是什么？" },
+      "q": {
+        "en": "A department wants a new intake form for equipment requests that managers can approve. What is the recommended build?",
+        "zh": "某部门想要一个新的设备申请录入表单，并由经理审批。推荐的构建方式是什么？"
+      },
       "options": [
-        { "en": "An object type plus Action types for submit and approve, used through a Workshop app", "zh": "一个对象类型，加上用于提交和审批的 Action 类型，通过 Workshop 应用使用" },
-        { "en": "A new Form that stores responses in Fusion", "zh": "一个把回复存入 Fusion 的新 Form" },
-        { "en": "A Slate public application with a custom HTML form", "zh": "一个带自定义 HTML 表单的 Slate 公开应用" },
-        { "en": "A Contour analysis with an input parameter", "zh": "一个带输入参数的 Contour 分析" }
+        {
+          "en": "An object type plus Action types for submit and approve, used through a Workshop app",
+          "zh": "一个对象类型，加上用于提交和审批的 Action 类型，通过 Workshop 应用使用"
+        },
+        {
+          "en": "A new Form that stores responses in Fusion",
+          "zh": "一个把回复存入 Fusion 的新 Form"
+        },
+        {
+          "en": "A Slate public application with a custom HTML form",
+          "zh": "一个带自定义 HTML 表单的 Slate 公开应用"
+        },
+        {
+          "en": "A Contour analysis with an input parameter",
+          "zh": "一个带输入参数的 Contour 分析"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Forms is sunset and Slate is legacy; the docs recommend representing data as object types with Action-based writeback, which Workshop supports natively. Contour is an analysis tool, not a data-entry tool.", "zh": "Forms 处于 sunset 阶段，Slate 已属 legacy；文档推荐把数据表示为对象类型，并用基于 Action 的写回，Workshop 原生支持这种方式。Contour 是分析工具，不是录入工具。" }
+      "why": {
+        "en": "Forms is sunset and Slate is legacy; the docs recommend representing data as object types with Action-based writeback, which Workshop supports natively. Contour is an analysis tool, not a data-entry tool.",
+        "zh": "Forms 处于 sunset 阶段，Slate 已属 legacy；文档推荐把数据表示为对象类型，并用基于 Action 的写回，Workshop 原生支持这种方式。Contour 是分析工具，不是录入工具。"
+      }
     },
     {
-      "q": { "en": "Which is NOT an advantage of Actions over Forms, according to the docs?", "zh": "根据文档，下列哪项不是 Action 相对于 Forms 的优势？" },
+      "q": {
+        "en": "Which is NOT an advantage of Actions over Forms, according to the docs?",
+        "zh": "根据文档，下列哪项不是 Action 相对于 Forms 的优势？"
+      },
       "options": [
-        { "en": "More granular permissions for adding, editing and deleting data", "zh": "对新增、编辑和删除数据有更细粒度的权限控制" },
-        { "en": "Respect for restricted views and conditional permissions", "zh": "遵守受限视图并支持条件权限" },
-        { "en": "Automatically generated platform API bindings for writing to external systems", "zh": "自动生成平台 API 绑定，可写入外部系统" },
-        { "en": "Responses are automatically stored in a Fusion spreadsheet", "zh": "回复会自动存入 Fusion 电子表格" }
+        {
+          "en": "More granular permissions for adding, editing and deleting data",
+          "zh": "对新增、编辑和删除数据有更细粒度的权限控制"
+        },
+        {
+          "en": "Respect for restricted views and conditional permissions",
+          "zh": "遵守受限视图并支持条件权限"
+        },
+        {
+          "en": "Automatically generated platform API bindings for writing to external systems",
+          "zh": "自动生成平台 API 绑定，可写入外部系统"
+        },
+        {
+          "en": "Responses are automatically stored in a Fusion spreadsheet",
+          "zh": "回复会自动存入 Fusion 电子表格"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Storing responses in Fusion is a Forms behaviour, not an Action advantage. The other three are listed in the docs as reasons to prefer Actions.", "zh": "把回复存入 Fusion 是 Forms 的行为，而不是 Action 的优势。其余三项都是文档列出的、优先选择 Action 的理由。" }
+      "why": {
+        "en": "Storing responses in Fusion is a Forms behaviour, not an Action advantage. The other three are listed in the docs as reasons to prefer Actions.",
+        "zh": "把回复存入 Fusion 是 Forms 的行为，而不是 Action 的优势。其余三项都是文档列出的、优先选择 Action 的理由。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/forms/overview/",
   "sources": [
-    { "title": "Forms [Sunset] overview", "url": "https://www.palantir.com/docs/foundry/forms/overview/" },
-    { "title": "Use actions", "url": "https://www.palantir.com/docs/foundry/action-types/use-actions/" },
-    { "title": "Use functions", "url": "https://www.palantir.com/docs/foundry/functions/use-functions/" }
+    {
+      "title": "Forms overview",
+      "url": "https://www.palantir.com/docs/foundry/forms/overview/"
+    },
+    {
+      "title": "Create a form",
+      "url": "https://www.palantir.com/docs/foundry/forms/create-a-form/"
+    },
+    {
+      "title": "Forms validators",
+      "url": "https://www.palantir.com/docs/foundry/forms/validators/"
+    },
+    {
+      "title": "Forms transforms",
+      "url": "https://www.palantir.com/docs/foundry/forms/transforms/"
+    },
+    {
+      "title": "Forms multiplicity",
+      "url": "https://www.palantir.com/docs/foundry/forms/multiplicity/"
+    },
+    {
+      "title": "Review and edit responses",
+      "url": "https://www.palantir.com/docs/foundry/forms/review-edit-responses/"
+    },
+    {
+      "title": "Use actions",
+      "url": "https://www.palantir.com/docs/foundry/action-types/use-actions/"
+    },
+    {
+      "title": "Use functions",
+      "url": "https://www.palantir.com/docs/foundry/functions/use-functions/"
+    }
+  ],
+  "layer": "apps",
+  "hook": {
+    "en": "Forms = the old clipboard; Actions replace it",
+    "zh": "Forms = 旧写字板，Action 取而代之"
+  },
+  "remember": [
+    {
+      "en": "Forms is sunset: fully supported today, but new data entry belongs in Action types surfaced in Workshop.",
+      "zh": "Forms 已进入 sunset：目前仍完全支持，但新的数据录入应使用在 Workshop 中呈现的 Action 类型。"
+    },
+    {
+      "en": "Each submission becomes a row in a Fusion sheet or an object, depending on the response destination.",
+      "zh": "每次提交都会成为 Fusion 表格中的一行或一个对象，取决于响应目标。"
+    },
+    {
+      "en": "Validators block bad input; transforms show, hide or reshape fields based on earlier answers.",
+      "zh": "Validator 拦截错误输入；transform 根据前面的回答显示、隐藏或改造字段。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A lab scientist records dozens of observations a day. Before Forms, she typed them into a personal spreadsheet with free-text columns, emailed it on Fridays, and a coordinator spent Monday fixing typos, missing dates and units entered three different ways. Nothing checked the input at the moment it was typed, so every bad value travelled downstream into reports.",
+      "zh": "一位实验室科学家每天要记录几十条观测。在 Forms 出现之前，她把数据敲进一份全是自由文本列的个人表格，每周五用邮件发出，协调员要花整个周一修正错别字、缺失的日期和三种写法的单位。录入那一刻没有任何校验，于是每一个错误值都一路流进了报告。"
+    },
+    "after": {
+      "en": "With Forms, the coordinator designs a form in minutes: required fields, a dropdown for measurement type, a range check on values, and one submission that creates several rows at once. Answers land straight in a Fusion sheet. Today the same goal is reached better with an object type, an Action with submission criteria and a Workshop form, which is why Forms is now sunset.",
+      "zh": "有了 Forms，协调员几分钟就能设计出一张表单：必填字段、测量类型下拉框、数值范围校验，一次提交就能生成多行。答案直接落进 Fusion 表格。如今，用对象类型、带提交条件的 Action 和 Workshop 表单能更好地实现同样的目标，这正是 Forms 进入 sunset 的原因。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Inventory the forms you still run",
+        "zh": "盘点仍在运行的表单"
+      },
+      "body": {
+        "en": "Before touching anything, list every Form still in use: who fills it in, where it is embedded (Object Explorer or Slate), and where answers go. Open **Response data** to see the destination: a Fusion spreadsheet, written on every change, or an Ontology object type, which needs a scheduled build of the writeback dataset. That list tells you which forms to keep as they are for now and which to rebuild first.",
+        "zh": "动手之前，先列出所有仍在使用的 Form：谁在填写、嵌入在哪里（Object Explorer 还是 Slate）、答案写到哪里。打开 **Response data** 查看响应目标：Fusion 表格会在每次修改时写入；Ontology 对象类型则需要为回写数据集安排构建。这份清单会告诉你哪些表单暂时保持原样，哪些要优先重建。"
+      }
+    },
+    {
+      "title": {
+        "en": "Read how a form is put together",
+        "zh": "看懂一张表单的结构"
+      },
+      "body": {
+        "en": "A form is a stack of sheets and fields: simple fields, data-backed fields that look up existing Foundry data, auto-populating fields (who submitted, when) and an attachments field. As the screen shows, an empty form starts with **Add your first field** and a list of types such as attachments, dropdowns and date pickers; each field is then configured in the Visual Editor on the right under Properties, Validators and Transforms. Save with the green button.",
+        "zh": "一张表单由若干 sheet 和字段组成：简单字段、查找现有 Foundry 数据的数据支撑字段、自动填充字段（谁提交、何时提交）以及附件字段。如图所示，空表单从 **Add your first field** 开始，可从附件、下拉框、日期选择器等类型中挑选；随后在右侧的 Visual Editor 中按 Properties、Validators 和 Transforms 配置每个字段。最后点绿色按钮保存。"
+      },
+      "image": "foundry/forms/add-new-field.png"
+    },
+    {
+      "title": {
+        "en": "Guard input with validators and transforms",
+        "zh": "用 validator 和 transform 把好输入关"
+      },
+      "body": {
+        "en": "Validators stop bad data at the door: a respondent cannot submit until every rule passes. In the editor shown here, the **Validators** tab makes a dropdown field required; other validators include regex and range. Transforms make the form dynamic: hide, show or disable a field, update its configuration, or change its type when another field has a given value. Transforms apply in order, and the last one wins on conflict.",
+        "zh": "Validator 把坏数据挡在门外：所有规则都通过之前，填写者无法提交。如图所示的编辑器中，**Validators** 标签页把一个下拉字段设为必填；其他 validator 还有正则和范围。Transform 让表单变得动态：当另一个字段取某个值时，隐藏、显示或禁用某个字段，更新它的配置，或改变它的类型。Transform 按顺序生效，冲突时以最后一个为准。"
+      },
+      "image": "foundry/forms/add-validators-to-form.png",
+      "tip": {
+        "en": "Never give one field both a show and a hide transform; consolidate into one.",
+        "zh": "不要给同一字段同时设置 show 和 hide transform，合并成一个即可。"
+      }
+    },
+    {
+      "title": {
+        "en": "Capture many records in one submission",
+        "zh": "一次提交采集多条记录"
+      },
+      "body": {
+        "en": "The sketch shows the basic pattern: one form, one submission, one new row. For repetitive work, Forms offers **multiple entries**: shared fields such as Date sit in the header once, and each instance shows only its unique fields. A parameterized variant uses a shared field, or an Objects Provider field, to decide how many instances appear and prefill each one, so one submit creates a row per measurement type or per object.",
+        "zh": "这张草图展示了基本模式：一张表单、一次提交、一行新数据。对于重复性的工作，Forms 提供**多条目（multiple entries）**：日期等共享字段只在表头填写一次，每个实例只显示各自独有的字段。参数化的变体用一个共享字段或 Objects Provider 字段来决定出现几个实例并预填每一个，于是一次提交就能为每种测量类型或每个对象各生成一行。"
+      },
+      "image": "foundry/forms/simple-form.png"
+    },
+    {
+      "title": {
+        "en": "Rebuild the workflow on the Ontology",
+        "zh": "在本体上重建工作流"
+      },
+      "body": {
+        "en": "For each form you retire, model the record as an object type, create an Action type whose parameters mirror the fields and whose submission criteria replace the validators, and back it with a Function if the logic is complex. Put the Action in a Workshop module through an Inline Action Form or Button Group. The animation shows a parameterized multiple-entry form being configured; in the new world, the same \"one per object\" pattern is an Action run on each selected object.",
+        "zh": "每淘汰一张表单，就把记录建模为对象类型，创建一个参数与字段对应、用提交条件取代 validator 的 Action 类型；逻辑复杂时再用 Function 支撑。通过 Inline Action Form 或 Button Group 把 Action 放进 Workshop module。动画展示的是配置参数化多条目表单的过程；在新的做法里，同样的“每个对象一份”模式就是对每个选中对象执行一次 Action。"
+      },
+      "image": "foundry/forms/parameterized-multiple.gif",
+      "tip": {
+        "en": "Run old and new side by side for a few weeks, then retire the Form on your own schedule.",
+        "zh": "新旧并行运行几周，再按自己的节奏下线 Form。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "forms",
+        "fusion"
+      ],
+      "label": {
+        "en": "The legacy intake pair",
+        "zh": "传统的录入组合"
+      },
+      "why": {
+        "en": "Forms collects answers and Fusion stores them in the form's results sheet, where reviewers open and edit rows.",
+        "zh": "Forms 收集答案，Fusion 把它们存进表单的 results 表，审阅者在那里打开并编辑行。"
+      }
+    },
+    {
+      "apps": [
+        "forms",
+        "object-explorer"
+      ],
+      "label": {
+        "en": "Form beside the object",
+        "zh": "对象旁的表单"
+      },
+      "why": {
+        "en": "An existing Form embedded as a section in Object Explorer lets users submit data in the context of one object.",
+        "zh": "嵌入为 Object Explorer 分区的现有 Form，让用户在某个对象的上下文中提交数据。"
+      }
+    },
+    {
+      "apps": [
+        "forms",
+        "action-types",
+        "workshop"
+      ],
+      "label": {
+        "en": "The migration path",
+        "zh": "迁移路线"
+      },
+      "why": {
+        "en": "Each field and validator of the old Form becomes an Action parameter and submission criterion, and Workshop presents the new form with its context: this is where new intake workflows belong.",
+        "zh": "旧 Form 的每个字段和 validator 都变成 Action 的参数和提交条件，Workshop 连同上下文一起呈现新表单：新的录入工作流应在这里构建。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Any new data-entry or writeback workflow",
+        "zh": "任何新的数据录入或回写工作流"
+      },
+      "then": "action-types",
+      "why": {
+        "en": "Actions are the recommended replacement: granular permissions, audit, Workshop support and API bindings.",
+        "zh": "Action 是官方推荐的替代方案：细粒度权限、审计、Workshop 支持和 API 绑定。"
+      }
+    },
+    {
+      "if": {
+        "en": "Users need a full screen to enter and review records",
+        "zh": "用户需要一个完整界面来录入和审阅记录"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "An Inline Action Form or Button Group in Workshop gives the form plus the context around it.",
+        "zh": "Workshop 中的 Inline Action Form 或 Button Group 同时提供表单和它周围的上下文。"
+      }
+    },
+    {
+      "if": {
+        "en": "People want to edit a grid of values like a spreadsheet",
+        "zh": "用户希望像电子表格一样编辑一格格数据"
+      },
+      "then": "fusion",
+      "why": {
+        "en": "Fusion is the dedicated spreadsheet tool; a form is the wrong shape for grid editing.",
+        "zh": "Fusion 是专门的电子表格工具；表单并不适合网格式编辑。"
+      }
+    },
+    {
+      "if": {
+        "en": "An existing Form works and nobody has capacity to migrate yet",
+        "zh": "现有 Form 运行良好，暂时没人有精力迁移"
+      },
+      "then": "forms",
+      "why": {
+        "en": "Full support remains during sunset; keep it running and schedule the move.",
+        "zh": "sunset 期间仍提供完整支持；先保持运行，再安排迁移。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "No new Forms are created; every new intake request is routed to an Action type in Workshop.",
+      "zh": "不再新建 Form；每个新的录入需求都转到 Workshop 中的 Action 类型。"
+    },
+    {
+      "en": "Each remaining Form has a named owner, a documented response destination and a target retirement date.",
+      "zh": "每张保留的 Form 都有指定负责人、记录在案的响应目标和计划下线日期。"
+    },
+    {
+      "en": "Every field that feeds decisions has validators, and the matching Action has equivalent submission criteria before cut-over.",
+      "zh": "每个影响决策的字段都设有 validator，切换前对应的 Action 已具备等效的提交条件。"
+    },
+    {
+      "en": "If responses go to an object type, the writeback dataset build is scheduled and monitored.",
+      "zh": "如果响应写入对象类型，回写数据集的构建已安排调度并受到监控。"
+    },
+    {
+      "en": "Historical responses in Fusion are migrated or archived so reports do not split across two sources.",
+      "zh": "Fusion 中的历史响应已迁移或归档，避免报告分散在两个数据源中。"
+    }
   ]
 }

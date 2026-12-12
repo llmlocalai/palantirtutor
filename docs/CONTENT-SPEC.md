@@ -53,6 +53,39 @@ One file per app, holding one app object (not an array). The master list of ids,
 
 Counts per app: 4-8 features, 1-6 related (ids from app-index), 2-4 pitfalls, 3-5 images (fewer only when the docs have none), 2-3 cards, 2 checks. `level`: 1 = everyone should know, 2 = builders, 3 = specialists. `audience` values: `business`, `analyst`, `data-engineer`, `data-scientist`, `app-builder`, `developer`, `admin`. Knowledge-check distractors must be plausible (real Palantir apps misapplied), answer positions spread across 0-3.
 
+### 1b. App chapter fields (v2, required)
+
+Each app page reads like a chapter of a best-selling technical book: hook first, then the problem, then a guided walkthrough where the screenshots sit next to the step they illustrate, then how it combines with other apps, then how to make it production ready. These fields sit alongside the ones above.
+
+```json
+{
+  "layer": "apps",
+  "hook": { "en": "Workshop = the cockpit you click together", "zh": "Workshop = 拼装出来的驾驶舱" },
+  "remember": [ { "en": "Three short bullets, each one idea a reader must never forget (max ~18 words).", "zh": "……" } ],
+  "problem": {
+    "before": { "en": "md, 50-90 words. Life without this app: the concrete pain (spreadsheets emailed around, a Jira ticket per change...).", "zh": "……" },
+    "after": { "en": "md, 50-90 words. Life with it: the same people and data, what changes, measurable where possible.", "zh": "……" }
+  },
+  "walkthrough": [
+    { "title": { "en": "Verb-first step title", "zh": "……" }, "body": { "en": "md, 50-110 words. What you do, what you see on screen, what to decide.", "zh": "……" }, "image": "foundry/workshop/overview.png", "tip": { "en": "Optional pro tip from practice.", "zh": "……" } }
+  ],
+  "pairs": [
+    { "apps": ["data-connection", "pipeline-builder", "ontology-manager", "workshop"], "label": { "en": "Name of the pattern", "zh": "……" }, "why": { "en": "One or two sentences: what flows from one to the next.", "zh": "……" } }
+  ],
+  "decide": [
+    { "if": { "en": "You need pixel-perfect custom UI or a public-facing site", "zh": "……" }, "then": "osdk-react", "why": { "en": "Why that app wins in that situation.", "zh": "……" } }
+  ],
+  "production": [ { "en": "A production-readiness check for this app (permissions, branching, testing, monitoring, naming, performance, release).", "zh": "……" } ]
+}
+```
+
+- `layer` places the app in the build stack, one of: `foundation` (platform-wide: Foundry, AIP, Apollo, Gotham, Projects), `connect` (getting data in), `transform` (cleaning and pipelines), `ontology` (objects, links, the nouns), `logic` (actions, functions, rules, the verbs), `apps` (screens people work in), `analytics` (analysis and reporting), `models` (ML models), `ai` (LLMs and agents), `devtools` (pro-code building), `govern` (security and compliance), `ship` (release, admin, operate).
+- `hook`: max ~8 words; an image or comparison that sticks ("X = ..."). `remember`: exactly 3.
+- `walkthrough`: 4-7 steps in the order a builder actually works. Every image in `images` must be used by exactly one step's `image` (keep the strongest images; drop weak ones from `images`); steps without a fitting screenshot omit `image`. The step body must explain what the screenshot shows.
+- `pairs`: 2-4 chains, each 2-5 app ids from app-index including this app, in data-flow order.
+- `decide`: 2-4 rows contrasting this app with its nearest neighbours (`then` is an app id; it may be this app's own id for the "use this" row).
+- `production`: 4-6 checks.
+
 ## 2. Palantir 101 lessons: `content/lessons/p01.json` … `p12.json`
 
 ```json

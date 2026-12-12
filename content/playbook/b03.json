@@ -1,0 +1,1629 @@
+{
+  "id": "b03",
+  "order": 3,
+  "title": {
+    "en": "Designing the Ontology like a product",
+    "zh": "像打造产品一样设计 Ontology"
+  },
+  "summary": {
+    "en": "How experienced builders decide what becomes an object, which keys and names survive production, which links deserve to exist, where computed values live, how to change a live Ontology safely and how to design permissions in from day one.",
+    "zh": "有经验的构建者如何决定什么成为对象、哪些主键和名称能在生产中存活、哪些链接值得存在、计算值放在哪里、如何安全地修改在线运行的 Ontology，以及如何从第一天起就把权限设计进去。"
+  },
+  "minutes": 35,
+  "objectives": [
+    {
+      "en": "Apply the pointing test to choose object types and distinguish entities from events.",
+      "zh": "运用“能不能指出来”测试选择对象类型，并区分实体与事件。"
+    },
+    {
+      "en": "Choose stable primary keys, human titles, clear property names and structs.",
+      "zh": "选择稳定的主键、人能读懂的标题、清晰的属性名称和结构体。"
+    },
+    {
+      "en": "Decide between direct links, join-table links and object-backed links, and name them from both directions.",
+      "zh": "在直接链接、连接表链接和对象支撑链接之间做出选择，并从两个方向命名。"
+    },
+    {
+      "en": "Apply \"store each fact once\" with derived properties, interfaces and time series properties.",
+      "zh": "借助派生属性、接口和时间序列属性落实“每个事实只存一次”。"
+    },
+    {
+      "en": "Recognize and refactor the four common Ontology anti-patterns.",
+      "zh": "识别并重构四种常见的 Ontology 反模式。"
+    },
+    {
+      "en": "Change a live Ontology safely and design least-privilege, cell-level security.",
+      "zh": "安全地修改在线运行的 Ontology，并设计最小权限的单元格级安全。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-pointable",
+      "heading": {
+        "en": "Choosing object types: the pointing test",
+        "zh": "选择对象类型：“能不能指出来”测试"
+      },
+      "image": "foundry/ontology/airline-ontology.png",
+      "caption": {
+        "en": "The aviation example from the docs: five object types (Airport, Flight, Delay, Airline, Aircraft), each with a sample object and a few properties, joined by named links such as Departed From, Operated By and Owned By.",
+        "zh": "文档中的航空示例：五个对象类型（Airport、Flight、Delay、Airline、Aircraft），每个都带一个示例对象和几项属性，并通过 Departed From、Operated By、Owned By 等具名链接相连。"
+      },
+      "body": {
+        "en": "Most Ontology mistakes are made in the first hour, when someone opens Ontology Manager, sees a list of clean datasets and turns each one into an object type. The result looks productive and is almost always wrong. The Ontology is not a catalog of your tables. The docs describe it as a representation of the **decisions** in an enterprise, with object types that define \"an entity or event in an organization\". So the first design question is not \"what data do we have?\" but \"what things do people talk about when they make this decision?\"\n\n**Practice advice: the pointing test.** Ask a frontline user to describe the decision out loud, then listen for the nouns they could point at on a screen, a map or a shop floor: \"this **work order**\", \"that **pump**\", \"the **crew** on shift\", \"yesterday's **inspection**\". If a user would point at it, select it, assign it or argue about it, it is a candidate object type. If only an engineer would mention it (\"the staging table\", \"the SAP header record\"), it is a dataset, not an object.\n\nIn the screenshot below, the docs' aviation Ontology passes the test cleanly. Airport, Flight, Delay, Airline and Aircraft are all things an operations controller would name. Notice what is *not* there: no \"flight_legs_v2\", no \"carrier_lookup\". Notice also the mix of kinds.\n\n**Entities and events.** Some object types are long-lived **entities** (Aircraft, Airport). Others are **events** that happen at a time (Flight, Delay). Both are first-class. Events are where decisions usually attach: you do not approve a pump, you approve a work order about the pump. A healthy maintenance Ontology at our running example, **Harbor Line Rail**, has entities such as Asset, Sensor and Crew, and events such as Work Order and Inspection.\n\n**A short checklist before you create any object type:**\n\n1. Can you name it with a singular, concrete noun a domain expert would recognize? The naming guidance gives good examples (Patient, WorkOrder, FlightSegment) and bad ones (Data, Item, Record).\n2. Does each instance have a stable identity you can key on?\n3. Will at least one user workflow select, filter, link or change it?\n4. Is it one concept, rather than three concepts sharing a table?\n\nIf you cannot answer yes to all four, keep it as a property, a struct or a dataset for now. Object types are cheap to create and expensive to remove once apps, functions and actions depend on them, so the bar should be \"a user needs it\", not \"the data exists\".",
+        "zh": "大多数 Ontology 错误都发生在最初的一小时：有人打开 Ontology Manager，看到一列干净的数据集，便把每个数据集都变成一个对象类型。结果看上去很高效，但几乎总是错的。Ontology 不是数据表目录。文档把它描述为企业中**决策**的表达，其中对象类型定义的是“组织中的一个实体或事件”。因此第一个设计问题不是“我们有什么数据？”，而是“人们在做这个决策时会谈论哪些东西？”\n\n**实践建议：“能不能指出来”测试。** 请一线用户把决策过程大声讲出来，然后留意那些他们能在屏幕、地图或车间里指出来的名词：“这张**工单**”“那台**水泵**”“当班的**班组**”“昨天的**巡检**”。如果用户会指着它、选中它、分派它或为它争论，它就是候选对象类型。如果只有工程师才会提到它（“暂存表”“SAP 抬头记录”），那它是数据集，而不是对象。\n\n下方截图中，文档里的航空 Ontology 干净利落地通过了这项测试。Airport、Flight、Delay、Airline 和 Aircraft 都是运行调度员会叫出名字的东西。也请注意图里*没有*什么：没有 “flight_legs_v2”，没有 “carrier_lookup”。还要注意其中类型的混合。\n\n**实体与事件。** 有些对象类型是长期存在的**实体**（Aircraft、Airport），另一些是在某个时间发生的**事件**（Flight、Delay）。两者都是一等公民。决策通常挂在事件上：你不会去“批准一台水泵”，而是批准一张关于这台水泵的工单。在本章贯穿始终的示例 **Harbor Line Rail**（港湾线铁路）中，一个健康的维修 Ontology 既有 Asset（资产）、Sensor（传感器）、Crew（班组）这样的实体，也有 Work Order（工单）、Inspection（巡检）这样的事件。\n\n**创建任何对象类型之前的简短检查清单：**\n\n1. 能否用一个领域专家认得的、单数的具体名词来命名它？命名指南给出了好例子（Patient、WorkOrder、FlightSegment）和坏例子（Data、Item、Record）。\n2. 每个实例是否都有可以作为键的稳定身份？\n3. 是否至少有一个用户工作流会选择、筛选、链接或修改它？\n4. 它是一个概念，而不是三个概念挤在同一张表里？\n\n如果这四个问题不能都回答“是”，就先把它保留为属性、结构体或数据集。对象类型创建起来很便宜，但一旦应用、函数和动作依赖它，删除就很昂贵，所以门槛应该是“用户需要它”，而不是“数据恰好存在”。"
+      }
+    },
+    {
+      "id": "s-keys-properties",
+      "heading": {
+        "en": "Keys, titles, properties and names",
+        "zh": "主键、标题、属性与命名"
+      },
+      "image": "foundry/object-backend/osv2-arch.png",
+      "caption": {
+        "en": "Object Storage v2 architecture: the Object Data Funnel indexes datasets and user edits from Actions into the object databases, which the Object Set Service and Functions on Objects read; the Ontology Metadata Service holds the definitions.",
+        "zh": "Object Storage v2 架构：Object Data Funnel 把数据集和来自 Actions 的用户编辑索引进对象数据库，由 Object Set Service 和 Functions on Objects 读取；Ontology Metadata Service 保存各类定义。"
+      },
+      "body": {
+        "en": "Once you know an object type should exist, four choices decide whether it will survive production: the primary key, the title, the properties and their names.\n\n**The primary key is a promise.** The glossary puts it plainly: the key must be unique and stable, and duplicate keys in the backing dataset cause indexing errors. Stability matters as much as uniqueness. In the screenshot below, look at the bottom loop: the **Object Data Funnel** indexes two streams into the object databases, the backing **datasets** and the **user edits** coming from Actions. Edits attach to an object by its key. If the key of a work order changes when the source system re-numbers it, the edit made yesterday (\"assigned to Crew 7\") is now attached to an object that no longer exists. Practice advice: prefer the source system's immutable business identifier; if none exists, build a deterministic key in the pipeline from fields that never change (asset ID plus inspection timestamp), and never use names, row numbers or anything a user can edit.\n\n**The title is what humans see.** Every object needs a property people recognize in a list or a search: \"WO-48121 Replace brake pads, Unit 312\" beats \"48121\". A title can be a pre-computed string built in the pipeline.\n\n**Properties: one clear meaning each.** The structural guidance asks for concise, self-evident property names with no encoded type or implementation details: lastInspectionDate, not dtLastInspMod. Qualify ambiguous words: monetaryValue, quantityOnHand and riskScore instead of value, quantity and score. Pick one convention for dates (createdDate, updatedDate, effectiveDate) and never mix in dateOfCreation. Agree these conventions before building, because names are far harder to correct once the Ontology is in use, and because clear names help AI agents navigate the Ontology as much as they help people.\n\n**Structs for multi-field concepts.** An address is one idea, not ten properties held together by a prefix. The docs recommend a struct (street, city, postal code as main fields, plus geopoint or source fields), and especially recommend structs for AI outputs where a result travels with its confidence, reasoning and source. At Harbor Line Rail, an LLM-suggested failure mode on a Work Order belongs in one struct: suggestedFailureMode, confidence, reasoning, sourceDocument.\n\n**Checklist for each object type:** stable unique key; a human-readable title; a description on the type and on every important property; names reviewed with an end user; no property that silently means two things.",
+        "zh": "一旦确定某个对象类型应该存在，接下来的四个选择决定它能否在生产中存活：主键、标题、属性以及它们的命名。\n\n**主键是一份承诺。** 词汇表说得很直白：主键必须唯一且稳定，支撑数据集中的重复主键会导致索引错误。稳定性与唯一性同样重要。请看下方截图底部的回路：**Object Data Funnel** 把两路数据索引进对象数据库，一路是支撑**数据集**，另一路是来自 Actions 的**用户编辑**。编辑是通过主键挂到对象上的。如果源系统重新编号导致工单主键变化，昨天做的编辑（“已分派给 7 号班组”）就挂在了一个已经不存在的对象上。实践建议：优先使用源系统中不可变的业务标识；如果没有，就在管道中用永远不变的字段（资产 ID 加巡检时间戳）构造确定性的主键，绝不要使用名称、行号或任何用户可以编辑的内容。\n\n**标题是给人看的。** 每个对象都需要一个人们在列表或搜索中一眼认得的属性：“WO-48121 更换刹车片，312 号车”远胜于 “48121”。标题可以是在管道中预先计算好的字符串。\n\n**属性：每个只表达一个清晰含义。** 结构指南要求属性名简洁、一目了然，不编码类型或实现细节：用 lastInspectionDate，而不是 dtLastInspMod。给有歧义的词加上限定：用 monetaryValue、quantityOnHand、riskScore，而不是 value、quantity、score。日期只选一种约定（createdDate、updatedDate、effectiveDate），绝不混入 dateOfCreation。在动手构建前就商定这些约定，因为 Ontology 一旦投入使用，名称就极难更正；而且清晰的名称对 AI 智能体在 Ontology 中导航的帮助，和对人的帮助一样大。\n\n**多字段概念用结构体。** 地址是一个概念，而不是靠同一前缀凑在一起的十个属性。文档建议使用结构体（街道、城市、邮编作为主字段，再加上地理坐标或来源字段），并特别推荐把结构体用于 AI 输出，让结果与它的置信度、推理过程和来源一起流转。在 Harbor Line Rail，工单上由 LLM 建议的故障模式应放进同一个结构体：suggestedFailureMode、confidence、reasoning、sourceDocument。\n\n**每个对象类型的检查清单：** 稳定且唯一的主键；人能读懂的标题；类型和每个重要属性都有描述；名称经过终端用户审阅；没有任何属性悄悄地同时表示两件事。"
+      }
+    },
+    {
+      "id": "s-links",
+      "heading": {
+        "en": "Links that answer a real question",
+        "zh": "回答真实问题的链接"
+      },
+      "image": "foundry/ontology-manager/oma-user-interface-link-type.png",
+      "caption": {
+        "en": "A many-to-one link type between Aircraft and Airline in Ontology Manager. The join method can be Foreign key, Dataset or Object type; here the Aircraft property Carrier Code points to the Airline primary key Code.",
+        "zh": "Ontology Manager 中 Aircraft 与 Airline 之间的多对一链接类型。连接方式可以是 Foreign key、Dataset 或 Object type；此处 Aircraft 的 Carrier Code 属性指向 Airline 的主键 Code。"
+      },
+      "body": {
+        "en": "If object types are the nouns, link types are the sentences that join them. The structural guidance sets a simple standard: every link type should answer a clear domain question. \"Which equipment was used in this work order?\" is a good link. \"These two tables both have a plant_code column\" is not.\n\n**Meaningful links versus foreign-key noise.** Source systems are full of shared columns. Turning each one into a link fills the Ontology with paths nobody will walk and confuses navigation for people and agents. Practice advice: before creating a link, write the question it answers in the description field. If you cannot write the question, do not create the link.\n\n**Read the screenshot below.** It shows a link type's configuration page. The header says **Many-to-one link type**, and the **Join method** offers three choices: **Foreign key**, **Dataset** and **Object type**. In the example, many Aircraft point to one Airline through the Aircraft's Carrier Code property matching the Airline's primary key, Code. Those three join methods map onto three design situations:\n\n- **Foreign key:** one-to-one or many-to-one, where one side holds the other's key. Work Order to Asset at Harbor Line Rail is exactly this.\n- **Dataset:** many-to-many through a join table, when the relationship has no data of its own. Crew members to qualifications might be one.\n- **Object type:** the relationship carries its own metadata. The docs call this an **object-backed link**.\n\n**When the relationship has facts, make it an object.** The docs' example is Employee to Venture. A direct link cannot say in what role, from what date or at what allocation someone works on a venture; putting ventureRole on Employee becomes ambiguous the moment a person works on two ventures. The fix is a linking object, Venture Staffing, with role, startDate, allocationPercentage and status. Workflows can then show either the short path (Employee to Venture) or the detailed one (Employee to Staffing to Venture). At Harbor Line Rail, crew assignment to a work order has a role, a planned start and actual hours, so it becomes an **Assignment** object rather than a bare link.\n\n**Name links from both directions.** A link from Employee to Department should read department from the employee's side and employees from the department's side. Avoid relatedItems and link1. Good link names are what make Search Arounds, Workshop link pickers and agent tool calls readable.\n\n**Checklist:** one domain question per link; cardinality checked against real data; metadata promoted to a linking object; both directions named; no link created merely because a column matches.",
+        "zh": "如果说对象类型是名词，链接类型就是把它们连起来的句子。结构指南设定了一个简单标准：每个链接类型都应回答一个清晰的领域问题。“这张工单用了哪台设备？”是好链接；“这两张表都有 plant_code 列”则不是。\n\n**有意义的链接与外键噪音。** 源系统里到处都是共享列。把每一列都变成链接，会让 Ontology 充满没人会走的路径，让人和智能体都迷失方向。实践建议：创建链接前，先在描述字段里写下它回答的问题。写不出问题，就不要创建这个链接。\n\n**看懂下方截图。** 它展示了一个链接类型的配置页。页眉写着 **Many-to-one link type**（多对一链接类型），**Join method**（连接方式）提供三个选项：**Foreign key**、**Dataset** 和 **Object type**。示例中，多架 Aircraft 通过自身的 Carrier Code 属性匹配 Airline 的主键 Code，指向同一家 Airline。这三种连接方式对应三种设计情形：\n\n- **Foreign key（外键）：** 一对一或多对一，一方持有另一方的主键。Harbor Line Rail 的工单到资产正是如此。\n- **Dataset（数据集）：** 通过连接表实现多对多，且关系本身没有自己的数据。班组成员与资质之间也许属于这一类。\n- **Object type（对象类型）：** 关系本身带有元数据。文档称之为**对象支撑的链接**（object-backed link）。\n\n**当关系本身有事实时，把它变成对象。** 文档的例子是 Employee 与 Venture。直接链接无法说明某人以什么角色、从哪天开始、按多少比例参与某个项目；而把 ventureRole 放在 Employee 上，一旦此人同时参与两个项目就会产生歧义。解决办法是引入连接对象 Venture Staffing，带有 role、startDate、allocationPercentage 和 status。工作流随后既可以展示短路径（Employee 到 Venture），也可以展示详细路径（Employee 经 Staffing 到 Venture）。在 Harbor Line Rail，班组被分派到工单时有角色、计划开始时间和实际工时，所以它应成为一个 **Assignment**（分派）对象，而不是一条光秃秃的链接。\n\n**从两个方向为链接命名。** 从 Employee 指向 Department 的链接，在员工一侧应读作 department，在部门一侧应读作 employees。避免 relatedItems 和 link1 这类名字。好的链接名称能让 Search Around、Workshop 的链接选择器以及智能体的工具调用都清晰可读。\n\n**检查清单：** 每条链接对应一个领域问题；基数已用真实数据核对；有元数据的关系已提升为连接对象；两个方向都已命名；没有仅仅因为列名相同而创建的链接。"
+      }
+    },
+    {
+      "id": "s-facts-once",
+      "heading": {
+        "en": "Store each fact once: interfaces, derived properties and time series",
+        "zh": "每个事实只存一次：接口、派生属性与时间序列"
+      },
+      "body": {
+        "en": "The most quoted rule in Palantir's structural guidance is five words long: **store each fact once**. Most long-term Ontology pain comes from breaking it.\n\n**Derived properties instead of copies.** Imagine a Crew object type with a property openWorkOrderCount, maintained by hand, and a Work Order property crewName copied from Crew. Every action that opens, closes or reassigns a work order must now update the count, and every crew rename must update thousands of work orders. If one action forgets, the number is wrong until someone notices. The docs list exactly these anti-patterns: the same value stored on several object types, properties that go stale because they copy values maintained elsewhere, one real-world fact requiring writes to several objects, and counts maintained manually instead of computed from links.\n\nThe guidance separates two kinds of computed value:\n\n- **Pre-computed:** inputs live on the same object and change only through pipeline ingestion. Compute it in the pipeline transform (fullName from firstName and lastName). Zero runtime cost.\n- **Dynamically derived:** depends on linked objects or on values changed by actions and automations. Use a **derived property**, evaluated at query time, so it stays correct automatically (the docs' example is a manager's directReportCount counted from linked employees).\n\n**Performance is a conscious trade-off, not a default.** The docs say derived properties are fine to use freely at low to moderate scale (under roughly 10,000 objects per query); above that they may add latency, and denormalization can be appropriate, but as a documented decision that states the source of truth and how copies are kept in sync.\n\n**Interfaces for shared shapes.** When several object types share properties, links or actions, define an **interface** once. The docs' example is Inspectable, with lastInspectionDate, inspectionStatus and one shared Schedule Inspection action, implemented by Vehicle, Equipment and Facility, instead of three copies maintained independently. Design interfaces around capabilities (Inspectable, Schedulable, Billable) or taxonomy (MedicalDevice), and let interfaces extend one another. Where a workflow cannot yet target an interface, the docs advise to **scaffold now, consolidate later**: define the interface anyway and duplicate the workflow per type temporarily. At Harbor Line Rail, Locomotive, Railcar and Signal all implement **Maintainable**, so one triage app and one Create Work Order action can serve all three.\n\n**Time series properties for readings.** A pump's vibration readings are not thousands of Sensor Reading objects. The glossary describes a **time series property**: a sequence of timestamped values attached to an object and analyzed in Quiver and Workshop. Practice advice: model the asset or sensor as the object, attach its readings as a time series property, and create event objects (an Alert or Work Order) only when a reading crosses into something a person must decide about.",
+        "zh": "Palantir 结构指南里被引用最多的规则只有一句话：**每个事实只存一次**。大部分长期的 Ontology 之痛，都源于违反了它。\n\n**用派生属性代替副本。** 设想一个 Crew 对象类型有个手工维护的属性 openWorkOrderCount，而 Work Order 上又有一个从 Crew 复制来的 crewName 属性。于是每个打开、关闭或重新分派工单的动作都必须同步更新这个计数，每次班组改名都要更新成千上万张工单。只要有一个动作忘了，这个数字就一直是错的，直到有人发现。文档列出的正是这些反模式：同一个值存放在多个对象类型上；属性因为复制了别处维护的值而过期；一个现实世界的事实需要写入多个对象；计数靠手工维护而不是从链接计算得出。\n\n指南把计算值分为两类：\n\n- **预先计算：** 输入都在同一个对象上，且只会因管道摄取而变化。就在管道转换中计算（例如由 firstName 和 lastName 得到 fullName），运行时零开销。\n- **动态派生：** 依赖链接对象，或依赖被动作和自动化修改的值。使用在查询时求值的**派生属性**，让它自动保持正确（文档的例子是经理的 directReportCount，按链接的员工计数）。\n\n**性能是有意识的权衡，而不是默认选项。** 文档指出，在低到中等规模下（每次查询大约少于 10,000 个对象）可以放心使用派生属性；超过这一规模可能带来延迟，此时反范式化可能是合适的，但必须是有文档记录的决定，写明事实来源以及如何保持副本同步。\n\n**用接口表达共享形态。** 当多个对象类型共享属性、链接或动作时，只定义一次**接口**。文档的例子是 Inspectable：带有 lastInspectionDate、inspectionStatus 和一个共享的 Schedule Inspection 动作，由 Vehicle、Equipment 和 Facility 实现，而不是各自独立维护三份副本。围绕能力（Inspectable、Schedulable、Billable）或分类（MedicalDevice）来设计接口，并让接口可以相互扩展。如果某个工作流暂时还不能以接口为目标，文档建议**先搭好骨架，日后再合并**：照样定义接口，暂时按类型复制工作流。在 Harbor Line Rail，Locomotive（机车）、Railcar（车厢）和 Signal（信号机）都实现 **Maintainable** 接口，因此一个分诊应用和一个 Create Work Order 动作就能服务这三类对象。\n\n**读数用时间序列属性。** 一台水泵的振动读数不应该变成成千上万个 Sensor Reading 对象。词汇表描述了**时间序列属性**：挂在对象上的一串带时间戳的值，可在 Quiver 和 Workshop 中分析。实践建议：把资产或传感器建模为对象，把读数作为时间序列属性挂上去；只有当读数越过某个需要人来决策的界限时，才创建事件对象（告警或工单）。"
+      }
+    },
+    {
+      "id": "s-anti-patterns",
+      "heading": {
+        "en": "Four anti-patterns and how to refactor them",
+        "zh": "四种反模式及其重构方法"
+      },
+      "body": {
+        "en": "Every experienced builder has inherited an Ontology that \"works\" but resists every change. The symptoms repeat, so it pays to recognize them early.\n\n**1. The giant object.** One object type called Maintenance Record with 180 properties: asset fields, work order fields, inspection fields and crew fields, flattened from a reporting table. It is quick to build and miserable to use. Filters are confusing, security cannot separate concerns, and every new question needs another column. *Refactor:* split by the pointing test into Asset, Work Order, Inspection and Crew, link them, and turn repeated groups of fields into structs. The reporting table can still exist as a dataset for BI.\n\n**2. Table-per-object mirroring.** The opposite failure: every source table becomes an object type, so the Ontology mirrors SAP or Maximo, header and line tables included. Users now need to know the source schema to find anything, and the docs' warning about links that exist only because two datasets share a foreign key applies everywhere. *Refactor:* move joining and conforming into the Transform and Ontology Projects of the pipeline (chapter 2), so each object type is backed by one clean, one-row-per-object dataset shaped around the business noun.\n\n**3. Missing or unstable keys.** Keys built from names, concatenations that change when a field is corrected, or row numbers regenerated on each build. Symptoms are indexing errors from duplicate keys, objects that \"disappear and reappear\", and user edits that seem to vanish. *Refactor:* derive a deterministic key in the pipeline, add a uniqueness check on the backing dataset (a data expectation or health check), and treat key changes as a migration, not a tweak.\n\n**4. Duplicating types for security.** PublicPatient and RestrictedPatient, or Asset and SensitiveAsset, with the same schema copied twice. The docs call this out directly: the schemas drift, properties added to one are forgotten on the other, and it violates \"do not repeat yourself\". *Refactor:* one object type, with row-level rules deciding which objects a user sees and column-level rules deciding which properties (section 7).\n\n**A quick audit you can run on any Ontology (practice advice):**\n\n| Question | Smell if the answer is... |\n|---|---|\n| How many properties does the largest object type have? | Well over 100 with mixed prefixes |\n| Do object type names match source table names? | Yes, for most types |\n| Can anyone explain each link in one sentence? | No, for several links |\n| Are any two types near-identical schemas? | Yes |\n| Is any count or name copied across types? | Yes, without a documented reason |\n\nFixing these is cheaper the earlier you do it. Every Workshop module, function and action bound to a bad design multiplies the cost of correcting it later.",
+        "zh": "每个有经验的构建者都继承过这样一种 Ontology：它“能用”，却抗拒任何改动。症状总是反复出现，所以尽早识别它们很值得。\n\n**1. 巨型对象。** 一个名叫 Maintenance Record 的对象类型拥有 180 个属性：资产字段、工单字段、巡检字段和班组字段，全是从一张报表里压平过来的。建起来快，用起来痛苦。筛选让人困惑，安全上无法分离关注点，每个新问题都要再加一列。*重构：* 按“能不能指出来”测试拆分为 Asset、Work Order、Inspection 和 Crew，建立链接，并把成组重复的字段变成结构体。那张报表仍可以作为数据集留给 BI 使用。\n\n**2. 一表一对象的镜像。** 相反的失败：每张源表都变成对象类型，于是 Ontology 照搬了 SAP 或 Maximo，连抬头表和行项目表都在。用户必须懂源系统的模式才能找到东西，而文档关于“仅仅因为两个数据集共享外键而存在的链接”的警告在这里处处适用。*重构：* 把连接和统一口径的工作移到管道的 Transform Project 和 Ontology Project 中（见第 2 章），让每个对象类型由一个干净的、一行对应一个对象的数据集支撑，并围绕业务名词来塑形。\n\n**3. 缺失或不稳定的主键。** 用名称拼成的主键、字段被修正后就会变化的拼接值、每次构建都重新生成的行号。症状是重复主键导致的索引错误、对象“消失又重现”、用户编辑似乎不翼而飞。*重构：* 在管道中派生确定性的主键，在支撑数据集上加唯一性检查（数据期望或健康检查），并把主键变更当作一次迁移，而不是一次小修小补。\n\n**4. 为了安全而复制类型。** PublicPatient 与 RestrictedPatient，或 Asset 与 SensitiveAsset，同一套模式复制了两遍。文档直接点名了这种做法：模式会逐渐不同步，加到一个类型上的属性在另一个上被遗忘，而且违反了“不要重复自己”原则。*重构：* 只保留一个对象类型，由行级规则决定用户能看到哪些对象，由列级规则决定能看到哪些属性（见第 7 节）。\n\n**可以在任何 Ontology 上快速做的体检（实践建议）：**\n\n| 问题 | 如果答案是……就有异味 |\n|---|---|\n| 最大的对象类型有多少个属性？ | 远超 100 个且前缀混杂 |\n| 对象类型名称是否与源表名称一致？ | 大多数类型都是 |\n| 每条链接能否用一句话解释？ | 有好几条不能 |\n| 是否有两个类型的模式几乎相同？ | 是 |\n| 是否有计数或名称在类型之间被复制？ | 是，且没有记录理由 |\n\n越早修复，代价越低。每一个绑定在糟糕设计上的 Workshop 模块、函数和动作，都会让日后纠正的成本成倍增加。"
+      }
+    },
+    {
+      "id": "s-change",
+      "heading": {
+        "en": "Changing a live Ontology: versioning and migrations",
+        "zh": "修改在线运行的 Ontology：版本管理与迁移"
+      },
+      "image": "foundry/ontology-manager/oma-user-interface-overview-annotated.png",
+      "caption": {
+        "en": "The object type Overview in Ontology Manager, annotated 1-7: metadata and status (including index status and edits), properties with title and primary key, action types, the link type graph, dependents grouped by application, backing data and a usage chart.",
+        "zh": "Ontology Manager 中的对象类型 Overview 页面，标注 1-7：元数据与状态（包括索引状态和编辑开关）、带标题与主键标记的属性、动作类型、链接类型关系图、按应用分组的依赖项、支撑数据以及使用量图表。"
+      },
+      "body": {
+        "en": "An Ontology in production is an API. Workshop modules, functions, actions, automations, Quiver dashboards and AI agents all call it. The use case lifecycle docs say this directly: the Ontology design \"acts as the use case API\" and abstracts pipeline details from user interactions. Treat every change the way a good platform team treats a public API change.\n\n**Step 1: know who depends on you.** The screenshot below shows an object type's Overview page. Panel 5, **Dependents**, lists what uses the type, grouped by kind: Workshop modules, functions, Quiver dashboards, automations and more, each with a count. Panel 7, **Usage**, charts how much it is used over time. Panel 1 shows status fields such as index status and whether **Edits** are enabled. Practice advice: before renaming, retyping or deleting anything, open this page, list the dependents, and tell their owners.\n\n**Step 2: change on a branch.** Ontology Manager's top bar lets you switch to or create a branch, and Global Branching lets you change a pipeline's output dataset and the object type it backs on the same branch, test the whole workflow, then merge through a review governed by each resource's approval policies. Notice the \"Not indexed on branch\" index status in panel 1 of the screenshot: branch work is visibly separate from what users see on main.\n\n**Step 3: classify the change.**\n\n- **Additive** (new property, new link, new object type): usually safe. Ship it and document it.\n- **Semantic** (a property changes meaning, a status gains a value): safe for the schema, dangerous for logic. Review every function, filter and action that reads it.\n- **Breaking** (primary key, property type or a removal): plan it like a migration.\n\n**Step 4: protect user edits.** Edits made through actions are data people created; losing them destroys trust faster than any outage. The docs list among Object Storage v2's capabilities the ability to migrate existing user edits after a breaking schema change in an object type. Practice advice: never assume this happens by default; plan the edit migration explicitly as part of the change.\n\n**Step 5: deprecate before you delete.** Add the replacement, move dependents over, then remove the old property or type. Keep a short changelog in the object type description or the Project documentation.\n\n**Versioning checklist:** dependents reviewed; change built and tested on a branch; reviewers approved; user edits accounted for; consumers notified; old fields removed only after usage drops to zero.",
+        "zh": "生产中的 Ontology 就是一套 API。Workshop 模块、函数、动作、自动化、Quiver 仪表板和 AI 智能体都在调用它。用例生命周期文档说得很直接：Ontology 设计“充当用例的 API”，把管道细节与用户交互隔离开。因此，对待每一次变更，都要像优秀的平台团队对待公共 API 变更那样。\n\n**第 1 步：弄清谁依赖你。** 下方截图展示了一个对象类型的 Overview 页面。第 5 块 **Dependents**（依赖项）按类别列出使用该类型的资源：Workshop 模块、函数、Quiver 仪表板、自动化等，并附有数量。第 7 块 **Usage**（使用量）用图表显示一段时间内的使用情况。第 1 块显示索引状态以及 **Edits**（编辑）是否启用等状态字段。实践建议：在重命名、修改类型或删除任何东西之前，先打开这个页面，列出依赖项，并通知它们的负责人。\n\n**第 2 步：在分支上修改。** Ontology Manager 的顶部栏可以切换或创建分支；Global Branching 让你在同一个分支上修改管道的输出数据集以及它支撑的对象类型，端到端测试整个工作流，然后通过受各资源审批策略约束的评审进行合并。注意截图第 1 块中的 “Not indexed on branch”（分支上未索引）状态：分支上的工作与用户在 main 上看到的内容明确分开。\n\n**第 3 步：给变更分类。**\n\n- **增量型**（新属性、新链接、新对象类型）：通常安全。发布并写好文档即可。\n- **语义型**（某属性的含义改变，某状态新增取值）：对模式安全，对逻辑危险。要审查每一个读取它的函数、筛选和动作。\n- **破坏型**（主键、属性类型或删除）：按迁移来规划。\n\n**第 4 步：保护用户编辑。** 通过动作做出的编辑是人们创造的数据；丢失它们比任何宕机都更快地摧毁信任。文档在 Object Storage v2 的能力中列出：对象类型发生破坏性模式变更后，可以迁移已有的用户编辑。实践建议：绝不要假设这会默认发生，要把编辑迁移作为变更的一部分明确规划。\n\n**第 5 步：先弃用，再删除。** 先加上替代项，把依赖方迁移过去，再删除旧属性或旧类型。在对象类型描述或项目文档中保留一份简短的变更日志。\n\n**版本管理检查清单：** 已审查依赖项；变更已在分支上构建并测试；评审人已批准；用户编辑已妥善处理；已通知消费方；旧字段只在使用量降到零之后才删除。"
+      }
+    },
+    {
+      "id": "s-security",
+      "heading": {
+        "en": "Permissions designed in, not bolted on",
+        "zh": "把权限设计进去，而不是事后加装"
+      },
+      "body": {
+        "en": "Security is part of the Ontology design, not a task for the week before go-live. The structural guidance frames it in one line: design security semantically, following the principle of least privilege. A business owner should be able to read your configuration and understand what is protected and why.\n\n**Two levels to keep apart.** The object permissioning docs separate **Ontology resources** (object types, link types and action types: the schema) from **objects and links** (the data, with real key and property values). Seeing that an object type called Work Order exists is not the same as seeing work order WO-48121.\n\n- **Schema permissions** are managed through Projects in Compass. Ontology resources are saved into a Project, and your role there (Viewer, Editor, Owner) decides whether you can view, edit or manage them. The docs note this project-based model replaces the earlier Ontology roles and datasource-derived permissions, and that existing ontologies may need migration.\n- **Instance permissions** come from the object type's security configuration: either object and property security policies set on the object type, or data source policies that follow the permissions of the backing datasource.\n- **Edit permissions** compound: to edit links you need edit rights on the link type and both object types; to edit actions, on the action type and every type it edits.\n\n**Row plus column equals cell.** The guidance combines row-level security (which objects you see: VIP patients only for senior staff) with column-level security (which properties you see: clinical notes only for the care team) into cell-level control. At Harbor Line Rail, contractors see only work orders for their assigned depot (row), and nobody outside HR sees crew members' medical restrictions (column), all on one Crew object type.\n\n**Four rules from the guidance, with the reason behind each:**\n\n1. **Start restrictive, open up deliberately.** Starting broad and locking down later risks exposure before the lockdown is complete.\n2. **Align security with domain boundaries.** A regional manager sees their region; model that with relationships and policies, not ad-hoc filters scattered through apps, which are fragile and hard to audit.\n3. **Never duplicate object types for security.** One type with good policies beats two drifting copies.\n4. **Review new paths.** A new link can create a route from public data to restricted data; check that added links, types and properties preserve the protections.\n\n**Why this matters more with AI.** AIP Logic and agents read through the same controls: the model can never see data the user is not authorized to read. A well-permissioned Ontology is what lets you hand an agent tools without handing it the keys to everything. Practice advice: write the access rules for each object type on one page, in business language, and have the data owner sign it before you build the first app.",
+        "zh": "安全是 Ontology 设计的一部分，而不是上线前一周才处理的任务。结构指南用一句话概括：以语义方式设计安全，并遵循最小权限原则。业务负责人应该能读懂你的配置，明白什么被保护以及为什么。\n\n**区分两个层级。** 对象权限文档把 **Ontology 资源**（对象类型、链接类型和动作类型，即模式）与**对象和链接**（带有真实主键和属性值的数据）分开。看到“存在一个叫 Work Order 的对象类型”，并不等于能看到工单 WO-48121。\n\n- **模式权限**通过 Compass 中的项目来管理。Ontology 资源保存在某个项目中，你在该项目中的角色（Viewer、Editor、Owner）决定你能否查看、编辑或管理它们。文档指出，这种基于项目的模型取代了早先的 Ontology 角色和由数据源派生的权限，已有的 Ontology 可能需要迁移。\n- **实例权限**来自对象类型的安全配置：要么是直接配置在对象类型上的对象安全策略和属性安全策略，要么是沿用支撑数据源权限的数据源策略。\n- **编辑权限**是叠加的：要编辑链接，需要对链接类型和两端对象类型都有编辑权；要编辑动作，需要对动作类型以及它所编辑的每个类型都有编辑权。\n\n**行加列等于单元格。** 指南把行级安全（能看到哪些对象：VIP 患者仅限资深员工）与列级安全（能看到哪些属性：临床记录仅限护理团队）组合成单元格级控制。在 Harbor Line Rail，外包人员只能看到分配给其所在车辆段的工单（行），HR 以外的任何人都看不到班组成员的医疗限制（列），而这一切都在同一个 Crew 对象类型上完成。\n\n**指南中的四条规则，以及每条背后的理由：**\n\n1. **从严开始，审慎放开。** 先宽后紧，可能在收紧完成之前就已经暴露了数据。\n2. **让安全与领域边界一致。** 区域经理只看自己的区域；应通过关系和策略来建模，而不是在各个应用里零散地加筛选，那样既脆弱又难以审计。\n3. **绝不为安全而复制对象类型。** 一个配好策略的类型，胜过两个逐渐走样的副本。\n4. **审查新的路径。** 一条新链接可能打通从公开数据到受限数据的路线；要确认新增的链接、类型和属性仍保持原有的保护。\n\n**为什么在 AI 时代更重要。** AIP Logic 和智能体通过同一套控制来读取数据：模型永远看不到用户无权读取的数据。权限配置良好的 Ontology，才能让你把工具交给智能体，而不是把所有钥匙都交出去。实践建议：为每个对象类型用业务语言在一页纸上写清访问规则，并在构建第一个应用之前请数据负责人签字确认。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "The Ontology models decisions, not tables: start from the nouns a user would point at while making one decision.",
+      "zh": "Ontology 建模的是决策而不是数据表：从用户做某个决策时会指出来的名词开始。"
+    },
+    {
+      "en": "Model both entities (Asset, Crew) and events (Work Order, Inspection); decisions usually attach to events.",
+      "zh": "同时建模实体（Asset、Crew）和事件（Work Order、Inspection）；决策通常挂在事件上。"
+    },
+    {
+      "en": "A primary key must be unique and stable; user edits attach to it, and duplicates cause indexing errors.",
+      "zh": "主键必须唯一且稳定；用户编辑挂在主键上，重复主键会导致索引错误。"
+    },
+    {
+      "en": "Every link should answer a domain question; relationships with metadata become object-backed links.",
+      "zh": "每条链接都应回答一个领域问题；带元数据的关系应成为对象支撑的链接。"
+    },
+    {
+      "en": "Store each fact once: pre-compute same-object values in pipelines, use derived properties for values that depend on links or actions.",
+      "zh": "每个事实只存一次：同一对象内的值在管道中预先计算，依赖链接或动作的值使用派生属性。"
+    },
+    {
+      "en": "Use interfaces for shared shapes and shared actions; scaffold them now even if some workflows must be duplicated for a while.",
+      "zh": "共享形态和共享动作用接口表达；即使部分工作流暂时需要复制，也先把接口搭起来。"
+    },
+    {
+      "en": "Treat the Ontology as an API: check dependents, change on a branch, classify the change and protect user edits.",
+      "zh": "把 Ontology 当作 API：检查依赖项，在分支上修改，给变更分类，并保护用户编辑。"
+    },
+    {
+      "en": "Design security semantically and least-privilege first: one object type, row plus column rules, aligned with domain boundaries.",
+      "zh": "以语义方式、最小权限优先来设计安全：一个对象类型，行级加列级规则，与领域边界保持一致。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Trap: \"Every clean dataset should become an object type.\" That mirrors the source system. Apply the pointing test and shape datasets around business nouns first.",
+      "zh": "误区：“每个干净的数据集都应该变成对象类型。”这只是在照搬源系统。先做“能不能指出来”测试，再围绕业务名词塑造数据集。"
+    },
+    {
+      "en": "Trap: \"We can fix the primary key later.\" Key changes orphan user edits and break links; choose a stable business identifier before the first app ships.",
+      "zh": "误区：“主键以后再改也行。”改主键会让用户编辑失去归属、让链接断裂；在第一个应用上线前就选定稳定的业务标识。"
+    },
+    {
+      "en": "Trap: \"Copy the crew name onto each work order so the table looks complete.\" Copies go stale; link to Crew and show the name through the link or a derived property.",
+      "zh": "误区：“把班组名称复制到每张工单上，表格看起来才完整。”副本会过期；应链接到 Crew，通过链接或派生属性显示名称。"
+    },
+    {
+      "en": "Trap: \"Make a Restricted version of the object type for sensitive users.\" Duplicated schemas drift; use row- and column-level policies on one type.",
+      "zh": "误区：“给敏感用户单独做一个受限版本的对象类型。”复制的模式会逐渐走样；应在同一个类型上使用行级和列级策略。"
+    },
+    {
+      "en": "Trap: \"Running an edit function in the helper changed nothing, so the design is safe.\" Design safety comes from dependents review and branch testing, not from a quiet preview.",
+      "zh": "误区：“在辅助面板里运行编辑函数没改动任何东西，所以设计是安全的。”设计的安全来自依赖项审查和分支测试，而不是一次安静的预览。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Where should this value live?",
+        "zh": "这个值应该放在哪里？"
+      },
+      "columns": [
+        {
+          "en": "Situation",
+          "zh": "情形"
+        },
+        {
+          "en": "Choose",
+          "zh": "选择"
+        },
+        {
+          "en": "Why",
+          "zh": "原因"
+        },
+        {
+          "en": "Harbor Line Rail example",
+          "zh": "Harbor Line Rail 示例"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Inputs on the same object, changed only by ingestion",
+              "zh": "输入在同一对象上，只因摄取而变化"
+            },
+            {
+              "en": "Pre-computed property in the pipeline",
+              "zh": "在管道中预先计算的属性"
+            },
+            {
+              "en": "Zero runtime cost, inputs are stable",
+              "zh": "运行时零开销，输入稳定"
+            },
+            {
+              "en": "Work order title from number, task and unit",
+              "zh": "由编号、任务和车号拼成的工单标题"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Depends on linked objects or action edits",
+              "zh": "依赖链接对象或动作编辑"
+            },
+            {
+              "en": "Derived property",
+              "zh": "派生属性"
+            },
+            {
+              "en": "Stays correct automatically at query time",
+              "zh": "在查询时自动保持正确"
+            },
+            {
+              "en": "Open work order count per crew",
+              "zh": "每个班组的未关闭工单数"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "A multi-field concept used together",
+              "zh": "经常一起使用的多字段概念"
+            },
+            {
+              "en": "Struct property",
+              "zh": "结构体属性"
+            },
+            {
+              "en": "One concept, carries metadata",
+              "zh": "一个概念，可携带元数据"
+            },
+            {
+              "en": "LLM failure-mode suggestion with confidence",
+              "zh": "带置信度的 LLM 故障模式建议"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Many timestamped readings for one thing",
+              "zh": "同一事物的大量带时间戳读数"
+            },
+            {
+              "en": "Time series property",
+              "zh": "时间序列属性"
+            },
+            {
+              "en": "Avoids millions of tiny objects",
+              "zh": "避免产生数百万个微小对象"
+            },
+            {
+              "en": "Axle vibration on a locomotive",
+              "zh": "机车车轴振动"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "A relationship with its own facts",
+              "zh": "本身带有事实的关系"
+            },
+            {
+              "en": "Object-backed link",
+              "zh": "对象支撑的链接"
+            },
+            {
+              "en": "Captures role, dates, allocation",
+              "zh": "记录角色、日期、分配比例"
+            },
+            {
+              "en": "Crew Assignment to a work order",
+              "zh": "班组到工单的 Assignment"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Ontology design compared with tools you know",
+        "zh": "与熟悉工具相比的 Ontology 设计"
+      },
+      "columns": [
+        {
+          "en": "Concern",
+          "zh": "关注点"
+        },
+        {
+          "en": "Relational or lakehouse schema",
+          "zh": "关系型或湖仓模式"
+        },
+        {
+          "en": "Palantir Ontology",
+          "zh": "Palantir Ontology"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Unit of design",
+              "zh": "设计单位"
+            },
+            {
+              "en": "Tables shaped for storage or reporting",
+              "zh": "为存储或报表塑形的表"
+            },
+            {
+              "en": "Object types shaped around decisions",
+              "zh": "围绕决策塑形的对象类型"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Relationships",
+              "zh": "关系"
+            },
+            {
+              "en": "Joins written in each query",
+              "zh": "每次查询中写连接"
+            },
+            {
+              "en": "Named link types reused by every app and agent",
+              "zh": "被每个应用和智能体复用的具名链接类型"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Change",
+              "zh": "变更"
+            },
+            {
+              "en": "Usually done outside the model (apps, scripts)",
+              "zh": "通常在模型之外完成（应用、脚本）"
+            },
+            {
+              "en": "Action types defined on the model, with edits indexed back",
+              "zh": "在模型上定义动作类型，编辑被回索引"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Security",
+              "zh": "安全"
+            },
+            {
+              "en": "Table grants, views, row filters",
+              "zh": "表授权、视图、行过滤"
+            },
+            {
+              "en": "Project permissions plus object and property policies",
+              "zh": "项目权限加对象与属性策略"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Designing an Ontology like a product",
+      "zh": "像打造产品一样设计 Ontology"
+    },
+    "caption": {
+      "en": "From one decision to a reviewed, permissioned, versioned set of object types, links and interfaces.",
+      "zh": "从一个决策出发，得到经过评审、配置好权限、可版本管理的对象类型、链接和接口。"
+    },
+    "nodes": [
+      {
+        "id": "dec",
+        "label": {
+          "en": "One decision, one user",
+          "zh": "一个决策，一个用户"
+        },
+        "x": 140,
+        "y": 140,
+        "kind": "user",
+        "note": {
+          "en": "Listen for nouns.",
+          "zh": "倾听其中的名词。"
+        }
+      },
+      {
+        "id": "point",
+        "label": {
+          "en": "Pointing test",
+          "zh": "“能不能指出来”测试"
+        },
+        "x": 380,
+        "y": 140,
+        "kind": "decision",
+        "note": {
+          "en": "Entity or event?",
+          "zh": "实体还是事件？"
+        }
+      },
+      {
+        "id": "keys",
+        "label": {
+          "en": "Keys, titles, properties",
+          "zh": "主键、标题、属性"
+        },
+        "x": 620,
+        "y": 140,
+        "kind": "data",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Stable, unique, named well.",
+          "zh": "稳定、唯一、命名清晰。"
+        }
+      },
+      {
+        "id": "links",
+        "label": {
+          "en": "Links and interfaces",
+          "zh": "链接与接口"
+        },
+        "x": 860,
+        "y": 140,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "facts",
+        "label": {
+          "en": "Store each fact once",
+          "zh": "每个事实只存一次"
+        },
+        "x": 860,
+        "y": 400,
+        "kind": "decision",
+        "note": {
+          "en": "Derived vs pre-computed.",
+          "zh": "派生还是预先计算。"
+        }
+      },
+      {
+        "id": "sec",
+        "label": {
+          "en": "Row + column security",
+          "zh": "行级 + 列级安全"
+        },
+        "x": 620,
+        "y": 400,
+        "kind": "app",
+        "app": "object-permissioning"
+      },
+      {
+        "id": "branch",
+        "label": {
+          "en": "Branch, review, merge",
+          "zh": "分支、评审、合并"
+        },
+        "x": 380,
+        "y": 400,
+        "kind": "app",
+        "app": "global-branching"
+      },
+      {
+        "id": "use",
+        "label": {
+          "en": "Apps, actions, agents",
+          "zh": "应用、动作、智能体"
+        },
+        "x": 140,
+        "y": 400,
+        "kind": "app",
+        "app": "workshop"
+      }
+    ],
+    "edges": [
+      {
+        "from": "dec",
+        "to": "point",
+        "label": {
+          "en": "nouns",
+          "zh": "名词"
+        },
+        "dashed": false
+      },
+      {
+        "from": "point",
+        "to": "keys",
+        "label": {
+          "en": "object types",
+          "zh": "对象类型"
+        },
+        "dashed": false
+      },
+      {
+        "from": "keys",
+        "to": "links",
+        "label": {
+          "en": "relate",
+          "zh": "关联"
+        },
+        "dashed": false
+      },
+      {
+        "from": "links",
+        "to": "facts",
+        "label": {
+          "en": "refine",
+          "zh": "精炼"
+        },
+        "dashed": false
+      },
+      {
+        "from": "facts",
+        "to": "sec",
+        "label": {
+          "en": "protect",
+          "zh": "保护"
+        },
+        "dashed": false
+      },
+      {
+        "from": "sec",
+        "to": "branch",
+        "label": {
+          "en": "ship safely",
+          "zh": "安全发布"
+        },
+        "dashed": false
+      },
+      {
+        "from": "branch",
+        "to": "use",
+        "label": {
+          "en": "merge to main",
+          "zh": "合并到 main"
+        },
+        "dashed": false
+      },
+      {
+        "from": "use",
+        "to": "dec",
+        "label": {
+          "en": "feedback",
+          "zh": "反馈"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "dec",
+          "point"
+        ],
+        "text": {
+          "en": "Start from one decision and one user; keep only the nouns they would point at.",
+          "zh": "从一个决策和一个用户出发；只保留他们会指出来的名词。"
+        }
+      },
+      {
+        "nodes": [
+          "keys"
+        ],
+        "text": {
+          "en": "Give each object type a stable key, a human title and clearly named properties.",
+          "zh": "为每个对象类型设定稳定的主键、人能读懂的标题和命名清晰的属性。"
+        }
+      },
+      {
+        "nodes": [
+          "links",
+          "facts"
+        ],
+        "text": {
+          "en": "Add only meaningful links, interfaces for shared shapes, and store each fact once.",
+          "zh": "只添加有意义的链接，用接口表达共享形态，并让每个事实只存一次。"
+        }
+      },
+      {
+        "nodes": [
+          "sec"
+        ],
+        "text": {
+          "en": "Design row and column security in domain terms before anyone sees data.",
+          "zh": "在任何人看到数据之前，用领域语言设计行级与列级安全。"
+        }
+      },
+      {
+        "nodes": [
+          "branch",
+          "use"
+        ],
+        "text": {
+          "en": "Change on a branch, review dependents, merge, and learn from how apps and agents use it.",
+          "zh": "在分支上修改、审查依赖项、合并，并从应用和智能体的使用情况中学习。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Deciding how to store a computed value",
+        "zh": "决定如何存放一个计算值"
+      },
+      "caption": {
+        "en": "The structural guidance as a decision path.",
+        "zh": "把结构指南变成一条决策路径。"
+      },
+      "nodes": [
+        {
+          "id": "q1",
+          "label": {
+            "en": "Inputs on same object only?",
+            "zh": "输入只在同一对象上？"
+          },
+          "x": 140,
+          "y": 120,
+          "kind": "decision"
+        },
+        {
+          "id": "pre",
+          "label": {
+            "en": "Pre-compute in pipeline",
+            "zh": "在管道中预先计算"
+          },
+          "x": 140,
+          "y": 330,
+          "kind": "app",
+          "app": "pipeline-builder",
+          "note": {
+            "en": "Zero runtime overhead.",
+            "zh": "运行时零开销。"
+          }
+        },
+        {
+          "id": "q2",
+          "label": {
+            "en": "Changed by links or actions?",
+            "zh": "受链接或动作影响？"
+          },
+          "x": 400,
+          "y": 120,
+          "kind": "decision"
+        },
+        {
+          "id": "der",
+          "label": {
+            "en": "Derived property",
+            "zh": "派生属性"
+          },
+          "x": 400,
+          "y": 330,
+          "kind": "data",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "q3",
+          "label": {
+            "en": "Over ~10k objects per query?",
+            "zh": "每次查询超过约 1 万个对象？"
+          },
+          "x": 660,
+          "y": 120,
+          "kind": "decision"
+        },
+        {
+          "id": "doc",
+          "label": {
+            "en": "Documented denormalization",
+            "zh": "有文档记录的反范式化"
+          },
+          "x": 660,
+          "y": 330,
+          "kind": "data",
+          "note": {
+            "en": "State source of truth and sync.",
+            "zh": "写明事实来源与同步方式。"
+          }
+        },
+        {
+          "id": "mon",
+          "label": {
+            "en": "Monitor performance",
+            "zh": "持续监控性能"
+          },
+          "x": 880,
+          "y": 230,
+          "kind": "app",
+          "app": "monitoring-views"
+        }
+      ],
+      "edges": [
+        {
+          "from": "q1",
+          "to": "pre",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q1",
+          "to": "q2",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q2",
+          "to": "der",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q2",
+          "to": "q3",
+          "label": {
+            "en": "at scale",
+            "zh": "规模较大时"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q3",
+          "to": "doc",
+          "label": {
+            "en": "latency hurts",
+            "zh": "延迟难以接受"
+          },
+          "dashed": false
+        },
+        {
+          "from": "der",
+          "to": "mon",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": true
+        },
+        {
+          "from": "doc",
+          "to": "mon",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": true
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "q1",
+            "pre"
+          ],
+          "text": {
+            "en": "Same-object, ingestion-only inputs: compute once in the pipeline.",
+            "zh": "仅依赖同一对象且只因摄取变化的输入：在管道中计算一次。"
+          }
+        },
+        {
+          "nodes": [
+            "q2",
+            "der"
+          ],
+          "text": {
+            "en": "Values that move with links or action edits: use a derived property.",
+            "zh": "会随链接或动作编辑变化的值：使用派生属性。"
+          }
+        },
+        {
+          "nodes": [
+            "q3",
+            "doc"
+          ],
+          "text": {
+            "en": "At high scale, denormalize only as a conscious, documented decision.",
+            "zh": "规模很大时，只有作为有意识且有文档记录的决定才进行反范式化。"
+          }
+        },
+        {
+          "nodes": [
+            "mon"
+          ],
+          "text": {
+            "en": "Either way, watch performance as the data grows.",
+            "zh": "无论哪种方式，都要随着数据增长关注性能。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Shipping a breaking Ontology change",
+        "zh": "发布一项破坏性的 Ontology 变更"
+      },
+      "caption": {
+        "en": "Treat the Ontology like a public API.",
+        "zh": "像对待公共 API 一样对待 Ontology。"
+      },
+      "nodes": [
+        {
+          "id": "dep",
+          "label": {
+            "en": "Review dependents and usage",
+            "zh": "审查依赖项与使用量"
+          },
+          "x": 140,
+          "y": 140,
+          "kind": "app",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "br",
+          "label": {
+            "en": "Create a branch",
+            "zh": "创建分支"
+          },
+          "x": 400,
+          "y": 140,
+          "kind": "app",
+          "app": "global-branching"
+        },
+        {
+          "id": "chg",
+          "label": {
+            "en": "Change dataset + object type",
+            "zh": "修改数据集与对象类型"
+          },
+          "x": 660,
+          "y": 140,
+          "kind": "app",
+          "app": "pipeline-builder"
+        },
+        {
+          "id": "edits",
+          "label": {
+            "en": "Plan user-edit migration",
+            "zh": "规划用户编辑迁移"
+          },
+          "x": 880,
+          "y": 300,
+          "kind": "decision"
+        },
+        {
+          "id": "rev",
+          "label": {
+            "en": "Review and approve",
+            "zh": "评审与批准"
+          },
+          "x": 660,
+          "y": 450,
+          "kind": "user"
+        },
+        {
+          "id": "merge",
+          "label": {
+            "en": "Merge, notify, deprecate old",
+            "zh": "合并、通知、弃用旧项"
+          },
+          "x": 400,
+          "y": 450,
+          "kind": "app",
+          "app": "global-branching"
+        }
+      ],
+      "edges": [
+        {
+          "from": "dep",
+          "to": "br",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "br",
+          "to": "chg",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "chg",
+          "to": "edits",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "edits",
+          "to": "rev",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "rev",
+          "to": "merge",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "dep"
+          ],
+          "text": {
+            "en": "List every Workshop module, function, automation and dashboard that depends on the type.",
+            "zh": "列出依赖该类型的每个 Workshop 模块、函数、自动化和仪表板。"
+          }
+        },
+        {
+          "nodes": [
+            "br",
+            "chg"
+          ],
+          "text": {
+            "en": "Change the backing dataset and the object type together on one branch.",
+            "zh": "在同一个分支上同时修改支撑数据集和对象类型。"
+          }
+        },
+        {
+          "nodes": [
+            "edits"
+          ],
+          "text": {
+            "en": "Decide explicitly what happens to existing user edits.",
+            "zh": "明确决定已有用户编辑如何处理。"
+          }
+        },
+        {
+          "nodes": [
+            "rev",
+            "merge"
+          ],
+          "text": {
+            "en": "Get approval, merge, tell consumers, and remove old fields only when unused.",
+            "zh": "获得批准、合并、通知消费方，旧字段只在无人使用后再删除。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Harbor Line Rail redesigns its maintenance Ontology",
+      "zh": "Harbor Line Rail 重新设计维修 Ontology"
+    },
+    "context": {
+      "en": "Harbor Line Rail, a fictional regional railway, built its first Ontology in a hurry: one Maintenance Record object type with 160 properties mirrored from its maintenance system, keys built from asset name plus date, and a separate Restricted Crew type for HR data. Supervisors complain that the triage app is slow to change and that edits sometimes vanish. A two-person team gets three weeks to fix the design before a work-order triage product is built on top.",
+      "zh": "Harbor Line Rail 是一家虚构的区域铁路公司，第一版 Ontology 建得很仓促：一个从维修系统镜像而来、带 160 个属性的 Maintenance Record 对象类型，主键由资产名称加日期拼成，另外还为 HR 数据单独建了一个 Restricted Crew 类型。主管们抱怨分诊应用改起来很慢，编辑有时会凭空消失。一个两人小组获得三周时间修正设计，之后要在其上构建工单分诊产品。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Interview, then point.** The team sits with two depot supervisors through a morning of triage and lists the nouns they point at: Asset, Work Order, Inspection, Crew, Depot. Sensor readings come up only as \"the vibration trend on this axle\".",
+        "zh": "**先访谈，再“指出来”。** 团队陪两位车辆段主管完成一个上午的分诊，列出他们会指出来的名词：Asset、Work Order、Inspection、Crew、Depot。传感器读数只以“这根车轴的振动趋势”的形式出现。"
+      },
+      {
+        "en": "**Fix the keys.** Work Order uses the maintenance system's immutable work order number; Inspection gets a deterministic key from asset ID plus inspection timestamp, built in the pipeline, with a uniqueness data expectation on the backing dataset.",
+        "zh": "**修正主键。** Work Order 使用维修系统中不可变的工单编号；Inspection 在管道中由资产 ID 加巡检时间戳构造确定性主键，并在支撑数据集上加唯一性数据期望。"
+      },
+      {
+        "en": "**Split the giant object.** Maintenance Record becomes five object types backed by one-row-per-object datasets in the Ontology Project. Address fields on Depot become one struct. Axle vibration becomes a time series property on Asset.",
+        "zh": "**拆分巨型对象。** Maintenance Record 被拆成五个对象类型，每个由 Ontology Project 中一行对应一个对象的数据集支撑。Depot 上的地址字段合并为一个结构体。车轴振动成为 Asset 上的时间序列属性。"
+      },
+      {
+        "en": "**Links with meaning.** Work Order to Asset is a foreign-key link named asset and workOrders. Crew assignment becomes an Assignment object with role, planned start and actual hours. A link between Depot and Supplier that existed only because both tables had a region code is dropped.",
+        "zh": "**有意义的链接。** Work Order 到 Asset 是外键链接，两个方向分别命名为 asset 和 workOrders。班组分派成为一个 Assignment 对象，带有角色、计划开始时间和实际工时。Depot 与 Supplier 之间仅因两表都有地区代码而存在的链接被删除。"
+      },
+      {
+        "en": "**One fact, one place.** The hand-maintained openWorkOrders count on Crew becomes a derived property; the copied crewName on Work Order is removed. Locomotive, Railcar and Signal implement a Maintainable interface so one Create Work Order action serves all three.",
+        "zh": "**一个事实，一个位置。** Crew 上手工维护的 openWorkOrders 计数改为派生属性；Work Order 上复制来的 crewName 被删除。Locomotive、Railcar 和 Signal 实现 Maintainable 接口，让一个 Create Work Order 动作服务这三类对象。"
+      },
+      {
+        "en": "**Security by policy.** Restricted Crew is merged into Crew; medical restrictions become a column-restricted property visible only to HR, and contractors see only their depot's work orders through row-level rules.",
+        "zh": "**用策略实现安全。** Restricted Crew 并入 Crew；医疗限制成为只对 HR 可见的列级受限属性，外包人员通过行级规则只能看到自己车辆段的工单。"
+      },
+      {
+        "en": "**Ship like an API.** All changes are built on one global branch, dependents are reviewed on each Overview page, existing user edits are migrated deliberately, and the old Maintenance Record type is deprecated two weeks after its usage drops to zero.",
+        "zh": "**像发布 API 一样发布。** 所有变更都在同一个全局分支上完成，在每个 Overview 页面审查依赖项，有计划地迁移已有用户编辑；旧的 Maintenance Record 类型在使用量降为零两周后被弃用。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b03-c1",
+      "front": {
+        "en": "What is the \"pointing test\" for object types?",
+        "zh": "对象类型的“能不能指出来”测试是什么？"
+      },
+      "back": {
+        "en": "If a user would point at it, select it, assign it or argue about it while deciding, it is a candidate object type (practice advice).",
+        "zh": "如果用户在决策时会指着它、选中它、分派它或为它争论，它就是候选对象类型（实践建议）。"
+      }
+    },
+    {
+      "id": "b03-c2",
+      "front": {
+        "en": "What two properties must a primary key have?",
+        "zh": "主键必须具备哪两个特性？"
+      },
+      "back": {
+        "en": "Unique and stable. Duplicates cause indexing errors; unstable keys orphan user edits and links.",
+        "zh": "唯一且稳定。重复会导致索引错误；不稳定的主键会让用户编辑和链接失去归属。"
+      }
+    },
+    {
+      "id": "b03-c3",
+      "front": {
+        "en": "What does the Object Data Funnel index into object databases?",
+        "zh": "Object Data Funnel 把什么索引进对象数据库？"
+      },
+      "back": {
+        "en": "Data from datasources such as datasets, plus user edits from Actions, kept up to date as sources change.",
+        "zh": "来自数据集等数据源的数据，以及来自 Actions 的用户编辑，并随数据源变化保持更新。"
+      }
+    },
+    {
+      "id": "b03-c4",
+      "front": {
+        "en": "When should a relationship be an object-backed link?",
+        "zh": "什么时候关系应成为对象支撑的链接？"
+      },
+      "back": {
+        "en": "When the relationship carries its own metadata, such as role, start date, allocation or status.",
+        "zh": "当关系本身带有元数据时，例如角色、开始日期、分配比例或状态。"
+      }
+    },
+    {
+      "id": "b03-c5",
+      "front": {
+        "en": "What are the three join methods on a link type page?",
+        "zh": "链接类型页面上的三种连接方式是什么？"
+      },
+      "back": {
+        "en": "Foreign key, Dataset and Object type.",
+        "zh": "Foreign key、Dataset 和 Object type。"
+      }
+    },
+    {
+      "id": "b03-c6",
+      "front": {
+        "en": "Pre-computed or derived: a count of open work orders per crew?",
+        "zh": "预先计算还是派生：每个班组的未关闭工单数？"
+      },
+      "back": {
+        "en": "Derived property, because it depends on linked objects changed by actions.",
+        "zh": "派生属性，因为它依赖会被动作修改的链接对象。"
+      }
+    },
+    {
+      "id": "b03-c7",
+      "front": {
+        "en": "Roughly when do the docs suggest derived properties may add latency?",
+        "zh": "文档认为派生属性大约在什么情况下可能带来延迟？"
+      },
+      "back": {
+        "en": "At high scale, above roughly 10,000 objects per query; denormalize only as a documented decision.",
+        "zh": "在大规模时，大约每次查询超过 10,000 个对象；只有作为有文档记录的决定才进行反范式化。"
+      }
+    },
+    {
+      "id": "b03-c8",
+      "front": {
+        "en": "What is an interface for?",
+        "zh": "接口有什么用？"
+      },
+      "back": {
+        "en": "A shared shape (properties, links, actions) that several object types implement, so workflows can target the interface.",
+        "zh": "表达多个对象类型共同实现的形态（属性、链接、动作），让工作流可以以接口为目标。"
+      }
+    },
+    {
+      "id": "b03-c9",
+      "front": {
+        "en": "Why use a struct for AI outputs?",
+        "zh": "为什么 AI 输出要用结构体？"
+      },
+      "back": {
+        "en": "It keeps the result together with its confidence, reasoning and source as one concept.",
+        "zh": "它把结果与其置信度、推理过程和来源作为一个概念放在一起。"
+      }
+    },
+    {
+      "id": "b03-c10",
+      "front": {
+        "en": "How are permissions on Ontology resources managed in the current model?",
+        "zh": "当前模型下 Ontology 资源的权限如何管理？"
+      },
+      "back": {
+        "en": "Through Projects in Compass: your project role decides whether you can view, edit or manage the type.",
+        "zh": "通过 Compass 中的项目：你在项目中的角色决定能否查看、编辑或管理该类型。"
+      }
+    },
+    {
+      "id": "b03-c11",
+      "front": {
+        "en": "Row-level plus column-level security gives what?",
+        "zh": "行级安全加列级安全得到什么？"
+      },
+      "back": {
+        "en": "Cell-level access control: which objects and which properties a user may see.",
+        "zh": "单元格级访问控制：用户能看到哪些对象以及哪些属性。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "Harbor Line Rail wants supervisors to see how many open work orders each crew has, always correct after reassignments. What should the builder use?",
+        "zh": "Harbor Line Rail 希望主管看到每个班组的未关闭工单数，并且在重新分派后始终正确。构建者应使用什么？"
+      },
+      "options": [
+        {
+          "en": "A derived property counting linked work orders",
+          "zh": "统计链接工单数量的派生属性"
+        },
+        {
+          "en": "An integer property updated in every action",
+          "zh": "在每个动作中更新的整数属性"
+        },
+        {
+          "en": "A nightly Contour export",
+          "zh": "每晚一次的 Contour 导出"
+        },
+        {
+          "en": "A copy of the count on each Work Order",
+          "zh": "在每张工单上复制一份计数"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "The value depends on linked objects changed by actions, so the guidance recommends a derived property; manually maintained counts are a listed anti-pattern.",
+        "zh": "这个值依赖会被动作修改的链接对象，因此指南推荐派生属性；手工维护的计数是被点名的反模式。"
+      }
+    },
+    {
+      "q": {
+        "en": "Crew members are assigned to work orders with a role and planned hours. How should this be modeled?",
+        "zh": "班组成员被分派到工单时带有角色和计划工时。应如何建模？"
+      },
+      "options": [
+        {
+          "en": "A direct many-to-many link",
+          "zh": "直接的多对多链接"
+        },
+        {
+          "en": "Role and hours properties on Crew",
+          "zh": "在 Crew 上加角色和工时属性"
+        },
+        {
+          "en": "An object-backed link through an Assignment object",
+          "zh": "通过 Assignment 对象实现的对象支撑链接"
+        },
+        {
+          "en": "A separate Ontology for assignments",
+          "zh": "为分派单独建一个 Ontology"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "The relationship carries its own metadata, which is the case for an object-backed link; properties on Crew become ambiguous with several assignments.",
+        "zh": "这个关系本身带有元数据，正是对象支撑链接的适用场景；把属性放在 Crew 上，在多个分派时会产生歧义。"
+      }
+    },
+    {
+      "q": {
+        "en": "HR data about crew must be hidden from most users. What is the recommended design?",
+        "zh": "班组的 HR 数据必须对大多数用户隐藏。推荐的设计是什么？"
+      },
+      "options": [
+        {
+          "en": "Create a Restricted Crew object type",
+          "zh": "创建一个 Restricted Crew 对象类型"
+        },
+        {
+          "en": "One Crew type with column-level restrictions on HR properties",
+          "zh": "一个 Crew 类型，并对 HR 属性做列级限制"
+        },
+        {
+          "en": "Filter the HR columns out in each Workshop module",
+          "zh": "在每个 Workshop 模块里过滤掉 HR 列"
+        },
+        {
+          "en": "Store HR data in a Fusion sheet",
+          "zh": "把 HR 数据放在 Fusion 表格中"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "The guidance warns against duplicating types for security and against ad-hoc filtering in apps; use policies on a single type.",
+        "zh": "指南反对为安全而复制类型，也反对在应用中零散过滤；应在单一类型上使用策略。"
+      }
+    },
+    {
+      "q": {
+        "en": "Before changing the type of a widely used property, what should the builder look at first?",
+        "zh": "在修改一个被广泛使用的属性的类型之前，构建者首先应查看什么？"
+      },
+      "options": [
+        {
+          "en": "The Linter recommendations page",
+          "zh": "Linter 的建议页面"
+        },
+        {
+          "en": "The Data Connection source settings",
+          "zh": "Data Connection 的数据源设置"
+        },
+        {
+          "en": "The AIP Evals suite",
+          "zh": "AIP Evals 评估套件"
+        },
+        {
+          "en": "The object type's Dependents and Usage in Ontology Manager",
+          "zh": "Ontology Manager 中该对象类型的 Dependents 和 Usage"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "The Overview page lists dependents by application and charts usage, so you know who the change affects.",
+        "zh": "Overview 页面按应用列出依赖项并显示使用量图表，让你知道变更会影响谁。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which is the best primary key for an Inspection object?",
+        "zh": "对 Inspection 对象来说，哪个是最好的主键？"
+      },
+      "options": [
+        {
+          "en": "The inspector's name plus the date",
+          "zh": "巡检员姓名加日期"
+        },
+        {
+          "en": "The row number from the latest build",
+          "zh": "最近一次构建的行号"
+        },
+        {
+          "en": "A deterministic key from asset ID plus inspection timestamp",
+          "zh": "由资产 ID 加巡检时间戳构成的确定性主键"
+        },
+        {
+          "en": "The inspection title shown to users",
+          "zh": "向用户显示的巡检标题"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Keys must be unique and stable; names, row numbers and editable titles change, which orphans user edits.",
+        "zh": "主键必须唯一且稳定；姓名、行号和可编辑的标题都会变化，从而让用户编辑失去归属。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Object-backed link",
+        "zh": "对象支撑的链接"
+      },
+      "def": {
+        "en": "A relationship modeled through a linking object that carries metadata",
+        "zh": "通过携带元数据的连接对象来建模的关系"
+      }
+    },
+    {
+      "term": {
+        "en": "Derived property",
+        "zh": "派生属性"
+      },
+      "def": {
+        "en": "A value computed at query time from linked objects",
+        "zh": "在查询时根据链接对象计算出的值"
+      }
+    },
+    {
+      "term": {
+        "en": "Interface",
+        "zh": "接口"
+      },
+      "def": {
+        "en": "A shared shape several object types implement",
+        "zh": "多个对象类型共同实现的形态"
+      }
+    },
+    {
+      "term": {
+        "en": "Struct",
+        "zh": "结构体"
+      },
+      "def": {
+        "en": "One property grouping related fields, such as an address",
+        "zh": "把相关字段归为一组的单个属性，例如地址"
+      }
+    },
+    {
+      "term": {
+        "en": "Primary key",
+        "zh": "主键"
+      },
+      "def": {
+        "en": "Unique, stable identifier that user edits attach to",
+        "zh": "唯一且稳定、用户编辑所挂靠的标识"
+      }
+    },
+    {
+      "term": {
+        "en": "Time series property",
+        "zh": "时间序列属性"
+      },
+      "def": {
+        "en": "Timestamped readings attached to one object",
+        "zh": "挂在一个对象上的带时间戳读数"
+      }
+    },
+    {
+      "term": {
+        "en": "Dependents",
+        "zh": "依赖项（Dependents）"
+      },
+      "def": {
+        "en": "Overview panel listing apps and logic that use a type",
+        "zh": "列出使用某类型的应用和逻辑的 Overview 面板"
+      }
+    },
+    {
+      "term": {
+        "en": "Cell-level security",
+        "zh": "单元格级安全"
+      },
+      "def": {
+        "en": "Row-level plus column-level restrictions combined",
+        "zh": "行级与列级限制的组合"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Last chapter we built clean datasets. Now I open Ontology Manager and I see twenty of them. Do I just make twenty object types?",
+      "zh": "上一章我们做好了干净的数据集。现在我打开 Ontology Manager，看到二十个数据集。我是不是直接建二十个对象类型？"
+    },
+    {
+      "speaker": "B",
+      "en": "Please do not. That is the most common mistake in the first hour. The Ontology models decisions, not tables.",
+      "zh": "千万别。这是第一个小时里最常见的错误。Ontology 建模的是决策，不是数据表。"
+    },
+    {
+      "speaker": "A",
+      "en": "So how do I decide what becomes an object?",
+      "zh": "那我怎么决定什么该成为对象？"
+    },
+    {
+      "speaker": "B",
+      "en": "I use what I call the pointing test. Sit with a user while they make the decision. Whatever they point at, select or argue about, like this work order or that pump, is a candidate.",
+      "zh": "我用一个叫“能不能指出来”的测试。坐在用户旁边看他做决策。凡是他会指着、选中或为之争论的东西，比如这张工单、那台水泵，就是候选对象。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the staging table nobody outside engineering has heard of?",
+      "zh": "那工程部以外没人听说过的暂存表呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Stays a dataset. Also notice that some objects are things, like an asset, and some are events, like an inspection. Decisions usually attach to the events.",
+      "zh": "它就留作数据集。另外要注意，有些对象是事物，比如资产；有些是事件，比如巡检。决策通常挂在事件上。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay. Then primary keys. Can I just use the asset name?",
+      "zh": "好。接着是主键。我能直接用资产名称吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Names change and repeat. A key has to be unique and stable. Duplicates cause indexing errors, and user edits attach to the key, so if it changes, yesterday's edit is attached to nothing.",
+      "zh": "名称会变，也会重复。主键必须唯一且稳定。重复会导致索引错误，而且用户编辑是挂在主键上的，主键一变，昨天的编辑就无处可挂了。"
+    },
+    {
+      "speaker": "A",
+      "en": "That explains the vanishing edits I have heard about.",
+      "zh": "这就解释了我听说的那些“消失的编辑”。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Prefer the source system's immutable ID, or build a deterministic key in the pipeline from fields that never change.",
+      "zh": "没错。优先用源系统中不可变的 ID，或者在管道里用永远不变的字段构造一个确定性的主键。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about naming? Does it really matter?",
+      "zh": "命名呢？真的那么重要吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "More than people think. The docs say names are far harder to fix once the Ontology is in use. Write last inspection date in plain words, not d t last insp mod. And qualify vague words, so monetary value instead of value.",
+      "zh": "比大家想的重要得多。文档说，Ontology 一旦投入使用，名称就极难更正。用平实的词写 last inspection date，而不是 d t last insp mod。还要给模糊的词加限定，用 monetary value 而不是 value。"
+    },
+    {
+      "speaker": "A",
+      "en": "And AI agents read those names too, right?",
+      "zh": "而且 AI 智能体也会读这些名字，对吧？"
+    },
+    {
+      "speaker": "B",
+      "en": "Right. Clear names help agents navigate just as much as people.",
+      "zh": "对。清晰的名字对智能体导航的帮助和对人一样大。"
+    },
+    {
+      "speaker": "A",
+      "en": "Let us talk links. Two tables share a region code. Link them?",
+      "zh": "聊聊链接。两张表共享一个地区代码，要链接吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Only if the link answers a real question, like which equipment was used on this work order. A link that exists only because columns match is noise.",
+      "zh": "只有当链接能回答一个真实问题时才要，比如这张工单用了哪台设备。仅仅因为列相同而存在的链接就是噪音。"
+    },
+    {
+      "speaker": "A",
+      "en": "What if the relationship has its own details, like a crew member's role on a job?",
+      "zh": "如果关系本身有细节呢？比如班组成员在某项工作中的角色？"
+    },
+    {
+      "speaker": "B",
+      "en": "Then make it an object, an Assignment with role, start time and hours. The docs call that an object-backed link.",
+      "zh": "那就把它做成对象，一个带角色、开始时间和工时的 Assignment。文档称之为对象支撑的链接。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now the rule everyone quotes: store each fact once. What does that look like?",
+      "zh": "再说那条人人都引用的规则：每个事实只存一次。具体是什么样？"
+    },
+    {
+      "speaker": "B",
+      "en": "Do not copy the crew name onto every work order and do not hand-maintain a count. If a value depends on links or actions, use a derived property that is computed when you query.",
+      "zh": "不要把班组名称复制到每张工单上，也不要手工维护计数。如果一个值依赖链接或动作，就用在查询时计算的派生属性。"
+    },
+    {
+      "speaker": "A",
+      "en": "Is that slow?",
+      "zh": "那会慢吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "The docs say it is fine at low to moderate scale, under roughly ten thousand objects per query. Above that you might denormalize, but write down why and how you keep copies in sync.",
+      "zh": "文档说在低到中等规模下没问题，大约每次查询少于一万个对象。超过这个规模可以考虑反范式化，但要写清楚原因以及如何保持副本同步。"
+    },
+    {
+      "speaker": "A",
+      "en": "And when locomotives, railcars and signals all need inspections?",
+      "zh": "那如果机车、车厢和信号机都需要巡检呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Define an interface once, say Maintainable, and let all three implement it. One action and one app can then serve all of them.",
+      "zh": "定义一次接口，比如 Maintainable，让三者都实现它。这样一个动作、一个应用就能服务全部三类。"
+    },
+    {
+      "speaker": "A",
+      "en": "Sensor readings, though. Millions of rows. Objects?",
+      "zh": "不过传感器读数有几百万行。也做成对象？"
+    },
+    {
+      "speaker": "B",
+      "en": "Usually not. Attach them to the asset as a time series property, and create an alert or work order only when something needs a human decision.",
+      "zh": "通常不会。把它们作为时间序列属性挂到资产上，只有当某件事需要人来决策时，才创建告警或工单。"
+    },
+    {
+      "speaker": "A",
+      "en": "Suppose my design is live and I need to change a property type. Scary?",
+      "zh": "假设我的设计已经上线，需要改一个属性的类型。可怕吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Treat it like changing a public API. Check the Dependents and Usage panels on the object type's Overview page, make the change on a branch, get it reviewed, and plan what happens to existing user edits.",
+      "zh": "把它当作修改公共 API。先在对象类型的 Overview 页面查看 Dependents 和 Usage 面板，在分支上修改，经过评审，并规划已有用户编辑的去向。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last topic, security. Can I make a restricted copy of the crew object for HR?",
+      "zh": "最后一个话题，安全。我能为 HR 做一个受限的班组对象副本吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "The docs warn against that. Copies drift. Keep one Crew type, use row rules for which crews someone sees and column rules for which properties. Together that is cell-level control.",
+      "zh": "文档反对这么做。副本会走样。保留一个 Crew 类型，用行级规则决定能看到哪些班组，用列级规则决定能看到哪些属性。两者结合就是单元格级控制。"
+    },
+    {
+      "speaker": "A",
+      "en": "And start open or start closed?",
+      "zh": "那是先开放还是先收紧？"
+    },
+    {
+      "speaker": "B",
+      "en": "Start restrictive and open deliberately. And remember that AI reads through the same controls, so a well-permissioned Ontology is what makes it safe to give agents tools.",
+      "zh": "先收紧，再审慎放开。还要记住，AI 也通过同一套控制来读取数据，所以权限配置良好的 Ontology，才能让你安全地把工具交给智能体。"
+    },
+    {
+      "speaker": "A",
+      "en": "So: point, key, name, link with meaning, store facts once, change like an API, and secure by policy.",
+      "zh": "总结一下：先指出来，定主键，好好命名，链接要有意义，事实只存一次，像改 API 一样做变更，用策略实现安全。"
+    },
+    {
+      "speaker": "B",
+      "en": "That is the chapter in one breath. Next we decide where the logic lives.",
+      "zh": "这就是一口气讲完的整章内容。下一章我们来决定逻辑该放在哪里。"
+    }
+  ],
+  "apps": [
+    "ontology-manager",
+    "object-permissioning",
+    "global-branching",
+    "pipeline-builder",
+    "transforms",
+    "action-types",
+    "functions",
+    "workshop",
+    "quiver",
+    "object-explorer",
+    "monitoring-views"
+  ],
+  "sources": [
+    {
+      "title": "Ontology design: Structural guidance",
+      "url": "https://www.palantir.com/docs/foundry/ontology/ontology-structural-guidance/"
+    },
+    {
+      "title": "Ontology core concepts",
+      "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/"
+    },
+    {
+      "title": "Ontology building overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology/overview/"
+    },
+    {
+      "title": "Ontology architecture (object backend)",
+      "url": "https://www.palantir.com/docs/foundry/object-backend/overview/"
+    },
+    {
+      "title": "Object permissioning overview",
+      "url": "https://www.palantir.com/docs/foundry/object-permissioning/overview/"
+    },
+    {
+      "title": "Ontology permissions",
+      "url": "https://www.palantir.com/docs/foundry/object-permissioning/ontology-permissions/"
+    },
+    {
+      "title": "Ontology Manager overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-manager/overview/"
+    },
+    {
+      "title": "Global Branching overview",
+      "url": "https://www.palantir.com/docs/foundry/global-branching/overview/"
+    },
+    {
+      "title": "Use case lifecycle",
+      "url": "https://www.palantir.com/docs/foundry/use-case-life-cycle/overview/"
+    },
+    {
+      "title": "AIP Logic overview",
+      "url": "https://www.palantir.com/docs/foundry/logic/overview/"
+    }
+  ]
+}

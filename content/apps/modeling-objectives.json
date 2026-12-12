@@ -5,10 +5,14 @@
   "category": "model",
   "status": "ga",
   "level": 3,
-  "audience": ["data-scientist", "data-engineer", "business"],
+  "audience": [
+    "data-scientist",
+    "data-engineer",
+    "business"
+  ],
   "tagline": {
-    "en": "The 'mission control' for a modeling problem: collect candidate models, evaluate them the same way, review and release them, and deploy them to batch or live use with governance.",
-    "zh": "某个建模问题的“任务控制中心”：收集候选模型，用统一方式评估，进行审核与发布，并在治理之下将其部署为批量或实时使用。"
+    "en": "Mission control for one modeling problem: candidate models are submitted, evaluated the same way, reviewed and deployed to batch or live use, with a full record of what ran in production.",
+    "zh": "针对一个建模问题的任务控制中心：候选模型在这里提交、以同样方式评估、经过审核，并部署到批量或实时场景，同时完整记录生产中运行过的一切。"
   },
   "analogy": {
     "en": "A modeling objective is like a hiring committee for one job opening. The job description is the problem (predict engine failures); candidates are submitted models; every candidate takes the same test (uniform evaluation); the committee approves one, who then starts work (deployment) and is reviewed over time. The analogy breaks because you can swap the hired model with no downtime when a better one appears.",
@@ -19,17 +23,38 @@
     "zh": "**Modeling Objectives** 围绕一个明确定义的问题组织完整的**模型生命周期**。文档称之为模型管理、评估、审核、发布和部署的“任务控制中心”，并描述了用户界面之外的几个层次：\n\n- **治理与权限**层：谁可以提交、审核和发布。\n- **自动化**层：例如对每个候选模型进行统一评估。\n- **CI/CD** 层：持续且零停机地部署模型。\n\n在一个建模目标中，通常会看到**提交（submissions）**（候选模型，无论是在 Model Studio 中训练、用代码训练、上传的还是外部连接的）、**评估**结果、**审核与发布**步骤、**检查（checks）**以及**部署**：在管道中运行的批量部署，以及响应实时请求的实时部署，并附有推理历史。\n\n建模目标还覆盖了传统 ML Ops 工具常常忽视的问题，例如仿真和优化。部署之后，模型可以注册到 Ontology 中使用，生产结果和用户操作会反馈给建模团队。应用参考将其概括为利益相关方与开发者协作提交、讨论和部署模型的地方。"
   },
   "how": {
-    "en": "A typical lifecycle in a modeling objective:\n\n1. **Create the objective**: describe the problem, its inputs and outputs, and configure metadata and permissions.\n2. **Submit models**: data scientists submit candidate models from Model Studio, Code Repositories, Code Workspaces, uploaded files, containers or external connections. A model adapter gives every model a standard interface.\n3. **Evaluate uniformly**: the objective runs the same evaluation on each candidate so metrics are comparable; checks can be set up to gate release.\n4. **Review**: stakeholders discuss results and review a candidate.\n5. **Release**: an approved model is released (for example to staging, then production).\n6. **Deploy**: set up a **batch deployment** that scores data in a pipeline on a schedule, and/or a **live deployment** that answers real-time requests; inference history is recorded.\n7. **Operationalize**: register the model for use in the Ontology (for example, through functions) so apps and actions use it.\n8. **Improve**: production outcomes and user actions provide feedback; submit a better model and release it with no downtime.",
-    "zh": "建模目标中的典型生命周期：\n\n1. **创建建模目标**：描述问题及其输入和输出，并配置元数据和权限。\n2. **提交模型**：数据科学家从 Model Studio、Code Repositories、Code Workspaces、上传的文件、容器或外部连接提交候选模型。model adapter（模型适配器）为每个模型提供标准接口。\n3. **统一评估**：建模目标对每个候选模型运行相同的评估，使指标可比较；还可设置检查来把关发布。\n4. **审核**：利益相关方讨论结果并审核某个候选模型。\n5. **发布**：获批的模型被发布（例如先发布到 staging，再到 production）。\n6. **部署**：设置**批量部署**，在管道中按计划对数据打分；和/或设置**实时部署**，响应实时请求；推理历史会被记录。\n7. **投入运营**：把模型注册到 Ontology 中使用（例如通过 function），让应用和 Action 使用它。\n8. **持续改进**：生产结果和用户操作提供反馈；提交更好的模型，并零停机地发布。"
+    "en": "Under the hood, an objective is three layers wrapped around ordinary model assets.\n\n- **Models** are the common container. Whether trained in Model Studio, a code workspace or a repository, imported as files or a container, or proxying an externally hosted API, every model exposes a standard **Model API** (inputs and outputs) and keeps lineage back to its data and code. That uniform interface is what lets an objective treat very different candidates the same way.\n- **Submissions** are pointers from the objective to specific model versions, each with a name and an owner. The objective, not the model, holds the history.\n- The **automation layer** runs uniform evaluation on each submission, and **checks** gate which candidates are acceptable.\n- The **governance and permissions layer** controls who can submit, review and deploy, so approval is a recorded step rather than an email.\n- The **CI/CD layer** owns **deployments**: batch deployments that run as pipeline builds and live deployments that serve a REST endpoint. Swapping the model behind a deployment is designed to be continuous and downtime-free.\n\nObjectives cover problems beyond classic ML, such as simulation and optimization. Downstream, a live deployment registered as a function makes the model callable from the Ontology, and every step keeps Foundry's guarantees for lineage, security, versioning and auditing.",
+    "zh": "从底层看，建模目标是包裹在普通模型资产外面的三层机制。\n\n- **模型（Model）**是通用容器。无论是在 Model Studio、code workspace 或代码仓库中训练的，还是以文件或容器导入的，抑或代理外部托管 API 的，每个模型都暴露一个标准的 **Model API**（输入和输出），并保留到其数据和代码的血缘。正是这种统一接口，让建模目标能以同样方式对待截然不同的候选模型。\n- **提交（Submission）**是建模目标指向特定模型版本的引用，每个都有名称和负责人。历史记录由建模目标而不是模型保存。\n- **自动化层**对每个提交运行统一评估，**检查（checks）**决定哪些候选可以接受。\n- **治理与权限层**控制谁可以提交、审核和部署，于是审批成为一个有记录的步骤，而不是一封邮件。\n- **CI/CD 层**负责**部署**：以管道构建形式运行的批量部署，以及提供 REST 端点的实时部署。替换部署背后的模型被设计为持续且零停机的。\n\n建模目标还覆盖传统机器学习之外的问题，例如仿真和优化。在下游，注册为 function 的实时部署让模型可以从本体中调用，而每一步都保持 Foundry 在血缘、安全、版本和审计方面的保证。"
   },
   "features": [
-    { "en": "One place per problem to collect, compare and govern candidate models", "zh": "每个问题一个地方，用于收集、比较和治理候选模型" },
-    { "en": "Uniform, automated evaluation of every submitted model", "zh": "对每个提交的模型进行统一的自动化评估" },
-    { "en": "Review and release workflow with permissions on who can approve", "zh": "审核与发布流程，并对谁可以批准设置权限" },
-    { "en": "Batch deployments for pipelines and live deployments for real-time requests", "zh": "用于管道的批量部署，以及用于实时请求的实时部署" },
-    { "en": "CI/CD for models: continuous, downtime-free model upgrades", "zh": "模型的 CI/CD：持续且零停机的模型升级" },
-    { "en": "Works with in-platform, uploaded, containerized and externally hosted models", "zh": "支持平台内训练、上传、容器化以及外部托管的模型" },
-    { "en": "Supports simulation and optimization models, not only classic ML", "zh": "支持仿真和优化模型，而不仅仅是传统机器学习" }
+    {
+      "en": "One place per problem to collect, compare and govern candidate models",
+      "zh": "每个问题一个地方，用于收集、比较和治理候选模型"
+    },
+    {
+      "en": "Uniform, automated evaluation of every submitted model",
+      "zh": "对每个提交的模型进行统一的自动化评估"
+    },
+    {
+      "en": "Review and release workflow with permissions on who can approve",
+      "zh": "审核与发布流程，并对谁可以批准设置权限"
+    },
+    {
+      "en": "Batch deployments for pipelines and live deployments for real-time requests",
+      "zh": "用于管道的批量部署，以及用于实时请求的实时部署"
+    },
+    {
+      "en": "CI/CD for models: continuous, downtime-free model upgrades",
+      "zh": "模型的 CI/CD：持续且零停机的模型升级"
+    },
+    {
+      "en": "Works with in-platform, uploaded, containerized and externally hosted models",
+      "zh": "支持平台内训练、上传、容器化以及外部托管的模型"
+    },
+    {
+      "en": "Supports simulation and optimization models, not only classic ML",
+      "zh": "支持仿真和优化模型，而不仅仅是传统机器学习"
+    }
   ],
   "useWhen": {
     "en": "Use a modeling objective when a model will drive real decisions and needs accountability: several candidates to compare, stakeholders who must approve, a production deployment that must be upgraded safely, and monitoring of how the model performs over time.",
@@ -40,11 +65,41 @@
     "zh": "如果只是做一个不打算部署的快速实验，就在 model-studio 或 code-workspaces 中训练并查看实验指标。若要选择 Palantir 提供的大模型，请使用 model-catalog；Model Catalog 也明确把自定义机器学习模型指引到这里。若要测试大模型提示词和智能体，请使用 aip-evals。"
   },
   "related": [
-    { "id": "model-studio", "why": { "en": "A no-code way to train candidate models to submit.", "zh": "用无代码方式训练可提交的候选模型。" } },
-    { "id": "code-workspaces", "why": { "en": "Train custom models in notebooks before submitting.", "zh": "提交前在 notebook 中训练自定义模型。" } },
-    { "id": "functions", "why": { "en": "How deployed models are called from the Ontology and apps.", "zh": "从 Ontology 和应用中调用已部署模型的方式。" } },
-    { "id": "aip-evals", "why": { "en": "The equivalent evaluation discipline for LLM functions and agents.", "zh": "针对大模型函数和智能体的同类评估方法。" } },
-    { "id": "model-catalog", "why": { "en": "Covers LLMs only; custom ML models live in objectives.", "zh": "只涵盖大模型；自定义机器学习模型放在建模目标中。" } }
+    {
+      "id": "model-studio",
+      "why": {
+        "en": "A no-code way to train candidate models to submit.",
+        "zh": "用无代码方式训练可提交的候选模型。"
+      }
+    },
+    {
+      "id": "code-workspaces",
+      "why": {
+        "en": "Train custom models in notebooks before submitting.",
+        "zh": "提交前在 notebook 中训练自定义模型。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "How deployed models are called from the Ontology and apps.",
+        "zh": "从 Ontology 和应用中调用已部署模型的方式。"
+      }
+    },
+    {
+      "id": "aip-evals",
+      "why": {
+        "en": "The equivalent evaluation discipline for LLM functions and agents.",
+        "zh": "针对大模型函数和智能体的同类评估方法。"
+      }
+    },
+    {
+      "id": "model-catalog",
+      "why": {
+        "en": "Covers LLMs only; custom ML models live in objectives.",
+        "zh": "只涵盖大模型；自定义机器学习模型放在建模目标中。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,7 +112,10 @@
     }
   },
   "example": {
-    "title": { "en": "Cascade Power predicts transformer failures", "zh": "Cascade Power 预测变压器故障" },
+    "title": {
+      "en": "Cascade Power predicts transformer failures",
+      "zh": "Cascade Power 预测变压器故障"
+    },
     "story": {
       "en": "**Cascade Power** (fictional utility) wanted to replace transformers before they failed in summer heat.\n\nThe reliability team created a modeling objective, *Transformer failure in 90 days*. Two data scientists submitted candidates: a gradient-boosted model from Code Workspaces and a classifier from Model Studio. The objective evaluated both on the same holdout set, and a check required recall above an agreed threshold. The asset manager reviewed the results and approved the Model Studio candidate for release.\n\nA batch deployment now scores every transformer nightly, and the scores land on **Transformer** objects. Crews see a ranked list in Workshop and schedule inspections with an action. Six months later a better model was submitted and released without interrupting the nightly run.",
       "zh": "**Cascade Power**（虚构的公用事业公司）希望在夏季高温导致变压器故障之前就将其更换。\n\n可靠性团队创建了一个名为 *Transformer failure in 90 days* 的建模目标。两位数据科学家提交了候选模型：一个是在 Code Workspaces 中训练的梯度提升模型，另一个是在 Model Studio 中训练的分类器。建模目标在同一个留出集上评估了两者，并设置了一项检查，要求召回率高于约定阈值。资产经理审核结果后，批准发布 Model Studio 的候选模型。\n\n现在，一个批量部署每晚为每台变压器打分，分数落到 **Transformer** 对象上。检修班组在 Workshop 中看到排序后的列表，并通过 Action 安排巡检。六个月后，有人提交了更好的模型，并在不中断每晚运行的情况下完成了发布。"
@@ -68,75 +126,579 @@
     "zh": "已部署的模型可以通过 function 绑定到 Ontology，这样 AIP Logic 函数和智能体就能把受治理的预测模型当作工具，与大模型一起调用。"
   },
   "pitfalls": [
-    { "en": "Comparing candidates evaluated on different data. Let the objective run the same evaluation for every submission so metrics are comparable.", "zh": "比较在不同数据上评估的候选模型。应让建模目标对每个提交运行相同的评估，使指标可比较。" },
-    { "en": "Deploying straight from a notebook. Submitting through an objective adds review, release history and safe upgrades that ad-hoc deployments lack.", "zh": "直接从 notebook 部署。通过建模目标提交，可以获得审核、发布历史和安全升级，这些都是临时部署所缺少的。" },
-    { "en": "Expecting to find custom ML models in Model Catalog. Model Catalog lists LLMs only; custom models live in Modeling Objectives.", "zh": "以为能在 Model Catalog 中找到自定义机器学习模型。Model Catalog 只列出大模型；自定义模型放在 Modeling Objectives 中。" }
+    {
+      "en": "Comparing candidates evaluated on different data. Let the objective run the same evaluation for every submission so metrics are comparable.",
+      "zh": "比较在不同数据上评估的候选模型。应让建模目标对每个提交运行相同的评估，使指标可比较。"
+    },
+    {
+      "en": "Deploying straight from a notebook. Submitting through an objective adds review, release history and safe upgrades that ad-hoc deployments lack.",
+      "zh": "直接从 notebook 部署。通过建模目标提交，可以获得审核、发布历史和安全升级，这些都是临时部署所缺少的。"
+    },
+    {
+      "en": "Expecting to find custom ML models in Model Catalog. Model Catalog lists LLMs only; custom models live in Modeling Objectives.",
+      "zh": "以为能在 Model Catalog 中找到自定义机器学习模型。Model Catalog 只列出大模型；自定义模型放在 Modeling Objectives 中。"
+    },
+    {
+      "en": "Naming the objective after a model (\"xgboost_v3\"). Name it after the problem; models come and go, the problem and its history stay.",
+      "zh": "以模型给建模目标命名（如「xgboost_v3」）。应以问题命名；模型来来去去，问题及其历史会留下来。"
+    }
   ],
   "diagram": {
-    "title": { "en": "The model lifecycle in an objective", "zh": "建模目标中的模型生命周期" },
-    "caption": { "en": "Submit, evaluate, review and release, deploy, feed back.", "zh": "提交、评估、审核与发布、部署、反馈。" },
+    "title": {
+      "en": "The model lifecycle in an objective",
+      "zh": "建模目标中的模型生命周期"
+    },
+    "caption": {
+      "en": "Submit, evaluate, review and release, deploy, feed back.",
+      "zh": "提交、评估、审核与发布、部署、反馈。"
+    },
     "nodes": [
-      { "id": "sub", "label": { "en": "Submitted candidates", "zh": "提交的候选模型" }, "x": 140, "y": 300, "kind": "data", "app": "model-studio", "note": { "en": "From Model Studio, code or external.", "zh": "来自 Model Studio、代码或外部。" } },
-      { "id": "eval", "label": { "en": "Uniform evaluation", "zh": "统一评估" }, "x": 360, "y": 300, "kind": "app", "app": "modeling-objectives", "note": { "en": "Same metrics for all.", "zh": "所有模型使用相同指标。" } },
-      { "id": "rev", "label": { "en": "Review and release", "zh": "审核与发布" }, "x": 580, "y": 300, "kind": "decision", "note": { "en": "Stakeholders approve.", "zh": "利益相关方批准。" } },
-      { "id": "batch", "label": { "en": "Batch deployment", "zh": "批量部署" }, "x": 820, "y": 170, "kind": "app", "app": "pipeline-builder", "note": { "en": "Scheduled scoring in pipelines.", "zh": "在管道中定时打分。" } },
-      { "id": "live", "label": { "en": "Live deployment", "zh": "实时部署" }, "x": 820, "y": 430, "kind": "app", "app": "functions", "note": { "en": "Real-time requests from apps.", "zh": "来自应用的实时请求。" } },
-      { "id": "ops", "label": { "en": "Outcomes and feedback", "zh": "结果与反馈" }, "x": 580, "y": 500, "kind": "user", "note": { "en": "Production results inform the next model.", "zh": "生产结果为下一个模型提供依据。" } }
+      {
+        "id": "sub",
+        "label": {
+          "en": "Submitted candidates",
+          "zh": "提交的候选模型"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "app": "model-studio",
+        "note": {
+          "en": "From Model Studio, code or external.",
+          "zh": "来自 Model Studio、代码或外部。"
+        }
+      },
+      {
+        "id": "eval",
+        "label": {
+          "en": "Uniform evaluation",
+          "zh": "统一评估"
+        },
+        "x": 360,
+        "y": 300,
+        "kind": "app",
+        "app": "modeling-objectives",
+        "note": {
+          "en": "Same metrics for all.",
+          "zh": "所有模型使用相同指标。"
+        }
+      },
+      {
+        "id": "rev",
+        "label": {
+          "en": "Review and release",
+          "zh": "审核与发布"
+        },
+        "x": 580,
+        "y": 300,
+        "kind": "decision",
+        "note": {
+          "en": "Stakeholders approve.",
+          "zh": "利益相关方批准。"
+        }
+      },
+      {
+        "id": "batch",
+        "label": {
+          "en": "Batch deployment",
+          "zh": "批量部署"
+        },
+        "x": 820,
+        "y": 170,
+        "kind": "app",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Scheduled scoring in pipelines.",
+          "zh": "在管道中定时打分。"
+        }
+      },
+      {
+        "id": "live",
+        "label": {
+          "en": "Live deployment",
+          "zh": "实时部署"
+        },
+        "x": 820,
+        "y": 430,
+        "kind": "app",
+        "app": "functions",
+        "note": {
+          "en": "Real-time requests from apps.",
+          "zh": "来自应用的实时请求。"
+        }
+      },
+      {
+        "id": "ops",
+        "label": {
+          "en": "Outcomes and feedback",
+          "zh": "结果与反馈"
+        },
+        "x": 580,
+        "y": 500,
+        "kind": "user",
+        "note": {
+          "en": "Production results inform the next model.",
+          "zh": "生产结果为下一个模型提供依据。"
+        }
+      }
     ],
     "edges": [
-      { "from": "sub", "to": "eval" },
-      { "from": "eval", "to": "rev", "label": { "en": "metrics", "zh": "指标" } },
-      { "from": "rev", "to": "batch" },
-      { "from": "rev", "to": "live" },
-      { "from": "live", "to": "ops", "dashed": true },
-      { "from": "ops", "to": "sub", "label": { "en": "better model", "zh": "更好的模型" }, "dashed": true }
+      {
+        "from": "sub",
+        "to": "eval"
+      },
+      {
+        "from": "eval",
+        "to": "rev",
+        "label": {
+          "en": "metrics",
+          "zh": "指标"
+        }
+      },
+      {
+        "from": "rev",
+        "to": "batch"
+      },
+      {
+        "from": "rev",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "to": "ops",
+        "dashed": true
+      },
+      {
+        "from": "ops",
+        "to": "sub",
+        "label": {
+          "en": "better model",
+          "zh": "更好的模型"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["sub"], "text": { "en": "Data scientists submit candidate models for a defined problem.", "zh": "数据科学家针对明确定义的问题提交候选模型。" } },
-      { "nodes": ["eval"], "text": { "en": "Each candidate gets the same evaluation so results are comparable.", "zh": "每个候选模型都接受相同的评估，使结果可比较。" } },
-      { "nodes": ["rev"], "text": { "en": "Stakeholders review and release the chosen model.", "zh": "利益相关方审核并发布所选模型。" } },
-      { "nodes": ["batch", "live"], "text": { "en": "The model is deployed for batch scoring, live requests, or both.", "zh": "模型被部署用于批量打分、实时请求或两者兼有。" } },
-      { "nodes": ["ops"], "text": { "en": "Outcomes feed back, and a better model can be released without downtime.", "zh": "结果反馈回来，更好的模型可以零停机地发布。" } }
+      {
+        "nodes": [
+          "sub"
+        ],
+        "text": {
+          "en": "Data scientists submit candidate models for a defined problem.",
+          "zh": "数据科学家针对明确定义的问题提交候选模型。"
+        }
+      },
+      {
+        "nodes": [
+          "eval"
+        ],
+        "text": {
+          "en": "Each candidate gets the same evaluation so results are comparable.",
+          "zh": "每个候选模型都接受相同的评估，使结果可比较。"
+        }
+      },
+      {
+        "nodes": [
+          "rev"
+        ],
+        "text": {
+          "en": "Stakeholders review and release the chosen model.",
+          "zh": "利益相关方审核并发布所选模型。"
+        }
+      },
+      {
+        "nodes": [
+          "batch",
+          "live"
+        ],
+        "text": {
+          "en": "The model is deployed for batch scoring, live requests, or both.",
+          "zh": "模型被部署用于批量打分、实时请求或两者兼有。"
+        }
+      },
+      {
+        "nodes": [
+          "ops"
+        ],
+        "text": {
+          "en": "Outcomes feed back, and a better model can be released without downtime.",
+          "zh": "结果反馈回来，更好的模型可以零停机地发布。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/model-integration/tutorial_create_new_modeling_objective.png", "caption": { "en": "Creating a Modeling Objective from the New menu of a project, alongside the models it will manage.", "zh": "在项目的“新建”菜单中创建 Modeling Objective，与其将管理的模型放在一起。" } },
-    { "src": "foundry/model-integration/tutorial_cws_create_objective.png", "caption": { "en": "A model page with the Submit to a Modeling Objective button, the step that sends a model for evaluation and deployment.", "zh": "模型页面上的“提交到建模目标”按钮，即把模型送去评估和部署的一步。" } },
-    { "src": "foundry/model-integration/tutorial_model_studio_homepage_go_to_model.png", "caption": { "en": "From Model Studio, open the trained model version so it can be submitted to an objective.", "zh": "从 Model Studio 打开训练好的模型版本，以便把它提交到建模目标。" } }
+    {
+      "src": "foundry/model-integration/tutorial_completed_project_structure.png",
+      "caption": {
+        "en": "A machine learning project laid out as recommended: data, models and code folders plus the modeling objective.",
+        "zh": "按推荐方式组织的机器学习项目：data、models、code 三个文件夹加上建模目标。"
+      }
+    },
+    {
+      "src": "foundry/model-integration/tutorial_create_new_modeling_objective.png",
+      "caption": {
+        "en": "Creating a Modeling Objective from the project's New menu.",
+        "zh": "从项目的 New 菜单创建 Modeling Objective。"
+      }
+    },
+    {
+      "src": "foundry/model-integration/tutorial_model_studio_homepage_go_to_model.png",
+      "caption": {
+        "en": "In Model Studio, selecting a finished run and opening the model version it produced, ready to submit.",
+        "zh": "在 Model Studio 中选中已完成的运行，打开它产出的模型版本，准备提交。"
+      }
+    },
+    {
+      "src": "foundry/model-integration/tutorial_cws_create_objective.png",
+      "caption": {
+        "en": "A model page with Submit to a Modeling Objective, plus its origin (Created from) and Model API.",
+        "zh": "模型页面上的 Submit to a Modeling Objective，以及模型来源（Created from）和 Model API。"
+      }
+    }
   ],
   "cards": [
-    { "id": "modeling-objectives-c1", "front": { "en": "Which three layers do Modeling Objectives add beyond a UI?", "zh": "除了界面之外，Modeling Objectives 还增加了哪三个层？" }, "back": { "en": "Governance and permissions, automation (uniform evaluation), and CI/CD (downtime-free deployment).", "zh": "治理与权限、自动化（统一评估）以及 CI/CD（零停机部署）。" } },
-    { "id": "modeling-objectives-c2", "front": { "en": "Two deployment types in an objective?", "zh": "建模目标中的两种部署类型是什么？" }, "back": { "en": "Batch deployment (scheduled scoring in pipelines) and live deployment (real-time requests).", "zh": "批量部署（在管道中定时打分）和实时部署（实时请求）。" } }
+    {
+      "id": "modeling-objectives-c1",
+      "front": {
+        "en": "Which three layers do Modeling Objectives add beyond a UI?",
+        "zh": "除了界面之外，Modeling Objectives 还增加了哪三个层？"
+      },
+      "back": {
+        "en": "Governance and permissions, automation (uniform evaluation), and CI/CD (downtime-free deployment).",
+        "zh": "治理与权限、自动化（统一评估）以及 CI/CD（零停机部署）。"
+      }
+    },
+    {
+      "id": "modeling-objectives-c2",
+      "front": {
+        "en": "Two deployment types in an objective?",
+        "zh": "建模目标中的两种部署类型是什么？"
+      },
+      "back": {
+        "en": "Batch deployment (scheduled scoring in pipelines) and live deployment (real-time requests).",
+        "zh": "批量部署（在管道中定时打分）和实时部署（实时请求）。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "Three teams built competing churn models and leadership wants one approved, deployed and later swappable without downtime. What should they use?", "zh": "三个团队各自构建了相互竞争的客户流失模型，管理层希望批准其中一个并部署，且日后能零停机替换。他们应该使用什么？" },
+      "q": {
+        "en": "Three teams built competing churn models and leadership wants one approved, deployed and later swappable without downtime. What should they use?",
+        "zh": "三个团队各自构建了相互竞争的客户流失模型，管理层希望批准其中一个并部署，且日后能零停机替换。他们应该使用什么？"
+      },
       "options": [
-        { "en": "A modeling objective", "zh": "一个建模目标" },
-        { "en": "Model Catalog's comparison page", "zh": "Model Catalog 的比较页面" },
-        { "en": "Three separate Model Studio experiments only", "zh": "仅使用三个独立的 Model Studio 实验" },
-        { "en": "AIP Threads with each model attached", "zh": "附上每个模型的 AIP Threads" }
+        {
+          "en": "A modeling objective",
+          "zh": "一个建模目标"
+        },
+        {
+          "en": "Model Catalog's comparison page",
+          "zh": "Model Catalog 的比较页面"
+        },
+        {
+          "en": "Three separate Model Studio experiments only",
+          "zh": "仅使用三个独立的 Model Studio 实验"
+        },
+        {
+          "en": "AIP Threads with each model attached",
+          "zh": "附上每个模型的 AIP Threads"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Objectives collect submissions, evaluate them uniformly, add review and release, and provide downtime-free deployment. Model Catalog compares LLMs only, and experiments alone lack release and deployment governance.", "zh": "建模目标收集提交、统一评估、提供审核与发布，并支持零停机部署。Model Catalog 只比较大模型，单靠实验则缺少发布和部署治理。" }
+      "why": {
+        "en": "Objectives collect submissions, evaluate them uniformly, add review and release, and provide downtime-free deployment. Model Catalog compares LLMs only, and experiments alone lack release and deployment governance.",
+        "zh": "建模目标收集提交、统一评估、提供审核与发布，并支持零停机部署。Model Catalog 只比较大模型，单靠实验则缺少发布和部署治理。"
+      }
     },
     {
-      "q": { "en": "A Workshop app needs a prediction for one object the moment a user opens it. Which deployment type fits?", "zh": "某个 Workshop 应用需要在用户打开某个对象的那一刻得到它的预测。哪种部署类型合适？" },
+      "q": {
+        "en": "A Workshop app needs a prediction for one object the moment a user opens it. Which deployment type fits?",
+        "zh": "某个 Workshop 应用需要在用户打开某个对象的那一刻得到它的预测。哪种部署类型合适？"
+      },
       "options": [
-        { "en": "A nightly batch deployment only", "zh": "仅使用每晚的批量部署" },
-        { "en": "An Apollo release channel", "zh": "一个 Apollo release channel" },
-        { "en": "A Control Panel AIP setting", "zh": "一个 Control Panel 的 AIP 设置" },
-        { "en": "A live deployment called through a function", "zh": "通过 function 调用的实时部署" }
+        {
+          "en": "A nightly batch deployment only",
+          "zh": "仅使用每晚的批量部署"
+        },
+        {
+          "en": "An Apollo release channel",
+          "zh": "一个 Apollo release channel"
+        },
+        {
+          "en": "A Control Panel AIP setting",
+          "zh": "一个 Control Panel 的 AIP 设置"
+        },
+        {
+          "en": "A live deployment called through a function",
+          "zh": "通过 function 调用的实时部署"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Live deployments serve real-time requests and can be bound to the Ontology through functions. Batch deployments score data on a schedule.", "zh": "实时部署响应实时请求，并可通过 function 绑定到 Ontology。批量部署则按计划对数据打分。" }
+      "why": {
+        "en": "Live deployments serve real-time requests and can be bound to the Ontology through functions. Batch deployments score data on a schedule.",
+        "zh": "实时部署响应实时请求，并可通过 function 绑定到 Ontology。批量部署则按计划对数据打分。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/model-integration/overview/",
   "sources": [
-    { "title": "Model connectivity and development", "url": "https://www.palantir.com/docs/foundry/model-integration/overview/" },
-    { "title": "Modeling objectives", "url": "https://www.palantir.com/docs/foundry/model-integration/objectives/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" },
-    { "title": "Platform overview: Models", "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/" }
+    {
+      "title": "Model connectivity and development",
+      "url": "https://www.palantir.com/docs/foundry/model-integration/overview/"
+    },
+    {
+      "title": "Modeling objectives",
+      "url": "https://www.palantir.com/docs/foundry/model-integration/objectives/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Platform overview: Models",
+      "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/"
+    },
+    {
+      "title": "Model integration: getting started",
+      "url": "https://www.palantir.com/docs/foundry/model-integration/getting-started/"
+    },
+    {
+      "title": "Tutorial: set up a machine learning project",
+      "url": "https://www.palantir.com/docs/foundry/model-integration/tutorial-set-up-project/"
+    },
+    {
+      "title": "Tutorial: train a model in a Jupyter notebook",
+      "url": "https://www.palantir.com/docs/foundry/model-integration/tutorial-train-jupyter-notebook/"
+    }
+  ],
+  "layer": "models",
+  "hook": {
+    "en": "Modeling Objective = the hiring committee for models",
+    "zh": "Modeling Objective = 模型的招聘委员会"
+  },
+  "remember": [
+    {
+      "en": "An objective is about a problem, not a model: many candidates compete for the same job.",
+      "zh": "建模目标围绕的是一个问题，而不是一个模型：多个候选模型竞争同一个岗位。"
+    },
+    {
+      "en": "Every submission gets the same evaluation and checks, so comparisons are fair and repeatable.",
+      "zh": "每个提交都经过相同的评估和检查，因此比较公平且可重复。"
+    },
+    {
+      "en": "Deploy from the objective (batch or live), then register it as a function for the Ontology.",
+      "zh": "从建模目标部署（批量或实时），再注册为 function 供本体使用。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Three data scientists each train a churn model in their own notebook, each scored on a different sample. The \"best\" one is whichever was presented last. It is deployed by copying a pickle file into a scheduled script, and when a better model arrives someone swaps the file on a Friday evening. Six months later, nobody can say which model produced last quarter's scores, or who approved it.",
+      "zh": "三位数据科学家各自在自己的 notebook 里训练流失模型，各自用不同的样本打分。所谓「最好」的模型，就是最后一个被展示的那个。部署方式是把一个 pickle 文件拷进定时脚本；有了更好的模型，就有人在周五晚上换掉这个文件。六个月后，没人说得清上个季度的分数是哪个模型算出来的，也不知道是谁批准的。"
+    },
+    "after": {
+      "en": "The team creates one objective, \"Customer churn in 60 days\", with a written brief. Each scientist submits candidates from Model Studio or Code Workspaces; the objective scores all of them on the same evaluation data and runs the agreed checks. The business owner reviews the results and approves one. A batch deployment scores customers nightly, and the next better model replaces it without downtime, with every release kept on record.",
+      "zh": "团队创建了一个建模目标「60 天内客户流失」，并写好说明。每位科学家从 Model Studio 或 Code Workspaces 提交候选模型；建模目标在同一份评估数据上为所有候选打分，并运行约定好的检查。业务负责人审阅结果并批准其中一个。批量部署每晚为客户打分；下一个更好的模型会无停机地替换它，每一次发布都有记录。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Set up the project around the problem",
+        "zh": "围绕问题搭建项目"
+      },
+      "body": {
+        "en": "Give each machine learning problem its own project, or a folder that acts as its root. The docs recommend the layout shown here: a `data` folder for training and inference datasets, a `models` folder for model assets, a `code` folder for training logic (model studios, workspaces, repositories), and a modeling objective at the top, here *House Price Prediction Objective*. A supervised problem needs two datasets: a labeled one for training and testing, and an unlabeled one with fresh features to score.",
+        "zh": "为每个机器学习问题单独建一个项目，或建一个充当其根目录的文件夹。文档推荐如图所示的结构：`data` 文件夹存放训练和推理数据集，`models` 文件夹存放模型资产，`code` 文件夹存放训练逻辑（model studio、workspace、代码仓库），顶层放一个建模目标，这里是 *House Price Prediction Objective*。监督学习问题需要两个数据集：一个带标签、用于训练和测试；一个不带标签、包含待打分的最新特征。"
+      },
+      "image": "foundry/model-integration/tutorial_completed_project_structure.png"
+    },
+    {
+      "title": {
+        "en": "Create the objective and write its brief",
+        "zh": "创建建模目标并写好说明"
+      },
+      "body": {
+        "en": "From the project, select **+ New > Modeling Objective**, as shown here, and name it after the problem, not after a model. Open it, select the pen icon in the header and add a summary and a Markdown description: the goal, the data, the target variable and references. This header is what other teams read first, so write it for a stakeholder who has never seen the notebook. Set who may submit, review and deploy: the objective adds a governance and permissions layer on top of the models.",
+        "zh": "在项目中选择 **+ New > Modeling Objective**（如图所示），以问题而不是某个模型来命名。打开它，点击页头的铅笔图标，添加摘要和 Markdown 格式的描述：目标、数据、目标变量和参考资料。其他团队首先读到的就是这个页头，所以要写给从没看过 notebook 的相关方。再设置谁可以提交、审核和部署：建模目标在模型之上增加了一层治理和权限。"
+      },
+      "image": "foundry/model-integration/tutorial_create_new_modeling_objective.png",
+      "tip": {
+        "en": "Write the success measure into the description now (\"recall above X on last year's holdout\"), before anyone has a favourite model.",
+        "zh": "趁还没人偏爱某个模型，现在就把成功标准写进描述（例如「在去年的留出集上召回率高于 X」）。"
+      }
+    },
+    {
+      "title": {
+        "en": "Train candidates wherever suits the builder",
+        "zh": "在最合适的地方训练候选模型"
+      },
+      "body": {
+        "en": "Candidates can come from anywhere: a model studio, a Jupyter code workspace, a code repository, imported model files, a container, or an externally hosted model registered as a model. In the Model Studio home page shown here, the tutorial selects the completed run and then the model name in the sidebar to open the produced model version. Every route ends in the same kind of asset, a model with versions and lineage back to its data and code, which is what the objective expects.",
+        "zh": "候选模型可以来自任何地方：model studio、Jupyter code workspace、代码仓库、导入的模型文件、容器，或注册为模型的外部托管模型。如图所示的 Model Studio 首页中，教程先选中已完成的运行，再点击侧边栏里的模型名称，打开产出的模型版本。所有路径最终都会得到同一种资产：一个带版本、可追溯到数据和代码血缘的模型，这正是建模目标所需要的。"
+      },
+      "image": "foundry/model-integration/tutorial_model_studio_homepage_go_to_model.png"
+    },
+    {
+      "title": {
+        "en": "Submit each candidate to the objective",
+        "zh": "把每个候选模型提交到建模目标"
+      },
+      "body": {
+        "en": "On the model page shown here, the **Modeling Objectives** panel says it plainly: submit to a modeling objective to evaluate and deploy. Select **Submit to a Modeling Objective**, pick the objective, and give a **submission name** and **submission owner**: this metadata tracks the candidate uniquely inside the objective. Note the rest of the page: **Created from** links back to the code workspace that trained the model, and **Model API** shows the inputs and outputs every consumer will rely on.",
+        "zh": "在如图所示的模型页面上，**Modeling Objectives** 面板写得很直白：提交到建模目标以进行评估和部署。选择 **Submit to a Modeling Objective**，挑选目标，并填写 **submission name** 和 **submission owner**：这些元数据用来在目标内唯一标识这个候选。再看页面其余部分：**Created from** 链接回训练该模型的 code workspace，**Model API** 显示了每个使用方都要依赖的输入和输出。"
+      },
+      "image": "foundry/model-integration/tutorial_cws_create_objective.png"
+    },
+    {
+      "title": {
+        "en": "Evaluate every submission the same way",
+        "zh": "以同样方式评估每个提交"
+      },
+      "body": {
+        "en": "Configure automatic model evaluation in the objective so each new submission is scored on the same evaluation data with the same metrics. Then configure **checks** for submissions, the conditions a candidate must meet before it is trusted, such as a minimum metric. Because the objective, not the individual scientist, runs the evaluation, a model trained in a notebook and one trained in Model Studio finally compete on equal terms. Reviewers discuss the results in the objective rather than in slide decks.",
+        "zh": "在建模目标中配置自动模型评估，让每个新提交都在同一份评估数据上、用相同的指标打分。然后为提交配置**检查（checks）**，即候选模型被信任前必须满足的条件，例如某个指标的下限。因为评估由建模目标而不是由各个科学家来运行，notebook 训练的模型和 Model Studio 训练的模型终于能在同一条件下竞争。审核人员在建模目标里讨论结果，而不是在幻灯片里。"
+      }
+    },
+    {
+      "title": {
+        "en": "Deploy for batch or live inference",
+        "zh": "部署用于批量或实时推理"
+      },
+      "body": {
+        "en": "Once a candidate is approved, deploy it from the objective. A **batch deployment** scores a dataset in a pipeline, for example every customer each night, and can be used to evaluate model performance over time. A **live deployment** serves the model as a REST endpoint for real-time requests. Because the objective is also a CI/CD layer, a better model can later replace the deployed one without downtime, and the objective keeps the history of which models were used in production.",
+        "zh": "候选模型获批后，从建模目标中部署它。**批量部署（batch deployment）**在管道中为数据集打分，例如每晚为每位客户打分，也可用于持续评估模型表现。**实时部署（live deployment）**把模型作为 REST 端点提供，响应实时请求。由于建模目标同时是一层 CI/CD，之后更好的模型可以无停机地替换已部署的模型，而建模目标会保留生产中使用过哪些模型的历史。"
+      }
+    },
+    {
+      "title": {
+        "en": "Register it for the Ontology and close the loop",
+        "zh": "注册到本体并形成闭环"
+      },
+      "body": {
+        "en": "Register a live deployment as a function, then call that model function from other functions to write business logic around the prediction, for example \"flag if churn risk is high and contract ends within 90 days\". Workshop apps and Actions can then use it. Outcomes and user decisions flow back as data, giving the modeling team a feedback loop for monitoring and for the next round of submissions. For releases across environments, package the work with DevOps and Marketplace.",
+        "zh": "把实时部署注册为 function，再在其他 function 中调用这个模型 function，围绕预测编写业务逻辑，例如「若流失风险高且合同在 90 天内到期则标记」。随后 Workshop 应用和 Action 就能使用它。实际结果和用户决策会作为数据回流，为建模团队提供用于监控和下一轮提交的反馈闭环。若要跨环境发布，可借助 DevOps 和 Marketplace 打包。"
+      },
+      "tip": {
+        "en": "Keep business rules in the wrapping function, not inside the model, so policy changes do not need retraining.",
+        "zh": "把业务规则放在外层 function 里而不是模型内部，这样政策变化不需要重新训练。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "model-studio",
+        "modeling-objectives",
+        "functions",
+        "workshop"
+      ],
+      "label": {
+        "en": "From candidate to decision screen",
+        "zh": "从候选模型到决策界面"
+      },
+      "why": {
+        "en": "Model Studio trains a candidate, the objective evaluates and deploys it, a function wraps the live deployment, and Workshop shows the prediction where people act.",
+        "zh": "Model Studio 训练候选模型，建模目标评估并部署它，function 包装实时部署，Workshop 在人们做决定的地方展示预测。"
+      }
+    },
+    {
+      "apps": [
+        "code-workspaces",
+        "modeling-objectives",
+        "pipeline-builder"
+      ],
+      "label": {
+        "en": "Notebook to nightly scoring",
+        "zh": "从 notebook 到每晚打分"
+      },
+      "why": {
+        "en": "A data scientist publishes a model from Jupyter, submits it, and once approved the model scores fresh data in batch, also usable as a trained model node in Pipeline Builder.",
+        "zh": "数据科学家从 Jupyter 发布模型并提交；获批后模型对新数据批量打分，也可以作为 Pipeline Builder 中的已训练模型节点使用。"
+      }
+    },
+    {
+      "apps": [
+        "modeling-objectives",
+        "foundry-devops",
+        "marketplace"
+      ],
+      "label": {
+        "en": "Ship models across environments",
+        "zh": "跨环境交付模型"
+      },
+      "why": {
+        "en": "Package the objective's models and deployments with DevOps so the same governed setup can be installed elsewhere through Marketplace.",
+        "zh": "用 DevOps 打包建模目标中的模型和部署，使同一套受治理的配置可以通过 Marketplace 安装到其他环境。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A model will drive real decisions and needs comparison, approval and safe upgrades",
+        "zh": "模型将驱动真实决策，需要比较、审批和安全升级"
+      },
+      "then": "modeling-objectives",
+      "why": {
+        "en": "Uniform evaluation, checks, permissions and downtime-free deployments in one place.",
+        "zh": "在一个地方提供统一评估、检查、权限和零停机部署。"
+      }
+    },
+    {
+      "if": {
+        "en": "You just need to train a first model quickly without code",
+        "zh": "只想不写代码、快速训练出第一个模型"
+      },
+      "then": "model-studio",
+      "why": {
+        "en": "Train there first; submit the result to an objective once it is worth governing.",
+        "zh": "先在那里训练；等结果值得治理时再提交到建模目标。"
+      }
+    },
+    {
+      "if": {
+        "en": "You are choosing or comparing Palantir-provided LLMs",
+        "zh": "你在挑选或比较 Palantir 提供的大模型"
+      },
+      "then": "model-catalog",
+      "why": {
+        "en": "Model Catalog covers LLMs only and points custom ML models back here.",
+        "zh": "Model Catalog 只涵盖大模型，并把自定义机器学习模型指回这里。"
+      }
+    },
+    {
+      "if": {
+        "en": "You are testing prompts, LLM functions or agents over many cases",
+        "zh": "你在大量用例上测试提示词、大模型 function 或智能体"
+      },
+      "then": "aip-evals",
+      "why": {
+        "en": "AIP Evals is built for LLM-backed logic; objectives are built for model assets and their deployments.",
+        "zh": "AIP Evals 为基于大模型的逻辑而设计；建模目标为模型资产及其部署而设计。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "The objective describes the problem, data, target and success measure in its header, and names an owner.",
+      "zh": "建模目标的页头写明了问题、数据、目标变量和成功标准，并指定了负责人。"
+    },
+    {
+      "en": "Automatic evaluation runs on a fixed evaluation dataset, and checks encode the agreed minimum before any release.",
+      "zh": "自动评估基于固定的评估数据集运行，检查条件在任何发布前就编码了约定的最低标准。"
+    },
+    {
+      "en": "Permissions separate who can submit from who can approve and deploy.",
+      "zh": "权限把「谁能提交」与「谁能审批和部署」分开。"
+    },
+    {
+      "en": "Batch deployments are scheduled and monitored; live deployments have a known consumer list through the registered function.",
+      "zh": "批量部署有调度并受监控；实时部署通过已注册的 function 掌握清楚的使用方列表。"
+    },
+    {
+      "en": "Predictions and outcomes are written back as data so model performance can be tracked and the next candidate trained on it.",
+      "zh": "预测和实际结果都作为数据写回，便于跟踪模型表现，并用于训练下一个候选模型。"
+    }
   ]
 }

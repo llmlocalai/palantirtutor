@@ -3,7 +3,8 @@
 // a worked scenario, the two-host audio lesson, flashcards, knowledge checks and a matching game.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { Check, Lesson, LessonMeta } from '@/lib/types';
+import type { Bi, Check, Lesson, LessonMeta } from '@/lib/types';
+import { shot } from '@/lib/media';
 import { useGame } from '@/lib/store';
 import { useHydrated } from '@/lib/useHydrated';
 import { T, useLang, pick } from '@/lib/i18n';
@@ -26,7 +27,10 @@ const TABS: { id: Tab; ico: string; label: { en: string; zh: string } }[] = [
   { id: 'match', ico: '🧩', label: { en: 'Match game', zh: '配对游戏' } },
 ];
 
-export default function LessonClient({ lesson, names, all }: { lesson: Lesson; names: Record<string, string>; all: LessonMeta[] }) {
+export interface TrackInfo { base: string; icon: string; name: Bi; unit: Bi; nextHref: string; nextLabel: Bi }
+export const TRACK_101: TrackInfo = { base: '/101/', icon: '🧱', name: { en: 'Palantir 101', zh: 'Palantir 入门 101' }, unit: { en: 'Lesson', zh: '第' }, nextHref: '/playbook/', nextLabel: { en: "Continue to the Builder's Playbook", zh: '继续学习构建者手册' } };
+
+export default function LessonClient({ lesson, names, all, track = TRACK_101 }: { lesson: Lesson; names: Record<string, string>; all: LessonMeta[]; track?: TrackInfo }) {
   const h = useHydrated();
   const lang = useLang();
   const s = useGame();
@@ -47,8 +51,8 @@ export default function LessonClient({ lesson, names, all }: { lesson: Lesson; n
       <header className="world" style={{ minHeight: 0, marginBottom: 16 }}>
         <div className="w-orb" />
         <div className="row tiny">
-          <Link href="/101/" className="chip dchip">🧱 <T v={{ en: 'Palantir 101', zh: 'Palantir 入门 101' }} /></Link>
-          <span className="chip"><T v={{ en: `Lesson ${lesson.order} of ${all.length}`, zh: `第 ${lesson.order} 课，共 ${all.length} 课` }} /></span>
+          <Link href={track.base} className="chip dchip">{track.icon} <T v={track.name} /></Link>
+          <span className="chip"><T v={{ en: `${track.unit.en} ${lesson.order} of ${all.length}`, zh: `第 ${lesson.order} 章，共 ${all.length} 章` }} /></span>
           <span className="chip">⏱ {lesson.minutes} min</span>
           <span className="chip">{lesson.sections.length} <T v={{ en: 'sections', zh: '个小节' }} /></span>
         </div>
@@ -76,6 +80,10 @@ export default function LessonClient({ lesson, names, all }: { lesson: Lesson; n
                     {done && <span className="chip ok">✓ <T v={{ en: 'Read', zh: '已读' }} /></span>}
                   </div>
                   <BiRich v={sec.body} />
+                  {sec.image && <figure className="shot sec-fig">
+                    <a href={shot(sec.image)} target="_blank" rel="noreferrer"><img src={shot(sec.image)} alt={sec.caption ? pick(sec.caption, lang) : ''} loading="lazy" /></a>
+                    {sec.caption && <figcaption className="tiny muted"><T v={sec.caption} /></figcaption>}
+                  </figure>}
                   {!done && <button className="btn sm" onClick={() => s.readSection(lesson.id, sec.id)}>✓ <T v={{ en: 'Got it (+10 XP)', zh: '已掌握（+10 经验）' }} /></button>}
                 </section>
               );
@@ -127,8 +135,8 @@ export default function LessonClient({ lesson, names, all }: { lesson: Lesson; n
           {tab === 'match' && <div className="card pad-lg"><MatchGame pairs={lesson.match} onFinish={(sc) => s.setLesson(lesson.id, { match: Math.max(sc, prog?.match ?? 0) })} /></div>}
 
           <div className="row between" style={{ marginTop: 6 }}>
-            {prev ? <Link className="btn" href={`/101/${prev.id}/`}>← <T v={prev.title} /></Link> : <span />}
-            {next ? <Link className="btn primary" href={`/101/${next.id}/`}><T v={next.title} /> →</Link> : <Link className="btn primary" href="/apps/"><T v={{ en: 'Continue to the app atlas', zh: '继续浏览应用图鉴' }} /> →</Link>}
+            {prev ? <Link className="btn" href={`${track.base}${prev.id}/`}>← <T v={prev.title} /></Link> : <span />}
+            {next ? <Link className="btn primary" href={`${track.base}${next.id}/`}><T v={next.title} /> →</Link> : <Link className="btn primary" href={track.nextHref}><T v={track.nextLabel} /> →</Link>}
           </div>
         </div>
 

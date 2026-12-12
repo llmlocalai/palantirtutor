@@ -5,10 +5,15 @@
   "category": "aip",
   "status": "ga",
   "level": 2,
-  "audience": ["app-builder", "analyst", "developer", "business"],
+  "audience": [
+    "app-builder",
+    "analyst",
+    "developer",
+    "business"
+  ],
   "tagline": {
-    "en": "Build AIP Chatbots: interactive assistants grounded in your Ontology, documents and functions, with tools to read and write data, deployable in Workshop, AIP Threads, OSDK apps and APIs.",
-    "zh": "构建 AIP Chatbot：基于你的 Ontology、文档和函数的交互式助手，配有读写数据的工具，可部署到 Workshop、AIP Threads、OSDK 应用和 API 中。"
+    "en": "Build AIP Chatbots (formerly AIP Agents): conversational assistants you brief with instructions, ground in your Ontology and documents, equip with tools, and drop into Workshop, AIP Threads, AIP Assist or your own apps.",
+    "zh": "构建 AIP Chatbot（原名 AIP Agent）：一种对话式助手。你用指令给它交代任务，用 Ontology 和文档为它提供依据，为它配备工具，再把它放进 Workshop、AIP Threads、AIP Assist 或你自己的应用中。"
   },
   "analogy": {
     "en": "Chatbot Studio is like hiring and briefing a new front-desk specialist. You give them a job description (instructions), a binder of reference material (retrieval context from objects and documents), a set of keys to specific rooms (tools such as actions and object queries), and a desk in the right office (a Workshop widget or AIP Threads). They can only open doors their badge allows. The analogy stops working at memory and judgement: the chatbot only knows what you hand it in each session, and it should still escalate important decisions to people.",
@@ -19,17 +24,38 @@
     "zh": "**AIP Chatbot Studio** 用于构建 **AIP Chatbot**：配备企业专属信息和工具的交互式 LLM 助手。**名称说明：** 该应用以前叫 **AIP Agent Studio**，AIP Chatbot 以前叫 **AIP Agents**，所以较早的课程、笔记和截图里用的是旧名字。\n\n一个聊天助手由四部分组成：\n- **指令**：设定它的角色和规则。\n- **检索上下文**：让回答以 Ontology 对象、文档或函数输出为依据，并附带引用。\n- **工具**：用于执行操作，包括 *Actions*（Ontology 编辑）、*Object query*（对象查询）、*Function*（函数，包括 AIP Logic）、*Update application variable*（更新应用变量）、*Command*（代表用户在 Palantir 应用中触发操作）以及 *Request clarification*（暂停并请用户补充信息）。\n- **应用变量**：保存状态并映射到 Workshop 变量，让聊天助手能看到用户在屏幕上选中的内容。\n\n聊天助手可以在内部部署到 AIP Threads、Workshop 和 AIP Assist，也可以通过 Ontology SDK 和平台 API 对外提供。它们还可以**发布为函数**，用于自动化工作流。构建者通常是应用开发者和分析师；最终用户则是任何需要在应用中获取答案或完成任务的人。"
   },
   "how": {
-    "en": "A typical path from idea to deployed chatbot:\n\n1. **Create a chatbot** in AIP Chatbot Studio and choose a model.\n2. **Write instructions**: the role, tone, what it must never do, and when to ask for clarification.\n3. **Add retrieval context**: an object set (for example video transcripts filtered by an application variable), documents, or a function output. The chatbot cites what it used.\n4. **Add tools** one at a time, each with a clear description, for example an *Object query* on open work orders or an *Action* to create a maintenance request. Tools run with the end user's permissions. Choose **prompted tool calling** (sequential, works with all models) or **native tool calling** (parallel and faster, supported on a subset of models).\n5. **Map application variables** to Workshop variables so the chatbot knows the selected object.\n6. **Test** in the studio, then evaluate it as a function with AIP Evals.\n7. **Deploy** where people work: the AIP Chatbot widget in Workshop, AIP Threads, AIP Assist, OSDK applications, or platform APIs (create sessions, send streaming or blocking messages, retrieve history). Publish as a function so Automate can call it.\n\nPalantir describes a maturity ladder: **ad hoc** analysis in Threads, a **task-specific** reusable chatbot, an **agentic application** embedded in Workshop or OSDK, and finally an **automated** chatbot run as a function.",
-    "zh": "从想法到部署一个聊天助手的典型路径：\n\n1. **创建聊天助手**：在 AIP Chatbot Studio 中新建，并选择模型。\n2. **编写指令**：角色、语气、绝对不能做的事，以及何时应请用户澄清。\n3. **添加检索上下文**：一个对象集（例如按应用变量筛选的视频文字稿）、文档或函数输出。聊天助手会引用它所用的内容。\n4. **逐个添加工具**，并为每个工具写清楚说明，例如针对未完成工单的 *Object query*，或用于创建维修申请的 *Action*。工具以最终用户的权限运行。可选择**提示式工具调用**（顺序执行，适用于所有模型）或**原生工具调用**（并行执行、性能更好，仅部分模型支持）。\n5. **映射应用变量**到 Workshop 变量，让聊天助手知道当前选中的对象。\n6. **测试**：先在工作室里测试，再作为函数用 AIP Evals 进行评估。\n7. **部署**到人们工作的地方：Workshop 中的 AIP Chatbot 组件、AIP Threads、AIP Assist、OSDK 应用，或平台 API（创建会话、发送流式或阻塞式消息、获取历史记录）。发布为函数后，Automate 就可以调用它。\n\nPalantir 描述了一个成熟度阶梯：在 Threads 中做**临时**分析，构建可复用的**特定任务**聊天助手，嵌入 Workshop 或 OSDK 的**智能体应用**，最后是作为函数运行的**自动化**聊天助手。"
+    "en": "**Everything becomes one system prompt.** A chatbot is a model plus what you tell it. Instructions, tool descriptions and variable descriptions are compiled into the raw system prompt, so the LLM knows only what you wrote there and what you inject at run time. That is why vague tool descriptions produce vague behaviour.\n\n**Retrieval context answers \"what should it know right now?\"** For every user message, the chatbot fetches relevant content from the configured sources (Ontology objects, documents, or function output), often by semantic search over vector embeddings, and sends it to the LLM with the message. It is simple, fast and recommended for most chatbots.\n\n**Tools answer \"what may it do?\"** Actions (Ontology edits), Object query, Function (including AIP Logic), Update application variable, Command (trigger operations in Palantir applications for the user) and Request clarification. Tools run in prompted mode (sequential, all models) or native mode (parallel, a subset of models).\n\n**Application state connects it to a screen.** String and object set variables can feed context and tools, be referenced in the prompt with /, and be updated by tool outputs, by citations, or by the LLM itself. In Workshop each one maps to a Workshop variable.\n\n**Limits and packaging.** The context window holds the system prompt, history and injected context; exceeding it forces a new session. A chatbot can be published as a **Function**, which is how it gets evaluated in AIP Evals, run by Automate or called from code.",
+    "zh": "**一切最终都汇成一个系统提示词。** 聊天助手就是「模型 + 你告诉它的东西」。指令、工具描述和变量描述会被编译进原始系统提示词，所以大模型只知道你写在那里的内容和运行时注入的内容。这就是为什么含糊的工具描述会带来含糊的行为。\n\n**检索上下文回答「它此刻应该知道什么」。** 对每条用户消息，聊天助手都会从配置好的来源（Ontology 对象、文档或函数输出）中取回相关内容，通常借助基于向量嵌入的语义搜索，再连同消息一起发给大模型。这种方式简单、快速，适合大多数聊天助手。\n\n**工具回答「它可以做什么」。** 包括 Actions（修改 Ontology）、Object query、Function（包括 AIP Logic）、Update application variable、Command（代表用户触发 Palantir 应用中的操作）和 Request clarification。工具可以在提示式模式（顺序调用，所有模型可用）或原生模式（并行调用，部分模型支持）下运行。\n\n**应用状态把它和界面连在一起。** 字符串和对象集变量可以为上下文和工具提供输入，可以在提示词中用 / 引用，也可以被工具输出、引用（citation）或大模型自身更新。在 Workshop 中，每个变量都映射到一个 Workshop 变量。\n\n**限制与封装。** 上下文窗口要容纳系统提示词、对话历史和注入的上下文；超出后必须新开会话。聊天助手可以发布为 **Function**，这样才能在 AIP Evals 中评估、由 Automate 运行或在代码中调用。"
   },
   "features": [
-    { "en": "Retrieval context from Ontology objects, documents and function outputs, with citations", "zh": "来自 Ontology 对象、文档和函数输出的检索上下文，并附带引用" },
-    { "en": "Tool types: Actions, Object query, Function, Update application variable, Command, Request clarification", "zh": "工具类型：Actions、Object query、Function、Update application variable、Command、Request clarification" },
-    { "en": "Prompted tool calling for all models, or native parallel tool calling on supported models", "zh": "提示式工具调用适用于所有模型，原生并行工具调用适用于支持的模型" },
-    { "en": "Application variables mapped to Workshop variables for screen-aware assistants", "zh": "应用变量映射到 Workshop 变量，打造能感知屏幕内容的助手" },
-    { "en": "Deploy to Workshop, AIP Threads, AIP Assist, OSDK apps and platform APIs", "zh": "可部署到 Workshop、AIP Threads、AIP Assist、OSDK 应用和平台 API" },
-    { "en": "Publish a chatbot as a function for Automate and evaluate it with AIP Evals", "zh": "可将聊天助手发布为函数供 Automate 调用，并用 AIP Evals 评估" },
-    { "en": "Session logging and Marketplace packaging for sharing chatbots", "zh": "支持会话日志记录，并可通过 Marketplace 打包分享聊天助手" }
+    {
+      "en": "Retrieval context from Ontology objects, documents and function outputs, with citations",
+      "zh": "来自 Ontology 对象、文档和函数输出的检索上下文，并附带引用"
+    },
+    {
+      "en": "Tool types: Actions, Object query, Function, Update application variable, Command, Request clarification",
+      "zh": "工具类型：Actions、Object query、Function、Update application variable、Command、Request clarification"
+    },
+    {
+      "en": "Prompted tool calling for all models, or native parallel tool calling on supported models",
+      "zh": "提示式工具调用适用于所有模型，原生并行工具调用适用于支持的模型"
+    },
+    {
+      "en": "Application variables mapped to Workshop variables for screen-aware assistants",
+      "zh": "应用变量映射到 Workshop 变量，打造能感知屏幕内容的助手"
+    },
+    {
+      "en": "Deploy to Workshop, AIP Threads, AIP Assist, OSDK apps and platform APIs",
+      "zh": "可部署到 Workshop、AIP Threads、AIP Assist、OSDK 应用和平台 API"
+    },
+    {
+      "en": "Publish a chatbot as a function for Automate and evaluate it with AIP Evals",
+      "zh": "可将聊天助手发布为函数供 Automate 调用，并用 AIP Evals 评估"
+    },
+    {
+      "en": "Session logging and Marketplace packaging for sharing chatbots",
+      "zh": "支持会话日志记录，并可通过 Marketplace 打包分享聊天助手"
+    }
   ],
   "useWhen": {
     "en": "Choose Chatbot Studio when users need a conversational assistant inside their workflow that answers from your governed data and documents, and can take well-defined actions such as creating a ticket or updating a status, with a person in the conversation.",
@@ -40,12 +66,48 @@
     "zh": "对 PDF 的快速一次性提问，用无需配置的 AIP Threads（aip-threads）即可。对按对象运行的确定性、非对话式步骤，用 AIP Logic（aip-logic）。对于有会话、事件和状态机的长时间、多参与者智能体工作，请看较新的 Agent Stack：Agent Builder（agent-builder）或 Agent SDK（agent-sdk）。对跨 Ontology 的探索式分析，用 AIP Analyst（aip-analyst）。"
   },
   "related": [
-    { "id": "workshop", "why": { "en": "The AIP Chatbot widget embeds a chatbot next to the data users are viewing.", "zh": "AIP Chatbot 组件把聊天助手嵌入到用户正在查看的数据旁边。" } },
-    { "id": "aip-threads", "why": { "en": "A no-setup place for users to chat with published chatbots.", "zh": "用户无需配置即可与已发布聊天助手对话的地方。" } },
-    { "id": "aip-logic", "why": { "en": "Logic functions can be chatbot tools; chatbots can be published as functions too.", "zh": "Logic 函数可以作为聊天助手的工具；聊天助手也可以发布为函数。" } },
-    { "id": "action-types", "why": { "en": "Action tools let a chatbot make governed Ontology edits.", "zh": "动作工具让聊天助手进行受治理的 Ontology 编辑。" } },
-    { "id": "agent-builder", "why": { "en": "The newer Agent Stack builder for session-based, event-driven agents.", "zh": "较新的 Agent Stack 构建器，用于基于会话、事件驱动的智能体。" } },
-    { "id": "aip-evals", "why": { "en": "Tests chatbot functions before and after changes.", "zh": "在变更前后测试聊天助手函数。" } }
+    {
+      "id": "workshop",
+      "why": {
+        "en": "The AIP Chatbot widget embeds a chatbot next to the data users are viewing.",
+        "zh": "AIP Chatbot 组件把聊天助手嵌入到用户正在查看的数据旁边。"
+      }
+    },
+    {
+      "id": "aip-threads",
+      "why": {
+        "en": "A no-setup place for users to chat with published chatbots.",
+        "zh": "用户无需配置即可与已发布聊天助手对话的地方。"
+      }
+    },
+    {
+      "id": "aip-logic",
+      "why": {
+        "en": "Logic functions can be chatbot tools; chatbots can be published as functions too.",
+        "zh": "Logic 函数可以作为聊天助手的工具；聊天助手也可以发布为函数。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "Action tools let a chatbot make governed Ontology edits.",
+        "zh": "动作工具让聊天助手进行受治理的 Ontology 编辑。"
+      }
+    },
+    {
+      "id": "agent-builder",
+      "why": {
+        "en": "The newer Agent Stack builder for session-based, event-driven agents.",
+        "zh": "较新的 Agent Stack 构建器，用于基于会话、事件驱动的智能体。"
+      }
+    },
+    {
+      "id": "aip-evals",
+      "why": {
+        "en": "Tests chatbot functions before and after changes.",
+        "zh": "在变更前后测试聊天助手函数。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -58,7 +120,10 @@
     }
   },
   "example": {
-    "title": { "en": "A maintenance copilot for Brightwater Utilities", "zh": "Brightwater Utilities 的维修助手" },
+    "title": {
+      "en": "A maintenance copilot for Brightwater Utilities",
+      "zh": "Brightwater Utilities 的维修助手"
+    },
     "story": {
       "en": "Brightwater Utilities runs a water network with thousands of pumps. Field supervisors used a Workshop app to view each pump, but answering 'why does this pump keep tripping?' meant digging through manuals and past work orders. The team built an AIP Chatbot with the pump manuals as document context, an *Object query* tool over past work orders, and an *Action* tool to draft a new work order. An application variable passes the pump selected in Workshop.\n\nNow a supervisor selects Pump 114 and asks what has been tried before. The chatbot cites three past work orders and a manual page, then offers to draft a work order, which the supervisor reviews and submits. Because tools run with the supervisor's permissions, contractors using the same app never see restricted asset data.",
       "zh": "Brightwater Utilities 运营着一个拥有数千台水泵的供水网络。现场主管用一个 Workshop 应用查看每台水泵，但要回答“这台泵为什么总跳闸？”，就得翻阅手册和历史工单。团队构建了一个 AIP Chatbot：把水泵手册作为文档上下文，加上一个针对历史工单的 *Object query* 工具，以及一个用于起草新工单的 *Action* 工具。一个应用变量把 Workshop 中选中的水泵传给它。\n\n现在，主管选中 114 号泵，问以前都试过哪些办法。聊天助手引用了三张历史工单和手册中的一页，然后提议起草一张工单，由主管审核后提交。由于工具以主管本人的权限运行，使用同一应用的外包人员永远看不到受限的资产数据。"
@@ -69,76 +134,562 @@
     "zh": "Chatbot Studio 是 AIP“LLM 加 Ontology”理念以对话形式落地的地方。检索上下文为回答提供依据，工具对应 Ontology 的动作和函数，而与平台其他部分相同的安全模型把 LLM 限制在完成任务所必需的范围内。"
   },
   "pitfalls": [
-    { "en": "Searching for 'AIP Agent Studio' in new docs and finding nothing. It is now AIP Chatbot Studio, and AIP Agents are now AIP Chatbots.", "zh": "在新文档中搜索“AIP Agent Studio”却找不到。它现在叫 AIP Chatbot Studio，AIP Agents 现在叫 AIP Chatbots。" },
-    { "en": "Confusing AIP Chatbots with Agent Stack agents. Chatbots are built in Chatbot Studio; Agent Stack agents are built in Agent Builder or the Agent SDK and monitored in Agent Manager.", "zh": "把 AIP Chatbot 与 Agent Stack 智能体混为一谈。聊天助手在 Chatbot Studio 中构建；Agent Stack 智能体在 Agent Builder 或 Agent SDK 中构建，并在 Agent Manager 中监控。" },
-    { "en": "Adding many vaguely described tools. The LLM picks tools from their descriptions; fewer, clearly described tools give more reliable behaviour.", "zh": "添加大量描述含糊的工具。LLM 根据工具说明来选择工具；工具少而描述清晰，行为才更可靠。" },
-    { "en": "Shipping without tests. Publish the chatbot as a function and build an AIP Evals suite before widening access or changing models.", "zh": "未经测试就上线。在扩大访问范围或更换模型之前，先把聊天助手发布为函数并建立 AIP Evals 测试套件。" }
+    {
+      "en": "Searching for 'AIP Agent Studio' in new docs and finding nothing. It is now AIP Chatbot Studio, and AIP Agents are now AIP Chatbots.",
+      "zh": "在新文档中搜索“AIP Agent Studio”却找不到。它现在叫 AIP Chatbot Studio，AIP Agents 现在叫 AIP Chatbots。"
+    },
+    {
+      "en": "Confusing AIP Chatbots with Agent Stack agents. Chatbots are built in Chatbot Studio; Agent Stack agents are built in Agent Builder or the Agent SDK and monitored in Agent Manager.",
+      "zh": "把 AIP Chatbot 与 Agent Stack 智能体混为一谈。聊天助手在 Chatbot Studio 中构建；Agent Stack 智能体在 Agent Builder 或 Agent SDK 中构建，并在 Agent Manager 中监控。"
+    },
+    {
+      "en": "Adding many vaguely described tools. The LLM picks tools from their descriptions; fewer, clearly described tools give more reliable behaviour.",
+      "zh": "添加大量描述含糊的工具。LLM 根据工具说明来选择工具；工具少而描述清晰，行为才更可靠。"
+    },
+    {
+      "en": "Shipping without tests. Publish the chatbot as a function and build an AIP Evals suite before widening access or changing models.",
+      "zh": "未经测试就上线。在扩大访问范围或更换模型之前，先把聊天助手发布为函数并建立 AIP Evals 测试套件。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Anatomy of an AIP Chatbot", "zh": "AIP Chatbot 的构成" },
-    "caption": { "en": "Instructions, context and tools meet in the chatbot, which is deployed where users work.", "zh": "指令、上下文和工具汇聚到聊天助手中，再部署到用户工作的地方。" },
+    "title": {
+      "en": "Anatomy of an AIP Chatbot",
+      "zh": "AIP Chatbot 的构成"
+    },
+    "caption": {
+      "en": "Instructions, context and tools meet in the chatbot, which is deployed where users work.",
+      "zh": "指令、上下文和工具汇聚到聊天助手中，再部署到用户工作的地方。"
+    },
     "nodes": [
-      { "id": "ctx", "label": { "en": "Context: objects and docs", "zh": "检索上下文（对象、文档）" }, "x": 160, "y": 150, "kind": "data", "app": "ontology" },
-      { "id": "tools", "label": { "en": "Tools: actions, queries", "zh": "工具：动作、查询、函数" }, "x": 160, "y": 450, "kind": "app", "app": "action-types" },
-      { "id": "bot", "label": { "en": "AIP Chatbot", "zh": "AIP Chatbot" }, "x": 440, "y": 300, "kind": "ai", "app": "agent-studio" },
-      { "id": "ws", "label": { "en": "Workshop widget", "zh": "Workshop 组件" }, "x": 740, "y": 150, "kind": "app", "app": "workshop" },
-      { "id": "threads", "label": { "en": "AIP Threads", "zh": "AIP Threads" }, "x": 740, "y": 300, "kind": "app", "app": "aip-threads" },
-      { "id": "api", "label": { "en": "OSDK / APIs / as function", "zh": "OSDK / API / 作为函数" }, "x": 740, "y": 450, "kind": "external", "app": "ontology-sdk" }
+      {
+        "id": "ctx",
+        "label": {
+          "en": "Context: objects and docs",
+          "zh": "检索上下文（对象、文档）"
+        },
+        "x": 160,
+        "y": 150,
+        "kind": "data",
+        "app": "ontology"
+      },
+      {
+        "id": "tools",
+        "label": {
+          "en": "Tools: actions, queries",
+          "zh": "工具：动作、查询、函数"
+        },
+        "x": 160,
+        "y": 450,
+        "kind": "app",
+        "app": "action-types"
+      },
+      {
+        "id": "bot",
+        "label": {
+          "en": "AIP Chatbot",
+          "zh": "AIP Chatbot"
+        },
+        "x": 440,
+        "y": 300,
+        "kind": "ai",
+        "app": "agent-studio"
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop widget",
+          "zh": "Workshop 组件"
+        },
+        "x": 740,
+        "y": 150,
+        "kind": "app",
+        "app": "workshop"
+      },
+      {
+        "id": "threads",
+        "label": {
+          "en": "AIP Threads",
+          "zh": "AIP Threads"
+        },
+        "x": 740,
+        "y": 300,
+        "kind": "app",
+        "app": "aip-threads"
+      },
+      {
+        "id": "api",
+        "label": {
+          "en": "OSDK / APIs / as function",
+          "zh": "OSDK / API / 作为函数"
+        },
+        "x": 740,
+        "y": 450,
+        "kind": "external",
+        "app": "ontology-sdk"
+      }
     ],
     "edges": [
-      { "from": "ctx", "to": "bot", "label": { "en": "grounds", "zh": "提供依据" } },
-      { "from": "tools", "to": "bot", "label": { "en": "acts via", "zh": "执行操作" } },
-      { "from": "bot", "to": "ws" },
-      { "from": "bot", "to": "threads" },
-      { "from": "bot", "to": "api" }
+      {
+        "from": "ctx",
+        "to": "bot",
+        "label": {
+          "en": "grounds",
+          "zh": "提供依据"
+        }
+      },
+      {
+        "from": "tools",
+        "to": "bot",
+        "label": {
+          "en": "acts via",
+          "zh": "执行操作"
+        }
+      },
+      {
+        "from": "bot",
+        "to": "ws"
+      },
+      {
+        "from": "bot",
+        "to": "threads"
+      },
+      {
+        "from": "bot",
+        "to": "api"
+      }
     ],
     "steps": [
-      { "nodes": ["ctx"], "text": { "en": "Retrieval context grounds answers in Ontology objects and documents, with citations.", "zh": "检索上下文让回答以 Ontology 对象和文档为依据，并附带引用。" } },
-      { "nodes": ["tools"], "text": { "en": "Tools let the chatbot query objects, call functions or apply actions with the user's permissions.", "zh": "工具让聊天助手以用户的权限查询对象、调用函数或执行动作。" } },
-      { "nodes": ["bot"], "text": { "en": "The chatbot combines instructions, context and tools with the chosen model.", "zh": "聊天助手把指令、上下文和工具与所选模型结合起来。" } },
-      { "nodes": ["ws", "threads", "api"], "text": { "en": "It is deployed in Workshop, AIP Threads, OSDK apps, APIs, or as a function for Automate.", "zh": "它被部署到 Workshop、AIP Threads、OSDK 应用、API 中，或作为函数供 Automate 调用。" } }
+      {
+        "nodes": [
+          "ctx"
+        ],
+        "text": {
+          "en": "Retrieval context grounds answers in Ontology objects and documents, with citations.",
+          "zh": "检索上下文让回答以 Ontology 对象和文档为依据，并附带引用。"
+        }
+      },
+      {
+        "nodes": [
+          "tools"
+        ],
+        "text": {
+          "en": "Tools let the chatbot query objects, call functions or apply actions with the user's permissions.",
+          "zh": "工具让聊天助手以用户的权限查询对象、调用函数或执行动作。"
+        }
+      },
+      {
+        "nodes": [
+          "bot"
+        ],
+        "text": {
+          "en": "The chatbot combines instructions, context and tools with the chosen model.",
+          "zh": "聊天助手把指令、上下文和工具与所选模型结合起来。"
+        }
+      },
+      {
+        "nodes": [
+          "ws",
+          "threads",
+          "api"
+        ],
+        "text": {
+          "en": "It is deployed in Workshop, AIP Threads, OSDK apps, APIs, or as a function for Automate.",
+          "zh": "它被部署到 Workshop、AIP Threads、OSDK 应用、API 中，或作为函数供 Automate 调用。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/chatbot-studio/agent-studio-edit-view.png", "caption": { "en": "Editing an AIP Chatbot in Chatbot Studio.", "zh": "在 Chatbot Studio 中编辑 AIP Chatbot。" } },
-    { "src": "foundry/chatbot-studio/workshop-agent.png", "caption": { "en": "The same chatbot deployed in a Workshop application.", "zh": "同一个聊天助手部署在 Workshop 应用中。" } },
-    { "src": "foundry/chatbot-studio/system-prompt.png", "caption": { "en": "The Chatbot Studio edit view with the system prompt highlighted, where you define the agent's role and instructions.", "zh": "Chatbot Studio 编辑视图中突出显示的系统提示词，用于定义智能体的角色和指令。" } },
-    { "src": "foundry/chatbot-studio/application-variable-in-prompt.png", "caption": { "en": "An application variable referenced inside a prompt, letting the agent use live state passed in from its host app.", "zh": "在提示词中引用应用变量，使智能体能使用宿主应用传入的实时状态。" } },
-    { "src": "foundry/chatbot-studio/usage-tab.png", "caption": { "en": "The usage tab, used to track conversations and user feedback after an agent has been published.", "zh": "使用情况标签页，用于在智能体发布后跟踪对话和用户反馈。" } }
+    {
+      "src": "foundry/chatbot-studio/system-prompt.png",
+      "caption": {
+        "en": "The Chatbot configuration panel with the Instructions field highlighted, where you write the chatbot's role and rules.",
+        "zh": "Chatbot configuration 面板，高亮的 Instructions 字段用于编写聊天助手的角色和规则。"
+      }
+    },
+    {
+      "src": "foundry/chatbot-studio/agent-studio-edit-view.png",
+      "caption": {
+        "en": "A chatbot whose retrieval context is a filtered object set of video transcripts, answering questions about a central bank press conference.",
+        "zh": "一个以视频转录对象集（经过筛选）作为检索上下文的聊天助手，正在回答有关央行新闻发布会的问题。"
+      }
+    },
+    {
+      "src": "foundry/chatbot-studio/application-variable-in-prompt.png",
+      "caption": {
+        "en": "An application variable inserted into the instructions with /, so the prompt carries live state from the host app.",
+        "zh": "用 / 插入指令中的应用变量，让提示词携带宿主应用的实时状态。"
+      }
+    },
+    {
+      "src": "foundry/chatbot-studio/workshop-agent.png",
+      "caption": {
+        "en": "The same chatbot deployed through the AIP Chatbot widget in a Workshop application, next to the selected video.",
+        "zh": "同一个聊天助手通过 AIP Chatbot widget 部署在 Workshop 应用中，旁边就是被选中的视频。"
+      }
+    },
+    {
+      "src": "foundry/chatbot-studio/usage-tab.png",
+      "caption": {
+        "en": "The Usage panel, showing where the published chatbot is used and the toggle to make it available in AIP Assist.",
+        "zh": "Usage 面板，显示已发布的聊天助手在哪些地方被使用，以及让它出现在 AIP Assist 中的开关。"
+      }
+    }
   ],
   "cards": [
-    { "id": "agent-studio-c1", "front": { "en": "Former names of AIP Chatbot Studio and AIP Chatbots?", "zh": "AIP Chatbot Studio 和 AIP Chatbot 的旧名称？" }, "back": { "en": "AIP Agent Studio and AIP Agents.", "zh": "AIP Agent Studio 和 AIP Agents。" } },
-    { "id": "agent-studio-c2", "front": { "en": "Name the six chatbot tool types.", "zh": "说出聊天助手的六种工具类型。" }, "back": { "en": "Actions, Object query, Function, Update application variable, Command, Request clarification.", "zh": "Actions、Object query、Function、Update application variable、Command、Request clarification。" } },
-    { "id": "agent-studio-c3", "front": { "en": "Prompted vs native tool calling?", "zh": "提示式工具调用与原生工具调用的区别？" }, "back": { "en": "Prompted: sequential, works with all models. Native: parallel and faster, only on a subset of models.", "zh": "提示式：顺序执行，适用于所有模型。原生：并行且更快，只有部分模型支持。" } }
+    {
+      "id": "agent-studio-c1",
+      "front": {
+        "en": "Former names of AIP Chatbot Studio and AIP Chatbots?",
+        "zh": "AIP Chatbot Studio 和 AIP Chatbot 的旧名称？"
+      },
+      "back": {
+        "en": "AIP Agent Studio and AIP Agents.",
+        "zh": "AIP Agent Studio 和 AIP Agents。"
+      }
+    },
+    {
+      "id": "agent-studio-c2",
+      "front": {
+        "en": "Name the six chatbot tool types.",
+        "zh": "说出聊天助手的六种工具类型。"
+      },
+      "back": {
+        "en": "Actions, Object query, Function, Update application variable, Command, Request clarification.",
+        "zh": "Actions、Object query、Function、Update application variable、Command、Request clarification。"
+      }
+    },
+    {
+      "id": "agent-studio-c3",
+      "front": {
+        "en": "Prompted vs native tool calling?",
+        "zh": "提示式工具调用与原生工具调用的区别？"
+      },
+      "back": {
+        "en": "Prompted: sequential, works with all models. Native: parallel and faster, only on a subset of models.",
+        "zh": "提示式：顺序执行，适用于所有模型。原生：并行且更快，只有部分模型支持。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A Workshop app shows a selected customer. You want an embedded assistant that knows which customer is selected and can log a complaint. What do you configure in Chatbot Studio?", "zh": "某个 Workshop 应用显示了一位选中的客户。你想要一个嵌入式助手，它知道当前选中的是哪位客户，并能登记投诉。你应该在 Chatbot Studio 中配置什么？" },
+      "q": {
+        "en": "A Workshop app shows a selected customer. You want an embedded assistant that knows which customer is selected and can log a complaint. What do you configure in Chatbot Studio?",
+        "zh": "某个 Workshop 应用显示了一位选中的客户。你想要一个嵌入式助手，它知道当前选中的是哪位客户，并能登记投诉。你应该在 Chatbot Studio 中配置什么？"
+      },
       "options": [
-        { "en": "A custom content source registered with AIP Assist", "zh": "在 AIP Assist 中注册一个自定义内容源" },
-        { "en": "An application variable mapped to the Workshop variable, plus an Action tool", "zh": "一个映射到 Workshop 变量的应用变量，再加一个 Action 工具" },
-        { "en": "A Pipeline Builder Use LLM node on the complaints dataset", "zh": "在投诉数据集上使用 Pipeline Builder 的 Use LLM 节点" },
-        { "en": "An AIP Evals suite with the customer as a test case", "zh": "一个以该客户作为测试用例的 AIP Evals 测试套件" }
+        {
+          "en": "A custom content source registered with AIP Assist",
+          "zh": "在 AIP Assist 中注册一个自定义内容源"
+        },
+        {
+          "en": "An application variable mapped to the Workshop variable, plus an Action tool",
+          "zh": "一个映射到 Workshop 变量的应用变量，再加一个 Action 工具"
+        },
+        {
+          "en": "A Pipeline Builder Use LLM node on the complaints dataset",
+          "zh": "在投诉数据集上使用 Pipeline Builder 的 Use LLM 节点"
+        },
+        {
+          "en": "An AIP Evals suite with the customer as a test case",
+          "zh": "一个以该客户作为测试用例的 AIP Evals 测试套件"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Application variables map chatbot state to Workshop variables, and an Action tool lets it make a governed Ontology edit such as logging a complaint.", "zh": "应用变量把聊天助手的状态映射到 Workshop 变量，而 Action 工具让它进行受治理的 Ontology 编辑，例如登记投诉。" }
+      "why": {
+        "en": "Application variables map chatbot state to Workshop variables, and an Action tool lets it make a governed Ontology edit such as logging a complaint.",
+        "zh": "应用变量把聊天助手的状态映射到 Workshop 变量，而 Action 工具让它进行受治理的 Ontology 编辑，例如登记投诉。"
+      }
     },
     {
-      "q": { "en": "An older training note says 'build it in AIP Agent Studio'. Where do you build that today?", "zh": "一份较早的培训笔记写着“在 AIP Agent Studio 中构建”。如今应该在哪里构建？" },
+      "q": {
+        "en": "An older training note says 'build it in AIP Agent Studio'. Where do you build that today?",
+        "zh": "一份较早的培训笔记写着“在 AIP Agent Studio 中构建”。如今应该在哪里构建？"
+      },
       "options": [
-        { "en": "Agent Manager", "zh": "Agent Manager" },
-        { "en": "AIP Analyst", "zh": "AIP Analyst" },
-        { "en": "AIP Chatbot Studio", "zh": "AIP Chatbot Studio" },
-        { "en": "AIP Evolve", "zh": "AIP Evolve" }
+        {
+          "en": "Agent Manager",
+          "zh": "Agent Manager"
+        },
+        {
+          "en": "AIP Analyst",
+          "zh": "AIP Analyst"
+        },
+        {
+          "en": "AIP Chatbot Studio",
+          "zh": "AIP Chatbot Studio"
+        },
+        {
+          "en": "AIP Evolve",
+          "zh": "AIP Evolve"
+        }
       ],
       "answer": 2,
-      "why": { "en": "AIP Agent Studio was renamed AIP Chatbot Studio. Agent Manager is the separate monitoring hub for Agent Stack agents.", "zh": "AIP Agent Studio 已更名为 AIP Chatbot Studio。Agent Manager 是另一个用于监控 Agent Stack 智能体的中心。" }
+      "why": {
+        "en": "AIP Agent Studio was renamed AIP Chatbot Studio. Agent Manager is the separate monitoring hub for Agent Stack agents.",
+        "zh": "AIP Agent Studio 已更名为 AIP Chatbot Studio。Agent Manager 是另一个用于监控 Agent Stack 智能体的中心。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/chatbot-studio/overview/",
   "sources": [
-    { "title": "AIP Chatbot Studio overview", "url": "https://www.palantir.com/docs/foundry/chatbot-studio/overview/" },
-    { "title": "AIP features", "url": "https://www.palantir.com/docs/foundry/aip/aip-features/" },
-    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+    {
+      "title": "AIP Chatbot Studio overview",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/overview/"
+    },
+    {
+      "title": "AIP features",
+      "url": "https://www.palantir.com/docs/foundry/aip/aip-features/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    },
+    {
+      "title": "AIP Chatbot Studio core concepts",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/core-concepts/"
+    },
+    {
+      "title": "AIP Chatbot Studio getting started",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/getting-started/"
+    },
+    {
+      "title": "Application state",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/application-state/"
+    }
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "Chatbot Studio = a briefed expert you chat with",
+    "zh": "Chatbot Studio = 交代好任务、可以对话的专家"
+  },
+  "remember": [
+    {
+      "en": "A chatbot is a conversation: a person asks, it answers from the context and tools you gave it.",
+      "zh": "聊天助手是一场对话：人来提问，它根据你给的上下文和工具作答。"
+    },
+    {
+      "en": "Formerly AIP Agent Studio, and AIP Chatbots were AIP Agents; Agent Builder is a different product.",
+      "zh": "它原名 AIP Agent Studio，AIP Chatbot 原名 AIP Agent；Agent Builder 是另一个产品。"
+    },
+    {
+      "en": "Application state ties it to the screen: it can read the user's selection and update variables.",
+      "zh": "应用状态把它与界面绑在一起：它能读取用户的选择，也能更新变量。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Field supervisors at a utility have a good Workshop app, but every question that is not a filter (\"why does this pump keep tripping?\", \"what did we try last time?\") means opening PDF manuals, searching old work orders and phoning a senior engineer. Answers depend on who picks up the phone, and nothing they learn flows back into the system.",
+      "zh": "一家公用事业公司的现场主管有一个好用的 Workshop 应用，但凡不是筛选能解决的问题（「这台泵为什么老是跳闸？」「上次我们试过什么？」），就得翻 PDF 手册、搜旧工单、打电话问资深工程师。答案取决于谁接了电话，学到的东西也不会回流到系统里。"
+    },
+    "after": {
+      "en": "A builder configures one AIP Chatbot: instructions for the maintenance role, the manuals as retrieval context, an Object query tool over work orders, an action to draft a new one, and a variable bound to the selected pump. Supervisors ask in plain language inside the same app, get answers with citations, and submit a drafted work order after reviewing it.",
+      "zh": "构建者配置了一个 AIP Chatbot：为维护角色写好指令，把手册作为检索上下文，配置一个查询工单的 Object query 工具和一个起草新工单的 Action，再把一个变量绑定到选中的泵。主管们在同一个应用里用自然语言提问，得到带引用的答案，审阅草拟的工单后提交即可。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Create the chatbot and give it a home",
+        "zh": "创建聊天助手并为它安家"
+      },
+      "body": {
+        "en": "Open AIP Chatbot Studio from the Applications portal or with Ctrl+J / Cmd+J and select **New AIP Chatbot**. Give it a name, an optional description and avatar (users see these), and a save location in a project: chatbots are files with the same access controls as other resources. You can also create one from **+ New > AIP Chatbot** in a project, or upgrade a useful AIP Threads configuration into a chatbot.",
+        "zh": "从 Applications 门户或用 Ctrl+J / Cmd+J 打开 AIP Chatbot Studio，点击 **New AIP Chatbot**。为它填写名称、可选的描述和头像（用户能看到这些），并在某个项目中选择保存位置：聊天助手是文件，和其他资源一样受访问控制约束。你也可以在项目中通过 **+ New > AIP Chatbot** 创建，或者把一个好用的 AIP Threads 配置升级为聊天助手。"
+      },
+      "tip": {
+        "en": "Start by writing three real questions users will ask; they become your first tests and your conversation starters.",
+        "zh": "先写下用户真正会问的三个问题；它们会成为你的第一批测试和对话开场提示。"
+      }
+    },
+    {
+      "title": {
+        "en": "Choose the model and write the instructions",
+        "zh": "选择模型并编写指令"
+      },
+      "body": {
+        "en": "In **Chatbot configuration**, pick a model under Model settings (users need access to it too). Then write the **Instructions** field highlighted here: the role, the task, what to do when unsure (\"say you do not know\"), and when to use each tool. Lead with the most important information. Leave **Temperature** at 0 for focused, repeatable answers unless you want more varied output.",
+        "zh": "在 **Chatbot configuration** 中，于 Model settings 下选择一个模型（用户同样需要有该模型的权限）。然后填写图中高亮的 **Instructions** 字段：角色、任务、不确定时怎么办（「说不知道」），以及何时使用每个工具。把最重要的信息放在最前面。除非你需要更多样的输出，否则把 **Temperature** 保持为 0，以获得聚焦、可复现的回答。"
+      },
+      "image": "foundry/chatbot-studio/system-prompt.png"
+    },
+    {
+      "title": {
+        "en": "Ground it with retrieval context, then add tools",
+        "zh": "先用检索上下文提供依据，再添加工具"
+      },
+      "body": {
+        "en": "Select **Add retrieval context** to attach Ontology objects, documents or function output that is fetched with every message. The chatbot shown here uses a filtered object set of press-conference transcripts as context, so its answers quote what was actually said. Only then select **Add tool** for what context cannot do: query more objects, call a Logic function, apply an action. Describe each tool in concrete steps; the model chooses tools from those descriptions.",
+        "zh": "点击 **Add retrieval context**，挂上每条消息都会取回的 Ontology 对象、文档或函数输出。图中的聊天助手以一组经过筛选的新闻发布会转录对象作为上下文，因此它的回答引用的是真正说过的话。之后再点击 **Add tool**，补上上下文做不到的事：查询更多对象、调用 Logic 函数、执行 Action。用具体步骤描述每个工具；模型正是依据这些描述来选择工具的。"
+      },
+      "image": "foundry/chatbot-studio/agent-studio-edit-view.png"
+    },
+    {
+      "title": {
+        "en": "Connect it to the screen with application state",
+        "zh": "用应用状态把它接到界面上"
+      },
+      "body": {
+        "en": "Select **Add variable** to define string or object set application variables, such as the video or pump the user has selected. Describe each one, decide whether the LLM may see its value, and use it as an input to retrieval context or tools. As shown here, press / in the instructions to reference a variable. Use **Debug application state** to override values and watch the chatbot update them.",
+        "zh": "点击 **Add variable**，定义字符串或对象集类型的应用变量，例如用户选中的视频或泵。为每个变量写好描述，决定大模型能否看到它的值，并把它作为检索上下文或工具的输入。如图所示，在指令中按 / 即可引用变量。使用 **Debug application state** 手动覆盖变量值，观察聊天助手如何更新它们。"
+      },
+      "image": "foundry/chatbot-studio/application-variable-in-prompt.png",
+      "tip": {
+        "en": "Prefer deterministic updates (a tool output mapped to a variable) over letting the LLM set variables; it confuses the model less.",
+        "zh": "优先使用确定性更新（把工具输出映射到变量），而不是让大模型自己设置变量；这样模型更不容易混乱。"
+      }
+    },
+    {
+      "title": {
+        "en": "Test in the chat panel, then save and publish",
+        "zh": "在聊天面板中测试，然后保存并发布"
+      },
+      "body": {
+        "en": "Type your real questions into the chat panel in the centre; it uses your current configuration, even unsaved changes. Expand the reasoning steps to see which context and tools it used. When the answers hold up, **Save** (optionally with a description) and **Publish**. From the publish settings, choose **Publish function from chatbot** so the chatbot can also be evaluated in AIP Evals and run by Automate.",
+        "zh": "把你准备好的真实问题输入中间的聊天面板；它会使用当前配置，包括尚未保存的修改。展开推理步骤，查看它用了哪些上下文和工具。回答经得起检验后，点击 **Save**（可附说明）再点击 **Publish**。在发布设置中选择 **Publish function from chatbot**，这样聊天助手还能在 AIP Evals 中被评估，并由 Automate 运行。"
+      }
+    },
+    {
+      "title": {
+        "en": "Deploy it where people already work",
+        "zh": "部署到人们已经在用的地方"
+      },
+      "body": {
+        "en": "Add the **AIP Chatbot widget** to a Workshop module and map each application variable to a Workshop variable, as in the app shown here, where the chatbot sits beside the selected video. The same published chatbot can appear in AIP Threads, in AIP Assist, and in custom applications through the Ontology SDK or platform APIs. Share it, and check that users can read the model and every data source it uses.",
+        "zh": "在 Workshop 模块中添加 **AIP Chatbot widget**，并把每个应用变量映射到一个 Workshop 变量，就像图中的应用一样，聊天助手就在被选中视频的旁边。同一个已发布的聊天助手还可以出现在 AIP Threads、AIP Assist 中，或通过 Ontology SDK、平台 API 出现在定制应用里。分享它，并确认用户有权读取它所用的模型和每一个数据源。"
+      },
+      "image": "foundry/chatbot-studio/workshop-agent.png"
+    },
+    {
+      "title": {
+        "en": "Watch feedback and usage",
+        "zh": "关注反馈与使用情况"
+      },
+      "body": {
+        "en": "After publishing, the **Monitoring** panel shows sessions, users and the share of conversations marked helpful or unhelpful by thumbs up or down. The **Usage** panel, shown here, lists where the chatbot is used (Workshop apps, automations, external deployments) and holds the toggle that makes the latest published version available in AIP Assist. Read the unhelpful conversations every week; they are your next test cases.",
+        "zh": "发布之后，**Monitoring** 面板显示会话数、用户数，以及被用户点赞或点踩标记为有用或无用的会话比例。图中的 **Usage** 面板列出聊天助手在哪里被使用（Workshop 应用、自动化、外部部署），还有一个开关，可把最新发布版本提供给 AIP Assist。每周读一读被标为无用的对话，它们就是你的下一批测试用例。"
+      },
+      "image": "foundry/chatbot-studio/usage-tab.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "aip-threads",
+        "agent-studio",
+        "workshop"
+      ],
+      "label": {
+        "en": "From ad hoc to embedded",
+        "zh": "从临时使用到嵌入应用"
+      },
+      "why": {
+        "en": "A useful Threads setup is upgraded to a chatbot, which is then embedded with the AIP Chatbot widget where the work happens.",
+        "zh": "一个好用的 Threads 配置被升级为聊天助手，再通过 AIP Chatbot widget 嵌入到实际工作的地方。"
+      }
+    },
+    {
+      "apps": [
+        "ontology-manager",
+        "aip-logic",
+        "agent-studio",
+        "workshop"
+      ],
+      "label": {
+        "en": "A copilot with skills",
+        "zh": "有技能的副驾驶"
+      },
+      "why": {
+        "en": "Objects and actions come from the Ontology, a Logic function becomes a Function tool, and the chatbot uses both inside a Workshop app.",
+        "zh": "对象和 Action 来自 Ontology，Logic 函数成为 Function 工具，聊天助手在 Workshop 应用中同时使用两者。"
+      }
+    },
+    {
+      "apps": [
+        "agent-studio",
+        "aip-evals",
+        "automate"
+      ],
+      "label": {
+        "en": "Chatbot as a function",
+        "zh": "把聊天助手当作函数"
+      },
+      "why": {
+        "en": "Publishing the chatbot as a function lets AIP Evals score it on test cases and Automate run it without a person in the chat.",
+        "zh": "把聊天助手发布为函数后，AIP Evals 可以在测试用例上为它打分，Automate 也可以在没有人参与对话的情况下运行它。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Users need to ask questions in conversation inside their app, with grounded answers and a few safe actions",
+        "zh": "用户需要在应用内以对话方式提问，得到有依据的答案，并执行少量安全操作"
+      },
+      "then": "agent-studio",
+      "why": {
+        "en": "Retrieval context, tools and application state are built for exactly this, with mature Workshop integration.",
+        "zh": "检索上下文、工具和应用状态正是为此而设计，并且与 Workshop 的集成很成熟。"
+      }
+    },
+    {
+      "if": {
+        "en": "No conversation: one LLM decision per object, called by an action or automation",
+        "zh": "不需要对话：对每个对象做一次大模型决策，由 Action 或自动化调用"
+      },
+      "then": "aip-logic",
+      "why": {
+        "en": "A Logic function has typed inputs and outputs and is simpler to test and govern.",
+        "zh": "Logic 函数有带类型的输入输出，更易于测试和治理。"
+      }
+    },
+    {
+      "if": {
+        "en": "A task that lasts days, waits for reviewers and continues on events from other apps",
+        "zh": "一项持续数天、等待审核人、并根据其他应用的事件继续推进的任务"
+      },
+      "then": "agent-builder",
+      "why": {
+        "en": "Agent Stack sessions keep context items, events and state across participants; chatbot sessions are conversations.",
+        "zh": "Agent Stack 的会话在参与者之间保存上下文项、事件和状态；聊天助手的会话只是对话。"
+      }
+    },
+    {
+      "if": {
+        "en": "A quick question about a few PDFs, with no setup",
+        "zh": "针对几份 PDF 的一个快速问题，不想做任何配置"
+      },
+      "then": "aip-threads",
+      "why": {
+        "en": "Threads needs no build at all; upgrade to a chatbot only when the configuration is worth reusing.",
+        "zh": "Threads 完全不需要构建；只有当配置值得复用时，才升级为聊天助手。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Instructions name each tool and when to use it; tools are few, scoped and clearly described.",
+      "zh": "指令点明每个工具及其使用时机；工具数量少、范围窄、描述清晰。"
+    },
+    {
+      "en": "Every target user has access to the model, the retrieval context and the data behind each tool, verified by testing as that user.",
+      "zh": "每个目标用户都有权访问模型、检索上下文和每个工具背后的数据，并已用该用户身份测试验证。"
+    },
+    {
+      "en": "The chatbot is published as a function with an AIP Evals suite that runs before model or prompt changes.",
+      "zh": "聊天助手已发布为函数，并配有 AIP Evals 套件，在修改模型或提示词之前运行。"
+    },
+    {
+      "en": "Variable updates and tool inputs use deterministic mappings wherever possible instead of LLM-set values.",
+      "zh": "变量更新和工具输入尽可能采用确定性映射，而不是由大模型设置。"
+    },
+    {
+      "en": "Saved versions carry descriptions, and only published versions are deployed in Workshop or external apps.",
+      "zh": "保存的版本附有说明，只有已发布的版本才会部署到 Workshop 或外部应用。"
+    },
+    {
+      "en": "Monitoring feedback and the Usage panel are reviewed regularly, with unhelpful conversations turned into test cases.",
+      "zh": "定期查看 Monitoring 反馈和 Usage 面板，把无用的对话转化为测试用例。"
+    }
   ]
 }

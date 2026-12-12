@@ -5,10 +5,15 @@
   "category": "analytics",
   "status": "ga",
   "level": 1,
-  "audience": ["analyst", "business", "data-scientist", "app-builder"],
+  "audience": [
+    "analyst",
+    "business",
+    "data-scientist",
+    "app-builder"
+  ],
   "tagline": {
-    "en": "Point-and-click analysis of Ontology objects and time series, producing charts and dashboards that can be embedded in Workshop and Notepad and can write decisions back through Actions.",
-    "zh": "对 Ontology 对象和时间序列进行点选式分析，生成可嵌入 Workshop 和 Notepad 的图表和仪表盘，并能通过 Action 把分析结论写回。"
+    "en": "Point-and-click analysis of Ontology objects and time series, built from chained cards: open it when your data is already objects with links or sensors, and the result should become a dashboard inside an operational app.",
+    "zh": "用串联的 card 对本体对象和时间序列做点选式分析：当数据已经是带链接或传感器的对象、而结果要成为运营应用中的仪表板时，就打开它。"
   },
   "analogy": {
     "en": "If Contour is a giant spreadsheet, Quiver is a lab bench with instruments already wired to the real equipment. You pick a turbine, and its sensors, its maintenance history and its parent wind farm are all one click away because the Ontology already knows how they connect. The analogy breaks down because Quiver can also act: a conclusion reached at the bench can be written back to the Ontology as an Action, not just noted in a lab book.",
@@ -19,17 +24,38 @@
     "zh": "Quiver 是 Foundry 中**面向 Ontology 数据的多模态分析与制图应用**：处理对象、对象之间的链接以及**时间序列**属性。你用*卡片（card）*（对象集、图表、公式、转换表、时间序列图）构建一个**分析**，可以在**画布模式（canvas mode）**中排布卡片用于展示，也可以在**图模式（graph mode）**中查看卡片之间的依赖关系和数据流。\n\n你在其中创建的主要内容有：\n- 由相互关联的卡片组成的**分析**\n- **参数**：无需重建即可切换视图（某个资产、某个日期范围）\n- 可嵌入 **Workshop** 等运营应用的**仪表盘**\n- 可嵌入 **Notepad** 报告的**图表**\n\n使用者包括分析师、运营工程师和可靠性团队——他们以现实世界的事物（飞机、水泵、客户）而非表格来思考问题。由于链接已在 Ontology 中建模，Quiver 用户无需编写关联或寻找主外键，只需从一个对象集出发进行 **search around（关联检索）**，即可获取与之链接的对象。Quiver 还内置了包含传感器和信号处理函数的时间序列库，可以由经过优化的时间序列数据库提供支持；根据分析概览文档，它还支持点选式机器学习。"
   },
   "how": {
-    "en": "A Quiver analysis is a graph of cards: each card takes inputs (an object set, a time series, a parameter) and produces an output that other cards can use.\n\n1. **Start from objects**: pick an object type and filter to an object set (for example all pumps at one plant).\n2. **Search around** to linked objects (work orders, sensors, the parent site) instead of writing joins.\n3. **Plot time series** for selected objects, and apply formulas or signal processing functions (rolling averages, derived series).\n4. **Transform and aggregate** with transform tables, or bring in a dataset card when you need data that is not an object.\n5. **Parameterize** the analysis so viewers can switch asset or period.\n6. **Switch modes**: use canvas mode to lay out a story, graph mode to debug how cards depend on each other.\n7. **Publish**: turn it into a **dashboard** to embed in Workshop, embed single charts in Notepad, or share the analysis directly with colleagues.\n8. **Write back**: trigger an **Action** to record a decision (for example 'flag pump for inspection') so others see it immediately.\n\nQuiver respects Ontology permissions throughout, so a dashboard shows each viewer only the objects they are allowed to see.",
-    "zh": "Quiver 分析是一张由卡片构成的图：每张卡片接收输入（对象集、时间序列、参数），产出可供其他卡片使用的结果。\n\n1. **从对象开始**：选择一种对象类型，筛选出一个对象集（例如某工厂的全部水泵）。\n2. 通过 **search around** 获取链接对象（工单、传感器、所属站点），而不是写关联。\n3. 为选中的对象**绘制时间序列**，并应用公式或信号处理函数（滚动平均、派生序列）。\n4. 用转换表进行**转换和聚合**；当需要不属于对象的数据时，引入数据集卡片。\n5. 对分析进行**参数化**，让查看者可以切换资产或期间。\n6. **切换模式**：用画布模式编排展示内容，用图模式排查卡片之间的依赖关系。\n7. **发布**：把分析做成**仪表盘**嵌入 Workshop，把单个图表嵌入 Notepad，或直接与同事共享分析。\n8. **回写**：触发一个 **Action** 来记录决定（例如“标记水泵待检修”），让其他人立即看到。\n\nQuiver 全程遵循 Ontology 的权限，因此仪表盘只会向每位查看者展示其有权看到的对象。"
+    "en": "Under the hood a Quiver analysis is a typed dataflow graph of cards.\n\n- **Cards and the data model**: every card takes zero or more inputs and produces one typed output, such as an object set, a time series, a categorical chart or a number. The types decide which cards can follow which. Each card has a `$` id so other cards and parameters can reference it.\n- **Canvas versus graph**: a canvas is a page for displaying, resizing and arranging cards (an analysis can have several); moving cards there never changes the computation, unlike a Contour path. Graph mode shows the real dependencies left to right, with colour groups and filtering.\n- **Objects**: object sets from the Ontology are the main tabular input. Links replace joins via search around. Transform tables, dataset cards and function cards handle derived properties and heavier transformations.\n- **Time series**: mostly arrive through time series properties; Quiver has a library of transformations and visualisations, anomaly search and event analysis, can save transformations as derived series, and can be backed by a time series database optimised for high-frequency signals.\n- **Parameters** are named values used inside cards and exposed on dashboards.\n- **Saving**: manual saves create versions; between saves the working state is kept in the `state` URL variable, so a refresh or a shared link restores it.\n\nThe mental model: Contour asks \"which rows?\", Quiver asks \"which things, and what happened to them over time?\"",
+    "zh": "从内部看，Quiver 分析是一张由 card 构成、带类型的数据流图。\n\n- **Card 与数据模型**：每个 card 接收零个或多个输入，产出一个带类型的输出，例如对象集、时间序列、分类图表或数字。这些类型决定了哪些 card 可以接在哪些 card 后面。每个 card 都有一个 `$` 编号，供其他 card 和参数引用。\n- **Canvas 与 graph**：canvas 是用来展示、缩放和排列 card 的页面（一个分析可以有多个）；在上面移动 card 不会改变计算，这一点与 Contour 的 path 不同。graph 模式从左到右显示真实依赖，并支持颜色分组和筛选。\n- **对象**：来自本体的对象集是主要的表格输入。search around 用链接取代关联。transform table、数据集 card 和函数 card 负责派生属性和更重的转换。\n- **时间序列**：主要通过时间序列属性进入；Quiver 拥有转换和可视化库、异常搜索和事件分析，可以把转换保存为派生序列，还可以由专门为高频信号优化的时间序列数据库支撑。\n- **参数**是在 card 内使用、并在仪表板上暴露的具名值。\n- **保存**：手动保存会生成版本；两次保存之间，工作状态保存在 URL 的 `state` 变量中，刷新页面或分享链接都能恢复。\n\n心智模型：Contour 问的是“哪些行？”，Quiver 问的是“哪些东西，它们随时间发生了什么？”"
   },
   "features": [
-    { "en": "No-code analysis of Ontology objects, links and time series", "zh": "对 Ontology 对象、链接和时间序列进行零代码分析" },
-    { "en": "Search around linked objects instead of writing joins or matching keys", "zh": "通过 search around 获取链接对象，无需编写关联或匹配主外键" },
-    { "en": "Time series library with sensor and signal processing functions", "zh": "时间序列库，包含传感器和信号处理函数" },
-    { "en": "Canvas mode for presenting cards, graph mode for inspecting dependencies", "zh": "画布模式用于展示卡片，图模式用于查看依赖关系" },
-    { "en": "Dashboards embeddable in Workshop; charts embeddable in Notepad", "zh": "仪表盘可嵌入 Workshop，图表可嵌入 Notepad" },
-    { "en": "Formula language, transform tables and dataset cards for advanced calculations", "zh": "公式语言、转换表和数据集卡片，用于高级计算" },
-    { "en": "Write analytical decisions back to the Ontology through Actions", "zh": "通过 Action 把分析结论写回 Ontology" }
+    {
+      "en": "No-code analysis of Ontology objects, links and time series",
+      "zh": "对 Ontology 对象、链接和时间序列进行零代码分析"
+    },
+    {
+      "en": "Search around linked objects instead of writing joins or matching keys",
+      "zh": "通过 search around 获取链接对象，无需编写关联或匹配主外键"
+    },
+    {
+      "en": "Time series library with sensor and signal processing functions",
+      "zh": "时间序列库，包含传感器和信号处理函数"
+    },
+    {
+      "en": "Canvas mode for presenting cards, graph mode for inspecting dependencies",
+      "zh": "画布模式用于展示卡片，图模式用于查看依赖关系"
+    },
+    {
+      "en": "Dashboards embeddable in Workshop; charts embeddable in Notepad",
+      "zh": "仪表盘可嵌入 Workshop，图表可嵌入 Notepad"
+    },
+    {
+      "en": "Formula language, transform tables and dataset cards for advanced calculations",
+      "zh": "公式语言、转换表和数据集卡片，用于高级计算"
+    },
+    {
+      "en": "Write analytical decisions back to the Ontology through Actions",
+      "zh": "通过 Action 把分析结论写回 Ontology"
+    }
   ],
   "useWhen": {
     "en": "Choose Quiver when your data is modeled in the Ontology, when you work with time series (sensors, prices, KPIs over time), when the dashboard must live inside a Workshop app, or when an analyst's conclusion should be written back as an Action.",
@@ -40,12 +66,48 @@
     "zh": "对于未进入 Ontology 的大型原始表，或者想把结果保存为数据集，请用 **contour**。对于调查员式、逐步深入的对象分析（含集合运算和 SQL），可考虑 **insight**。要在整个 Ontology 中搜索或打开单个对象，请用 **object-explorer**。需要包含表单和按钮的完整运营应用时，请在 **workshop** 中构建并嵌入 Quiver。叙事性报告用 **notepad**；基于代码的建模用 **code-workspaces**。"
   },
   "related": [
-    { "id": "contour", "why": { "en": "The dataset-first counterpart for large tables outside the Ontology.", "zh": "以数据集为先的对应工具，适合 Ontology 之外的大型表格。" } },
-    { "id": "insight", "why": { "en": "Another object-based analysis tool, focused on step-by-step analysis paths.", "zh": "另一款基于对象的分析工具，侧重逐步分析路径。" } },
-    { "id": "workshop", "why": { "en": "Quiver dashboards embed into Workshop operational apps.", "zh": "Quiver 仪表盘可以嵌入 Workshop 运营应用。" } },
-    { "id": "action-types", "why": { "en": "Actions let Quiver write analytical decisions back to the Ontology.", "zh": "Action 让 Quiver 能够把分析结论写回 Ontology。" } },
-    { "id": "notepad", "why": { "en": "Quiver charts embed in Notepad reports.", "zh": "Quiver 图表可以嵌入 Notepad 报告。" } },
-    { "id": "object-explorer", "why": { "en": "Find an object set there, then open it in Quiver for deeper analysis.", "zh": "先在其中找到对象集，再在 Quiver 中打开做深入分析。" } }
+    {
+      "id": "contour",
+      "why": {
+        "en": "The dataset-first counterpart for large tables outside the Ontology.",
+        "zh": "以数据集为先的对应工具，适合 Ontology 之外的大型表格。"
+      }
+    },
+    {
+      "id": "insight",
+      "why": {
+        "en": "Another object-based analysis tool, focused on step-by-step analysis paths.",
+        "zh": "另一款基于对象的分析工具，侧重逐步分析路径。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Quiver dashboards embed into Workshop operational apps.",
+        "zh": "Quiver 仪表盘可以嵌入 Workshop 运营应用。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "Actions let Quiver write analytical decisions back to the Ontology.",
+        "zh": "Action 让 Quiver 能够把分析结论写回 Ontology。"
+      }
+    },
+    {
+      "id": "notepad",
+      "why": {
+        "en": "Quiver charts embed in Notepad reports.",
+        "zh": "Quiver 图表可以嵌入 Notepad 报告。"
+      }
+    },
+    {
+      "id": "object-explorer",
+      "why": {
+        "en": "Find an object set there, then open it in Quiver for deeper analysis.",
+        "zh": "先在其中找到对象集，再在 Quiver 中打开做深入分析。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -58,7 +120,10 @@
     }
   },
   "example": {
-    "title": { "en": "Northgale Energy spots failing turbines", "zh": "Northgale Energy 发现即将故障的风机" },
+    "title": {
+      "en": "Northgale Energy spots failing turbines",
+      "zh": "Northgale Energy 发现即将故障的风机"
+    },
     "story": {
       "en": "**Northgale Energy** runs 1,200 wind turbines, each modeled as a Turbine object linked to its Wind Farm, its Work Orders and gearbox temperature and vibration time series. Reliability engineer Tomás opens Quiver, filters to turbines older than eight years, and plots gearbox temperature against a 30-day rolling average. Searching around to Work Orders, he sees that turbines with rising vibration had no recent inspection.\n\nHe parameterizes the analysis by wind farm and publishes it as a dashboard embedded in the control room's Workshop app. Next to the chart, an **Action** button lets operators mark a turbine 'Inspect within 7 days', which immediately creates a work request that field crews see in their own app.",
       "zh": "**Northgale Energy** 运营着 1,200 台风机，每台风机都建模为一个 Turbine 对象，链接到所属的 Wind Farm、相关 Work Orders，以及齿轮箱温度和振动的时间序列。可靠性工程师 Tomás 打开 Quiver，筛选出机龄超过八年的风机，并把齿轮箱温度与 30 天滚动平均值放在一起绘图。通过 search around 查看 Work Orders 后，他发现振动上升的风机近期都没有做过检查。\n\n他按风电场对分析进行参数化，并发布为仪表盘，嵌入控制室的 Workshop 应用中。图表旁边有一个 **Action** 按钮，运营人员可以把某台风机标记为“7 天内检查”，系统会立即创建一条维修请求，现场班组在自己的应用里就能看到。"
@@ -69,74 +134,553 @@
     "zh": "由于 Quiver 基于 Ontology 对象工作，同样的对象和 Action 也可供 AIP Logic 和各类智能体使用。Quiver 内部是否提供 AIP 辅助功能因环境而异，请以你所在的环境为准。"
   },
   "pitfalls": [
-    { "en": "Trying to analyze raw, unmodeled tables in Quiver. Fix: use Contour for datasets, or model the data as objects first.", "zh": "试图在 Quiver 中分析未建模的原始表。解决办法：数据集分析用 Contour，或先把数据建模为对象。" },
-    { "en": "Building a 'dashboard' in Quiver when users need forms, buttons and multi-page navigation. Fix: build the app in Workshop and embed the Quiver dashboard.", "zh": "在用户需要表单、按钮和多页面导航时，仍然用 Quiver 做“仪表盘”。解决办法：在 Workshop 中构建应用，再嵌入 Quiver 仪表盘。" },
-    { "en": "Recording conclusions in a separate spreadsheet. Fix: use an Action so the decision is captured in the Ontology where others can act on it.", "zh": "把结论记录在另一张电子表格里。解决办法：使用 Action，让决定被记录进 Ontology，其他人可以据此行动。" }
+    {
+      "en": "Trying to analyze raw, unmodeled tables in Quiver. Fix: use Contour for datasets, or model the data as objects first.",
+      "zh": "试图在 Quiver 中分析未建模的原始表。解决办法：数据集分析用 Contour，或先把数据建模为对象。"
+    },
+    {
+      "en": "Building a 'dashboard' in Quiver when users need forms, buttons and multi-page navigation. Fix: build the app in Workshop and embed the Quiver dashboard.",
+      "zh": "在用户需要表单、按钮和多页面导航时，仍然用 Quiver 做“仪表盘”。解决办法：在 Workshop 中构建应用，再嵌入 Quiver 仪表盘。"
+    },
+    {
+      "en": "Recording conclusions in a separate spreadsheet. Fix: use an Action so the decision is captured in the Ontology where others can act on it.",
+      "zh": "把结论记录在另一张电子表格里。解决办法：使用 Action，让决定被记录进 Ontology，其他人可以据此行动。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Quiver in an operational loop", "zh": "运营闭环中的 Quiver" },
-    "caption": { "en": "Quiver reads objects and time series, publishes to apps and reports, and writes decisions back.", "zh": "Quiver 读取对象和时间序列，发布到应用和报告，并把决定写回。" },
+    "title": {
+      "en": "Quiver in an operational loop",
+      "zh": "运营闭环中的 Quiver"
+    },
+    "caption": {
+      "en": "Quiver reads objects and time series, publishes to apps and reports, and writes decisions back.",
+      "zh": "Quiver 读取对象和时间序列，发布到应用和报告，并把决定写回。"
+    },
     "nodes": [
-      { "id": "ont", "label": { "en": "Ontology objects", "zh": "Ontology 对象" }, "x": 140, "y": 200, "kind": "data", "app": "ontology" },
-      { "id": "ts", "label": { "en": "Time series", "zh": "时间序列" }, "x": 140, "y": 400, "kind": "data" },
-      { "id": "qv", "label": { "en": "Quiver analysis", "zh": "Quiver 分析" }, "x": 420, "y": 300, "kind": "app", "app": "quiver" },
-      { "id": "ws", "label": { "en": "Workshop app (embedded)", "zh": "Workshop 应用（嵌入）" }, "x": 720, "y": 160, "kind": "app", "app": "workshop" },
-      { "id": "np", "label": { "en": "Notepad report", "zh": "Notepad 报告" }, "x": 720, "y": 300, "kind": "app", "app": "notepad" },
-      { "id": "act", "label": { "en": "Action writes decision", "zh": "Action 写回决定" }, "x": 720, "y": 460, "kind": "decision", "app": "action-types" }
+      {
+        "id": "ont",
+        "label": {
+          "en": "Ontology objects",
+          "zh": "Ontology 对象"
+        },
+        "x": 140,
+        "y": 200,
+        "kind": "data",
+        "app": "ontology"
+      },
+      {
+        "id": "ts",
+        "label": {
+          "en": "Time series",
+          "zh": "时间序列"
+        },
+        "x": 140,
+        "y": 400,
+        "kind": "data"
+      },
+      {
+        "id": "qv",
+        "label": {
+          "en": "Quiver analysis",
+          "zh": "Quiver 分析"
+        },
+        "x": 420,
+        "y": 300,
+        "kind": "app",
+        "app": "quiver"
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop app (embedded)",
+          "zh": "Workshop 应用（嵌入）"
+        },
+        "x": 720,
+        "y": 160,
+        "kind": "app",
+        "app": "workshop"
+      },
+      {
+        "id": "np",
+        "label": {
+          "en": "Notepad report",
+          "zh": "Notepad 报告"
+        },
+        "x": 720,
+        "y": 300,
+        "kind": "app",
+        "app": "notepad"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Action writes decision",
+          "zh": "Action 写回决定"
+        },
+        "x": 720,
+        "y": 460,
+        "kind": "decision",
+        "app": "action-types"
+      }
     ],
     "edges": [
-      { "from": "ont", "to": "qv", "label": { "en": "search around", "zh": "关联检索" } },
-      { "from": "ts", "to": "qv", "label": { "en": "plot", "zh": "绘图" } },
-      { "from": "qv", "to": "ws", "label": { "en": "dashboard", "zh": "仪表盘" } },
-      { "from": "qv", "to": "np", "label": { "en": "chart", "zh": "图表" } },
-      { "from": "qv", "to": "act" },
-      { "from": "act", "to": "ont", "label": { "en": "update objects", "zh": "更新对象" }, "dashed": true }
+      {
+        "from": "ont",
+        "to": "qv",
+        "label": {
+          "en": "search around",
+          "zh": "关联检索"
+        }
+      },
+      {
+        "from": "ts",
+        "to": "qv",
+        "label": {
+          "en": "plot",
+          "zh": "绘图"
+        }
+      },
+      {
+        "from": "qv",
+        "to": "ws",
+        "label": {
+          "en": "dashboard",
+          "zh": "仪表盘"
+        }
+      },
+      {
+        "from": "qv",
+        "to": "np",
+        "label": {
+          "en": "chart",
+          "zh": "图表"
+        }
+      },
+      {
+        "from": "qv",
+        "to": "act"
+      },
+      {
+        "from": "act",
+        "to": "ont",
+        "label": {
+          "en": "update objects",
+          "zh": "更新对象"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["ont", "ts"], "text": { "en": "Start from objects and their time series in the Ontology.", "zh": "从 Ontology 中的对象及其时间序列出发。" } },
-      { "nodes": ["qv"], "text": { "en": "Analyze with cards: filters, search arounds, formulas, plots.", "zh": "用卡片进行分析：筛选、关联检索、公式、绘图。" } },
-      { "nodes": ["ws", "np"], "text": { "en": "Publish a dashboard into Workshop or a chart into Notepad.", "zh": "把仪表盘发布到 Workshop，或把图表放进 Notepad。" } },
-      { "nodes": ["act", "ont"], "text": { "en": "Capture the decision with an Action so the Ontology is updated.", "zh": "用 Action 记录决定，使 Ontology 随之更新。" } }
+      {
+        "nodes": [
+          "ont",
+          "ts"
+        ],
+        "text": {
+          "en": "Start from objects and their time series in the Ontology.",
+          "zh": "从 Ontology 中的对象及其时间序列出发。"
+        }
+      },
+      {
+        "nodes": [
+          "qv"
+        ],
+        "text": {
+          "en": "Analyze with cards: filters, search arounds, formulas, plots.",
+          "zh": "用卡片进行分析：筛选、关联检索、公式、绘图。"
+        }
+      },
+      {
+        "nodes": [
+          "ws",
+          "np"
+        ],
+        "text": {
+          "en": "Publish a dashboard into Workshop or a chart into Notepad.",
+          "zh": "把仪表盘发布到 Workshop，或把图表放进 Notepad。"
+        }
+      },
+      {
+        "nodes": [
+          "act",
+          "ont"
+        ],
+        "text": {
+          "en": "Capture the decision with an Action so the Ontology is updated.",
+          "zh": "用 Action 记录决定，使 Ontology 随之更新。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/quiver/quiver-overview.png", "caption": { "en": "A Quiver analysis combining object data and time series charts.", "zh": "一个结合对象数据和时间序列图表的 Quiver 分析。" } },
-    { "src": "foundry/quiver/getting-started-create-analysis-types.png", "caption": { "en": "Creating a Quiver analysis by giving it a name and save location before adding any data.", "zh": "创建 Quiver 分析：先命名并选择保存位置，然后再添加数据。" } },
-    { "src": "foundry/quiver/getting-started-add-data.png", "caption": { "en": "Adding Ontology objects to a Quiver analysis from the top bar, the first step before charting or transforming them.", "zh": "从顶部栏向 Quiver 分析添加本体对象，这是绘图或转换之前的第一步。" } },
-    { "src": "foundry/quiver/getting-started-adding-objects.gif", "caption": { "en": "Adding object data to a Quiver analysis and watching the new cards appear on the analysis canvas.", "zh": "向 Quiver 分析添加对象数据，新卡片随即出现在分析画布上。" } }
+    {
+      "src": "foundry/quiver/getting-started-create-analysis-types.png",
+      "caption": {
+        "en": "Creating a new analysis: name, save location and the choice between Quiver, time series and object set path analysis.",
+        "zh": "新建分析：名称、保存位置，以及在 Quiver、时间序列和对象集 path 分析之间做选择。"
+      }
+    },
+    {
+      "src": "foundry/quiver/getting-started-adding-objects.gif",
+      "caption": {
+        "en": "Adding the NYC Buildings object type, which appears as an object set card with a table preview and object count.",
+        "zh": "添加 NYC Buildings 对象类型，它以带表格预览和对象数量的对象集 card 出现。"
+      }
+    },
+    {
+      "src": "foundry/quiver/quiver-overview.png",
+      "caption": {
+        "en": "A full Quiver analysis: card list and parameters on the left; object set, transform table, charts and time series on the canvas; a time series search configured on the right.",
+        "zh": "一个完整的 Quiver 分析：左侧是 card 列表和参数；画布上有对象集、transform table、图表和时间序列；右侧在配置时间序列搜索。"
+      }
+    }
   ],
   "cards": [
-    { "id": "quiver-c1", "front": { "en": "Quiver vs Contour in one line?", "zh": "用一句话区分 Quiver 和 Contour？" }, "back": { "en": "Quiver analyzes Ontology objects and time series; Contour analyzes datasets (tables), including data not in the Ontology.", "zh": "Quiver 分析 Ontology 对象和时间序列；Contour 分析数据集（表格），包括未进入 Ontology 的数据。" } },
-    { "id": "quiver-c2", "front": { "en": "How does Quiver avoid joins?", "zh": "Quiver 如何避免写关联？" }, "back": { "en": "Links are modeled in the Ontology, so you 'search around' from an object set to its linked objects.", "zh": "链接已在 Ontology 中建模，因此你可以从对象集出发进行 search around，获取链接对象。" } },
-    { "id": "quiver-c3", "front": { "en": "Where can Quiver dashboards and charts be embedded?", "zh": "Quiver 仪表盘和图表可以嵌入哪里？" }, "back": { "en": "Dashboards in operational apps such as Workshop; charts in reporting apps such as Notepad.", "zh": "仪表盘可嵌入 Workshop 等运营应用；图表可嵌入 Notepad 等报告应用。" } }
+    {
+      "id": "quiver-c1",
+      "front": {
+        "en": "Quiver vs Contour in one line?",
+        "zh": "用一句话区分 Quiver 和 Contour？"
+      },
+      "back": {
+        "en": "Quiver analyzes Ontology objects and time series; Contour analyzes datasets (tables), including data not in the Ontology.",
+        "zh": "Quiver 分析 Ontology 对象和时间序列；Contour 分析数据集（表格），包括未进入 Ontology 的数据。"
+      }
+    },
+    {
+      "id": "quiver-c2",
+      "front": {
+        "en": "How does Quiver avoid joins?",
+        "zh": "Quiver 如何避免写关联？"
+      },
+      "back": {
+        "en": "Links are modeled in the Ontology, so you 'search around' from an object set to its linked objects.",
+        "zh": "链接已在 Ontology 中建模，因此你可以从对象集出发进行 search around，获取链接对象。"
+      }
+    },
+    {
+      "id": "quiver-c3",
+      "front": {
+        "en": "Where can Quiver dashboards and charts be embedded?",
+        "zh": "Quiver 仪表盘和图表可以嵌入哪里？"
+      },
+      "back": {
+        "en": "Dashboards in operational apps such as Workshop; charts in reporting apps such as Notepad.",
+        "zh": "仪表盘可嵌入 Workshop 等运营应用；图表可嵌入 Notepad 等报告应用。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A maintenance team wants to compare vibration time series across pumps, see each pump's linked work orders, and let supervisors flag a pump for inspection from the same screen inside their Workshop app. Which tool should power the analysis?", "zh": "某维修团队希望比较各台水泵的振动时间序列，查看每台水泵链接的工单，并让主管在其 Workshop 应用的同一界面上把水泵标记为待检修。应该用哪个工具来支撑这项分析？" },
+      "q": {
+        "en": "A maintenance team wants to compare vibration time series across pumps, see each pump's linked work orders, and let supervisors flag a pump for inspection from the same screen inside their Workshop app. Which tool should power the analysis?",
+        "zh": "某维修团队希望比较各台水泵的振动时间序列，查看每台水泵链接的工单，并让主管在其 Workshop 应用的同一界面上把水泵标记为待检修。应该用哪个工具来支撑这项分析？"
+      },
       "options": [
-        { "en": "Contour, because it handles very large tables", "zh": "Contour，因为它能处理超大表格" },
-        { "en": "Quiver, because it handles objects, time series, Workshop embedding and Actions", "zh": "Quiver，因为它支持对象、时间序列、Workshop 嵌入和 Action" },
-        { "en": "Notepad, because it embeds charts from other apps", "zh": "Notepad，因为它可以嵌入其他应用的图表" },
-        { "en": "Fusion, because supervisors are used to spreadsheets", "zh": "Fusion，因为主管们习惯使用电子表格" }
+        {
+          "en": "Contour, because it handles very large tables",
+          "zh": "Contour，因为它能处理超大表格"
+        },
+        {
+          "en": "Quiver, because it handles objects, time series, Workshop embedding and Actions",
+          "zh": "Quiver，因为它支持对象、时间序列、Workshop 嵌入和 Action"
+        },
+        {
+          "en": "Notepad, because it embeds charts from other apps",
+          "zh": "Notepad，因为它可以嵌入其他应用的图表"
+        },
+        {
+          "en": "Fusion, because supervisors are used to spreadsheets",
+          "zh": "Fusion，因为主管们习惯使用电子表格"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Quiver is optimized for Ontology objects and time series, embeds as a dashboard in Workshop, and can write back with Actions. Notepad has no dynamic filtering, and Contour is dataset-first.", "zh": "Quiver 针对 Ontology 对象和时间序列做了优化，可以作为仪表盘嵌入 Workshop，并能通过 Action 回写。Notepad 不支持动态筛选，而 Contour 以数据集为先。" }
+      "why": {
+        "en": "Quiver is optimized for Ontology objects and time series, embeds as a dashboard in Workshop, and can write back with Actions. Notepad has no dynamic filtering, and Contour is dataset-first.",
+        "zh": "Quiver 针对 Ontology 对象和时间序列做了优化，可以作为仪表盘嵌入 Workshop，并能通过 Action 回写。Notepad 不支持动态筛选，而 Contour 以数据集为先。"
+      }
     },
     {
-      "q": { "en": "In Quiver, what is the main purpose of graph mode compared with canvas mode?", "zh": "在 Quiver 中，与画布模式相比，图模式的主要用途是什么？" },
+      "q": {
+        "en": "In Quiver, what is the main purpose of graph mode compared with canvas mode?",
+        "zh": "在 Quiver 中，与画布模式相比，图模式的主要用途是什么？"
+      },
       "options": [
-        { "en": "Graph mode publishes the analysis as a Workshop module", "zh": "图模式会把分析发布为 Workshop 模块" },
-        { "en": "Graph mode draws network diagrams of linked objects like Vertex", "zh": "图模式像 Vertex 一样绘制链接对象的网络图" },
-        { "en": "Graph mode converts cards into Python code", "zh": "图模式会把卡片转换为 Python 代码" },
-        { "en": "Graph mode shows how cards depend on each other and how data flows between them", "zh": "图模式展示卡片之间的依赖关系以及数据如何在它们之间流动" }
+        {
+          "en": "Graph mode publishes the analysis as a Workshop module",
+          "zh": "图模式会把分析发布为 Workshop 模块"
+        },
+        {
+          "en": "Graph mode draws network diagrams of linked objects like Vertex",
+          "zh": "图模式像 Vertex 一样绘制链接对象的网络图"
+        },
+        {
+          "en": "Graph mode converts cards into Python code",
+          "zh": "图模式会把卡片转换为 Python 代码"
+        },
+        {
+          "en": "Graph mode shows how cards depend on each other and how data flows between them",
+          "zh": "图模式展示卡片之间的依赖关系以及数据如何在它们之间流动"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Canvas mode organizes and presents cards; graph mode is for inspecting card dependencies and data flow.", "zh": "画布模式用于组织和展示卡片；图模式用于查看卡片依赖关系和数据流。" }
+      "why": {
+        "en": "Canvas mode organizes and presents cards; graph mode is for inspecting card dependencies and data flow.",
+        "zh": "画布模式用于组织和展示卡片；图模式用于查看卡片依赖关系和数据流。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/quiver/overview/",
   "sources": [
-    { "title": "Quiver overview", "url": "https://www.palantir.com/docs/foundry/quiver/overview/" },
-    { "title": "Analytics overview", "url": "https://www.palantir.com/docs/foundry/analytics/overview/" }
+    {
+      "title": "Quiver overview",
+      "url": "https://www.palantir.com/docs/foundry/quiver/overview/"
+    },
+    {
+      "title": "Quiver core concepts",
+      "url": "https://www.palantir.com/docs/foundry/quiver/core-concepts/"
+    },
+    {
+      "title": "Quiver getting started",
+      "url": "https://www.palantir.com/docs/foundry/quiver/getting-started/"
+    },
+    {
+      "title": "Quiver analysis types",
+      "url": "https://www.palantir.com/docs/foundry/quiver/analysis-types/"
+    },
+    {
+      "title": "Analytics overview",
+      "url": "https://www.palantir.com/docs/foundry/analytics/overview/"
+    }
+  ],
+  "layer": "analytics",
+  "hook": {
+    "en": "Quiver = a lab bench wired to the Ontology",
+    "zh": "Quiver = 接入本体的分析师实验台"
+  },
+  "remember": [
+    {
+      "en": "Quiver reads objects, links and time series; follow links with search around instead of writing joins.",
+      "zh": "Quiver 读取对象、链接和时间序列；用 search around 沿链接查找，而不是写关联。"
+    },
+    {
+      "en": "Cards chain by typed outputs; the canvas is only layout, the graph shows real data flow.",
+      "zh": "card 按带类型的输出串联；canvas 只是排版，graph 才显示真实的数据流。"
+    },
+    {
+      "en": "Dashboards embed in Workshop, charts embed in Notepad, and Actions write conclusions back.",
+      "zh": "仪表板嵌入 Workshop，图表嵌入 Notepad，Action 把结论写回去。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A reliability engineer suspects some steeping vats run too hot. The temperature readings sit in a historian, the batch records in another system, and the link between them is a vat ID he has to match by hand in Excel. Plotting a rolling average means a Python notebook. By the time the chart exists, the batch is shipped, and his conclusion ends up in an email nobody can act on.",
+      "zh": "一位可靠性工程师怀疑某些浸泡罐温度过高。温度读数存放在历史数据库里，批次记录在另一个系统中，两者之间的联系只是一个罐编号，要在 Excel 里手工匹配。画一条滚动平均线还得写 Python notebook。等图表做出来，这批货早已发走，而他的结论最后只是一封没人能据此行动的邮件。"
+    },
+    "after": {
+      "en": "In Quiver he adds the Tea Batch objects, filters by caffeine range, searches around to the linked vat, and plots its temperature with a rolling aggregate and Bollinger bands in minutes. A time series search marks the periods out of bounds. Parameters let shift leads pick their own vat, the dashboard lives in their Workshop app, and an Action flags suspect batches for others to act on.",
+      "zh": "在 Quiver 中，他添加 Tea Batch 对象，按咖啡因范围筛选，再 search around 到关联的浸泡罐，几分钟内就画出它的温度曲线，并加上滚动聚合和 Bollinger bands。时间序列搜索标出超出范围的时段。参数让各班组长选择自己的浸泡罐，仪表板放在他们的 Workshop 应用中，Action 则把可疑批次标记出来，供其他人处理。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Pick the right analysis type and create it",
+        "zh": "选对分析类型并创建"
+      },
+      "body": {
+        "en": "Find Quiver under Analytics & Operations in the applications list and select **+New Analysis**. As the dialog shows, you name the analysis, choose a save location and pick a type: a full **Quiver analysis** (objects and time series, transform tables, datasets, dashboards), a simpler **time series analysis**, or an **object set path analysis**. Choose the full type if you need a dashboard; the simple ones can later be converted with **Open in Quiver**.",
+        "zh": "在应用列表的 Analytics & Operations 中找到 Quiver，选择 **+New Analysis**。如对话框所示，你要为分析命名、选择保存位置并选择类型：完整的 **Quiver analysis**（对象与时间序列、transform table、数据集、仪表板）、更简单的 **time series analysis**，或 **object set path analysis**。需要仪表板就选完整类型；简单类型以后可以通过 **Open in Quiver** 转换。"
+      },
+      "image": "foundry/quiver/getting-started-create-analysis-types.png"
+    },
+    {
+      "title": {
+        "en": "Add objects from the Ontology",
+        "zh": "从本体添加对象"
+      },
+      "body": {
+        "en": "Select **+Add data to analysis** and search the Ontology for an object type. In the animation shown here, searching \"nyc\" finds the NYC Buildings object type; adding it creates an object set card with a table preview and a count of objects in the top right. You can add more data at any time from the **Add data** section of the top bar: Objects, Time Series or Manual Entry.",
+        "zh": "选择 **+Add data to analysis**，在本体中搜索对象类型。如动画所示，搜索“nyc”找到 NYC Buildings 对象类型；添加后会生成一个对象集 card，带有表格预览，右上角显示对象数量。之后随时可以从顶部栏的 **Add data** 区域继续添加数据：Objects、Time Series 或 Manual Entry。"
+      },
+      "image": "foundry/quiver/getting-started-adding-objects.gif"
+    },
+    {
+      "title": {
+        "en": "Filter, follow links and chart",
+        "zh": "筛选、沿链接查找、作图"
+      },
+      "body": {
+        "en": "Hover over a card to open its next actions menu. Choose **Filter > Filter object set** (buildings built 2010-2020 of type building or garage), then **Visualize > Bar chart** and configure **Group by**, metric and segmentation in the editor panel on the right, as the animation shows. When you need related things, use **search around** to pull in linked objects instead of joining on keys.",
+        "zh": "把鼠标悬停在 card 上，打开它的后续操作菜单。选择 **Filter > Filter object set**（2010 至 2020 年建成、类型为 building 或 garage 的建筑），再选择 **Visualize > Bar chart**，并在右侧编辑面板中配置 **Group by**、指标和分段，如动画所示。需要相关数据时，用 **search around** 拉入关联对象，而不是按键做关联。"
+      },
+      "tip": {
+        "en": "If you find yourself matching IDs to join objects, the link is probably missing in the Ontology; ask for it.",
+        "zh": "如果你发现自己在用 ID 匹配来关联对象，多半是本体里缺少这条链接，去申请补上。"
+      }
+    },
+    {
+      "title": {
+        "en": "Plot and derive time series",
+        "zh": "绘制并派生时间序列"
+      },
+      "body": {
+        "en": "Add a time series property from **Add data > Time Series**, for example the Temperature of one weather station, and it appears in a time series chart; drag across it and **Zoom to selection**. Then select **Add plot** and pick a transformation. In the animation shown here, a **Rolling aggregate** derives a 30-day rolling average. Format it on the **Display** tab and drag its legend item out to give it its own chart.",
+        "zh": "从 **Add data > Time Series** 添加一个时间序列属性，例如某个气象站的 Temperature，它会出现在时间序列图中；在图上拖选一段，再点 **Zoom to selection**。然后选择 **Add plot** 并挑选一种转换。如动画所示，**Rolling aggregate** 派生出 30 天滚动平均。在 **Display** 标签页中设置格式，再把它的图例项拖出来，放到一张单独的图里。"
+      }
+    },
+    {
+      "title": {
+        "en": "Parameterise, organise and build the dashboard",
+        "zh": "加参数、整理并搭建仪表板"
+      },
+      "body": {
+        "en": "Turn fixed values into parameters, such as caffeine bounds or the selected vat, so viewers can change them. The analysis shown here brings it together: the left panel lists every card with its `$` id and the parameters; the canvas holds a filtered object set, a transform table joining linked time series, a bar chart, a heat grid and a temperature chart with rolling aggregate and Bollinger bands; the right panel configures a time series search. Switch to **Graph** to inspect dependencies, then add the key cards to a dashboard.",
+        "zh": "把固定值改成参数，例如咖啡因上下限或选中的浸泡罐，让查看者可以自行调整。如图所示的分析把一切汇集在一起：左侧面板列出每个 card 及其 `$` 编号和各个参数；画布上有筛选后的对象集、关联时间序列的 transform table、柱状图、热力网格，以及带滚动聚合和 Bollinger bands 的温度图；右侧面板在配置时间序列搜索。切换到 **Graph** 检查依赖关系，再把关键 card 加进仪表板。"
+      },
+      "image": "foundry/quiver/quiver-overview.png"
+    },
+    {
+      "title": {
+        "en": "Save, embed and write back",
+        "zh": "保存、嵌入并写回"
+      },
+      "body": {
+        "en": "Select **Save** to create a version; the version history lets you revert. Embed the dashboard in a Workshop module or charts in a Notepad report, and add an Action so a conclusion such as \"flag batch for review\" is written to the Ontology where others see it. Ontology permissions apply throughout, so each viewer sees only the objects they are allowed to.",
+        "zh": "点击 **Save** 生成一个版本；版本历史可以让你回退。把仪表板嵌入 Workshop module，或把图表嵌入 Notepad 报告，再加上一个 Action，让“标记批次待复查”之类的结论写入本体，供其他人查看。本体权限全程生效，所以每位查看者只能看到自己有权看到的对象。"
+      },
+      "tip": {
+        "en": "Two people saving the same analysis overwrite each other; agree who owns the saved version.",
+        "zh": "两个人同时保存同一个分析会互相覆盖；事先约定由谁负责保存版本。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "quiver",
+        "workshop"
+      ],
+      "label": {
+        "en": "Analysis inside the app",
+        "zh": "嵌在应用里的分析"
+      },
+      "why": {
+        "en": "Objects and links come from the Ontology, Quiver builds the dashboard, and Workshop embeds it next to the buttons that act.",
+        "zh": "对象和链接来自本体，Quiver 搭建仪表板，Workshop 把它嵌在执行操作的按钮旁边。"
+      }
+    },
+    {
+      "apps": [
+        "quiver",
+        "action-types"
+      ],
+      "label": {
+        "en": "Decide and record",
+        "zh": "决策并记录"
+      },
+      "why": {
+        "en": "An analyst's conclusion is written back through an Action so it becomes data others can use.",
+        "zh": "分析师的结论通过 Action 写回，成为其他人可以使用的数据。"
+      }
+    },
+    {
+      "apps": [
+        "quiver",
+        "notepad"
+      ],
+      "label": {
+        "en": "Charts into the report",
+        "zh": "图表进报告"
+      },
+      "why": {
+        "en": "Quiver charts are embedded in a Notepad document that explains them.",
+        "zh": "Quiver 图表嵌入解释它们的 Notepad 文档中。"
+      }
+    },
+    {
+      "apps": [
+        "contour",
+        "pipeline-builder",
+        "quiver"
+      ],
+      "label": {
+        "en": "Tables first, objects next",
+        "zh": "先表后对象"
+      },
+      "why": {
+        "en": "Contour explores raw tables; once the data is modelled as objects through a pipeline, analysis moves to Quiver.",
+        "zh": "Contour 探索原始表；数据通过管道建模为对象后，分析就转到 Quiver。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Data is in the Ontology, or you work with time series",
+        "zh": "数据在本体中，或要处理时间序列"
+      },
+      "then": "quiver",
+      "why": {
+        "en": "Search around replaces joins, and the time series library is built in.",
+        "zh": "search around 取代关联，并内置时间序列库。"
+      }
+    },
+    {
+      "if": {
+        "en": "Large raw tables not mapped to objects, or the result must be a dataset",
+        "zh": "未映射为对象的大型原始表，或结果必须是数据集"
+      },
+      "then": "contour",
+      "why": {
+        "en": "Contour works on datasets at scale and saves results as datasets.",
+        "zh": "Contour 在大规模数据集上工作，并把结果保存为数据集。"
+      }
+    },
+    {
+      "if": {
+        "en": "An investigator drilling through object sets with set operations, step by step",
+        "zh": "调查者逐步深入对象集并做集合运算"
+      },
+      "then": "insight",
+      "why": {
+        "en": "Insight is designed for that step-by-step object investigation.",
+        "zh": "Insight 正是为这种逐步的对象调查而设计。"
+      }
+    },
+    {
+      "if": {
+        "en": "Users need forms, buttons and multi-page navigation",
+        "zh": "用户需要表单、按钮和多页导航"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "Build the app in Workshop and embed the Quiver dashboard inside it.",
+        "zh": "在 Workshop 中构建应用，再把 Quiver 仪表板嵌进去。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Dashboards expose parameters with sensible defaults and are tested by a viewer with restricted permissions.",
+      "zh": "仪表板暴露的参数有合理的默认值，并由受限权限的查看者测试过。"
+    },
+    {
+      "en": "The analysis has one owner who saves versions, since concurrent saves overwrite each other.",
+      "zh": "分析有唯一负责人保存版本，因为并发保存会互相覆盖。"
+    },
+    {
+      "en": "Heavy transformations are checked in graph mode and moved into derived series or pipelines when reused widely.",
+      "zh": "重量级转换已在 graph 模式中检查，被广泛复用时迁入派生序列或管道。"
+    },
+    {
+      "en": "Decisions are captured through Actions, not in comments or side spreadsheets.",
+      "zh": "决策通过 Action 记录，而不是写在评论或额外的表格里。"
+    },
+    {
+      "en": "The analysis is saved in the project of the app that embeds it, with a clear name and description.",
+      "zh": "分析保存在嵌入它的应用所属项目中，并有清晰的名称和说明。"
+    }
   ]
 }

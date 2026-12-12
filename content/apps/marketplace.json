@@ -5,10 +5,15 @@
   "category": "delivery",
   "status": "ga",
   "level": 1,
-  "audience": ["business", "analyst", "app-builder", "admin"],
+  "audience": [
+    "business",
+    "analyst",
+    "app-builder",
+    "admin"
+  ],
   "tagline": {
-    "en": "Foundry's in-platform app store: browse published data products (pipelines, ontologies, apps, models), install them with a guided wizard, and keep them updated automatically.",
-    "zh": "Foundry 平台内的应用商店：浏览已发布的数据产品（管道、本体、应用、模型），通过引导式向导安装，并让它们自动保持更新。"
+    "en": "Foundry's in-platform store: find a packaged workflow, map its inputs to your own data, and install real pipelines, objects and apps into your project in minutes.",
+    "zh": "Foundry 平台内的商店：找到一个打包好的工作流，把它的输入映射到你自己的数据，几分钟内就把真实的管道、对象和应用安装进你的项目。"
   },
   "analogy": {
     "en": "Marketplace is the App Store on your phone, but for whole data workflows. You browse, tap Install, answer a few setup questions (where to put it, which data to plug in), and the product appears ready to use; later it can update itself overnight. The analogy stops working because a Foundry product is not a sealed app: installing it creates real datasets, object types and apps in your projects, which you own, can inspect and often build on.",
@@ -19,31 +24,79 @@
     "zh": "**Marketplace** 店面让已发布的数据产品易于发现和安装。你可以从 **Applications Portal** 进入。\n\n**产品**是用 Foundry DevOps 构建的包，可以包含任意组合的 Foundry 资源：数据集和管道、对象类型和 Action、Workshop 模块、模型、数据连接，或者完整的端到端用例。产品按**商店（store）**组织，每个产品都有若干**版本**。\n\n文档中的主要功能：\n\n- **引导式产品安装**，包括为满足产品输入而**推荐**相关产品。\n- **自动升级**，让安装实例无需人工干预即可接受新版本，并通过**维护窗口**和**发布渠道**加以控制。\n\n谁在使用？安装现成解决方案或培训内容的业务用户和分析师；从模板快速启动新用例的构建者；以及把同一产品安装到开发、测试和生产环境的平台团队。例如，Palantir 自己的培训课程就会让学员安装一个包含现成本体的 Marketplace 产品，以便专注于构建应用。"
   },
   "how": {
-    "en": "Key concepts: **store**, **product**, **version**, **installation**, **inputs**, **installation suffix / ontology prefix**, and **automatic upgrades**.\n\nA typical installation, as in Palantir's training courses:\n\n1. **Open Marketplace** from Applications. Use the **Search products** bar (not *Search stores*) to find the product, and open it.\n2. Select **Install** (or **Install again**), normally choosing the latest version.\n3. **Configure the installation**: optionally add an **installation suffix** (such as your username) so names do not clash, choose the **location** (an existing project or folder), a valid **namespace**, and an **ontology** you may edit.\n4. **Fill the inputs**: each product declares what it needs from your environment, for example a language model for a function or an organization for action submission. Marketplace can recommend related products that fulfil inputs.\n5. **Customise ontology content**, for example by prefixing ontology entities to keep them unique.\n6. Select **Install**. The next page lists the resources created, such as datasets and object types.\n7. **View the installation** and open the installed folder. Wait until the installation is fully built before expecting objects to appear, and make sure users have permission to see them.\n8. **Keep it current**: enable automatic upgrades, with maintenance windows and release channels deciding when and which versions arrive.",
-    "zh": "核心概念：**商店**、**产品**、**版本**、**安装实例**、**输入**、**安装后缀 / 本体前缀**以及**自动升级**。\n\n以 Palantir 培训课程中的典型安装流程为例：\n\n1. 从 Applications **打开 Marketplace**。使用 **Search products** 搜索栏（而不是 *Search stores*）找到产品并打开。\n2. 点击 **Install**（或 **Install again**），通常选择最新版本。\n3. **配置安装**：可选地添加**安装后缀**（例如你的用户名）以避免重名，选择**位置**（已有的项目或文件夹）、有效的**命名空间（namespace）**，以及你有编辑权限的**本体**。\n4. **填写输入**：每个产品都会声明它需要从你的环境获取什么，例如某个函数要用的语言模型，或用于提交 Action 的组织。Marketplace 可以推荐能满足输入的相关产品。\n5. **定制本体内容**，例如给本体实体加前缀以保证唯一。\n6. 点击 **Install**。下一页会列出所创建的资源，例如数据集和对象类型。\n7. **查看安装实例**并打开安装所在的文件夹。要等安装完全构建完成后，对象才会出现；同时要确保用户有权限看到它们。\n8. **保持更新**：开启自动升级，由维护窗口和发布渠道决定新版本何时到来、到来的是哪些版本。"
+    "en": "Under the hood, an install is a **job** that turns a product version into real resources in one project.\n\n- **Installation job draft.** You can install several products in one job. Its **General** page shows the dependency graph, **Inputs** the holes to fill, **Outputs** everything that will be created.\n- **Inputs** are resolved in priority order: a **linked product** in the same job or an existing installation you reference, a default or **preset** from the publisher, or your own manual mapping. A manual value that replaces an automatic one is an **override**; Marketplace flags unnecessary ones and offers **Clean up**. Stuck waiting for a dataset? **Placeholder inputs** create stub datasets you remap later.\n- **Ontology install prefix** renames installed object, link and action types (display name only, or display and API name) so several installations can share one ontology.\n- **Installations** remember their product, version and input mapping. **Production-mode** products recommend **project locking** so installed resources are only changed by upgrades. **Automatic upgrades**, **maintenance windows** and **release channels** decide when and which new versions arrive.\n- **Warnings** do not block an install; **validation errors** do.\n\nAfter the job finishes, objects still need to build and index before apps show data, and users see only what their permissions allow. Palantir-managed **Foundry products** (beta) are delivered across enrollments through Apollo rather than installed by hand.",
+    "zh": "从内部看，一次安装就是一个**任务（job）**，它把某个产品版本变成某个项目中的真实资源。\n\n- **安装任务草稿。** 一个任务可以同时安装多个产品。**General** 页面显示依赖关系图，**Inputs** 页面列出要填补的缺口，**Outputs** 页面列出将被创建的全部资源。\n- **输入**按优先级解析：同一任务中的**关联产品**或你引用的已有安装实例、发布者提供的默认值或 **preset**，最后才是你手工映射。用手工值替换本可自动满足的值叫做 **override（覆盖）**；Marketplace 会标出不必要的覆盖并提供 **Clean up**。如果还在等某个数据集，**Placeholder inputs** 可以先生成占位数据集，之后再重新映射。\n- **Ontology install prefix** 会给安装出来的对象类型、链接类型和 Action 类型加前缀（只改显示名，或同时改显示名和 API 名），让多个安装实例可以共用一个本体。\n- **安装实例**会记住它的产品、版本和输入映射。**Production 模式**的产品建议**锁定项目**，让已安装的资源只能通过升级来修改。**自动升级**、**维护窗口**和**发布渠道**决定新版本何时到来、到来的是哪些版本。\n- **警告**不会阻止安装；**校验错误**会。\n\n任务完成后，对象还需要构建和建立索引，应用才会显示数据；而且用户只能看到权限允许的内容。由 Palantir 管理的 **Foundry products**（beta）通过 Apollo 跨环境交付，而不是手工安装。"
   },
   "features": [
-    { "en": "Storefront for discovering published Foundry products, reached from the Applications Portal", "zh": "用于发现已发布 Foundry 产品的店面，可从 Applications Portal 进入" },
-    { "en": "Guided installation wizard with location, namespace and ontology choices", "zh": "引导式安装向导，可选择位置、命名空间和本体" },
-    { "en": "Input mapping, with recommendations for related products that fulfil inputs", "zh": "输入映射，并推荐可满足输入的相关产品" },
-    { "en": "Installation suffixes and ontology prefixes to avoid naming collisions", "zh": "安装后缀和本体前缀，避免命名冲突" },
-    { "en": "Automatic upgrades with maintenance windows and release channels", "zh": "通过维护窗口和发布渠道控制的自动升级" },
-    { "en": "Installs real, inspectable resources (datasets, object types, apps) into your projects", "zh": "在你的项目中安装真实、可查看的资源（数据集、对象类型、应用）" }
+    {
+      "en": "Storefront for discovering published Foundry products, reached from the Applications Portal",
+      "zh": "用于发现已发布 Foundry 产品的店面，可从 Applications Portal 进入"
+    },
+    {
+      "en": "Guided installation wizard with location, namespace and ontology choices",
+      "zh": "引导式安装向导，可选择位置、命名空间和本体"
+    },
+    {
+      "en": "Input mapping, with recommendations for related products that fulfil inputs",
+      "zh": "输入映射，并推荐可满足输入的相关产品"
+    },
+    {
+      "en": "Installation suffixes and ontology prefixes to avoid naming collisions",
+      "zh": "安装后缀和本体前缀，避免命名冲突"
+    },
+    {
+      "en": "Automatic upgrades with maintenance windows and release channels",
+      "zh": "通过维护窗口和发布渠道控制的自动升级"
+    },
+    {
+      "en": "Installs real, inspectable resources (datasets, object types, apps) into your projects",
+      "zh": "在你的项目中安装真实、可查看的资源（数据集、对象类型、应用）"
+    }
   ],
   "useWhen": {
-    "en": "Use Marketplace when someone has already built what you need (a solution template, a reference ontology, a training environment, or your own team's product for another environment) and you want it installed correctly and kept up to date.",
-    "zh": "当别人已经构建好你需要的东西（解决方案模板、参考本体、培训环境，或你自己团队为另一个环境准备的产品），而你希望正确安装并保持更新时，就使用 Marketplace。"
+    "en": "Use Marketplace when someone has already built what you need (a solution template, a reference ontology, a training environment, or your own team's product for another environment or site) and you want it installed with your data, without rebuilding it, and kept up to date.",
+    "zh": "当别人已经构建好你需要的东西（解决方案模板、参考本体、培训环境，或你自己团队为另一个环境或站点准备的产品），而你希望接上自己的数据把它装好、不必重建、并保持更新时，就使用 Marketplace。"
   },
   "notWhen": {
     "en": "To create, version and release a product you need foundry-devops, the producer side. For iterating on changes inside one environment, global-branching is lighter. To share data with an external organization in real time rather than install a workflow, look at data-connection exports or the sharing options your administrators support.",
     "zh": "要创建产品、管理版本并发布，你需要生产方工具 foundry-devops。在单一环境内迭代修改，global-branching 更轻量。如果是要实时与外部组织共享数据而不是安装工作流，请考虑 data-connection 导出或管理员支持的共享方式。"
   },
   "related": [
-    { "id": "foundry-devops", "why": { "en": "Where the products you install are packaged, versioned and released.", "zh": "你安装的产品在这里被打包、管理版本和发布。" } },
-    { "id": "developer-console", "why": { "en": "Developer Console apps can be installed across environments via Marketplace.", "zh": "Developer Console 应用可以通过 Marketplace 跨环境安装。" } },
-    { "id": "workshop", "why": { "en": "Products often ship ready-made Workshop modules.", "zh": "产品通常附带现成的 Workshop 模块。" } },
-    { "id": "ontology-manager", "why": { "en": "Installed object types appear in your ontology.", "zh": "安装的对象类型会出现在你的本体中。" } },
-    { "id": "global-branching", "why": { "en": "An alternative release approach within one environment.", "zh": "在单一环境内的另一种发布方式。" } }
+    {
+      "id": "foundry-devops",
+      "why": {
+        "en": "Where the products you install are packaged, versioned and released.",
+        "zh": "你安装的产品在这里被打包、管理版本和发布。"
+      }
+    },
+    {
+      "id": "developer-console",
+      "why": {
+        "en": "Developer Console apps can be installed across environments via Marketplace.",
+        "zh": "Developer Console 应用可以通过 Marketplace 跨环境安装。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Products often ship ready-made Workshop modules.",
+        "zh": "产品通常附带现成的 Workshop 模块。"
+      }
+    },
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "Installed object types appear in your ontology.",
+        "zh": "安装的对象类型会出现在你的本体中。"
+      }
+    },
+    {
+      "id": "global-branching",
+      "why": {
+        "en": "An alternative release approach within one environment.",
+        "zh": "在单一环境内的另一种发布方式。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,82 +109,571 @@
     }
   },
   "example": {
-    "title": { "en": "Lakeside University stands up a research-grants tracker", "zh": "Lakeside University 搭建科研经费追踪系统" },
+    "title": {
+      "en": "Lakeside University stands up a research-grants tracker",
+      "zh": "Lakeside University 搭建科研经费追踪系统"
+    },
     "story": {
-      "en": "**Lakeside University**'s research office wants to track grants, but has no data engineers to spare. Its platform team has already published a \"Grants Tracker\" product built for the medical school. A grants officer opens Marketplace, searches products, and starts the installation.\n\nThe wizard asks for a location (the research office project), an installation suffix, the ontology to use, and two inputs: the finance system dataset and the organization that will submit actions. Ten minutes later the folder holds datasets, `Grant` and `Award` object types and a Workshop dashboard. Once the build finishes, the dashboard fills in. Automatic upgrades are enabled for a Saturday maintenance window, so fixes from the medical school's team arrive without anyone lifting a finger.",
-      "zh": "**Lakeside University** 的科研办公室想追踪科研经费，却抽不出数据工程师。学校平台团队已经发布了一个为医学院构建的“Grants Tracker”产品。一位经费专员打开 Marketplace，搜索产品并开始安装。\n\n向导询问了安装位置（科研办公室项目）、安装后缀、要使用的本体，以及两个输入：财务系统数据集和负责提交 Action 的组织。十分钟后，文件夹里就有了数据集、`Grant` 和 `Award` 对象类型以及一个 Workshop 看板。构建完成后，看板中的数据就填好了。自动升级被设置在周六维护窗口进行，因此医学院团队的修复会自动到达，无需任何人动手。"
+      "en": "**Lakeside University**'s research office wants to track grants but has no data engineers to spare. Its platform team already published a \"Grants Tracker\" product for the medical school, plus a separate \"Finance Source\" product that packages the finance-system feed.\n\nGrants officer Mei selects both in Marketplace and creates one installation job in the research office project. On **Inputs**, the finance dataset is already fulfilled by the linked Finance Source product; she only picks the group allowed to submit actions and sets an ontology prefix, `RO`. **Outputs** lists datasets, `Grant` and `Award` object types, two Action types and a Workshop app. She installs, waits for the objects to index, and the dashboard fills in. Automatic upgrades run in a Saturday maintenance window, so the medical school's fixes arrive on their own.",
+      "zh": "**Lakeside University** 的科研办公室想追踪科研经费，却抽不出数据工程师。学校平台团队已经为医学院发布了一个“Grants Tracker”产品，另外还有一个打包了财务系统数据源的“Finance Source”产品。\n\n经费专员 Mei 在 Marketplace 中同时选中这两个产品，在科研办公室的项目里创建了一个安装任务。在 **Inputs** 页面，财务数据集已经由关联的 Finance Source 产品自动满足；她只需选择允许提交 Action 的用户组，并设置本体前缀 `RO`。**Outputs** 页面列出了数据集、`Grant` 和 `Award` 对象类型、两个 Action 类型和一个 Workshop 应用。她点击安装，等对象建好索引，看板的数据就填满了。自动升级安排在周六的维护窗口，医学院团队的修复会自己到达。"
     }
   },
   "pitfalls": [
-    { "en": "Opening the installed app immediately and finding no objects. The installation must finish building, and users need permission to the created objects and data.", "zh": "安装后立刻打开应用，却发现没有对象。安装必须先完成构建，而且用户需要对创建出的对象和数据拥有权限。" },
-    { "en": "Installing several copies into the same space without a suffix or prefix, causing name clashes. Use installation suffixes and ontology prefixes.", "zh": "在同一 space 中安装多份却不加后缀或前缀，导致重名冲突。应使用安装后缀和本体前缀。" },
-    { "en": "Searching in the stores bar instead of the products bar and concluding the product does not exist.", "zh": "在商店搜索栏而不是产品搜索栏中搜索，结果误以为产品不存在。" }
+    {
+      "en": "Opening the installed app immediately and finding no objects. The job must finish, objects must build and index, and users need permission to the created resources.",
+      "zh": "安装后立刻打开应用，却发现没有对象。必须等任务完成、对象构建并建立索引，而且用户需要对创建出的资源拥有权限。"
+    },
+    {
+      "en": "Installing several copies into one ontology without an Ontology install prefix, so object and action type names collide.",
+      "zh": "在同一个本体中安装多份却不设置 Ontology install prefix，导致对象类型和 Action 类型重名。"
+    },
+    {
+      "en": "Hand-editing resources in a production installation. The next upgrade fights your edits; lock the project and change the product in DevOps instead.",
+      "zh": "手工修改生产安装实例中的资源。下一次升级会和你的修改冲突；应锁定项目，改动放到 DevOps 中的产品里去做。"
+    },
+    {
+      "en": "Manually mapping inputs a linked product would fill. Use Show overrides and Clean up so upgrades keep flowing through the link.",
+      "zh": "手工映射本可由关联产品满足的输入。应打开 Show overrides 并使用 Clean up，让升级继续沿着关联自动传递。"
+    }
   ],
   "diagram": {
-    "title": { "en": "From storefront to running installation", "zh": "从店面到运行中的安装实例" },
-    "caption": { "en": "DevOps publishes; Marketplace guides installation and keeps installations upgraded.", "zh": "DevOps 负责发布；Marketplace 引导安装并保持安装实例持续升级。" },
+    "title": {
+      "en": "From storefront to running installation",
+      "zh": "从店面到运行中的安装实例"
+    },
+    "caption": {
+      "en": "DevOps publishes; Marketplace guides installation and keeps installations upgraded.",
+      "zh": "DevOps 负责发布；Marketplace 引导安装并保持安装实例持续升级。"
+    },
     "nodes": [
-      { "id": "devops", "label": { "en": "Product published (DevOps)", "zh": "已发布的产品（DevOps）" }, "x": 140, "y": 300, "kind": "app", "app": "foundry-devops" },
-      { "id": "mkt", "label": { "en": "Marketplace storefront", "zh": "Marketplace 店面" }, "x": 380, "y": 300, "kind": "app", "app": "marketplace" },
-      { "id": "user", "label": { "en": "Installer", "zh": "安装者" }, "x": 380, "y": 120, "kind": "user" },
-      { "id": "inputs", "label": { "en": "Map inputs to your data", "zh": "把输入映射到你的数据" }, "x": 620, "y": 300, "kind": "data" },
-      { "id": "inst", "label": { "en": "Installation in your project", "zh": "项目中的安装实例" }, "x": 860, "y": 300, "kind": "app", "app": "workshop" },
-      { "id": "upg", "label": { "en": "Auto-upgrade (window, channel)", "zh": "自动升级（窗口、渠道）" }, "x": 860, "y": 470, "kind": "decision" }
+      {
+        "id": "devops",
+        "label": {
+          "en": "Product published (DevOps)",
+          "zh": "已发布的产品（DevOps）"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "app",
+        "app": "foundry-devops"
+      },
+      {
+        "id": "mkt",
+        "label": {
+          "en": "Marketplace storefront",
+          "zh": "Marketplace 店面"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "marketplace"
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Installer",
+          "zh": "安装者"
+        },
+        "x": 380,
+        "y": 120,
+        "kind": "user"
+      },
+      {
+        "id": "inputs",
+        "label": {
+          "en": "Map inputs to your data",
+          "zh": "把输入映射到你的数据"
+        },
+        "x": 620,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "inst",
+        "label": {
+          "en": "Installation in your project",
+          "zh": "项目中的安装实例"
+        },
+        "x": 860,
+        "y": 300,
+        "kind": "app",
+        "app": "workshop"
+      },
+      {
+        "id": "upg",
+        "label": {
+          "en": "Auto-upgrade (window, channel)",
+          "zh": "自动升级（窗口、渠道）"
+        },
+        "x": 860,
+        "y": 470,
+        "kind": "decision"
+      }
     ],
     "edges": [
-      { "from": "devops", "to": "mkt", "label": { "en": "list", "zh": "上架" } },
-      { "from": "user", "to": "mkt", "label": { "en": "search + install", "zh": "搜索并安装" } },
-      { "from": "mkt", "to": "inputs", "label": { "en": "wizard", "zh": "向导" } },
-      { "from": "inputs", "to": "inst", "label": { "en": "build", "zh": "构建" } },
-      { "from": "upg", "to": "inst", "label": { "en": "new versions", "zh": "新版本" }, "dashed": true }
+      {
+        "from": "devops",
+        "to": "mkt",
+        "label": {
+          "en": "list",
+          "zh": "上架"
+        }
+      },
+      {
+        "from": "user",
+        "to": "mkt",
+        "label": {
+          "en": "search + install",
+          "zh": "搜索并安装"
+        }
+      },
+      {
+        "from": "mkt",
+        "to": "inputs",
+        "label": {
+          "en": "wizard",
+          "zh": "向导"
+        }
+      },
+      {
+        "from": "inputs",
+        "to": "inst",
+        "label": {
+          "en": "build",
+          "zh": "构建"
+        }
+      },
+      {
+        "from": "upg",
+        "to": "inst",
+        "label": {
+          "en": "new versions",
+          "zh": "新版本"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["devops", "mkt"], "text": { "en": "A team publishes a versioned product, which appears in the Marketplace storefront.", "zh": "团队发布一个带版本的产品，它会出现在 Marketplace 店面中。" } },
-      { "nodes": ["user"], "text": { "en": "An installer searches products and starts a guided installation.", "zh": "安装者搜索产品并启动引导式安装。" } },
-      { "nodes": ["inputs"], "text": { "en": "They choose location, ontology and map the product's inputs to local data.", "zh": "他们选择位置和本体，并把产品的输入映射到本地数据。" } },
-      { "nodes": ["inst"], "text": { "en": "Real resources are created and built in the chosen project.", "zh": "真实的资源会在所选项目中被创建并构建。" } },
-      { "nodes": ["upg"], "text": { "en": "Automatic upgrades bring new versions during maintenance windows.", "zh": "自动升级会在维护窗口内带来新版本。" } }
+      {
+        "nodes": [
+          "devops",
+          "mkt"
+        ],
+        "text": {
+          "en": "A team publishes a versioned product, which appears in the Marketplace storefront.",
+          "zh": "团队发布一个带版本的产品，它会出现在 Marketplace 店面中。"
+        }
+      },
+      {
+        "nodes": [
+          "user"
+        ],
+        "text": {
+          "en": "An installer searches products and starts a guided installation.",
+          "zh": "安装者搜索产品并启动引导式安装。"
+        }
+      },
+      {
+        "nodes": [
+          "inputs"
+        ],
+        "text": {
+          "en": "They choose location, ontology and map the product's inputs to local data.",
+          "zh": "他们选择位置和本体，并把产品的输入映射到本地数据。"
+        }
+      },
+      {
+        "nodes": [
+          "inst"
+        ],
+        "text": {
+          "en": "Real resources are created and built in the chosen project.",
+          "zh": "真实的资源会在所选项目中被创建并构建。"
+        }
+      },
+      {
+        "nodes": [
+          "upg"
+        ],
+        "text": {
+          "en": "Automatic upgrades bring new versions during maintenance windows.",
+          "zh": "自动升级会在维护窗口内带来新版本。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/marketplace/marketplace-storefront.png", "caption": { "en": "The Marketplace storefront, where you browse packaged products that can be installed into your own space.", "zh": "Marketplace 店面：在此浏览可安装到自己空间中的打包产品。" } },
-    { "src": "foundry/marketplace/tutorial-create-installation-job.png", "caption": { "en": "The Create installation job dialog, where you choose the target project, space and ontology for an install.", "zh": "创建安装任务对话框：选择安装的目标项目、空间和本体。" } },
-    { "src": "foundry/marketplace/tutorial-general.png", "caption": { "en": "An installation draft's General page, with a dependency graph showing how two products relate.", "zh": "安装草稿的 General 页面，依赖关系图展示两个产品之间的关联。" } },
-    { "src": "foundry/marketplace/tutorial-inputs-linked.png", "caption": { "en": "The Inputs page, where a required dataset is fulfilled automatically by a linked Datasource product.", "zh": "Inputs 页面：所需数据集由关联的 Datasource 产品自动满足。" } },
-    { "src": "foundry/marketplace/tutorial-final-app.png", "caption": { "en": "The result: an installed alert inbox application, ready to use after the installation job finishes.", "zh": "最终结果：安装任务完成后即可使用的告警收件箱应用。" } }
+    {
+      "src": "foundry/marketplace/marketplace-storefront.png",
+      "caption": {
+        "en": "The Marketplace storefront: packaged products you can install into your own projects.",
+        "zh": "Marketplace 店面：可以安装到你自己项目中的打包产品。"
+      }
+    },
+    {
+      "src": "foundry/marketplace/tutorial-create-installation-job.png",
+      "caption": {
+        "en": "The Create installation job dialog: target project, space and ontology for the products being installed.",
+        "zh": "Create installation job 对话框：为待安装的产品选择目标项目、space 和本体。"
+      }
+    },
+    {
+      "src": "foundry/marketplace/tutorial-general.png",
+      "caption": {
+        "en": "An installation job draft's General page: the dependency graph shows the Alert Inbox product depending on the Datasource product.",
+        "zh": "安装任务草稿的 General 页面：依赖关系图显示 Alert Inbox 产品依赖于 Datasource 产品。"
+      }
+    },
+    {
+      "src": "foundry/marketplace/tutorial-inputs-linked.png",
+      "caption": {
+        "en": "The Inputs page: the Car Part Issues dataset is fulfilled automatically by the linked Datasource product.",
+        "zh": "Inputs 页面：Car Part Issues 数据集由关联的 Datasource 产品自动满足。"
+      }
+    },
+    {
+      "src": "foundry/marketplace/tutorial-outputs.png",
+      "caption": {
+        "en": "The Outputs page: every resource the installation will create, grouped by type.",
+        "zh": "Outputs 页面：本次安装将创建的所有资源，按类型分组。"
+      }
+    },
+    {
+      "src": "foundry/marketplace/tutorial-final-app.png",
+      "caption": {
+        "en": "The result: an installed alert inbox Workshop application, ready once the objects have indexed.",
+        "zh": "最终结果：安装好的告警收件箱 Workshop 应用，对象建好索引后即可使用。"
+      }
+    }
   ],
   "cards": [
-    { "id": "marketplace-c1", "front": { "en": "Marketplace vs Foundry DevOps?", "zh": "Marketplace 与 Foundry DevOps 有什么区别？" }, "back": { "en": "DevOps is where products are packaged, versioned and released; Marketplace is the storefront where they are discovered and installed.", "zh": "DevOps 是打包产品、管理版本和发布的地方；Marketplace 是发现和安装产品的店面。" } },
-    { "id": "marketplace-c2", "front": { "en": "What controls when automatic upgrades arrive?", "zh": "什么决定自动升级何时到来？" }, "back": { "en": "Maintenance windows (when) and release channels (which versions).", "zh": "维护窗口（何时）和发布渠道（哪些版本）。" } }
+    {
+      "id": "marketplace-c1",
+      "front": {
+        "en": "Marketplace vs Foundry DevOps?",
+        "zh": "Marketplace 与 Foundry DevOps 有什么区别？"
+      },
+      "back": {
+        "en": "DevOps is where products are packaged, versioned and released; Marketplace is the storefront where they are discovered and installed.",
+        "zh": "DevOps 是打包产品、管理版本和发布的地方；Marketplace 是发现和安装产品的店面。"
+      }
+    },
+    {
+      "id": "marketplace-c2",
+      "front": {
+        "en": "What controls when automatic upgrades arrive?",
+        "zh": "什么决定自动升级何时到来？"
+      },
+      "back": {
+        "en": "Maintenance windows (when) and release channels (which versions).",
+        "zh": "维护窗口（何时）和发布渠道（哪些版本）。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A learner installed a Marketplace product but Object Explorer shows none of its object types. What should they check first?", "zh": "一位学员安装了 Marketplace 产品，但 Object Explorer 中看不到它的任何对象类型。首先应该检查什么？" },
+      "q": {
+        "en": "A learner installed a Marketplace product but Object Explorer shows none of its object types. What should they check first?",
+        "zh": "一位学员安装了 Marketplace 产品，但 Object Explorer 中看不到它的任何对象类型。首先应该检查什么？"
+      },
       "options": [
-        { "en": "Whether the Palantir extension for VS Code is installed", "zh": "是否安装了 Palantir 的 VS Code 扩展" },
-        { "en": "Whether Global Branching is enabled", "zh": "是否启用了 Global Branching" },
-        { "en": "Whether a monitoring view covers the project", "zh": "是否有监控视图覆盖该项目" },
-        { "en": "Whether the installation has fully built and they have permission to the objects", "zh": "安装是否已完全构建，以及他们是否有权限访问这些对象" }
+        {
+          "en": "Whether the Palantir extension for VS Code is installed",
+          "zh": "是否安装了 Palantir 的 VS Code 扩展"
+        },
+        {
+          "en": "Whether Global Branching is enabled",
+          "zh": "是否启用了 Global Branching"
+        },
+        {
+          "en": "Whether a monitoring view covers the project",
+          "zh": "是否有监控视图覆盖该项目"
+        },
+        {
+          "en": "Whether the installation has fully built and they have permission to the objects",
+          "zh": "安装是否已完全构建，以及他们是否有权限访问这些对象"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Objects appear only after the installation is fully built, and users need permission to see them. The other options are unrelated to installation results.", "zh": "只有安装完全构建之后对象才会出现，而且用户需要权限才能看到。其他选项与安装结果无关。" }
+      "why": {
+        "en": "Objects appear only after the installation is fully built, and users need permission to see them. The other options are unrelated to installation results.",
+        "zh": "只有安装完全构建之后对象才会出现，而且用户需要权限才能看到。其他选项与安装结果无关。"
+      }
     },
     {
-      "q": { "en": "What does Marketplace do with a product's inputs during installation?", "zh": "在安装过程中，Marketplace 如何处理产品的输入？" },
+      "q": {
+        "en": "What does Marketplace do with a product's inputs during installation?",
+        "zh": "在安装过程中，Marketplace 如何处理产品的输入？"
+      },
       "options": [
-        { "en": "Asks the installer to map them to local resources and can recommend products that fulfil them", "zh": "要求安装者把它们映射到本地资源，并可推荐能满足输入的产品" },
-        { "en": "Sends them to the publisher for manual approval before anything is created", "zh": "在创建任何资源之前，把它们发给发布者人工审批" },
-        { "en": "Ignores them until the first upgrade", "zh": "在第一次升级之前忽略它们" },
-        { "en": "Converts them into health checks", "zh": "把它们转换为健康检查" }
+        {
+          "en": "Asks the installer to map them to local resources and can recommend products that fulfil them",
+          "zh": "要求安装者把它们映射到本地资源，并可推荐能满足输入的产品"
+        },
+        {
+          "en": "Sends them to the publisher for manual approval before anything is created",
+          "zh": "在创建任何资源之前，把它们发给发布者人工审批"
+        },
+        {
+          "en": "Ignores them until the first upgrade",
+          "zh": "在第一次升级之前忽略它们"
+        },
+        {
+          "en": "Converts them into health checks",
+          "zh": "把它们转换为健康检查"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Guided installation maps inputs to your environment (for example a dataset, model or organization) and can recommend related products that fulfil them. The installer, not the publisher, completes this step, and inputs are needed for the first install, not deferred to upgrades.", "zh": "引导式安装会把输入映射到你的环境（例如数据集、模型或组织），并可推荐能满足输入的相关产品。这一步由安装者而不是发布者完成，而且首次安装时就需要输入，不会推迟到升级时。" }
+      "why": {
+        "en": "Guided installation maps inputs to your environment (for example a dataset, model or organization) and can recommend related products that fulfil them. The installer, not the publisher, completes this step, and inputs are needed for the first install, not deferred to upgrades.",
+        "zh": "引导式安装会把输入映射到你的环境（例如数据集、模型或组织），并可推荐能满足输入的相关产品。这一步由安装者而不是发布者完成，而且首次安装时就需要输入，不会推迟到升级时。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/marketplace/overview/",
   "sources": [
-    { "title": "Marketplace overview", "url": "https://www.palantir.com/docs/foundry/marketplace/overview/" },
-    { "title": "Product delivery overview", "url": "https://www.palantir.com/docs/foundry/devops/overview/" },
-    { "title": "Foundry DevOps overview", "url": "https://www.palantir.com/docs/foundry/foundry-devops/overview/" }
+    {
+      "title": "Marketplace overview",
+      "url": "https://www.palantir.com/docs/foundry/marketplace/overview/"
+    },
+    {
+      "title": "Product delivery overview",
+      "url": "https://www.palantir.com/docs/foundry/devops/overview/"
+    },
+    {
+      "title": "Foundry DevOps overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-devops/overview/"
+    },
+    {
+      "title": "Marketplace getting started",
+      "url": "https://www.palantir.com/docs/foundry/marketplace/getting-started/"
+    },
+    {
+      "title": "Install a product",
+      "url": "https://www.palantir.com/docs/foundry/marketplace/install-product/"
+    },
+    {
+      "title": "Foundry products",
+      "url": "https://www.palantir.com/docs/foundry/marketplace/foundry-products/"
+    }
+  ],
+  "layer": "ship",
+  "hook": {
+    "en": "Marketplace = an app store that installs whole workflows",
+    "zh": "Marketplace = 能安装整套工作流的应用商店"
+  },
+  "remember": [
+    {
+      "en": "Installing creates real datasets, object types and apps in your project; you own and can inspect them.",
+      "zh": "安装会在你的项目中创建真实的数据集、对象类型和应用，它们归你所有，可以查看。"
+    },
+    {
+      "en": "Inputs are where the product meets your data; linked products can fill them for you.",
+      "zh": "输入是产品与你的数据相接的地方；关联产品可以替你自动填好。"
+    },
+    {
+      "en": "Installations stay connected to the product, so upgrades arrive by channel and maintenance window.",
+      "zh": "安装实例始终和产品保持关联，升级会按渠道和维护窗口到达。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Another department has already built exactly the workflow you need. To get it, you book their engineer for a week: export this, recreate that object type, rewire the app to your dataset, and fix what broke. Your copy is now a fork. When they improve theirs, you never hear about it, and six months later the two versions disagree on how a key number is calculated.",
+      "zh": "另一个部门已经构建好了你正需要的工作流。为了拿到它，你得约他们的工程师一整周：导出这个、重建那个对象类型、把应用重新接到你的数据集上，再修好弄坏的地方。你的副本从此成了一个分叉。他们改进了自己的版本，你却毫不知情；六个月后，两个版本对同一个关键指标的算法已经各说各话。"
+    },
+    "after": {
+      "en": "You open Marketplace, select the product and create an installation job. The wizard shows what it depends on, which inputs are already filled by linked products, and exactly which resources it will create. You map the one or two remaining inputs to your data and select **Install**. Minutes later the app runs on your data, and the publisher's next version arrives in your maintenance window.",
+      "zh": "你打开 Marketplace，选中产品，创建一个安装任务。向导会告诉你它依赖什么、哪些输入已由关联产品填好，以及它到底会创建哪些资源。你把剩下的一两个输入映射到自己的数据，点击 **Install**。几分钟后，应用就在你的数据上运行起来，发布者的下一个版本会在你的维护窗口内自动到达。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Find the product in the storefront",
+        "zh": "在店面中找到产品"
+      },
+      "body": {
+        "en": "Open Marketplace from the Applications Portal. The storefront shown here lists products published to stores you can see; each card leads to a detail page with the publisher's description, images and versions. Read the description first: it should tell you what the product creates and what it expects from you. To install, select **Create new installations**, tick one or more product cards, and confirm at the bottom of the page.",
+        "zh": "从 Applications Portal 打开 Marketplace。图中的店面列出了你有权查看的商店中已发布的产品；每张卡片都通向一个详情页，包含发布者的说明、图片和版本。先读说明：它应该告诉你产品会创建什么、需要你提供什么。要安装时，点击 **Create new installations**，勾选一个或多个产品卡片，然后在页面底部确认。"
+      },
+      "image": "foundry/marketplace/marketplace-storefront.png",
+      "tip": {
+        "en": "Already installed? The detail page offers Open to upgrade the existing installation, or Install again for a second copy.",
+        "zh": "已经装过？详情页会提供 Open 去升级现有安装实例，或用 Install again 再装一份。"
+      }
+    },
+    {
+      "title": {
+        "en": "Choose where it will live",
+        "zh": "选择安装位置"
+      },
+      "body": {
+        "en": "The **Create installation job** dialog shown here fixes the destination: the **project** for the installed resources, the **space** (derived from the project) and the **ontology** for any objects, links, actions and functions. If your ontology is missing, you lack edit rights: ask an administrator. Optionally add an **installation suffix** such as DEV, TEST or PROD, and lock the project for production-mode products. Check the version, then select **Create**.",
+        "zh": "图中的 **Create installation job** 对话框决定安装去向：存放已安装资源的**项目**、**space**（由项目自动确定），以及承载对象、链接、Action 和函数的**本体**。如果看不到你的本体，说明你没有编辑权限，请联系管理员。可以选择添加 DEV、TEST 或 PROD 这样的**安装后缀**，对于 Production 模式的产品还可锁定项目。确认版本后点击 **Create**。"
+      },
+      "image": "foundry/marketplace/tutorial-create-installation-job.png"
+    },
+    {
+      "title": {
+        "en": "Read the dependency graph",
+        "zh": "读懂依赖关系图"
+      },
+      "body": {
+        "en": "You land on the draft's **General** page. The graph shown here tells you how the selected products relate: in the tutorial, the Alert Inbox depends on the Datasource product, so installing both in one job wires them together. The **Add available linked products** panel offers other products or existing installations that could fill inputs; reference an existing installation instead of installing a duplicate, then **Apply changes**.",
+        "zh": "你会进入草稿的 **General** 页面。图中的依赖关系图说明所选产品之间的关系：在教程里，Alert Inbox 依赖 Datasource 产品，因此在同一任务中安装两者会自动把它们接起来。**Add available linked products** 面板会列出其他能填补输入的产品或已有安装实例；应引用已有安装实例而不是再装一份重复的，然后点击 **Apply changes**。"
+      },
+      "image": "foundry/marketplace/tutorial-general.png"
+    },
+    {
+      "title": {
+        "en": "Map the inputs to your data",
+        "zh": "把输入映射到你的数据"
+      },
+      "body": {
+        "en": "Open **Inputs**. Inputs filled by linked products are hidden by default; with **Show inputs fulfilled by linked products** turned on, as shown here, the Car Part Issues dataset appears with its column mappings supplied by the Datasource product. For every mandatory input left, select it and choose a resource on the **Configuration** tab; **Downstream** explains why it is needed. Set the **Ontology install prefix** if this ontology already holds another copy.",
+        "zh": "打开 **Inputs**。由关联产品满足的输入默认隐藏；如图所示打开 **Show inputs fulfilled by linked products** 后，Car Part Issues 数据集会连同列映射一起显示，由 Datasource 产品提供。对剩下的每个必填输入，选中它，在 **Configuration** 标签页中选择资源；**Downstream** 标签页解释它为什么被需要。如果这个本体里已经有另一份副本，请设置 **Ontology install prefix**。"
+      },
+      "image": "foundry/marketplace/tutorial-inputs-linked.png",
+      "tip": {
+        "en": "Waiting on a dataset? Generate placeholder inputs now and remap them when the real data exists.",
+        "zh": "还在等某个数据集？先生成占位输入，等真实数据就绪后再重新映射。"
+      }
+    },
+    {
+      "title": {
+        "en": "Review the outputs, then install",
+        "zh": "检查输出，然后安装"
+      },
+      "body": {
+        "en": "Open **Outputs**: the page shown here lists every resource the job will create, grouped by type. For the tutorial that is one object type, three Action types, a dataset and a Workshop application. Select an output to see its configuration and what it depends on upstream. Resolve any blocking validation errors, read the warnings, then select **Install** and follow the job page until it completes.",
+        "zh": "打开 **Outputs**：图中页面按类型列出了任务将创建的所有资源。在教程里，就是一个对象类型、三个 Action 类型、一个数据集和一个 Workshop 应用。选中某个输出，可以查看它的配置和上游依赖。解决所有阻断性的校验错误、阅读警告，然后点击 **Install**，在任务页面上跟踪进度直到完成。"
+      },
+      "image": "foundry/marketplace/tutorial-outputs.png"
+    },
+    {
+      "title": {
+        "en": "Open the app and keep it current",
+        "zh": "打开应用并保持更新"
+      },
+      "body": {
+        "en": "Select **View installation** and open the installed application. Give the objects a few minutes to index: before that, the app is empty. The result shown here is the tutorial's alert inbox, now running on your data. Finally, decide how this installation upgrades: turn on automatic upgrades with a maintenance window and release channel, or upgrade by hand after reviewing each changelog.",
+        "zh": "点击 **View installation**，打开已安装的应用。给对象几分钟时间建立索引，在此之前应用是空的。图中就是教程里的告警收件箱，现在运行在你的数据之上。最后，决定这个安装实例如何升级：开启自动升级并设置维护窗口和发布渠道，或者在阅读每个变更日志后手动升级。"
+      },
+      "image": "foundry/marketplace/tutorial-final-app.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "foundry-devops",
+        "marketplace",
+        "workshop"
+      ],
+      "label": {
+        "en": "Publish, install, use",
+        "zh": "发布、安装、使用"
+      },
+      "why": {
+        "en": "DevOps packages the workflow, Marketplace installs it with local inputs, and users open the Workshop app it created.",
+        "zh": "DevOps 打包工作流，Marketplace 接上本地输入完成安装，用户再打开它创建的 Workshop 应用。"
+      }
+    },
+    {
+      "apps": [
+        "data-connection",
+        "marketplace",
+        "ontology-manager"
+      ],
+      "label": {
+        "en": "Bring your own data",
+        "zh": "自带数据"
+      },
+      "why": {
+        "en": "Your synced datasets fill the product's inputs; the installed object types then appear in your ontology for further building.",
+        "zh": "你同步进来的数据集填补产品的输入；安装出的对象类型随后出现在你的本体中，可继续构建。"
+      }
+    },
+    {
+      "apps": [
+        "marketplace",
+        "monitoring-views"
+      ],
+      "label": {
+        "en": "Install and watch",
+        "zh": "安装并监控"
+      },
+      "why": {
+        "en": "Add the installed project to a monitoring view so failed builds or upgrades raise alerts.",
+        "zh": "把安装所在的项目加入监控视图，构建或升级失败时就会触发告警。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Someone already published the workflow and you want it on your data",
+        "zh": "别人已经发布了这个工作流，你想让它跑在自己的数据上"
+      },
+      "then": "marketplace",
+      "why": {
+        "en": "A guided install maps inputs and creates everything, with upgrades later.",
+        "zh": "引导式安装会映射输入并创建全部资源，之后还能升级。"
+      }
+    },
+    {
+      "if": {
+        "en": "You built the workflow and need to package and version it for others",
+        "zh": "工作流是你构建的，需要打包并管理版本供他人使用"
+      },
+      "then": "foundry-devops",
+      "why": {
+        "en": "DevOps is the producer side: outputs, inputs, versions and release channels.",
+        "zh": "DevOps 是生产方：输出、输入、版本和发布渠道。"
+      }
+    },
+    {
+      "if": {
+        "en": "You only want to try a change safely inside one environment",
+        "zh": "你只想在单一环境内安全地试一个改动"
+      },
+      "then": "global-branching",
+      "why": {
+        "en": "A branch isolates the change without installing anything.",
+        "zh": "分支能隔离改动，无需安装任何东西。"
+      }
+    },
+    {
+      "if": {
+        "en": "Users just need to find and launch existing apps",
+        "zh": "用户只需要找到并打开已有的应用"
+      },
+      "then": "carbon",
+      "why": {
+        "en": "Curate a workspace or the Applications Portal; Marketplace is for installing new resources.",
+        "zh": "应整理一个工作区或使用 Applications Portal；Marketplace 是用来安装新资源的。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Production installations use a locked project, so resources change only through product upgrades.",
+      "zh": "生产安装实例使用锁定的项目，资源只能通过产品升级来改变。"
+    },
+    {
+      "en": "Inputs are mapped to production data, with no placeholder inputs left and no unnecessary overrides.",
+      "zh": "输入已映射到生产数据，不留占位输入，也没有不必要的覆盖。"
+    },
+    {
+      "en": "Automatic upgrades follow a release channel and a maintenance window agreed with users, or are explicitly turned off.",
+      "zh": "自动升级遵循与用户约定的发布渠道和维护窗口，或者明确关闭。"
+    },
+    {
+      "en": "An ontology prefix or installation suffix keeps this installation distinguishable from dev and test copies.",
+      "zh": "本体前缀或安装后缀让这个安装实例与开发、测试副本清楚区分。"
+    },
+    {
+      "en": "End users have been granted access to the installed project and checked that objects appear after indexing.",
+      "zh": "已为终端用户授予已安装项目的访问权限，并确认索引完成后对象能够显示。"
+    }
   ]
 }

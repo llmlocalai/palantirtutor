@@ -5,46 +5,101 @@
   "category": "admin",
   "status": "ga",
   "level": 3,
-  "audience": ["admin", "data-engineer", "business"],
+  "audience": [
+    "admin",
+    "data-engineer",
+    "business"
+  ],
   "tagline": {
-    "en": "See where Foundry compute and storage are spent, what it costs, how usage compares with limits, and let administrators allocate and cap shared resources by project.",
-    "zh": "查看 Foundry 的计算和存储用在了哪里、花费多少、用量与限额相比如何，并让管理员按项目分配和限制共享资源。"
+    "en": "The platform's itemized meter: see which Projects and usage accounts consume compute and storage, compare usage with limits, and let administrators allocate shared capacity.",
+    "zh": "平台的分项电表：查看哪些项目和使用账户消耗了计算与存储，把用量与限额对比，并让管理员分配共享容量。"
   },
   "analogy": {
-    "en": "Resource Management is like the itemized electricity bill and breaker panel for a shared office. Each suite (Project) has its own meter, suites are grouped into departments (usage accounts), and the building manager can see who is using the most power and install limits so one tenant cannot black out the floor. The analogy breaks because the 'appliances' are pipelines, apps and AI workloads with very different usage patterns.",
-    "zh": "Resource Management 就像一间共享办公室的分项电费账单和配电箱。每间套房（Project）都有自己的电表，套房按部门（使用账户）分组，大楼管理员可以看到谁用电最多，并安装限流装置，避免某个租户让整层楼停电。这个类比的局限在于：这里的“电器”是管道、应用和 AI 工作负载，它们的用量模式差别很大。"
+    "en": "Resource Management is the itemized electricity bill and breaker panel of a shared office building. Every suite (Project) has its own meter, suites are grouped into departments for billing (usage accounts), and the building manager can see who draws the most power and fit breakers so one tenant cannot black out the floor. The analogy breaks on the appliances: here they are pipelines, Ontology syncs, apps and AI workloads, each drawing compute and storage in very different patterns.",
+    "zh": "Resource Management 就像共享写字楼的分项电费单和配电箱。每个房间（项目）都有自己的电表，房间按部门归组计费（使用账户），物业经理能看到谁用电最多，并装上断路器，避免某个租户让整层楼停电。这个类比在「电器」上失效：这里的电器是管道、Ontology 同步、应用和 AI 工作负载，它们消耗计算和存储的方式千差万别。"
   },
   "what": {
-    "en": "**Resource Management** helps users understand shared Foundry compute usage, the cost of that usage, and billing. It targets three workflows:\n\n- **Usage visibility**: an overview of how usage is spent across Projects.\n- **Foundry usage and limits**: compare usage with enrollment-level limits and see which organizations contribute.\n- **Resource allocation**: administrators define how Projects consume shared resources and, if desired, place limits on that consumption.\n\nThe key mental model is a **hierarchy**: everything that consumes discretionary resources is created in a **Project**; usage of each item accrues to its parent Project; Projects belong to a **usage account**. By default an enrollment has two usage accounts: **default** (all regular Projects) and **user folders** (all home folders, not modifiable). Admins can create more, for example per department, business unit or Organization, and move Projects between them.\n\nUsage accrues differently by workload: running a transformation incurs a **compute** cost (servers doing distributed computation) and a **storage** cost (keeping the result). The docs also include pages on budgets, monitors, anomaly detection and resource queues. Registered LLMs report usage here too.",
-    "zh": "**Resource Management** 帮助用户了解 Foundry 共享计算资源的用量、用量的成本以及计费情况。它面向三类工作流：\n\n- **用量可视化**：概览各个 Project 的用量分布。\n- **Foundry 用量与限额**：将用量与 enrollment 级限额进行比较，并查看哪些组织贡献了用量。\n- **资源分配**：管理员定义各 Project 如何消耗共享资源，并可按需对消耗设置上限。\n\n核心心智模型是一个**层级结构**：所有会消耗可支配资源的东西都创建在某个 **Project** 中；每个条目的用量都归集到其所属的 Project；Project 又隶属于一个**使用账户（usage account）**。默认情况下，一个 enrollment 有两个使用账户：**default**（所有普通 Project）和 **user folders**（所有个人主文件夹，不可修改）。管理员可以创建更多账户，例如按部门、业务单元或 Organization 划分，并在账户之间移动 Project。\n\n不同工作负载的用量归集方式不同：运行一次数据转换会产生**计算**成本（服务器进行分布式计算）和**存储**成本（长期保存结果）。文档中还有关于预算、监控器、异常检测和资源队列的页面。已注册的大模型也会在这里报告用量。"
+    "en": "**Resource Management** helps people understand **shared Foundry compute usage**, **the cost of that usage**, and **billing**. It serves three workflows:\n- **Usage visibility**: how usage is spent across Projects and usage accounts.\n- **Foundry usage and limits**: usage compared with enrollment-level limits, and which Organizations contribute.\n- **Resource allocation**: administrators define how Projects consume shared resources and, if desired, cap that consumption.\n\nThe mental model is a **hierarchy**. Everything that consumes discretionary resources lives in a **Project**, and its usage accrues to that Project. Each Project belongs to exactly one **usage account**. An enrollment starts with two: **default** (all regular Projects) and **user folders** (all home folders, not modifiable). Administrators add accounts per department, business unit or Organization. **Project labels** group Projects for ad hoc analysis and, unlike accounts, can overlap. Ontology usage is attributed to the Project of each object type's input datasource.\n\nBy default only Project Owners see their own **Project usage**; the rest of the app needs the **Resource management viewer** or **administrator** enrollment role and access through the Support workspace. The docs also cover budgets, monitors, anomaly detection and resource queues.",
+    "zh": "**Resource Management** 帮助人们理解 **Foundry 共享计算资源的使用情况**、**这些使用的成本**以及**计费**。它服务于三类工作流：\n- **使用可见性**：用量在各项目和使用账户之间如何分布。\n- **Foundry 用量与限额**：把用量与 enrollment 级别的限额对比，并找出是哪些 Organization 贡献了用量。\n- **资源分配**：管理员定义各项目如何消耗共享资源，并可按需设置上限。\n\n核心心智模型是一个**层级结构**。所有会消耗自主资源的东西都位于某个**项目**中，其用量计入该项目。每个项目恰好属于一个**使用账户（usage account）**。enrollment 一开始有两个账户：**default**（所有常规项目）和 **user folders**（所有个人主文件夹，不可修改）。管理员可以按部门、业务单元或 Organization 增加账户。**项目标签（project label）**用于临时分析时给项目分组，与账户不同，标签之间可以重叠。Ontology 的用量计入每个对象类型输入数据源所在的项目。\n\n默认情况下，只有项目 Owner 能看到自己项目的 **Project usage**；应用的其余部分需要 enrollment 级别的 **Resource management viewer** 或 **administrator** 角色，并通过 Support 工作区获得访问权限。文档还介绍了预算、监控、异常检测和资源队列。"
   },
   "how": {
-    "en": "A practical way to use Resource Management:\n\n1. **Organize for reporting**: create usage accounts that match how leadership thinks about spend (department, program, Organization) and assign Projects to them. A Project's account is set at creation and can be changed later by an admin.\n2. **Look at the overview**: see total usage and the Projects and accounts driving it.\n3. **Drill down**: open a Project's usage to find which resources (a heavy pipeline, a frequently refreshed app, an LLM workload) dominate, and whether the cost is compute or storage.\n4. **Compare with limits**: in Foundry usage and limits, check usage against enrollment-level limits and which organizations contribute.\n5. **Allocate**: define how Projects share resources and, where needed, set limits so one team cannot starve others.\n6. **Watch proactively**: use the tool's budgets, monitors and anomaly detection features (see their docs pages) to catch spikes early.\n7. **Act**: work with owners to optimize, for example by reducing schedule frequency, using incremental builds, or deleting unused data.",
-    "zh": "使用 Resource Management 的实用方法：\n\n1. **按报告需要组织**：创建与管理层看待支出的方式相匹配的使用账户（部门、项目群、Organization），并把 Project 分配进去。Project 的账户在创建时设定，之后可由管理员更改。\n2. **查看概览**：查看总用量以及推高用量的 Project 和账户。\n3. **逐层深入**：打开某个 Project 的用量，找出哪些资源（一条重型管道、一个频繁刷新的应用、一项大模型工作负载）占主导，以及成本是来自计算还是存储。\n4. **与限额比较**：在 Foundry 用量与限额中，对照 enrollment 级限额检查用量，并查看哪些组织贡献了用量。\n5. **分配资源**：定义各 Project 如何共享资源，必要时设置上限，避免某个团队挤占其他团队。\n6. **主动监控**：利用该工具的预算、监控器和异常检测功能（参见相应文档页面）及早发现用量激增。\n7. **采取行动**：与资源所有者合作进行优化，例如降低调度频率、使用增量构建或删除不再使用的数据。"
+    "en": "**Two meanings of \"resource\".** Service-level resources (CPU cores, virtual machines, databases) do the actual work. Foundry resources (Projects, datasets, ontologies, workbooks) sit above them and incur service-level usage when people use them, for example when a dataset is rebuilt. Resource Management translates the first into the language of the second.\n\n**Two kinds of cost.** Usage accrues differently by workload. Running a transformation incurs **compute** (servers doing distributed computation) and **storage** (keeping the result long term). A pipeline that rebuilds a huge dataset every few minutes is a compute problem; a Project full of stale copies is a storage problem. The fix is different, so read which one dominates before acting.\n\n**Accounts are exclusive, labels are not.** Every Project belongs to exactly one usage account, so accounts add up to the whole enrollment and suit chargeback. A usage account belongs to one enrollment, can be marked with Organizations from that enrollment, and cannot be deleted while it holds Projects. Project labels overlap freely, so use them for questions like \"what does everything tagged *pilot* cost?\"\n\n**Two roles, two powers.** The **Resource management viewer** sees usage and allocation; the **administrator** also changes allocation by creating **resource queues** and moving Projects between usage accounts. Seeing **Foundry usage and limits** additionally needs the Read usage metrics operation, which these roles include by default at the enrollment level (and Organization administrator at Organization level).",
+    "zh": "**「资源」的两层含义。** 服务层资源（CPU 核、虚拟机、数据库）负责真正的计算。Foundry 资源（项目、数据集、Ontology、工作簿）位于其上，人们使用它们时（例如重建一个数据集）就会产生服务层用量。Resource Management 把前者翻译成后者的语言。\n\n**两类成本。** 不同工作负载产生用量的方式不同。运行一个转换会产生**计算**成本（服务器进行分布式计算）和**存储**成本（长期保存结果）。每隔几分钟重建一个巨大数据集的管道是计算问题；塞满陈旧副本的项目是存储问题。两者的解决方法不同，所以先看清哪一项占主导再动手。\n\n**账户互斥，标签不互斥。** 每个项目恰好属于一个使用账户，所以账户加起来正好等于整个 enrollment，适合做成本分摊。一个使用账户属于一个 enrollment，可以被标记为该 enrollment 内的 Organization，并且在包含项目时不能删除。项目标签可以随意重叠，适合回答「所有标记为 *pilot* 的东西一共花了多少？」这类问题。\n\n**两个角色，两种权力。** **Resource management viewer** 可以查看用量和分配；**administrator** 还可以通过创建**资源队列（resource queue）**以及在使用账户之间移动项目来调整分配。查看 **Foundry usage and limits** 还需要 Read usage metrics 操作，这些角色在 enrollment 层级默认包含它（在 Organization 层级则由 Organization administrator 包含）。"
   },
   "features": [
-    { "en": "Usage visibility across Projects and usage accounts", "zh": "跨 Project 和使用账户的用量可视化" },
-    { "en": "Usage hierarchy: resource to Project to usage account", "zh": "用量层级：资源 → Project → 使用账户" },
-    { "en": "Default and user-folders usage accounts, plus admin-defined accounts", "zh": "default 与 user folders 两个默认使用账户，以及管理员自定义的账户" },
-    { "en": "Compare usage with enrollment-level limits and see contributing organizations", "zh": "将用量与 enrollment 级限额比较，并查看贡献用量的组织" },
-    { "en": "Resource allocation with optional limits on Project consumption", "zh": "资源分配，并可选择对 Project 的消耗设置上限" },
-    { "en": "Distinguishes compute cost from storage cost", "zh": "区分计算成本与存储成本" },
-    { "en": "Budgets, monitors, anomaly detection and resource queues (see the respective docs pages)", "zh": "预算、监控器、异常检测和资源队列（参见相应文档页面）" }
+    {
+      "en": "Usage visibility across Projects and usage accounts",
+      "zh": "跨 Project 和使用账户的用量可视化"
+    },
+    {
+      "en": "Usage hierarchy: resource to Project to usage account",
+      "zh": "用量层级：资源 → Project → 使用账户"
+    },
+    {
+      "en": "Default and user-folders usage accounts, plus admin-defined accounts",
+      "zh": "default 与 user folders 两个默认使用账户，以及管理员自定义的账户"
+    },
+    {
+      "en": "Compare usage with enrollment-level limits and see contributing organizations",
+      "zh": "将用量与 enrollment 级限额比较，并查看贡献用量的组织"
+    },
+    {
+      "en": "Resource allocation with optional limits on Project consumption",
+      "zh": "资源分配，并可选择对 Project 的消耗设置上限"
+    },
+    {
+      "en": "Distinguishes compute cost from storage cost",
+      "zh": "区分计算成本与存储成本"
+    },
+    {
+      "en": "Budgets, monitors, anomaly detection and resource queues (see the respective docs pages)",
+      "zh": "预算、监控器、异常检测和资源队列（参见相应文档页面）"
+    }
   ],
   "useWhen": {
-    "en": "Use Resource Management when someone asks 'why did our platform usage jump?', 'what does this program cost?', or 'how do we stop one team's experiments from affecting production?' It is the place for chargeback, showback and capacity planning.",
-    "zh": "当有人问“为什么我们的平台用量突然上升？”“这个项目群花了多少钱？”或“如何防止某个团队的实验影响生产？”时，就使用 Resource Management。它是做费用分摊、费用展示和容量规划的地方。"
+    "en": "Use Resource Management when someone asks \"why did our usage jump?\", \"what does this program cost?\", \"are we close to our limits?\" or \"how do we stop one team's experiments from starving production?\" It is the place for showback, chargeback and capacity planning across Projects.",
+    "zh": "当有人问「我们的用量为什么突然上涨？」「这个项目群花了多少钱？」「我们离限额还有多远？」或「怎样防止某个团队的实验拖垮生产？」时，使用 Resource Management。它是跨项目做成本展示、成本分摊和容量规划的地方。"
   },
   "notWhen": {
-    "en": "To change who can access data, use projects-resources roles and markings, not usage accounts. For enrollment-wide settings such as identity or AIP enablement, use control-panel. To fix a slow or failing pipeline, start with data-health and the pipeline's own tools; Resource Management shows cost, not root causes.",
-    "zh": "若要更改谁可以访问数据，应使用 projects-resources 中的角色和 markings，而不是使用账户。若要设置身份认证或启用 AIP 等 enrollment 级设置，请使用 control-panel。若要修复缓慢或失败的管道，应从 data-health 和管道本身的工具入手；Resource Management 显示的是成本，而不是根本原因。"
+    "en": "To change who can access data, use Project roles (projects-resources) and Markings (markings); usage accounts are for accounting, not security. For identity, AIP enablement or admin roles, use Control Panel (control-panel). To find why a pipeline is slow or failing, start with Data Health (data-health) and the pipeline's own tools; Resource Management shows cost, not root causes.",
+    "zh": "要修改谁能访问数据，请用项目角色（projects-resources）和 Markings（markings）；使用账户是为了记账，不是为了安全。身份、AIP 启用或管理角色请用 Control Panel（control-panel）。要找出管道为什么慢或失败，请从 Data Health（data-health）和管道自身的工具入手；Resource Management 显示的是成本，而不是根因。"
   },
   "related": [
-    { "id": "projects-resources", "why": { "en": "Projects are the unit that usage accrues to.", "zh": "Project 是用量归集的单位。" } },
-    { "id": "control-panel", "why": { "en": "The admin hub that links to resource management.", "zh": "链接到资源管理的管理中心。" } },
-    { "id": "data-health", "why": { "en": "Diagnose pipeline problems that may also drive cost.", "zh": "诊断也可能推高成本的管道问题。" } },
-    { "id": "llm-models", "why": { "en": "Registered LLM usage is observable in Resource Management.", "zh": "已注册大模型的用量可在 Resource Management 中观测。" } },
-    { "id": "pipeline-builder", "why": { "en": "Pipelines are often the biggest compute consumers to optimize.", "zh": "管道往往是最需要优化的计算大户。" } }
+    {
+      "id": "projects-resources",
+      "why": {
+        "en": "Projects are the unit that usage accrues to.",
+        "zh": "Project 是用量归集的单位。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "The admin hub that links to resource management.",
+        "zh": "链接到资源管理的管理中心。"
+      }
+    },
+    {
+      "id": "data-health",
+      "why": {
+        "en": "Diagnose pipeline problems that may also drive cost.",
+        "zh": "诊断也可能推高成本的管道问题。"
+      }
+    },
+    {
+      "id": "llm-models",
+      "why": {
+        "en": "Registered LLM usage is observable in Resource Management.",
+        "zh": "已注册大模型的用量可在 Resource Management 中观测。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Pipelines are often the biggest compute consumers to optimize.",
+        "zh": "管道往往是最需要优化的计算大户。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,10 +112,13 @@
     }
   },
   "example": {
-    "title": { "en": "Meridian Rail finds its cost spike", "zh": "Meridian Rail 找到成本激增的原因" },
+    "title": {
+      "en": "Meridian Rail finds its cost spike",
+      "zh": "Meridian Rail 找到成本暴涨的原因"
+    },
     "story": {
-      "en": "**Meridian Rail** (fictional transit operator) saw its platform usage nearly double in one month.\n\nThe platform admin opened Resource Management. She had already created usage accounts for **Operations**, **Finance** and **Data Science**, so the overview immediately showed the jump in Data Science. Drilling into Projects, one experimental project's pipeline had been scheduled to rebuild a large dataset every 15 minutes, driving compute cost, while old copies inflated storage.\n\nShe worked with the owner to switch to an hourly incremental build and delete stale outputs. She then set a resource allocation limit on experimental projects so they could not crowd out Operations' production pipelines. Next month's usage returned to normal.",
-      "zh": "**Meridian Rail**（虚构的轨道交通运营商）发现其平台用量在一个月内几乎翻了一倍。\n\n平台管理员打开了 Resource Management。她之前已经为 **Operations**、**Finance** 和 **Data Science** 创建了使用账户，因此概览页立即显示出增长来自 Data Science。深入查看各 Project 后发现，某个实验性项目的管道被设置为每 15 分钟重建一次大型数据集，推高了计算成本，而旧副本又抬高了存储成本。\n\n她与资源所有者合作，改为每小时一次的增量构建，并删除了过时的输出。随后，她为实验性项目设置了资源分配上限，使其无法挤占 Operations 的生产管道。下个月的用量恢复了正常。"
+      "en": "**Meridian Rail** (a fictional transit operator) saw its platform usage nearly double in one month. Platform admin Amara opened Resource Management. Months earlier she had created usage accounts for **Operations**, **Finance** and **Data Science**, so the Overview tab's top-spend list pointed straight at Data Science.\n\nDrilling into Projects, she found one experimental Project whose pipeline rebuilt a large dataset every 15 minutes (a compute problem) while keeping old copies (a storage problem). She worked with the owner to rebuild hourly and incrementally and to delete stale outputs. As a Resource management administrator she then moved experimental Projects into a dedicated account and a separate resource queue, so they could no longer crowd out Operations' production pipelines. The next month's usage was back to normal.",
+      "zh": "**Meridian Rail**（一家虚构的轨道交通运营商）发现平台用量在一个月内几乎翻倍。平台管理员 Amara 打开 Resource Management。几个月前，她就已经为 **Operations**、**Finance** 和 **Data Science** 建好了使用账户，所以 Overview 标签页的最高支出列表直接指向了 Data Science。\n\n她深入到项目层面，发现一个实验项目的管道每 15 分钟重建一次大型数据集（计算问题），同时还保留着旧副本（存储问题）。她和项目负责人一起把构建改为每小时增量构建，并删除了陈旧输出。随后，作为 Resource management administrator，她把实验项目移到专门的账户和独立的资源队列中，让它们不再挤占 Operations 的生产管道。下个月的用量恢复了正常。"
     }
   },
   "aip": {
@@ -68,72 +126,565 @@
     "zh": "大模型工作负载同样消耗资源：已注册的模型支持通过 Resource Management 观测用量，AIP 也提供对资源使用和限额的细粒度控制。"
   },
   "pitfalls": [
-    { "en": "Leaving every Project in the default usage account. Create accounts that mirror your organization so reports are meaningful.", "zh": "把所有 Project 都留在 default 使用账户中。应创建与组织结构对应的账户，让报告有意义。" },
-    { "en": "Building heavy work in home folders. User-folder usage lands in an unmodifiable account and is hard to attribute; use shared Projects.", "zh": "在个人主文件夹中做重型工作。user folders 的用量会落入一个不可修改的账户，难以归属；应使用共享 Project。" },
-    { "en": "Only looking at compute. Storage of old outputs and copies adds up; clean up and avoid unnecessary duplication.", "zh": "只关注计算。旧输出和副本的存储也会累积；应定期清理，避免不必要的重复。" }
+    {
+      "en": "Leaving every Project in the default usage account. Fix: create accounts that mirror how leadership thinks about spend, so reports mean something.",
+      "zh": "把所有项目都留在 default 使用账户里。解决：按管理层看待支出的方式创建账户，让报表有意义。"
+    },
+    {
+      "en": "Building heavy work in home folders. Fix: that usage lands in the unmodifiable user folders account and is hard to attribute; use shared Projects.",
+      "zh": "在个人主文件夹里做重度工作。解决：这些用量会落入不可修改的 user folders 账户，难以归属；请使用共享项目。"
+    },
+    {
+      "en": "Looking only at compute. Fix: storage of old outputs and copies adds up; check both before deciding what to optimize.",
+      "zh": "只盯着计算成本。解决：旧输出和副本的存储费用也会累积；决定优化什么之前两者都要看。"
+    },
+    {
+      "en": "Treating usage accounts as a security boundary. Fix: they group usage for accounting; access is governed by Projects, roles and Markings.",
+      "zh": "把使用账户当作安全边界。解决：它们只是为记账而对用量分组；访问由项目、角色和 Markings 管控。"
+    }
   ],
   "diagram": {
-    "title": { "en": "How usage rolls up", "zh": "用量如何逐级汇总" },
-    "caption": { "en": "Resources accrue usage to Projects, Projects to usage accounts.", "zh": "资源的用量归集到 Project，Project 的用量归集到使用账户。" },
+    "title": {
+      "en": "How usage rolls up",
+      "zh": "用量如何逐级汇总"
+    },
+    "caption": {
+      "en": "Resources accrue usage to Projects, Projects to usage accounts.",
+      "zh": "资源的用量归集到 Project，Project 的用量归集到使用账户。"
+    },
     "nodes": [
-      { "id": "res", "label": { "en": "Pipelines, apps, LLM calls", "zh": "管道、应用、大模型调用" }, "x": 140, "y": 300, "kind": "data", "note": { "en": "Compute and storage consumers.", "zh": "计算与存储的消耗者。" } },
-      { "id": "proj", "label": { "en": "Project", "zh": "Project（项目）" }, "x": 380, "y": 300, "kind": "app", "app": "projects-resources", "note": { "en": "Usage accrues here.", "zh": "用量归集于此。" } },
-      { "id": "acct", "label": { "en": "Usage account", "zh": "使用账户" }, "x": 620, "y": 300, "kind": "app", "app": "resource-management", "note": { "en": "Department, program or Org.", "zh": "部门、项目群或组织。" } },
-      { "id": "lim", "label": { "en": "Allocation and limits", "zh": "分配与限额" }, "x": 620, "y": 120, "kind": "decision", "note": { "en": "Caps on shared resources.", "zh": "共享资源的上限。" } },
-      { "id": "admin", "label": { "en": "Admin and finance", "zh": "管理员与财务" }, "x": 860, "y": 300, "kind": "user", "note": { "en": "Showback, chargeback, planning.", "zh": "费用展示、分摊与规划。" } }
+      {
+        "id": "res",
+        "label": {
+          "en": "Pipelines, apps, LLM calls",
+          "zh": "管道、应用、大模型调用"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "note": {
+          "en": "Compute and storage consumers.",
+          "zh": "计算与存储的消耗者。"
+        }
+      },
+      {
+        "id": "proj",
+        "label": {
+          "en": "Project",
+          "zh": "Project（项目）"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "projects-resources",
+        "note": {
+          "en": "Usage accrues here.",
+          "zh": "用量归集于此。"
+        }
+      },
+      {
+        "id": "acct",
+        "label": {
+          "en": "Usage account",
+          "zh": "使用账户"
+        },
+        "x": 620,
+        "y": 300,
+        "kind": "app",
+        "app": "resource-management",
+        "note": {
+          "en": "Department, program or Org.",
+          "zh": "部门、项目群或组织。"
+        }
+      },
+      {
+        "id": "lim",
+        "label": {
+          "en": "Allocation and limits",
+          "zh": "分配与限额"
+        },
+        "x": 620,
+        "y": 120,
+        "kind": "decision",
+        "note": {
+          "en": "Caps on shared resources.",
+          "zh": "共享资源的上限。"
+        }
+      },
+      {
+        "id": "admin",
+        "label": {
+          "en": "Admin and finance",
+          "zh": "管理员与财务"
+        },
+        "x": 860,
+        "y": 300,
+        "kind": "user",
+        "note": {
+          "en": "Showback, chargeback, planning.",
+          "zh": "费用展示、分摊与规划。"
+        }
+      }
     ],
     "edges": [
-      { "from": "res", "to": "proj", "label": { "en": "accrues", "zh": "归集" } },
-      { "from": "proj", "to": "acct", "label": { "en": "belongs to", "zh": "隶属于" } },
-      { "from": "lim", "to": "proj", "label": { "en": "caps", "zh": "限制" }, "dashed": true },
-      { "from": "acct", "to": "admin", "label": { "en": "reports", "zh": "报告" } }
+      {
+        "from": "res",
+        "to": "proj",
+        "label": {
+          "en": "accrues",
+          "zh": "归集"
+        }
+      },
+      {
+        "from": "proj",
+        "to": "acct",
+        "label": {
+          "en": "belongs to",
+          "zh": "隶属于"
+        }
+      },
+      {
+        "from": "lim",
+        "to": "proj",
+        "label": {
+          "en": "caps",
+          "zh": "限制"
+        },
+        "dashed": true
+      },
+      {
+        "from": "acct",
+        "to": "admin",
+        "label": {
+          "en": "reports",
+          "zh": "报告"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["res"], "text": { "en": "Pipelines, apps and AI workloads consume compute and storage.", "zh": "管道、应用和 AI 工作负载消耗计算与存储。" } },
-      { "nodes": ["proj"], "text": { "en": "Usage accrues to the Project each resource lives in.", "zh": "用量归集到每个资源所在的 Project。" } },
-      { "nodes": ["acct"], "text": { "en": "Projects roll up into usage accounts that mirror the organization.", "zh": "Project 汇总到与组织结构对应的使用账户。" } },
-      { "nodes": ["lim"], "text": { "en": "Admins can allocate shared resources and set limits.", "zh": "管理员可以分配共享资源并设置上限。" } },
-      { "nodes": ["admin"], "text": { "en": "Leaders see who spends what and plan capacity.", "zh": "管理层可以看到谁花了多少，并规划容量。" } }
+      {
+        "nodes": [
+          "res"
+        ],
+        "text": {
+          "en": "Pipelines, apps and AI workloads consume compute and storage.",
+          "zh": "管道、应用和 AI 工作负载消耗计算与存储。"
+        }
+      },
+      {
+        "nodes": [
+          "proj"
+        ],
+        "text": {
+          "en": "Usage accrues to the Project each resource lives in.",
+          "zh": "用量归集到每个资源所在的 Project。"
+        }
+      },
+      {
+        "nodes": [
+          "acct"
+        ],
+        "text": {
+          "en": "Projects roll up into usage accounts that mirror the organization.",
+          "zh": "Project 汇总到与组织结构对应的使用账户。"
+        }
+      },
+      {
+        "nodes": [
+          "lim"
+        ],
+        "text": {
+          "en": "Admins can allocate shared resources and set limits.",
+          "zh": "管理员可以分配共享资源并设置上限。"
+        }
+      },
+      {
+        "nodes": [
+          "admin"
+        ],
+        "text": {
+          "en": "Leaders see who spends what and plan capacity.",
+          "zh": "管理层可以看到谁花了多少，并规划容量。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/resource-management/overview.png", "caption": { "en": "The Resource Management Overview tab, summarizing compute and storage usage across your enrollment.", "zh": "Resource Management 的 Overview 标签页，汇总整个 enrollment 的计算与存储用量。" } },
-    { "src": "foundry/resource-management/conceptual-hierarchy.png", "caption": { "en": "The conceptual hierarchy of resource usage, from enrollment down to projects and individual resources.", "zh": "资源用量的概念层级，从 enrollment 一直细分到项目和单个资源。" } },
-    { "src": "foundry/resource-management/ecosystem.png", "caption": { "en": "The resource management ecosystem, showing how usage tracking, limits and cost views fit together.", "zh": "资源管理生态图，展示用量跟踪、限额和成本视图如何协同工作。" } }
+    {
+      "src": "foundry/resource-management/ecosystem.png",
+      "caption": {
+        "en": "The resource management ecosystem: enrollment, Organizations, usage accounts, Projects, resources and users.",
+        "zh": "资源管理生态：enrollment、Organization、使用账户、项目、资源和用户。"
+      }
+    },
+    {
+      "src": "foundry/resource-management/conceptual-hierarchy.png",
+      "caption": {
+        "en": "The usage hierarchy: resources accrue usage to their Project, and Projects roll up into usage accounts.",
+        "zh": "用量层级：资源的用量计入所在项目，项目再汇总到使用账户。"
+      }
+    },
+    {
+      "src": "foundry/resource-management/overview.png",
+      "caption": {
+        "en": "The Overview tab: stack metrics, spend tracking, usage trends and the top-spending accounts, Projects and Ontologies.",
+        "zh": "Overview 标签页：平台指标、支出跟踪、用量趋势，以及支出最高的账户、项目和 Ontology。"
+      }
+    }
   ],
   "cards": [
-    { "id": "resource-management-c1", "front": { "en": "What are the two default usage accounts?", "zh": "两个默认的使用账户是什么？" }, "back": { "en": "Default (regular Projects) and user folders (home folders; cannot be modified).", "zh": "default（普通 Project）和 user folders（个人主文件夹，不可修改）。" } },
-    { "id": "resource-management-c2", "front": { "en": "What two kinds of cost does a transformation incur?", "zh": "一次数据转换会产生哪两类成本？" }, "back": { "en": "Compute (servers doing distributed computation) and storage (keeping the resulting data).", "zh": "计算成本（服务器进行分布式计算）和存储成本（保存生成的数据）。" } },
-    { "id": "resource-management-c3", "front": { "en": "Resource Management's three primary workflows?", "zh": "Resource Management 的三个主要工作流是什么？" }, "back": { "en": "Usage visibility, Foundry usage and limits, and resource allocation.", "zh": "用量可视化、Foundry 用量与限额、资源分配。" } }
+    {
+      "id": "resource-management-c1",
+      "front": {
+        "en": "What are the two default usage accounts?",
+        "zh": "两个默认的使用账户是什么？"
+      },
+      "back": {
+        "en": "Default (regular Projects) and user folders (home folders; cannot be modified).",
+        "zh": "default（普通 Project）和 user folders（个人主文件夹，不可修改）。"
+      }
+    },
+    {
+      "id": "resource-management-c2",
+      "front": {
+        "en": "What two kinds of cost does a transformation incur?",
+        "zh": "一次数据转换会产生哪两类成本？"
+      },
+      "back": {
+        "en": "Compute (servers doing distributed computation) and storage (keeping the resulting data).",
+        "zh": "计算成本（服务器进行分布式计算）和存储成本（保存生成的数据）。"
+      }
+    },
+    {
+      "id": "resource-management-c3",
+      "front": {
+        "en": "Resource Management's three primary workflows?",
+        "zh": "Resource Management 的三个主要工作流是什么？"
+      },
+      "back": {
+        "en": "Usage visibility, Foundry usage and limits, and resource allocation.",
+        "zh": "用量可视化、Foundry 用量与限额、资源分配。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "Finance wants platform usage reported by business unit. What should the admin set up?", "zh": "财务部门希望按业务单元报告平台用量。管理员应该设置什么？" },
+      "q": {
+        "en": "Finance wants platform usage reported by business unit. What should the admin set up?",
+        "zh": "财务部门希望按业务单元报告平台用量。管理员应该设置什么？"
+      },
       "options": [
-        { "en": "A marking per business unit", "zh": "为每个业务单元设置一个 marking" },
-        { "en": "A Control Panel announcement per unit", "zh": "为每个单元发布一条 Control Panel 公告" },
-        { "en": "Separate Model Catalog filters", "zh": "单独的 Model Catalog 筛选器" },
-        { "en": "Usage accounts per business unit, with Projects assigned to them", "zh": "按业务单元设立使用账户，并把 Project 分配进去" }
+        {
+          "en": "A marking per business unit",
+          "zh": "为每个业务单元设置一个 marking"
+        },
+        {
+          "en": "A Control Panel announcement per unit",
+          "zh": "为每个单元发布一条 Control Panel 公告"
+        },
+        {
+          "en": "Separate Model Catalog filters",
+          "zh": "单独的 Model Catalog 筛选器"
+        },
+        {
+          "en": "Usage accounts per business unit, with Projects assigned to them",
+          "zh": "按业务单元设立使用账户，并把 Project 分配进去"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Usage accounts group Projects into meaningful categories such as department or business unit for usage analysis. Markings control access, not cost.", "zh": "使用账户把 Project 归入部门或业务单元等有意义的类别，用于用量分析。Markings 控制的是访问，而不是成本。" }
+      "why": {
+        "en": "Usage accounts group Projects into meaningful categories such as department or business unit for usage analysis. Markings control access, not cost.",
+        "zh": "使用账户把 Project 归入部门或业务单元等有意义的类别，用于用量分析。Markings 控制的是访问，而不是成本。"
+      }
     },
     {
-      "q": { "en": "An experimental team keeps consuming shared capacity needed by production pipelines. Which capability helps directly?", "zh": "某个实验团队不断占用生产管道所需的共享容量。哪项能力能直接解决？" },
+      "q": {
+        "en": "An experimental team keeps consuming shared capacity needed by production pipelines. Which capability helps directly?",
+        "zh": "某个实验团队不断占用生产管道所需的共享容量。哪项能力能直接解决？"
+      },
       "options": [
-        { "en": "Upgrade Assistant resource assignment", "zh": "Upgrade Assistant 的资源分配给负责人" },
-        { "en": "Resource allocation with limits on Project consumption", "zh": "对 Project 消耗设置上限的资源分配" },
-        { "en": "A walkthrough explaining best practices", "zh": "一个讲解最佳实践的 walkthrough" },
-        { "en": "Moving the team's resources to Trash", "zh": "把该团队的资源移入回收站" }
+        {
+          "en": "Upgrade Assistant resource assignment",
+          "zh": "Upgrade Assistant 的资源分配给负责人"
+        },
+        {
+          "en": "Resource allocation with limits on Project consumption",
+          "zh": "对 Project 消耗设置上限的资源分配"
+        },
+        {
+          "en": "A walkthrough explaining best practices",
+          "zh": "一个讲解最佳实践的 walkthrough"
+        },
+        {
+          "en": "Moving the team's resources to Trash",
+          "zh": "把该团队的资源移入回收站"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Resource allocation lets admins define how Projects consume shared resources and place limits on that consumption.", "zh": "资源分配让管理员定义 Project 如何消耗共享资源，并对消耗设置上限。" }
+      "why": {
+        "en": "Resource allocation lets admins define how Projects consume shared resources and place limits on that consumption.",
+        "zh": "资源分配让管理员定义 Project 如何消耗共享资源，并对消耗设置上限。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/resource-management/overview/",
   "sources": [
-    { "title": "Resource Management overview", "url": "https://www.palantir.com/docs/foundry/resource-management/overview/" },
-    { "title": "Management and enablement overview", "url": "https://www.palantir.com/docs/foundry/administration/overview/" },
-    { "title": "AIP overview", "url": "https://www.palantir.com/docs/foundry/aip/overview/" }
+    {
+      "title": "Resource Management overview",
+      "url": "https://www.palantir.com/docs/foundry/resource-management/overview/"
+    },
+    {
+      "title": "Management and enablement overview",
+      "url": "https://www.palantir.com/docs/foundry/administration/overview/"
+    },
+    {
+      "title": "AIP overview",
+      "url": "https://www.palantir.com/docs/foundry/aip/overview/"
+    },
+    {
+      "title": "Resource Management Overview tab",
+      "url": "https://www.palantir.com/docs/foundry/resource-management/overview-tab/"
+    },
+    {
+      "title": "Resource Management ecosystem",
+      "url": "https://www.palantir.com/docs/foundry/resource-management/ecosystem/"
+    },
+    {
+      "title": "Configure access to Resource Management",
+      "url": "https://www.palantir.com/docs/foundry/resource-management/configure-access/"
+    }
+  ],
+  "layer": "ship",
+  "hook": {
+    "en": "Resource Management = the itemized meter and breakers",
+    "zh": "Resource Management = 分项电表加配电箱"
+  },
+  "remember": [
+    {
+      "en": "Usage flows resource to Project to usage account; every Project sits in exactly one account.",
+      "zh": "用量从资源流向项目，再流向使用账户；每个项目恰好属于一个账户。"
+    },
+    {
+      "en": "Read compute and storage separately: they have different causes and different fixes.",
+      "zh": "把计算和存储分开看：它们的成因和解法都不同。"
+    },
+    {
+      "en": "Viewers see usage; administrators change allocation with resource queues and account moves.",
+      "zh": "Viewer 查看用量；administrator 通过资源队列和账户调整来改变分配。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "The monthly platform invoice arrives as one big number. Finance asks which program caused the jump; the platform team spends a week exporting logs and guessing. Meanwhile a data scientist's 15-minute schedule on a huge dataset quietly competes with the production pipeline that feeds the operations dashboard, which starts arriving late every morning. Nobody can prove the link.",
+      "zh": "每月的平台账单只是一个大数字。财务追问是哪个项目群导致了上涨，平台团队花一周时间导出日志、靠猜测作答。与此同时，一位数据科学家对一个巨大数据集设置了每 15 分钟一次的构建计划，悄悄地与支撑运营仪表板的生产管道争抢资源，仪表板于是每天早上都迟到。没人能证明两者之间的联系。"
+    },
+    "after": {
+      "en": "Projects roll up into usage accounts named after departments, so the Overview tab answers \"who caused the jump\" in a minute. Drilling down shows the culprit Project and whether the cost is compute or storage. The owner fixes the schedule, an administrator moves experiments into their own account and resource queue, and production gets its capacity back. Finance gets a showback report it can actually read.",
+      "zh": "项目汇总到按部门命名的使用账户里，Overview 标签页一分钟就能回答「是谁导致了上涨」。逐层深入就能看到罪魁祸首是哪个项目，以及成本是计算还是存储。负责人修正构建计划，管理员把实验项目移到独立的账户和资源队列，生产管道拿回了自己的容量。财务也拿到了一份真正看得懂的成本展示报告。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Get the right access first",
+        "zh": "先拿到正确的访问权限"
+      },
+      "body": {
+        "en": "Out of the box, most users cannot open Resource Management; Project Owners can only see **Project usage** for their own Projects. Two things must both be configured in Control Panel: an enrollment role (**Resource management viewer** to look, **Resource management administrator** to change allocation) and access to the Resource Management application in the **Support** workspace. Without both, the app will not open.",
+        "zh": "默认情况下，大多数用户打不开 Resource Management；项目 Owner 只能看到自己项目的 **Project usage**。必须在 Control Panel 中同时配置两件事：一个 enrollment 角色（查看用 **Resource management viewer**，调整分配用 **Resource management administrator**），以及 **Support** 工作区中 Resource Management 应用的访问权限。两者缺一，应用都打不开。"
+      },
+      "tip": {
+        "en": "Give finance partners the viewer role, not administrator: they need to read, not reallocate.",
+        "zh": "给财务伙伴 viewer 角色而不是 administrator：他们需要的是查看，而不是重新分配。"
+      }
+    },
+    {
+      "title": {
+        "en": "Learn the vocabulary of the ecosystem",
+        "zh": "掌握生态中的基本概念"
+      },
+      "body": {
+        "en": "The diagram shown here is the map you will reason with. An **enrollment** is your platform identity; **Organizations** silo users; **Projects** hold the work; **resources** inside Projects consume service-level capacity (CPU, virtual machines, databases); **usage accounts** group Projects for accounting; **users** incur usage as they work. Ontology usage is charged to the Project of each object type's input datasource, which surprises people the first time.",
+        "zh": "图中的示意图就是你推理时要用的地图。**Enrollment** 是你在平台上的身份；**Organization** 隔离用户；**项目**承载工作；项目里的**资源**消耗服务层容量（CPU、虚拟机、数据库）；**使用账户**为记账而把项目归组；**用户**在工作中产生用量。Ontology 的用量计入每个对象类型输入数据源所在的项目，这一点第一次见时常让人意外。"
+      },
+      "image": "foundry/resource-management/ecosystem.png"
+    },
+    {
+      "title": {
+        "en": "Shape usage accounts before you need them",
+        "zh": "在需要之前就规划好使用账户"
+      },
+      "body": {
+        "en": "As the hierarchy shown here makes clear, usage flows from a resource to its Project and from the Project to its usage account. Reports are only as good as that grouping. As an administrator, create accounts that mirror how leadership reads spend (department, program, Organization) and move Projects into them; every Project belongs to exactly one. Use overlapping **project labels** for cross-cutting questions such as all pilot Projects.",
+        "zh": "正如图中层级所示，用量从资源流向其项目，再从项目流向其使用账户。报表的质量完全取决于这种分组。作为管理员，按管理层阅读支出的方式（部门、项目群、Organization）创建账户，并把项目移进去；每个项目恰好属于一个账户。对于跨领域的问题（例如所有试点项目），使用可以重叠的**项目标签**。"
+      },
+      "image": "foundry/resource-management/conceptual-hierarchy.png",
+      "tip": {
+        "en": "Accounts holding Projects cannot be deleted, so name them for the long term.",
+        "zh": "包含项目的账户无法删除，所以命名时要考虑长远。"
+      }
+    },
+    {
+      "title": {
+        "en": "Read the Overview tab for the headline",
+        "zh": "在 Overview 标签页读出要点"
+      },
+      "body": {
+        "en": "The **Overview** tab shown here gives the big picture: stack metrics (user activity, number of datasets, object links), spend tracking including the last quarter, compute usage trends, and issue identification listing the top spend by usage account, Project and Ontology. Start every investigation here: find the account or Project whose line bends upward, then click into it.",
+        "zh": "图中的 **Overview** 标签页给出全局视图：平台指标（用户活跃度、数据集数量、对象链接数）、包含上个季度在内的支出跟踪、计算用量趋势，以及按使用账户、项目和 Ontology 列出最高支出的问题定位区。每次调查都从这里开始：找到曲线向上弯的账户或项目，然后点进去。"
+      },
+      "image": "foundry/resource-management/overview.png"
+    },
+    {
+      "title": {
+        "en": "Drill into the Project and split compute from storage",
+        "zh": "深入项目，区分计算与存储"
+      },
+      "body": {
+        "en": "In the Project's usage, find which resources dominate: a pipeline rebuilt too often, an Ontology sync, an application refreshing constantly, an LLM workload. Then ask which kind of cost it is. **Compute** comes from running work, so look at schedules, full rebuilds versus incremental builds, and oversized jobs. **Storage** comes from keeping data, so look at stale outputs and needless copies. Take the finding to the Project owner with numbers, not opinions.",
+        "zh": "在项目的用量中，找出占主导的资源：重建过于频繁的管道、Ontology 同步、不停刷新的应用、LLM 工作负载。然后判断它属于哪种成本。**计算**来自运行工作，所以要看构建计划、全量重建还是增量构建、以及过大的作业。**存储**来自保存数据，所以要看陈旧输出和不必要的副本。带着数字而不是观点，去找项目负责人。"
+      }
+    },
+    {
+      "title": {
+        "en": "Compare with limits and allocate capacity",
+        "zh": "对照限额并分配容量"
+      },
+      "body": {
+        "en": "Open **Foundry usage and limits** to compare usage with enrollment-level limits and see which Organizations contribute. If one group of Projects keeps crowding out another, a Resource management administrator can create **resource queues** and assign Projects so production and experiments draw from separate capacity. For early warning, set up the **budgets**, **monitors** and **anomaly detection** described in their own docs pages.",
+        "zh": "打开 **Foundry usage and limits**，把用量与 enrollment 级别的限额对比，并查看是哪些 Organization 贡献了用量。如果某一组项目总是挤占另一组，Resource management administrator 可以创建**资源队列**并分配项目，让生产和实验使用彼此独立的容量。要提前预警，请按各自文档页面的说明设置**预算**、**监控**和**异常检测**。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "projects-resources",
+        "resource-management"
+      ],
+      "label": {
+        "en": "Meter by Project",
+        "zh": "按项目计量"
+      },
+      "why": {
+        "en": "Everything is built in Projects; Resource Management accrues each resource's usage to its Project and rolls it up by account.",
+        "zh": "一切都构建在项目中；Resource Management 把每个资源的用量计入所在项目，再按账户汇总。"
+      }
+    },
+    {
+      "apps": [
+        "pipeline-builder",
+        "data-health",
+        "resource-management"
+      ],
+      "label": {
+        "en": "Cost-aware pipelines",
+        "zh": "有成本意识的管道"
+      },
+      "why": {
+        "en": "Pipelines create most compute and storage usage, Data Health watches their runs, Resource Management shows what they cost.",
+        "zh": "管道产生了大部分计算和存储用量，Data Health 监控其运行，Resource Management 显示其成本。"
+      }
+    },
+    {
+      "apps": [
+        "control-panel",
+        "resource-management"
+      ],
+      "label": {
+        "en": "Admin and accounting",
+        "zh": "管理与记账"
+      },
+      "why": {
+        "en": "Control Panel grants the viewer and administrator roles and app access; Resource Management uses them to show and allocate usage.",
+        "zh": "Control Panel 授予 viewer 和 administrator 角色以及应用访问；Resource Management 据此展示和分配用量。"
+      }
+    },
+    {
+      "apps": [
+        "llm-models",
+        "resource-management"
+      ],
+      "label": {
+        "en": "AI spend visibility",
+        "zh": "AI 支出可见性"
+      },
+      "why": {
+        "en": "LLM workloads consume resources like any other workload, and their usage is visible here.",
+        "zh": "LLM 工作负载和其他工作负载一样消耗资源，其用量也在这里可见。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Explain or cap what Projects, departments or Organizations consume",
+        "zh": "解释或限制项目、部门或 Organization 的资源消耗"
+      },
+      "then": "resource-management",
+      "why": {
+        "en": "Usage visibility, limits and allocation all live here.",
+        "zh": "使用可见性、限额和分配都在这里。"
+      }
+    },
+    {
+      "if": {
+        "en": "Change who can open or edit the data",
+        "zh": "修改谁能打开或编辑数据"
+      },
+      "then": "projects-resources",
+      "why": {
+        "en": "Access comes from Project roles and Markings, not usage accounts.",
+        "zh": "访问权限来自项目角色和 Markings，而不是使用账户。"
+      }
+    },
+    {
+      "if": {
+        "en": "Find why a pipeline is failing or late",
+        "zh": "查明管道为什么失败或延迟"
+      },
+      "then": "data-health",
+      "why": {
+        "en": "Data Health checks show freshness and failures; cost views do not show root causes.",
+        "zh": "Data Health 检查显示数据新鲜度和失败情况；成本视图不显示根因。"
+      }
+    },
+    {
+      "if": {
+        "en": "Grant the viewer or administrator role, or change app access",
+        "zh": "授予 viewer 或 administrator 角色，或修改应用访问"
+      },
+      "then": "control-panel",
+      "why": {
+        "en": "Roles and workspace application access are configured in Control Panel.",
+        "zh": "角色和工作区应用访问都在 Control Panel 中配置。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every Project sits in a meaningful usage account (not default), and the account structure is documented.",
+      "zh": "每个项目都位于有意义的使用账户中（而不是 default），账户结构有文档说明。"
+    },
+    {
+      "en": "Heavy work lives in shared Projects, not home folders.",
+      "zh": "重度工作放在共享项目中，而不是个人主文件夹里。"
+    },
+    {
+      "en": "Finance and program owners hold the viewer role; only a few platform admins hold administrator.",
+      "zh": "财务和项目群负责人持有 viewer 角色；只有少数平台管理员持有 administrator。"
+    },
+    {
+      "en": "Production and experimental Projects draw from separate resource queues where contention exists.",
+      "zh": "存在资源争抢时，生产项目和实验项目使用独立的资源队列。"
+    },
+    {
+      "en": "Budgets, monitors or anomaly detection alert owners before a spike becomes an invoice.",
+      "zh": "预算、监控或异常检测会在尖峰变成账单之前提醒负责人。"
+    },
+    {
+      "en": "A monthly review compares usage with limits and follows up the top-spending Projects with their owners.",
+      "zh": "每月复盘把用量与限额对比，并就支出最高的项目与其负责人跟进。"
+    }
   ]
 }

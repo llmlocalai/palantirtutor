@@ -5,44 +5,90 @@
   "category": "security",
   "status": "ga",
   "level": 2,
-  "audience": ["admin", "business", "analyst"],
+  "audience": [
+    "admin",
+    "business",
+    "analyst"
+  ],
   "tagline": {
-    "en": "A governance tool that pauses sensitive interactions, such as exports, with a prompt asking the user to justify the purpose, and records the answer for later review.",
-    "zh": "一款数据治理工具：在导出等敏感操作发生时暂停并弹出提示，要求用户说明目的，并把回答记录下来供日后审查。"
+    "en": "A purpose-justification prompt that stops a user before a sensitive interaction, such as an export or a group change, asks why, and keeps the answer for reviewers.",
+    "zh": "一个“说明用途”的提示：在导出、修改组成员等敏感操作之前拦下用户、询问原因，并把回答保存下来供审查人员查看。"
   },
   "analogy": {
-    "en": "Checkpoints is like the sign-out log at the door of a records room. You can still take the file, but first you write down who you are and why you need it, and the archivist can read the log any time. It nudges people to think twice and leaves a trail. The analogy stops at enforcement: a checkpoint asks for a reason; it does not by itself grant or deny access, which is the job of permissions and Approvals.",
-    "zh": "Checkpoints 就像档案室门口的借阅登记簿。你仍然可以把档案带走，但必须先写下你是谁、为什么需要它，档案管理员随时可以翻看这本登记簿。它促使人们三思而后行，并留下痕迹。这个比喻在“强制执行”上就不适用了：检查点只是要求说明理由，本身并不授予或拒绝访问权限——那是权限体系和 Approvals 的职责。"
+    "en": "Checkpoints is the sign-out log at the door of a records room. You can still take the file, but first you write down who you are and why you need it, and the archivist can read the log at any time. It makes people pause and leaves a trail. The analogy stops at enforcement: the log does not lock the door. Locks are Markings and roles; a second signature is Approvals.",
+    "zh": "Checkpoints 就像档案室门口的借阅登记簿。你仍然可以把档案拿走，但得先写下你是谁、为什么需要它，档案管理员随时可以翻看登记簿。它让人停一下、想一想，并留下痕迹。类比到“强制”为止：登记簿不会锁门。锁是 Marking 和角色；需要第二个人签字的是 Approvals。"
   },
   "what": {
     "en": "Checkpoints is a **data governance** tool that supports **purpose justification** and accountable records. It interrupts potentially sensitive user interactions with a prompt asking the user to justify the activity, and keeps the answers so reviewers can judge whether activity aligns with policy.\n\nKey terms:\n- **Checkpoint**: the prompt shown to a user before an interaction.\n- **Checkpoint configuration**: defines who sees the checkpoint, for which interactions, the wording, and the type of justification required.\n- **Checkpoint record**: created on submission, with the timestamp, the user, the justification, the checkpoint type and associated data such as resources, objects and Markings.\n\nCheckpoints is integrated into **60+ interactions** in Foundry, both when a user acts directly and asynchronously through requests in Approvals (where they appear as required checkpoints). It can remind users of policy, suggest more privacy-protective workflows, or help oversight teams understand why people do things. The Flow Capture docs, for example, mention configuring a checkpoint to warn users before exporting generated content.\n\nAll users can review their own past justifications; administrators and governance teams configure checkpoints and review records for whole **Organizations** or **spaces**. The app is found in the navigation panel under **Data Governance**.",
     "zh": "Checkpoints 是一款**数据治理**工具，支持**目的说明（purpose justification）**和可追责的记录。它会在用户执行潜在敏感操作时弹出提示，要求用户说明理由，并保存这些回答，供审查人员判断相关活动是否符合政策。\n\n关键术语：\n- **检查点（Checkpoint）**：在某项操作之前向用户显示的提示。\n- **检查点配置（Checkpoint configuration）**：定义谁会看到检查点、针对哪些操作、提示措辞，以及需要哪种类型的理由。\n- **检查点记录（Checkpoint record）**：提交时生成，包含时间戳、用户、所填理由、检查点类型，以及资源、对象和 Marking 等相关数据。\n\nCheckpoints 已集成到 Foundry 的 **60 多种操作**中，既适用于用户直接发起的操作，也适用于通过 Approvals 请求异步发起的操作（在其中表现为必需的检查点）。它可以提醒用户注意政策、建议更有利于隐私保护的工作方式，或帮助监督团队了解人们这样做的原因。例如，Flow Capture 文档就提到可以配置一个检查点，在用户导出生成内容之前发出提醒。\n\n所有用户都可以查看自己过去提交的理由；管理员和治理团队则可以为整个 **Organization** 或 **space** 配置检查点并审查记录。该应用位于导航面板的 **Data Governance** 类别下。"
   },
   "how": {
-    "en": "1. **Identify sensitive interactions** with your privacy, legal and compliance teams, for example exporting data, downloading files, or adding someone to a sensitive group.\n2. **Configure a checkpoint**: choose the scope (an Organization or a space), the interaction type, who is shown the prompt, the prompt text (such as a policy reminder) and the justification type required.\n3. **Users meet the prompt**: before the interaction proceeds, the user provides a justification. In Approvals, the requester normally completes it; if not, eligible reviewers can complete it on their behalf, and the request cannot be invoked until it is done.\n4. **A record is created** with the timestamp, user, justification, checkpoint type and linked resources, objects and Markings.\n5. **Review in real time**: governance teams open the Checkpoints app to review records as they arrive and spot unusual patterns.\n6. **Refine**: adjust wording, scope or justification type so checkpoints are proportional and do not cause fatigue.\n\nThe docs frame purpose justification as a privacy best practice when the reason for a sensitive action matters to whether it is appropriate.",
-    "zh": "1. 与隐私、法务和合规团队一起**识别敏感操作**，例如导出数据、下载文件，或把某人加入敏感组。\n2. **配置检查点**：选择范围（某个 Organization 或 space）、操作类型、向谁显示提示、提示文字（例如政策提醒）以及所需的理由类型。\n3. **用户遇到提示**：在操作继续之前，用户需要填写理由。在 Approvals 中，通常由请求者填写；如果没有填写，合格审核者可以代为填写，未完成之前请求无法执行。\n4. **生成记录**：包含时间戳、用户、理由、检查点类型，以及关联的资源、对象和 Marking。\n5. **实时审查**：治理团队打开 Checkpoints 应用，在记录产生时进行审查，发现异常模式。\n6. **持续优化**：调整措辞、范围或理由类型，使检查点与风险相称，避免造成“提示疲劳”。\n\n文档将目的说明视为一种隐私最佳实践：当敏感操作是否恰当取决于其原因时，就应要求说明目的。"
+    "en": "Under the hood there are three objects.\n\n- **Checkpoint type**: a specific platform interaction that can be interrupted, grouped into categories such as **Download** (Compass export, Object set export, Contour export, Notepad export...), **Upload** (Compass import, Media set import...), **Manage security** (Marking member addition, Role grant addition, Token create, Cipher decrypt...), **Login**, and **Other** (Submit action, Deploy pipeline, Code Repository merge pull request...). Some types exist only when the related application is enabled.\n- **Checkpoint configuration**: the rule. It names one or more checkpoint types, the scope (an Organization or a space), which users see it, the title, prompt and description, and the justification type required.\n- **Checkpoint record**: created automatically on submission. It stores the user, the **Created** time, the checkpoint type, the justification, the **Checkpointed Items** (for example the exported dataset, or the Action type and its Ontology version), a Checkpoint RID and the configuration RID. The **Checkpoint Language** is copied into the record and frozen, so editing or deleting the configuration later never rewrites history.\n\nCheckpoints fire both synchronously, when a user clicks, and asynchronously inside **Approvals** requests as *required checkpoints*: the requester normally completes them, eligible reviewers can complete them on the requester's behalf, and the request cannot be invoked until they are done.\n\nWho can read a record is itself governed: the record creator; anyone holding the `Review records by resource` operation on the checkpointed resource (not granted by default roles); a **Space Administrator** of the space; or a **Data governance officer** for the Organization. Items you may not see are redacted.",
+    "zh": "底层有三类对象。\n\n- **检查点类型（checkpoint type）**：一种可以被拦截的具体平台操作，分为若干类别，例如 **Download**（Compass export、Object set export、Contour export、Notepad export……）、**Upload**（Compass import、Media set import……）、**Manage security**（Marking member addition、Role grant addition、Token create、Cipher decrypt……）、**Login**，以及 **Other**（Submit action、Deploy pipeline、Code Repository merge pull request……）。部分类型只有在相关应用启用时才存在。\n- **检查点配置（checkpoint configuration）**：即规则。它指定一个或多个检查点类型、作用范围（某个 Organization 或某个 space）、哪些用户会看到、标题、提示语和说明文字，以及要求的理由类型。\n- **检查点记录（checkpoint record）**：用户提交后自动生成。它保存用户、**Created** 时间、检查点类型、理由、**Checkpointed Items**（例如被导出的数据集，或 Action 类型及其所属本体的版本）、Checkpoint RID 和配置 RID。**Checkpoint Language** 会被复制进记录并固定下来，因此之后修改或删除配置，都不会改写历史。\n\n检查点既会在用户点击时同步触发，也会作为*必需检查点*在 **Approvals** 申请中异步出现：通常由申请人填写，具备资格的审批人也可以代为填写，在全部完成之前申请无法执行。\n\n谁能查看一条记录本身也受治理：记录的创建者；在被检查资源上拥有 `Review records by resource` 操作权限的人（默认角色不包含此权限）；该 space 的 **Space Administrator**；或该 Organization 的 **Data governance officer**。你无权查看的条目会被脱敏隐藏。"
   },
   "features": [
-    { "en": "Customizable prompts, audiences and justification types per interaction", "zh": "可按操作定制提示内容、适用人群和理由类型" },
-    { "en": "Integrated into 60+ Foundry interactions, synchronous or via Approvals", "zh": "已集成到 60 多种 Foundry 操作中，可同步触发或经由 Approvals 触发" },
-    { "en": "Checkpoint records with user, time, justification and linked resources, objects and Markings", "zh": "检查点记录包含用户、时间、理由以及关联的资源、对象和 Marking" },
-    { "en": "Real-time review of justifications by governance teams", "zh": "治理团队可实时审查理由" },
-    { "en": "Organization-wide or space-level scope", "zh": "可在整个 Organization 或 space 级别生效" },
-    { "en": "Every user can review their own historical justifications", "zh": "每位用户都可以查看自己的历史理由记录" }
+    {
+      "en": "Customizable prompts, audiences and justification types per interaction",
+      "zh": "可按操作定制提示内容、适用人群和理由类型"
+    },
+    {
+      "en": "Integrated into 60+ Foundry interactions, synchronous or via Approvals",
+      "zh": "已集成到 60 多种 Foundry 操作中，可同步触发或经由 Approvals 触发"
+    },
+    {
+      "en": "Checkpoint records with user, time, justification and linked resources, objects and Markings",
+      "zh": "检查点记录包含用户、时间、理由以及关联的资源、对象和 Marking"
+    },
+    {
+      "en": "Real-time review of justifications by governance teams",
+      "zh": "治理团队可实时审查理由"
+    },
+    {
+      "en": "Organization-wide or space-level scope",
+      "zh": "可在整个 Organization 或 space 级别生效"
+    },
+    {
+      "en": "Every user can review their own historical justifications",
+      "zh": "每位用户都可以查看自己的历史理由记录"
+    }
   ],
   "useWhen": {
-    "en": "Use Checkpoints when the reason behind an action determines whether it is appropriate: exports of personal data, downloads, sensitive group changes. It is ideal when you want accountability and awareness without making every action wait for a reviewer.",
-    "zh": "当一项操作是否恰当取决于其背后的原因时，使用 Checkpoints：例如导出个人数据、下载文件、变更敏感组。当你希望增强问责和意识、又不想让每个操作都等待审核者时，它是理想的选择。"
+    "en": "Use Checkpoints when the **reason** for an action decides whether it is appropriate: exporting personal data, downloading model weights, adding someone to a Marking, creating a token, submitting a high-stakes Action. It fits when you want awareness and an accountable trail without making every action wait for a second person.",
+    "zh": "当一个操作是否恰当取决于**原因**时，就用 Checkpoints：导出个人数据、下载模型权重、把某人加入 Marking、创建令牌、提交高风险的 Action。它适合这样的场景：你需要提高意识并留下可追责的记录，但又不想让每个操作都等第二个人批准。"
   },
   "notWhen": {
-    "en": "If someone must explicitly sign off before a change happens, use **approvals** (and optionally require a checkpoint on it). If certain users must never see the data, use **markings**, roles or **object-permissioning**. To investigate all activity after the fact, use **audit-explorer**. To find where sensitive data lives, use **sensitive-data-scanner**.",
-    "zh": "如果变更发生之前必须有人明确签批，请用 **approvals**（也可以在其上要求填写检查点）。如果某些用户绝不能看到这些数据，请用 **markings**、角色或 **object-permissioning**。事后调查所有活动，请用 **audit-explorer**。要找出敏感数据存放在哪里，请用 **sensitive-data-scanner**。"
+    "en": "If a second person must say yes before the change happens, use **approvals** (and let it require the checkpoint too). If some users must never see the data, use **markings**, roles or **object-permissioning**; a checkpoint does not block anyone. To reconstruct everything a user did, use **audit-explorer**, which also shows checkpoint justifications inside sessions. To find where sensitive data lives in the first place, use **sensitive-data-scanner**.",
+    "zh": "如果变更发生前必须有第二个人同意，请用 **approvals**（并让它同时要求检查点）。如果某些用户绝不能看到数据，请用 **markings**、角色或 **object-permissioning**；检查点不会阻止任何人。若要还原某位用户做过的所有事，请用 **audit-explorer**，它在会话视图中也能看到检查点理由。若要先找出敏感数据在哪里，请用 **sensitive-data-scanner**。"
   },
   "related": [
-    { "id": "approvals", "why": { "en": "Requests can require checkpoints before they are invoked.", "zh": "请求在执行前可以要求先完成检查点。" } },
-    { "id": "audit-explorer", "why": { "en": "Audit logs give the full activity picture around justified actions.", "zh": "审计日志可以提供有理由说明的操作前后的完整活动全貌。" } },
-    { "id": "markings", "why": { "en": "Checkpoint records capture the Markings involved in an interaction.", "zh": "检查点记录会捕获某次操作所涉及的 Marking。" } },
-    { "id": "control-panel", "why": { "en": "Organizations and spaces, the scopes for checkpoints, are administered there.", "zh": "Organization 和 space（检查点的作用范围）在其中管理。" } }
+    {
+      "id": "approvals",
+      "why": {
+        "en": "Requests can require checkpoints before they are invoked.",
+        "zh": "请求在执行前可以要求先完成检查点。"
+      }
+    },
+    {
+      "id": "audit-explorer",
+      "why": {
+        "en": "Audit logs give the full activity picture around justified actions.",
+        "zh": "审计日志可以提供有理由说明的操作前后的完整活动全貌。"
+      }
+    },
+    {
+      "id": "markings",
+      "why": {
+        "en": "Checkpoint records capture the Markings involved in an interaction.",
+        "zh": "检查点记录会捕获某次操作所涉及的 Marking。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Organizations and spaces, the scopes for checkpoints, are administered there.",
+        "zh": "Organization 和 space（检查点的作用范围）在其中管理。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -55,80 +101,533 @@
     }
   },
   "example": {
-    "title": { "en": "Kestrel Telecom puts a speed bump on exports", "zh": "Kestrel Telecom 为导出操作设置“减速带”" },
+    "title": {
+      "en": "Kestrel Telecom puts a speed bump on exports",
+      "zh": "Kestrel Telecom 为导出操作设置“减速带”"
+    },
     "story": {
       "en": "**Kestrel Telecom** holds call-detail records and customer addresses in Foundry. Its privacy office does not want to block analysts, but it does want to know why customer data leaves the platform. They configure a **checkpoint** on exports in the Customer Analytics space: the prompt reminds users of the data-minimization policy and asks them to choose a purpose and add a ticket number.\n\nIn the first month, 214 export records arrive. Reviewing them in real time, the privacy officer notices that one team exports full customer tables weekly 'for a dashboard'. She suggests they use a Contour dashboard in Foundry instead. Exports from that space drop sharply, and each remaining one has a recorded, reviewable reason.",
       "zh": "**Kestrel Telecom** 在 Foundry 中存有通话详单和客户地址。其隐私办公室并不想阻挠分析师工作，但确实想知道客户数据为何会离开平台。他们在 Customer Analytics space 中为导出操作配置了一个**检查点**：提示会提醒用户遵守数据最小化政策，并要求选择用途、填写工单号。\n\n第一个月共产生了 214 条导出记录。隐私官在实时审查中发现，有一个团队每周都会“为了做仪表盘”导出完整的客户表。她建议他们改用 Foundry 中的 Contour 仪表盘。此后，该 space 的导出量大幅下降，剩余的每一次导出都有已记录、可审查的理由。"
     }
   },
   "pitfalls": [
-    { "en": "Treating a checkpoint as an access control. Fix: checkpoints collect justifications; use Markings, roles and Approvals to restrict or gate access.", "zh": "把检查点当作访问控制。解决办法：检查点用于收集理由；限制或把关访问应使用 Marking、角色和 Approvals。" },
-    { "en": "Adding checkpoints everywhere, causing click-through fatigue. Fix: apply them proportionally to interactions where purpose really matters.", "zh": "到处添加检查点，导致用户机械点击、产生疲劳。解决办法：只在目的真正重要的操作上按比例设置。" },
-    { "en": "Collecting justifications nobody reads. Fix: assign reviewers and review records regularly in the Checkpoints app.", "zh": "收集了理由却没人看。解决办法：指定审查人员，定期在 Checkpoints 应用中审查记录。" }
+    {
+      "en": "Treating a checkpoint as an access control. Fix: checkpoints collect justifications; restrict access with Markings and roles, and gate changes with Approvals.",
+      "zh": "把检查点当作访问控制。解决办法：检查点只收集理由；用 Marking 和角色限制访问，用 Approvals 把关变更。"
+    },
+    {
+      "en": "Adding checkpoints everywhere, so users click through without reading. Fix: apply them proportionally to interactions where purpose really matters.",
+      "zh": "到处添加检查点，导致用户不读就点过去。解决办法：只在用途真正重要的操作上按比例设置。"
+    },
+    {
+      "en": "Collecting justifications nobody reads. Fix: grant review rights (they are not in default roles) and review records on a schedule.",
+      "zh": "收集了理由却没人看。解决办法：授予审查权限（默认角色不包含），并定期审查记录。"
+    }
   ],
   "diagram": {
-    "title": { "en": "How a checkpoint works", "zh": "检查点的工作方式" },
-    "caption": { "en": "Prompt, justify, record, review.", "zh": "提示、说明理由、记录、审查。" },
+    "title": {
+      "en": "How a checkpoint works",
+      "zh": "检查点的工作方式"
+    },
+    "caption": {
+      "en": "Prompt, justify, record, review.",
+      "zh": "提示、说明理由、记录、审查。"
+    },
     "nodes": [
-      { "id": "cfg", "label": { "en": "Checkpoint configuration", "zh": "检查点配置" }, "x": 140, "y": 140, "kind": "app", "app": "checkpoints" },
-      { "id": "user", "label": { "en": "User starts an export", "zh": "用户发起导出" }, "x": 140, "y": 360, "kind": "user" },
-      { "id": "prompt", "label": { "en": "Prompt: justify purpose", "zh": "提示：说明目的" }, "x": 400, "y": 360, "kind": "decision" },
-      { "id": "rec", "label": { "en": "Checkpoint record", "zh": "检查点记录" }, "x": 660, "y": 360, "kind": "data" },
-      { "id": "rev", "label": { "en": "Governance review", "zh": "治理审查" }, "x": 880, "y": 220, "kind": "user" },
-      { "id": "go", "label": { "en": "Interaction proceeds", "zh": "操作继续" }, "x": 660, "y": 520, "kind": "app" }
+      {
+        "id": "cfg",
+        "label": {
+          "en": "Checkpoint configuration",
+          "zh": "检查点配置"
+        },
+        "x": 140,
+        "y": 140,
+        "kind": "app",
+        "app": "checkpoints"
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "User starts an export",
+          "zh": "用户发起导出"
+        },
+        "x": 140,
+        "y": 360,
+        "kind": "user"
+      },
+      {
+        "id": "prompt",
+        "label": {
+          "en": "Prompt: justify purpose",
+          "zh": "提示：说明目的"
+        },
+        "x": 400,
+        "y": 360,
+        "kind": "decision"
+      },
+      {
+        "id": "rec",
+        "label": {
+          "en": "Checkpoint record",
+          "zh": "检查点记录"
+        },
+        "x": 660,
+        "y": 360,
+        "kind": "data"
+      },
+      {
+        "id": "rev",
+        "label": {
+          "en": "Governance review",
+          "zh": "治理审查"
+        },
+        "x": 880,
+        "y": 220,
+        "kind": "user"
+      },
+      {
+        "id": "go",
+        "label": {
+          "en": "Interaction proceeds",
+          "zh": "操作继续"
+        },
+        "x": 660,
+        "y": 520,
+        "kind": "app"
+      }
     ],
     "edges": [
-      { "from": "cfg", "to": "prompt", "label": { "en": "defines", "zh": "定义" }, "dashed": true },
-      { "from": "user", "to": "prompt" },
-      { "from": "prompt", "to": "rec", "label": { "en": "justification", "zh": "理由" } },
-      { "from": "rec", "to": "rev", "label": { "en": "review", "zh": "审查" } },
-      { "from": "prompt", "to": "go" }
+      {
+        "from": "cfg",
+        "to": "prompt",
+        "label": {
+          "en": "defines",
+          "zh": "定义"
+        },
+        "dashed": true
+      },
+      {
+        "from": "user",
+        "to": "prompt"
+      },
+      {
+        "from": "prompt",
+        "to": "rec",
+        "label": {
+          "en": "justification",
+          "zh": "理由"
+        }
+      },
+      {
+        "from": "rec",
+        "to": "rev",
+        "label": {
+          "en": "review",
+          "zh": "审查"
+        }
+      },
+      {
+        "from": "prompt",
+        "to": "go"
+      }
     ],
     "steps": [
-      { "nodes": ["cfg"], "text": { "en": "Governance defines who is prompted, for which interaction and how.", "zh": "治理团队定义向谁提示、针对哪种操作以及如何提示。" } },
-      { "nodes": ["user", "prompt"], "text": { "en": "The user is asked to justify the purpose before continuing.", "zh": "用户在继续之前被要求说明目的。" } },
-      { "nodes": ["rec", "go"], "text": { "en": "A record is stored and the interaction proceeds.", "zh": "记录被保存，操作继续进行。" } },
-      { "nodes": ["rev"], "text": { "en": "Reviewers check records in real time against policy.", "zh": "审查人员对照政策实时检查记录。" } }
+      {
+        "nodes": [
+          "cfg"
+        ],
+        "text": {
+          "en": "Governance defines who is prompted, for which interaction and how.",
+          "zh": "治理团队定义向谁提示、针对哪种操作以及如何提示。"
+        }
+      },
+      {
+        "nodes": [
+          "user",
+          "prompt"
+        ],
+        "text": {
+          "en": "The user is asked to justify the purpose before continuing.",
+          "zh": "用户在继续之前被要求说明目的。"
+        }
+      },
+      {
+        "nodes": [
+          "rec",
+          "go"
+        ],
+        "text": {
+          "en": "A record is stored and the interaction proceeds.",
+          "zh": "记录被保存，操作继续进行。"
+        }
+      },
+      {
+        "nodes": [
+          "rev"
+        ],
+        "text": {
+          "en": "Reviewers check records in real time against policy.",
+          "zh": "审查人员对照政策实时检查记录。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/checkpoints/export-checkpoint.png", "caption": { "en": "A checkpoint asking the user for a justification before an export is allowed (notional data).", "zh": "在允许导出之前要求用户填写理由的检查点（示意数据）。" } },
-    { "src": "foundry/checkpoints/checkpoints-action-form.png", "caption": { "en": "A checkpoint prompt embedded in an Action form, so justification is captured as part of the edit.", "zh": "嵌入在 Action 表单中的检查点提示，使理由在编辑时一并记录。" } },
-    { "src": "foundry/checkpoints/checkpoint-type-selector.png", "caption": { "en": "The checkpoint type selector, where administrators choose which sensitive operations require a checkpoint.", "zh": "检查点类型选择器：管理员在此选择哪些敏感操作需要检查点。" } },
-    { "src": "foundry/checkpoints/checkpoints-app.png", "caption": { "en": "The Checkpoints Review tab: a filterable log of recorded justifications with details for the selected record.", "zh": "Checkpoints 的 Review 标签页：可筛选的理由记录日志，并显示所选记录的详情。" } }
+    {
+      "src": "foundry/checkpoints/checkpoint-type-selector.png",
+      "caption": {
+        "en": "The checkpoint type selector: filter 60+ interactions by category or related application.",
+        "zh": "检查点类型选择器：按类别或相关应用筛选 60 多种操作。"
+      }
+    },
+    {
+      "src": "foundry/checkpoints/export-checkpoint.png",
+      "caption": {
+        "en": "A checkpoint interrupting an export and asking for a justification (notional data).",
+        "zh": "检查点拦截一次导出并要求填写理由（示意数据）。"
+      }
+    },
+    {
+      "src": "foundry/checkpoints/checkpoints-action-form.png",
+      "caption": {
+        "en": "A Submit action checkpoint inside an Action form: Submit stays disabled until the prompt is justified.",
+        "zh": "Action 表单中的 Submit action 检查点：提示未完成前 Submit 按钮不可用。"
+      }
+    },
+    {
+      "src": "foundry/checkpoints/checkpoints-app.png",
+      "caption": {
+        "en": "The Review tab: filters, a table of records and a Details panel with justification and checkpointed items (notional data).",
+        "zh": "Review 标签页：筛选器、记录表格，以及显示理由和被检查条目的 Details 面板（示意数据）。"
+      }
+    }
   ],
   "cards": [
-    { "id": "checkpoints-c1", "front": { "en": "What does a checkpoint record contain?", "zh": "检查点记录包含哪些内容？" }, "back": { "en": "Timestamp, user, justification, checkpoint type, and associated data such as resources, objects and Markings.", "zh": "时间戳、用户、理由、检查点类型，以及资源、对象和 Marking 等相关数据。" } },
-    { "id": "checkpoints-c2", "front": { "en": "Checkpoints vs Approvals?", "zh": "Checkpoints 与 Approvals 有何区别？" }, "back": { "en": "Checkpoints ask the user why; Approvals require a reviewer to sign off before a change applies. They combine as required checkpoints on requests.", "zh": "Checkpoints 询问用户“为什么”；Approvals 要求审核者在变更生效前签批。两者可以组合，即在请求上设置必需的检查点。" } }
+    {
+      "id": "checkpoints-c1",
+      "front": {
+        "en": "What does a checkpoint record contain?",
+        "zh": "检查点记录包含哪些内容？"
+      },
+      "back": {
+        "en": "Timestamp, user, justification, checkpoint type, and associated data such as resources, objects and Markings.",
+        "zh": "时间戳、用户、理由、检查点类型，以及资源、对象和 Marking 等相关数据。"
+      }
+    },
+    {
+      "id": "checkpoints-c2",
+      "front": {
+        "en": "Checkpoints vs Approvals?",
+        "zh": "Checkpoints 与 Approvals 有何区别？"
+      },
+      "back": {
+        "en": "Checkpoints ask the user why; Approvals require a reviewer to sign off before a change applies. They combine as required checkpoints on requests.",
+        "zh": "Checkpoints 询问用户“为什么”；Approvals 要求审核者在变更生效前签批。两者可以组合，即在请求上设置必需的检查点。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A privacy office wants analysts to state why they are exporting customer data, without waiting for a reviewer each time. Which tool fits?", "zh": "某隐私办公室希望分析师在导出客户数据时说明原因，但不必每次都等待审核者。哪个工具合适？" },
+      "q": {
+        "en": "A privacy office wants analysts to state why they are exporting customer data, without waiting for a reviewer each time. Which tool fits?",
+        "zh": "某隐私办公室希望分析师在导出客户数据时说明原因，但不必每次都等待审核者。哪个工具合适？"
+      },
       "options": [
-        { "en": "Approvals, so every export is approved first", "zh": "Approvals，让每次导出都先获批" },
-        { "en": "Sensitive Data Scanner, to scan each export", "zh": "Sensitive Data Scanner，扫描每一次导出" },
-        { "en": "Cipher, to encrypt the exported columns", "zh": "Cipher，加密导出的列" },
-        { "en": "Checkpoints, which prompt for a justification and record it", "zh": "Checkpoints，提示填写理由并记录下来" }
+        {
+          "en": "Approvals, so every export is approved first",
+          "zh": "Approvals，让每次导出都先获批"
+        },
+        {
+          "en": "Sensitive Data Scanner, to scan each export",
+          "zh": "Sensitive Data Scanner，扫描每一次导出"
+        },
+        {
+          "en": "Cipher, to encrypt the exported columns",
+          "zh": "Cipher，加密导出的列"
+        },
+        {
+          "en": "Checkpoints, which prompt for a justification and record it",
+          "zh": "Checkpoints，提示填写理由并记录下来"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Checkpoints interrupt sensitive interactions to collect justifications for later review. Approvals would add a blocking reviewer step.", "zh": "Checkpoints 会中断敏感操作以收集理由，供日后审查。Approvals 则会增加一个需要等待审核者的阻断环节。" }
+      "why": {
+        "en": "Checkpoints interrupt sensitive interactions to collect justifications for later review. Approvals would add a blocking reviewer step.",
+        "zh": "Checkpoints 会中断敏感操作以收集理由，供日后审查。Approvals 则会增加一个需要等待审核者的阻断环节。"
+      }
     },
     {
-      "q": { "en": "A request in Approvals has all tasks approved but shows 'Action required'. What is the most likely reason?", "zh": "Approvals 中某个请求的所有任务都已获批，但显示“Action required”。最可能的原因是什么？" },
+      "q": {
+        "en": "A request in Approvals has all tasks approved but shows 'Action required'. What is the most likely reason?",
+        "zh": "Approvals 中某个请求的所有任务都已获批，但显示“Action required”。最可能的原因是什么？"
+      },
       "options": [
-        { "en": "The Marking was deleted", "zh": "该 Marking 已被删除" },
-        { "en": "A reviewer must re-approve after 24 hours", "zh": "审核者需要在 24 小时后重新批准" },
-        { "en": "Required checkpoints have not been completed", "zh": "必需的检查点尚未完成" },
-        { "en": "Sensitive Data Scanner found PII in the Project", "zh": "Sensitive Data Scanner 在该 Project 中发现了 PII" }
+        {
+          "en": "The Marking was deleted",
+          "zh": "该 Marking 已被删除"
+        },
+        {
+          "en": "A reviewer must re-approve after 24 hours",
+          "zh": "审核者需要在 24 小时后重新批准"
+        },
+        {
+          "en": "Required checkpoints have not been completed",
+          "zh": "必需的检查点尚未完成"
+        },
+        {
+          "en": "Sensitive Data Scanner found PII in the Project",
+          "zh": "Sensitive Data Scanner 在该 Project 中发现了 PII"
+        }
       ],
       "answer": 2,
-      "why": { "en": "The docs give incomplete required checkpoints as the example of a request that is approved but cannot be invoked without user action.", "zh": "文档举的例子正是：请求已获批，但由于必需的检查点未完成，需要用户操作后才能执行。" }
+      "why": {
+        "en": "The docs give incomplete required checkpoints as the example of a request that is approved but cannot be invoked without user action.",
+        "zh": "文档举的例子正是：请求已获批，但由于必需的检查点未完成，需要用户操作后才能执行。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/checkpoints/overview/",
   "sources": [
-    { "title": "Checkpoints overview", "url": "https://www.palantir.com/docs/foundry/checkpoints/overview/" },
-    { "title": "Approvals overview", "url": "https://www.palantir.com/docs/foundry/approvals/overview/" },
-    { "title": "Flow Capture overview", "url": "https://www.palantir.com/docs/foundry/flow-capture/overview/" }
+    {
+      "title": "Checkpoints overview",
+      "url": "https://www.palantir.com/docs/foundry/checkpoints/overview/"
+    },
+    {
+      "title": "Approvals overview",
+      "url": "https://www.palantir.com/docs/foundry/approvals/overview/"
+    },
+    {
+      "title": "Flow Capture overview",
+      "url": "https://www.palantir.com/docs/foundry/flow-capture/overview/"
+    },
+    {
+      "title": "Checkpoints core concepts",
+      "url": "https://www.palantir.com/docs/foundry/checkpoints/core-concepts/"
+    },
+    {
+      "title": "Checkpoint types",
+      "url": "https://www.palantir.com/docs/foundry/checkpoints/checkpoint-types/"
+    },
+    {
+      "title": "Review checkpoint records",
+      "url": "https://www.palantir.com/docs/foundry/checkpoints/review-checkpoint-records/"
+    }
+  ],
+  "layer": "govern",
+  "hook": {
+    "en": "Checkpoints = the sign-out log at the door",
+    "zh": "Checkpoints = 门口的借阅登记簿"
+  },
+  "remember": [
+    {
+      "en": "A checkpoint asks why; it never decides who may. Access control is the job of Markings, roles and Approvals.",
+      "zh": "检查点问的是“为什么”，从不决定“谁可以”。访问控制是 Marking、角色和 Approvals 的职责。"
+    },
+    {
+      "en": "Configuration = which interaction, for whom, what wording, what kind of justification. Record = what actually happened.",
+      "zh": "配置 = 哪种操作、针对谁、什么措辞、要求哪种理由；记录 = 实际发生了什么。"
+    },
+    {
+      "en": "A justification nobody reads is just friction: assign a reviewer before you switch a checkpoint on.",
+      "zh": "没人看的理由只是摩擦：启用检查点之前，先指定审查人。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Customer data leaves the platform every week, and nobody can say why. The privacy office has two bad options: lock exports down and drown in access requests, or leave them open and hope. When an auditor asks why an analyst downloaded 40,000 customer rows last March, the only answer is to find the analyst and ask them to remember. Policy lives in a PDF that people read once at onboarding.",
+      "zh": "客户数据每周都在离开平台，却没人说得清为什么。隐私办公室只有两个糟糕的选项：要么把导出锁死，然后被访问申请淹没；要么放开导出，然后祈祷不出事。审计员问起去年三月某位分析师为什么下载了 4 万行客户数据时，唯一的办法是找到这个人，请他回忆。政策写在一份 PDF 里，员工只在入职时读过一次。"
+    },
+    "after": {
+      "en": "The analyst can still export, but first a short prompt reminds them of the data-minimization policy and asks for a purpose. The answer is stored as a **checkpoint record** next to the dataset, the user and the time. The privacy officer filters the Review tab by space and type, spots a team exporting full tables \"for a dashboard\", and suggests a Contour dashboard instead. The audit question now takes one search.",
+      "zh": "分析师仍然可以导出，但会先看到一个简短提示：提醒他遵守数据最小化政策，并要求说明用途。回答作为一条**检查点记录**，与数据集、用户和时间一起保存。隐私官在 Review 标签页按 space 和类型筛选，发现某个团队“为了做仪表盘”导出整张表，于是建议改用 Contour 仪表盘。那个审计问题现在只需一次搜索就能回答。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Choose the interactions that deserve a reason",
+        "zh": "选出值得说明理由的操作"
+      },
+      "body": {
+        "en": "Sit down with privacy, legal and compliance and list the moments where *why* matters: exports of personal data, Marking membership changes, token creation. Then find the matching checkpoint types in the selector shown here. It lists 60+ interactions and lets you filter by category (Download, Upload, Manage security, Login, Other) or by related application, such as Contour or Workshop. Pick narrowly: one well-chosen type beats ten noisy ones.",
+        "zh": "和隐私、法务、合规团队坐下来，列出“为什么”真正重要的时刻：导出个人数据、修改 Marking 成员、创建令牌。然后在如图所示的选择器中找到对应的检查点类型。它列出了 60 多种操作，可以按类别（Download、Upload、Manage security、Login、Other）或相关应用（例如 Contour 或 Workshop）筛选。选择要克制：一个精准的类型胜过十个嘈杂的类型。"
+      },
+      "image": "foundry/checkpoints/checkpoint-type-selector.png",
+      "tip": {
+        "en": "Some types appear only when the related application (Cipher, Gaia, Hivemind...) is enabled on your enrollment.",
+        "zh": "部分类型只有在你的环境启用了相关应用（Cipher、Gaia、Hivemind 等）时才会出现。"
+      }
+    },
+    {
+      "title": {
+        "en": "Write the configuration: scope, audience, words",
+        "zh": "编写配置：范围、人群、措辞"
+      },
+      "body": {
+        "en": "In the **Configuration** tab, create a checkpoint configuration. Set the scope to a whole Organization or a single space, choose which users see it, and write the title, prompt and description. Make the prompt do work: quote the policy in one line, and suggest the privacy-friendlier path (\"Can a shared Contour dashboard do this instead?\"). Finally pick the justification type, from a simple acknowledgment to a written response.",
+        "zh": "在 **Configuration** 标签页中创建一个检查点配置。把范围设为整个 Organization 或单个 space，选择哪些用户会看到它，并写好标题、提示语和说明。让提示语真正起作用：用一句话引用政策，并建议更保护隐私的做法（“共享的 Contour 仪表盘能不能替代？”）。最后选择理由类型，从简单的确认到书面回答都可以。"
+      },
+      "tip": {
+        "en": "Write the prompt for the user, not the auditor: one sentence of policy, one question, no legalese.",
+        "zh": "提示语是写给用户的，不是写给审计员的：一句政策、一个问题，不要法律腔。"
+      }
+    },
+    {
+      "title": {
+        "en": "Watch the user meet the prompt",
+        "zh": "看用户如何遇到提示"
+      },
+      "body": {
+        "en": "Now try the interaction as a normal user. In the export shown here, the download does not start straight away: a dialog shows the checkpoint's title and prompt and asks for a justification. Only after submitting does the export proceed, and a checkpoint record is written with the user, time, type, justification and the dataset as a checkpointed item. The user is slowed by seconds, not by a ticket queue.",
+        "zh": "现在以普通用户身份试一试这个操作。在如图所示的导出中，下载不会立即开始：弹出的对话框显示检查点的标题和提示语，并要求填写理由。提交之后导出才会继续，同时写入一条检查点记录，包含用户、时间、类型、理由，以及作为被检查条目的数据集。用户只多花了几秒钟，而不是排一个工单队列。"
+      },
+      "image": "foundry/checkpoints/export-checkpoint.png"
+    },
+    {
+      "title": {
+        "en": "Put checkpoints inside Actions and Approvals",
+        "zh": "把检查点放进 Action 和 Approvals"
+      },
+      "body": {
+        "en": "Checkpoints also guard edits. With the **Submit action** type, the prompt appears inside the Action form, as in the customer-name form shown here: **Submit** stays disabled with the tooltip \"Some Checkpoint prompts have not been justified\" until the box is ticked. The record links the Action type and its Ontology version. For requests that go through Approvals, configured checkpoints become required checkpoints on the task, and the request cannot be invoked until they are complete.",
+        "zh": "检查点同样可以守护编辑操作。使用 **Submit action** 类型时，提示会出现在 Action 表单内部，就像图中的客户姓名表单：在勾选确认框之前，**Submit** 按钮一直不可用，并提示“Some Checkpoint prompts have not been justified”。记录会关联该 Action 类型及其本体版本。对于走 Approvals 流程的申请，已配置的检查点会成为任务上的必需检查点，全部完成之前申请无法执行。"
+      },
+      "image": "foundry/checkpoints/checkpoints-action-form.png"
+    },
+    {
+      "title": {
+        "en": "Review the records as they arrive",
+        "zh": "实时审查记录"
+      },
+      "body": {
+        "en": "Open Checkpoints from the **Data Governance** section of the navigation. The **Review** tab shown here has filters on the left (Organization, Space, Time, Submitting user, Checkpoint type, Checkpointed resource), a table of records in the middle, and a **Details** panel on the right with the frozen language, the justification and its type, and each checkpointed item with its RID and historical name and path. Look for patterns, not single rows: the same team, the same dataset, every week.",
+        "zh": "从导航栏的 **Data Governance** 分类中打开 Checkpoints。如图所示的 **Review** 标签页左侧是筛选器（Organization、Space、Time、Submitting user、Checkpoint type、Checkpointed resource），中间是记录表格，右侧的 **Details** 面板显示冻结的提示文字、理由及其类型，以及每个被检查条目的 RID、历史名称和路径。要看模式，而不是单行：同一个团队、同一个数据集、每周都来。"
+      },
+      "image": "foundry/checkpoints/checkpoints-app.png"
+    },
+    {
+      "title": {
+        "en": "Grant review rights and tune for fatigue",
+        "zh": "分配审查权限并防止疲劳"
+      },
+      "body": {
+        "en": "Decide who reads what. Give the privacy office the **Data governance officer** role for the Organization, or grant a custom role with the `Review records by resource` operation on specific projects; default roles do not include it. Then iterate: if justifications turn into \"asdf\", the checkpoint is firing too often or asking the wrong question. Narrow the scope, sharpen the wording, or replace the checkpoint with a real control.",
+        "zh": "决定谁看什么。给隐私办公室分配该 Organization 的 **Data governance officer** 角色，或在特定项目上授予包含 `Review records by resource` 操作的自定义角色；默认角色不包含该权限。然后持续迭代：如果理由变成了“asdf”，说明检查点触发得太频繁或问错了问题。缩小范围、改进措辞，或者用真正的控制手段取代它。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "sensitive-data-scanner",
+        "markings",
+        "checkpoints"
+      ],
+      "label": {
+        "en": "Find, protect, then justify",
+        "zh": "发现、保护、再说明理由"
+      },
+      "why": {
+        "en": "The scanner finds personal data, Markings restrict who can reach it, and Checkpoints ask the people who can reach it why they are moving it.",
+        "zh": "扫描器找出个人数据，Marking 限制谁能接触它，Checkpoints 再询问能接触它的人为什么要移动它。"
+      }
+    },
+    {
+      "apps": [
+        "action-types",
+        "checkpoints",
+        "approvals"
+      ],
+      "label": {
+        "en": "Governed write-back",
+        "zh": "受治理的写回"
+      },
+      "why": {
+        "en": "An Action changes data, a checkpoint records the reason, and Approvals adds a second person when the change is risky.",
+        "zh": "Action 修改数据，检查点记录原因，变更有风险时再由 Approvals 加入第二个人把关。"
+      }
+    },
+    {
+      "apps": [
+        "checkpoints",
+        "audit-explorer"
+      ],
+      "label": {
+        "en": "The full accountability trail",
+        "zh": "完整的问责链"
+      },
+      "why": {
+        "en": "Checkpoint records say why; audit logs say what, when and from where. Audit Explorer sessions show both side by side.",
+        "zh": "检查点记录说明“为什么”；审计日志说明“做了什么、何时、从哪里”。Audit Explorer 的会话视图把两者并排展示。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "The action is allowed, but you want to know why it happens and remind users of policy",
+        "zh": "操作是允许的，但你想知道它为什么发生，并提醒用户遵守政策"
+      },
+      "then": "checkpoints",
+      "why": {
+        "en": "A prompt and a stored justification add accountability without a reviewer in the loop.",
+        "zh": "一个提示加一条保存的理由，无需审批人参与就能实现问责。"
+      }
+    },
+    {
+      "if": {
+        "en": "Someone else must approve before the change takes effect",
+        "zh": "变更生效前必须由他人批准"
+      },
+      "then": "approvals",
+      "why": {
+        "en": "Approvals blocks until a reviewer says yes, and can require checkpoints on the request as well.",
+        "zh": "Approvals 会一直阻止，直到审批人同意，并且还能在申请上要求检查点。"
+      }
+    },
+    {
+      "if": {
+        "en": "Certain users must never see or export the data at all",
+        "zh": "某些用户根本不能看到或导出这些数据"
+      },
+      "then": "markings",
+      "why": {
+        "en": "Markings and roles enforce access; a checkpoint only asks and records.",
+        "zh": "Marking 和角色强制执行访问控制；检查点只是询问和记录。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need the complete history of what a user did, not only the justified moments",
+        "zh": "你需要用户全部操作的历史，而不只是填写过理由的那些时刻"
+      },
+      "then": "audit-explorer",
+      "why": {
+        "en": "Audit logs capture all activity; checkpoints capture purpose at selected points.",
+        "zh": "审计日志捕获所有活动；检查点只在选定的节点上捕获用途。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Each checkpoint maps to a written policy and an owner in the privacy or compliance team.",
+      "zh": "每个检查点都对应一条书面政策，并在隐私或合规团队中有负责人。"
+    },
+    {
+      "en": "Scope is the narrowest that works (a space rather than the whole Organization) to avoid click-through fatigue.",
+      "zh": "范围尽可能窄（用 space 而不是整个 Organization），避免用户机械点击。"
+    },
+    {
+      "en": "Reviewers hold the Data governance officer role or a custom role with Review records by resource, and actually review on a schedule.",
+      "zh": "审查人拥有 Data governance officer 角色或带 Review records by resource 的自定义角色，并按固定节奏真正去审查。"
+    },
+    {
+      "en": "The prompt and justification type have been tested as a normal user, including inside Action forms and Approvals requests.",
+      "zh": "提示语和理由类型已以普通用户身份测试过，包括在 Action 表单和 Approvals 申请中。"
+    },
+    {
+      "en": "Prompt wording is reviewed periodically; edits do not change past records, so changes are safe but should be logged.",
+      "zh": "定期复查提示措辞；修改不会影响历史记录，因此改动是安全的，但应留下变更说明。"
+    }
   ]
 }

@@ -1,0 +1,1624 @@
+{
+  "id": "b07",
+  "order": 7,
+  "title": {
+    "en": "Production readiness",
+    "zh": "生产就绪"
+  },
+  "summary": {
+    "en": "Make a Palantir product correct, safe, observable, changeable and owned: branch and release deliberately, test every layer from data to AI, monitor with health checks and monitoring views, treat permissions and audit as release criteria, package with DevOps, and walk a go-live checklist from week one.",
+    "zh": "让 Palantir 产品做到正确、安全、可观测、可变更、有归属：有计划地使用分支和发布，从数据到 AI 测试每一层，用健康检查和监控视图进行监控，把权限和审计作为发布标准，用 DevOps 打包，并从第一周起就使用上线检查清单。"
+  },
+  "minutes": 40,
+  "objectives": [
+    {
+      "en": "Explain the five properties that separate a production product from a prototype.",
+      "zh": "解释区分生产产品与原型的五个特性。"
+    },
+    {
+      "en": "Choose between Global Branching and DevOps release management for a change.",
+      "zh": "为一次变更在 Global Branching 和 DevOps 发布管理之间做出选择。"
+    },
+    {
+      "en": "Plan tests for data, code, Actions, AI and the end-to-end workflow.",
+      "zh": "为数据、代码、Actions、AI 和端到端工作流规划测试。"
+    },
+    {
+      "en": "Configure monitoring with health checks, monitoring views and routed alerts.",
+      "zh": "用健康检查、监控视图和定向告警配置监控。"
+    },
+    {
+      "en": "Run a go-live review covering security, packaging, ownership and upgrades.",
+      "zh": "主持一次覆盖安全、打包、归属和升级的上线评审。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-what-production-means",
+      "heading": {
+        "en": "What \"production\" actually means",
+        "zh": "“生产”到底意味着什么"
+      },
+      "body": {
+        "en": "A prototype is something you show. A production product is something **people depend on**: when it is wrong, slow or down, real decisions go wrong. The move from one to the other is not a ceremony at the end; it is a set of properties you build in from the first week.\n\n**Five properties of a production product (practice advice).**\n\n1. **Correct.** The data is fresh and valid, the logic does what the business agreed, and the AI parts have measured quality. Evidence: data expectations and health checks, function tests, eval suites.\n2. **Safe.** Only the right people see and change the right things, sensitive data is marked, consequential actions are reviewed and recorded. Evidence: Projects and roles, Markings, Ontology and action permissions, Checkpoints, Approvals, audit logs.\n3. **Observable.** When something breaks, the owner knows before the users do, and can find out why. Evidence: monitoring views with subscriptions, observability for functions, actions and AIP Logic, a dashboard someone looks at.\n4. **Changeable.** You can ship a fix this afternoon without breaking anything, and roll back if you were wrong. Evidence: branches, reviewed proposals and pull requests, versioned Functions and widgets, a release path across environments.\n5. **Owned.** Every resource has a named owner, documentation exists where users and maintainers will look, and there is a plan for platform upgrades and model retirements. Evidence: owners recorded, custom documentation, Upgrade Assistant assignments with no overdue items.\n\n**Why this framing matters.** Teams often treat \"production\" as a deployment step. In Palantir there is often no separate deployment: the Workshop module your beta users clicked yesterday is the same resource your 300 users will click tomorrow. That makes the platform fast, and it makes discipline your responsibility. The p12 lesson calls this the **production gate**: data health checks, permissions, documentation, training and a support plan, agreed with the product owner before go-live.\n\n**Production is a gradient.** A thin slice used by five planners needs owners, health checks and permissions, but perhaps not three environments. A product installed for 40 sites needs Foundry DevOps, release channels and a fleet view. Scale the machinery to the blast radius, and write down which level you are at so nobody assumes more safety than exists.\n\n**Compared with classic software delivery.** Everything here has a familiar name: CI, staging, observability, RBAC, runbooks. What is different is the unit of change. In Palantir a single feature often crosses a pipeline, an object type, an Action type, a Function and a Workshop module, owned by different people. The rest of this chapter is about making that cross-cutting change safe.",
+        "zh": "原型是拿来展示的。生产产品是**人们依赖的东西**：它一旦出错、变慢或宕机，真实的决策就会出错。从前者走到后者，不是结尾的一场仪式，而是从第一周起就要逐步构建进去的一组特性。\n\n**生产产品的五个特性（实践建议）。**\n\n1. **正确。** 数据新鲜有效，逻辑符合业务约定，AI 部分的质量经过度量。证据：数据期望和健康检查、函数测试、评估套件。\n2. **安全。** 只有合适的人能看到、能修改合适的内容；敏感数据有标记；重大操作经过审阅并被记录。证据：项目与角色、Markings、Ontology 与 Action 权限、Checkpoints、Approvals、审计日志。\n3. **可观测。** 出问题时，负责人比用户先知道，并且能查明原因。证据：带订阅的监控视图、函数/Actions/AIP Logic 的可观测性、一个确实有人在看的仪表板。\n4. **可变更。** 你今天下午就能发布修复而不破坏任何东西，如果错了还能回滚。证据：分支、经审阅的提案和合并请求、有版本的函数和组件、跨环境的发布路径。\n5. **有归属。** 每个资源都有明确的负责人，文档放在用户和维护者会去找的地方，并且对平台升级和模型退役有计划。证据：记录在案的负责人、自定义文档、没有逾期事项的 Upgrade Assistant 分配。\n\n**为什么这样看问题很重要。** 团队常把“生产”当成一个部署步骤。在 Palantir 中，往往并没有单独的部署：你的测试用户昨天点过的 Workshop 模块，就是明天 300 名用户要点的同一个资源。这让平台很快，也让纪律成为你的责任。p12 课程把这称为**生产关卡**：数据健康检查、权限、文档、培训和支持计划，在上线前与产品负责人达成一致。\n\n**生产是一个渐变的程度。** 一个只有五名计划员使用的薄切片，需要负责人、健康检查和权限，但也许不需要三套环境。一个为 40 个站点安装的产品，则需要 Foundry DevOps、发布渠道和安装群（fleet）视图。根据影响范围来调整这套机制的规模，并写明你处在哪个级别，免得有人以为安全性比实际更高。\n\n**与传统软件交付对比。** 这里的一切都有熟悉的名字：CI、预发环境、可观测性、RBAC、运行手册。不同的是变更的单位。在 Palantir 中，一个功能常常横跨一条管道、一个对象类型、一个动作类型、一个函数和一个 Workshop 模块，分别由不同的人负责。本章其余部分讲的就是如何让这种横切式变更变得安全。"
+      }
+    },
+    {
+      "id": "s-branching-release",
+      "heading": {
+        "en": "Branching and releases: changing a live product safely",
+        "zh": "分支与发布：安全地修改在线产品"
+      },
+      "image": "foundry/global-branching/proposal-overview.png",
+      "caption": {
+        "en": "A Global Branching proposal gathers every branched resource with its checks and approvals before the merge into main.",
+        "zh": "Global Branching 提案在合并到 main 之前，汇集所有分支上的资源及其检查和审批。"
+      },
+      "body": {
+        "en": "Palantir gives you two complementary mechanisms for change, and production teams use both.\n\n**Global Branching: isolated change inside one environment.** A global branch is based on main and can carry changes across many applications at once: Pipeline Builder pipelines, datasets, Ontology Manager definitions, Python transforms and TypeScript v1 repositories, among the supported resource types. You can build datasets on the branch so production data stays untouched, update the object type to match a new schema, and even **run actions on the branch** to rehearse real workflows without writing edits back to main. In the screenshot below you can see a **proposal**: every branched resource, its checks and its approvals in one place. Each resource follows its own approval policy, so the pipeline owner approves the pipeline and the Ontology owner approves the Ontology change, and then everything merges with one click.\n\n**Release management: promotion across environments.** Release management is the practice of keeping distinct environments, typically development, test and production, each represented as a **space**. The docs list what can legitimately differ per environment: **data** (notional in development, a real subset in test, full data in production), **behaviour** (notifications or approvals routed to testers outside production) and **integrations** (development databases and APIs versus production ones). Foundry DevOps and Marketplace implement this by packaging resources as a product and installing it into each space.\n\n**When to use which (from the docs, plus practice advice).** The docs describe Global Branching as ideal for rapid iteration and hotfixes within an environment, with lower infrastructure cost because unused branches are deleted, but limited by the short-lived nature of branches and resource-type coverage. DevOps and Marketplace add different source systems and security policies per environment, rollback to a previous release, release channels and long-lived environments. A common combination: build a feature on a global branch, merge it into the development environment, then promote a product version to test and production.\n\n**House rules (practice advice).**\n\n- **Nothing non-trivial is edited on main.** Even a single-person team benefits from a branch and a proposal, because the proposal is the change record.\n- **One branch per feature, short-lived.** Long-running branches drift from main and make merges painful.\n- **Review across the seams.** The riskiest changes are the ones that touch a pipeline schema, an object type and an app together; make sure each owner reviews their part.\n- **Version what has versions.** Functions are published with versions and show which apps use which version; custom widget sets and configured Object Views have versions too. Upgrade consumers deliberately rather than all at once.\n- **Write the changelog when you publish.** The DevOps publish dialog asks for version increments and changelogs; treat that as part of the change, not paperwork.",
+        "zh": "Palantir 提供了两种互补的变更机制，生产团队两者都会用。\n\n**Global Branching：在一个环境内进行隔离的变更。** 全局分支以 main 为基础，可以同时承载跨多个应用的变更：在支持的资源类型中，包括 Pipeline Builder 管道、数据集、Ontology Manager 定义、Python 转换和 TypeScript v1 代码库。你可以在分支上构建数据集，让生产数据保持不变；更新对象类型以匹配新的结构；甚至可以**在分支上运行 Actions**，演练真实工作流而不把编辑写回 main。在下面的截图中，你可以看到一个**提案（proposal）**：所有分支上的资源、它们的检查和审批都集中在一处。每个资源遵循自己的审批策略，所以管道负责人审批管道，Ontology 负责人审批 Ontology 变更，然后一键合并全部内容。\n\n**发布管理：在环境之间晋升。** 发布管理是保持多个独立环境的做法，通常是开发、测试和生产，每个环境以一个**空间（space）**表示。文档列出了不同环境之间可以合理存在的差异：**数据**（开发环境用模拟数据，测试环境用真实数据的子集，生产环境用全量数据）、**行为**（在非生产环境中把通知或审批发给测试人员）以及**集成**（开发数据库和 API 对比生产数据库和 API）。Foundry DevOps 和 Marketplace 通过把资源打包成产品、再安装到各个空间来实现这一点。\n\n**何时用哪个（来自文档，加上实践建议）。** 文档把 Global Branching 描述为环境内快速迭代和热修复的理想选择，而且由于不用的分支会被删除，基础设施成本更低，但它受限于分支的短生命周期和资源类型的覆盖范围。DevOps 和 Marketplace 则额外支持每个环境使用不同的源系统和安全策略、回滚到之前的版本、发布渠道以及长期存在的环境。一种常见组合是：在全局分支上构建功能，合并到开发环境，再把产品版本晋升到测试和生产环境。\n\n**团队规则（实践建议）。**\n\n- **任何非琐碎的修改都不直接在 main 上做。** 即使是一个人的团队，也能从分支和提案中受益，因为提案就是变更记录。\n- **每个功能一个分支，生命周期要短。** 长期存在的分支会与 main 渐行渐远，让合并变得痛苦。\n- **跨接缝审阅。** 风险最大的变更，是同时触及管道结构、对象类型和应用的变更；确保每个负责人都审阅自己负责的部分。\n- **有版本的东西就做版本管理。** 函数发布时带版本，并显示哪些应用在用哪个版本；自定义组件集和已配置 Object View 也有版本。要有计划地升级使用方，而不是一次全部升级。\n- **发布时写好变更日志。** DevOps 的发布对话框要求填写版本增量和变更日志；把它当作变更的一部分，而不是文书工作。"
+      }
+    },
+    {
+      "id": "s-testing",
+      "heading": {
+        "en": "Testing at every layer",
+        "zh": "在每一层都做测试"
+      },
+      "image": "foundry/code-repositories/checks-view.png",
+      "caption": {
+        "en": "The Checks tab in Code Repositories: every commit triggers automated checks, and failures are flagged before code reaches the main branch.",
+        "zh": "Code Repositories 中的 Checks 标签页：每次提交都会触发自动检查，失败会在代码进入主分支之前被标出。"
+      },
+      "body": {
+        "en": "A Palantir product has more kinds of logic than a typical web app: pipelines, Ontology definitions, Actions, Functions, LLM steps and screens. Each layer has its own testing tool, and a production team uses all of them.\n\n**Layer 1: data.** In Python transforms you can define **data expectations** in code, so a violation **fails the build** rather than only raising an alert. Pipeline Builder supports **unit tests**: test inputs, the transform nodes under test and expected outputs, entered as small tables. On top of that, **health checks** watch status, time, size, content and schema of datasets and schedules after every build. Use expectations and unit tests for rules that must never be broken, and health checks for things that should be noticed quickly.\n\n**Layer 2: code.** Every commit in Code Repositories runs **checks**, such as compiling and running tests; in the screenshot below you can see the Checks tab flagging results before code reaches the main branch. Functions are **unit-tested with stub objects** and previewed on real data before publishing. Pull requests with configurable permissions keep the main branch reviewed.\n\n**Layer 3: Ontology and Actions.** Submission criteria are business rules, so test them like code: on a branch, apply the Action as users who should and should not be allowed, with valid and invalid parameters, and check that the error messages make sense. Global Branching lets you run actions on the branch without writing back to main.\n\n**Layer 4: AI.** AIP Evals suites with expert-labelled cases, repeated runs and comparison across versions, as described in the previous chapter. Treat a failing eval like a failing unit test: it blocks the release.\n\n**Layer 5: the workflow.** User acceptance testing in a test environment or on a branch: beta users run real scenarios end to end, including empty queues, permission edge cases and mobile devices. The release management docs mention user acceptance testers and automated testing scripts working in the test environment while production stays unaffected.\n\n**What to test first (practice advice).** You cannot test everything on day one. Prioritize by consequence:\n\n1. The rules that protect money, safety or compliance, usually submission criteria and Function-backed Actions.\n2. The data that feeds those rules: primary key uniqueness, nulls in critical columns, freshness of the sources.\n3. The AI steps that propose consequential edits.\n4. Everything else, as you touch it.\n\n**A testing habit that pays off.** Every production incident should leave behind a new test: an expectation, a unit test, a health check or an eval case. Over a year, that turns your incident history into a safety net shaped exactly like your real risks.",
+        "zh": "一个 Palantir 产品包含的逻辑种类比典型的 Web 应用更多：管道、Ontology 定义、Actions、函数、LLM 步骤和界面。每一层都有自己的测试工具，生产团队会全部用上。\n\n**第 1 层：数据。** 在 Python 转换中，你可以用代码定义**数据期望**，违反时会**让构建失败**，而不只是发出告警。Pipeline Builder 支持**单元测试**：测试输入、被测的转换节点和期望输出，以小表格的形式录入。在此之上，**健康检查**会在每次构建后监视数据集和计划任务的状态、时间、大小、内容和结构。对于绝不能被打破的规则使用数据期望和单元测试，对于需要尽快被发现的问题使用健康检查。\n\n**第 2 层：代码。** Code Repositories 中的每次提交都会运行**检查**，例如编译和运行测试；在下面的截图中，你可以看到 Checks 标签页在代码进入主分支之前标出结果。函数在发布前**用桩对象做单元测试**，并在真实数据上预览。带可配置权限的合并请求确保主分支上的代码都经过审阅。\n\n**第 3 层：Ontology 与 Actions。** 提交条件就是业务规则，所以要像测试代码一样测试它们：在分支上，分别以应当被允许和不应被允许的用户身份、用有效和无效的参数来应用 Action，并检查错误信息是否说得通。Global Branching 让你可以在分支上运行 Actions，而不写回 main。\n\n**第 4 层：AI。** 正如上一章所述，使用带专家标注用例、重复运行并跨版本比较的 AIP Evals 套件。把评估失败当作单元测试失败：它会阻止发布。\n\n**第 5 层：工作流。** 在测试环境或分支上进行用户验收测试：测试用户端到端地跑真实场景，包括空队列、权限边界情况和移动设备。发布管理文档提到，用户验收测试人员和自动化测试脚本可以在测试环境中工作，同时生产环境不受影响。\n\n**先测什么（实践建议）。** 你不可能第一天就把所有东西都测到。按后果的严重程度排序：\n\n1. 保护资金、安全或合规的规则，通常是提交条件和函数支撑的 Actions。\n2. 为这些规则提供数据的部分：主键唯一性、关键列中的空值、数据源的新鲜度。\n3. 会提出重大编辑的 AI 步骤。\n4. 其他一切，在你碰到时再补。\n\n**一个很划算的测试习惯。** 每一次生产事故都应该留下一个新测试：一条数据期望、一个单元测试、一个健康检查或一个评估用例。一年下来，你的事故历史就会变成一张形状恰好贴合你真实风险的安全网。"
+      }
+    },
+    {
+      "id": "s-monitoring",
+      "heading": {
+        "en": "Monitoring: knowing before your users do",
+        "zh": "监控：比用户先知道"
+      },
+      "image": "foundry/monitoring-views/workflow-lineage-monitoring-status.png",
+      "caption": {
+        "en": "A Workflow Lineage graph coloured by monitoring status, revealing nodes with no monitors configured.",
+        "zh": "按监控状态着色的 Workflow Lineage 图，显示出尚未配置监控的节点。"
+      },
+      "body": {
+        "en": "The worst way to learn that your product is broken is a phone call from a user. Palantir's observability toolkit is built so the owner finds out first, and production readiness means actually configuring it.\n\n**Start with written expectations.** The health check documentation recommends writing down, for each pipeline, what data is delivered, when it should build, how often it should update, whether weekends count and when it is critically out of date. That one paragraph per pipeline turns vague worry into thresholds you can configure. The docs also offer a page of recommended health checks as a starting set.\n\n**Health checks for depth.** Add checks from a dataset's Health tab, in bulk from Data Lineage, or on schedules: build status, time since last update, row counts, content rules such as no nulls or allowed values, and schema rules.\n\n**Monitoring views for breadth.** Monitoring views, managed in the **Data Health** app, are collections of monitoring rules and health checks that cover datasets, streaming datasets, schedules, object types, link types, functions, action types, automations, agents and more. A rule picks a resource type and a scope; a **dynamic scope** (a folder, a project, a Workflow Lineage graph, a Workshop module or an OSDK application) keeps up automatically as resources are added. Monitors have thresholds with low, medium or high severity.\n\n**Route alerts to people who will act.** Subscribe users and groups by severity; alerts arrive by email and Foundry notifications, and can reach PagerDuty, Slack or any REST endpoint via webhook. Subscribers need Viewer permission on the resources and the view. Use the **Troubleshoot alerts** tab to triage, jump to Data Lineage or Workflow Lineage run history, and **snooze** an alert or rule with a reason when the cause is known.\n\n**Check your coverage.** In the screenshot below you can see a Workflow Lineage graph coloured by monitoring status, which reveals nodes with no monitors configured. Run this before go-live and after every major change.\n\n**Watch the operational layer too.** Function, action and AIP Logic metrics give success and failure counts and P95 duration; traces and logs show what happened inside one execution. Pipeline health is not the same as workflow health: the data can be fresh while an Action fails for every user.\n\n**Alert hygiene (practice advice).**\n\n- **High severity means someone gets up.** Reserve it for \"users cannot make decisions\" or \"decisions are being made on wrong data\".\n- **Every alert has an owner and a first step.** Put a link to the runbook in the monitoring view description.\n- **Kill noisy alerts.** An alert that fires every day and is always ignored trains people to ignore the one that matters. Fix it, retune it or remove it.\n- **Automate is not your pipeline monitor.** The Automate docs say it is for business automation; use health checks and monitoring views for builds and freshness.",
+        "zh": "得知产品坏了的最糟方式，是接到用户的电话。Palantir 的可观测性工具集就是为了让负责人先发现问题而设计的，而生产就绪意味着真的把它配置起来。\n\n**从书面期望开始。** 健康检查文档建议为每条管道写下：交付什么数据、应该何时构建、多久更新一次、周末是否算在内、以及什么时候算严重过期。每条管道这样一段话，就能把模糊的担忧变成可以配置的阈值。文档还提供了一页推荐健康检查，可作为起始集合。\n\n**用健康检查获得深度。** 从数据集的 Health 标签页添加检查，从 Data Lineage 中批量添加，或在计划任务上添加：构建状态、距上次更新的时间、行数、内容规则（例如无空值或取值必须在允许范围内）以及结构规则。\n\n**用监控视图获得广度。** 监控视图在 **Data Health** 应用中管理，是监控规则和健康检查的集合，覆盖数据集、流式数据集、计划任务、对象类型、链接类型、函数、动作类型、自动化、智能体等。一条规则选定一种资源类型和一个范围；**动态范围**（文件夹、项目、Workflow Lineage 图、Workshop 模块或 OSDK 应用）会随着资源的增减自动更新。监控器有阈值，并分为低、中、高三个严重级别。\n\n**把告警发给会采取行动的人。** 按严重级别订阅用户和群组；告警通过邮件和 Foundry 通知送达，还可以通过 webhook 发送到 PagerDuty、Slack 或任何 REST 端点。订阅者需要对资源和视图拥有 Viewer 权限。使用 **Troubleshoot alerts** 标签页进行分诊，跳转到 Data Lineage 或 Workflow Lineage 的运行历史；当原因已知时，可以附上原因**暂停（snooze）**某个告警或整条规则。\n\n**检查覆盖率。** 在下面的截图中，你可以看到一张按监控状态着色的 Workflow Lineage 图，它显示出哪些节点尚未配置监控。上线前以及每次重大变更后都要运行一遍。\n\n**也要关注运营层。** 函数、Actions 和 AIP Logic 的指标提供成功与失败次数以及 P95 时长；追踪和日志展示单次执行内部发生了什么。管道健康不等于工作流健康：数据可能很新鲜，但某个 Action 却对每个用户都失败。\n\n**告警卫生（实践建议）。**\n\n- **高严重级别意味着有人要起床处理。** 只把它留给“用户无法做决策”或“决策正基于错误数据做出”的情况。\n- **每个告警都有负责人和第一步动作。** 在监控视图的描述中放上运行手册的链接。\n- **清除噪音告警。** 一个每天都触发、总被忽略的告警，会训练人们去忽略真正重要的那一个。修复它、重新调整它，或者删掉它。\n- **Automate 不是你的管道监控器。** Automate 文档说明它用于业务自动化；构建和新鲜度应该用健康检查和监控视图来监控。"
+      }
+    },
+    {
+      "id": "s-security",
+      "heading": {
+        "en": "Permissions, Markings and audit as release criteria",
+        "zh": "把权限、Markings 和审计作为发布标准"
+      },
+      "body": {
+        "en": "Security bolted on at the end is the most expensive kind. The p12 lesson lists \"governance as an afterthought\" as a classic failure mode, with the fix of mapping security requirements during scoping. By go-live, security should be a set of checks you can tick, not a debate.\n\n**The model in one paragraph.** Foundry combines **mandatory controls**, which travel with data through lineage (Markings, Organizations and classification-based controls), and **discretionary controls** granted on resources (roles on Projects such as Owner, Editor, Viewer and Discoverer, plus row and column filtering through restricted views, object security policies and property security policies). The crucial difference: discretionary row and column controls filter what a user can read but **do not extend to downstream outputs or exports**; mandatory controls do. **Projects** are the primary security boundary.\n\n**Four questions for the Ontology (from the object permissioning docs).**\n\n1. **Who can change the design?** Ontology roles on object types, link types and action types.\n2. **Who can see which objects?** Row-level rules through restricted views or object security policies; Markings on source data flow through.\n3. **Who can see which properties?** Property security policies, or a separately permissioned datasource on a multi-datasource object type.\n4. **Who can change data?** Permissions and submission criteria on Action types.\n\n**Release criteria (practice advice).**\n\n- **Sensitive sources are marked at the source,** so every derived dataset, object and analysis inherits the Marking. Check marking impact in Data Lineage before changing one.\n- **Groups, not individuals,** hold roles, ideally synced from the identity provider, and each Project has a named permissions owner.\n- **Personas are tested.** Log in as, or preview with, each persona: an operator in one region, a supervisor, an auditor, an external partner. Record what each can see and do. Many post-launch bugs are permission states nobody tried.\n- **AI outputs are covered.** Generated text or edits derived from restricted data are protected separately, and AIP log permissions are set because logs can contain prompts.\n- **Consequential actions leave a trail.** Use **Checkpoints** where the reason for a sensitive action should be recorded, for example before an export, and **Approvals** for access requests, Marking membership and Ontology proposals. Completed approval requests remain as a record of past decisions.\n- **Audit is reachable.** Security and compliance teams know how to use **Audit Explorer** to search audit logs by user, event, resource and time, and audit logs can be exported for long-term analysis. Audit Explorer records every search as an audit log, so reviewers remain accountable too.\n\n**Carbon is still not security.** Hiding an app in a workspace is a usability choice. Access is enforced by Projects, Markings and Ontology permissions, and only those count when you sign off the release.",
+        "zh": "事后补上的安全是代价最高的一种。p12 课程把“把治理当作事后补充”列为典型失败模式，解决办法是在定界阶段就梳理安全需求。到上线时，安全应该是一组可以逐项打勾的检查，而不是一场争论。\n\n**用一段话说清这个模型。** Foundry 结合了**强制控制**和**自主控制**。强制控制随数据沿血缘传递（Markings、组织以及基于分类的控制）；自主控制授予在资源上（项目上的角色，如 Owner、Editor、Viewer 和 Discoverer，以及通过受限视图、对象安全策略和属性安全策略实现的行列过滤）。关键区别在于：自主的行列控制只过滤用户能读取的内容，**不会延伸到下游输出或导出**；强制控制则会。**项目**是首要的安全边界。\n\n**关于 Ontology 的四个问题（来自对象权限文档）。**\n\n1. **谁能修改设计？** 对象类型、链接类型和动作类型上的 Ontology 角色。\n2. **谁能看到哪些对象？** 通过受限视图或对象安全策略实现的行级规则；源数据上的 Markings 会一路传递下来。\n3. **谁能看到哪些属性？** 属性安全策略，或者多数据源对象类型中单独设置权限的数据源。\n4. **谁能修改数据？** 动作类型上的权限和提交条件。\n\n**发布标准（实践建议）。**\n\n- **敏感数据源在源头就加上标记，** 这样每个派生的数据集、对象和分析都会继承该 Marking。修改 Marking 之前，先在 Data Lineage 中检查其影响。\n- **由群组而不是个人持有角色，** 最好从身份提供商同步；每个项目都有一个明确的权限负责人。\n- **测试各种用户画像。** 以每种画像的身份登录或预览：某个区域的操作员、主管、审计员、外部合作伙伴。记录每种画像能看到什么、能做什么。上线后的许多缺陷，其实是没人试过的权限状态。\n- **AI 输出也要覆盖到。** 由受限数据派生出的生成文本或编辑要单独保护；还要配置 AIP 日志权限，因为日志可能包含提示词。\n- **重大操作要留下痕迹。** 在需要记录敏感操作原因的地方使用 **Checkpoints**，例如导出之前；对访问申请、Marking 成员资格和 Ontology 提案使用 **Approvals**。已完成的审批请求会作为过往决策的记录保留下来。\n- **审计触手可及。** 安全和合规团队知道如何使用 **Audit Explorer**，按用户、事件、资源和时间搜索审计日志；审计日志还可以导出做长期分析。Audit Explorer 会把每一次搜索都记录为审计日志，所以审阅者本身也要承担责任。\n\n**Carbon 仍然不是安全机制。** 在工作区中隐藏一个应用是易用性上的选择。访问控制由项目、Markings 和 Ontology 权限执行，签署发布时只有这些才算数。"
+      }
+    },
+    {
+      "id": "s-packaging",
+      "heading": {
+        "en": "Packaging with Foundry DevOps and Marketplace",
+        "zh": "用 Foundry DevOps 和 Marketplace 打包"
+      },
+      "image": "foundry/devops-release-management/environment-separation-flowchart.png",
+      "caption": {
+        "en": "Environment separation: workflows packaged as products move from development to test to production spaces.",
+        "zh": "环境隔离：打包成产品的工作流从开发空间、测试空间一路进入生产空间。"
+      },
+      "body": {
+        "en": "Once a product is used by more than one team, or must exist in more than one environment, copying resources by hand stops working. **Foundry DevOps** packages any combination of Foundry resources (pipelines, object types, Actions, Workshop modules, models, data connections, or a complete use case) as a **product** with versions; **Marketplace** is the storefront where products are discovered and installed.\n\n**The key concepts.** A **product** is the package definition. Dependencies are detected and versioned automatically, and anything that differs per installation becomes an **input**, such as the source dataset, a language model for a function, or an organization for action submission. A **version** is published with a changelog and can be tagged with a **release channel**. An **installation** is a copy in a space; installations can accept new versions automatically in their **maintenance windows**, filtered by channel, and can **roll back** to a previous release.\n\n**Environment separation.** In the diagram below you can see the documented pattern: the same packaged workflows installed into development, test and production spaces. Each installation maps its inputs to its own data, integrations and security policies: notional data and development APIs in development, a real subset in test, full data and production systems in production.\n\n**Designing a product that packages well (practice advice).**\n\n1. **Decide the inputs early.** Anything environment-specific, such as source datasets, notification recipients or external endpoints, should be an input rather than hard-coded. Retrofitting inputs is painful.\n2. **Keep products cohesive.** One product per use case or per reusable layer, for example a \"Work order core\" product with the Ontology and Actions and a separate \"Depot triage app\" product that depends on it. Linked products keep dependencies explicit.\n3. **Use channels for confidence.** Publish to a channel that only test installations follow; promote to the production channel after UAT and evals pass.\n4. **Name for coexistence.** Marketplace supports installation suffixes and ontology prefixes so names do not clash when a product is installed more than once.\n5. **Wait for the build.** After installation, objects appear only once the installation is fully built, and users need permission to see them; include both in your release runbook.\n\n**When to skip it.** A single team in a single environment can ship with Global Branching and proposals alone; the docs list rapid iteration, easy hotfixes and lower infrastructure cost as its strengths. Reach for DevOps when you need different integrations or security per environment, rollback, release channels or a fleet of installations, for example one per site or subsidiary.\n\n**Pro-code teams** using a SuperRepo (beta) can ship Marketplace products from their own CI through the Foundry CLI, so the same discipline applies whether the product was clicked together or written in code.",
+        "zh": "一旦产品被不止一个团队使用，或者必须存在于不止一个环境中，手工复制资源就行不通了。**Foundry DevOps** 可以把任意组合的 Foundry 资源（管道、对象类型、Actions、Workshop 模块、模型、数据连接，或一个完整的用例）打包成一个带版本的**产品（product）**；**Marketplace** 则是发现和安装产品的商店。\n\n**关键概念。** **产品**是包的定义。依赖关系会被自动检测并纳入版本管理，任何因安装而异的东西都会变成一个**输入（input）**，例如源数据集、某个函数要用的语言模型，或用于提交 Action 的组织。**版本**发布时附带变更日志，并可以标记一个**发布渠道（release channel）**。**安装（installation）**是某个空间中的一份副本；安装可以在其**维护窗口**内按渠道筛选自动接受新版本，也可以**回滚**到之前的版本。\n\n**环境隔离。** 在下面的示意图中，你可以看到文档中的模式：同样打包好的工作流被安装到开发、测试和生产空间中。每个安装都把输入映射到自己的数据、集成和安全策略：开发环境用模拟数据和开发 API，测试环境用真实数据子集，生产环境用全量数据和生产系统。\n\n**设计易于打包的产品（实践建议）。**\n\n1. **尽早确定输入。** 任何与环境相关的东西，比如源数据集、通知接收人或外部端点，都应该是输入而不是硬编码。事后再补输入非常痛苦。\n2. **保持产品内聚。** 每个用例或每个可复用层一个产品，例如一个包含 Ontology 和 Actions 的“工单核心”产品，以及一个依赖它的独立“车辆段分诊应用”产品。关联产品（linked products）让依赖关系保持明确。\n3. **用渠道建立信心。** 先发布到只有测试安装会跟随的渠道；在 UAT 和评估通过后，再晋升到生产渠道。\n4. **为共存而命名。** Marketplace 支持安装后缀和 Ontology 前缀，这样同一个产品安装多次时名称不会冲突。\n5. **等待构建完成。** 安装之后，只有当安装完全构建完毕，对象才会出现，而且用户需要有权限才能看到它们；把这两点都写进你的发布运行手册。\n\n**何时可以跳过。** 单一团队、单一环境，只用 Global Branching 和提案就能发布；文档列出的优势是快速迭代、容易热修复和更低的基础设施成本。当你需要每个环境有不同的集成或安全策略、需要回滚、发布渠道，或一组安装（例如每个站点或子公司一个）时，再使用 DevOps。\n\n**专业代码团队**如果使用 SuperRepo（测试版），可以通过 Foundry CLI 从自己的 CI 发布 Marketplace 产品，所以无论产品是点击搭建的还是用代码写的，都适用同样的纪律。"
+      }
+    },
+    {
+      "id": "s-ownership",
+      "heading": {
+        "en": "Ownership, documentation and upgrade hygiene",
+        "zh": "归属、文档与升级卫生"
+      },
+      "body": {
+        "en": "Products rarely die from one dramatic failure. They decay: the builder moves teams, nobody knows why a filter exists, a platform change lands on an unowned function, a model is retired under a workflow no one remembers. Production readiness includes a plan against decay.\n\n**Ownership.** Every resource that matters, including pipelines, object types, Action types, Functions, Logic functions, automations, Workshop modules and monitoring views, should have a named owning team, recorded where people will look: in the resource description, in the Project, and in your product's documentation. The p12 lesson's roles help here: a product owner for priorities, an operations manager and release manager for keeping builds healthy and changes controlled, and a permissions owner for groups.\n\n**Documentation where people look.**\n\n- **In the Ontology.** Descriptions on every object type, important property and Action type. They help users, AIP Assist and AI agents alike, and for external agents the agent tool description tells them when to use an action or function.\n- **In-platform custom documentation.** Custom docs live in a documentation repository in Code Repositories, are written in Markdown, reviewed with branches and pull requests, published to the platform's documentation app, and can be **indexed by AIP Assist** so users get answers grounded in your own guides.\n- **A runbook per product.** What each alert means, the first three diagnostic steps, how to roll back, who to call. Link it from the monitoring view.\n\n**Upgrade hygiene.** Platforms change. **Upgrade Assistant** lists upcoming platform changes with deadlines, the impacted resources in your enrollment, remediation instructions, and an assignment of each resource to users or groups, with reminders as the deadline approaches. The same channel announces LLM sunsets: when a provider sets a sunset date, the model's status changes in Model Catalog and users are notified there. Habits (practice advice):\n\n1. **Review Upgrade Assistant on a fixed cadence**, for example in a monthly operations meeting, not when the reminder email arrives.\n2. **Fix early, on a branch, with tests.** An upgrade is just another change; your tests and eval suites make it routine.\n3. **Retire what is unused** rather than migrating it; the docs cover ignoring resources that no longer matter.\n4. **Upgrade your own dependencies deliberately.** Function versions show which apps use which version; regenerate OSDK packages when the Ontology changes.\n\n**Cost is an operational property.** Resource Management helps administrators see where compute goes. Expensive patterns, such as agentic tool loops repeated on a schedule or heavy runtime columns, should be reviewed like performance bugs.\n\n**Analogy.** A building is not finished when the ribbon is cut. It needs a facilities manager, a maintenance log, and a plan for when the lifts are replaced. Your product does too.",
+        "zh": "产品很少死于一次戏剧性的故障。它们是慢慢腐坏的：构建者调去了别的团队，没人知道某个筛选条件为什么存在，一次平台变更落在一个无人负责的函数上，一个模型在一个没人记得的工作流底下退役了。生产就绪也包括一份防止腐坏的计划。\n\n**归属。** 每一个重要的资源，包括管道、对象类型、动作类型、函数、Logic 函数、自动化、Workshop 模块和监控视图，都应该有一个明确的负责团队，并记录在人们会去看的地方：资源描述里、项目里，以及产品文档里。p12 课程中的角色在这里很有用：产品负责人决定优先级，运营经理和发布经理负责保持构建健康、变更受控，权限负责人管理群组。\n\n**把文档放在人们会看的地方。**\n\n- **在 Ontology 中。** 为每个对象类型、重要属性和动作类型写描述。它们对用户、AIP Assist 和 AI 智能体都有帮助；对于外部智能体，智能体工具描述会告诉它们何时使用某个 Action 或函数。\n- **平台内自定义文档。** 自定义文档存放在 Code Repositories 的文档代码库中，用 Markdown 编写，通过分支和合并请求审阅，发布到平台的文档应用，并且可以**被 AIP Assist 索引**，让用户得到基于你们自己指南的回答。\n- **每个产品一份运行手册。** 每个告警意味着什么、前三个诊断步骤、如何回滚、该找谁。从监控视图链接过去。\n\n**升级卫生。** 平台总在变化。**Upgrade Assistant** 列出即将到来的平台变更及其截止日期、你所在注册环境中受影响的资源、修复说明，以及每个资源分配给哪些用户或群组，并在截止日期临近时发送提醒。同一渠道也会通知 LLM 下线：当提供商设定下线日期时，该模型在 Model Catalog 中的状态会改变，用户会在那里收到通知。习惯（实践建议）：\n\n1. **按固定节奏查看 Upgrade Assistant**，例如在每月的运营会议上，而不是等提醒邮件来了才看。\n2. **在分支上、带着测试，尽早修复。** 一次升级只是又一次变更；你的测试和评估套件会让它变成例行公事。\n3. **淘汰不再使用的东西**，而不是去迁移它；文档介绍了如何忽略不再重要的资源。\n4. **有计划地升级你自己的依赖。** 函数版本会显示哪些应用在用哪个版本；Ontology 变化时重新生成 OSDK 包。\n\n**成本是一种运营属性。** Resource Management 帮助管理员看清计算资源花在了哪里。高成本的模式，例如按计划反复运行的智能体工具循环，或沉重的运行时列，都应该像性能缺陷一样被审查。\n\n**类比。** 一栋楼并不是剪彩时就完工了。它需要物业经理、维护日志，以及更换电梯时的计划。你的产品也一样。"
+      }
+    },
+    {
+      "id": "s-go-live-checklist",
+      "heading": {
+        "en": "The go-live checklist",
+        "zh": "上线检查清单"
+      },
+      "body": {
+        "en": "Here is a checklist you can copy into your product's documentation and walk through with the product owner before every major release. It is practice advice assembled from the platform capabilities in this chapter; scale it to your blast radius, and write \"not applicable, because...\" rather than silently skipping a line.\n\n**Data**\n\n- Every source has a written expectation: delivery, build time, update frequency, weekends, critically stale.\n- Data expectations or unit tests guard the rules that must never break, such as unique primary keys and non-null critical columns.\n- Health checks cover sources, key intermediates and every Ontology-backing dataset.\n\n**Ontology and logic**\n\n- Object types, key properties and Action types have business names, descriptions and owners.\n- Submission criteria are tested on a branch with allowed and disallowed users and bad parameters.\n- Functions have unit tests and published versions; consumers are on the intended version.\n\n**AI**\n\n- An AIP Evals suite with expert-labelled, edge and \"needs review\" cases passes over repeated runs.\n- The model is stable, not experimental; consequential edits are staged for human review; there is a recovery path.\n- Generated outputs that contain sensitive information are protected; AIP log permissions are set.\n\n**Application**\n\n- Tested as each persona, including empty, error and no-access states, on the devices users actually use.\n- Every write goes through an Action; pages load acceptably with production-sized object sets.\n- Users reach it through a Carbon workspace or the Applications Portal; training is done.\n\n**Security and governance**\n\n- Sensitive sources are marked; roles are held by groups; each Project has a permissions owner.\n- Checkpoints and Approvals are configured where purpose or sign-off must be recorded.\n- Audit and security teams know where to look.\n\n**Operations**\n\n- Monitoring views cover pipelines, object types, Actions, Functions and automations, with subscriptions by severity routed to people who will act.\n- Workflow Lineage shows no unmonitored critical nodes.\n- A runbook exists and is linked from the monitoring view; on-call or business-hours ownership is agreed.\n\n**Release**\n\n- The change went through a branch and a reviewed proposal or pull request.\n- For multi-environment products: a DevOps version with changelog, installed in test, accepted after UAT, then promoted; rollback steps are written.\n- Upgrade Assistant shows no overdue items for this product.\n\n**Outcome**\n\n- Baseline and target metrics are agreed with the product owner, and someone will review them after two and six weeks.\n\n**How to use it (practice advice).** Do not save the checklist for the end. Walk it in week one to see the gaps, plan the work into each iteration, and treat the final walk-through as a formality. If the final review produces surprises, the checklist was used too late.",
+        "zh": "下面是一份可以直接复制到产品文档中的检查清单，每次重大发布前和产品负责人一起逐项过一遍。它是根据本章介绍的平台能力整理出来的实践建议；请根据影响范围调整规模，宁可写“不适用，因为……”，也不要悄悄跳过某一行。\n\n**数据**\n\n- 每个数据源都有书面期望：交付内容、构建时间、更新频率、周末规则、严重过期标准。\n- 数据期望或单元测试守护着绝不能被打破的规则，例如主键唯一、关键列非空。\n- 健康检查覆盖数据源、关键中间数据集，以及每一个支撑 Ontology 的数据集。\n\n**Ontology 与逻辑**\n\n- 对象类型、关键属性和动作类型都有业务化名称、描述和负责人。\n- 提交条件已在分支上用被允许和不被允许的用户以及错误参数测试过。\n- 函数有单元测试和已发布的版本；使用方都在预期的版本上。\n\n**AI**\n\n- 包含专家标注用例、边缘用例和“需要审阅”用例的 AIP Evals 套件在多次重复运行中通过。\n- 模型是稳定版而非实验版；重大编辑暂存等待人工审阅；有恢复路径。\n- 包含敏感信息的生成输出受到保护；AIP 日志权限已配置。\n\n**应用**\n\n- 已以每种用户画像的身份测试，包括空状态、错误状态和无权限状态，并在用户实际使用的设备上测试过。\n- 每次写入都通过 Action；在生产规模的对象集下页面加载速度可以接受。\n- 用户通过 Carbon 工作空间或 Applications Portal 进入；培训已完成。\n\n**安全与治理**\n\n- 敏感数据源已加标记；角色由群组持有；每个项目都有权限负责人。\n- 在必须记录目的或签批的地方配置了 Checkpoints 和 Approvals。\n- 审计和安全团队知道该去哪里查。\n\n**运营**\n\n- 监控视图覆盖管道、对象类型、Actions、函数和自动化，并按严重级别把订阅发给会采取行动的人。\n- Workflow Lineage 中没有未受监控的关键节点。\n- 运行手册已存在，并从监控视图链接过去；已商定值班或工作时间内的负责安排。\n\n**发布**\n\n- 变更经过了分支，以及经审阅的提案或合并请求。\n- 对于多环境产品：有带变更日志的 DevOps 版本，先安装到测试环境，UAT 通过后再晋升；回滚步骤已写好。\n- Upgrade Assistant 中该产品没有逾期事项。\n\n**成果**\n\n- 与产品负责人商定了基线和目标指标，并有人会在两周和六周后复查。\n\n**如何使用（实践建议）。** 不要把这份清单留到最后。第一周就过一遍，看清差距，把工作规划进每一次迭代，让最后一次过清单只是走个形式。如果最终评审时出现意外，说明这份清单用得太晚了。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Production means people depend on it: correct, safe, observable, changeable and owned.",
+      "zh": "生产意味着人们依赖它：正确、安全、可观测、可变更、有归属。"
+    },
+    {
+      "en": "Global Branching isolates cross-application changes in one environment; DevOps and Marketplace promote versions across environments.",
+      "zh": "Global Branching 在一个环境内隔离跨应用的变更；DevOps 和 Marketplace 在不同环境之间晋升版本。"
+    },
+    {
+      "en": "Test every layer: expectations and unit tests for data, checks for code, branch rehearsals for Actions, evals for AI, UAT for workflows.",
+      "zh": "测试每一层：数据用期望和单元测试，代码用检查，Actions 用分支演练，AI 用评估，工作流用 UAT。"
+    },
+    {
+      "en": "Write expectations first, then configure health checks for depth and monitoring views for breadth.",
+      "zh": "先写下期望，再用健康检查获得深度、用监控视图获得广度。"
+    },
+    {
+      "en": "Mandatory controls such as Markings propagate downstream; discretionary row and column filters do not.",
+      "zh": "Markings 等强制控制会向下游传播；自主的行列过滤则不会。"
+    },
+    {
+      "en": "Make environment-specific things product inputs, and use release channels to promote with confidence.",
+      "zh": "把与环境相关的东西做成产品输入，并用发布渠道有把握地晋升版本。"
+    },
+    {
+      "en": "Every important resource has an owner, a description and a runbook; review Upgrade Assistant on a fixed cadence.",
+      "zh": "每个重要资源都有负责人、描述和运行手册；按固定节奏查看 Upgrade Assistant。"
+    },
+    {
+      "en": "Walk the go-live checklist in week one, not the week before launch.",
+      "zh": "在第一周就过一遍上线检查清单，而不是上线前一周。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Treating production as a final deployment step. Fix: build the five properties in from the first iteration.",
+      "zh": "把生产当作最后的部署步骤。解决：从第一次迭代起就把五个特性构建进去。"
+    },
+    {
+      "en": "Editing pipelines, object types or apps directly on main in a live product. Fix: branch, propose, review each part, then merge.",
+      "zh": "在在线产品中直接在 main 上修改管道、对象类型或应用。解决：开分支、提交提案、逐部分审阅，然后合并。"
+    },
+    {
+      "en": "Relying on restricted views to protect data that is exported or summarized downstream. Fix: apply Markings, which propagate through lineage.",
+      "zh": "依靠受限视图来保护会被导出或在下游汇总的数据。解决：使用会沿血缘传播的 Markings。"
+    },
+    {
+      "en": "Alerting everyone at high severity for everything. Fix: reserve high severity for blocked or wrong decisions, give each alert an owner and runbook, and remove noisy alerts.",
+      "zh": "对所有事情都以高严重级别通知所有人。解决：把高严重级别留给决策受阻或出错的情况，每个告警都有负责人和运行手册，并删除噪音告警。"
+    },
+    {
+      "en": "Hard-coding environment-specific datasets and endpoints. Fix: make them DevOps product inputs from the start.",
+      "zh": "把与环境相关的数据集和端点硬编码。解决：从一开始就把它们做成 DevOps 产品输入。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Global Branching or DevOps release management?",
+        "zh": "Global Branching 还是 DevOps 发布管理？"
+      },
+      "columns": [
+        {
+          "en": "Need",
+          "zh": "需求"
+        },
+        {
+          "en": "Global Branching",
+          "zh": "Global Branching"
+        },
+        {
+          "en": "DevOps + Marketplace",
+          "zh": "DevOps + Marketplace"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Rapid iteration and hotfixes in one environment",
+              "zh": "在一个环境内快速迭代和热修复"
+            },
+            {
+              "en": "Ideal",
+              "zh": "理想"
+            },
+            {
+              "en": "Heavier than needed",
+              "zh": "过重"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Different source systems per environment",
+              "zh": "每个环境使用不同的源系统"
+            },
+            {
+              "en": "Not designed for it",
+              "zh": "并非为此设计"
+            },
+            {
+              "en": "Product inputs per installation",
+              "zh": "每个安装有自己的产品输入"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Different security policies per environment",
+              "zh": "每个环境使用不同的安全策略"
+            },
+            {
+              "en": "Not designed for it",
+              "zh": "并非为此设计"
+            },
+            {
+              "en": "Supported via separate spaces",
+              "zh": "通过独立空间支持"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Roll back to a previous release",
+              "zh": "回滚到之前的版本"
+            },
+            {
+              "en": "Not its purpose",
+              "zh": "不是它的用途"
+            },
+            {
+              "en": "Supported",
+              "zh": "支持"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Review of cross-app changes",
+              "zh": "跨应用变更的审阅"
+            },
+            {
+              "en": "Proposals with per-resource approvals",
+              "zh": "带逐资源审批的提案"
+            },
+            {
+              "en": "Versions with changelogs and channels",
+              "zh": "带变更日志和渠道的版本"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Testing tools by layer",
+        "zh": "按层划分的测试工具"
+      },
+      "columns": [
+        {
+          "en": "Layer",
+          "zh": "层"
+        },
+        {
+          "en": "Tool",
+          "zh": "工具"
+        },
+        {
+          "en": "What a failure does",
+          "zh": "失败时会怎样"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Data (code)",
+              "zh": "数据（代码）"
+            },
+            {
+              "en": "Data expectations in Python transforms",
+              "zh": "Python 转换中的数据期望"
+            },
+            {
+              "en": "Fails the build",
+              "zh": "让构建失败"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Data (low-code)",
+              "zh": "数据（低代码）"
+            },
+            {
+              "en": "Pipeline Builder unit tests",
+              "zh": "Pipeline Builder 单元测试"
+            },
+            {
+              "en": "Flags logic that no longer produces expected outputs",
+              "zh": "标出不再产生期望输出的逻辑"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Data in production",
+              "zh": "生产中的数据"
+            },
+            {
+              "en": "Health checks and monitoring views",
+              "zh": "健康检查和监控视图"
+            },
+            {
+              "en": "Alerts subscribers by severity",
+              "zh": "按严重级别通知订阅者"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Code",
+              "zh": "代码"
+            },
+            {
+              "en": "Code Repositories checks, function unit tests",
+              "zh": "Code Repositories 检查、函数单元测试"
+            },
+            {
+              "en": "Blocks the merge or release",
+              "zh": "阻止合并或发布"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "AI",
+              "zh": "AI"
+            },
+            {
+              "en": "AIP Evals suites",
+              "zh": "AIP Evals 套件"
+            },
+            {
+              "en": "Blocks the release by team rule",
+              "zh": "按团队规则阻止发布"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Workflow",
+              "zh": "工作流"
+            },
+            {
+              "en": "UAT on a branch or in a test space",
+              "zh": "在分支或测试空间中做 UAT"
+            },
+            {
+              "en": "Sends the feature back for iteration",
+              "zh": "把功能退回继续迭代"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "The path from a change to production",
+      "zh": "从一次变更到生产的路径"
+    },
+    "caption": {
+      "en": "Build on a branch, review in a proposal, merge, package a version, accept it in test, promote to production, and monitor with named owners.",
+      "zh": "在分支上构建，在提案中审阅，合并，打包版本，在测试环境验收，晋升到生产，并由明确的负责人进行监控。"
+    },
+    "nodes": [
+      {
+        "id": "branch",
+        "label": {
+          "en": "Feature on a global branch",
+          "zh": "全局分支上的功能"
+        },
+        "x": 120,
+        "y": 160,
+        "kind": "app",
+        "app": "global-branching"
+      },
+      {
+        "id": "tests",
+        "label": {
+          "en": "Checks, tests and evals",
+          "zh": "检查、测试与评估"
+        },
+        "x": 120,
+        "y": 400,
+        "kind": "decision",
+        "app": "code-repositories"
+      },
+      {
+        "id": "proposal",
+        "label": {
+          "en": "Proposal reviewed and merged",
+          "zh": "提案审阅并合并"
+        },
+        "x": 380,
+        "y": 160,
+        "kind": "decision",
+        "app": "global-branching"
+      },
+      {
+        "id": "product",
+        "label": {
+          "en": "DevOps product version",
+          "zh": "DevOps 产品版本"
+        },
+        "x": 380,
+        "y": 400,
+        "kind": "app",
+        "app": "foundry-devops"
+      },
+      {
+        "id": "test",
+        "label": {
+          "en": "Test space: UAT",
+          "zh": "测试空间：UAT"
+        },
+        "x": 640,
+        "y": 400,
+        "kind": "user",
+        "app": "marketplace"
+      },
+      {
+        "id": "prod",
+        "label": {
+          "en": "Production installation",
+          "zh": "生产安装"
+        },
+        "x": 880,
+        "y": 400,
+        "kind": "app",
+        "app": "marketplace"
+      },
+      {
+        "id": "monitor",
+        "label": {
+          "en": "Monitoring views and alerts",
+          "zh": "监控视图与告警"
+        },
+        "x": 880,
+        "y": 160,
+        "kind": "app",
+        "app": "monitoring-views"
+      },
+      {
+        "id": "owner",
+        "label": {
+          "en": "Owners and Upgrade Assistant",
+          "zh": "负责人与 Upgrade Assistant"
+        },
+        "x": 640,
+        "y": 160,
+        "kind": "user",
+        "app": "upgrade-assistant"
+      }
+    ],
+    "edges": [
+      {
+        "from": "branch",
+        "to": "tests",
+        "label": {
+          "en": "must pass",
+          "zh": "必须通过"
+        }
+      },
+      {
+        "from": "branch",
+        "to": "proposal",
+        "label": {
+          "en": "propose",
+          "zh": "提案"
+        }
+      },
+      {
+        "from": "proposal",
+        "to": "product",
+        "label": {
+          "en": "publish version",
+          "zh": "发布版本"
+        }
+      },
+      {
+        "from": "product",
+        "to": "test",
+        "label": {
+          "en": "test channel",
+          "zh": "测试渠道"
+        }
+      },
+      {
+        "from": "test",
+        "to": "prod",
+        "label": {
+          "en": "promote",
+          "zh": "晋升"
+        }
+      },
+      {
+        "from": "prod",
+        "to": "monitor",
+        "label": {
+          "en": "watched by",
+          "zh": "受监控"
+        }
+      },
+      {
+        "from": "monitor",
+        "to": "owner",
+        "label": {
+          "en": "alerts",
+          "zh": "告警"
+        }
+      },
+      {
+        "from": "owner",
+        "to": "branch",
+        "label": {
+          "en": "next fix",
+          "zh": "下一次修复"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "branch",
+          "tests"
+        ],
+        "text": {
+          "en": "Build the change on a branch; checks, unit tests, data expectations and evals must pass.",
+          "zh": "在分支上构建变更；检查、单元测试、数据期望和评估都必须通过。"
+        }
+      },
+      {
+        "nodes": [
+          "proposal"
+        ],
+        "text": {
+          "en": "Each owner approves their resources in the proposal, then everything merges.",
+          "zh": "各负责人在提案中审批自己负责的资源，然后全部合并。"
+        }
+      },
+      {
+        "nodes": [
+          "product",
+          "test"
+        ],
+        "text": {
+          "en": "For multi-environment products, publish a version to a test channel and run UAT.",
+          "zh": "对于多环境产品，把版本发布到测试渠道并进行 UAT。"
+        }
+      },
+      {
+        "nodes": [
+          "prod"
+        ],
+        "text": {
+          "en": "Promote the accepted version to production installations; keep rollback steps ready.",
+          "zh": "把验收通过的版本晋升到生产安装；准备好回滚步骤。"
+        }
+      },
+      {
+        "nodes": [
+          "monitor",
+          "owner"
+        ],
+        "text": {
+          "en": "Monitoring views alert named owners, who also work through Upgrade Assistant; fixes start a new branch.",
+          "zh": "监控视图向明确的负责人发出告警，负责人也处理 Upgrade Assistant 中的事项；修复从新的分支开始。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Layers of testing in a Palantir product",
+        "zh": "Palantir 产品中的测试层次"
+      },
+      "caption": {
+        "en": "Each layer has its own tool; together they cover data, code, Actions, AI and the workflow.",
+        "zh": "每一层都有自己的工具；合在一起覆盖数据、代码、Actions、AI 和工作流。"
+      },
+      "nodes": [
+        {
+          "id": "exp",
+          "label": {
+            "en": "Data expectations, unit tests",
+            "zh": "数据期望、单元测试"
+          },
+          "x": 120,
+          "y": 120,
+          "kind": "data",
+          "app": "transforms"
+        },
+        {
+          "id": "hc",
+          "label": {
+            "en": "Health checks",
+            "zh": "健康检查"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "app",
+          "app": "data-health"
+        },
+        {
+          "id": "code",
+          "label": {
+            "en": "Repository checks, function tests",
+            "zh": "代码库检查、函数测试"
+          },
+          "x": 380,
+          "y": 120,
+          "kind": "app",
+          "app": "code-repositories"
+        },
+        {
+          "id": "act",
+          "label": {
+            "en": "Actions rehearsed on branch",
+            "zh": "在分支上演练 Actions"
+          },
+          "x": 380,
+          "y": 300,
+          "kind": "decision",
+          "app": "action-types"
+        },
+        {
+          "id": "evals",
+          "label": {
+            "en": "AIP Evals suite",
+            "zh": "AIP Evals 套件"
+          },
+          "x": 640,
+          "y": 120,
+          "kind": "ai",
+          "app": "aip-evals"
+        },
+        {
+          "id": "uat",
+          "label": {
+            "en": "UAT with beta users",
+            "zh": "与测试用户进行 UAT"
+          },
+          "x": 640,
+          "y": 300,
+          "kind": "user",
+          "app": "workshop"
+        },
+        {
+          "id": "go",
+          "label": {
+            "en": "Release decision",
+            "zh": "发布决策"
+          },
+          "x": 880,
+          "y": 210,
+          "kind": "decision"
+        }
+      ],
+      "edges": [
+        {
+          "from": "exp",
+          "to": "code",
+          "label": {
+            "en": "then",
+            "zh": "然后"
+          }
+        },
+        {
+          "from": "hc",
+          "to": "act",
+          "label": {
+            "en": "then",
+            "zh": "然后"
+          }
+        },
+        {
+          "from": "code",
+          "to": "evals",
+          "label": {
+            "en": "then",
+            "zh": "然后"
+          }
+        },
+        {
+          "from": "act",
+          "to": "uat",
+          "label": {
+            "en": "then",
+            "zh": "然后"
+          }
+        },
+        {
+          "from": "evals",
+          "to": "go",
+          "label": {
+            "en": "pass",
+            "zh": "通过"
+          }
+        },
+        {
+          "from": "uat",
+          "to": "go",
+          "label": {
+            "en": "accept",
+            "zh": "验收"
+          }
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "exp",
+            "hc"
+          ],
+          "text": {
+            "en": "Protect data with expectations and unit tests, and watch it with health checks.",
+            "zh": "用数据期望和单元测试保护数据，用健康检查监视数据。"
+          }
+        },
+        {
+          "nodes": [
+            "code",
+            "act"
+          ],
+          "text": {
+            "en": "Gate code with repository checks and rehearse Actions and submission criteria on a branch.",
+            "zh": "用代码库检查把关代码，并在分支上演练 Actions 和提交条件。"
+          }
+        },
+        {
+          "nodes": [
+            "evals",
+            "uat"
+          ],
+          "text": {
+            "en": "Evaluate AI steps and let beta users accept the end-to-end workflow.",
+            "zh": "评估 AI 步骤，并让测试用户验收端到端工作流。"
+          }
+        },
+        {
+          "nodes": [
+            "go"
+          ],
+          "text": {
+            "en": "Release only when every layer has passed.",
+            "zh": "只有每一层都通过后才发布。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "From alert to fix",
+        "zh": "从告警到修复"
+      },
+      "caption": {
+        "en": "A routed alert leads through triage and lineage to a fix on a branch, and leaves a new test behind.",
+        "zh": "一个定向告警经过分诊和血缘追溯，引出在分支上的修复，并留下一个新测试。"
+      },
+      "nodes": [
+        {
+          "id": "alert",
+          "label": {
+            "en": "Alert by severity",
+            "zh": "按严重级别告警"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "app",
+          "app": "monitoring-views"
+        },
+        {
+          "id": "triage",
+          "label": {
+            "en": "Troubleshoot alerts tab",
+            "zh": "Troubleshoot alerts 标签页"
+          },
+          "x": 360,
+          "y": 160,
+          "kind": "app",
+          "app": "data-health"
+        },
+        {
+          "id": "lineage",
+          "label": {
+            "en": "Run history and traces",
+            "zh": "运行历史与追踪"
+          },
+          "x": 600,
+          "y": 160,
+          "kind": "app",
+          "app": "aip-observability"
+        },
+        {
+          "id": "fix",
+          "label": {
+            "en": "Fix on a branch",
+            "zh": "在分支上修复"
+          },
+          "x": 840,
+          "y": 300,
+          "kind": "app",
+          "app": "global-branching"
+        },
+        {
+          "id": "test",
+          "label": {
+            "en": "New test or eval case",
+            "zh": "新的测试或评估用例"
+          },
+          "x": 600,
+          "y": 440,
+          "kind": "decision"
+        },
+        {
+          "id": "runbook",
+          "label": {
+            "en": "Runbook updated",
+            "zh": "更新运行手册"
+          },
+          "x": 360,
+          "y": 440,
+          "kind": "user",
+          "app": "custom-docs"
+        }
+      ],
+      "edges": [
+        {
+          "from": "alert",
+          "to": "triage",
+          "label": {
+            "en": "owner opens",
+            "zh": "负责人打开"
+          }
+        },
+        {
+          "from": "triage",
+          "to": "lineage",
+          "label": {
+            "en": "investigate",
+            "zh": "调查"
+          }
+        },
+        {
+          "from": "lineage",
+          "to": "fix",
+          "label": {
+            "en": "root cause",
+            "zh": "根因"
+          }
+        },
+        {
+          "from": "fix",
+          "to": "test",
+          "label": {
+            "en": "leave behind",
+            "zh": "留下"
+          }
+        },
+        {
+          "from": "test",
+          "to": "runbook",
+          "label": {
+            "en": "document",
+            "zh": "记录"
+          }
+        },
+        {
+          "from": "runbook",
+          "to": "alert",
+          "label": {
+            "en": "better next time",
+            "zh": "下次更好"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "alert",
+            "triage"
+          ],
+          "text": {
+            "en": "The subscribed owner receives the alert and triages it in Data Health.",
+            "zh": "订阅的负责人收到告警，并在 Data Health 中分诊。"
+          }
+        },
+        {
+          "nodes": [
+            "lineage"
+          ],
+          "text": {
+            "en": "Run history, logs and traces reveal the root cause.",
+            "zh": "运行历史、日志和追踪揭示根因。"
+          }
+        },
+        {
+          "nodes": [
+            "fix"
+          ],
+          "text": {
+            "en": "The fix is made on a branch and goes through the normal review.",
+            "zh": "修复在分支上完成，并走正常的审阅流程。"
+          }
+        },
+        {
+          "nodes": [
+            "test",
+            "runbook"
+          ],
+          "text": {
+            "en": "A new test captures the failure and the runbook is updated.",
+            "zh": "用一个新测试记录这次故障，并更新运行手册。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Alder Health takes a bed-management app to production",
+      "zh": "Alder Health 把床位管理应用推向生产"
+    },
+    "context": {
+      "en": "Alder Health is a fictional network of four hospitals. A bed-management Workshop app built in a six-week pilot at one hospital is popular with ward coordinators. Leadership wants it live in all four hospitals within two months. Today it runs on main in one Project, owned informally by the builder who made it.",
+      "zh": "Alder Health 是一个由四家医院组成的虚构医疗网络。在一家医院用六周试点构建的床位管理 Workshop 应用很受病区协调员欢迎。管理层希望两个月内在四家医院全部上线。目前它运行在一个项目的 main 上，非正式地由当初的构建者负责。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Walk the checklist first.** The team walks the go-live checklist in week one. Gaps: no health checks on the admissions feed, no tests on the \"Assign bed\" submission criteria, patient names visible to all coordinators, no owner for the discharge-prediction Logic function, and each hospital uses a different admissions system.",
+        "zh": "**先过一遍检查清单。** 团队在第一周就过了一遍上线检查清单。发现的差距：入院数据流没有健康检查，“分配床位”的提交条件没有测试，所有协调员都能看到患者姓名，出院预测的 Logic 函数没有负责人，而且每家医院使用不同的入院系统。"
+      },
+      {
+        "en": "**Change safely.** From now on all changes happen on global branches. The first branch adds data expectations to the admissions transform (unique admission ID, non-null ward) and rehearses \"Assign bed\" with allowed and disallowed users before the proposal is approved by the pipeline and Ontology owners.",
+        "zh": "**安全地变更。** 从现在起，所有变更都在全局分支上进行。第一个分支为入院转换添加了数据期望（入院 ID 唯一、病区非空），并在管道和 Ontology 负责人批准提案之前，用被允许和不被允许的用户演练了“分配床位”。"
+      },
+      {
+        "en": "**Secure it.** The patient-identifiable source is marked with a patient-data Marking, so every derived dataset and object inherits it. A restricted view limits coordinators to their own hospital. The discharge-prediction outputs are marked too, because row policies would not protect generated summaries.",
+        "zh": "**保障安全。** 可识别患者身份的数据源被加上了患者数据 Marking，因此每个派生数据集和对象都会继承它。一个受限视图把协调员限制在各自的医院内。出院预测的输出也加了标记，因为行级策略不会保护生成的摘要。"
+      },
+      {
+        "en": "**Package it.** Because each hospital has its own admissions system, the team creates a DevOps product whose inputs are the admissions dataset and the notification group. They publish to a test channel, install into a test space with a real data subset, and run UAT with two coordinators from each hospital.",
+        "zh": "**打包。** 由于每家医院有自己的入院系统，团队创建了一个 DevOps 产品，把入院数据集和通知群组设为输入。他们发布到测试渠道，安装到使用真实数据子集的测试空间中，并让每家医院的两名协调员进行 UAT。"
+      },
+      {
+        "en": "**Monitor and own.** A monitoring view with a project scope covers datasets, object types, Actions and the Logic function; high-severity alerts go to the operations group with a runbook link. Workflow Lineage coloured by monitoring status shows no unmonitored critical nodes. Every resource gets an owning team, and the Logic function gets an eval suite.",
+        "zh": "**监控与归属。** 一个以项目为范围的监控视图覆盖数据集、对象类型、Actions 和 Logic 函数；高严重级别告警连同运行手册链接一起发给运营组。按监控状态着色的 Workflow Lineage 显示没有未受监控的关键节点。每个资源都有了负责团队，Logic 函数也有了评估套件。"
+      },
+      {
+        "en": "**Go live and keep it alive.** Production installations roll out one hospital per week. Six weeks later an admissions feed change trips a health check before coordinators notice; the fix ships on a branch the same day, leaves a new expectation behind, and the monthly operations review clears two Upgrade Assistant items early.",
+        "zh": "**上线并保持健康。** 生产安装每周推进一家医院。六周后，入院数据流的一次变更在协调员察觉之前就触发了健康检查；修复当天在分支上发布，并留下了一条新的数据期望；每月的运营评审还提前清理了两个 Upgrade Assistant 事项。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b07-c1",
+      "front": {
+        "en": "Name the five properties of a production product.",
+        "zh": "说出生产产品的五个特性。"
+      },
+      "back": {
+        "en": "Correct, safe, observable, changeable and owned.",
+        "zh": "正确、安全、可观测、可变更、有归属。"
+      }
+    },
+    {
+      "id": "b07-c2",
+      "front": {
+        "en": "What can a global branch carry?",
+        "zh": "全局分支可以承载什么？"
+      },
+      "back": {
+        "en": "Changes across supported applications at once, such as pipelines, datasets, Ontology definitions and supported repositories, including running actions on the branch without writing back to main.",
+        "zh": "同时跨多个受支持应用的变更，例如管道、数据集、Ontology 定义和受支持的代码库，还可以在分支上运行 Actions 而不写回 main。"
+      }
+    },
+    {
+      "id": "b07-c3",
+      "front": {
+        "en": "What three things can legitimately differ between environments?",
+        "zh": "不同环境之间可以合理存在哪三类差异？"
+      },
+      "back": {
+        "en": "Data, behaviour (such as who gets notifications or approvals) and integrations.",
+        "zh": "数据、行为（例如谁接收通知或审批）以及集成。"
+      }
+    },
+    {
+      "id": "b07-c4",
+      "front": {
+        "en": "Data expectation vs health check?",
+        "zh": "数据期望与健康检查的区别？"
+      },
+      "back": {
+        "en": "A data expectation in a Python transform fails the build when violated; a health check monitors and alerts after builds.",
+        "zh": "Python 转换中的数据期望在被违反时让构建失败；健康检查在构建后进行监控并发出告警。"
+      }
+    },
+    {
+      "id": "b07-c5",
+      "front": {
+        "en": "What makes a monitoring view scope dynamic?",
+        "zh": "什么让监控视图的范围变成动态的？"
+      },
+      "back": {
+        "en": "Scoping a rule to a folder, project, Workflow Lineage graph, Workshop module or OSDK application, so new resources are covered automatically.",
+        "zh": "把规则的范围设为文件夹、项目、Workflow Lineage 图、Workshop 模块或 OSDK 应用，这样新资源会被自动覆盖。"
+      }
+    },
+    {
+      "id": "b07-c6",
+      "front": {
+        "en": "How do you find unmonitored resources?",
+        "zh": "如何找出未受监控的资源？"
+      },
+      "back": {
+        "en": "Colour a Workflow Lineage graph by monitoring status to see nodes with no monitors configured.",
+        "zh": "把 Workflow Lineage 图按监控状态着色，查看未配置监控的节点。"
+      }
+    },
+    {
+      "id": "b07-c7",
+      "front": {
+        "en": "Which controls follow data downstream?",
+        "zh": "哪些控制会随数据传到下游？"
+      },
+      "back": {
+        "en": "Mandatory controls such as Markings and Organizations; discretionary row and column filters do not extend to downstream outputs or exports.",
+        "zh": "Markings 和组织等强制控制；自主的行列过滤不会延伸到下游输出或导出。"
+      }
+    },
+    {
+      "id": "b07-c8",
+      "front": {
+        "en": "What is a DevOps product input?",
+        "zh": "DevOps 产品输入是什么？"
+      },
+      "back": {
+        "en": "Something each installation must supply from its own environment, such as a source dataset, a language model or an organization.",
+        "zh": "每个安装必须从自身环境提供的东西，例如源数据集、语言模型或组织。"
+      }
+    },
+    {
+      "id": "b07-c9",
+      "front": {
+        "en": "What does Upgrade Assistant give you?",
+        "zh": "Upgrade Assistant 给了你什么？"
+      },
+      "back": {
+        "en": "Upcoming platform changes with deadlines, impacted resources with remediation instructions, assigned owners and reminders.",
+        "zh": "带截止日期的即将到来的平台变更、附修复说明的受影响资源、指定的负责人以及提醒。"
+      }
+    },
+    {
+      "id": "b07-c10",
+      "front": {
+        "en": "Why should every incident leave a test behind?",
+        "zh": "为什么每次事故都应该留下一个测试？"
+      },
+      "back": {
+        "en": "So the safety net grows in the exact shape of your real risks: an expectation, unit test, health check or eval case per failure.",
+        "zh": "这样安全网会按照你真实风险的形状不断生长：每次故障对应一条期望、一个单元测试、一个健康检查或一个评估用例。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A change touches a pipeline schema, an object type and a Workshop module. How should it be made?",
+        "zh": "一次变更同时涉及管道结构、对象类型和一个 Workshop 模块。应该怎么做？"
+      },
+      "options": [
+        {
+          "en": "Edit each resource on main in quick succession",
+          "zh": "在 main 上快速依次修改每个资源"
+        },
+        {
+          "en": "Make all changes on one global branch and merge after each owner approves in the proposal",
+          "zh": "在同一个全局分支上完成所有修改，各负责人在提案中批准后再合并"
+        },
+        {
+          "en": "Copy the resources into a new Project and edit there",
+          "zh": "把资源复制到新项目中再修改"
+        },
+        {
+          "en": "Publish a Marketplace product for each resource separately",
+          "zh": "为每个资源分别发布一个 Marketplace 产品"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Global Branching carries cross-application changes, lets you rehearse on the branch, and routes each resource to its own approval policy before a single merge.",
+        "zh": "Global Branching 承载跨应用的变更，让你在分支上演练，并在一次合并之前把每个资源交给各自的审批策略。"
+      }
+    },
+    {
+      "q": {
+        "en": "Each site has its own ERP and different notification recipients. What release approach fits?",
+        "zh": "每个站点都有自己的 ERP 和不同的通知接收人。哪种发布方式合适？"
+      },
+      "options": [
+        {
+          "en": "Global Branching only",
+          "zh": "只用 Global Branching"
+        },
+        {
+          "en": "A Carbon workspace per site",
+          "zh": "每个站点一个 Carbon 工作空间"
+        },
+        {
+          "en": "A Foundry DevOps product with those as inputs, installed per site",
+          "zh": "一个把这些设为输入的 Foundry DevOps 产品，按站点安装"
+        },
+        {
+          "en": "Copying the Workshop module manually",
+          "zh": "手工复制 Workshop 模块"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "DevOps products make environment-specific data and integrations inputs, so each installation maps its own systems, with channels and rollback.",
+        "zh": "DevOps 产品把与环境相关的数据和集成做成输入，每个安装映射自己的系统，并支持渠道和回滚。"
+      }
+    },
+    {
+      "q": {
+        "en": "A rule says admission IDs must be unique, and a violation must stop bad data reaching the Ontology. Which tool?",
+        "zh": "有一条规则要求入院 ID 必须唯一，并且违反时必须阻止坏数据进入 Ontology。用什么工具？"
+      },
+      "options": [
+        {
+          "en": "A data expectation in the Python transform",
+          "zh": "Python 转换中的数据期望"
+        },
+        {
+          "en": "An Automate notification",
+          "zh": "一个 Automate 通知"
+        },
+        {
+          "en": "A Checkpoint",
+          "zh": "一个 Checkpoint"
+        },
+        {
+          "en": "An AIP Evals suite",
+          "zh": "一个 AIP Evals 套件"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Data expectations fail the build when violated; health checks would only alert after the fact, and Automate is for business automation.",
+        "zh": "数据期望在被违反时让构建失败；健康检查只会事后告警，而 Automate 用于业务自动化。"
+      }
+    },
+    {
+      "q": {
+        "en": "Coordinators should see only their own hospital's patients, and a derived export must stay protected. What combination works?",
+        "zh": "协调员只应看到自己医院的患者，而且派生的导出数据必须保持受保护。哪种组合可行？"
+      },
+      "options": [
+        {
+          "en": "A Carbon workspace per hospital",
+          "zh": "每家医院一个 Carbon 工作空间"
+        },
+        {
+          "en": "A restricted view alone",
+          "zh": "只用受限视图"
+        },
+        {
+          "en": "Hiding columns in Workshop",
+          "zh": "在 Workshop 中隐藏列"
+        },
+        {
+          "en": "A restricted view for row access plus a Marking on the source",
+          "zh": "用受限视图控制行访问，再在源头加上 Marking"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Restricted views filter reads but do not follow data downstream; a Marking propagates through lineage to exports and derived data.",
+        "zh": "受限视图只过滤读取，不会随数据传到下游；Marking 会沿血缘传播到导出和派生数据。"
+      }
+    },
+    {
+      "q": {
+        "en": "A daily medium-severity alert has been ignored for months. What is the best response?",
+        "zh": "一个中等严重级别的每日告警已经被忽略了好几个月。最好的处理方式是什么？"
+      },
+      "options": [
+        {
+          "en": "Raise it to high severity",
+          "zh": "把它提高到高严重级别"
+        },
+        {
+          "en": "Fix the cause, retune the threshold or remove the alert",
+          "zh": "修复根因、重新调整阈值，或删除这个告警"
+        },
+        {
+          "en": "Subscribe more people to it",
+          "zh": "让更多人订阅它"
+        },
+        {
+          "en": "Move it to Automate",
+          "zh": "把它移到 Automate"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Noisy alerts train people to ignore alerts; every alert should be actionable with an owner and a runbook.",
+        "zh": "噪音告警会训练人们忽略告警；每个告警都应该可操作，并有负责人和运行手册。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Proposal",
+        "zh": "提案"
+      },
+      "def": {
+        "en": "Collects branched resources, checks and approvals before merging to main",
+        "zh": "在合并到 main 之前汇集分支资源、检查和审批"
+      }
+    },
+    {
+      "term": {
+        "en": "Space",
+        "zh": "空间"
+      },
+      "def": {
+        "en": "Primitive used to separate development, test and production",
+        "zh": "用于隔离开发、测试和生产环境的基本单元"
+      }
+    },
+    {
+      "term": {
+        "en": "Release channel",
+        "zh": "发布渠道"
+      },
+      "def": {
+        "en": "Tag that decides which installations receive a version",
+        "zh": "决定哪些安装会收到某个版本的标签"
+      }
+    },
+    {
+      "term": {
+        "en": "Data expectation",
+        "zh": "数据期望"
+      },
+      "def": {
+        "en": "Code-defined rule that fails the build when violated",
+        "zh": "用代码定义、被违反时让构建失败的规则"
+      }
+    },
+    {
+      "term": {
+        "en": "Monitoring view",
+        "zh": "监控视图"
+      },
+      "def": {
+        "en": "Collection of monitoring rules and health checks managed in Data Health",
+        "zh": "在 Data Health 中管理的监控规则和健康检查集合"
+      }
+    },
+    {
+      "term": {
+        "en": "Marking",
+        "zh": "Marking（标记）"
+      },
+      "def": {
+        "en": "Mandatory control that propagates through lineage",
+        "zh": "沿血缘传播的强制控制"
+      }
+    },
+    {
+      "term": {
+        "en": "Upgrade Assistant",
+        "zh": "Upgrade Assistant"
+      },
+      "def": {
+        "en": "Lists platform changes, impacted resources and assigned owners",
+        "zh": "列出平台变更、受影响资源和指定负责人"
+      }
+    },
+    {
+      "term": {
+        "en": "Runbook",
+        "zh": "运行手册"
+      },
+      "def": {
+        "en": "What an alert means, first steps, rollback and contacts",
+        "zh": "告警的含义、第一步动作、回滚方法和联系人"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "My pilot app is a hit. Leadership says, put it in production. What does that even mean on Palantir?",
+      "zh": "我的试点应用大受欢迎。管理层说，把它推向生产。在 Palantir 上这到底意味着什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "It means people will depend on it. So it has to be correct, safe, observable, changeable and owned.",
+      "zh": "意味着人们将依赖它。所以它必须正确、安全、可观测、可变更、有归属。"
+    },
+    {
+      "speaker": "A",
+      "en": "But there is no deployment step. The app my users click is already the real one.",
+      "zh": "可是这里没有部署步骤。用户点的那个应用本来就是真的。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. That is what makes it fast, and why discipline is your job, not the platform's.",
+      "zh": "正是如此。这让它很快，也正因为如此，纪律是你的责任，而不是平台的。"
+    },
+    {
+      "speaker": "A",
+      "en": "Where does that discipline start?",
+      "zh": "这种纪律从哪里开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "With branches. Nothing important gets edited on main. You make the change on a global branch.",
+      "zh": "从分支开始。重要的东西都不在 main 上直接改。你在全局分支上做变更。"
+    },
+    {
+      "speaker": "A",
+      "en": "Even if the change crosses a pipeline, the Ontology and an app?",
+      "zh": "即使变更横跨管道、Ontology 和应用？"
+    },
+    {
+      "speaker": "B",
+      "en": "Especially then. The branch carries all of it, you can even run actions on the branch, and a proposal lets each owner approve their part before one merge.",
+      "zh": "那时候更要这样。分支承载所有这些，你甚至可以在分支上运行 Actions，提案让每个负责人在一次合并之前批准自己负责的部分。"
+    },
+    {
+      "speaker": "A",
+      "en": "And when I have four hospitals with different systems?",
+      "zh": "那如果我有四家医院，系统各不相同呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Then you package it with Foundry DevOps. The parts that differ become inputs, and each installation maps its own data and integrations.",
+      "zh": "那就用 Foundry DevOps 打包。不同的部分变成输入，每个安装映射自己的数据和集成。"
+    },
+    {
+      "speaker": "A",
+      "en": "Can I roll back if a version is bad?",
+      "zh": "如果某个版本有问题，可以回滚吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Yes, and release channels let test installations get a version before production does.",
+      "zh": "可以，而且发布渠道能让测试安装先于生产拿到某个版本。"
+    },
+    {
+      "speaker": "A",
+      "en": "Testing feels harder here. There are so many kinds of logic.",
+      "zh": "这里的测试感觉更难。逻辑的种类太多了。"
+    },
+    {
+      "speaker": "B",
+      "en": "Take it layer by layer. Data expectations and Pipeline Builder unit tests for data. Repository checks and function tests for code.",
+      "zh": "一层一层来。数据用数据期望和 Pipeline Builder 单元测试。代码用代码库检查和函数测试。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the business rules in Actions?",
+      "zh": "那 Actions 里的业务规则呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Rehearse them on a branch as allowed and disallowed users. Then evals for the AI steps, and user acceptance testing for the whole workflow.",
+      "zh": "在分支上分别以被允许和不被允许的用户身份演练。然后 AI 步骤用评估，整个工作流做用户验收测试。"
+    },
+    {
+      "speaker": "A",
+      "en": "What do I test first? I cannot do all of it this week.",
+      "zh": "先测什么？这周我做不完全部。"
+    },
+    {
+      "speaker": "B",
+      "en": "Whatever protects money, safety or compliance. Usually submission criteria, and the data that feeds them.",
+      "zh": "先测保护资金、安全或合规的东西。通常是提交条件，以及为它们提供数据的那部分。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now monitoring. I already get a lot of emails.",
+      "zh": "现在说监控。我已经收到很多邮件了。"
+    },
+    {
+      "speaker": "B",
+      "en": "Start by writing down expectations: when each pipeline should build and when it counts as critically stale. Then configure health checks and monitoring views.",
+      "zh": "先写下期望：每条管道应该什么时候构建，什么时候算严重过期。然后配置健康检查和监控视图。"
+    },
+    {
+      "speaker": "A",
+      "en": "What is special about monitoring views?",
+      "zh": "监控视图有什么特别之处？"
+    },
+    {
+      "speaker": "B",
+      "en": "Dynamic scope. Point a rule at a project or a Workshop module and new resources are covered automatically. And you can colour Workflow Lineage to find gaps.",
+      "zh": "动态范围。把一条规则指向一个项目或一个 Workshop 模块，新资源就会被自动覆盖。你还可以给 Workflow Lineage 着色来找出缺口。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the email flood?",
+      "zh": "那邮件泛滥怎么办？"
+    },
+    {
+      "speaker": "B",
+      "en": "High severity only when decisions are blocked or wrong. Every alert gets an owner and a runbook. Noisy ones get fixed or deleted.",
+      "zh": "只有在决策受阻或出错时才用高严重级别。每个告警都有负责人和运行手册。噪音告警要么修好，要么删掉。"
+    },
+    {
+      "speaker": "A",
+      "en": "Security. I added a restricted view, so patient names are safe, right?",
+      "zh": "安全方面。我加了一个受限视图，所以患者姓名是安全的，对吧？"
+    },
+    {
+      "speaker": "B",
+      "en": "For reads, yes. But restricted views do not follow data downstream. Mark the source, and the Marking travels with every derived dataset and export.",
+      "zh": "对读取来说是的。但受限视图不会随数据传到下游。在源头加上 Marking，它就会跟着每个派生数据集和导出一起走。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last thing. How do I stop the app from rotting after I move on?",
+      "zh": "最后一件事。我离开之后，怎么防止应用慢慢腐坏？"
+    },
+    {
+      "speaker": "B",
+      "en": "Owners on every resource, descriptions in the Ontology, a runbook, and a monthly look at Upgrade Assistant so platform changes never surprise you.",
+      "zh": "每个资源都有负责人，Ontology 中有描述，有运行手册，每月看一次 Upgrade Assistant，这样平台变更就永远不会让你措手不及。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the checklist? Do I run it the week before launch?",
+      "zh": "那检查清单呢？上线前一周再过？"
+    },
+    {
+      "speaker": "B",
+      "en": "Run it in week one. It shows you the gaps while they are still cheap to close.",
+      "zh": "第一周就过。它会在差距还容易弥补的时候把它们暴露出来。"
+    },
+    {
+      "speaker": "A",
+      "en": "So production is not a step. It is a set of habits.",
+      "zh": "所以生产不是一个步骤，而是一组习惯。"
+    },
+    {
+      "speaker": "B",
+      "en": "Right. And every incident should leave a new test behind, so the habits get stronger every month.",
+      "zh": "没错。每次事故都应该留下一个新测试，这样这些习惯每个月都会变得更牢固。"
+    }
+  ],
+  "apps": [
+    "global-branching",
+    "foundry-devops",
+    "marketplace",
+    "code-repositories",
+    "transforms",
+    "pipeline-builder",
+    "functions",
+    "action-types",
+    "aip-evals",
+    "data-health",
+    "monitoring-views",
+    "aip-observability",
+    "markings",
+    "object-permissioning",
+    "checkpoints",
+    "approvals",
+    "audit-explorer",
+    "custom-docs",
+    "upgrade-assistant",
+    "resource-management",
+    "carbon"
+  ],
+  "sources": [
+    {
+      "title": "Global Branching overview",
+      "url": "https://www.palantir.com/docs/foundry/global-branching/overview/"
+    },
+    {
+      "title": "Release management",
+      "url": "https://www.palantir.com/docs/foundry/devops-release-management/overview/"
+    },
+    {
+      "title": "Foundry DevOps overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-devops/overview/"
+    },
+    {
+      "title": "Marketplace overview",
+      "url": "https://www.palantir.com/docs/foundry/marketplace/overview/"
+    },
+    {
+      "title": "Code Repositories overview",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/overview/"
+    },
+    {
+      "title": "Unit testing in Pipeline Builder",
+      "url": "https://www.palantir.com/docs/foundry/pipeline-builder/dataexpectations-unit-tests/"
+    },
+    {
+      "title": "Functions overview",
+      "url": "https://www.palantir.com/docs/foundry/functions/overview/"
+    },
+    {
+      "title": "Health checks overview",
+      "url": "https://www.palantir.com/docs/foundry/health-checks/overview/"
+    },
+    {
+      "title": "Monitoring views overview",
+      "url": "https://www.palantir.com/docs/foundry/monitoring-views/overview/"
+    },
+    {
+      "title": "Ontology and AIP observability overview",
+      "url": "https://www.palantir.com/docs/foundry/aip-observability/overview/"
+    },
+    {
+      "title": "Security overview",
+      "url": "https://www.palantir.com/docs/foundry/security/overview/"
+    },
+    {
+      "title": "Object permissioning overview",
+      "url": "https://www.palantir.com/docs/foundry/object-permissioning/overview/"
+    },
+    {
+      "title": "Checkpoints overview",
+      "url": "https://www.palantir.com/docs/foundry/checkpoints/overview/"
+    },
+    {
+      "title": "Approvals overview",
+      "url": "https://www.palantir.com/docs/foundry/approvals/overview/"
+    },
+    {
+      "title": "Audit Explorer overview",
+      "url": "https://www.palantir.com/docs/foundry/security/audit-explorer-overview/"
+    },
+    {
+      "title": "In-platform custom documentation",
+      "url": "https://www.palantir.com/docs/foundry/custom-docs/overview/"
+    },
+    {
+      "title": "Upgrade Assistant overview",
+      "url": "https://www.palantir.com/docs/foundry/upgrade-assistant/overview/"
+    }
+  ]
+}

@@ -5,10 +5,14 @@
   "category": "devtools",
   "status": "ga",
   "level": 2,
-  "audience": ["developer", "data-engineer", "app-builder"],
+  "audience": [
+    "developer",
+    "data-engineer",
+    "app-builder"
+  ],
   "tagline": {
-    "en": "A Model Context Protocol server that gives AI IDEs and coding agents Palantir context and tools, so they can design, build, edit and review Foundry applications, from transforms to ontology types to OSDK apps.",
-    "zh": "一个 Model Context Protocol 服务器，为 AI IDE 和编程智能体提供 Palantir 上下文和工具，让它们能够设计、构建、编辑和审查 Foundry 应用，从 transforms 到本体类型再到 OSDK 应用。"
+    "en": "A Model Context Protocol server that teaches your AI coding agent (Claude Code, Cursor, Continue, Copilot and others) how Foundry works and lets it explore projects, change ontology types and fix transforms while you review.",
+    "zh": "一个 Model Context Protocol 服务器，教会你的 AI 编码智能体（Claude Code、Cursor、Continue、Copilot 等）Foundry 是怎么运作的，并让它在你的审阅下探索项目、修改 Ontology 类型、修复 transform。"
   },
   "analogy": {
     "en": "Palantir MCP is like giving a brilliant new contractor both the building's blueprints and a set of approved power tools. The blueprints are context (how Foundry libraries work, examples for your repository type); the tools let the contractor search the Ontology, create an object type or preview a transform and fix it until it passes. The contractor can remodel rooms (ontology types) but is not allowed to move the tenants' furniture (actual ontology data). That job belongs to Ontology MCP.",
@@ -19,17 +23,38 @@
     "zh": "**Palantir MCP** 是 Palantir 对开放协议 **Model Context Protocol（MCP）** 的实现。它让 AI IDE 和 AI 智能体能够在 Palantir 平台上自主设计、构建、编辑和审查端到端应用，涵盖数据集成、本体配置和应用开发。它还允许外部 AI 系统查询文档、元数据和数据，并执行高层级的平台任务，让开发者可以把辅助性工作自动化，专注于自己正在构建的系统。\n\n它带来两方面好处：\n\n- **上下文**：帮助 LLM 理解 Palantir 的各种库和 Foundry 架构。它能识别你当前的仓库，并针对仓库类型（例如 OSDK 仓库、Python transforms、TypeScript functions）注入量身定制的上下文；对于其他库，则搜索 Palantir 的代码片段索引。\n- **工具**：让智能体探索你的 Ontology 和项目并执行操作，提供 **70 多个工具**用于构建和修改本体*类型*（对象类型、链接类型、Action 类型）。\n\nPalantir MCP 面向本体**构建者**。它可以修改本体结构，但**不能写入本体数据**；那是 Ontology MCP 的职责。"
   },
   "how": {
-    "en": "Key concepts: **MCP server and client** (your AI IDE is the client), **context injection**, **tools**, and the **builder vs consumer** split.\n\n1. **Install** Palantir MCP into your AI IDE following the installation guide, or use the **AI development tools** that are available inside a VS Code workspace.\n2. **Review security and data flow** documentation, since an external model may see platform context.\n3. **Ask in natural language**. Examples from the docs: `Find me the object/links/functions to {do something}`, `Create this object-type/link-type and integrate it with my application`, or `Apply this proposal to my Developer Console application`.\n4. **Let the agent gather context**: the MCP detects the repository type and supplies relevant examples, for instance how to integrate with AIP Chatbot Studio.\n5. **Let it act**: search the Ontology, safely modify ontology types, and update a Developer Console application. For Python transforms, the agent calls `preview_transform`, reads failures, fixes the code and re-runs until preview succeeds.\n6. **Review and commit**: you remain responsible for checking the agent's changes before they ship.\n\nThe docs show agents such as Claude Code and the VS Code Continue agent using Palantir MCP, for example to implement the OSDK tutorial application.",
-    "zh": "核心概念：**MCP 服务器与客户端**（你的 AI IDE 就是客户端）、**上下文注入**、**工具**，以及**构建者与使用者**的分工。\n\n1. 按照安装指南把 Palantir MCP **安装**到你的 AI IDE 中，或者使用 VS Code workspace 内提供的 **AI 开发工具**。\n2. **阅读安全与数据流**文档，因为外部模型可能会看到平台上下文。\n3. **用自然语言提问**。文档中的示例：`Find me the object/links/functions to {do something}`、`Create this object-type/link-type and integrate it with my application`，或 `Apply this proposal to my Developer Console application`。\n4. **让智能体收集上下文**：MCP 会识别仓库类型并提供相关示例，例如如何与 AIP Chatbot Studio 集成。\n5. **让它执行操作**：搜索 Ontology、安全地修改本体类型、更新 Developer Console 应用。对于 Python transforms，智能体会调用 `preview_transform`，读取失败信息，修改代码后重新运行，直到预览成功。\n6. **审查并提交**：在变更上线之前，检查智能体所做修改仍是你的责任。\n\n文档展示了 Claude Code 和 VS Code Continue 智能体等使用 Palantir MCP 的场景，例如实现 OSDK 教程应用。"
+    "en": "MCP is an open protocol: your AI IDE or agent is the **client**, and Palantir MCP is a **server** that offers it two things.\n\n- **Context.** The server recognises the repository you are in and injects guidance tailored to its type (React OSDK, Python transforms and TypeScript functions today), and it searches Palantir's code snippet index for other libraries. The model stops guessing at Foundry APIs.\n- **Tools.** The agent can list datasets, run SQL on them and create new datasets with notional data (it cannot overwrite existing ones); search object types, action types and functions; create or modify ontology *types* through 70+ tools; regenerate a Developer Console application's OSDK; and run `preview_transform`, read the failure, fix the code and re-run until the preview passes. **Tool search** is on by default, so the agent first sees `search_tools` and discovers capabilities as needed.\n\nThree rules bound what happens:\n1. **Identity.** Calls use the configured user token (or, inside a Foundry repository, your Foundry Git token), so the agent can do only what you can do.\n2. **Review.** Every ontology modification goes through the proposal process, so a human must approve it before it lasts.\n3. **Builder, not consumer.** Palantir MCP changes ontology structure but **cannot write ontology data**; reading and writing objects for end users is the job of Ontology MCP.\n\nData that reaches an external model leaves Foundry's direct control, which is why administrators enable Palantir MCP explicitly and the docs ask you to read the security and data flow guidance first.",
+    "zh": "MCP 是一个开放协议：你的 AI IDE 或智能体是**客户端**，Palantir MCP 是**服务器**，它为客户端提供两样东西。\n\n- **上下文。** 服务器会识别你所在的仓库，并注入针对该仓库类型的指导（目前包括 React OSDK、Python transform 和 TypeScript Function），还会在 Palantir 的代码片段索引中搜索其他库的用法。模型不再瞎猜 Foundry 的 API。\n- **工具。** 智能体可以列出数据集、对其运行 SQL、用模拟数据创建新数据集（不能覆盖已有数据集）；搜索对象类型、Action 类型和 Function；通过 70 多个工具创建或修改 Ontology *类型*；重新生成 Developer Console 应用的 OSDK；以及运行 `preview_transform`，读取失败信息、修复代码并重新运行，直到预览通过。**工具搜索（tool search）**默认开启，所以智能体最先看到的是 `search_tools`，再按需发现其他能力。\n\n有三条规则约束它的行为：\n1. **身份。** 调用使用配置好的用户令牌（在 Foundry 仓库中则使用你的 Foundry Git 令牌），所以智能体只能做你本人能做的事。\n2. **审阅。** 所有 Ontology 修改都要经过 proposal 流程，必须有人批准后才会生效。\n3. **是构建者，不是使用者。** Palantir MCP 可以修改 Ontology 结构，但**不能写入 Ontology 数据**；为终端用户读写对象是 Ontology MCP 的工作。\n\n数据一旦到达外部模型，就脱离了 Foundry 的直接控制。这正是为什么需要管理员显式启用 Palantir MCP，文档也要求你先阅读安全与数据流说明。"
   },
   "features": [
-    { "en": "Repository-aware context for OSDK repos, Python transforms and TypeScript functions", "zh": "针对 OSDK 仓库、Python transforms 和 TypeScript functions 的仓库感知上下文" },
-    { "en": "Searches Palantir's code snippet index for libraries outside the current repo type", "zh": "对当前仓库类型之外的库，搜索 Palantir 的代码片段索引" },
-    { "en": "70+ tools for building and modifying object, link and action types", "zh": "70 多个工具，用于构建和修改对象类型、链接类型和 Action 类型" },
-    { "en": "Search the Ontology and Foundry projects from your AI IDE", "zh": "从 AI IDE 中搜索 Ontology 和 Foundry 项目" },
-    { "en": "Update Developer Console applications on request", "zh": "按要求更新 Developer Console 应用" },
-    { "en": "Iterative transform fixing via the preview_transform tool", "zh": "通过 preview_transform 工具迭代修复 transform" },
-    { "en": "Query documentation, metadata and data for external AI systems", "zh": "为外部 AI 系统提供文档、元数据和数据查询" }
+    {
+      "en": "Repository-aware context for OSDK repos, Python transforms and TypeScript functions",
+      "zh": "针对 OSDK 仓库、Python transforms 和 TypeScript functions 的仓库感知上下文"
+    },
+    {
+      "en": "Searches Palantir's code snippet index for libraries outside the current repo type",
+      "zh": "对当前仓库类型之外的库，搜索 Palantir 的代码片段索引"
+    },
+    {
+      "en": "70+ tools for building and modifying object, link and action types",
+      "zh": "70 多个工具，用于构建和修改对象类型、链接类型和 Action 类型"
+    },
+    {
+      "en": "Search the Ontology and Foundry projects from your AI IDE",
+      "zh": "从 AI IDE 中搜索 Ontology 和 Foundry 项目"
+    },
+    {
+      "en": "Update Developer Console applications on request",
+      "zh": "按要求更新 Developer Console 应用"
+    },
+    {
+      "en": "Iterative transform fixing via the preview_transform tool",
+      "zh": "通过 preview_transform 工具迭代修复 transform"
+    },
+    {
+      "en": "Query documentation, metadata and data for external AI systems",
+      "zh": "为外部 AI 系统提供文档、元数据和数据查询"
+    }
   ],
   "useWhen": {
     "en": "Use Palantir MCP when developers work with an AI coding assistant (Claude Code, Continue, Cursor-style IDEs) and want it to understand Foundry, explore the Ontology, scaffold ontology types, build OSDK apps or iterate on transforms with real previews.",
@@ -40,11 +65,41 @@
     "zh": "如果外部智能体需要读取生产对象或通过 Action 写入数据（例如面向最终用户的 Copilot Studio 或 Gemini Enterprise 助手），请使用为使用者设计的 ontology-mcp。平台内的 AI 助手和智能体请参考 aip-assist 和 agent-studio。Palantir MCP 不能写入本体数据。"
   },
   "related": [
-    { "id": "ontology-mcp", "why": { "en": "The consumer-side MCP server for reading and writing ontology data.", "zh": "面向使用者的 MCP 服务器，用于读写本体数据。" } },
-    { "id": "vs-code-workspaces", "why": { "en": "Offers AI development tools with Palantir MCP built in.", "zh": "提供内置 Palantir MCP 的 AI 开发工具。" } },
-    { "id": "ontology-sdk", "why": { "en": "Agents use Palantir MCP to build OSDK applications.", "zh": "智能体借助 Palantir MCP 构建 OSDK 应用。" } },
-    { "id": "ontology-manager", "why": { "en": "The UI for the same ontology types the MCP can modify.", "zh": "管理 MCP 可修改的那些本体类型的界面。" } },
-    { "id": "transforms", "why": { "en": "Agents preview and fix Python transforms through the MCP.", "zh": "智能体通过 MCP 预览和修复 Python transforms。" } }
+    {
+      "id": "ontology-mcp",
+      "why": {
+        "en": "The consumer-side MCP server for reading and writing ontology data.",
+        "zh": "面向使用者的 MCP 服务器，用于读写本体数据。"
+      }
+    },
+    {
+      "id": "vs-code-workspaces",
+      "why": {
+        "en": "Offers AI development tools with Palantir MCP built in.",
+        "zh": "提供内置 Palantir MCP 的 AI 开发工具。"
+      }
+    },
+    {
+      "id": "ontology-sdk",
+      "why": {
+        "en": "Agents use Palantir MCP to build OSDK applications.",
+        "zh": "智能体借助 Palantir MCP 构建 OSDK 应用。"
+      }
+    },
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "The UI for the same ontology types the MCP can modify.",
+        "zh": "管理 MCP 可修改的那些本体类型的界面。"
+      }
+    },
+    {
+      "id": "transforms",
+      "why": {
+        "en": "Agents preview and fix Python transforms through the MCP.",
+        "zh": "智能体通过 MCP 预览和修复 Python transforms。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,7 +112,10 @@
     }
   },
   "example": {
-    "title": { "en": "Polaris Insurance scaffolds a claims app with an agent", "zh": "Polaris Insurance 借助智能体搭建理赔应用" },
+    "title": {
+      "en": "Polaris Insurance scaffolds a claims app with an agent",
+      "zh": "Polaris Insurance 借助智能体搭建理赔应用"
+    },
     "story": {
       "en": "**Polaris Insurance** wants a small OSDK app for adjusters. Developer Sam opens Claude Code with Palantir MCP installed and asks it to find the objects and links for claims and policies. The agent searches the Ontology and finds `Claim` and `Policy` but no link between them, so Sam asks it to create the link type and add both types to his Developer Console application.\n\nNext, a Python transform that feeds `Claim` is failing. The agent runs `preview_transform`, reads the error about a null date, fixes the parsing and re-runs until preview passes. Sam reviews the diff, commits, and has a working prototype by lunch. No claim records were touched; only types and code changed.",
       "zh": "**Polaris Insurance** 想为理赔员做一个小型 OSDK 应用。开发者 Sam 打开安装了 Palantir MCP 的 Claude Code，让它查找与理赔和保单相关的对象和链接。智能体搜索 Ontology 后找到了 `Claim` 和 `Policy`，但两者之间没有链接，于是 Sam 让它创建链接类型，并把这两个类型加入他的 Developer Console 应用。\n\n接着，一个为 `Claim` 提供数据的 Python transform 运行失败。智能体运行 `preview_transform`，读到一个关于空日期的错误，修复了解析逻辑并重新运行，直到预览通过。Sam 审查差异后提交，午饭前就有了可用的原型。整个过程中没有动过任何理赔记录；改变的只有类型和代码。"
@@ -68,74 +126,566 @@
     "zh": "Palantir MCP 本身就是面向 AI 的接口：它让 IDE 中的外部 LLM 智能体使用 Palantir 的上下文和工具。数据可能会流向 Palantir 之外的模型，因此请查阅安全与数据流文档以及组织的相关政策。"
   },
   "pitfalls": [
-    { "en": "Expecting Palantir MCP to update records (for example close a ticket object). It modifies ontology types, not data; use Ontology MCP or actions for data writes.", "zh": "期望 Palantir MCP 更新记录（例如关闭一个工单对象）。它修改的是本体类型，而不是数据；写入数据应使用 Ontology MCP 或 Action。" },
-    { "en": "Letting an agent change ontology types without review. Treat agent edits like a colleague's pull request and check them before they reach production.", "zh": "让智能体未经审查就修改本体类型。应把智能体的修改当作同事的拉取请求，在进入生产之前进行检查。" },
-    { "en": "Skipping the security and data flow guidance. Confirm which external models may see platform context before installing it in an IDE.", "zh": "跳过安全与数据流指南。在 IDE 中安装之前，先确认哪些外部模型可以看到平台上下文。" }
+    {
+      "en": "Expecting Palantir MCP to update records (for example close a ticket object). It modifies ontology types, not data; use Ontology MCP or actions for data writes.",
+      "zh": "期望 Palantir MCP 更新记录（例如关闭一个工单对象）。它修改的是本体类型，而不是数据；写入数据应使用 Ontology MCP 或 Action。"
+    },
+    {
+      "en": "Letting an agent change ontology types without review. Treat agent edits like a colleague's pull request and check them before they reach production.",
+      "zh": "让智能体未经审查就修改本体类型。应把智能体的修改当作同事的拉取请求，在进入生产之前进行检查。"
+    },
+    {
+      "en": "Skipping the security and data flow guidance. Confirm which external models may see platform context before installing it in an IDE.",
+      "zh": "跳过安全与数据流指南。在 IDE 中安装之前，先确认哪些外部模型可以看到平台上下文。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Palantir MCP in a developer's loop", "zh": "开发者工作循环中的 Palantir MCP" },
-    "caption": { "en": "The AI IDE asks; Palantir MCP supplies context and tools that act on Foundry structure and code.", "zh": "AI IDE 发出请求；Palantir MCP 提供上下文和工具，作用于 Foundry 的结构和代码。" },
+    "title": {
+      "en": "Palantir MCP in a developer's loop",
+      "zh": "开发者工作循环中的 Palantir MCP"
+    },
+    "caption": {
+      "en": "The AI IDE asks; Palantir MCP supplies context and tools that act on Foundry structure and code.",
+      "zh": "AI IDE 发出请求；Palantir MCP 提供上下文和工具，作用于 Foundry 的结构和代码。"
+    },
     "nodes": [
-      { "id": "dev", "label": { "en": "Developer", "zh": "开发者" }, "x": 120, "y": 300, "kind": "user" },
-      { "id": "ide", "label": { "en": "AI IDE / coding agent", "zh": "AI IDE / 编程智能体" }, "x": 340, "y": 300, "kind": "ai" },
-      { "id": "mcp", "label": { "en": "Palantir MCP", "zh": "Palantir MCP" }, "x": 580, "y": 300, "kind": "app", "app": "palantir-mcp" },
-      { "id": "ont", "label": { "en": "Ontology types", "zh": "本体类型" }, "x": 820, "y": 140, "kind": "data", "app": "ontology-manager" },
-      { "id": "tr", "label": { "en": "Transforms preview", "zh": "Transforms 预览" }, "x": 820, "y": 300, "kind": "app", "app": "transforms" },
-      { "id": "dc", "label": { "en": "Developer Console app", "zh": "Developer Console 应用" }, "x": 820, "y": 460, "kind": "app", "app": "developer-console" }
+      {
+        "id": "dev",
+        "label": {
+          "en": "Developer",
+          "zh": "开发者"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "ide",
+        "label": {
+          "en": "AI IDE / coding agent",
+          "zh": "AI IDE / 编程智能体"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "ai"
+      },
+      {
+        "id": "mcp",
+        "label": {
+          "en": "Palantir MCP",
+          "zh": "Palantir MCP"
+        },
+        "x": 580,
+        "y": 300,
+        "kind": "app",
+        "app": "palantir-mcp"
+      },
+      {
+        "id": "ont",
+        "label": {
+          "en": "Ontology types",
+          "zh": "本体类型"
+        },
+        "x": 820,
+        "y": 140,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "tr",
+        "label": {
+          "en": "Transforms preview",
+          "zh": "Transforms 预览"
+        },
+        "x": 820,
+        "y": 300,
+        "kind": "app",
+        "app": "transforms"
+      },
+      {
+        "id": "dc",
+        "label": {
+          "en": "Developer Console app",
+          "zh": "Developer Console 应用"
+        },
+        "x": 820,
+        "y": 460,
+        "kind": "app",
+        "app": "developer-console"
+      }
     ],
     "edges": [
-      { "from": "dev", "to": "ide", "label": { "en": "prompt", "zh": "提示" } },
-      { "from": "ide", "to": "mcp", "label": { "en": "MCP calls", "zh": "MCP 调用" } },
-      { "from": "mcp", "to": "ont", "label": { "en": "search / modify", "zh": "搜索 / 修改" } },
-      { "from": "mcp", "to": "tr", "label": { "en": "preview_transform", "zh": "preview_transform" } },
-      { "from": "mcp", "to": "dc", "label": { "en": "update app", "zh": "更新应用" } }
+      {
+        "from": "dev",
+        "to": "ide",
+        "label": {
+          "en": "prompt",
+          "zh": "提示"
+        }
+      },
+      {
+        "from": "ide",
+        "to": "mcp",
+        "label": {
+          "en": "MCP calls",
+          "zh": "MCP 调用"
+        }
+      },
+      {
+        "from": "mcp",
+        "to": "ont",
+        "label": {
+          "en": "search / modify",
+          "zh": "搜索 / 修改"
+        }
+      },
+      {
+        "from": "mcp",
+        "to": "tr",
+        "label": {
+          "en": "preview_transform",
+          "zh": "preview_transform"
+        }
+      },
+      {
+        "from": "mcp",
+        "to": "dc",
+        "label": {
+          "en": "update app",
+          "zh": "更新应用"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["dev", "ide"], "text": { "en": "The developer asks the AI IDE for help in natural language.", "zh": "开发者用自然语言向 AI IDE 寻求帮助。" } },
-      { "nodes": ["mcp"], "text": { "en": "Palantir MCP injects repository-specific context and exposes tools.", "zh": "Palantir MCP 注入特定于仓库的上下文并开放工具。" } },
-      { "nodes": ["ont", "dc"], "text": { "en": "The agent searches or modifies ontology types and updates the Developer Console app.", "zh": "智能体搜索或修改本体类型，并更新 Developer Console 应用。" } },
-      { "nodes": ["tr"], "text": { "en": "For transforms, it previews, fixes and re-runs until the preview succeeds.", "zh": "对于 transforms，它会预览、修复并重新运行，直到预览成功。" } }
+      {
+        "nodes": [
+          "dev",
+          "ide"
+        ],
+        "text": {
+          "en": "The developer asks the AI IDE for help in natural language.",
+          "zh": "开发者用自然语言向 AI IDE 寻求帮助。"
+        }
+      },
+      {
+        "nodes": [
+          "mcp"
+        ],
+        "text": {
+          "en": "Palantir MCP injects repository-specific context and exposes tools.",
+          "zh": "Palantir MCP 注入特定于仓库的上下文并开放工具。"
+        }
+      },
+      {
+        "nodes": [
+          "ont",
+          "dc"
+        ],
+        "text": {
+          "en": "The agent searches or modifies ontology types and updates the Developer Console app.",
+          "zh": "智能体搜索或修改本体类型，并更新 Developer Console 应用。"
+        }
+      },
+      {
+        "nodes": [
+          "tr"
+        ],
+        "text": {
+          "en": "For transforms, it previews, fixes and re-runs until the preview succeeds.",
+          "zh": "对于 transforms，它会预览、修复并重新运行，直到预览成功。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/palantir-mcp/claude-code-agent-studio-context.png", "caption": { "en": "Claude Code using Palantir MCP context to explain an AIP Chatbot Studio integration.", "zh": "Claude Code 借助 Palantir MCP 上下文讲解如何与 AIP Chatbot Studio 集成。" } },
-    { "src": "foundry/palantir-mcp/palantir-mcp-hub-welcome.png", "caption": { "en": "The MCP Hub welcome page with instructions for installing Palantir MCP in your coding agent.", "zh": "MCP Hub 欢迎页，提供在编码智能体中安装 Palantir MCP 的说明。" } },
-    { "src": "foundry/palantir-mcp/palantir-mcp-in-control-panel.png", "caption": { "en": "Palantir MCP settings in Control Panel, where administrators enable and govern its use.", "zh": "Control Panel 中的 Palantir MCP 设置，管理员在这里启用并管控其使用。" } },
-    { "src": "foundry/palantir-mcp/palantir-mcp-tools-ask.png", "caption": { "en": "Asking a coding agent which Palantir MCP tools it can use, a quick way to confirm the connection works.", "zh": "询问编码智能体可用哪些 Palantir MCP 工具，快速确认连接是否正常。" } }
+    {
+      "src": "foundry/palantir-mcp/palantir-mcp-in-control-panel.png",
+      "caption": {
+        "en": "Palantir MCP settings in Control Panel, under Code Repositories, where administrators enable it for users or groups.",
+        "zh": "Control Panel 中 Code Repositories 下的 Palantir MCP 设置，管理员在这里为用户或组启用它。"
+      }
+    },
+    {
+      "src": "foundry/palantir-mcp/palantir-mcp-hub-welcome.png",
+      "caption": {
+        "en": "The MCP Hub welcome page with the recommended Palantir MCP installation instructions.",
+        "zh": "MCP Hub 欢迎页，提供推荐的 Palantir MCP 安装说明。"
+      }
+    },
+    {
+      "src": "foundry/palantir-mcp/palantir-mcp-tools-ask.png",
+      "caption": {
+        "en": "Asking the agent which Palantir MCP tools it has: a quick check that the connection works.",
+        "zh": "询问智能体有哪些 Palantir MCP 工具：快速确认连接是否正常。"
+      }
+    },
+    {
+      "src": "foundry/palantir-mcp/claude-code-agent-studio-context.png",
+      "caption": {
+        "en": "Claude Code using Palantir MCP context to explain how to integrate with AIP Chatbot Studio.",
+        "zh": "Claude Code 借助 Palantir MCP 提供的上下文，讲解如何与 AIP Chatbot Studio 集成。"
+      }
+    },
+    {
+      "src": "foundry/palantir-mcp/ontology-modification-and-sdk-generation-loop.png",
+      "caption": {
+        "en": "The ontology modification loop: the agent proposes a change, a human approves it, and the OSDK is regenerated.",
+        "zh": "Ontology 修改循环：智能体提出修改，人工批准，然后重新生成 OSDK。"
+      }
+    }
   ],
   "cards": [
-    { "id": "palantir-mcp-c1", "front": { "en": "Palantir MCP vs Ontology MCP in one line?", "zh": "用一句话区分 Palantir MCP 与 Ontology MCP？" }, "back": { "en": "Palantir MCP is for builders and modifies ontology structure; Ontology MCP is for consumers and reads or writes ontology data via actions.", "zh": "Palantir MCP 面向构建者，修改本体结构；Ontology MCP 面向使用者，通过 Action 读写本体数据。" } },
-    { "id": "palantir-mcp-c2", "front": { "en": "What two benefits does Palantir MCP give an LLM agent?", "zh": "Palantir MCP 为 LLM 智能体带来哪两方面好处？" }, "back": { "en": "Context (Palantir libraries and Foundry architecture, tailored to the repository) and tools (explore the Ontology and projects and take actions).", "zh": "上下文（Palantir 库和 Foundry 架构，针对仓库量身定制）和工具（探索 Ontology 与项目并执行操作）。" } },
-    { "id": "palantir-mcp-c3", "front": { "en": "How does an agent fix a failing Python transform with Palantir MCP?", "zh": "智能体如何借助 Palantir MCP 修复失败的 Python transform？" }, "back": { "en": "It runs preview_transform, reads the failure, edits the code and re-runs until the preview succeeds.", "zh": "它运行 preview_transform，读取失败信息，修改代码后重新运行，直到预览成功。" } }
+    {
+      "id": "palantir-mcp-c1",
+      "front": {
+        "en": "Palantir MCP vs Ontology MCP in one line?",
+        "zh": "用一句话区分 Palantir MCP 与 Ontology MCP？"
+      },
+      "back": {
+        "en": "Palantir MCP is for builders and modifies ontology structure; Ontology MCP is for consumers and reads or writes ontology data via actions.",
+        "zh": "Palantir MCP 面向构建者，修改本体结构；Ontology MCP 面向使用者，通过 Action 读写本体数据。"
+      }
+    },
+    {
+      "id": "palantir-mcp-c2",
+      "front": {
+        "en": "What two benefits does Palantir MCP give an LLM agent?",
+        "zh": "Palantir MCP 为 LLM 智能体带来哪两方面好处？"
+      },
+      "back": {
+        "en": "Context (Palantir libraries and Foundry architecture, tailored to the repository) and tools (explore the Ontology and projects and take actions).",
+        "zh": "上下文（Palantir 库和 Foundry 架构，针对仓库量身定制）和工具（探索 Ontology 与项目并执行操作）。"
+      }
+    },
+    {
+      "id": "palantir-mcp-c3",
+      "front": {
+        "en": "How does an agent fix a failing Python transform with Palantir MCP?",
+        "zh": "智能体如何借助 Palantir MCP 修复失败的 Python transform？"
+      },
+      "back": {
+        "en": "It runs preview_transform, reads the failure, edits the code and re-runs until the preview succeeds.",
+        "zh": "它运行 preview_transform，读取失败信息，修改代码后重新运行，直到预览成功。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A developer wants their AI coding assistant to create a new link type and add it to a Developer Console application. Which tool fits?", "zh": "一位开发者希望 AI 编程助手创建一个新的链接类型，并把它加入 Developer Console 应用。哪个工具合适？" },
+      "q": {
+        "en": "A developer wants their AI coding assistant to create a new link type and add it to a Developer Console application. Which tool fits?",
+        "zh": "一位开发者希望 AI 编程助手创建一个新的链接类型，并把它加入 Developer Console 应用。哪个工具合适？"
+      },
       "options": [
-        { "en": "Ontology MCP", "zh": "Ontology MCP" },
-        { "en": "AIP Assist", "zh": "AIP Assist" },
-        { "en": "Palantir MCP", "zh": "Palantir MCP" },
-        { "en": "Marketplace", "zh": "Marketplace" }
+        {
+          "en": "Ontology MCP",
+          "zh": "Ontology MCP"
+        },
+        {
+          "en": "AIP Assist",
+          "zh": "AIP Assist"
+        },
+        {
+          "en": "Palantir MCP",
+          "zh": "Palantir MCP"
+        },
+        {
+          "en": "Marketplace",
+          "zh": "Marketplace"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Palantir MCP gives AI IDEs tools to modify ontology types and update Developer Console apps. Ontology MCP is for consuming data, AIP Assist is an in-platform helper, and Marketplace distributes products.", "zh": "Palantir MCP 为 AI IDE 提供修改本体类型和更新 Developer Console 应用的工具。Ontology MCP 用于消费数据，AIP Assist 是平台内的助手，Marketplace 用于分发产品。" }
+      "why": {
+        "en": "Palantir MCP gives AI IDEs tools to modify ontology types and update Developer Console apps. Ontology MCP is for consuming data, AIP Assist is an in-platform helper, and Marketplace distributes products.",
+        "zh": "Palantir MCP 为 AI IDE 提供修改本体类型和更新 Developer Console 应用的工具。Ontology MCP 用于消费数据，AIP Assist 是平台内的助手，Marketplace 用于分发产品。"
+      }
     },
     {
-      "q": { "en": "Which statement about Palantir MCP is true?", "zh": "关于 Palantir MCP，下列哪项说法正确？" },
+      "q": {
+        "en": "Which statement about Palantir MCP is true?",
+        "zh": "关于 Palantir MCP，下列哪项说法正确？"
+      },
       "options": [
-        { "en": "It can modify ontology types but cannot write ontology data", "zh": "它可以修改本体类型，但不能写入本体数据" },
-        { "en": "It is the recommended way for end-user chatbots to execute actions in production", "zh": "它是面向最终用户的聊天机器人在生产环境执行 Action 的推荐方式" },
-        { "en": "It only works inside Workshop", "zh": "它只能在 Workshop 中使用" },
-        { "en": "It replaces the need for Developer Console", "zh": "它让 Developer Console 变得不再必要" }
+        {
+          "en": "It can modify ontology types but cannot write ontology data",
+          "zh": "它可以修改本体类型，但不能写入本体数据"
+        },
+        {
+          "en": "It is the recommended way for end-user chatbots to execute actions in production",
+          "zh": "它是面向最终用户的聊天机器人在生产环境执行 Action 的推荐方式"
+        },
+        {
+          "en": "It only works inside Workshop",
+          "zh": "它只能在 Workshop 中使用"
+        },
+        {
+          "en": "It replaces the need for Developer Console",
+          "zh": "它让 Developer Console 变得不再必要"
+        }
       ],
       "answer": 0,
-      "why": { "en": "The docs say Palantir MCP is for builders, modifies ontology structure and cannot write data. End-user agents that execute actions should use Ontology MCP; Palantir MCP runs in AI IDEs and works with, not instead of, Developer Console.", "zh": "文档指出 Palantir MCP 面向构建者，修改本体结构，不能写入数据。执行 Action 的最终用户智能体应使用 Ontology MCP；Palantir MCP 运行在 AI IDE 中，是与 Developer Console 配合使用，而不是取代它。" }
+      "why": {
+        "en": "The docs say Palantir MCP is for builders, modifies ontology structure and cannot write data. End-user agents that execute actions should use Ontology MCP; Palantir MCP runs in AI IDEs and works with, not instead of, Developer Console.",
+        "zh": "文档指出 Palantir MCP 面向构建者，修改本体结构，不能写入数据。执行 Action 的最终用户智能体应使用 Ontology MCP；Palantir MCP 运行在 AI IDE 中，是与 Developer Console 配合使用，而不是取代它。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/",
   "sources": [
-    { "title": "Palantir MCP overview", "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/" },
-    { "title": "Ontology MCP overview", "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/" },
-    { "title": "Developer toolchain overview", "url": "https://www.palantir.com/docs/foundry/dev-toolchain/overview/" }
+    {
+      "title": "Palantir MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/"
+    },
+    {
+      "title": "Palantir MCP installation",
+      "url": "https://www.palantir.com/docs/foundry/palantir-mcp/installation/"
+    },
+    {
+      "title": "Palantir MCP getting started",
+      "url": "https://www.palantir.com/docs/foundry/palantir-mcp/getting-started/"
+    },
+    {
+      "title": "Palantir MCP example workflows",
+      "url": "https://www.palantir.com/docs/foundry/palantir-mcp/example-mcp-workflows/"
+    },
+    {
+      "title": "Ontology MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/"
+    },
+    {
+      "title": "Developer toolchain overview",
+      "url": "https://www.palantir.com/docs/foundry/dev-toolchain/overview/"
+    }
+  ],
+  "layer": "devtools",
+  "hook": {
+    "en": "Palantir MCP = Foundry know-how for your coding agent",
+    "zh": "Palantir MCP = 给编码智能体的 Foundry 专业知识"
+  },
+  "remember": [
+    {
+      "en": "Built for builders: context plus 70+ tools to change ontology types, datasets and code.",
+      "zh": "为构建者打造：上下文加上 70 多个工具，用来修改 Ontology 类型、数据集和代码。"
+    },
+    {
+      "en": "It cannot write ontology data; agents that act on records use Ontology MCP.",
+      "zh": "它不能写入 Ontology 数据；对记录进行操作的智能体要用 Ontology MCP。"
+    },
+    {
+      "en": "Ontology changes become proposals a human approves; review every other change like a pull request.",
+      "zh": "Ontology 修改会变成需要人工批准的 proposal；其他修改也要像 pull request 一样审阅。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A developer asks a general-purpose AI assistant to write an OSDK app. It invents API names, assumes object types that do not exist and writes transforms in a style the platform does not support. She copies errors back and forth between the browser and the chat, checks every claim against the docs, and creates the missing object type by hand in Ontology Manager.",
+      "zh": "一位开发者让通用 AI 助手帮她写一个 OSDK 应用。助手编造 API 名称，假设一些并不存在的对象类型，还用平台不支持的写法写 transform。她只好在浏览器和聊天窗口之间来回复制错误信息，对照文档核实每一个说法，再到 Ontology Manager 里手工创建缺失的对象类型。"
+    },
+    "after": {
+      "en": "With Palantir MCP installed, the same assistant knows the repository type, finds the real `Claim` and `Policy` object types, proposes the missing link type for her approval and regenerates the application's OSDK. When a transform fails, it runs a preview, reads the error, fixes the code and re-runs until it passes. She reviews the diff and the proposal instead of doing the legwork.",
+      "zh": "装上 Palantir MCP 后，同一个助手知道当前是什么类型的仓库，能找到真实存在的 `Claim` 和 `Policy` 对象类型，提出缺失的链接类型供她批准，并重新生成应用的 OSDK。transform 失败时，它会运行预览、读取错误、修改代码并重跑，直到通过。她只需审阅代码差异和 proposal，而不必亲自跑腿。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Get it enabled and read the data-flow rules",
+        "zh": "申请启用并阅读数据流规则"
+      },
+      "body": {
+        "en": "A platform administrator must first enable Palantir MCP in Control Panel, where it sits under **Code Repositories**, as shown here; access can be limited to specific users or groups. Before anyone installs it, read the security and data flow documentation together: the agent's model may run outside Palantir, and once data reaches an external system Foundry no longer governs it. Agree which models and projects are acceptable.",
+        "zh": "首先需要平台管理员在 Control Panel 中启用 Palantir MCP，如图所示，它位于 **Code Repositories** 下；访问权限可以限定给特定用户或组。在任何人安装之前，一起阅读安全与数据流文档：智能体背后的模型可能运行在 Palantir 之外，数据一旦到达外部系统，Foundry 就不再能管控它。先商定哪些模型和项目是可以接受的。"
+      },
+      "image": "foundry/palantir-mcp/palantir-mcp-in-control-panel.png"
+    },
+    {
+      "title": {
+        "en": "Install it in your coding agent",
+        "zh": "在编码智能体中安装"
+      },
+      "body": {
+        "en": "Open **MCP Hub** in Foundry and select the **Palantir MCP** tab; the welcome page shown here has the recommended setup. The docs also give configurations for Claude Code, Cline, Continue, Cursor, GitHub Copilot in VS Code and Windsurf. Inside a Foundry repository the server can use your Foundry Git token; elsewhere you generate a user token. In a VS Code workspace, the built-in AI development tools can connect to it instead.",
+        "zh": "在 Foundry 中打开 **MCP Hub** 并选择 **Palantir MCP** 标签页，图中的欢迎页给出了推荐的配置方法。文档还提供了 Claude Code、Cline、Continue、Cursor、VS Code 中的 GitHub Copilot 以及 Windsurf 的配置。在 Foundry 仓库中工作时，服务器可以直接使用你的 Foundry Git 令牌；在其他地方则需要生成用户令牌。在 VS Code workspace 中，也可以改用内置的 AI 开发工具连接它。"
+      },
+      "image": "foundry/palantir-mcp/palantir-mcp-hub-welcome.png",
+      "tip": {
+        "en": "For Claude Code, the docs recommend installing the server at project scope.",
+        "zh": "对于 Claude Code，文档建议在项目范围（project scope）安装该服务器。"
+      }
+    },
+    {
+      "title": {
+        "en": "Check the connection by asking about tools",
+        "zh": "询问可用工具，确认连接"
+      },
+      "body": {
+        "en": "Ask the agent: \"What tools does the Palantir MCP provide? When should they be used?\" A good answer, like the one shown here, proves the server is connected and gives you a map of what it can do. Tool search is on by default, so the agent discovers tools as it needs them; if your client cannot discover tools dynamically, add `--no-tool-search` to the server arguments.",
+        "zh": "问智能体：“What tools does the Palantir MCP provide? When should they be used?”一个像图中那样的好回答，证明服务器已经连通，也给了你一张能力地图。工具搜索默认开启，智能体会按需发现工具；如果你的客户端不支持动态发现，就在服务器参数中加上 `--no-tool-search`。"
+      },
+      "image": "foundry/palantir-mcp/palantir-mcp-tools-ask.png"
+    },
+    {
+      "title": {
+        "en": "Let it load context for your repository",
+        "zh": "让它加载仓库上下文"
+      },
+      "body": {
+        "en": "Ask \"Use the Palantir MCP to provide context on this project\". The server detects the repository type (React OSDK, Python transform or TypeScript function) and supplies matching examples, then searches Palantir's code snippet index for other libraries. In the session shown here, Claude Code uses that context to explain how to integrate with AIP Chatbot Studio. Questions such as \"What ontology objects do I have in my OSDK?\" now get grounded answers.",
+        "zh": "对它说“Use the Palantir MCP to provide context on this project”。服务器会识别仓库类型（React OSDK、Python transform 或 TypeScript Function）并提供对应示例，再在 Palantir 的代码片段索引中搜索其他库。在图中的会话里，Claude Code 借助这些上下文讲解了如何与 AIP Chatbot Studio 集成。像“我的 OSDK 里有哪些 Ontology 对象？”这样的问题，现在都能得到有依据的回答。"
+      },
+      "image": "foundry/palantir-mcp/claude-code-agent-studio-context.png"
+    },
+    {
+      "title": {
+        "en": "Explore data and the Ontology",
+        "zh": "探索数据与 Ontology"
+      },
+      "body": {
+        "en": "Use the agent as a fast explorer. It can list the datasets you can access, run SQL to answer \"Is this dataset clean?\" or suggest a primary key for a dataset RID, and search object types, action types and functions (\"What functions interact with this object?\"). When you need data that does not exist yet, it can create a new dataset with notional data; it cannot overwrite existing datasets, which protects real data.",
+        "zh": "把智能体当作一个高效的探索者。它可以列出你有权访问的数据集，运行 SQL 回答“这个数据集干净吗？”，或为某个数据集 RID 推荐主键；还可以搜索对象类型、Action 类型和 Function（“哪些函数会操作这个对象？”）。需要尚不存在的数据时，它可以用模拟数据创建新数据集；它不能覆盖已有数据集，从而保护了真实数据。"
+      }
+    },
+    {
+      "title": {
+        "en": "Change ontology types through proposals",
+        "zh": "通过 proposal 修改 Ontology 类型"
+      },
+      "body": {
+        "en": "Ask for structure: \"Create a one-to-many link between Claim and Policy\" or \"Create this object type and integrate it with my application\". As the loop shown here illustrates, the agent creates a proposal, a human reviews and approves it, and only then does the change last; the agent can then regenerate your Developer Console OSDK so the new types appear in code. For Python transforms, let it run `preview_transform`, fix and re-run until the preview passes, then review the diff and commit.",
+        "zh": "让它修改结构：“在 Claim 和 Policy 之间创建一对多链接”或“创建这个对象类型并集成到我的应用中”。如图中的循环所示，智能体会创建一个 proposal，由人审阅并批准，修改之后才会生效；随后智能体可以重新生成 Developer Console 的 OSDK，让新类型出现在代码里。对于 Python transform，让它运行 `preview_transform`，修复并重跑直到预览通过，然后由你审阅差异再提交。"
+      },
+      "image": "foundry/palantir-mcp/ontology-modification-and-sdk-generation-loop.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "palantir-mcp",
+        "ontology-manager",
+        "developer-console",
+        "osdk-react"
+      ],
+      "label": {
+        "en": "Agent-assisted app building",
+        "zh": "智能体辅助的应用构建"
+      },
+      "why": {
+        "en": "The agent proposes types reviewed in the Ontology, adds them to the Developer Console app, regenerates the OSDK and writes the React code.",
+        "zh": "智能体提出类型修改并在 Ontology 中经过审阅，把它们加入 Developer Console 应用、重新生成 OSDK，再编写 React 代码。"
+      }
+    },
+    {
+      "apps": [
+        "palantir-mcp",
+        "transforms"
+      ],
+      "label": {
+        "en": "Self-correcting transforms",
+        "zh": "能自我修正的 transform"
+      },
+      "why": {
+        "en": "The agent previews a Python transform, reads the failure and fixes it until the preview passes.",
+        "zh": "智能体预览 Python transform，读取失败信息并修复，直到预览通过。"
+      }
+    },
+    {
+      "apps": [
+        "vs-code-workspaces",
+        "palantir-mcp"
+      ],
+      "label": {
+        "en": "AI help without local setup",
+        "zh": "无需本地配置的 AI 帮助"
+      },
+      "why": {
+        "en": "The AI development tools in a VS Code workspace connect to Palantir MCP, so the assistant works next to the data.",
+        "zh": "VS Code workspace 中的 AI 开发工具连接 Palantir MCP，让助手紧挨着数据工作。"
+      }
+    },
+    {
+      "apps": [
+        "palantir-mcp",
+        "ontology-mcp"
+      ],
+      "label": {
+        "en": "Build, then consume",
+        "zh": "先构建，再使用"
+      },
+      "why": {
+        "en": "Builders shape types with Palantir MCP; end-user agents then read and write data through Ontology MCP.",
+        "zh": "构建者用 Palantir MCP 塑造类型；终端用户的智能体再通过 Ontology MCP 读写数据。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A developer wants a coding agent that understands Foundry and can change types, datasets and code",
+        "zh": "开发者想要一个懂 Foundry、能修改类型、数据集和代码的编码智能体"
+      },
+      "then": "palantir-mcp",
+      "why": {
+        "en": "Repository-aware context plus builder tools, with proposals guarding ontology changes.",
+        "zh": "具备仓库感知的上下文和构建者工具，Ontology 修改由 proposal 把关。"
+      }
+    },
+    {
+      "if": {
+        "en": "An external agent must read objects or run actions on production data for end users",
+        "zh": "外部智能体需要为终端用户读取对象或在生产数据上执行 Action"
+      },
+      "then": "ontology-mcp",
+      "why": {
+        "en": "Ontology MCP is built for consumers and writes only through approved actions.",
+        "zh": "Ontology MCP 为使用者而设计，只通过已批准的 Action 写入。"
+      }
+    },
+    {
+      "if": {
+        "en": "Help navigating and learning the platform inside Foundry",
+        "zh": "在 Foundry 内获得导航和学习平台的帮助"
+      },
+      "then": "aip-assist",
+      "why": {
+        "en": "AIP Assist answers platform questions in the product, with no IDE setup.",
+        "zh": "AIP Assist 在产品内回答平台问题，无需配置 IDE。"
+      }
+    },
+    {
+      "if": {
+        "en": "An AI agent that should live inside Foundry for business users",
+        "zh": "需要部署在 Foundry 内、面向业务用户的 AI 智能体"
+      },
+      "then": "agent-studio",
+      "why": {
+        "en": "Agents built in-platform keep models and data inside AIP governance.",
+        "zh": "在平台内构建的智能体让模型和数据都处于 AIP 治理之下。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Palantir MCP is enabled in Control Panel only for named developer groups.",
+      "zh": "Palantir MCP 只在 Control Panel 中为指定的开发者组启用。"
+    },
+    {
+      "en": "The security and data flow guidance has been reviewed, and only approved models and IDEs are used.",
+      "zh": "已审阅安全与数据流说明，只使用获批的模型和 IDE。"
+    },
+    {
+      "en": "Tokens are kept in environment variables or the Foundry Git token is used; no token is committed to a repository.",
+      "zh": "令牌保存在环境变量中，或使用 Foundry Git 令牌；任何令牌都不提交到仓库。"
+    },
+    {
+      "en": "Every ontology change goes through a proposal with human approval before merge.",
+      "zh": "每一项 Ontology 修改在合并前都要经过 proposal 并获得人工批准。"
+    },
+    {
+      "en": "Agent-written code passes preview and tests and is reviewed like a colleague's pull request.",
+      "zh": "智能体编写的代码要通过预览和测试，并像同事的 pull request 一样经过审阅。"
+    },
+    {
+      "en": "Notional datasets created by the agent are clearly named and never mistaken for real data.",
+      "zh": "智能体创建的模拟数据集命名清晰，绝不会被误当作真实数据。"
+    }
   ]
 }

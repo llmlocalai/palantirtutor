@@ -5,10 +5,14 @@
   "category": "delivery",
   "status": "ga",
   "level": 3,
-  "audience": ["app-builder", "data-engineer", "admin"],
+  "audience": [
+    "app-builder",
+    "data-engineer",
+    "admin"
+  ],
   "tagline": {
-    "en": "Package any combination of Foundry resources (pipelines, ontology, models, apps) as a versioned product, then release it through channels to a fleet of installations such as dev, test and prod.",
-    "zh": "把任意组合的 Foundry 资源（管道、本体、模型、应用）打包成带版本的产品，再通过发布渠道交付给一批安装实例，例如开发、测试和生产环境。"
+    "en": "Package a working Foundry workflow (pipelines, ontology, models, apps) as a versioned product so you can install it again and again: in test and production, or once per plant, subsidiary or customer.",
+    "zh": "把一个可用的 Foundry 工作流（管道、本体、模型、应用）打包成带版本的产品，这样就能反复安装它：装到测试和生产环境，或者为每个工厂、子公司、客户各装一份。"
   },
   "analogy": {
     "en": "Foundry DevOps is like a franchise kitchen's recipe book plus a delivery schedule. Headquarters writes the recipe once (the product: which pipelines, objects and apps go in), numbers each revision (versions), and decides which restaurants get the new menu first (release channels). Each restaurant (installation) uses its own local ingredients (input data) and accepts updates during quiet hours (maintenance windows). The analogy stops working because restaurants can be very different environments, with separate security policies and integrations, not just copies.",
@@ -19,32 +23,83 @@
     "zh": "**Foundry DevOps** 让你快速开发和部署在 Foundry 中构建的**数据驱动工作流包**，可以利用你的本体、AI 模型、管道、数据连接或完整的用例。\n\n主要功能：\n\n- 把任意组合的 Foundry 资源**灵活打包**成一个**产品**。\n- **自动化的版本与依赖管理**，让模块化组件在产品规模扩大时保持同步。\n- 用**发布渠道**给新版本打标签，确保它们只到达符合条件的安装实例。\n- 管理一批（**fleet**）**安装实例**。\n\n文档列出的适用场景：**产品分发**（通过 Marketplace 发布给组织内或更广泛 Foundry 社区的其他安装者）、**构建生态**（为每个客户、子公司或部门各安装一次，使用各自的输入数据）、**发布管理**（为每个环境创建安装实例，配置维护窗口和发布渠道），以及从已安装的起点**快速启动新用例**。\n\nDevOps 是生产方；**Marketplace** 是发现和安装产品的店面。使用者是解决方案构建者、平台团队以及负责多环境交付的管理员。"
   },
   "how": {
-    "en": "Key concepts: **product** (a package definition), **version**, **inputs** (things each installation must supply, such as its own data), **installation**, **release channel**, **maintenance window**, and **environment separation** via **spaces**.\n\n1. **Build** the workflow in a development space: pipelines, object types, actions, Workshop apps, models.\n2. **Create a product** in DevOps and add the resources. Dependencies are detected and versioned automatically, and anything environment-specific becomes an input.\n3. **Publish a version** and tag it with a **release channel** (for example one used only by test installations).\n4. **Install** the product into other spaces, typically **Development → Test → Production**, each mapping inputs to its own data, integrations and security policies.\n5. **Upgrade**: installations can accept new versions automatically in their maintenance windows, filtered by channel; you can also roll back to a previous release.\n6. **Manage the fleet** of installations from DevOps, and export or import products where needed.\n\nThe docs contrast this with **Global Branching**: branches are short-lived and ideal for rapid iteration and hotfixes within one environment, while DevOps and Marketplace support long-lived environments, different integrations and security policies per environment, release channels and rollback. Pro-code teams using a SuperRepo (beta) can ship Marketplace products from their own CI via the Foundry CLI.",
-    "zh": "核心概念：**产品**（一个打包定义）、**版本**、**输入**（每个安装实例必须提供的东西，例如它自己的数据）、**安装实例**、**发布渠道**、**维护窗口**，以及通过 **space** 实现的**环境隔离**。\n\n1. 在开发 space 中**构建**工作流：管道、对象类型、Action、Workshop 应用、模型。\n2. 在 DevOps 中**创建产品**并添加资源。依赖关系会被自动识别并纳入版本管理，凡是与环境相关的内容都成为输入。\n3. **发布版本**，并给它打上**发布渠道**标签（例如只供测试安装实例使用的渠道）。\n4. 把产品**安装**到其他 space，通常是**开发 → 测试 → 生产**，每个安装实例把输入映射到自己的数据、集成和安全策略。\n5. **升级**：安装实例可以在维护窗口内按渠道自动接受新版本；也可以回滚到之前的版本。\n6. 在 DevOps 中**管理整批**安装实例，必要时导出或导入产品。\n\n文档将其与 **Global Branching** 作了对比：分支是短期的，适合在单一环境中快速迭代和发布热修复；而 DevOps 和 Marketplace 支持长期存在的环境、各环境不同的集成和安全策略、发布渠道以及回滚。使用 SuperRepo（beta）的专业代码团队可以通过 Foundry CLI 从自己的 CI 发布 Marketplace 产品。"
+    "en": "Under the hood, DevOps turns a pile of resources into a **dependency graph with holes in it**.\n\n- **Outputs** are the resources Marketplace will recreate on install. You add the furthest-downstream resource (say, a Workshop app) and DevOps walks its dependencies for you.\n- **Inputs** are the holes: every dependency you did not package becomes something the installer must supply, such as their own dataset, a group or a parameter. *Move to output* fills a hole with your own copy; leaving it open lets each installation plug in its own data. Parameters and groups always stay inputs.\n- **Stores** hold products and borrow their permissions from a project: edit access lets you publish, view access lets you install.\n- **Versions** are immutable snapshots, published with a changelog; **release channels** tag which installations may receive a version, and **maintenance windows** decide when automatic upgrades happen.\n- **Linked products** let one product's outputs satisfy another's inputs. DevOps detects links from shared source resources (same store, linked stores or existing installations) or you map them by hand, and a draft group packages several products in dependency order.\n- **Installation mode** sets defaults: *Production* (central management, project locking offered, auto-upgrade off by default), *Singleton* (one per space and ontology) or *Bootstrap* (a starting point the installer will customise).\n\nA product can hold at most 15,000 inputs and outputs counted after expansion (dataset columns and object properties count), with a warning from 75%. Environment separation itself comes from **spaces**: DevOps does not create environments, it ships into them.",
+    "zh": "从内部看，DevOps 把一堆资源变成一张**带「缺口」的依赖图**。\n\n- **输出（Outputs）**是安装时 Marketplace 要重新创建的资源。你只需添加最下游的资源（比如一个 Workshop 应用），DevOps 会替你顺着依赖往上找。\n- **输入（Inputs）**就是缺口：凡是没打包进来的依赖，都会变成安装者必须提供的东西，例如他们自己的数据集、用户组或参数。*Move to output* 用你自己的副本填上缺口；保留缺口，则让每个安装实例接入自己的数据。参数和用户组永远只能是输入。\n- **商店（Store）**存放产品，并沿用某个项目的权限：有编辑权限就能发布，有查看权限就能安装。\n- **版本**是不可变的快照，发布时附带变更日志；**发布渠道**标明哪些安装实例可以接收某个版本，**维护窗口**决定自动升级何时发生。\n- **关联产品（Linked products）**让一个产品的输出满足另一个产品的输入。DevOps 会根据共享的源资源（同一商店、已关联的商店或已有安装实例）自动识别关联，也可以手动映射；一个草稿组（draft group）会按依赖顺序同时打包多个产品。\n- **安装模式**决定默认设置：*Production*（集中管理、可锁定项目、默认关闭自动升级）、*Singleton*（每个 space 和本体只能装一份）或 *Bootstrap*（作为安装者自行定制的起点）。\n\n一个产品最多容纳 15,000 个输入和输出，按展开后计算（数据集的列和对象的属性都算在内），达到 75% 时会给出警告。环境隔离本身来自 **space**：DevOps 不创建环境，它负责把产品送进这些环境。"
   },
   "features": [
-    { "en": "Package any mix of pipelines, ontology, models, connections and apps as a product", "zh": "把管道、本体、模型、连接和应用的任意组合打包为产品" },
-    { "en": "Automated version and dependency management across modular products", "zh": "跨模块化产品的自动版本与依赖管理" },
-    { "en": "Release channels so versions reach only qualifying installations", "zh": "发布渠道确保版本只到达符合条件的安装实例" },
-    { "en": "Fleet management of many installations", "zh": "管理大量安装实例" },
-    { "en": "Maintenance windows and automatic upgrades for installations", "zh": "为安装实例提供维护窗口和自动升级" },
-    { "en": "Environment separation with environment-specific data, behaviour and integrations", "zh": "环境隔离，支持各环境特定的数据、行为和集成" },
-    { "en": "Rollback to a previous release", "zh": "回滚到之前的版本" }
+    {
+      "en": "Package any mix of pipelines, ontology, models, connections and apps as a product",
+      "zh": "把管道、本体、模型、连接和应用的任意组合打包为产品"
+    },
+    {
+      "en": "Automated version and dependency management across modular products",
+      "zh": "跨模块化产品的自动版本与依赖管理"
+    },
+    {
+      "en": "Release channels so versions reach only qualifying installations",
+      "zh": "发布渠道确保版本只到达符合条件的安装实例"
+    },
+    {
+      "en": "Fleet management of many installations",
+      "zh": "管理大量安装实例"
+    },
+    {
+      "en": "Maintenance windows and automatic upgrades for installations",
+      "zh": "为安装实例提供维护窗口和自动升级"
+    },
+    {
+      "en": "Environment separation with environment-specific data, behaviour and integrations",
+      "zh": "环境隔离，支持各环境特定的数据、行为和集成"
+    },
+    {
+      "en": "Rollback to a previous release",
+      "zh": "回滚到之前的版本"
+    }
   ],
   "useWhen": {
-    "en": "Use DevOps when the same workflow must run in several places: dev/test/prod environments, many subsidiaries or customers each with their own data, or when you want to publish a reusable product to Marketplace with controlled versioning.",
-    "zh": "当同一个工作流需要在多处运行时使用 DevOps：开发/测试/生产环境、多个各有自己数据的子公司或客户，或者你希望以受控版本把可复用产品发布到 Marketplace。"
+    "en": "Use DevOps when one workflow has to live in more than one place: separate development, test and production spaces with different data and integrations; one installation per plant, subsidiary or customer; or a reusable product you want to publish in Marketplace with controlled versions, channels and rollback.",
+    "zh": "当一个工作流需要存在于不止一个地方时，就用 DevOps：开发、测试、生产各自独立的 space，接入不同的数据和集成；每个工厂、子公司或客户各一份安装实例；或者一个可复用的产品，你希望在 Marketplace 中以受控的版本、渠道和回滚方式发布。"
   },
   "notWhen": {
     "en": "For quick, short-lived changes and hotfixes inside a single environment, global-branching is lighter and cheaper. To simply install someone else's product, you only need marketplace. Code-level version control of a single repository is handled by code-repositories. Platform-wide infrastructure upgrades are Apollo's job (see apollo), not Foundry DevOps.",
     "zh": "对于单一环境内快速、短期的改动和热修复，global-branching 更轻量、成本更低。如果只是安装别人的产品，只需要 marketplace。单个仓库的代码级版本控制由 code-repositories 负责。平台级的基础设施升级是 Apollo 的工作（参见 apollo），而不是 Foundry DevOps。"
   },
   "related": [
-    { "id": "marketplace", "why": { "en": "The storefront where DevOps products are discovered and installed.", "zh": "DevOps 产品被发现和安装的店面。" } },
-    { "id": "global-branching", "why": { "en": "The lighter alternative for change management within one environment.", "zh": "在单一环境内管理变更的更轻量替代方案。" } },
-    { "id": "projects-resources", "why": { "en": "Spaces and projects provide environment separation.", "zh": "space 和项目提供环境隔离。" } },
-    { "id": "developer-console", "why": { "en": "Developer Console apps can be packaged and installed via Marketplace.", "zh": "Developer Console 应用可以通过 Marketplace 打包和安装。" } },
-    { "id": "apollo", "why": { "en": "Palantir's platform-level continuous delivery, a different layer.", "zh": "Palantir 平台级的持续交付，属于不同层次。" } }
+    {
+      "id": "marketplace",
+      "why": {
+        "en": "The storefront where DevOps products are discovered and installed.",
+        "zh": "DevOps 产品被发现和安装的店面。"
+      }
+    },
+    {
+      "id": "global-branching",
+      "why": {
+        "en": "The lighter alternative for change management within one environment.",
+        "zh": "在单一环境内管理变更的更轻量替代方案。"
+      }
+    },
+    {
+      "id": "projects-resources",
+      "why": {
+        "en": "Spaces and projects provide environment separation.",
+        "zh": "space 和项目提供环境隔离。"
+      }
+    },
+    {
+      "id": "developer-console",
+      "why": {
+        "en": "Developer Console apps can be packaged and installed via Marketplace.",
+        "zh": "Developer Console 应用可以通过 Marketplace 打包和安装。"
+      }
+    },
+    {
+      "id": "apollo",
+      "why": {
+        "en": "Palantir's platform-level continuous delivery, a different layer.",
+        "zh": "Palantir 平台级的持续交付，属于不同层次。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,81 +112,573 @@
     }
   },
   "example": {
-    "title": { "en": "Evergreen Foods rolls out a waste tracker to six plants", "zh": "Evergreen Foods 向六家工厂推广损耗追踪器" },
+    "title": {
+      "en": "Evergreen Foods rolls out a waste tracker to six plants",
+      "zh": "Evergreen Foods 向六家工厂推广损耗追踪器"
+    },
     "story": {
-      "en": "**Evergreen Foods** built a food-waste tracker at one plant: a pipeline from the MES, a `Batch` object type, a `Log waste` action and a Workshop dashboard. Five more plants want it, each with its own MES connection.\n\nThe platform team packages everything as a DevOps product, turning the MES source into an input. They create Development, Test and Production spaces; testers validate v1.3 on a test channel with notional data, then production installations for all six plants pick it up automatically in their Sunday-night maintenance window. When v1.4 breaks a chart, they roll Production back to v1.3 within minutes while developers fix the bug.",
-      "zh": "**Evergreen Foods** 在一家工厂构建了食品损耗追踪器：一条来自 MES 的管道、一个 `Batch` 对象类型、一个 `Log waste` Action 和一个 Workshop 看板。另外五家工厂也想要，每家都有自己的 MES 连接。\n\n平台团队把所有内容打包成一个 DevOps 产品，把 MES 数据源设为输入。他们建立了开发、测试和生产三个 space；测试人员在测试渠道上用模拟数据验证 v1.3，随后六家工厂的生产安装实例在周日晚间的维护窗口内自动升级。当 v1.4 导致一个图表出错时，他们在几分钟内把生产环境回滚到 v1.3，同时由开发者修复问题。"
+      "en": "**Evergreen Foods** built a food-waste tracker at one plant: a pipeline from the plant's MES, a `Batch` object type, a `Log waste` Action and a Workshop dashboard. Five more plants want it, each with its own MES connection.\n\nThe platform lead, Tomás, adds only the Workshop app as an output; DevOps pulls in the object type, Action and pipeline behind it and lists the MES dataset as an input, which he deliberately leaves open. He sets Production mode, writes a changelog and publishes v1.3. Testers install it in the Test space with notional data on a test channel; the six production installations, each mapped to its own MES, pick it up in their Sunday-night maintenance window. When v1.4 breaks a chart, Production rolls back to v1.3 while the fix is made.",
+      "zh": "**Evergreen Foods** 在一家工厂构建了食品损耗追踪器：一条来自工厂 MES 的管道、一个 `Batch` 对象类型、一个 `Log waste` Action 和一个 Workshop 看板。另外五家工厂也想要，每家都有自己的 MES 连接。\n\n平台负责人 Tomás 只把 Workshop 应用加为输出；DevOps 自动带出它背后的对象类型、Action 和管道，并把 MES 数据集列为输入，他有意让这个输入保持开放。他选择 Production 模式，写好变更日志，发布 v1.3。测试人员在测试渠道上把它安装到 Test space，用模拟数据验证；六个生产安装实例各自映射到本厂的 MES，在周日晚间的维护窗口内自动升级。当 v1.4 导致一个图表出错时，生产环境回滚到 v1.3，同时进行修复。"
     }
   },
   "pitfalls": [
-    { "en": "Using Global Branching as a full release process for long-lived environments. Branches are short-lived and do not cover all resource types; use DevOps when you need separate integrations, security policies, channels or rollback.", "zh": "把 Global Branching 当作长期环境的完整发布流程。分支是短期的，且不覆盖所有资源类型；需要独立集成、安全策略、发布渠道或回滚时，应使用 DevOps。" },
-    { "en": "Hard-wiring production data sources into the product. Make environment-specific data and integrations inputs so each installation maps its own.", "zh": "把生产数据源硬编码进产品。应把与环境相关的数据和集成设为输入，让每个安装实例自行映射。" },
-    { "en": "Letting every installation auto-upgrade on the same channel. Use separate release channels and maintenance windows so test sees changes before production.", "zh": "让所有安装实例在同一渠道上自动升级。应使用不同的发布渠道和维护窗口，让测试环境先于生产环境看到变更。" }
+    {
+      "en": "Using Global Branching as the whole release process for long-lived environments. Branches are short-lived and do not cover every resource type; use DevOps when you need separate integrations, security policies, channels or rollback.",
+      "zh": "把 Global Branching 当作长期环境的完整发布流程。分支是短期的，且不覆盖所有资源类型；需要独立集成、安全策略、发布渠道或回滚时，应使用 DevOps。"
+    },
+    {
+      "en": "Packaging the production data source as an output. Leave environment-specific datasets and connections as inputs so each installation maps its own.",
+      "zh": "把生产数据源作为输出打包进产品。与环境相关的数据集和连接应保留为输入，让每个安装实例自行映射。"
+    },
+    {
+      "en": "Adding every upstream resource by hand. Add the furthest-downstream resource first; DevOps finds the dependencies, and hand-picking creates duplicates and confusion.",
+      "zh": "手动添加每一个上游资源。应先添加最下游的资源，DevOps 会自动找出依赖；逐个手选只会造成重复和混乱。"
+    },
+    {
+      "en": "Ignoring the Product limits warning. A routine change such as adding columns can push the next version over 15,000 inputs and outputs; split into linked products early.",
+      "zh": "忽视 Product limits 警告。加几列这样的常规改动就可能让下一个版本超过 15,000 个输入和输出的上限；应尽早拆分成关联产品。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Releasing a product through environments", "zh": "通过多个环境发布产品" },
-    "caption": { "en": "Build once, package as a product, promote through Test to Production installations.", "zh": "构建一次，打包为产品，再经测试环境推进到生产安装实例。" },
+    "title": {
+      "en": "Releasing a product through environments",
+      "zh": "通过多个环境发布产品"
+    },
+    "caption": {
+      "en": "Build once, package as a product, promote through Test to Production installations.",
+      "zh": "构建一次，打包为产品，再经测试环境推进到生产安装实例。"
+    },
     "nodes": [
-      { "id": "dev", "label": { "en": "Development space", "zh": "开发 space" }, "x": 140, "y": 300, "kind": "data", "app": "projects-resources" },
-      { "id": "prod", "label": { "en": "DevOps product + version", "zh": "DevOps 产品与版本" }, "x": 380, "y": 300, "kind": "app", "app": "foundry-devops" },
-      { "id": "test", "label": { "en": "Test installation", "zh": "测试安装实例" }, "x": 640, "y": 160, "kind": "app" },
-      { "id": "gate", "label": { "en": "Validated?", "zh": "验证通过？" }, "x": 640, "y": 420, "kind": "decision" },
-      { "id": "live", "label": { "en": "Production installations", "zh": "生产安装实例" }, "x": 860, "y": 300, "kind": "app", "app": "marketplace" }
+      {
+        "id": "dev",
+        "label": {
+          "en": "Development space",
+          "zh": "开发 space"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "app": "projects-resources"
+      },
+      {
+        "id": "prod",
+        "label": {
+          "en": "DevOps product + version",
+          "zh": "DevOps 产品与版本"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "foundry-devops"
+      },
+      {
+        "id": "test",
+        "label": {
+          "en": "Test installation",
+          "zh": "测试安装实例"
+        },
+        "x": 640,
+        "y": 160,
+        "kind": "app"
+      },
+      {
+        "id": "gate",
+        "label": {
+          "en": "Validated?",
+          "zh": "验证通过？"
+        },
+        "x": 640,
+        "y": 420,
+        "kind": "decision"
+      },
+      {
+        "id": "live",
+        "label": {
+          "en": "Production installations",
+          "zh": "生产安装实例"
+        },
+        "x": 860,
+        "y": 300,
+        "kind": "app",
+        "app": "marketplace"
+      }
     ],
     "edges": [
-      { "from": "dev", "to": "prod", "label": { "en": "package", "zh": "打包" } },
-      { "from": "prod", "to": "test", "label": { "en": "test channel", "zh": "测试渠道" } },
-      { "from": "test", "to": "gate", "label": { "en": "UAT", "zh": "验收测试" } },
-      { "from": "gate", "to": "live", "label": { "en": "promote", "zh": "推进" } },
-      { "from": "gate", "to": "dev", "label": { "en": "fix", "zh": "修复" }, "dashed": true }
+      {
+        "from": "dev",
+        "to": "prod",
+        "label": {
+          "en": "package",
+          "zh": "打包"
+        }
+      },
+      {
+        "from": "prod",
+        "to": "test",
+        "label": {
+          "en": "test channel",
+          "zh": "测试渠道"
+        }
+      },
+      {
+        "from": "test",
+        "to": "gate",
+        "label": {
+          "en": "UAT",
+          "zh": "验收测试"
+        }
+      },
+      {
+        "from": "gate",
+        "to": "live",
+        "label": {
+          "en": "promote",
+          "zh": "推进"
+        }
+      },
+      {
+        "from": "gate",
+        "to": "dev",
+        "label": {
+          "en": "fix",
+          "zh": "修复"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["dev"], "text": { "en": "Build the workflow in a development space.", "zh": "在开发 space 中构建工作流。" } },
-      { "nodes": ["prod"], "text": { "en": "Package resources as a product and publish a version with dependencies tracked.", "zh": "把资源打包为产品，发布一个跟踪依赖关系的版本。" } },
-      { "nodes": ["test", "gate"], "text": { "en": "A test installation on its own channel validates the version.", "zh": "使用独立渠道的测试安装实例验证该版本。" } },
-      { "nodes": ["live"], "text": { "en": "Production installations upgrade in their maintenance windows; roll back if needed.", "zh": "生产安装实例在维护窗口内升级；必要时回滚。" } }
+      {
+        "nodes": [
+          "dev"
+        ],
+        "text": {
+          "en": "Build the workflow in a development space.",
+          "zh": "在开发 space 中构建工作流。"
+        }
+      },
+      {
+        "nodes": [
+          "prod"
+        ],
+        "text": {
+          "en": "Package resources as a product and publish a version with dependencies tracked.",
+          "zh": "把资源打包为产品，发布一个跟踪依赖关系的版本。"
+        }
+      },
+      {
+        "nodes": [
+          "test",
+          "gate"
+        ],
+        "text": {
+          "en": "A test installation on its own channel validates the version.",
+          "zh": "使用独立渠道的测试安装实例验证该版本。"
+        }
+      },
+      {
+        "nodes": [
+          "live"
+        ],
+        "text": {
+          "en": "Production installations upgrade in their maintenance windows; roll back if needed.",
+          "zh": "生产安装实例在维护窗口内升级；必要时回滚。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/devops-release-management/environment-separation-flowchart.png", "caption": { "en": "How packaged workflows move across development, test and production environments, the core idea behind Foundry DevOps.", "zh": "打包后的工作流如何在开发、测试和生产环境之间流转，这是 Foundry DevOps 的核心思想。" } },
-    { "src": "foundry/foundry-devops/store-overview.png", "caption": { "en": "The store overview page in DevOps, listing draft groups and products already published to Marketplace.", "zh": "DevOps 中的 store 概览页，列出草稿组和已发布到 Marketplace 的产品。" } },
-    { "src": "foundry/foundry-devops/creation-landing-page.png", "caption": { "en": "Starting a new product draft: set its title, installation mode and the resources to package.", "zh": "新建产品草稿：设置标题、安装模式以及要打包的资源。" } },
-    { "src": "foundry/foundry-devops/output-information-panel.png", "caption": { "en": "The Resources page separates a product's inputs from its outputs, with details for the selected resource.", "zh": "Resources 页面区分产品的输入与输出，并显示所选资源的详细信息。" } },
-    { "src": "foundry/foundry-devops/review-and-publish.png", "caption": { "en": "The Review and publish dialog sets version increments and changelogs and validates the product before release.", "zh": "Review and publish 对话框用于设置版本递增和变更日志，并在发布前校验产品。" } }
+    {
+      "src": "foundry/devops-release-management/environment-separation-flowchart.png",
+      "caption": {
+        "en": "Three workflows promoted through development, test and production spaces: the release path DevOps automates.",
+        "zh": "三个工作流依次经过开发、测试和生产 space：这正是 DevOps 自动化的发布路径。"
+      }
+    },
+    {
+      "src": "foundry/foundry-devops/store-overview.png",
+      "caption": {
+        "en": "A store overview in DevOps: draft groups on top, published products below.",
+        "zh": "DevOps 中的商店概览：上方是草稿组，下方是已发布的产品。"
+      }
+    },
+    {
+      "src": "foundry/foundry-devops/creation-landing-page.png",
+      "caption": {
+        "en": "A new product draft: title, installation mode, and the choice between adding resources and tracking a folder.",
+        "zh": "新的产品草稿：标题、安装模式，以及「添加资源」与「跟踪文件夹」两种方式的选择。"
+      }
+    },
+    {
+      "src": "foundry/foundry-devops/output-information-panel.png",
+      "caption": {
+        "en": "The Resources page: inputs and outputs side by side, with a Details panel for the selected resource.",
+        "zh": "Resources 页面：输入和输出并列，右侧 Details 面板显示所选资源的详情。"
+      }
+    },
+    {
+      "src": "foundry/foundry-devops/linked-products-graph.png",
+      "caption": {
+        "en": "A draft group Overview: a graph of linked products with versions, and a table of drafts with version increments and validation status.",
+        "zh": "草稿组的 Overview 页面：带版本号的关联产品图，以及列出版本递增和校验状态的草稿表。"
+      }
+    },
+    {
+      "src": "foundry/foundry-devops/review-and-publish.png",
+      "caption": {
+        "en": "The Review and publish dialog: version increments, changelog descriptions and validation before release.",
+        "zh": "Review and publish 对话框：发布前设置版本递增、填写变更日志并完成校验。"
+      }
+    }
   ],
   "cards": [
-    { "id": "foundry-devops-c1", "front": { "en": "What is a release channel in Foundry DevOps?", "zh": "Foundry DevOps 中的发布渠道是什么？" }, "back": { "en": "A tag on product versions so they only reach installations that qualify for that channel (for example test before production).", "zh": "给产品版本打的标签，让它们只到达符合该渠道条件的安装实例（例如先测试后生产）。" } },
-    { "id": "foundry-devops-c2", "front": { "en": "DevOps/Marketplace vs Global Branching for release management?", "zh": "在发布管理上，DevOps/Marketplace 与 Global Branching 有何区别？" }, "back": { "en": "DevOps: long-lived environments, per-environment integrations and security, channels, rollback. Global Branching: fast iteration and hotfixes within one environment, cheaper short-lived branches.", "zh": "DevOps：长期环境、各环境独立的集成与安全、发布渠道、回滚。Global Branching：在单一环境内快速迭代和热修复，分支短期且成本更低。" } }
+    {
+      "id": "foundry-devops-c1",
+      "front": {
+        "en": "What is a release channel in Foundry DevOps?",
+        "zh": "Foundry DevOps 中的发布渠道是什么？"
+      },
+      "back": {
+        "en": "A tag on product versions so they only reach installations that qualify for that channel (for example test before production).",
+        "zh": "给产品版本打的标签，让它们只到达符合该渠道条件的安装实例（例如先测试后生产）。"
+      }
+    },
+    {
+      "id": "foundry-devops-c2",
+      "front": {
+        "en": "DevOps/Marketplace vs Global Branching for release management?",
+        "zh": "在发布管理上，DevOps/Marketplace 与 Global Branching 有何区别？"
+      },
+      "back": {
+        "en": "DevOps: long-lived environments, per-environment integrations and security, channels, rollback. Global Branching: fast iteration and hotfixes within one environment, cheaper short-lived branches.",
+        "zh": "DevOps：长期环境、各环境独立的集成与安全、发布渠道、回滚。Global Branching：在单一环境内快速迭代和热修复，分支短期且成本更低。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A holding company wants the same compliance workflow in 12 subsidiaries, each using its own ERP data and receiving upgrades centrally. What fits?", "zh": "一家控股公司希望 12 家子公司使用同一套合规工作流，每家使用自己的 ERP 数据，并由总部统一推送升级。什么方案合适？" },
+      "q": {
+        "en": "A holding company wants the same compliance workflow in 12 subsidiaries, each using its own ERP data and receiving upgrades centrally. What fits?",
+        "zh": "一家控股公司希望 12 家子公司使用同一套合规工作流，每家使用自己的 ERP 数据，并由总部统一推送升级。什么方案合适？"
+      },
       "options": [
-        { "en": "Package it as a Foundry DevOps product with ERP inputs and install it per subsidiary", "zh": "把它打包成 Foundry DevOps 产品，以 ERP 为输入，为每家子公司安装" },
-        { "en": "Create 12 Global Branches and merge them monthly", "zh": "创建 12 个 Global Branch，每月合并" },
-        { "en": "Copy the Workshop app 12 times by hand", "zh": "手工把 Workshop 应用复制 12 份" },
-        { "en": "Share one Contour analysis with all subsidiaries", "zh": "与所有子公司共享一个 Contour 分析" }
+        {
+          "en": "Package it as a Foundry DevOps product with ERP inputs and install it per subsidiary",
+          "zh": "把它打包成 Foundry DevOps 产品，以 ERP 为输入，为每家子公司安装"
+        },
+        {
+          "en": "Create 12 Global Branches and merge them monthly",
+          "zh": "创建 12 个 Global Branch，每月合并"
+        },
+        {
+          "en": "Copy the Workshop app 12 times by hand",
+          "zh": "手工把 Workshop 应用复制 12 份"
+        },
+        {
+          "en": "Share one Contour analysis with all subsidiaries",
+          "zh": "与所有子公司共享一个 Contour 分析"
+        }
       ],
       "answer": 0,
-      "why": { "en": "\"Building ecosystems\" is a named DevOps use case: install per participant with their own input data and manage upgrades across the fleet. Branches are short-lived, manual copies drift, and Contour is analysis only.", "zh": "“构建生态”正是文档列出的 DevOps 用例：为每个参与方安装，使用各自的输入数据，并对整批实例统一管理升级。分支是短期的，手工复制会逐渐走样，Contour 只是分析工具。" }
+      "why": {
+        "en": "\"Building ecosystems\" is a named DevOps use case: install per participant with their own input data and manage upgrades across the fleet. Branches are short-lived, manual copies drift, and Contour is analysis only.",
+        "zh": "“构建生态”正是文档列出的 DevOps 用例：为每个参与方安装，使用各自的输入数据，并对整批实例统一管理升级。分支是短期的，手工复制会逐渐走样，Contour 只是分析工具。"
+      }
     },
     {
-      "q": { "en": "Which need points to Global Branching rather than DevOps and Marketplace?", "zh": "以下哪种需求更适合 Global Branching，而不是 DevOps 和 Marketplace？" },
+      "q": {
+        "en": "Which need points to Global Branching rather than DevOps and Marketplace?",
+        "zh": "以下哪种需求更适合 Global Branching，而不是 DevOps 和 Marketplace？"
+      },
       "options": [
-        { "en": "Different security policies in test and production", "zh": "测试和生产环境使用不同的安全策略" },
-        { "en": "Rolling back production to the previous release", "zh": "把生产环境回滚到上一个版本" },
-        { "en": "Quickly building and releasing a hotfix within one environment", "zh": "在单一环境内快速构建并发布热修复" },
-        { "en": "Connecting dev to development databases and prod to production databases", "zh": "开发环境连接开发数据库，生产环境连接生产数据库" }
+        {
+          "en": "Different security policies in test and production",
+          "zh": "测试和生产环境使用不同的安全策略"
+        },
+        {
+          "en": "Rolling back production to the previous release",
+          "zh": "把生产环境回滚到上一个版本"
+        },
+        {
+          "en": "Quickly building and releasing a hotfix within one environment",
+          "zh": "在单一环境内快速构建并发布热修复"
+        },
+        {
+          "en": "Connecting dev to development databases and prod to production databases",
+          "zh": "开发环境连接开发数据库，生产环境连接生产数据库"
+        }
       ],
       "answer": 2,
-      "why": { "en": "The docs list easy hotfixes and rapid iteration as Global Branching benefits. Per-environment security, rollback and per-environment integrations are listed benefits of DevOps and Marketplace.", "zh": "文档把便捷的热修复和快速迭代列为 Global Branching 的优势。各环境独立的安全策略、回滚以及各环境独立的集成则是 DevOps 和 Marketplace 的优势。" }
+      "why": {
+        "en": "The docs list easy hotfixes and rapid iteration as Global Branching benefits. Per-environment security, rollback and per-environment integrations are listed benefits of DevOps and Marketplace.",
+        "zh": "文档把便捷的热修复和快速迭代列为 Global Branching 的优势。各环境独立的安全策略、回滚以及各环境独立的集成则是 DevOps 和 Marketplace 的优势。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/foundry-devops/overview/",
   "sources": [
-    { "title": "Foundry DevOps overview", "url": "https://www.palantir.com/docs/foundry/foundry-devops/overview/" },
-    { "title": "Product delivery overview", "url": "https://www.palantir.com/docs/foundry/devops/overview/" },
-    { "title": "Release management overview", "url": "https://www.palantir.com/docs/foundry/devops-release-management/overview/" },
-    { "title": "SuperRepo overview", "url": "https://www.palantir.com/docs/foundry/superrepo/overview/" }
+    {
+      "title": "Foundry DevOps overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-devops/overview/"
+    },
+    {
+      "title": "Product delivery overview",
+      "url": "https://www.palantir.com/docs/foundry/devops/overview/"
+    },
+    {
+      "title": "Release management overview",
+      "url": "https://www.palantir.com/docs/foundry/devops-release-management/overview/"
+    },
+    {
+      "title": "SuperRepo overview",
+      "url": "https://www.palantir.com/docs/foundry/superrepo/overview/"
+    },
+    {
+      "title": "Create a product",
+      "url": "https://www.palantir.com/docs/foundry/foundry-devops/create-products/"
+    },
+    {
+      "title": "Linked products",
+      "url": "https://www.palantir.com/docs/foundry/foundry-devops/linked-products/"
+    },
+    {
+      "title": "Package multiple products",
+      "url": "https://www.palantir.com/docs/foundry/foundry-devops/package-multiple-products/"
+    }
+  ],
+  "layer": "ship",
+  "hook": {
+    "en": "DevOps = the shipping container for a workflow",
+    "zh": "DevOps = 装工作流的集装箱"
+  },
+  "remember": [
+    {
+      "en": "A product is a package of outputs plus the inputs each installer must fill in.",
+      "zh": "产品 = 打包好的输出 + 每个安装者必须填补的输入。"
+    },
+    {
+      "en": "Leave environment-specific data as inputs; that is what makes one product fit dev, test, prod and every plant.",
+      "zh": "把与环境相关的数据留作输入，正是这一点让同一个产品适配开发、测试、生产和每一家工厂。"
+    },
+    {
+      "en": "Versions travel through release channels and maintenance windows, and you can roll back.",
+      "zh": "版本通过发布渠道和维护窗口流转，而且可以回滚。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "The tracker works at one plant. Now five more want it, so a builder **rebuilds it by hand** five times: copying pipelines, recreating object types, re-pointing every Workshop widget. Each copy drifts. A bug fixed in plant 1 stays broken in plant 4. Testing means editing the live app and hoping. Nobody can say which version any plant is running, and rolling back means remembering what you changed.",
+      "zh": "追踪器在一家工厂跑通了。现在另外五家也想要，于是构建者**手工重建了五次**：复制管道、重建对象类型、把每个 Workshop widget 重新指向新数据。每一份副本都在悄悄走样。1 号厂修好的 bug，在 4 号厂依然存在。所谓测试，就是直接改线上应用然后祈祷。没人说得清每家工厂跑的是哪个版本，回滚只能靠记忆去还原改动。"
+    },
+    "after": {
+      "en": "The workflow is packaged **once** as a product. Each plant, and each of the dev, test and prod spaces, is an installation that maps the product's inputs to its own data. A fix is a new version with a changelog: test installations get it first on their channel, production picks it up in its maintenance window, and a bad release rolls back. Six plants, one source of truth.",
+      "zh": "工作流只被打包**一次**，成为一个产品。每家工厂，以及开发、测试、生产每个 space，都是一个安装实例，把产品的输入映射到自己的数据。一次修复就是一个带变更日志的新版本：测试安装实例先在自己的渠道上拿到它，生产环境在维护窗口内升级，出问题的版本可以回滚。六家工厂，只有一个事实来源。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Draw your environments before you package",
+        "zh": "打包之前先画出你的环境"
+      },
+      "body": {
+        "en": "Decide where the workflow must run. The diagram shown here is the typical setup: three spaces, **Development**, **Test** and **Production**, with each workflow promoted from left to right. Write down what differs per environment: notional versus real data, which source systems to connect to, who receives emails, who may approve. Every item on that list will become an input later.",
+        "zh": "先确定工作流要在哪里运行。图中是典型配置：三个 space，**Development**、**Test** 和 **Production**，每个工作流从左向右逐级晋升。把各环境之间的差异写下来：模拟数据还是真实数据、连接哪些源系统、邮件发给谁、谁可以审批。这份清单上的每一项，之后都会变成一个输入。"
+      },
+      "image": "foundry/devops-release-management/environment-separation-flowchart.png",
+      "tip": {
+        "en": "Spaces provide the separation; DevOps only moves products between them.",
+        "zh": "隔离由 space 提供；DevOps 只负责在它们之间搬运产品。"
+      }
+    },
+    {
+      "title": {
+        "en": "Pick a store and start a product",
+        "zh": "选择商店并新建产品"
+      },
+      "body": {
+        "en": "Open DevOps and choose a **store** with **Change Store**, or create one. A store is saved in a project and inherits its permissions: editors of that project can publish, viewers can install. The store overview shown here lists draft groups at the top and already published products below. Select **New product** for a single product, or **Create new group** to package several together.",
+        "zh": "打开 DevOps，用 **Change Store** 选择或新建一个**商店**。商店保存在某个项目中并继承其权限：该项目的编辑者可以发布，查看者可以安装。图中的商店概览页，上方是草稿组，下方是已发布的产品。选择 **New product** 新建单个产品，或选择 **Create new group** 同时打包多个产品。"
+      },
+      "image": "foundry/foundry-devops/store-overview.png"
+    },
+    {
+      "title": {
+        "en": "Name the draft and add outputs, downstream first",
+        "zh": "命名草稿并添加输出，从最下游开始"
+      },
+      "body": {
+        "en": "On the start page shown here, type a title in **Set product title...**, then either **add resources** by hand or **track a folder** so new versions pick up new resources automatically. Choose **Add output** and pick the furthest-downstream resource first: add the Workshop app, not the app plus its four object types. DevOps finds the dependencies. **Add from Data Lineage** and **Add from Workflow Lineage** help with large workflows.",
+        "zh": "在图中的起始页，在 **Set product title...** 中输入标题，然后选择手动**添加资源**，或**跟踪一个文件夹**，让新版本自动带上新增资源。点击 **Add output**，先选最下游的资源：只加 Workshop 应用，而不是应用再加它的四个对象类型，DevOps 会自己找到依赖。工作流较大时，可以用 **Add from Data Lineage** 和 **Add from Workflow Lineage** 批量添加。"
+      },
+      "image": "foundry/foundry-devops/creation-landing-page.png"
+    },
+    {
+      "title": {
+        "en": "Decide what is an input and what is an output",
+        "zh": "决定哪些是输入、哪些是输出"
+      },
+      "body": {
+        "en": "This is the key design decision. On the Resources page shown here, outputs and the inputs DevOps surfaced sit side by side, and the **Details** panel shows a resource's dependencies or dependents. Ask of each input: should installers bring their own (keep it an input) or should the product supply it (**Move to output**)? Production datasets and connections stay inputs; reference data and logic become outputs. Use **presets** to give installers a default.",
+        "zh": "这是最关键的设计决策。在图中的 Resources 页面，输出和 DevOps 自动识别出的输入并列显示，**Details** 面板展示资源的依赖或被依赖关系。对每个输入问一句：应该由安装者自带（保留为输入），还是由产品提供（**Move to output**）？生产数据集和连接保留为输入；参考数据和逻辑变成输出。可以用 **presets** 为安装者提供默认值。"
+      },
+      "image": "foundry/foundry-devops/output-information-panel.png",
+      "tip": {
+        "en": "If every input becomes an output, installers map nothing, but the product can no longer adapt to their data.",
+        "zh": "如果把所有输入都变成输出，安装者什么都不用映射，但产品也就无法适配他们的数据了。"
+      }
+    },
+    {
+      "title": {
+        "en": "Split big workflows into linked products",
+        "zh": "把大型工作流拆成关联产品"
+      },
+      "body": {
+        "en": "When a workflow grows, package layers separately: a pipeline product, an ontology product, an app product. DevOps links them when one's outputs are exactly another's inputs, so they install together and upgrade independently. The draft group Overview shown here draws the linked-product graph with versions, and the table below lists each draft's version increment, input and output changes, and validation status.",
+        "zh": "工作流变大后，应按层分别打包：管道产品、本体产品、应用产品。当一个产品的输出恰好是另一个产品的输入时，DevOps 会把它们关联起来，于是可以一起安装、各自升级。图中草稿组的 Overview 页面画出了带版本号的关联产品图，下方表格列出每个草稿的版本递增、输入输出变化和校验状态。"
+      },
+      "image": "foundry/foundry-devops/linked-products-graph.png"
+    },
+    {
+      "title": {
+        "en": "Set the mode, document it and publish",
+        "zh": "设置模式、编写说明并发布"
+      },
+      "body": {
+        "en": "In **Settings**, choose the installation mode (Production, Singleton or Bootstrap), whether to keep the folder structure, and whether the install job builds datasets. In **Documentation**, add a description and thumbnail for the storefront. Then select **Publish**: the review dialog shown here sets each version increment, takes a **Changelog description** and validates the product before it reaches the store.",
+        "zh": "在 **Settings** 中选择安装模式（Production、Singleton 或 Bootstrap）、是否保留文件夹结构，以及安装任务是否构建数据集。在 **Documentation** 中为商店页面添加描述和缩略图。然后点击 **Publish**：图中的审核对话框用于设置每个版本递增、填写 **Changelog description**，并在产品进入商店前完成校验。"
+      },
+      "image": "foundry/foundry-devops/review-and-publish.png"
+    },
+    {
+      "title": {
+        "en": "Install per environment and promote through channels",
+        "zh": "按环境安装，并通过渠道逐级晋升"
+      },
+      "body": {
+        "en": "Install the product from Marketplace once per space or participant, mapping inputs to that environment's data. Point test installations at a release channel that receives new versions first; give production a later channel and a quiet maintenance window, and decide whether it upgrades automatically. When something breaks, roll production back to the previous release instead of hot-editing installed resources.",
+        "zh": "在 Marketplace 中为每个 space 或每个参与方各安装一次，把输入映射到该环境的数据。让测试安装实例使用一个最先收到新版本的发布渠道；给生产环境分配较晚的渠道和一个安静的维护窗口，并决定是否自动升级。出问题时，把生产环境回滚到上一个版本，而不是直接热修改已安装的资源。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "pipeline-builder",
+        "ontology-manager",
+        "workshop",
+        "foundry-devops",
+        "marketplace"
+      ],
+      "label": {
+        "en": "Package a whole use case",
+        "zh": "打包完整用例"
+      },
+      "why": {
+        "en": "Pipelines, objects and apps are built first; DevOps packages them as one product and Marketplace installs it wherever it is needed.",
+        "zh": "先构建管道、对象和应用；DevOps 把它们打包成一个产品，Marketplace 再把它安装到任何需要的地方。"
+      }
+    },
+    {
+      "apps": [
+        "global-branching",
+        "foundry-devops",
+        "marketplace"
+      ],
+      "label": {
+        "en": "Branch, then release",
+        "zh": "先分支，再发布"
+      },
+      "why": {
+        "en": "Develop and review changes on a branch inside the dev space, then publish a new product version that test and production install in turn.",
+        "zh": "在开发 space 内用分支开发和评审改动，然后发布新的产品版本，由测试和生产环境依次安装。"
+      }
+    },
+    {
+      "apps": [
+        "foundry-devops",
+        "marketplace",
+        "monitoring-views"
+      ],
+      "label": {
+        "en": "Ship and watch",
+        "zh": "交付并监控"
+      },
+      "why": {
+        "en": "Every installation should come with monitoring, so a broken upgrade raises an alert before users notice.",
+        "zh": "每个安装实例都应配上监控，这样升级出问题时，在用户察觉之前就会触发告警。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "The same workflow must run in several long-lived environments or for several participants, each with its own data",
+        "zh": "同一个工作流要在多个长期环境中运行，或服务多个参与方，各自使用自己的数据"
+      },
+      "then": "foundry-devops",
+      "why": {
+        "en": "Inputs, versions, channels, maintenance windows and rollback are exactly what DevOps is for.",
+        "zh": "输入、版本、渠道、维护窗口和回滚，正是 DevOps 的用武之地。"
+      }
+    },
+    {
+      "if": {
+        "en": "A quick change or hotfix inside one environment",
+        "zh": "在单一环境内做快速修改或热修复"
+      },
+      "then": "global-branching",
+      "why": {
+        "en": "Branches are cheap, short-lived and merge back when done; no packaging needed.",
+        "zh": "分支成本低、生命周期短，完成后合并回去即可，无需打包。"
+      }
+    },
+    {
+      "if": {
+        "en": "You only need to install a product someone else already published",
+        "zh": "你只需要安装别人已经发布的产品"
+      },
+      "then": "marketplace",
+      "why": {
+        "en": "Marketplace is the consumer side: find, map inputs, install, upgrade.",
+        "zh": "Marketplace 是消费方：查找、映射输入、安装、升级。"
+      }
+    },
+    {
+      "if": {
+        "en": "Deploying and upgrading Palantir platform software itself across infrastructure",
+        "zh": "在基础设施上部署和升级 Palantir 平台软件本身"
+      },
+      "then": "apollo",
+      "why": {
+        "en": "Apollo is continuous delivery for software and infrastructure, one layer below Foundry products.",
+        "zh": "Apollo 是面向软件和基础设施的持续交付，位于 Foundry 产品之下一层。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Environment-specific datasets, connections and groups are inputs, never packaged outputs.",
+      "zh": "与环境相关的数据集、连接和用户组都是输入，绝不作为输出打包。"
+    },
+    {
+      "en": "Test installations sit on an earlier release channel than production, and production has a set maintenance window.",
+      "zh": "测试安装实例所在的发布渠道早于生产环境，生产环境设有固定的维护窗口。"
+    },
+    {
+      "en": "Production installations use Production mode with the project locked, so nobody edits installed resources by hand.",
+      "zh": "生产安装实例使用 Production 模式并锁定项目，没有人能手工修改已安装的资源。"
+    },
+    {
+      "en": "Every publish has a meaningful changelog, and the team has rehearsed rolling back to the previous version.",
+      "zh": "每次发布都有清晰的变更日志，团队演练过回滚到上一个版本。"
+    },
+    {
+      "en": "Edit access to the store project is limited to the release owners; viewers can install but not publish.",
+      "zh": "商店所在项目的编辑权限只给发布负责人；查看者可以安装但不能发布。"
+    },
+    {
+      "en": "The Product limits counter is watched, and large workflows are split into linked products before they hit the limit.",
+      "zh": "关注 Product limits 计数器，大型工作流在触及上限之前就拆分成关联产品。"
+    }
   ]
 }

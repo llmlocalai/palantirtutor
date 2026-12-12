@@ -5,10 +5,14 @@
   "category": "data",
   "status": "ga",
   "level": 2,
-  "audience": ["data-engineer", "admin", "analyst"],
+  "audience": [
+    "data-engineer",
+    "admin",
+    "analyst"
+  ],
   "tagline": {
-    "en": "Monitoring and alerting for pipelines: health checks catch late, failed, empty or malformed data and notify you before your users notice.",
-    "zh": "管道的监控与告警：health check 能发现延迟、失败、为空或格式错误的数据，并在用户察觉之前通知你。"
+    "en": "Monitoring and alerting for pipelines: attach health checks to datasets, schedules and tables so late, failed, empty or malformed data reaches your inbox before it reaches your users.",
+    "zh": "面向管道的监控与告警：为 dataset、schedule 和表挂上 health check，让延迟、失败、为空或格式错误的数据先进入你的收件箱，而不是先到达用户手里。"
   },
   "analogy": {
     "en": "Health checks are the smoke detectors, water-leak sensors and thermostats installed in specific rooms of a building, and the Data Health app is the front-desk panel that shows every alarm in one place. Monitoring views are the building-wide security system that automatically covers new rooms as they are added. The analogy has a limit: some of these detectors can do more than sound an alarm, because data expectations in code can stop a bad build from publishing at all.",
@@ -19,17 +23,38 @@
     "zh": "**Health check** 可以对 dataset 及其他资源类型上的常见问题进行监控和告警。你可以针对资源的 **状态、时间、大小、内容和结构** 中可能出现的问题配置检查；一旦发现问题，就会收到平台内通知和电子邮件。\n\n可以为以下资源创建检查：\n- **Dataset**（也可以在代码中以 Python transform 的 **data expectations** 形式创建）\n- **Schedule**\n- **Table**\n\n**Data Health** 应用提供全平台视图：按检查状态或名称筛选、排序 dataset，只显示你关注的 dataset，并添加新的检查。它还承载 **monitoring view（监控视图）**，通过基于范围的规则对 project、文件夹或单个资源进行规模化监控，覆盖更多类型，例如 object type、function、action、agent、automation、流式 dataset 和 schedule。\n\n大多数检查由管道维护者和数据工程师负责；管理员和分析师则通过查看检查结果，判断今天的数据是否可信。Health check 贯穿管道的每个阶段：同步进来的原始数据、中间 dataset，以及供给 Ontology 的最终输出。"
   },
   "how": {
-    "en": "Setting up monitoring usually goes like this:\n1. **Write down expectations** first, as the maintenance docs recommend: what data is delivered, when it should build, how often it should update, whether weekends count, and when it is critically out of date.\n2. **Add checks on a dataset** from its **Health** tab in Dataset Preview. Choose a check type: for example build status, time since last update, row count or size, content rules such as no nulls or allowed values, and schema rules.\n3. **Add checks in bulk** by selecting many datasets in Data Lineage, right-clicking and choosing **Add health check**.\n4. **Check schedules** by opening the schedule in Data Lineage and going to **Metrics > Health**.\n5. **Define data expectations in code** in Python transforms when a violation should fail the build rather than only alert.\n6. **Watch and triage** in the Data Health app, in Data Lineage colored by health status, or via notifications and email.\n7. **Scale up with monitoring views** when you want coverage that automatically includes new resources in a project or folder, or need to monitor resource types that health checks do not cover.\n\nThe docs also offer a page of **recommended health checks** as a starting set for maintained pipelines.",
-    "zh": "设置监控通常按以下步骤进行：\n1. 按照维护文档的建议，先 **写下期望**：交付哪些数据、应在何时构建、多久更新一次、周末是否计算在内，以及何时算严重过期。\n2. 在 Dataset Preview 中通过 dataset 的 **Health** 标签页 **添加检查**。选择检查类型，例如构建状态、距上次更新的时间、行数或大小、内容规则（如不得为空、取值必须在允许范围内）以及结构规则。\n3. **批量添加检查**：在 Data Lineage 中选中多个 dataset，右键选择 **Add health check**。\n4. **检查 schedule**：在 Data Lineage 中打开 schedule，进入 **Metrics > Health**。\n5. 如果违规时应让构建失败而不仅仅是告警，就在 Python transform 中 **用代码定义 data expectations**。\n6. 在 Data Health 应用中、在按健康状态着色的 Data Lineage 中，或通过通知和邮件来 **关注和分诊** 问题。\n7. 当你希望监控范围能自动纳入 project 或文件夹中新增的资源，或需要监控 health check 不覆盖的资源类型时，**用 monitoring view 扩大规模**。\n\n文档中还提供了一页 **推荐的 health check**，可作为维护中管道的起步配置。"
+    "en": "**What a check is.** A health check is a rule attached to one resource (a dataset, a schedule or a table) that evaluates its **status, time, size, content or schema** and records a result each time it runs. Failures produce in-platform notifications and emails to people watching the resource. The **Data Health** application aggregates results across the platform; the **Health** tab of each resource holds its own checks and their history.\n\n**The families of checks.**\n- **Job status** runs whenever the dataset is built and passes if that dataset built successfully, even if something downstream failed.\n- **Schedule status** and **schedule duration** run when the configured schedule runs and cover every job in it. The docs recommend a schedule status check on every schedule, and advise against also adding job status checks on datasets built by the same schedule.\n- **Freshness** comes in three flavours: *time since last updated* (time since the last committed transaction, even an empty one), *data freshness* (last transaction versus the newest value in a timestamp column) and *sync freshness* (last sync versus the newest value in a datetime column).\n- **Size, content and schema** checks catch the build that succeeded but delivered the wrong thing.\n\n**When checks run.** A time-based check set to run *automatically* evaluates when the dataset updates and again when the threshold passes, so a stalled pipeline fails the check even though no build happens. Alternatively a *manual schedule* evaluates at a fixed interval (minutes, hourly, daily, weekly or custom) regardless of builds.\n\n**Checks versus expectations versus monitoring views.** Most checks need a job to finish first, so they alert rather than block. **Data expectations**, written in a Python transform, run during the build and can abort it. **Monitoring views** apply scope-based rules to whole projects or folders and cover more resource types.",
+    "zh": "**检查是什么。** Health check 是挂在某个资源（dataset、schedule 或表）上的一条规则，用来评估它的**状态、时间、大小、内容或 schema**，每次运行都会记录结果。失败时，会向关注该资源的人发送平台内通知和邮件。**Data Health** 应用汇总整个平台的结果；每个资源的 **Health** 标签页则保存它自己的检查及其历史。\n\n**检查的几大类。**\n- **Job status**：每当该 dataset 被构建时运行，只要这个 dataset 构建成功就通过，即使下游有东西失败。\n- **Schedule status** 和 **schedule duration**：在所配置的 schedule 运行时触发，覆盖其中的每一个作业。文档建议为每个 schedule 都加上 schedule status 检查，并且不建议再为同一 schedule 构建的 dataset 另加 job status 检查。\n- **新鲜度**有三种：*time since last updated*（距最后一次提交事务的时间，空事务也算）、*data freshness*（最后一次事务与时间戳列最大值之间的差距）和 *sync freshness*（最近一次同步与日期时间列最大值之间的差距）。\n- **大小、内容和 schema** 检查专门抓那种“构建成功但交付了错误结果”的情况。\n\n**检查何时运行。** 设置为*自动*运行的基于时间的检查，会在 dataset 更新时评估一次，在超过阈值时再评估一次，因此即使管道停滞、没有任何构建，检查也会失败。另一种方式是*手动调度*，按固定间隔（分钟、每小时、每天、每周或自定义）评估，与构建无关。\n\n**检查、expectations 与 monitoring view 的区别。** 大多数检查需要作业先完成，所以它们负责告警而不是拦截。写在 Python transform 中的 **data expectations** 在构建过程中运行，可以中止构建。**Monitoring view** 则把基于范围的规则应用到整个 project 或文件夹，并覆盖更多资源类型。"
   },
   "features": [
-    { "en": "Checks on dataset status, time, size, content and schema", "zh": "针对 dataset 状态、时间、大小、内容和结构的检查" },
-    { "en": "Checks for datasets, schedules and tables, created from each resource's Health tab", "zh": "可为 dataset、schedule 和 table 创建检查，入口在各资源的 Health 标签页" },
-    { "en": "In-platform notifications and email alerts when a check fails", "zh": "检查失败时发送平台内通知和邮件告警" },
-    { "en": "Data expectations in Python transforms can block builds that violate rules", "zh": "Python transform 中的 data expectations 可阻止违反规则的构建" },
-    { "en": "Bulk-add one check to many datasets from Data Lineage", "zh": "可在 Data Lineage 中为多个 dataset 批量添加同一检查" },
-    { "en": "Platform-wide Data Health app with filtering, sorting and a watched-only view", "zh": "全平台的 Data Health 应用，支持筛选、排序和仅看已关注" },
-    { "en": "Monitoring views monitor many resource types at scale, including functions, actions and agents", "zh": "Monitoring view 可规模化监控多种资源类型，包括 function、action 和 agent" }
+    {
+      "en": "Checks on dataset status, time, size, content and schema",
+      "zh": "针对 dataset 状态、时间、大小、内容和结构的检查"
+    },
+    {
+      "en": "Checks for datasets, schedules and tables, created from each resource's Health tab",
+      "zh": "可为 dataset、schedule 和 table 创建检查，入口在各资源的 Health 标签页"
+    },
+    {
+      "en": "In-platform notifications and email alerts when a check fails",
+      "zh": "检查失败时发送平台内通知和邮件告警"
+    },
+    {
+      "en": "Data expectations in Python transforms can block builds that violate rules",
+      "zh": "Python transform 中的 data expectations 可阻止违反规则的构建"
+    },
+    {
+      "en": "Bulk-add one check to many datasets from Data Lineage",
+      "zh": "可在 Data Lineage 中为多个 dataset 批量添加同一检查"
+    },
+    {
+      "en": "Platform-wide Data Health app with filtering, sorting and a watched-only view",
+      "zh": "全平台的 Data Health 应用，支持筛选、排序和仅看已关注"
+    },
+    {
+      "en": "Monitoring views monitor many resource types at scale, including functions, actions and agents",
+      "zh": "Monitoring view 可规模化监控多种资源类型，包括 function、action 和 agent"
+    }
   ],
   "useWhen": {
     "en": "Add health checks to any pipeline that someone relies on: production datasets behind Ontology objects and apps, data with delivery deadlines, and inputs from external teams whose format may change without warning.",
@@ -40,11 +65,41 @@
     "zh": "如果要监控大量同类资源，或 health check 不支持的资源（object type、function、action、agent），请改用 monitoring-views。要弄清检查为何失败，转到 data-lineage 和 dataset-preview。如果需要的是成本和反模式方面的建议而非数据质量，使用 linter。"
   },
   "related": [
-    { "id": "monitoring-views", "why": { "en": "Scope-based monitoring at scale across projects and many resource types.", "zh": "跨 project 和多种资源类型的、基于范围的规模化监控。" } },
-    { "id": "dataset-preview", "why": { "en": "The Health tab of a dataset is where checks are added and reviewed.", "zh": "Dataset 的 Health 标签页是添加和查看检查的地方。" } },
-    { "id": "data-lineage", "why": { "en": "Color pipelines by health and bulk-add checks.", "zh": "按健康状况给管道着色，并批量添加检查。" } },
-    { "id": "transforms", "why": { "en": "Data expectations are defined in Python transform code.", "zh": "Data expectations 在 Python transform 代码中定义。" } },
-    { "id": "data-connection", "why": { "en": "Sync failures surface through the integrated health monitoring.", "zh": "同步失败会通过内置的健康监控呈现出来。" } }
+    {
+      "id": "monitoring-views",
+      "why": {
+        "en": "Scope-based monitoring at scale across projects and many resource types.",
+        "zh": "跨 project 和多种资源类型的、基于范围的规模化监控。"
+      }
+    },
+    {
+      "id": "dataset-preview",
+      "why": {
+        "en": "The Health tab of a dataset is where checks are added and reviewed.",
+        "zh": "Dataset 的 Health 标签页是添加和查看检查的地方。"
+      }
+    },
+    {
+      "id": "data-lineage",
+      "why": {
+        "en": "Color pipelines by health and bulk-add checks.",
+        "zh": "按健康状况给管道着色，并批量添加检查。"
+      }
+    },
+    {
+      "id": "transforms",
+      "why": {
+        "en": "Data expectations are defined in Python transform code.",
+        "zh": "Data expectations 在 Python transform 代码中定义。"
+      }
+    },
+    {
+      "id": "data-connection",
+      "why": {
+        "en": "Sync failures surface through the integrated health monitoring.",
+        "zh": "同步失败会通过内置的健康监控呈现出来。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,81 +112,563 @@
     }
   },
   "example": {
-    "title": { "en": "An airline stops stale crew data reaching dispatchers", "zh": "一家航空公司阻止过期的机组数据流向调度员" },
+    "title": {
+      "en": "An airline stops stale crew data reaching dispatchers",
+      "zh": "一家航空公司阻止过期的机组数据流向调度员"
+    },
     "story": {
       "en": "**Northstar Air** dispatchers rely on a crew-availability object type refreshed every 30 minutes. One morning a vendor feed stalls, and dispatchers plan around crew who had already called in sick. Afterwards the data team writes down expectations: crew data must be under 45 minutes old, never empty, and crew ID must never be null. They add a **time-since-update check** and a **row-count check** on the dataset's Health tab, a **data expectation** in the Python transform that fails the build on null crew IDs, and a **schedule check** in Data Lineage. Next time the feed stalls, the on-call engineer gets an email within minutes and dispatchers see a banner instead of stale data.",
       "zh": "**Northstar Air** 的调度员依赖一个每 30 分钟刷新一次的机组可用性 object type。一天早上，供应商数据源停滞，调度员按已经请病假的机组人员做了排班。事后，数据团队写下了期望：机组数据必须在 45 分钟以内、不能为空、机组 ID 不能为空值。他们在该 dataset 的 Health 标签页添加了 **距上次更新时间检查** 和 **行数检查**，在 Python transform 中加入一条遇到空机组 ID 就让构建失败的 **data expectation**，并在 Data Lineage 中添加了 **schedule 检查**。下一次数据源停滞时，值班工程师几分钟内就收到了邮件，调度员看到的是一条提示横幅，而不是过期数据。"
     }
   },
   "pitfalls": [
-    { "en": "Adding checks without agreed thresholds, causing alert fatigue. Fix: define delivery expectations first, then set thresholds that match them.", "zh": "没有约定阈值就添加检查，导致告警疲劳。解决办法：先定义交付期望，再设置与之匹配的阈值。" },
-    { "en": "Only checking that the build succeeded. Fix: a successful build can still deliver empty or wrong data; add size, content and freshness checks.", "zh": "只检查构建是否成功。解决办法：构建成功也可能交付空的或错误的数据；请添加大小、内容和新鲜度检查。" },
-    { "en": "Configuring checks one dataset at a time across a large project. Fix: bulk-add from Data Lineage or use monitoring views that scale with new resources.", "zh": "在大型项目中逐个 dataset 配置检查。解决办法：在 Data Lineage 中批量添加，或使用能随新资源自动扩展的 monitoring view。" }
+    {
+      "en": "Adding checks without agreed thresholds, causing alert fatigue. Fix: define delivery expectations first, then set thresholds that match them.",
+      "zh": "没有约定阈值就添加检查，导致告警疲劳。解决办法：先定义交付期望，再设置与之匹配的阈值。"
+    },
+    {
+      "en": "Only checking that the build succeeded. Fix: a successful build can still deliver empty or wrong data; add size, content and freshness checks.",
+      "zh": "只检查构建是否成功。解决办法：构建成功也可能交付空的或错误的数据；请添加大小、内容和新鲜度检查。"
+    },
+    {
+      "en": "Configuring checks one dataset at a time across a large project. Fix: bulk-add from Data Lineage or use monitoring views that scale with new resources.",
+      "zh": "在大型项目中逐个 dataset 配置检查。解决办法：在 Data Lineage 中批量添加，或使用能随新资源自动扩展的 monitoring view。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Health checks along a pipeline", "zh": "沿管道部署的 health check" },
-    "caption": { "en": "Checks watch each stage; failures notify the maintainer, who traces the cause.", "zh": "检查守护每个阶段；失败时通知维护者，由其追查原因。" },
+    "title": {
+      "en": "Health checks along a pipeline",
+      "zh": "沿管道部署的 health check"
+    },
+    "caption": {
+      "en": "Checks watch each stage; failures notify the maintainer, who traces the cause.",
+      "zh": "检查守护每个阶段；失败时通知维护者，由其追查原因。"
+    },
     "nodes": [
-      { "id": "raw", "label": { "en": "Raw synced dataset", "zh": "原始同步 dataset" }, "x": 120, "y": 240, "kind": "data", "app": "data-connection", "note": { "en": "Freshness and size checks catch stalled feeds.", "zh": "新鲜度和大小检查可发现停滞的数据源。" } },
-      { "id": "tx", "label": { "en": "Transform + expectations", "zh": "Transform 与数据期望" }, "x": 360, "y": 240, "kind": "app", "app": "transforms", "note": { "en": "Expectations can fail the build.", "zh": "数据期望可让构建失败。" } },
-      { "id": "out", "label": { "en": "Production dataset", "zh": "生产 dataset" }, "x": 600, "y": 240, "kind": "data", "app": "dataset-preview", "note": { "en": "Content and schema checks on the Health tab.", "zh": "Health 标签页中的内容与结构检查。" } },
-      { "id": "dh", "label": { "en": "Data Health app", "zh": "Data Health 应用" }, "x": 600, "y": 430, "kind": "app", "app": "data-health", "note": { "en": "Platform-wide status and monitoring views.", "zh": "全平台状态与 monitoring view。" } },
-      { "id": "eng", "label": { "en": "On-call maintainer", "zh": "值班维护者" }, "x": 840, "y": 430, "kind": "user", "note": { "en": "Gets notifications and emails.", "zh": "接收通知和邮件。" } }
+      {
+        "id": "raw",
+        "label": {
+          "en": "Raw synced dataset",
+          "zh": "原始同步 dataset"
+        },
+        "x": 120,
+        "y": 240,
+        "kind": "data",
+        "app": "data-connection",
+        "note": {
+          "en": "Freshness and size checks catch stalled feeds.",
+          "zh": "新鲜度和大小检查可发现停滞的数据源。"
+        }
+      },
+      {
+        "id": "tx",
+        "label": {
+          "en": "Transform + expectations",
+          "zh": "Transform 与数据期望"
+        },
+        "x": 360,
+        "y": 240,
+        "kind": "app",
+        "app": "transforms",
+        "note": {
+          "en": "Expectations can fail the build.",
+          "zh": "数据期望可让构建失败。"
+        }
+      },
+      {
+        "id": "out",
+        "label": {
+          "en": "Production dataset",
+          "zh": "生产 dataset"
+        },
+        "x": 600,
+        "y": 240,
+        "kind": "data",
+        "app": "dataset-preview",
+        "note": {
+          "en": "Content and schema checks on the Health tab.",
+          "zh": "Health 标签页中的内容与结构检查。"
+        }
+      },
+      {
+        "id": "dh",
+        "label": {
+          "en": "Data Health app",
+          "zh": "Data Health 应用"
+        },
+        "x": 600,
+        "y": 430,
+        "kind": "app",
+        "app": "data-health",
+        "note": {
+          "en": "Platform-wide status and monitoring views.",
+          "zh": "全平台状态与 monitoring view。"
+        }
+      },
+      {
+        "id": "eng",
+        "label": {
+          "en": "On-call maintainer",
+          "zh": "值班维护者"
+        },
+        "x": 840,
+        "y": 430,
+        "kind": "user",
+        "note": {
+          "en": "Gets notifications and emails.",
+          "zh": "接收通知和邮件。"
+        }
+      }
     ],
     "edges": [
-      { "from": "raw", "to": "tx" },
-      { "from": "tx", "to": "out" },
-      { "from": "raw", "to": "dh", "label": { "en": "check results", "zh": "检查结果" }, "dashed": true },
-      { "from": "out", "to": "dh", "dashed": true },
-      { "from": "dh", "to": "eng", "label": { "en": "alert", "zh": "告警" } }
+      {
+        "from": "raw",
+        "to": "tx"
+      },
+      {
+        "from": "tx",
+        "to": "out"
+      },
+      {
+        "from": "raw",
+        "to": "dh",
+        "label": {
+          "en": "check results",
+          "zh": "检查结果"
+        },
+        "dashed": true
+      },
+      {
+        "from": "out",
+        "to": "dh",
+        "dashed": true
+      },
+      {
+        "from": "dh",
+        "to": "eng",
+        "label": {
+          "en": "alert",
+          "zh": "告警"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["raw"], "text": { "en": "Watch inputs for freshness and size so stalled feeds are caught early.", "zh": "监控输入的新鲜度和大小，尽早发现停滞的数据源。" } },
-      { "nodes": ["tx"], "text": { "en": "Data expectations in code can stop bad data at build time.", "zh": "代码中的数据期望可在构建时拦下坏数据。" } },
-      { "nodes": ["out"], "text": { "en": "Content and schema checks protect what users and the Ontology consume.", "zh": "内容与结构检查保护用户和 Ontology 所使用的数据。" } },
-      { "nodes": ["dh", "eng"], "text": { "en": "Failures appear in Data Health and notify the maintainer.", "zh": "失败会出现在 Data Health 中，并通知维护者。" } }
+      {
+        "nodes": [
+          "raw"
+        ],
+        "text": {
+          "en": "Watch inputs for freshness and size so stalled feeds are caught early.",
+          "zh": "监控输入的新鲜度和大小，尽早发现停滞的数据源。"
+        }
+      },
+      {
+        "nodes": [
+          "tx"
+        ],
+        "text": {
+          "en": "Data expectations in code can stop bad data at build time.",
+          "zh": "代码中的数据期望可在构建时拦下坏数据。"
+        }
+      },
+      {
+        "nodes": [
+          "out"
+        ],
+        "text": {
+          "en": "Content and schema checks protect what users and the Ontology consume.",
+          "zh": "内容与结构检查保护用户和 Ontology 所使用的数据。"
+        }
+      },
+      {
+        "nodes": [
+          "dh",
+          "eng"
+        ],
+        "text": {
+          "en": "Failures appear in Data Health and notify the maintainer.",
+          "zh": "失败会出现在 Data Health 中，并通知维护者。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/health-checks/health-checks-overview.png", "caption": { "en": "Health checks on a dataset.", "zh": "某个 dataset 上的 health check。" } },
-    { "src": "foundry/health-checks/bulk-create-health-check.png", "caption": { "en": "Adding one health check to several datasets selected in Data Lineage.", "zh": "为在 Data Lineage 中选中的多个 dataset 添加同一个 health check。" } },
-    { "src": "foundry/health-checks/one-hour-check.png", "caption": { "en": "A freshness check rule: the check passes only if the dataset was updated within the last hour.", "zh": "数据新鲜度检查规则：只有数据集在过去一小时内更新过，检查才会通过。" } },
-    { "src": "foundry/health-checks/Manual-checks.png", "caption": { "en": "Choosing how often a health check runs: automatically after builds, on a fixed interval, or weekly.", "zh": "设置健康检查的运行频率：构建后自动运行、按固定间隔运行或每周运行。" } }
+    {
+      "src": "foundry/health-checks/health-checks-overview.png",
+      "caption": {
+        "en": "The Health tab of a dataset: each check with its status, report time, monitoring view and recent history.",
+        "zh": "dataset 的 Health 标签页：每个检查的状态、上报时间、所属 monitoring view 和近期历史。"
+      }
+    },
+    {
+      "src": "foundry/health-checks/one-hour-check.png",
+      "caption": {
+        "en": "A freshness rule: the check passes only if the dataset was updated within the last hour.",
+        "zh": "新鲜度规则：只有 dataset 在过去一小时内更新过，检查才会通过。"
+      }
+    },
+    {
+      "src": "foundry/health-checks/Manual-checks.png",
+      "caption": {
+        "en": "Choosing when a check refreshes: automatically, every fixed interval, weekly or on a custom schedule.",
+        "zh": "选择检查的刷新时机：自动、按固定间隔、每周或自定义调度。"
+      }
+    },
+    {
+      "src": "foundry/health-checks/bulk-create-health-check.png",
+      "caption": {
+        "en": "One health check configured for several datasets selected in Data Lineage.",
+        "zh": "为在 Data Lineage 中选中的多个 dataset 配置同一个 health check。"
+      }
+    }
   ],
   "cards": [
-    { "id": "data-health-c1", "front": { "en": "Five areas health checks can monitor on a dataset?", "zh": "Health check 可以监控 dataset 的哪五个方面？" }, "back": { "en": "Status, time, size, content and schema.", "zh": "状态、时间、大小、内容和结构。" } },
-    { "id": "data-health-c2", "front": { "en": "When should you use monitoring views instead of health checks?", "zh": "什么时候应该用 monitoring view 而不是 health check？" }, "back": { "en": "When monitoring many similar resources, wanting coverage that grows with new resources, or monitoring types checks do not cover.", "zh": "当需要监控大量同类资源、希望覆盖范围随新资源自动扩展，或要监控 health check 不支持的类型时。" } },
-    { "id": "data-health-c3", "front": { "en": "Health check vs data expectation?", "zh": "Health check 与 data expectation 有何区别？" }, "back": { "en": "A health check monitors and alerts on a resource; a data expectation is defined in transform code and can block a build that violates it.", "zh": "Health check 对资源进行监控和告警；data expectation 定义在 transform 代码中，可阻止违反规则的构建。" } }
+    {
+      "id": "data-health-c1",
+      "front": {
+        "en": "Five areas health checks can monitor on a dataset?",
+        "zh": "Health check 可以监控 dataset 的哪五个方面？"
+      },
+      "back": {
+        "en": "Status, time, size, content and schema.",
+        "zh": "状态、时间、大小、内容和结构。"
+      }
+    },
+    {
+      "id": "data-health-c2",
+      "front": {
+        "en": "When should you use monitoring views instead of health checks?",
+        "zh": "什么时候应该用 monitoring view 而不是 health check？"
+      },
+      "back": {
+        "en": "When monitoring many similar resources, wanting coverage that grows with new resources, or monitoring types checks do not cover.",
+        "zh": "当需要监控大量同类资源、希望覆盖范围随新资源自动扩展，或要监控 health check 不支持的类型时。"
+      }
+    },
+    {
+      "id": "data-health-c3",
+      "front": {
+        "en": "Health check vs data expectation?",
+        "zh": "Health check 与 data expectation 有何区别？"
+      },
+      "back": {
+        "en": "A health check monitors and alerts on a resource; a data expectation is defined in transform code and can block a build that violates it.",
+        "zh": "Health check 对资源进行监控和告警；data expectation 定义在 transform 代码中，可阻止违反规则的构建。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A team wants every new dataset added to a project to be monitored automatically, without configuring each one. What should they use?", "zh": "某团队希望项目中新增的每个 dataset 都能自动被监控，而无需逐一配置。应该用什么？" },
+      "q": {
+        "en": "A team wants every new dataset added to a project to be monitored automatically, without configuring each one. What should they use?",
+        "zh": "某团队希望项目中新增的每个 dataset 都能自动被监控，而无需逐一配置。应该用什么？"
+      },
       "options": [
-        { "en": "A monitoring view scoped to the project", "zh": "范围设为该项目的 monitoring view" },
-        { "en": "A health check on the first dataset only", "zh": "只在第一个 dataset 上设置 health check" },
-        { "en": "A Linter sweep schedule", "zh": "一个 Linter sweep schedule" },
-        { "en": "A Data Lineage snapshot", "zh": "一张 Data Lineage 快照" }
+        {
+          "en": "A monitoring view scoped to the project",
+          "zh": "范围设为该项目的 monitoring view"
+        },
+        {
+          "en": "A health check on the first dataset only",
+          "zh": "只在第一个 dataset 上设置 health check"
+        },
+        {
+          "en": "A Linter sweep schedule",
+          "zh": "一个 Linter sweep schedule"
+        },
+        {
+          "en": "A Data Lineage snapshot",
+          "zh": "一张 Data Lineage 快照"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Monitoring views use scope-based rules that cover resources in a project or folder as they are added. Single checks do not scale, Linter gives optimization advice, and snapshots only share a view.", "zh": "Monitoring view 使用基于范围的规则，资源加入 project 或文件夹后即被覆盖。单个检查无法扩展，Linter 提供的是优化建议，快照只是分享视图。" }
+      "why": {
+        "en": "Monitoring views use scope-based rules that cover resources in a project or folder as they are added. Single checks do not scale, Linter gives optimization advice, and snapshots only share a view.",
+        "zh": "Monitoring view 使用基于范围的规则，资源加入 project 或文件夹后即被覆盖。单个检查无法扩展，Linter 提供的是优化建议，快照只是分享视图。"
+      }
     },
     {
-      "q": { "en": "A pipeline must never publish rows with a null customer ID, even for one build. What is the strongest control?", "zh": "某管道绝不能发布客户 ID 为空的行，哪怕一次构建也不行。最强的控制手段是什么？" },
+      "q": {
+        "en": "A pipeline must never publish rows with a null customer ID, even for one build. What is the strongest control?",
+        "zh": "某管道绝不能发布客户 ID 为空的行，哪怕一次构建也不行。最强的控制手段是什么？"
+      },
       "options": [
-        { "en": "An email alert from a weekly report", "zh": "每周报告发出的邮件提醒" },
-        { "en": "Coloring the dataset in Data Lineage", "zh": "在 Data Lineage 中给该 dataset 着色" },
-        { "en": "Checking the Columns panel in Dataset Preview each morning", "zh": "每天早上查看 Dataset Preview 的 Columns 面板" },
-        { "en": "A data expectation in the Python transform that fails the build", "zh": "在 Python transform 中设置让构建失败的 data expectation" }
+        {
+          "en": "An email alert from a weekly report",
+          "zh": "每周报告发出的邮件提醒"
+        },
+        {
+          "en": "Coloring the dataset in Data Lineage",
+          "zh": "在 Data Lineage 中给该 dataset 着色"
+        },
+        {
+          "en": "Checking the Columns panel in Dataset Preview each morning",
+          "zh": "每天早上查看 Dataset Preview 的 Columns 面板"
+        },
+        {
+          "en": "A data expectation in the Python transform that fails the build",
+          "zh": "在 Python transform 中设置让构建失败的 data expectation"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Data expectations defined in code can block a build that violates them, so bad rows never publish. The other options only detect problems after the fact.", "zh": "代码中定义的 data expectations 可以阻止违规的构建，坏数据就永远不会被发布。其他选项都只能事后发现问题。" }
+      "why": {
+        "en": "Data expectations defined in code can block a build that violates them, so bad rows never publish. The other options only detect problems after the fact.",
+        "zh": "代码中定义的 data expectations 可以阻止违规的构建，坏数据就永远不会被发布。其他选项都只能事后发现问题。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/health-checks/overview/",
   "sources": [
-    { "title": "Health checks overview", "url": "https://www.palantir.com/docs/foundry/health-checks/overview/" },
-    { "title": "Monitoring views", "url": "https://www.palantir.com/docs/foundry/monitoring-views/overview/" },
-    { "title": "Maintaining pipelines", "url": "https://www.palantir.com/docs/foundry/maintaining-pipelines/overview/" },
-    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+    {
+      "title": "Health checks overview",
+      "url": "https://www.palantir.com/docs/foundry/health-checks/overview/"
+    },
+    {
+      "title": "Monitoring views",
+      "url": "https://www.palantir.com/docs/foundry/monitoring-views/overview/"
+    },
+    {
+      "title": "Maintaining pipelines",
+      "url": "https://www.palantir.com/docs/foundry/maintaining-pipelines/overview/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    },
+    {
+      "title": "Types of checks",
+      "url": "https://www.palantir.com/docs/foundry/health-checks/check-types/"
+    },
+    {
+      "title": "Check schedules",
+      "url": "https://www.palantir.com/docs/foundry/health-checks/check-evaluation/"
+    }
+  ],
+  "layer": "transform",
+  "hook": {
+    "en": "Health checks = smoke detectors for your data",
+    "zh": "Health check = 数据的烟雾报警器"
+  },
+  "remember": [
+    {
+      "en": "A green build is not healthy data: check freshness, size, content and schema too.",
+      "zh": "构建成功不等于数据健康：还要检查新鲜度、大小、内容和 schema。"
+    },
+    {
+      "en": "Write expectations first (when, how often, how late is critical), then set thresholds to match.",
+      "zh": "先写下期望（何时交付、多久更新、多晚算严重），再设定与之匹配的阈值。"
+    },
+    {
+      "en": "Standard checks alert after a build; data expectations in code can stop the bad build itself.",
+      "zh": "标准检查在构建之后告警；写在代码里的 data expectations 能直接拦下有问题的构建。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A vendor feed stalls at 2 a.m. The nightly build still succeeds because it happily processes zero new rows, so every scheduler shows green. At 9 a.m. dispatchers plan the day on yesterday's data, and the first sign of trouble is an angry phone call. The data team then spends the morning working out how long the data has been stale and who consumed it in the meantime.",
+      "zh": "凌晨两点，供应商数据源停滞了。夜间构建依然成功，因为它“顺利”处理了零条新数据，于是所有调度器都显示绿色。早上九点，调度员用昨天的数据安排当天工作，第一个出问题的信号是一通愤怒的电话。数据团队随后要花一整个上午弄清数据已经过期多久、这期间又有谁用过它。"
+    },
+    "after": {
+      "en": "The dataset carries a time-since-last-updated check with a one-hour threshold and a row-count check. At 3 a.m. the freshness check fails on its own, without waiting for a build, and the on-call engineer gets an in-platform notification and an email. The Data Health app shows exactly which checks are red and since when, and Data Lineage colored by health status shows how far the problem reaches downstream.",
+      "zh": "这个 dataset 挂了一个阈值为一小时的“距上次更新时间”检查，以及一个行数检查。凌晨三点，新鲜度检查无需等待构建就自行失败，值班工程师收到平台内通知和邮件。Data Health 应用准确显示哪些检查变红、从何时开始，而按健康状态着色的 Data Lineage 则显示问题向下游波及了多远。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Write down what healthy means",
+        "zh": "先写下“健康”的定义"
+      },
+      "body": {
+        "en": "Before clicking anything, agree with the data's users on its expectations, as the pipeline maintenance guide recommends: what data is delivered, when it should be built, whether weekends count, how often it should update, and when it is critically out of date. Also agree who gets the alert. These answers become your thresholds. Checks added without them either fire constantly and get ignored, or stay silent until a user notices first.",
+        "zh": "在点任何按钮之前，按照管道维护指南的建议，先和数据使用者约定期望：交付哪些数据、应当在何时构建、周末是否运行、多久更新一次、过期多久算严重。同时约定告警发给谁。这些答案就是你的阈值。没有它们就添加的检查，要么不停地响、最终被忽略，要么一直沉默，直到用户先发现问题。"
+      },
+      "tip": {
+        "en": "Start with one schedule status check per schedule and one freshness check per output dataset; add more only when an incident teaches you to.",
+        "zh": "先为每个 schedule 加一个 schedule status 检查、为每个输出 dataset 加一个新鲜度检查；只有当事故教会你时再增加。"
+      }
+    },
+    {
+      "title": {
+        "en": "Open the Health tab and add checks",
+        "zh": "打开 Health 标签页并添加检查"
+      },
+      "body": {
+        "en": "Open the dataset in Dataset Preview and go to its **Health** tab. The screen shown here lists every check on the dataset with its status, the time it was reported, any monitoring view it belongs to and a row of dots for recent history; the right panel shows the selected check and a **Watch** control. Use **Add checks** to choose a type such as build status, freshness, row count, allowed column values or a column regex.",
+        "zh": "在 Dataset Preview 中打开该 dataset，进入它的 **Health** 标签页。图中的界面列出了这个 dataset 上的每一个检查：状态、上报时间、所属的 monitoring view，以及一排代表近期历史的圆点；右侧面板显示所选检查和 **Watch** 控件。点击 **Add checks**，选择检查类型，例如构建状态、新鲜度、行数、允许的列值或列正则。"
+      },
+      "image": "foundry/health-checks/health-checks-overview.png"
+    },
+    {
+      "title": {
+        "en": "Set the threshold that matches the promise",
+        "zh": "设置与承诺相符的阈值"
+      },
+      "body": {
+        "en": "Translate each expectation into a rule. The freshness rule shown here passes only while time since last updated is at most one hour. Run automatically, it evaluates when the dataset updates and again when the hour runs out, so a dataset that never updates still fails at minute 60. Pick the right freshness flavour: time since last updated for \"did anything commit\", data freshness or sync freshness for \"is the newest row actually recent\".",
+        "zh": "把每条期望翻译成一条规则。图中的新鲜度规则只有在“距上次更新时间”不超过一小时时才通过。设为自动运行时，它会在 dataset 更新时评估一次，在一小时到期时再评估一次，因此一个根本没有更新的 dataset 会在第 60 分钟准时失败。选对新鲜度类型：“有没有提交过”用 time since last updated；“最新的数据行是否真的新”用 data freshness 或 sync freshness。"
+      },
+      "image": "foundry/health-checks/one-hour-check.png"
+    },
+    {
+      "title": {
+        "en": "Choose when the check runs and who hears about it",
+        "zh": "选择检查何时运行、通知谁"
+      },
+      "body": {
+        "en": "In the schedule section shown here, a check can refresh **Automatically**, **Every** fixed interval (from five minutes to a day), **Weekly** at a chosen time and time zone, or **On a custom schedule**. Use a manual schedule when the data must be checked at a business moment, such as 07:00 before a shift starts, regardless of builds. The same form holds notes for whoever is paged and an option to open an issue automatically when the check fails.",
+        "zh": "在图中的调度设置里，检查可以 **Automatically**（自动）刷新、按 **Every** 固定间隔（从五分钟到一天）刷新、在指定时间和时区 **Weekly**（每周）刷新，或 **On a custom schedule**（自定义调度）。当数据必须在某个业务时刻接受检查时，例如交班前的 07:00，就使用手动调度，与构建无关。同一个表单里还能给被通知的人留备注，并可选择在检查失败时自动创建 issue。"
+      },
+      "image": "foundry/health-checks/Manual-checks.png"
+    },
+    {
+      "title": {
+        "en": "Cover the whole pipeline in bulk",
+        "zh": "批量覆盖整条管道"
+      },
+      "body": {
+        "en": "Adding checks one dataset at a time does not scale. In Data Lineage, select the datasets that matter with Ctrl or Cmd click, right-click and choose **Add health check**. The dialog shown here configures one check and applies it to every selected dataset. For schedules, open the schedule in Data Lineage and go to **Metrics > Health**. If you want coverage that automatically includes new resources, switch to monitoring views instead.",
+        "zh": "逐个 dataset 添加检查无法规模化。在 Data Lineage 中按住 Ctrl 或 Cmd 点击选中重要的 dataset，右键选择 **Add health check**。图中的对话框只需配置一个检查，就会应用到所有选中的 dataset。对于 schedule，在 Data Lineage 中打开它，进入 **Metrics > Health**。如果希望覆盖范围能自动纳入新资源，就改用 monitoring view。"
+      },
+      "image": "foundry/health-checks/bulk-create-health-check.png"
+    },
+    {
+      "title": {
+        "en": "Block bad data in code where it matters",
+        "zh": "在关键处用代码拦截坏数据"
+      },
+      "body": {
+        "en": "Some failures are too costly to merely report, such as null IDs flowing into an Ontology that drives operations. If the dataset is built in a Code Repository, define **data expectations** in the Python transform. They run during the build, can abort it on error so the bad version is never published, and their results are monitored through Data Health alongside your other checks.",
+        "zh": "有些失败代价太高，仅仅报告是不够的，例如空 ID 流入驱动运营的 Ontology。如果 dataset 是在 Code Repository 中构建的，就在 Python transform 中定义 **data expectations**。它们在构建过程中运行，出错时可以中止构建，让有问题的版本永远不会被发布；其结果与其他检查一起在 Data Health 中监控。"
+      }
+    },
+    {
+      "title": {
+        "en": "Watch, triage and tune",
+        "zh": "关注、分诊与调优"
+      },
+      "body": {
+        "en": "Open the **Data Health** application from the sidebar to see checks across all datasets, filter or sort by status or name, and show only the datasets you watch. During an incident, color Data Lineage by health status and turn on its Data Health tab to see every check on the graph. After each false alarm or missed problem, adjust the threshold or add the missing check, so the alerts stay worth reading.",
+        "zh": "从侧边栏打开 **Data Health** 应用，查看所有 dataset 的检查，按状态或名称筛选、排序，并只显示你关注的 dataset。发生事故时，把 Data Lineage 按健康状态着色，并打开它的 Data Health 标签页，查看图上每一个检查。每次误报或漏报之后，都调整阈值或补上缺失的检查，让告警始终值得一读。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "data-connection",
+        "transforms",
+        "data-health"
+      ],
+      "label": {
+        "en": "Guarded ingestion",
+        "zh": "受保护的摄取"
+      },
+      "why": {
+        "en": "Sync freshness watches what Data Connection brings in; data expectations in transforms block bad rows; checks alert on the outputs.",
+        "zh": "Sync freshness 监视 Data Connection 带进来的数据；transform 中的 data expectations 拦截坏数据；检查对输出进行告警。"
+      }
+    },
+    {
+      "apps": [
+        "data-lineage",
+        "data-health",
+        "dataset-preview"
+      ],
+      "label": {
+        "en": "Detect, scope, diagnose",
+        "zh": "发现、定范围、诊断"
+      },
+      "why": {
+        "en": "Bulk-add checks from the lineage graph, color it by health to see the blast radius, then open the failing dataset to inspect rows and history.",
+        "zh": "从血缘图批量添加检查，按健康状态着色查看影响范围，再打开失败的 dataset 查看数据和历史。"
+      }
+    },
+    {
+      "apps": [
+        "data-health",
+        "monitoring-views"
+      ],
+      "label": {
+        "en": "From individual checks to coverage at scale",
+        "zh": "从单个检查到规模化覆盖"
+      },
+      "why": {
+        "en": "Health checks guard specific datasets and schedules; monitoring views extend rules to whole projects and to object types, functions, actions and more.",
+        "zh": "Health check 守护特定的 dataset 和 schedule；monitoring view 把规则扩展到整个 project，以及 object type、function、action 等更多资源。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You need alerts when specific datasets, schedules or tables are late, failed, empty or malformed",
+        "zh": "需要在特定 dataset、schedule 或表延迟、失败、为空或格式错误时收到告警"
+      },
+      "then": "data-health",
+      "why": {
+        "en": "Health checks are configured per resource with precise thresholds and notify watchers.",
+        "zh": "Health check 按资源配置精确阈值，并通知关注者。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want monitoring that automatically covers new resources, or covers object types, functions, actions or agents",
+        "zh": "希望监控能自动覆盖新资源，或覆盖 object type、function、action、agent"
+      },
+      "then": "monitoring-views",
+      "why": {
+        "en": "Monitoring views apply scope-based rules to projects and folders and support more resource types.",
+        "zh": "Monitoring view 把基于范围的规则应用到 project 和文件夹，并支持更多资源类型。"
+      }
+    },
+    {
+      "if": {
+        "en": "A check failed and you need to find why and what it affects",
+        "zh": "某个检查失败了，需要找出原因和影响范围"
+      },
+      "then": "data-lineage",
+      "why": {
+        "en": "Lineage shows upstream causes and downstream impact, with health coloring and node details.",
+        "zh": "血缘图展示上游原因和下游影响，并提供健康着色和节点详情。"
+      }
+    },
+    {
+      "if": {
+        "en": "The data is fine but pipelines are wasteful or fragile",
+        "zh": "数据没问题，但管道浪费资源或不够稳定"
+      },
+      "then": "linter",
+      "why": {
+        "en": "Linter recommends cost and resilience fixes; it does not monitor data quality.",
+        "zh": "Linter 提供成本和稳定性方面的修复建议；它不监控数据质量。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every schedule has a schedule status check, without redundant job status checks on the same schedule.",
+      "zh": "每个 schedule 都有 schedule status 检查，且不在同一 schedule 上重复添加 job status 检查。"
+    },
+    {
+      "en": "Every user-facing output has a freshness check whose threshold matches the documented delivery expectation.",
+      "zh": "每个面向用户的输出都有新鲜度检查，其阈值与书面记录的交付期望一致。"
+    },
+    {
+      "en": "Size, content or schema checks cover the \"green build, wrong data\" cases on key datasets.",
+      "zh": "关键 dataset 上有大小、内容或 schema 检查，覆盖“构建成功但数据错误”的情况。"
+    },
+    {
+      "en": "Critical invariants such as non-null keys are data expectations that abort the build.",
+      "zh": "诸如主键非空这样的关键不变量以 data expectations 实现，违反时中止构建。"
+    },
+    {
+      "en": "A named team watches the checks, and each check has notes telling the on-call person what to do.",
+      "zh": "有明确的团队关注这些检查，每个检查都附有备注，告诉值班人员该怎么做。"
+    },
+    {
+      "en": "Alert noise is reviewed regularly: thresholds are tuned after false alarms and missed incidents.",
+      "zh": "定期审视告警噪声：在误报和漏报之后调整阈值。"
+    }
   ]
 }

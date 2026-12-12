@@ -5,10 +5,16 @@
   "category": "aip",
   "status": "ga",
   "level": 2,
-  "audience": ["data-engineer", "app-builder", "developer", "admin", "analyst"],
+  "audience": [
+    "data-engineer",
+    "app-builder",
+    "developer",
+    "admin",
+    "analyst"
+  ],
   "tagline": {
-    "en": "A conversational agent that operates Foundry for you: describe what you need and it builds pipelines, edits the Ontology, writes functions and audits permissions, proposing every change on a branch for your review.",
-    "zh": "一个替你操作 Foundry 的对话式智能体：描述你的需求，它就会搭建管道、编辑 Ontology、编写函数、审计权限，并把每项变更以分支的形式提交给你审核。"
+    "en": "An agent that builds in Foundry for you: describe the outcome and it writes pipelines, edits the Ontology, writes functions, builds apps and audits access, checking its own work and proposing every change on a branch for you to review.",
+    "zh": "一个替你在 Foundry 里动手构建的 agent：描述你想要的结果，它就会编写管道、修改 Ontology、编写函数、构建应用、审计访问权限，自行检查工作成果，并把每一处改动都放在分支上提交给你审阅。"
   },
   "analogy": {
     "en": "Palantir's forward deployed engineers sit with customers and build alongside them. AI FDE is that idea as an agent: like a skilled contractor you brief in plain words, who uses the same power tools you do (transforms, Pipeline Builder, Ontology editors), checks their own work with a level and a tape measure (previews, unit tests, CI checks), and leaves every change as a marked-up plan for you to approve (a branch proposal or pull request). The analogy stops at authority: the contractor carries only your keys, never more, and you decide what gets merged.",
@@ -19,18 +25,42 @@
     "zh": "**AI Forward Deployed Engineer（AI FDE，AI 前线部署工程师）** 是一个**通过对话指令操作 Foundry 的交互式智能体**。它把自然语言请求转化为以下领域的 Foundry 操作：\n- **数据集成：** Python 转换或 Pipeline Builder 管道。\n- **数据连接：** 数据源、出站策略（egress policy）及调试。\n- **Ontology 编辑：** 对象类型、链接和动作。\n- **函数编辑：** Logic、TypeScript 或 Python 函数，并用 AIP Evals 测试。\n- **探索：** 只读调查，包括 Workflow Lineage 图。\n- **治理：** 审计权限、访问控制、标记和数据保护。\n- **OSDK React：** 基于 Ontology SDK 构建 React 应用或自定义组件。\n- **平台问答。**\n\n它以安全和可控为设计核心。**所有操作都遵循用户已有的权限。** 你可以选择它使用的**模型**、**工具**和**数据**。它以**最少的上下文**启动（只有通用的 Foundry 知识，不含用户数据），以避免“上下文污染”；你可以通过拖入文件夹、数据集或文档来补充上下文。默认情况下它**使用分支**，把变更作为 **Global Branch 提案**或 **Code Repository 拉取请求**提交。\n\n前提条件：启用 AIP；建议启用 Global Branching 以支持 Ontology 编辑。它对 Anthropic、OpenAI、Google 和 xAI 的模型提供一流支持，并支持原生工具 API。"
   },
   "how": {
-    "en": "AI FDE follows a **closed loop**: act, observe the result, decide the next step.\n\n1. **Describe the goal**, for example 'Create an object type for Supplier from the cleaned suppliers dataset, link it to Purchase Order, and add an action to flag a supplier for review'.\n2. **Set its boundaries:** pick the model, enable only the tools needed in the **Tools** menu, and choose a mode suited to the task (for example read-only exploration before building).\n3. **Add context** by dragging in the relevant folder, datasets or documentation. Starting minimal keeps reasoning focused.\n4. **It plans and acts:** it analyses intent and context, determines the Foundry operations, and performs them with native tools such as creating object types, writing transforms or running builds.\n5. **It validates itself:** running transform previews, function previews, Pipeline Builder unit tests, or reviewing CI checks in Code Repositories, then fixing what fails.\n6. **You review:** every prompt and tool call is recorded in the **chat outline**, and changes arrive as a Global Branch proposal or pull request rather than landing on `main`.\n7. **Merge or refine:** approve, ask for adjustments, or discard.\n\nAI FDE is also the engine behind **AIP Evolve**, which coordinates fleets of AI FDE agents, and it can analyse failing AIP Evals test cases and suggest prompt improvements.",
-    "zh": "AI FDE 遵循**闭环**模式：执行操作、观察结果、决定下一步。\n\n1. **描述目标**，例如“基于清洗后的供应商数据集创建 Supplier 对象类型，把它链接到 Purchase Order，并添加一个把供应商标记为待审核的动作”。\n2. **设定边界**：选择模型，在 **Tools** 菜单中只启用所需的工具，并选择适合任务的模式（例如先做只读探索再动手构建）。\n3. **补充上下文**：拖入相关的文件夹、数据集或文档。从最少的上下文开始，可以让推理保持聚焦。\n4. **规划并执行**：它分析意图和上下文，确定需要的 Foundry 操作，并用原生工具执行，例如创建对象类型、编写转换或运行构建。\n5. **自我验证**：运行转换预览、函数预览、Pipeline Builder 单元测试，或检查 Code Repositories 中的 CI 结果，再修复失败的部分。\n6. **由你审核**：每条提示和每次工具调用都记录在**对话大纲**（chat outline）中，变更以 Global Branch 提案或拉取请求的形式提交，而不是直接进入 `main`。\n7. **合并或完善**：批准、要求调整，或者丢弃。\n\nAI FDE 也是 **AIP Evolve** 背后的引擎，后者会协调一批 AI FDE 智能体；它还能分析 AIP Evals 中失败的测试用例，并给出改进提示词的建议。"
+    "en": "**A closed loop.** AI FDE analyses your intent and context, picks Foundry operations, executes them with native tools, observes the result and decides the next step. It validates its own work with transform previews, function previews, Pipeline Builder unit tests and CI checks in Code Repositories.\n\n**Modes set the job, capabilities set the moves.** A **mode** (Transform data, Modify ontology, Write functions, Agents, Exploration, Governance, Application building, Machine learning, Data connection, Platform Q&A) loads the right documentation and tools, with options such as transform type, branching mode or function language. You can pick it or let the agent pick and even change it mid-task. **Capabilities** are granular: agent capabilities (change mode, request clarification, load documentation, manage context, plan, launch sub-agents, keep a todo list, load skills) and domain capabilities (Notepad, SQL worksheets, Contour, Workflow Lineage, execute actions, filesystem, permissions, Foundry Issues, edit skills).\n\n**Minimal context by default.** A session starts with general Foundry knowledge and no user data. You add context by dragging in folders, datasets or documentation, or by enabling search tools.\n\n**Your permissions, your approval.** Every operation runs with your access. By default AI FDE works on branches and proposes changes as a **Global Branch proposal** or a **pull request**. Tool calls need approval when they change the default branch, make an unbranched change (such as creating a repository) or have side effects (such as builds); approval rules can be relaxed for allowlisted branches and projects.\n\n**Skills carry team knowledge.** An AIP skill has a name, a description of when to use it, and Markdown instructions; AI FDE loads it when the description matches the task.",
+    "zh": "**闭环运作。** AI FDE 分析你的意图和上下文，选择 Foundry 操作，用原生工具执行，观察结果，再决定下一步。它通过 transform 预览、function 预览、Pipeline Builder 单元测试以及 Code Repositories 中的 CI 检查来验证自己的工作。\n\n**模式定任务，能力定动作。** **模式（mode）**（Transform data、Modify ontology、Write functions、Agents、Exploration、Governance、Application building、Machine learning、Data connection、Platform Q&A）会加载合适的文档和工具，并提供 transform 类型、分支模式、函数语言等选项。你可以自己选，也可以让 agent 选，它甚至能在任务中途切换模式。**能力（capability）**更细粒度：agent 能力（切换模式、请求澄清、加载文档、管理上下文、制定计划、启动子 agent、维护待办清单、加载 skill）和领域能力（Notepad、SQL worksheet、Contour、Workflow Lineage、执行 Action、文件系统操作、权限查看、Foundry Issues、编辑 skill）。\n\n**默认只有最少的上下文。** 会话开始时只具备通用的 Foundry 知识，不含任何用户数据。你可以通过拖入文件夹、数据集或文档，或启用搜索工具来添加上下文。\n\n**用你的权限，经你的批准。** 每个操作都以你的访问权限执行。默认情况下 AI FDE 在分支上工作，以 **Global Branch 提案**或**拉取请求（pull request）**的形式提出修改。当工具调用会修改默认分支、做出不在分支上的修改（例如创建代码仓库）或具有副作用（例如构建）时，需要你批准；对白名单中的分支和项目，可以放宽审批规则。\n\n**skill 承载团队知识。** 一个 AIP skill 包含名称、何时使用的描述以及 Markdown 格式的指令；当描述与任务匹配时，AI FDE 就会加载它。"
   },
   "features": [
-    { "en": "Natural-language operation of pipelines, data connections, Ontology, functions and OSDK React apps", "zh": "用自然语言操作管道、数据连接、Ontology、函数和 OSDK React 应用" },
-    { "en": "Respects the user's existing permissions for applications and data", "zh": "遵循用户在应用和数据上的现有权限" },
-    { "en": "You select the model, tools and data; starts with minimal context to avoid context pollution", "zh": "由你选择模型、工具和数据；以最少上下文启动，避免上下文污染" },
-    { "en": "Closed-loop self-validation with previews, unit tests and CI checks", "zh": "通过预览、单元测试和 CI 检查进行闭环自我验证" },
-    { "en": "Branching by default: Global Branch proposals or Code Repository pull requests", "zh": "默认使用分支：Global Branch 提案或 Code Repository 拉取请求" },
-    { "en": "Chat outline recording every prompt and tool used in the session", "zh": "对话大纲记录会话中的每条提示和使用的每个工具" },
-    { "en": "Governance mode for auditing permissions, markings and data protection", "zh": "治理模式可审计权限、标记和数据保护" },
-    { "en": "Integrated AIP Evals to create and run evaluation suites", "zh": "集成 AIP Evals，可创建和运行评估套件" }
+    {
+      "en": "Natural-language operation of pipelines, data connections, Ontology, functions and OSDK React apps",
+      "zh": "用自然语言操作管道、数据连接、Ontology、函数和 OSDK React 应用"
+    },
+    {
+      "en": "Respects the user's existing permissions for applications and data",
+      "zh": "遵循用户在应用和数据上的现有权限"
+    },
+    {
+      "en": "You select the model, tools and data; starts with minimal context to avoid context pollution",
+      "zh": "由你选择模型、工具和数据；以最少上下文启动，避免上下文污染"
+    },
+    {
+      "en": "Closed-loop self-validation with previews, unit tests and CI checks",
+      "zh": "通过预览、单元测试和 CI 检查进行闭环自我验证"
+    },
+    {
+      "en": "Branching by default: Global Branch proposals or Code Repository pull requests",
+      "zh": "默认使用分支：Global Branch 提案或 Code Repository 拉取请求"
+    },
+    {
+      "en": "Chat outline recording every prompt and tool used in the session",
+      "zh": "对话大纲记录会话中的每条提示和使用的每个工具"
+    },
+    {
+      "en": "Governance mode for auditing permissions, markings and data protection",
+      "zh": "治理模式可审计权限、标记和数据保护"
+    },
+    {
+      "en": "Integrated AIP Evals to create and run evaluation suites",
+      "zh": "集成 AIP Evals，可创建和运行评估套件"
+    }
   ],
   "useWhen": {
     "en": "Use AI FDE to accelerate building and maintaining Foundry: scaffolding a pipeline, creating object types and actions, writing or fixing a function, debugging a data connection, mapping an unfamiliar project with Workflow Lineage, or auditing who can see sensitive data, when you want reviewable proposals rather than finished, unreviewed changes.",
@@ -41,12 +71,48 @@
     "zh": "如果只想了解某个功能如何使用而不改动任何东西，AIP Assist（aip-assist）更轻量。若要分析业务数据并回答问题，请用 AIP Analyst（aip-analyst）。若要在多次尝试中系统地优化现有 AI 工作流的成本、延迟或评估分数，请用 AIP Evolve（aip-evolve），它会替你编排 AI FDE 智能体。如果你更喜欢使用自己 IDE 中的智能体，可以通过 Palantir MCP（palantir-mcp）接入。"
   },
   "related": [
-    { "id": "global-branching", "why": { "en": "AI FDE proposes Ontology and app changes on global branches for review.", "zh": "AI FDE 在全局分支上提出 Ontology 和应用变更供审核。" } },
-    { "id": "code-repositories", "why": { "en": "Code changes arrive as pull requests validated by CI checks.", "zh": "代码变更以拉取请求形式提交，并经 CI 检查验证。" } },
-    { "id": "pipeline-builder", "why": { "en": "AI FDE builds pipelines and runs Pipeline Builder unit tests.", "zh": "AI FDE 搭建管道并运行 Pipeline Builder 单元测试。" } },
-    { "id": "aip-evolve", "why": { "en": "Coordinates fleets of AI FDE agents to improve AI systems.", "zh": "协调一批 AI FDE 智能体来改进 AI 系统。" } },
-    { "id": "palantir-mcp", "why": { "en": "The route for external IDE agents to work with Foundry instead.", "zh": "外部 IDE 智能体与 Foundry 协作的另一条途径。" } },
-    { "id": "workflow-builder", "why": { "en": "AI FDE can create Workflow Lineage graphs to explain existing resources.", "zh": "AI FDE 可以创建 Workflow Lineage 图来解释现有资源。" } }
+    {
+      "id": "global-branching",
+      "why": {
+        "en": "AI FDE proposes Ontology and app changes on global branches for review.",
+        "zh": "AI FDE 在全局分支上提出 Ontology 和应用变更供审核。"
+      }
+    },
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "Code changes arrive as pull requests validated by CI checks.",
+        "zh": "代码变更以拉取请求形式提交，并经 CI 检查验证。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "AI FDE builds pipelines and runs Pipeline Builder unit tests.",
+        "zh": "AI FDE 搭建管道并运行 Pipeline Builder 单元测试。"
+      }
+    },
+    {
+      "id": "aip-evolve",
+      "why": {
+        "en": "Coordinates fleets of AI FDE agents to improve AI systems.",
+        "zh": "协调一批 AI FDE 智能体来改进 AI 系统。"
+      }
+    },
+    {
+      "id": "palantir-mcp",
+      "why": {
+        "en": "The route for external IDE agents to work with Foundry instead.",
+        "zh": "外部 IDE 智能体与 Foundry 协作的另一条途径。"
+      }
+    },
+    {
+      "id": "workflow-builder",
+      "why": {
+        "en": "AI FDE can create Workflow Lineage graphs to explain existing resources.",
+        "zh": "AI FDE 可以创建 Workflow Lineage 图来解释现有资源。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -59,7 +125,10 @@
     }
   },
   "example": {
-    "title": { "en": "Standing up a supplier risk workflow at Atlas Components", "zh": "Atlas Components 搭建供应商风险工作流" },
+    "title": {
+      "en": "Standing up a supplier risk workflow at Atlas Components",
+      "zh": "Atlas Components 搭建供应商风险工作流"
+    },
     "story": {
       "en": "Atlas Components, an electronics manufacturer, wanted a supplier risk view but its two-person data team was swamped. A data engineer opened AI FDE, enabled only the data integration and Ontology tools, and dragged in the project folder with the raw supplier and delivery datasets.\n\nShe asked it to clean the supplier data, build a late-delivery metric, create Supplier and Delivery object types with a link, and add a *Flag supplier for review* action. AI FDE wrote a Python transform, ran a preview, noticed a date-format error, fixed it, and checked CI. The Ontology changes arrived as a Global Branch proposal and the code as a pull request. She reviewed both, asked for one property rename, and merged in an afternoon what had been scoped as a two-week task.",
       "zh": "电子制造商 Atlas Components 想要一个供应商风险视图，但两人组成的数据团队早已忙不过来。一位数据工程师打开 AI FDE，只启用了数据集成和 Ontology 工具，并拖入了包含原始供应商和交货数据集的项目文件夹。\n\n她让 AI FDE 清洗供应商数据、构建延迟交货指标、创建带链接关系的 Supplier 和 Delivery 对象类型，并添加一个 *Flag supplier for review*（标记供应商待审核）动作。AI FDE 编写了一个 Python 转换，运行预览，发现一个日期格式错误并修复，然后检查了 CI。Ontology 变更以 Global Branch 提案的形式提交，代码则以拉取请求的形式提交。她审核了两者，要求修改一个属性名，并在一个下午内合并了原本预估需要两周的任务。"
@@ -70,75 +139,567 @@
     "zh": "AI FDE 把 AIP 的原则应用到平台本身的构建上：智能体只以用户的权限行事，只能看到被提供的上下文，展示每一次工具调用，并通过分支把变更交给人来决定。"
   },
   "pitfalls": [
-    { "en": "Enabling every tool for a narrow task. Limit tools and context to what the request needs; it improves focus and reduces risk.", "zh": "为一个范围很窄的任务启用所有工具。应把工具和上下文限制在请求所需的范围内，这样更聚焦、风险也更低。" },
-    { "en": "Treating proposals as already reviewed. AI FDE validates with previews and tests, but a person should still read the branch proposal or pull request before merging.", "zh": "把提案当作已经审核过。AI FDE 会用预览和测试进行验证，但在合并之前，仍应由人阅读分支提案或拉取请求。" },
-    { "en": "Running Ontology edits without Global Branching enabled. Palantir recommends enabling it so AI FDE's Ontology changes can be reviewed safely.", "zh": "在未启用 Global Branching 的情况下进行 Ontology 编辑。Palantir 建议启用它，以便安全地审核 AI FDE 的 Ontology 变更。" },
-    { "en": "Expecting it to do what you cannot. It respects your permissions; if you lack access to a dataset or application, so does AI FDE.", "zh": "期望它做到你自己做不到的事。它遵循你的权限；如果你无权访问某个数据集或应用，AI FDE 也一样。" }
+    {
+      "en": "Enabling every tool for a narrow task. Limit tools and context to what the request needs; it improves focus and reduces risk.",
+      "zh": "为一个范围很窄的任务启用所有工具。应把工具和上下文限制在请求所需的范围内，这样更聚焦、风险也更低。"
+    },
+    {
+      "en": "Treating proposals as already reviewed. AI FDE validates with previews and tests, but a person should still read the branch proposal or pull request before merging.",
+      "zh": "把提案当作已经审核过。AI FDE 会用预览和测试进行验证，但在合并之前，仍应由人阅读分支提案或拉取请求。"
+    },
+    {
+      "en": "Running Ontology edits without Global Branching enabled. Palantir recommends enabling it so AI FDE's Ontology changes can be reviewed safely.",
+      "zh": "在未启用 Global Branching 的情况下进行 Ontology 编辑。Palantir 建议启用它，以便安全地审核 AI FDE 的 Ontology 变更。"
+    },
+    {
+      "en": "Expecting it to do what you cannot. It respects your permissions; if you lack access to a dataset or application, so does AI FDE.",
+      "zh": "期望它做到你自己做不到的事。它遵循你的权限；如果你无权访问某个数据集或应用，AI FDE 也一样。"
+    }
   ],
   "diagram": {
-    "title": { "en": "AI FDE's closed loop", "zh": "AI FDE 的闭环" },
-    "caption": { "en": "AI FDE plans, acts with native tools, validates, and proposes changes on a branch for human review.", "zh": "AI FDE 进行规划、用原生工具执行、自我验证，并在分支上提出变更供人工审核。" },
+    "title": {
+      "en": "AI FDE's closed loop",
+      "zh": "AI FDE 的闭环"
+    },
+    "caption": {
+      "en": "AI FDE plans, acts with native tools, validates, and proposes changes on a branch for human review.",
+      "zh": "AI FDE 进行规划、用原生工具执行、自我验证，并在分支上提出变更供人工审核。"
+    },
     "nodes": [
-      { "id": "user", "label": { "en": "Builder's request + context", "zh": "构建者的请求 + 上下文" }, "x": 140, "y": 300, "kind": "user" },
-      { "id": "fde", "label": { "en": "AI FDE agent", "zh": "AI FDE 智能体" }, "x": 380, "y": 300, "kind": "ai", "app": "ai-fde" },
-      { "id": "tools", "label": { "en": "Native Foundry tools", "zh": "原生工具（转换、Ontology）" }, "x": 640, "y": 140, "kind": "app", "app": "pipeline-builder" },
-      { "id": "check", "label": { "en": "Previews, tests, CI checks", "zh": "预览、测试、CI 检查" }, "x": 640, "y": 300, "kind": "decision" },
-      { "id": "branch", "label": { "en": "Branch proposal / PR", "zh": "分支提案 / 拉取请求" }, "x": 640, "y": 460, "kind": "app", "app": "global-branching" },
-      { "id": "review", "label": { "en": "Human review and merge", "zh": "人工审核与合并" }, "x": 860, "y": 460, "kind": "user" }
+      {
+        "id": "user",
+        "label": {
+          "en": "Builder's request + context",
+          "zh": "构建者的请求 + 上下文"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "fde",
+        "label": {
+          "en": "AI FDE agent",
+          "zh": "AI FDE 智能体"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "ai",
+        "app": "ai-fde"
+      },
+      {
+        "id": "tools",
+        "label": {
+          "en": "Native Foundry tools",
+          "zh": "原生工具（转换、Ontology）"
+        },
+        "x": 640,
+        "y": 140,
+        "kind": "app",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "check",
+        "label": {
+          "en": "Previews, tests, CI checks",
+          "zh": "预览、测试、CI 检查"
+        },
+        "x": 640,
+        "y": 300,
+        "kind": "decision"
+      },
+      {
+        "id": "branch",
+        "label": {
+          "en": "Branch proposal / PR",
+          "zh": "分支提案 / 拉取请求"
+        },
+        "x": 640,
+        "y": 460,
+        "kind": "app",
+        "app": "global-branching"
+      },
+      {
+        "id": "review",
+        "label": {
+          "en": "Human review and merge",
+          "zh": "人工审核与合并"
+        },
+        "x": 860,
+        "y": 460,
+        "kind": "user"
+      }
     ],
     "edges": [
-      { "from": "user", "to": "fde", "label": { "en": "describe goal", "zh": "描述目标" } },
-      { "from": "fde", "to": "tools", "label": { "en": "act", "zh": "执行" } },
-      { "from": "tools", "to": "check", "label": { "en": "observe", "zh": "观察" } },
-      { "from": "check", "to": "fde", "label": { "en": "feedback", "zh": "反馈" }, "dashed": true },
-      { "from": "fde", "to": "branch", "label": { "en": "propose", "zh": "提出" } },
-      { "from": "branch", "to": "review" }
+      {
+        "from": "user",
+        "to": "fde",
+        "label": {
+          "en": "describe goal",
+          "zh": "描述目标"
+        }
+      },
+      {
+        "from": "fde",
+        "to": "tools",
+        "label": {
+          "en": "act",
+          "zh": "执行"
+        }
+      },
+      {
+        "from": "tools",
+        "to": "check",
+        "label": {
+          "en": "observe",
+          "zh": "观察"
+        }
+      },
+      {
+        "from": "check",
+        "to": "fde",
+        "label": {
+          "en": "feedback",
+          "zh": "反馈"
+        },
+        "dashed": true
+      },
+      {
+        "from": "fde",
+        "to": "branch",
+        "label": {
+          "en": "propose",
+          "zh": "提出"
+        }
+      },
+      {
+        "from": "branch",
+        "to": "review"
+      }
     ],
     "steps": [
-      { "nodes": ["user", "fde"], "text": { "en": "The builder describes the goal and adds only the context and tools needed.", "zh": "构建者描述目标，只添加所需的上下文和工具。" } },
-      { "nodes": ["tools"], "text": { "en": "AI FDE performs Foundry operations with native tools, under the user's permissions.", "zh": "AI FDE 在用户权限范围内，用原生工具执行 Foundry 操作。" } },
-      { "nodes": ["check"], "text": { "en": "It validates results with previews, unit tests and CI, and loops to fix failures.", "zh": "它用预览、单元测试和 CI 验证结果，并循环修复失败之处。" } },
-      { "nodes": ["branch", "review"], "text": { "en": "Changes arrive as a branch proposal or pull request for a person to review and merge.", "zh": "变更以分支提案或拉取请求的形式提交，由人审核并合并。" } }
+      {
+        "nodes": [
+          "user",
+          "fde"
+        ],
+        "text": {
+          "en": "The builder describes the goal and adds only the context and tools needed.",
+          "zh": "构建者描述目标，只添加所需的上下文和工具。"
+        }
+      },
+      {
+        "nodes": [
+          "tools"
+        ],
+        "text": {
+          "en": "AI FDE performs Foundry operations with native tools, under the user's permissions.",
+          "zh": "AI FDE 在用户权限范围内，用原生工具执行 Foundry 操作。"
+        }
+      },
+      {
+        "nodes": [
+          "check"
+        ],
+        "text": {
+          "en": "It validates results with previews, unit tests and CI, and loops to fix failures.",
+          "zh": "它用预览、单元测试和 CI 验证结果，并循环修复失败之处。"
+        }
+      },
+      {
+        "nodes": [
+          "branch",
+          "review"
+        ],
+        "text": {
+          "en": "Changes arrive as a branch proposal or pull request for a person to review and merge.",
+          "zh": "变更以分支提案或拉取请求的形式提交，由人审核并合并。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/ai-fde/ai-fde-overview-hero.png", "caption": { "en": "The AI FDE workspace: a chat-driven assistant that plans and carries out Foundry engineering tasks for you.", "zh": "AI FDE 工作区：一个以对话驱动的助手，可为你规划并执行 Foundry 工程任务。" } },
-    { "src": "foundry/ai-fde/ai-fde-mode-selector.png", "caption": { "en": "The Mode selector, where you pick a task mode such as Transform data and set options like branching.", "zh": "模式选择器：在此选择 Transform data 等任务模式，并设置分支等选项。" } },
-    { "src": "foundry/ai-fde/ai-fde-tools-menu.png", "caption": { "en": "The tools menu lists the tools AI FDE may call, with per-tool permissions such as Allow or Ask.", "zh": "工具菜单列出 AI FDE 可调用的工具，并可为每个工具设置“允许”或“询问”权限。" } },
-    { "src": "foundry/ai-fde/ai-fde-skill-set.png", "caption": { "en": "A personal skill set with a reusable skill enabled, so AI FDE follows your team's standard way of working.", "zh": "个人技能集中启用了一个可复用技能，让 AI FDE 遵循团队的标准做法。" } }
+    {
+      "src": "foundry/ai-fde/ai-fde-overview-hero.png",
+      "caption": {
+        "en": "The AI FDE workspace: a conversation in which the agent plans and carries out Foundry engineering tasks.",
+        "zh": "AI FDE 工作区：agent 在对话中规划并执行 Foundry 工程任务。"
+      }
+    },
+    {
+      "src": "foundry/ai-fde/ai-fde-mode-selector.png",
+      "caption": {
+        "en": "The Mode selector above the input field, with extra options for the chosen mode such as transform type and branching.",
+        "zh": "输入框上方的 Mode 选择器，以及所选模式的附加选项，例如 transform 类型和分支设置。"
+      }
+    },
+    {
+      "src": "foundry/ai-fde/ai-fde-tools-menu.png",
+      "caption": {
+        "en": "The tools menu below the input field, listing the tools AI FDE may call and their approval settings.",
+        "zh": "输入框下方的工具菜单，列出 AI FDE 可调用的工具及其审批设置。"
+      }
+    },
+    {
+      "src": "foundry/ai-fde/ai-fde-tool-approval.png",
+      "caption": {
+        "en": "A tool call waiting for approval, with options to reject or allow it.",
+        "zh": "一个等待批准的工具调用，可以选择拒绝或允许。"
+      }
+    },
+    {
+      "src": "foundry/ai-fde/ai-fde-skill-set.png",
+      "caption": {
+        "en": "A personal skill set with a team's build-standard-pipeline skill enabled for every new session.",
+        "zh": "个人 skill 集合，其中团队的 build-standard-pipeline skill 已为每个新会话启用。"
+      }
+    }
   ],
   "cards": [
-    { "id": "ai-fde-c1", "front": { "en": "How does AI FDE deliver changes by default?", "zh": "AI FDE 默认如何交付变更？" }, "back": { "en": "Through branching: a Global Branch proposal or a Code Repository pull request for review.", "zh": "通过分支：以 Global Branch 提案或 Code Repository 拉取请求的形式提交审核。" } },
-    { "id": "ai-fde-c2", "front": { "en": "What is AI FDE's 'closed-loop' operation?", "zh": "AI FDE 的“闭环”操作是什么？" }, "back": { "en": "It executes an action, observes the result, and uses that feedback to decide the next action.", "zh": "它执行一个操作，观察结果，并用这个反馈决定下一步操作。" } },
-    { "id": "ai-fde-c3", "front": { "en": "Why does AI FDE start with minimal context?", "zh": "为什么 AI FDE 以最少的上下文启动？" }, "back": { "en": "To avoid context pollution and keep precise governance over what the model can access; users add context deliberately.", "zh": "为了避免上下文污染，并对模型能访问的内容保持精确治理；用户有意识地补充上下文。" } }
+    {
+      "id": "ai-fde-c1",
+      "front": {
+        "en": "How does AI FDE deliver changes by default?",
+        "zh": "AI FDE 默认如何交付变更？"
+      },
+      "back": {
+        "en": "Through branching: a Global Branch proposal or a Code Repository pull request for review.",
+        "zh": "通过分支：以 Global Branch 提案或 Code Repository 拉取请求的形式提交审核。"
+      }
+    },
+    {
+      "id": "ai-fde-c2",
+      "front": {
+        "en": "What is AI FDE's 'closed-loop' operation?",
+        "zh": "AI FDE 的“闭环”操作是什么？"
+      },
+      "back": {
+        "en": "It executes an action, observes the result, and uses that feedback to decide the next action.",
+        "zh": "它执行一个操作，观察结果，并用这个反馈决定下一步操作。"
+      }
+    },
+    {
+      "id": "ai-fde-c3",
+      "front": {
+        "en": "Why does AI FDE start with minimal context?",
+        "zh": "为什么 AI FDE 以最少的上下文启动？"
+      },
+      "back": {
+        "en": "To avoid context pollution and keep precise governance over what the model can access; users add context deliberately.",
+        "zh": "为了避免上下文污染，并对模型能访问的内容保持精确治理；用户有意识地补充上下文。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A user asks AI FDE to add a property to an object type in a project where they only have Viewer access. What happens?", "zh": "某用户在一个只有 Viewer 权限的项目中，让 AI FDE 为某个对象类型添加属性。会发生什么？" },
+      "q": {
+        "en": "A user asks AI FDE to add a property to an object type in a project where they only have Viewer access. What happens?",
+        "zh": "某用户在一个只有 Viewer 权限的项目中，让 AI FDE 为某个对象类型添加属性。会发生什么？"
+      },
       "options": [
-        { "en": "AI FDE uses a service account to complete the edit", "zh": "AI FDE 使用服务账号完成编辑" },
-        { "en": "AI FDE respects the user's permissions, so it cannot make that edit", "zh": "AI FDE 遵循用户的权限，因此无法进行该编辑" },
-        { "en": "The edit is applied directly to main without review", "zh": "编辑会未经审核直接应用到 main" },
-        { "en": "AIP Evolve is automatically launched to escalate permissions", "zh": "系统会自动启动 AIP Evolve 来提升权限" }
+        {
+          "en": "AI FDE uses a service account to complete the edit",
+          "zh": "AI FDE 使用服务账号完成编辑"
+        },
+        {
+          "en": "AI FDE respects the user's permissions, so it cannot make that edit",
+          "zh": "AI FDE 遵循用户的权限，因此无法进行该编辑"
+        },
+        {
+          "en": "The edit is applied directly to main without review",
+          "zh": "编辑会未经审核直接应用到 main"
+        },
+        {
+          "en": "AIP Evolve is automatically launched to escalate permissions",
+          "zh": "系统会自动启动 AIP Evolve 来提升权限"
+        }
       ],
       "answer": 1,
-      "why": { "en": "All AI FDE operations respect the user's existing permissions, including application and data access. Changes go through branching, not directly to main.", "zh": "AI FDE 的所有操作都遵循用户已有的权限，包括应用和数据访问权限。变更会经过分支，而不是直接进入 main。" }
+      "why": {
+        "en": "All AI FDE operations respect the user's existing permissions, including application and data access. Changes go through branching, not directly to main.",
+        "zh": "AI FDE 的所有操作都遵循用户已有的权限，包括应用和数据访问权限。变更会经过分支，而不是直接进入 main。"
+      }
     },
     {
-      "q": { "en": "Which practice does Palantir recommend before using AI FDE for Ontology edits?", "zh": "在用 AI FDE 进行 Ontology 编辑之前，Palantir 建议怎么做？" },
+      "q": {
+        "en": "Which practice does Palantir recommend before using AI FDE for Ontology edits?",
+        "zh": "在用 AI FDE 进行 Ontology 编辑之前，Palantir 建议怎么做？"
+      },
       "options": [
-        { "en": "Register the Ontology as an AIP Assist content source", "zh": "把 Ontology 注册为 AIP Assist 的内容源" },
-        { "en": "Disable markings on the affected object types", "zh": "取消受影响对象类型上的标记" },
-        { "en": "Enable Global Branching on the enrollment", "zh": "在环境中启用 Global Branching" },
-        { "en": "Load all project datasets into AI FDE's context first", "zh": "先把项目中所有数据集加载到 AI FDE 的上下文中" }
+        {
+          "en": "Register the Ontology as an AIP Assist content source",
+          "zh": "把 Ontology 注册为 AIP Assist 的内容源"
+        },
+        {
+          "en": "Disable markings on the affected object types",
+          "zh": "取消受影响对象类型上的标记"
+        },
+        {
+          "en": "Enable Global Branching on the enrollment",
+          "zh": "在环境中启用 Global Branching"
+        },
+        {
+          "en": "Load all project datasets into AI FDE's context first",
+          "zh": "先把项目中所有数据集加载到 AI FDE 的上下文中"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Global Branching is recommended to support Ontology edits from AI FDE, so they arrive as reviewable proposals. Loading everything causes context pollution.", "zh": "建议启用 Global Branching 来支持 AI FDE 的 Ontology 编辑，使其以可审核的提案形式提交。加载所有内容则会造成上下文污染。" }
+      "why": {
+        "en": "Global Branching is recommended to support Ontology edits from AI FDE, so they arrive as reviewable proposals. Loading everything causes context pollution.",
+        "zh": "建议启用 Global Branching 来支持 AI FDE 的 Ontology 编辑，使其以可审核的提案形式提交。加载所有内容则会造成上下文污染。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/ai-fde/overview/",
   "sources": [
-    { "title": "AI FDE overview", "url": "https://www.palantir.com/docs/foundry/ai-fde/overview/" },
-    { "title": "AIP Logic overview", "url": "https://www.palantir.com/docs/foundry/logic/overview/" }
+    {
+      "title": "AI FDE overview",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/overview/"
+    },
+    {
+      "title": "AIP Logic overview",
+      "url": "https://www.palantir.com/docs/foundry/logic/overview/"
+    },
+    {
+      "title": "AI FDE modes and capabilities",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/modes-and-capabilities/"
+    },
+    {
+      "title": "AI FDE navigation",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/navigation/"
+    },
+    {
+      "title": "AIP skills",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/aip-skills/"
+    }
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "AI FDE = an engineer who proposes, you merge",
+    "zh": "AI FDE = 它来提交，你来合并的工程师"
+  },
+  "remember": [
+    {
+      "en": "It operates Foundry with your permissions, never more.",
+      "zh": "它以你的权限操作 Foundry，绝不会更多。"
+    },
+    {
+      "en": "Changes arrive as a branch proposal or pull request; nothing merges without a person.",
+      "zh": "改动以分支提案或拉取请求的形式到来；没有人确认，什么都不会被合并。"
+    },
+    {
+      "en": "Fewer tools and less context make it sharper: pick a mode and add only what it needs.",
+      "zh": "工具越少、上下文越精，它就越敏锐：选好模式，只添加必要的内容。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A two-person data team has a backlog of forty requests: a new pipeline here, an object type and action there, a broken source connection, a question about who can see salary data. Each one is routine but takes a day of clicking through five applications. Business users wait weeks, and the team never gets to the hard problems.",
+      "zh": "一个两人数据团队积压了四十个请求：这里要一条新管道，那里要一个对象类型和一个 Action，还有一个出故障的数据源连接，以及一个「谁能看到薪资数据」的问题。每一件都很常规，却都要在五个应用之间点上一整天。业务用户要等好几周，团队永远腾不出手处理真正的难题。"
+    },
+    "after": {
+      "en": "An engineer describes each request to AI FDE in a sentence, drags in the project folder and enables only the tools needed. The agent writes the transform, runs a preview, fixes its own date-format bug, creates the object types on a branch and audits the markings. The engineer reviews a Global Branch proposal and a pull request, asks for one rename, and merges.",
+      "zh": "工程师用一句话向 AI FDE 描述每个请求，拖入项目文件夹，只启用所需的工具。agent 编写 transform、运行预览、修好自己引入的日期格式错误、在分支上创建对象类型，并审计 marking。工程师审阅一份 Global Branch 提案和一个拉取请求，要求改一个名字，然后合并。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Open AI FDE and describe the outcome",
+        "zh": "打开 AI FDE，描述你想要的结果"
+      },
+      "body": {
+        "en": "Open AI FDE and type the request in the input field at the bottom of the workspace shown here. Describe the result, not the clicks: \"Create a Supplier object type from the cleaned suppliers dataset, link it to Purchase Order, and add an action to flag a supplier for review.\" Name the datasets and conventions you care about. Use the session menu to keep one session per piece of work.",
+        "zh": "打开 AI FDE，在图中工作区底部的输入框里输入请求。描述结果，而不是点击步骤：「用清洗后的供应商数据集创建 Supplier 对象类型，把它链接到 Purchase Order，并添加一个把供应商标记为待审查的 Action。」写明你在意的数据集和规范。用会话菜单为每项工作单独保持一个会话。"
+      },
+      "image": "foundry/ai-fde/ai-fde-overview-hero.png",
+      "tip": {
+        "en": "A pre-fill link can open a new session with a standard prompt and skills already loaded; share one for common team tasks.",
+        "zh": "预填链接可以打开一个已载入标准提示词和 skill 的新会话；为团队的常见任务分享这样的链接。"
+      }
+    },
+    {
+      "title": {
+        "en": "Pick the mode, or let it pick",
+        "zh": "选择模式，或让它来选"
+      },
+      "body": {
+        "en": "Select a mode from the **Modes** menu shown above the input field, or let the agent choose from your prompt. Each mode loads the right documentation and tools and offers options: Transform data asks for transform type, branching mode and code editing mode; Write functions asks for Logic, TypeScript or Python; Application building asks for a target such as Workshop or OSDK React. Start in **Exploration** if you do not yet know what exists.",
+        "zh": "从输入框上方图示的 **Modes** 菜单中选择模式，或让 agent 根据你的提示词自行选择。每种模式都会加载合适的文档和工具并提供选项：Transform data 会询问 transform 类型、分支模式和代码编辑模式；Write functions 会询问用 Logic、TypeScript 还是 Python；Application building 会询问目标，例如 Workshop 或 OSDK React。如果还不清楚现有的资源情况，就先用 **Exploration** 模式。"
+      },
+      "image": "foundry/ai-fde/ai-fde-mode-selector.png"
+    },
+    {
+      "title": {
+        "en": "Add only the context it needs",
+        "zh": "只添加它需要的上下文"
+      },
+      "body": {
+        "en": "AI FDE starts with general Foundry knowledge and none of your data. Add context from the ribbon above the input (datasets, functions, branches, interfaces, action types, object types, documentation bundles, media) or drag links from other Foundry applications into the chat. Add the folder for this task, not the whole enrollment: focused context gives focused reasoning. The chat outline on the right shows what is in context and its token count.",
+        "zh": "AI FDE 开始时只具备通用的 Foundry 知识，不含你的任何数据。从输入框上方的功能区添加上下文（数据集、函数、分支、interface、Action 类型、对象类型、文档包、媒体），或者把其他 Foundry 应用中的链接拖进对话。只添加与本任务相关的文件夹，而不是整个环境：上下文越聚焦，推理越聚焦。右侧的对话大纲显示当前上下文内容及其 token 数。"
+      }
+    },
+    {
+      "title": {
+        "en": "Limit the tools and set approvals",
+        "zh": "限制工具并设置审批"
+      },
+      "body": {
+        "en": "Open the tools menu below the input field, shown here, and enable only the tools the task needs; models perform better with a small toolset. Review approval settings: by default a tool call needs your approval when it changes the default branch, makes an unbranched change such as creating a repository, or has side effects such as a dataset build. Relax this only for allowlisted branches and projects.",
+        "zh": "打开输入框下方图示的工具菜单，只启用任务所需的工具；工具集越小，模型表现越好。检查审批设置：默认情况下，当工具调用会修改默认分支、做出不在分支上的修改（例如创建代码仓库）或具有副作用（例如构建数据集）时，需要你批准。只对白名单中的分支和项目放宽此规则。"
+      },
+      "image": "foundry/ai-fde/ai-fde-tools-menu.png"
+    },
+    {
+      "title": {
+        "en": "Watch the loop and answer its approvals",
+        "zh": "观察闭环，回应它的审批请求"
+      },
+      "body": {
+        "en": "The agent now plans, acts, observes and corrects: it writes a transform, runs a preview, sees a failure, fixes it, and checks CI. It may ask clarifying questions or keep a todo list for longer tasks. When it needs permission, a prompt like the one shown appears; read what the tool will do and **Allow** or reject it. Rejecting with a reason is often the fastest way to steer it.",
+        "zh": "agent 此时开始规划、执行、观察和修正：编写 transform、运行预览、发现失败、修复问题、检查 CI。对较长的任务，它可能会提出澄清问题或维护一份待办清单。需要授权时，会出现图中这样的提示；读清楚该工具将要做什么，再选择 **Allow** 或拒绝。附上理由的拒绝，往往是引导它最快的方式。"
+      },
+      "image": "foundry/ai-fde/ai-fde-tool-approval.png"
+    },
+    {
+      "title": {
+        "en": "Review the proposal, then merge",
+        "zh": "审阅提案，然后合并"
+      },
+      "body": {
+        "en": "By default AI FDE uses branching everywhere: Ontology and pipeline changes arrive as a **Global Branch proposal**, code as a **pull request** in Code Repositories. Review them as you would a colleague's work: names, logic, permissions, tests. Ask for adjustments in the same session, then merge or discard. Previews and passing CI show the change works, not that it is what the business needs.",
+        "zh": "默认情况下，AI FDE 在所有地方都使用分支：Ontology 和管道的修改以 **Global Branch 提案**的形式到来，代码则以 Code Repositories 中的**拉取请求**到来。像审阅同事的工作一样审阅它们：命名、逻辑、权限、测试。在同一个会话中提出修改意见，然后合并或丢弃。预览和通过的 CI 只能说明改动能用，不能说明它就是业务真正需要的。"
+      }
+    },
+    {
+      "title": {
+        "en": "Teach it your team's way with skills",
+        "zh": "用 skill 教它团队的做法"
+      },
+      "body": {
+        "en": "When you correct the same thing twice, write it down as an **AIP skill**: open **AIP Skills** above the input, select **Add skills > Create new skill**, and give it a name, a description of when to use it (\"Always use this skill before creating or modifying a pipeline\") and Markdown instructions. Save it in a shared project, add it to your skill set as shown, and enable the **Load skills** capability.",
+        "zh": "同一件事纠正过两次，就把它写成一个 **AIP skill**：打开输入框上方的 **AIP Skills**，选择 **Add skills > Create new skill**，填写名称、何时使用的描述（「在创建或修改管道之前，务必使用此 skill」）以及 Markdown 格式的指令。把它保存在共享项目中，如图所示加入你的 skill 集合，并启用 **Load skills** 能力。"
+      },
+      "image": "foundry/ai-fde/ai-fde-skill-set.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ai-fde",
+        "global-branching",
+        "ontology-manager"
+      ],
+      "label": {
+        "en": "Ontology changes on a branch",
+        "zh": "在分支上修改 Ontology"
+      },
+      "why": {
+        "en": "AI FDE creates object types, links and actions on a global branch; a person reviews the proposal before it reaches the main Ontology.",
+        "zh": "AI FDE 在全局分支上创建对象类型、链接和 Action；在进入主 Ontology 之前，由人审阅提案。"
+      }
+    },
+    {
+      "apps": [
+        "ai-fde",
+        "code-repositories",
+        "pipeline-builder"
+      ],
+      "label": {
+        "en": "Pipelines it can prove",
+        "zh": "它能自证的管道"
+      },
+      "why": {
+        "en": "Transforms land as pull requests with CI checks, and Pipeline Builder changes are validated with previews and unit tests.",
+        "zh": "transform 以带 CI 检查的拉取请求形式落地，Pipeline Builder 的修改则通过预览和单元测试验证。"
+      }
+    },
+    {
+      "apps": [
+        "aip-logic",
+        "aip-evals",
+        "ai-fde"
+      ],
+      "label": {
+        "en": "Tests on demand",
+        "zh": "按需生成测试"
+      },
+      "why": {
+        "en": "From a Logic function, AI FDE generates an evaluation suite, runs it, and analyses failing cases by root cause.",
+        "zh": "AI FDE 可以从 Logic 函数生成评估套件、运行它，并按根因分析失败用例。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You want routine building done for you: pipelines, object types, functions, connections, audits",
+        "zh": "你希望有人替你完成常规构建：管道、对象类型、函数、连接、审计"
+      },
+      "then": "ai-fde",
+      "why": {
+        "en": "It operates Foundry with native tools, validates its own work and proposes changes on branches.",
+        "zh": "它用原生工具操作 Foundry，自行验证工作成果，并在分支上提出修改。"
+      }
+    },
+    {
+      "if": {
+        "en": "You only want to know how a feature works, without changing anything",
+        "zh": "你只想了解某个功能如何使用，不改动任何东西"
+      },
+      "then": "aip-assist",
+      "why": {
+        "en": "AIP Assist answers from documentation in a side panel and never touches resources.",
+        "zh": "AIP Assist 在侧边面板中基于文档作答，从不触碰资源。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want to optimize an existing AI workflow across many attempts for score, cost or latency",
+        "zh": "你想通过大量尝试，在分数、成本或延迟上优化一个已有的 AI 工作流"
+      },
+      "then": "aip-evolve",
+      "why": {
+        "en": "AIP Evolve coordinates fleets of AI FDE agents and uses evaluations to validate them.",
+        "zh": "AIP Evolve 协调一批 AI FDE agent，并用评估来验证它们。"
+      }
+    },
+    {
+      "if": {
+        "en": "You prefer to work with your own IDE's coding agent",
+        "zh": "你更喜欢使用自己 IDE 中的编程 agent"
+      },
+      "then": "palantir-mcp",
+      "why": {
+        "en": "Palantir MCP exposes platform tools to external agents in your editor.",
+        "zh": "Palantir MCP 把平台工具开放给编辑器中的外部 agent。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Global Branching is enabled so every Ontology change from AI FDE arrives as a reviewable proposal.",
+      "zh": "已启用 Global Branching，让 AI FDE 的每个 Ontology 修改都以可审阅的提案形式到来。"
+    },
+    {
+      "en": "Tool approval stays on for the default branch, unbranched changes and builds; auto-run is limited to allowlisted branches and projects.",
+      "zh": "对默认分支、不在分支上的修改以及构建，始终保持工具审批；自动执行仅限于白名单中的分支和项目。"
+    },
+    {
+      "en": "A person reads every proposal and pull request, and CI checks and tests pass before merge.",
+      "zh": "每个提案和拉取请求都有人审阅，合并前 CI 检查和测试全部通过。"
+    },
+    {
+      "en": "Team conventions live in shared AIP skills saved in a project, not in each person's prompts.",
+      "zh": "团队规范保存在项目中共享的 AIP skill 里，而不是散落在每个人的提示词中。"
+    },
+    {
+      "en": "Each session enables only the tools and context the task needs, with the model chosen deliberately.",
+      "zh": "每个会话只启用任务所需的工具和上下文，并有意识地选择模型。"
+    },
+    {
+      "en": "Users understand it acts with their permissions, so access is reviewed before broad rollout.",
+      "zh": "用户明白它以自己的权限执行操作，因此在大范围推广前先审查访问权限。"
+    }
   ]
 }

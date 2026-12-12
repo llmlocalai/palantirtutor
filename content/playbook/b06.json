@@ -1,0 +1,1633 @@
+{
+  "id": "b06",
+  "order": 6,
+  "title": {
+    "en": "Putting AI to work safely",
+    "zh": "安全地让 AI 投入工作"
+  },
+  "summary": {
+    "en": "Use LLMs where reading and judgement slow a decision down, pick the narrowest AIP builder that fits, give it Ontology tools with least privilege, move from suggest to stage to automate on evidence, and run it with evals, observability, cost control and guardrails.",
+    "zh": "在阅读和判断拖慢决策的地方使用 LLM，选择最贴合需求的最窄 AIP 构建工具，以最小权限给它 Ontology 工具，依据证据从建议走向暂存再到自动化，并用评估、可观测性、成本控制和护栏来运行它。"
+  },
+  "minutes": 40,
+  "objectives": [
+    {
+      "en": "Identify decisions where an LLM adds measurable value on the Ontology.",
+      "zh": "识别在 Ontology 上 LLM 能带来可度量价值的决策。"
+    },
+    {
+      "en": "Choose between AIP Logic, AIP Chatbots, the Agent Stack and ready-made AI experiences.",
+      "zh": "在 AIP Logic、AIP 聊天机器人、Agent Stack 和现成 AI 体验之间做出选择。"
+    },
+    {
+      "en": "Design tools from object queries, Functions and Actions with least privilege and typed outputs.",
+      "zh": "用对象查询、函数和 Actions 设计最小权限、输出有类型的工具。"
+    },
+    {
+      "en": "Place humans in the loop and promote workflows from suggest to stage to automate.",
+      "zh": "安排人在回路中的位置，并把工作流从建议推进到暂存再到自动化。"
+    },
+    {
+      "en": "Build an AIP Evals suite, monitor with observability, and manage model choice and cost.",
+      "zh": "构建 AIP Evals 套件，用可观测性进行监控，并管理模型选择和成本。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-where-ai-helps",
+      "heading": {
+        "en": "Where LLMs actually add value on the Ontology",
+        "zh": "LLM 在 Ontology 上真正创造价值的地方"
+      },
+      "body": {
+        "en": "The question is never \"where can we use AI?\". It is \"which decision is slow, inconsistent or expensive because a person has to read, interpret or search before deciding?\". That is where an LLM earns its keep.\n\n**The jobs the docs keep naming.** AIP Logic's documented uses are a good map: turning unstructured text such as emails and PDF reports into structured Ontology data; classifying and routing requests; recommending solutions based on past resolutions; resolving scheduling conflicts; reacting to supply chain disruptions. Notice what they have in common. Each one ends in a **structured output or an Ontology edit**, not a paragraph of prose. The value is that a decision gets made faster and more consistently, and that it lands in the same system as every other decision.\n\n**Why the Ontology changes the game.** A general chatbot has text and nothing else. An LLM working on the Ontology gets three things a chatbot lacks:\n\n1. **Context with meaning.** Objects, properties and links, with business names and descriptions, so \"the supplier of this delayed shipment\" is one link traversal, not a guess.\n2. **Tools.** Object queries, Functions and Actions it can call, each scoped to what you choose.\n3. **Governed writes.** When the AI proposes a change, it goes through the same Action type a human would use, with the same submission criteria, permissions and audit trail.\n\nThink of AI as **a new kind of user of the same Ontology** you built for people. If the Ontology is well named and the Actions are well designed, AI work becomes dramatically easier; if they are not, no prompt will save you.\n\n**A maturity ladder.** Palantir describes a progression for chatbots that generalizes well: **ad hoc** analysis in AIP Threads; a **task-specific**, reusable assistant; an **agentic application** embedded in Workshop or an OSDK app; and finally an **automated** workflow run as a function. Climb it deliberately. Ad hoc use tells you which questions people repeat; repeated questions deserve a reusable tool; tools that prove reliable earn a place inside the app; and only well-evaluated, low-risk steps get automated.\n\n**Where not to start (practice advice).** Avoid starting with an open-ended \"ask anything\" assistant over all your data. It is hard to evaluate, hard to secure and rarely tied to a measurable decision. Start with one narrow, high-volume task where the correct answer can be checked, such as categorizing incoming maintenance requests. You get a metric (accuracy against expert labels), a clear human fallback, and a template the next use case can copy.\n\n**Compared with other stacks.** Copilot-style assistants and RPA bots can read and click, but they usually act through screens or loosely governed APIs. On the Ontology, the LLM acts through the same typed, permissioned verbs as everyone else, which is what makes it auditable.",
+        "zh": "问题从来不是“我们能在哪里用 AI？”，而是“哪个决策因为人必须先阅读、理解或搜索才能做出，所以又慢、又不一致、又昂贵？”。那里才是 LLM 发挥价值的地方。\n\n**文档反复提到的那些工作。** AIP Logic 文档列出的用途就是一张好地图：把邮件和 PDF 报告等非结构化文本转化为结构化的 Ontology 数据；对请求进行分类和分派；根据过去的处理结果推荐解决方案；解决排程冲突；应对供应链中断。注意它们的共同点：每一项最终都是一个**结构化输出或一次 Ontology 编辑**，而不是一段文字。价值在于决策做得更快、更一致，并且和其他所有决策落在同一个系统里。\n\n**为什么 Ontology 改变了游戏规则。** 通用聊天机器人只有文本。在 Ontology 上工作的 LLM 多了三样聊天机器人没有的东西：\n\n1. **有含义的上下文。** 对象、属性和链接，带有业务名称和描述，所以“这批延误货物的供应商”只是一次链接遍历，而不是猜测。\n2. **工具。** 它可以调用的对象查询、函数和 Actions，每一项的范围都由你决定。\n3. **受治理的写入。** 当 AI 提出变更时，它走的是人也会用的同一个动作类型，有同样的提交条件、权限和审计记录。\n\n把 AI 看作你为人构建的同一个 Ontology 的**一种新用户**。如果 Ontology 命名清晰、Actions 设计良好，AI 工作会容易得多；如果不是，再好的提示词也救不了你。\n\n**成熟度阶梯。** Palantir 为聊天机器人描述了一个可以推广的演进路径：在 AIP Threads 中进行**临时（ad hoc）**分析；一个**面向特定任务**、可复用的助手；嵌入 Workshop 或 OSDK 应用的**智能体应用**；最后是作为函数运行的**自动化**工作流。要有意识地一级一级往上走。临时使用告诉你人们反复问哪些问题；反复出现的问题值得一个可复用的工具；被证明可靠的工具才配进入应用；只有经过充分评估、低风险的步骤才应该被自动化。\n\n**不要从哪里开始（实践建议）。** 避免一开始就做一个覆盖所有数据、“什么都能问”的开放式助手。它难以评估、难以保障安全，也很少与可度量的决策挂钩。从一个范围窄、量大、答案可以核对的任务开始，例如对新到达的维修请求进行分类。你会得到一个指标（与专家标注相比的准确率）、一个清晰的人工兜底，以及下一个用例可以照搬的模板。\n\n**与其他技术栈对比。** Copilot 类助手和 RPA 机器人能读也能点，但它们通常通过界面或治理松散的 API 来操作。在 Ontology 上，LLM 通过与其他所有人相同的、有类型、有权限的动词来操作，这正是它可审计的原因。"
+      }
+    },
+    {
+      "id": "s-choose-tool",
+      "heading": {
+        "en": "AIP Logic, chatbots or agents: choosing the right builder",
+        "zh": "AIP Logic、聊天机器人还是智能体：选择合适的构建工具"
+      },
+      "image": "foundry/logic/block-use-llm-prompt.png",
+      "caption": {
+        "en": "A Use LLM block in AIP Logic: instructions, a task prompt with inserted object properties, and a Query objects tool scoped to one object type.",
+        "zh": "AIP Logic 中的 Use LLM 块：指令、插入了对象属性的任务提示词，以及限定在一个对象类型上的 Query objects 工具。"
+      },
+      "body": {
+        "en": "AIP gives you several builders that all call LLMs on the Ontology. Choosing well is mostly about the **shape of the interaction**: one input producing one decision, a conversation, or a long-running piece of work.\n\n**AIP Logic: one decision as a function.** Logic is a no-code environment for building, testing and releasing LLM-powered functions. A Logic function takes typed inputs, runs a chain of blocks and returns typed output or makes Ontology edits. In the screenshot below you can see its central block, **Use LLM**: instructions, a task prompt with object properties inserted as variables, a chosen model, and a **Query objects** tool limited to one object type. Choose Logic when the job is \"given this object, decide or extract something\": classify a request, draft a recommendation, extract fields from a report. Because it is a function, it can be called from Workshop, wrapped in an Action, run by Automate, tested in AIP Evals and developed on a branch.\n\n**AIP Chatbots (AIP Chatbot Studio): a conversation with tools.** Chatbots combine instructions, retrieval context with citations, tools (Actions, Object query, Function, Update application variable, Command, Request clarification) and **application variables** that map to Workshop variables, so the assistant knows what the user has selected. Choose a chatbot when users need to ask follow-up questions in their own words, inside an app. Naming note: the app was previously called AIP Agent Studio and chatbots were called AIP Agents, so older material uses those names.\n\n**Agent Stack (Agent Builder, beta; Agent Manager): long-running work.** The Agent Stack models each task as a **session** that can last indefinitely, pause for a person's review and resume when input arrives, even from another application. Agent Builder configures inputs, **pre-computed variables**, custom tools, Ontology SQL tools and Actions; Agent Manager monitors sessions. Choose it for multi-step work that spans time and people, such as a rebooking agent working through a disruption. Because Agent Builder is beta, plan a fallback.\n\n**Ready-made experiences.** **AIP Threads** handles ad hoc document questions with citations and no configuration. **AIP Analyst** answers natural-language questions by searching the Ontology, building object sets and summarizing, which is excellent for exploration but costly as a scheduled engine. **AIP Assist** helps people use the platform and does not read your data.\n\n**Rule of thumb (practice advice).** Start with Logic. Most operational AI is one decision per object, and Logic gives you the tightest, most testable unit. Add a chatbot when users truly need conversation, and reach for the Agent Stack when the work genuinely needs sessions that pause and resume. Do not build an agent because it sounds more advanced.",
+        "zh": "AIP 提供了好几个在 Ontology 上调用 LLM 的构建工具。选得好不好，主要取决于**交互的形状**：一个输入产生一个决策、一段对话，还是一项长时间运行的工作。\n\n**AIP Logic：把一个决策做成函数。** Logic 是一个用于构建、测试和发布由 LLM 驱动的函数的无代码环境。一个 Logic 函数接收有类型的输入，运行一串块（block），返回有类型的输出或进行 Ontology 编辑。在下面的截图中，你可以看到它的核心块 **Use LLM**：指令、把对象属性作为变量插入的任务提示词、选定的模型，以及一个限定在某个对象类型上的 **Query objects** 工具。当任务是“给定这个对象，做出判断或提取信息”时选择 Logic：对请求分类、起草建议、从报告中提取字段。因为它是一个函数，所以可以从 Workshop 调用、包装进 Action、由 Automate 运行、在 AIP Evals 中测试，并在分支上开发。\n\n**AIP 聊天机器人（AIP Chatbot Studio）：带工具的对话。** 聊天机器人把指令、带引用的检索上下文、工具（Actions、Object query、Function、Update application variable、Command、Request clarification）以及映射到 Workshop 变量的**应用变量**组合在一起，因此助手知道用户选中了什么。当用户需要在应用内用自己的话追问时，选择聊天机器人。命名说明：这个应用以前叫 AIP Agent Studio，聊天机器人以前叫 AIP Agents，所以较早的资料使用这些名称。\n\n**Agent Stack（Agent Builder，测试版；Agent Manager）：长时间运行的工作。** Agent Stack 把每项任务建模为一个**会话（session）**，会话可以无限期持续、暂停等待人工审阅，并在输入到达时恢复，即使输入来自另一个应用。Agent Builder 配置输入、**预计算变量**、自定义工具、Ontology SQL 工具和 Actions；Agent Manager 监控会话。当多步骤工作跨越时间和人员时选择它，例如在航班中断时逐一处理改签的智能体。由于 Agent Builder 是测试版，要准备后备方案。\n\n**现成的体验。** **AIP Threads** 无需配置即可处理临时的文档问答并给出引用。**AIP Analyst** 通过搜索 Ontology、构建对象集并汇总来回答自然语言问题，非常适合探索，但用作定时引擎成本很高。**AIP Assist** 帮助人们使用平台，并不读取你的数据。\n\n**经验法则（实践建议）。** 从 Logic 开始。大多数运营 AI 都是“每个对象一个决策”，而 Logic 给你最紧凑、最可测试的单元。当用户确实需要对话时再加聊天机器人；当工作确实需要可暂停、可恢复的会话时才使用 Agent Stack。不要因为智能体听起来更高级就去构建它。"
+      }
+    },
+    {
+      "id": "s-tools",
+      "heading": {
+        "en": "Tools are the Ontology: actions, functions and object queries",
+        "zh": "工具就是 Ontology：Actions、函数和对象查询"
+      },
+      "image": "foundry/chatbot-studio/agent-studio-edit-view.png",
+      "caption": {
+        "en": "Editing an AIP Chatbot in Chatbot Studio: instructions, retrieval context and a short list of clearly described tools.",
+        "zh": "在 Chatbot Studio 中编辑一个 AIP 聊天机器人：指令、检索上下文，以及一份简短且描述清晰的工具列表。"
+      },
+      "body": {
+        "en": "An LLM on its own can only produce text. Everything useful it does in Palantir, it does through **tools**, and those tools are pieces of the Ontology you already built: object queries to read, Functions to compute, Actions to change things. Designing AI well is mostly designing tools well.\n\n**The three tool families.**\n\n- **Read tools.** Query objects in AIP Logic, Object query in chatbots, Ontology SQL tools in Agent Builder. Scope them to one object type and only the properties needed. The AIP Logic pitfalls are explicit: giving the LLM every property \"just in case\" hurts answers, cost and security.\n- **Compute tools.** Functions, including other Logic functions. If a calculation must be exact, such as a cost, a distance or a date window, do it in a Function and let the LLM call it. LLMs are poor calculators and good callers.\n- **Write tools.** Actions. Map LLM outputs to the parameters of an existing Action type, so AI and humans edit the Ontology through the **same governed verb**, with the same submission criteria and audit trail.\n\nIn the screenshot below you can see a chatbot being edited in Chatbot Studio: its instructions, its context and its tools. The LLM picks tools from their descriptions, so the chatbot pitfalls advise fewer, clearly described tools.\n\n**Tool design rules (practice advice, grounded in the docs).**\n\n1. **Least privilege.** Tools run with the end user's permissions, and the LLM only gets what you give it. Give it the smallest set that can do the job.\n2. **Describe tools like an API.** Name, purpose, when to use it, when not to. For external agents, Ontology Manager has an agent tool description field that tells agents when to use an action or function.\n3. **Type the output.** Return a struct, such as decision, confidence and reasoning, rather than free text, so downstream Actions and apps receive predictable values.\n4. **Pre-compute the starting facts.** Agent Builder's pre-computed variables run before the agent and inject, for example, the set of cancelled flights into the prompt. It is faster and more predictable than letting the agent search for everything.\n5. **Let it ask.** Chatbots have a Request clarification tool; use it rather than letting the model guess when an input is ambiguous.\n\n**External agents.** When an agent outside Palantir, such as one built with the Anthropic SDK or Google ADK, or Claude.ai, needs your Ontology, **Ontology MCP** turns a Developer Console application into an MCP server exposing its object types, action types and query functions as tools. The same rules apply even more strongly: add only what the agent needs, set the application to restricted, prefer the authorization code grant when user-level permissions matter, and confirm that sharing data with an externally hosted LLM complies with your governance policy.",
+        "zh": "LLM 本身只能产生文本。它在 Palantir 中做的每一件有用的事，都是通过**工具**完成的，而这些工具就是你已经构建好的 Ontology 的组成部分：用对象查询来读，用函数来算，用 Actions 来改。把 AI 设计好，很大程度上就是把工具设计好。\n\n**三类工具。**\n\n- **读取工具。** AIP Logic 中的 Query objects、聊天机器人中的 Object query、Agent Builder 中的 Ontology SQL 工具。把它们限定在一个对象类型和真正需要的属性上。AIP Logic 的常见误区说得很明确：“以防万一”把所有属性都给 LLM，会损害答案质量、成本和安全。\n- **计算工具。** 函数，包括其他 Logic 函数。如果某个计算必须精确，例如成本、距离或日期窗口，就用函数来做，让 LLM 去调用。LLM 是糟糕的计算器，却是出色的调用者。\n- **写入工具。** Actions。把 LLM 的输出映射到现有动作类型的参数上，这样 AI 和人通过**同一个受治理的动词**编辑 Ontology，拥有同样的提交条件和审计记录。\n\n在下面的截图中，你可以看到 Chatbot Studio 中正在编辑的一个聊天机器人：它的指令、上下文和工具。LLM 根据工具描述来选择工具，因此聊天机器人的常见误区建议使用更少、描述更清晰的工具。\n\n**工具设计规则（实践建议，以文档为依据）。**\n\n1. **最小权限。** 工具以最终用户的权限运行，LLM 只能拿到你给它的东西。给它能完成任务的最小集合。\n2. **像描述 API 一样描述工具。** 名称、用途、何时使用、何时不用。对于外部智能体，Ontology Manager 中有一个智能体工具描述字段，用来告诉智能体何时使用某个 Action 或函数。\n3. **给输出定类型。** 返回结构体，例如 decision、confidence 和 reasoning，而不是自由文本，这样下游的 Actions 和应用能收到可预期的值。\n4. **预先计算起始事实。** Agent Builder 的预计算变量在智能体运行前执行，例如把已取消航班的集合注入提示词。这比让智能体自己去搜索一切更快、更可预测。\n5. **让它提问。** 聊天机器人有 Request clarification 工具；当输入有歧义时，用它，而不是让模型去猜。\n\n**外部智能体。** 当 Palantir 之外的智能体，例如用 Anthropic SDK 或 Google ADK 构建的智能体，或 Claude.ai，需要访问你的 Ontology 时，**Ontology MCP** 会把一个 Developer Console 应用变成 MCP 服务器，把其中的对象类型、动作类型和查询函数暴露为工具。同样的规则在这里更加重要：只添加智能体需要的资源，把应用设为受限（restricted）；当用户级权限很重要时，优先使用授权码授权（authorization code grant）；并确认与外部托管的 LLM 共享数据符合你的治理政策。"
+      }
+    },
+    {
+      "id": "s-human-loop",
+      "heading": {
+        "en": "Human in the loop: suggest, stage, then automate",
+        "zh": "人在回路：先建议，再暂存，最后自动化"
+      },
+      "body": {
+        "en": "The most important design decision in an AI workflow is not the model or the prompt. It is **who is accountable for the outcome**, and therefore where a person sits in the loop. Palantir's tooling gives you three distinct positions, and good builders move through them in order.\n\n**Level 1: suggest.** The AI produces a recommendation and a person decides. In Workshop, a Logic function fills a \"suggested category\" and \"reasoning\" next to each item in the inbox; the user clicks the Action themselves. Nothing changes without a human click. This is where every new AI workflow should start, because it produces labelled data for free: every time the user accepts or overrides the suggestion, you learn how good it is.\n\n**Level 2: stage.** The AI proposes concrete Ontology edits and a person approves them. AIP Logic functions can be run by **Automate** so that edits are either applied automatically or **staged for human review**. Automate's own guidance asks you to document each automation's purpose, data scope, execution identity and potential impact, decide whether consequential changes should be staged, and include a recovery path. Agent Stack sessions can likewise pause for a person's review and resume.\n\n**Level 3: automate.** The AI's edits apply without review, but only for a **well-evaluated, low-risk slice**, for example requests the model classifies with high confidence into a category where mistakes are cheap and reversible. Everything else still goes to a person.\n\n**Design the escape route (practice advice).**\n\n- **Make \"needs human review\" a valid answer.** Include it in the output type, and include cases where it is the right answer in your evaluation suite. A model that is never allowed to say \"I am not sure\" will guess.\n- **Use the same Action for AI and humans.** When the Logic action block maps outputs onto an existing Action type, the submission criteria still apply. An AI cannot do what a user in its position could not.\n- **Record who did what.** Keep the AI's reasoning and the human's final decision as properties or linked objects. That history feeds evaluation, audit and user trust.\n- **Watch the override rate.** If users override 40 percent of suggestions, you are not ready for level 2. If they accept 98 percent in one category for a month, that category is a candidate for level 3.\n- **Keep the recovery path real.** Know which Actions can be reverted, who gets alerted when automation misbehaves, and how to switch it off.\n\n**Analogy.** A new hire first drafts, then submits for sign-off, and only later gets authority to act alone in routine cases. You would never give them unlimited authority on day one. Treat the AI the same way, and let evidence, not enthusiasm, decide when it is promoted.",
+        "zh": "AI 工作流中最重要的设计决策不是模型，也不是提示词，而是**谁对结果负责**，也就是人在回路中的位置。Palantir 的工具给了你三个不同的位置，好的构建者会按顺序经历它们。\n\n**第 1 级：建议。** AI 给出建议，由人做决定。在 Workshop 中，一个 Logic 函数在收件箱每个事项旁填写“建议类别”和“理由”；用户自己点击 Action。没有人的点击，什么都不会改变。每个新的 AI 工作流都应该从这里开始，因为它能免费产出标注数据：用户每次接受或推翻建议，你都能了解它到底有多好。\n\n**第 2 级：暂存。** AI 提出具体的 Ontology 编辑，由人批准。AIP Logic 函数可以由 **Automate** 运行，编辑要么自动应用，要么**暂存等待人工审阅**。Automate 自己的指导要求你记录每个自动化的目的、数据范围、执行身份和潜在影响，决定重大变更是否需要暂存，并准备恢复路径。Agent Stack 的会话同样可以暂停等待人工审阅，然后恢复。\n\n**第 3 级：自动化。** AI 的编辑无需审阅即可生效，但只限于**经过充分评估、低风险的那一部分**，例如模型以高置信度归入某个类别、且出错代价低又可撤销的请求。其他一切仍然交给人。\n\n**设计退路（实践建议）。**\n\n- **让“需要人工审阅”成为合法答案。** 把它放进输出类型，并在评估套件中加入以它为正确答案的用例。一个永远不被允许说“我不确定”的模型只会去猜。\n- **AI 和人使用同一个 Action。** 当 Logic 的 action 块把输出映射到现有动作类型上时，提交条件依然生效。处在同样位置的用户不能做的事，AI 也做不了。\n- **记录谁做了什么。** 把 AI 的理由和人的最终决定保存为属性或关联对象。这段历史会为评估、审计和用户信任提供养分。\n- **关注推翻率。** 如果用户推翻了 40% 的建议，你还没准备好进入第 2 级。如果某个类别一个月来用户接受了 98%，这个类别就是第 3 级的候选。\n- **让恢复路径真实可用。** 清楚哪些 Actions 可以撤销、自动化出问题时谁会收到告警、以及如何关掉它。\n\n**类比。** 新员工先起草，再提交签批，之后才在常规事务上获得独立处理的权限。你绝不会在第一天就给他们无限授权。用同样的方式对待 AI，让证据而不是热情来决定何时给它升级。"
+      }
+    },
+    {
+      "id": "s-evals",
+      "heading": {
+        "en": "Evals: testing something that is not deterministic",
+        "zh": "评估：测试一个不确定的东西"
+      },
+      "image": "foundry/aip-evals/aip-evals-run-result-comparison-view.png",
+      "caption": {
+        "en": "Comparing AIP Evals runs to see whether a prompt or model change made the function better or worse, case by case.",
+        "zh": "比较 AIP Evals 的多次运行，逐个用例查看提示词或模型的修改是让函数变好还是变差。"
+      },
+      "body": {
+        "en": "Traditional tests assume the same input gives the same output. LLMs break that assumption, which is why Palantir built **AIP Evals**, a testing environment designed for non-deterministic logic. It evaluates AIP Logic functions, AIP Chatbot functions, code-authored functions including pro-code agents, and Agent Stack agents.\n\n**Five concepts.** An **evaluation suite** collects **test cases** (inputs and expected outputs), one or more **target functions**, and **evaluation functions** that compare or judge each actual output; the results are **metrics**, per test case and in aggregate, comparable across runs.\n\n**Building a suite that means something (practice advice on top of the documented loop).**\n\n1. **Get expected answers from experts, not from the model.** Sit with two or three subject-matter experts and label 30 to 100 real cases. Where they disagree, you have found ambiguity in the business rule, which is worth knowing before any AI goes live.\n2. **Cover easy, hard and edge cases**, including cases where the correct answer is \"needs manual review\". The docs call this out specifically.\n3. **Test the uncertain step directly.** For a Logic function you can expose an intermediate block's output, such as the Use LLM block, for evaluation, so you test the LLM's judgement separately from the Ontology edit.\n4. **Pick evaluators that fit the output.** Exact match for a category or a flag; more flexible judgements, such as an LLM-as-judge evaluator, for free text. Ontology edits the function would make can be evaluated too.\n5. **Run more than once.** Configure repeated runs and look at variance. A function that is right 9 times out of 10 on the same case behaves very differently in production from one that is right 10 out of 10.\n6. **Compare before you change.** In the screenshot below you can see a comparison of runs, case by case. Every prompt edit, tool change or model switch should be judged this way, and only the version that holds up gets released.\n\n**Feed the suite from reality.** AIP Logic's run history has an **Add as test case** option that turns historical executions into test cases for new or existing suites, and AI FDE can generate a first suite of test cases and evaluators for a Logic function. Combine both with the suggest-mode history from the previous section: every human override is a candidate test case.\n\n**Make it a regression gate.** Keep the suite and rerun it after every change, including model migrations triggered by a sunset notice. A passing suite is not permanent proof, which is why evaluation before release is paired with observability after release.\n\n**Compared with ML practice.** This is the familiar validation-set discipline from machine learning, applied to prompts and tools. The difference is that the \"model\" you are validating includes your instructions, your tool descriptions and your Ontology, so a change to any of them is a change worth re-evaluating.",
+        "zh": "传统测试假设同样的输入产生同样的输出。LLM 打破了这个假设，这就是 Palantir 构建 **AIP Evals** 的原因：一个为不确定性逻辑设计的测试环境。它可以评估 AIP Logic 函数、AIP 聊天机器人函数、用代码编写的函数（包括专业代码智能体）以及 Agent Stack 智能体。\n\n**五个概念。** **评估套件（evaluation suite）**汇集了**测试用例**（输入和期望输出）、一个或多个**目标函数**，以及对每个实际输出进行比较或评判的**评估函数**；结果是**指标**，既有单个用例的，也有汇总的，并且可以跨多次运行比较。\n\n**构建有意义的套件（在文档流程之上的实践建议）。**\n\n1. **期望答案来自专家，而不是模型。** 和两三位领域专家坐下来，标注 30 到 100 个真实用例。他们意见不一致的地方，就是业务规则中的模糊之处，在任何 AI 上线之前知道这一点都很有价值。\n2. **覆盖简单、困难和边缘用例**，包括正确答案是“需要人工审阅”的用例。文档特别强调了这一点。\n3. **直接测试不确定的那一步。** 对于 Logic 函数，你可以把某个中间块（例如 Use LLM 块）的输出暴露出来用于评估，从而把 LLM 的判断与 Ontology 编辑分开测试。\n4. **选择适合输出的评估器。** 类别或标志用精确匹配；自由文本用更灵活的评判方式，例如 LLM-as-judge 评估器。函数将要做出的 Ontology 编辑也可以评估。\n5. **不要只运行一次。** 配置重复运行并观察波动。同一个用例十次对九次的函数，与十次全对的函数，在生产中的表现截然不同。\n6. **改之前先比较。** 在下面的截图中，你可以看到逐个用例对多次运行的比较。每一次修改提示词、更换工具或切换模型，都应该这样评判，只有经得起检验的版本才能发布。\n\n**用真实情况喂养套件。** AIP Logic 的运行历史中有 **Add as test case** 选项，可以把历史执行结果转化为新套件或现有套件的测试用例；AI FDE 也可以为 Logic 函数生成第一版测试用例和评估器。把这两者与上一节中“建议模式”的历史结合起来：每一次人工推翻都是一个候选测试用例。\n\n**把它变成回归关卡。** 保留套件，在每次修改后重新运行，包括因模型下线通知而触发的模型迁移。套件通过并不是永久的证明，这就是为什么发布前的评估要与发布后的可观测性配合使用。\n\n**与机器学习实践对比。** 这就是机器学习中熟悉的验证集纪律，只是应用到了提示词和工具上。不同之处在于，你要验证的“模型”包括你的指令、工具描述和 Ontology，所以改动其中任何一项，都值得重新评估。"
+      }
+    },
+    {
+      "id": "s-observe-cost",
+      "heading": {
+        "en": "Observability, model choice and cost",
+        "zh": "可观测性、模型选择与成本"
+      },
+      "image": "foundry/aip-observability/aip-observability-overview-example.png",
+      "caption": {
+        "en": "A trace in Workflow Lineage showing one AIP execution step by step: the Logic function, the LLM call and the Action, with timing.",
+        "zh": "Workflow Lineage 中的一条追踪记录，逐步展示一次 AIP 执行：Logic 函数、LLM 调用和 Action，以及各自耗时。"
+      },
+      "body": {
+        "en": "Evals tell you whether the AI is good enough to release. Observability tells you what it is actually doing after release. You need both, and you need to watch cost as closely as correctness.\n\n**What the platform shows you.** Ontology and AIP observability is integrated into **Workflow Lineage**. It provides near real-time success and failure counts and **P95 execution duration** for functions, actions and AIP Logic; **30 days of execution history**; **distributed traces** across functions, actions, language models, automations and Ontology loads; and logs that include **prompts, token usage**, custom log messages and error details. In the screenshot below you can see a trace of one execution: each step, how long it took, what went in and what came out. Logs can be exported to a streaming dataset, and an Observability Chart widget lets you build a monitoring dashboard in Workshop.\n\n**Operating habits (practice advice).**\n\n- **Watch latency and tokens, not just failures.** The observability pitfalls point out that LLM workflows often degrade by getting slower or more expensive rather than by failing.\n- **Set alerts.** Function and action monitoring can alert when failure rates or durations cross thresholds; do not wait for users to report problems.\n- **Protect the logs.** Logs can contain prompts with sensitive content. Configure log permissions per resource, and know your Logic function's execution mode: in the default user-scoped mode you see only your own execution logs, in project-scoped mode everyone with project access can.\n\n**Choosing a model.** AIP is model-agnostic: it supports LLMs and embedding models from several providers, and administrators enable model families in Control Panel. Builders compare models in **Model Catalog**, with lifecycle status (experimental, stable, sunset, deprecated), a playground and model details. Practical rules:\n\n1. **Start small, prove with evals.** A smaller model often matches quality on classification at lower cost and latency; the model pitfalls warn against choosing the biggest model by default. Let your AIP Evals suite decide.\n2. **Never build production on experimental models**; they are not intended for production.\n3. **Plan for migration.** When a provider sets a sunset date, users are notified through Upgrade Assistant, and after deprecation the model cannot serve workflows. Your eval suite turns a scary migration into a routine rerun.\n4. **Respect where data may go.** Georestrictions keep LLM requests in a region; availability depends on enrollment, legal acknowledgment and product integration.\n\n**Cost levers.** Usage comes from LLM tokens plus the compute of every tool call. Agentic tools such as AIP Analyst can trigger many model calls and many queries for one question. The documented guidance is to **move repeated work out of the agent's tool loop** into a Function or pro-code agent. Add pre-computed variables, narrow Query objects to the properties needed, and cache stable results as properties in the pipeline instead of asking the LLM again.",
+        "zh": "评估告诉你 AI 是否已经足够好、可以发布。可观测性告诉你发布之后它实际上在做什么。两者缺一不可，而且你需要像关注正确性一样密切关注成本。\n\n**平台展示给你的内容。** Ontology 与 AIP 可观测性集成在 **Workflow Lineage** 中。它提供函数、Actions 和 AIP Logic 的近实时成功与失败次数以及 **P95 执行时长**；**30 天的执行历史**；跨函数、Actions、语言模型、自动化和 Ontology 加载的**分布式追踪**；以及包含**提示词、token 用量**、自定义日志消息和错误详情的日志。在下面的截图中，你可以看到一次执行的追踪：每一步、耗时多久、输入是什么、输出是什么。日志可以导出到流式数据集，Observability Chart 组件则让你在 Workshop 中构建监控仪表板。\n\n**运营习惯（实践建议）。**\n\n- **关注延迟和 token，而不只是失败。** 可观测性的常见误区指出，LLM 工作流往往不是以失败的方式退化，而是变得更慢或更贵。\n- **设置告警。** 函数和 Action 监控可以在失败率或时长超过阈值时告警；不要等用户来报告问题。\n- **保护日志。** 日志可能包含带敏感内容的提示词。按资源配置日志权限，并了解你的 Logic 函数的执行模式：在默认的用户范围模式下，你只能看到自己的执行日志；在项目范围模式下，所有拥有项目访问权限的人都能看到。\n\n**选择模型。** AIP 与模型无关：它支持来自多个提供商的 LLM 和嵌入模型，由管理员在 Control Panel 中启用模型系列。构建者在 **Model Catalog** 中比较模型，查看生命周期状态（实验性、稳定、即将下线、已弃用）、试用场（playground）和模型详情。实用规则：\n\n1. **从小模型开始，用评估证明。** 在分类任务上，较小的模型往往能以更低的成本和延迟达到同等质量；模型的常见误区提醒不要默认选择最大的模型。让你的 AIP Evals 套件来决定。\n2. **永远不要在实验性模型上构建生产系统**；它们并非为生产环境设计。\n3. **为迁移做计划。** 当提供商设定下线日期时，用户会通过 Upgrade Assistant 收到通知，弃用之后该模型就无法再为工作流提供服务。你的评估套件能把一次令人紧张的迁移变成一次例行的重新运行。\n4. **尊重数据可以去的地方。** 地域限制会把 LLM 请求限定在某个区域内；模型是否可用取决于注册环境、法律确认和产品集成。\n\n**成本杠杆。** 用量来自 LLM token，加上每次工具调用的计算。像 AIP Analyst 这样的智能体工具，一个问题就可能触发许多次模型调用和查询。文档给出的指导是**把重复性工作移出智能体的工具循环**，放进函数或专业代码智能体中。加入预计算变量，把 Query objects 收窄到需要的属性，并把稳定的结果作为属性缓存在管道中，而不是一遍遍再去问 LLM。"
+      }
+    },
+    {
+      "id": "s-guardrails",
+      "heading": {
+        "en": "Guardrails: security, permissions and responsible use",
+        "zh": "护栏：安全、权限与负责任的使用"
+      },
+      "body": {
+        "en": "AI does not get a separate, weaker security model in Palantir. The docs state that AIP incorporates the platform's security measures: access controls, encryption, auditing, and governance tools for accountability and lineage. Your job is to use them deliberately, because an LLM is very good at doing exactly what its permissions allow.\n\n**What the platform guarantees.** When AIP uses third-party-hosted model services, Palantir states that no customer data in prompts or completions is retained by the provider or used to train their models, backed by technical and contractual guarantees. Georestrictions keep requests in a region where required. These guarantees cover the model provider; they do not decide what your own workflow is allowed to do.\n\n**What you must design (practice advice, grounded in the docs).**\n\n1. **Permissions flow through tools.** Tools run with the end user's permissions, so a chatbot cannot read objects the user cannot read. That is necessary but not sufficient.\n2. **Generated content needs its own protection.** The AIP Logic pitfalls warn that read-time row and property policies do not extend to generated text or edits. If an LLM summarizes restricted records into a new property, that output must be protected separately, for example with Markings, which do propagate through lineage.\n3. **Bound every write.** Writes happen only through Action types you chose to expose, with submission criteria. For external agents through Ontology MCP, access is bounded by the user's permissions and by the application's restrictions.\n4. **Write instructions that include the \"never\".** Chatbot Studio's guidance is to set the role, tone, what the assistant must never do and when to ask for clarification.\n5. **Keep a human where it matters.** Stage consequential edits, define a recovery path, and use Checkpoints where the reason for a sensitive action should be recorded.\n6. **Log and review.** Traces, logs, the action log and audit logs together let you answer \"what did the AI do, for whom, and why?\".\n\n**Responsible use is a design input, not a disclaimer.** Palantir publishes AI ethics principles; among them, focusing on the fully integrated system rather than the component tool, acknowledging the limits of the technology, and declining to solve problems that should not be solved. Its security page also recommends evaluating the full AI-enabled workflow, including purpose, data, access boundaries and points of human review. Translate that into practice with a one-page **AI workflow card** for each use: purpose, data used, tools granted, who reviews, how it is evaluated, how it is switched off.\n\n**The checklist before widening access.** Eval suite passing with repeated runs; override rate understood; tools minimal and described; outputs typed and marked where needed; staged writes for consequential edits; alerts on failures, latency and token use; log permissions set; a named owner. If any line is blank, you are not ready to move up the autonomy ladder.",
+        "zh": "在 Palantir 中，AI 并没有一套单独的、更弱的安全模型。文档指出，AIP 沿用了平台的安全措施：访问控制、加密、审计，以及用于问责和血缘追溯的治理工具。你的工作是有意识地使用它们，因为 LLM 非常擅长做它的权限所允许的一切。\n\n**平台保证了什么。** 当 AIP 使用第三方托管的模型服务时，Palantir 声明提示词和补全中的客户数据不会被提供商保留，也不会用于训练其模型，并有技术和合同上的保障。在需要时，地域限制会把请求限定在某个区域内。这些保证针对的是模型提供商；它们并不决定你自己的工作流被允许做什么。\n\n**你必须设计的部分（实践建议，以文档为依据）。**\n\n1. **权限通过工具传递。** 工具以最终用户的权限运行，所以聊天机器人无法读取用户无权读取的对象。这是必要条件，但还不够。\n2. **生成的内容需要自己的保护。** AIP Logic 的常见误区提醒，读取时的行级和属性级策略不会延伸到生成的文本或编辑上。如果 LLM 把受限记录总结成一个新属性，这个输出就必须单独保护，例如使用会沿血缘传播的 Markings。\n3. **为每一次写入设限。** 写入只能通过你选择暴露的动作类型进行，并带有提交条件。对于通过 Ontology MCP 接入的外部智能体，访问受用户权限和应用限制的双重约束。\n4. **在指令中写明“绝不”。** Chatbot Studio 的指导是设定角色、语气、助手绝不能做什么，以及何时请求澄清。\n5. **在关键处保留人工。** 暂存重大编辑，定义恢复路径；在需要记录敏感操作原因的地方使用 Checkpoints。\n6. **记录并复查。** 追踪、日志、Action 日志和审计日志合在一起，让你能回答“AI 做了什么、为谁做的、为什么做”。\n\n**负责任的使用是设计输入，而不是免责声明。** Palantir 公开了 AI 伦理原则，其中包括：关注完整集成的系统而不只是单个组件工具、承认技术的局限、拒绝解决本不该解决的问题。它的安全页面还建议评估完整的 AI 工作流，包括目的、数据、访问边界和人工审阅节点。把这些落到实践中，为每个用途写一张一页纸的 **AI 工作流卡片**：目的、使用的数据、授予的工具、谁来审阅、如何评估、如何关闭。\n\n**扩大访问范围前的检查清单。** 评估套件在多次重复运行下通过；理解推翻率；工具精简且有描述；输出有类型，并在需要处加了标记；重大编辑采用暂存写入；对失败、延迟和 token 用量设置告警；日志权限已配置；有明确的负责人。只要有一行是空的，你就还没准备好沿自主阶梯往上走。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Use AI where a person must read, interpret or search before deciding, and make it end in a structured output or an Action.",
+      "zh": "在人必须先阅读、理解或搜索才能决策的地方使用 AI，并让它以结构化输出或 Action 作为结果。"
+    },
+    {
+      "en": "Start with AIP Logic for one-decision-per-object work; add chatbots for conversation and the Agent Stack for long-running sessions.",
+      "zh": "“每个对象一个决策”的工作从 AIP Logic 开始；需要对话时加聊天机器人，长时间运行的会话用 Agent Stack。"
+    },
+    {
+      "en": "Tools are Ontology pieces: object queries to read, Functions to compute, Actions to write, all with least privilege.",
+      "zh": "工具就是 Ontology 的组成部分：用对象查询读、用函数算、用 Actions 写，全部遵循最小权限。"
+    },
+    {
+      "en": "AI and humans should write through the same Action types, so submission criteria and audit apply to both.",
+      "zh": "AI 和人应通过同样的动作类型写入，让提交条件和审计同时约束两者。"
+    },
+    {
+      "en": "Move from suggest to stage to automate only on evidence such as eval results and override rates.",
+      "zh": "只有依据评估结果和推翻率等证据，才能从建议走向暂存再到自动化。"
+    },
+    {
+      "en": "Run evals repeatedly to see variance, and rerun the suite after every prompt, tool or model change.",
+      "zh": "重复运行评估以观察波动，并在每次修改提示词、工具或模型后重新运行套件。"
+    },
+    {
+      "en": "Watch P95 latency and token use as closely as failures, and protect logs that contain prompts.",
+      "zh": "像关注失败一样关注 P95 延迟和 token 用量，并保护包含提示词的日志。"
+    },
+    {
+      "en": "Read-time row and property policies do not cover generated output; protect it separately, for example with Markings.",
+      "zh": "读取时的行级和属性级策略不覆盖生成的输出；要单独保护，例如使用 Markings。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Starting with an \"ask anything\" assistant over all data. Fix: start with one narrow, high-volume decision whose answer can be checked.",
+      "zh": "一开始就做一个覆盖所有数据、“什么都能问”的助手。解决：从一个范围窄、量大、答案可核对的决策开始。"
+    },
+    {
+      "en": "Letting the LLM edit the Ontology without review. Fix: route edits through an Action and stage consequential ones for human approval.",
+      "zh": "让 LLM 不经审阅就编辑 Ontology。解决：通过 Action 写入，并把重大编辑暂存等待人工批准。"
+    },
+    {
+      "en": "Running each eval once and declaring victory. Fix: repeat runs, look at variance, and include \"needs manual review\" cases.",
+      "zh": "每个评估只运行一次就宣布成功。解决：重复运行、观察波动，并加入“需要人工审阅”的用例。"
+    },
+    {
+      "en": "Defaulting to the biggest model. Fix: compare models on your suite; a smaller one often matches quality at lower cost and latency.",
+      "zh": "默认选择最大的模型。解决：用你的套件比较模型；较小的模型往往能以更低的成本和延迟达到同等质量。"
+    },
+    {
+      "en": "Assuming row-level security protects AI-generated summaries. Fix: mark generated outputs that contain sensitive information.",
+      "zh": "以为行级安全能保护 AI 生成的摘要。解决：对包含敏感信息的生成输出加上标记。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Which AIP builder for which job?",
+        "zh": "什么工作用哪个 AIP 构建工具？"
+      },
+      "columns": [
+        {
+          "en": "Builder",
+          "zh": "构建工具"
+        },
+        {
+          "en": "Shape of the work",
+          "zh": "工作的形状"
+        },
+        {
+          "en": "Typical example",
+          "zh": "典型示例"
+        },
+        {
+          "en": "Watch out for",
+          "zh": "需要注意"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "AIP Logic",
+              "zh": "AIP Logic"
+            },
+            {
+              "en": "One input, one decision or extraction, as a function",
+              "zh": "一个输入、一个决策或提取，以函数形式"
+            },
+            {
+              "en": "Classify a maintenance request and propose a priority",
+              "zh": "对维修请求分类并建议优先级"
+            },
+            {
+              "en": "Untyped free-text outputs",
+              "zh": "没有类型的自由文本输出"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "AIP Chatbot (Chatbot Studio)",
+              "zh": "AIP 聊天机器人（Chatbot Studio）"
+            },
+            {
+              "en": "Conversation with tools inside an app",
+              "zh": "在应用内带工具的对话"
+            },
+            {
+              "en": "An assistant beside the inbox that answers about the selected asset",
+              "zh": "收件箱旁回答所选资产问题的助手"
+            },
+            {
+              "en": "Too many vaguely described tools",
+              "zh": "工具太多且描述模糊"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Agent Builder (beta) + Agent Manager",
+              "zh": "Agent Builder（测试版）+ Agent Manager"
+            },
+            {
+              "en": "Long-running sessions that pause for review and resume",
+              "zh": "可暂停等待审阅并恢复的长时间会话"
+            },
+            {
+              "en": "A rebooking agent working through a disruption",
+              "zh": "在中断事件中逐一处理改签的智能体"
+            },
+            {
+              "en": "Beta status; plan a fallback",
+              "zh": "测试版状态；要有后备方案"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "AIP Threads / AIP Analyst",
+              "zh": "AIP Threads / AIP Analyst"
+            },
+            {
+              "en": "Ad hoc questions over documents or the Ontology",
+              "zh": "针对文档或 Ontology 的临时问题"
+            },
+            {
+              "en": "Summarize contracts; explore late deliveries",
+              "zh": "总结合同；探索延迟交付"
+            },
+            {
+              "en": "Using them as scheduled engines",
+              "zh": "把它们当作定时引擎使用"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "The autonomy ladder",
+        "zh": "自主阶梯"
+      },
+      "columns": [
+        {
+          "en": "Level",
+          "zh": "级别"
+        },
+        {
+          "en": "Who acts",
+          "zh": "谁来执行"
+        },
+        {
+          "en": "Evidence needed to enter",
+          "zh": "进入所需证据"
+        },
+        {
+          "en": "Platform mechanism",
+          "zh": "平台机制"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Suggest",
+              "zh": "建议"
+            },
+            {
+              "en": "Human clicks the Action",
+              "zh": "人点击 Action"
+            },
+            {
+              "en": "A first eval suite",
+              "zh": "第一版评估套件"
+            },
+            {
+              "en": "Logic output shown in Workshop",
+              "zh": "Logic 输出显示在 Workshop 中"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Stage",
+              "zh": "暂存"
+            },
+            {
+              "en": "AI proposes edits, human approves",
+              "zh": "AI 提出编辑，人来批准"
+            },
+            {
+              "en": "Stable eval results, low override rate",
+              "zh": "稳定的评估结果，低推翻率"
+            },
+            {
+              "en": "Automate with staged-write Logic; agent sessions paused for review",
+              "zh": "Automate 配合暂存写入的 Logic；智能体会话暂停等待审阅"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Automate",
+              "zh": "自动化"
+            },
+            {
+              "en": "AI applies edits for a low-risk slice",
+              "zh": "AI 对低风险部分直接应用编辑"
+            },
+            {
+              "en": "Sustained high acceptance, reversible outcomes, alerts in place",
+              "zh": "持续的高接受率、结果可撤销、告警已就位"
+            },
+            {
+              "en": "Automate effects with monitoring and a recovery path",
+              "zh": "Automate 效果，配合监控和恢复路径"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "A governed AI decision loop on the Ontology",
+      "zh": "Ontology 上受治理的 AI 决策闭环"
+    },
+    "caption": {
+      "en": "Automate triggers a Logic function that reads with scoped tools and proposes an Action; a person reviews; evals gate releases and observability watches production.",
+      "zh": "Automate 触发一个 Logic 函数，它用限定范围的工具读取数据并提出 Action；由人审阅；评估把关发布，可观测性监控生产。"
+    },
+    "nodes": [
+      {
+        "id": "ont",
+        "label": {
+          "en": "Ontology objects",
+          "zh": "Ontology 对象"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "auto",
+        "label": {
+          "en": "Automate trigger",
+          "zh": "Automate 触发"
+        },
+        "x": 120,
+        "y": 480,
+        "kind": "app",
+        "app": "automate",
+        "note": {
+          "en": "New object or schedule",
+          "zh": "新对象或定时"
+        }
+      },
+      {
+        "id": "logic",
+        "label": {
+          "en": "AIP Logic function",
+          "zh": "AIP Logic 函数"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "Scoped tools, typed output",
+          "zh": "限定范围的工具，有类型的输出"
+        }
+      },
+      {
+        "id": "model",
+        "label": {
+          "en": "Model from Model Catalog",
+          "zh": "来自 Model Catalog 的模型"
+        },
+        "x": 380,
+        "y": 100,
+        "kind": "external",
+        "app": "llm-models"
+      },
+      {
+        "id": "evals",
+        "label": {
+          "en": "AIP Evals suite",
+          "zh": "AIP Evals 套件"
+        },
+        "x": 640,
+        "y": 100,
+        "kind": "app",
+        "app": "aip-evals",
+        "note": {
+          "en": "Gate before release",
+          "zh": "发布前的关卡"
+        }
+      },
+      {
+        "id": "review",
+        "label": {
+          "en": "Reviewer in Workshop",
+          "zh": "在 Workshop 中审阅"
+        },
+        "x": 640,
+        "y": 300,
+        "kind": "user",
+        "app": "workshop"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Action type applies edit",
+          "zh": "动作类型应用编辑"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "decision",
+        "app": "action-types"
+      },
+      {
+        "id": "obs",
+        "label": {
+          "en": "AIP Observability",
+          "zh": "AIP 可观测性"
+        },
+        "x": 640,
+        "y": 480,
+        "kind": "app",
+        "app": "aip-observability",
+        "note": {
+          "en": "Traces, P95, tokens",
+          "zh": "追踪、P95、token"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "auto",
+        "to": "logic",
+        "label": {
+          "en": "runs",
+          "zh": "运行"
+        }
+      },
+      {
+        "from": "ont",
+        "to": "logic",
+        "label": {
+          "en": "query tools",
+          "zh": "查询工具"
+        }
+      },
+      {
+        "from": "model",
+        "to": "logic",
+        "label": {
+          "en": "LLM call",
+          "zh": "LLM 调用"
+        }
+      },
+      {
+        "from": "evals",
+        "to": "logic",
+        "label": {
+          "en": "tests",
+          "zh": "测试"
+        },
+        "dashed": true
+      },
+      {
+        "from": "logic",
+        "to": "review",
+        "label": {
+          "en": "staged proposal",
+          "zh": "暂存的提议"
+        }
+      },
+      {
+        "from": "review",
+        "to": "act",
+        "label": {
+          "en": "approve",
+          "zh": "批准"
+        }
+      },
+      {
+        "from": "act",
+        "to": "ont",
+        "label": {
+          "en": "writes back",
+          "zh": "写回"
+        },
+        "dashed": true
+      },
+      {
+        "from": "logic",
+        "to": "obs",
+        "label": {
+          "en": "logs and traces",
+          "zh": "日志与追踪"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "auto",
+          "logic"
+        ],
+        "text": {
+          "en": "An automation fires on a new object or a schedule and runs the Logic function.",
+          "zh": "自动化在新对象出现或按计划触发，运行 Logic 函数。"
+        }
+      },
+      {
+        "nodes": [
+          "ont",
+          "model"
+        ],
+        "text": {
+          "en": "The function reads only the objects and properties its tools allow and calls an enabled model.",
+          "zh": "函数只读取工具允许的对象和属性，并调用一个已启用的模型。"
+        }
+      },
+      {
+        "nodes": [
+          "review"
+        ],
+        "text": {
+          "en": "Its typed proposal is staged for a person to review in Workshop.",
+          "zh": "它的有类型提议被暂存，等待人在 Workshop 中审阅。"
+        }
+      },
+      {
+        "nodes": [
+          "act"
+        ],
+        "text": {
+          "en": "Approval applies the same Action type a human would use, with submission criteria.",
+          "zh": "批准后应用的是人也会使用的同一个动作类型，并受提交条件约束。"
+        }
+      },
+      {
+        "nodes": [
+          "evals",
+          "obs"
+        ],
+        "text": {
+          "en": "Evals gate every change before release; observability watches failures, latency and tokens after.",
+          "zh": "评估在每次修改发布前把关；可观测性在发布后监控失败、延迟和 token。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Choosing the AI builder",
+        "zh": "选择 AI 构建工具"
+      },
+      "caption": {
+        "en": "Follow the shape of the work: one-off question, one decision, conversation or long-running session.",
+        "zh": "跟随工作的形状：一次性问题、单个决策、对话，还是长时间运行的会话。"
+      },
+      "nodes": [
+        {
+          "id": "q",
+          "label": {
+            "en": "What is the AI work?",
+            "zh": "AI 要做什么工作？"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "decision"
+        },
+        {
+          "id": "threads",
+          "label": {
+            "en": "AIP Threads",
+            "zh": "AIP Threads"
+          },
+          "x": 420,
+          "y": 80,
+          "kind": "ai",
+          "app": "aip-threads",
+          "note": {
+            "en": "Ad hoc document questions",
+            "zh": "临时文档问答"
+          }
+        },
+        {
+          "id": "analyst",
+          "label": {
+            "en": "AIP Analyst",
+            "zh": "AIP Analyst"
+          },
+          "x": 420,
+          "y": 200,
+          "kind": "ai",
+          "app": "aip-analyst",
+          "note": {
+            "en": "Ad hoc Ontology exploration",
+            "zh": "临时 Ontology 探索"
+          }
+        },
+        {
+          "id": "logic",
+          "label": {
+            "en": "AIP Logic",
+            "zh": "AIP Logic"
+          },
+          "x": 420,
+          "y": 320,
+          "kind": "ai",
+          "app": "aip-logic",
+          "note": {
+            "en": "One decision per object",
+            "zh": "每个对象一个决策"
+          }
+        },
+        {
+          "id": "chat",
+          "label": {
+            "en": "AIP Chatbot",
+            "zh": "AIP 聊天机器人"
+          },
+          "x": 420,
+          "y": 440,
+          "kind": "ai",
+          "app": "agent-studio",
+          "note": {
+            "en": "Conversation in an app",
+            "zh": "应用内对话"
+          }
+        },
+        {
+          "id": "agent",
+          "label": {
+            "en": "Agent Builder",
+            "zh": "Agent Builder"
+          },
+          "x": 760,
+          "y": 440,
+          "kind": "ai",
+          "app": "agent-builder",
+          "note": {
+            "en": "Sessions that pause and resume",
+            "zh": "可暂停和恢复的会话"
+          }
+        },
+        {
+          "id": "evals",
+          "label": {
+            "en": "AIP Evals",
+            "zh": "AIP Evals"
+          },
+          "x": 760,
+          "y": 260,
+          "kind": "app",
+          "app": "aip-evals"
+        }
+      ],
+      "edges": [
+        {
+          "from": "q",
+          "to": "threads",
+          "label": {
+            "en": "one-off, documents",
+            "zh": "一次性，文档"
+          }
+        },
+        {
+          "from": "q",
+          "to": "analyst",
+          "label": {
+            "en": "one-off, objects",
+            "zh": "一次性，对象"
+          }
+        },
+        {
+          "from": "q",
+          "to": "logic",
+          "label": {
+            "en": "repeated decision",
+            "zh": "重复的决策"
+          }
+        },
+        {
+          "from": "q",
+          "to": "chat",
+          "label": {
+            "en": "users converse",
+            "zh": "用户对话"
+          }
+        },
+        {
+          "from": "chat",
+          "to": "agent",
+          "label": {
+            "en": "multi-step, long-running",
+            "zh": "多步骤，长时间"
+          }
+        },
+        {
+          "from": "logic",
+          "to": "evals",
+          "label": {
+            "en": "test",
+            "zh": "测试"
+          }
+        },
+        {
+          "from": "chat",
+          "to": "evals",
+          "label": {
+            "en": "test as function",
+            "zh": "作为函数测试"
+          }
+        },
+        {
+          "from": "agent",
+          "to": "evals",
+          "label": {
+            "en": "test",
+            "zh": "测试"
+          }
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "q",
+            "threads",
+            "analyst"
+          ],
+          "text": {
+            "en": "One-off questions go to ready-made tools: Threads for documents, Analyst for the Ontology.",
+            "zh": "一次性问题交给现成工具：文档用 Threads，Ontology 用 Analyst。"
+          }
+        },
+        {
+          "nodes": [
+            "logic"
+          ],
+          "text": {
+            "en": "Repeated decisions on one object become an AIP Logic function.",
+            "zh": "针对单个对象的重复决策做成 AIP Logic 函数。"
+          }
+        },
+        {
+          "nodes": [
+            "chat",
+            "agent"
+          ],
+          "text": {
+            "en": "Conversations become chatbots; long-running multi-step work becomes an agent session.",
+            "zh": "对话做成聊天机器人；长时间、多步骤的工作做成智能体会话。"
+          }
+        },
+        {
+          "nodes": [
+            "evals"
+          ],
+          "text": {
+            "en": "Whatever you build that repeats, test it with AIP Evals before widening access.",
+            "zh": "凡是会重复运行的构建物，在扩大访问前都要用 AIP Evals 测试。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Promoting an AI workflow up the autonomy ladder",
+        "zh": "沿自主阶梯提升 AI 工作流"
+      },
+      "caption": {
+        "en": "Each promotion is earned by evidence; any failure sends the workflow back a level.",
+        "zh": "每一次升级都要靠证据赢得；任何失败都会让工作流退回一级。"
+      },
+      "nodes": [
+        {
+          "id": "suggest",
+          "label": {
+            "en": "Suggest in Workshop",
+            "zh": "在 Workshop 中建议"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "gate1",
+          "label": {
+            "en": "Evals pass, overrides low",
+            "zh": "评估通过，推翻率低"
+          },
+          "x": 360,
+          "y": 160,
+          "kind": "decision",
+          "app": "aip-evals"
+        },
+        {
+          "id": "stage",
+          "label": {
+            "en": "Stage edits via Automate",
+            "zh": "通过 Automate 暂存编辑"
+          },
+          "x": 600,
+          "y": 300,
+          "kind": "app",
+          "app": "automate"
+        },
+        {
+          "id": "gate2",
+          "label": {
+            "en": "Sustained acceptance, reversible",
+            "zh": "持续接受，可撤销"
+          },
+          "x": 600,
+          "y": 480,
+          "kind": "decision"
+        },
+        {
+          "id": "auto",
+          "label": {
+            "en": "Automate low-risk slice",
+            "zh": "自动化低风险部分"
+          },
+          "x": 860,
+          "y": 300,
+          "kind": "ai",
+          "app": "aip-logic"
+        },
+        {
+          "id": "obs",
+          "label": {
+            "en": "Alerts and traces",
+            "zh": "告警与追踪"
+          },
+          "x": 860,
+          "y": 120,
+          "kind": "app",
+          "app": "aip-observability"
+        }
+      ],
+      "edges": [
+        {
+          "from": "suggest",
+          "to": "gate1",
+          "label": {
+            "en": "collect labels",
+            "zh": "收集标注"
+          }
+        },
+        {
+          "from": "gate1",
+          "to": "stage",
+          "label": {
+            "en": "promote",
+            "zh": "升级"
+          }
+        },
+        {
+          "from": "stage",
+          "to": "gate2",
+          "label": {
+            "en": "measure",
+            "zh": "度量"
+          }
+        },
+        {
+          "from": "gate2",
+          "to": "auto",
+          "label": {
+            "en": "promote",
+            "zh": "升级"
+          }
+        },
+        {
+          "from": "auto",
+          "to": "obs",
+          "label": {
+            "en": "monitor",
+            "zh": "监控"
+          }
+        },
+        {
+          "from": "obs",
+          "to": "stage",
+          "label": {
+            "en": "roll back if needed",
+            "zh": "必要时回退"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "suggest"
+          ],
+          "text": {
+            "en": "Show suggestions and let users act; every accept or override is a label.",
+            "zh": "展示建议并让用户自己操作；每一次接受或推翻都是一条标注。"
+          }
+        },
+        {
+          "nodes": [
+            "gate1",
+            "stage"
+          ],
+          "text": {
+            "en": "When evals pass and overrides are rare, stage AI-proposed edits for approval.",
+            "zh": "当评估通过且推翻很少时，把 AI 提出的编辑暂存等待批准。"
+          }
+        },
+        {
+          "nodes": [
+            "gate2",
+            "auto"
+          ],
+          "text": {
+            "en": "Automate only the slice with sustained acceptance and reversible outcomes.",
+            "zh": "只把持续被接受、结果可撤销的那一部分自动化。"
+          }
+        },
+        {
+          "nodes": [
+            "obs"
+          ],
+          "text": {
+            "en": "Monitor with alerts; if quality slips, step back down the ladder.",
+            "zh": "用告警进行监控；如果质量下滑，就沿阶梯退回一级。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Kestrel Foods turns supplier delay emails into decisions",
+      "zh": "Kestrel Foods 把供应商延误邮件变成决策"
+    },
+    "context": {
+      "en": "Kestrel Foods is a fictional food manufacturer. Buyers receive about 300 supplier emails a day; perhaps 40 announce a delay, buried in free text. Buyers read every email, update a spreadsheet, and decide whether to expedite, switch supplier or reschedule production. The Ontology already has Supplier, Purchase Order, Material and Production Run, with an Action type \"Reschedule production run\".",
+      "zh": "Kestrel Foods 是一家虚构的食品制造商。采购员每天收到约 300 封供应商邮件，其中大约 40 封在自由文本中宣布了延误。采购员要读完每一封邮件、更新电子表格，再决定是加急、更换供应商还是调整生产排程。Ontology 中已经有 Supplier（供应商）、Purchase Order（采购订单）、Material（物料）和 Production Run（生产批次），以及一个“重新排程生产批次”动作类型。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Choose the decision and the builder.** The decision is \"what do we do about this delay?\". It is one decision per email, so the team builds an AIP Logic function, not a chatbot. A new object type, Supplier Delay, holds the structured result, linked to its Purchase Order.",
+        "zh": "**选择决策和构建工具。** 决策是“针对这次延误我们怎么办？”。每封邮件一个决策，所以团队构建的是 AIP Logic 函数，而不是聊天机器人。新增一个对象类型 Supplier Delay（供应商延误）保存结构化结果，并关联到对应的采购订单。"
+      },
+      {
+        "en": "**Design the tools.** The Use LLM block gets a Query objects tool on Purchase Order limited to order number, material, quantity and due date, plus a Function that computes which production runs are affected. The output is a struct: is_delay, new_date, affected_order, recommendation, reasoning, and a needs_review flag.",
+        "zh": "**设计工具。** Use LLM 块获得一个针对 Purchase Order 的 Query objects 工具，只限订单号、物料、数量和到期日，外加一个计算受影响生产批次的函数。输出是一个结构体：is_delay、new_date、affected_order、recommendation、reasoning，以及一个 needs_review 标志。"
+      },
+      {
+        "en": "**Evaluate before anyone relies on it.** Two senior buyers label 80 past emails, including ambiguous ones where the right answer is needs_review. The AIP Evals suite runs each case five times. A smaller model scores the same as a larger one on extraction, so they choose the smaller one for cost and latency.",
+        "zh": "**在任何人依赖它之前先评估。** 两位资深采购员标注了 80 封历史邮件，其中包括正确答案应为 needs_review 的模糊邮件。AIP Evals 套件对每个用例运行五次。在提取任务上，一个较小的模型与较大的模型得分相同，于是出于成本和延迟考虑选择了较小的模型。"
+      },
+      {
+        "en": "**Suggest mode first.** Automate runs the function on each new email; the result appears in a Workshop inbox of Supplier Delays with the recommendation beside it. Buyers still click \"Reschedule production run\" themselves. Every accept and override is recorded and the overrides become new test cases.",
+        "zh": "**先用建议模式。** Automate 对每封新邮件运行该函数；结果出现在 Workshop 的供应商延误收件箱中，建议显示在旁边。采购员仍然亲自点击“重新排程生产批次”。每一次接受和推翻都被记录下来，推翻的案例成为新的测试用例。"
+      },
+      {
+        "en": "**Stage, then automate a slice.** After six weeks the override rate on \"delay of under two days, no production impact\" is near zero, so those cases are staged for one-click approval and later applied automatically; anything touching production stays with a human.",
+        "zh": "**暂存，再自动化一部分。** 六周后，“延误少于两天且不影响生产”这类情况的推翻率接近零，于是这些情况改为暂存、一键批准，之后再改为自动应用；任何影响生产的情况仍由人处理。"
+      },
+      {
+        "en": "**Operate it.** Observability alerts fire on failure spikes and P95 latency; a weekly review checks token usage. When the provider announces a sunset date for the chosen model, the team reruns the suite on a stable replacement and switches in a day.",
+        "zh": "**运营它。** 可观测性在失败激增和 P95 延迟上设置了告警；每周复查 token 用量。当提供商宣布所选模型的下线日期时，团队用一个稳定的替代模型重新运行套件，一天之内完成切换。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b06-c1",
+      "front": {
+        "en": "What three things does an LLM on the Ontology have that a plain chatbot lacks?",
+        "zh": "在 Ontology 上工作的 LLM 拥有哪三样普通聊天机器人没有的东西？"
+      },
+      "back": {
+        "en": "Context with meaning (objects, properties, links), tools (queries, Functions, Actions), and governed writes through Action types.",
+        "zh": "有含义的上下文（对象、属性、链接）、工具（查询、函数、Actions），以及通过动作类型进行的受治理写入。"
+      }
+    },
+    {
+      "id": "b06-c2",
+      "front": {
+        "en": "When is AIP Logic the right builder?",
+        "zh": "什么时候 AIP Logic 是合适的构建工具？"
+      },
+      "back": {
+        "en": "When the job is one input producing one decision or extraction, as a testable function that Workshop, Actions and Automate can call.",
+        "zh": "当任务是一个输入产生一个决策或提取，并以可测试的函数形式供 Workshop、Actions 和 Automate 调用时。"
+      }
+    },
+    {
+      "id": "b06-c3",
+      "front": {
+        "en": "What was AIP Chatbot Studio previously called?",
+        "zh": "AIP Chatbot Studio 以前叫什么？"
+      },
+      "back": {
+        "en": "AIP Agent Studio; AIP Chatbots were previously called AIP Agents.",
+        "zh": "AIP Agent Studio；AIP 聊天机器人以前叫 AIP Agents。"
+      }
+    },
+    {
+      "id": "b06-c4",
+      "front": {
+        "en": "What is distinctive about Agent Stack sessions?",
+        "zh": "Agent Stack 会话有什么独特之处？"
+      },
+      "back": {
+        "en": "They can last indefinitely, pause for a person's review, and resume when input arrives, even from another application.",
+        "zh": "它们可以无限期持续、暂停等待人工审阅，并在输入到达时恢复，即使输入来自另一个应用。"
+      }
+    },
+    {
+      "id": "b06-c5",
+      "front": {
+        "en": "Why give a Query objects tool only a few properties?",
+        "zh": "为什么只给 Query objects 工具少量属性？"
+      },
+      "back": {
+        "en": "It improves answers, lowers cost and reduces exposure; the LLM only gets what you give it.",
+        "zh": "这能提升答案质量、降低成本并减少暴露面；LLM 只能拿到你给它的东西。"
+      }
+    },
+    {
+      "id": "b06-c6",
+      "front": {
+        "en": "What are the three positions on the autonomy ladder?",
+        "zh": "自主阶梯上的三个位置是什么？"
+      },
+      "back": {
+        "en": "Suggest (human acts), stage (AI proposes, human approves), automate (AI applies edits for a well-evaluated, low-risk slice).",
+        "zh": "建议（人来执行）、暂存（AI 提议，人来批准）、自动化（AI 对经过充分评估的低风险部分直接应用编辑）。"
+      }
+    },
+    {
+      "id": "b06-c7",
+      "front": {
+        "en": "Name the five concepts of AIP Evals.",
+        "zh": "说出 AIP Evals 的五个概念。"
+      },
+      "back": {
+        "en": "Evaluation suite, target function, evaluation function, test cases, metrics.",
+        "zh": "评估套件、目标函数、评估函数、测试用例、指标。"
+      }
+    },
+    {
+      "id": "b06-c8",
+      "front": {
+        "en": "How can real executions become test cases?",
+        "zh": "如何把真实执行变成测试用例？"
+      },
+      "back": {
+        "en": "In AIP Logic run history, select Add as test case to add historical executions to a new or existing suite.",
+        "zh": "在 AIP Logic 的运行历史中选择 Add as test case，把历史执行加入新的或现有的套件。"
+      }
+    },
+    {
+      "id": "b06-c9",
+      "front": {
+        "en": "Which observability signals matter most for LLM workflows?",
+        "zh": "对 LLM 工作流来说，哪些可观测性信号最重要？"
+      },
+      "back": {
+        "en": "Failure counts plus P95 duration and token usage, because LLM workflows often degrade by getting slower or more expensive.",
+        "zh": "失败次数加上 P95 时长和 token 用量，因为 LLM 工作流往往以变慢或变贵的方式退化。"
+      }
+    },
+    {
+      "id": "b06-c10",
+      "front": {
+        "en": "Do row and property policies protect AI-generated summaries?",
+        "zh": "行级和属性级策略能保护 AI 生成的摘要吗？"
+      },
+      "back": {
+        "en": "No. They filter reads but do not extend to generated text or edits; protect outputs separately, for example with Markings.",
+        "zh": "不能。它们过滤读取，但不会延伸到生成的文本或编辑上；要单独保护输出，例如使用 Markings。"
+      }
+    },
+    {
+      "id": "b06-c11",
+      "front": {
+        "en": "What should you do when a model enters sunset status?",
+        "zh": "当模型进入即将下线状态时应该怎么做？"
+      },
+      "back": {
+        "en": "Watch Upgrade Assistant, rerun your eval suite on a stable replacement, and migrate before the deprecation date.",
+        "zh": "关注 Upgrade Assistant，用一个稳定的替代模型重新运行评估套件，并在弃用日期之前完成迁移。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A team wants AI to categorize 500 incoming service requests a day. Which builder should they start with?",
+        "zh": "一个团队希望 AI 每天对 500 条新服务请求进行分类。他们应该从哪个构建工具开始？"
+      },
+      "options": [
+        {
+          "en": "An Agent Builder agent with many tools",
+          "zh": "带有大量工具的 Agent Builder 智能体"
+        },
+        {
+          "en": "AIP Analyst on a schedule",
+          "zh": "定时运行 AIP Analyst"
+        },
+        {
+          "en": "An AIP Logic function with a typed output",
+          "zh": "带有类型化输出的 AIP Logic 函数"
+        },
+        {
+          "en": "AIP Assist",
+          "zh": "AIP Assist"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "One request in, one category out is the classic Logic shape: testable, callable from Automate and Workshop. Analyst is costly as a scheduled engine, and Assist does not read your data.",
+        "zh": "一条请求进、一个类别出，是典型的 Logic 形状：可测试，可由 Automate 和 Workshop 调用。Analyst 作为定时引擎成本很高，而 Assist 不读取你的数据。"
+      }
+    },
+    {
+      "q": {
+        "en": "How should an AIP Logic function change a work order's priority?",
+        "zh": "AIP Logic 函数应该如何修改工单的优先级？"
+      },
+      "options": [
+        {
+          "en": "Map its output onto the parameters of the existing \"Set priority\" Action type",
+          "zh": "把它的输出映射到现有“设置优先级”动作类型的参数上"
+        },
+        {
+          "en": "Write directly to the backing dataset",
+          "zh": "直接写入支撑数据集"
+        },
+        {
+          "en": "Return free text for a user to copy",
+          "zh": "返回自由文本让用户复制"
+        },
+        {
+          "en": "Call a webhook to the source ERP only",
+          "zh": "只调用一个通往源 ERP 的 webhook"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Using the same Action type keeps submission criteria, permissions and audit identical for AI and humans.",
+        "zh": "使用同一个动作类型，能让 AI 和人受到完全相同的提交条件、权限和审计约束。"
+      }
+    },
+    {
+      "q": {
+        "en": "Your eval suite passes when each case runs once. What is missing?",
+        "zh": "你的评估套件在每个用例运行一次时通过了。还缺什么？"
+      },
+      "options": [
+        {
+          "en": "A Carbon workspace",
+          "zh": "一个 Carbon 工作空间"
+        },
+        {
+          "en": "A bigger model",
+          "zh": "一个更大的模型"
+        },
+        {
+          "en": "A Contour dashboard",
+          "zh": "一个 Contour 仪表板"
+        },
+        {
+          "en": "Repeated runs to measure variance, plus edge and \"needs review\" cases",
+          "zh": "重复运行以衡量波动，并加入边缘用例和“需要审阅”用例"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "LLMs are non-deterministic; repeated runs show variance, and hard and escalation cases show whether the function knows its limits.",
+        "zh": "LLM 是不确定的；重复运行能显示波动，困难用例和需上报的用例则能显示函数是否知道自己的边界。"
+      }
+    },
+    {
+      "q": {
+        "en": "After a release, users complain the AI assistant feels slow, but failure counts are flat. Where do you look?",
+        "zh": "发布后，用户抱怨 AI 助手感觉很慢，但失败次数没有变化。你应该看哪里？"
+      },
+      "options": [
+        {
+          "en": "Upgrade Assistant",
+          "zh": "Upgrade Assistant"
+        },
+        {
+          "en": "P95 duration and traces in Workflow Lineage",
+          "zh": "Workflow Lineage 中的 P95 时长和追踪"
+        },
+        {
+          "en": "The Carbon landing page",
+          "zh": "Carbon 首页"
+        },
+        {
+          "en": "The Marketplace storefront",
+          "zh": "Marketplace 商店"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Observability shows P95 execution duration and traces of each step, revealing slow LLM calls or tool loops.",
+        "zh": "可观测性展示 P95 执行时长和每一步的追踪，能揭示缓慢的 LLM 调用或工具循环。"
+      }
+    },
+    {
+      "q": {
+        "en": "An external agent built with an SDK needs to read orders and create returns. What is the safest setup?",
+        "zh": "一个用 SDK 构建的外部智能体需要读取订单并创建退货。最安全的配置是什么？"
+      },
+      "options": [
+        {
+          "en": "Share a long-lived admin token",
+          "zh": "共享一个长期有效的管理员令牌"
+        },
+        {
+          "en": "Give it direct access to the backing datasets",
+          "zh": "让它直接访问支撑数据集"
+        },
+        {
+          "en": "An Ontology MCP application with only those resources, restricted, using the authorization code grant",
+          "zh": "一个只包含这些资源、设为受限、使用授权码授权的 Ontology MCP 应用"
+        },
+        {
+          "en": "Use AIP Assist as the bridge",
+          "zh": "用 AIP Assist 作为桥梁"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Ontology MCP exposes chosen object types and actions as tools, bounded by application restrictions and the signed-in user's permissions; writes go only through actions.",
+        "zh": "Ontology MCP 把选定的对象类型和 Actions 暴露为工具，受应用限制和已登录用户权限的约束；写入只能通过 Actions 进行。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Use LLM block",
+        "zh": "Use LLM 块"
+      },
+      "def": {
+        "en": "AIP Logic block with instructions, prompt, model and tools",
+        "zh": "AIP Logic 中包含指令、提示词、模型和工具的块"
+      }
+    },
+    {
+      "term": {
+        "en": "Application variables",
+        "zh": "应用变量"
+      },
+      "def": {
+        "en": "Chatbot state mapped to Workshop variables",
+        "zh": "映射到 Workshop 变量的聊天机器人状态"
+      }
+    },
+    {
+      "term": {
+        "en": "Pre-computed variables",
+        "zh": "预计算变量"
+      },
+      "def": {
+        "en": "Agent Builder values computed before the agent runs",
+        "zh": "Agent Builder 中在智能体运行前计算的值"
+      }
+    },
+    {
+      "term": {
+        "en": "Staged write",
+        "zh": "暂存写入"
+      },
+      "def": {
+        "en": "AI-proposed edits held for human review before applying",
+        "zh": "AI 提出的编辑在应用前先等待人工审阅"
+      }
+    },
+    {
+      "term": {
+        "en": "Evaluation function",
+        "zh": "评估函数"
+      },
+      "def": {
+        "en": "Compares or judges actual output against expected output",
+        "zh": "把实际输出与期望输出进行比较或评判"
+      }
+    },
+    {
+      "term": {
+        "en": "P95 duration",
+        "zh": "P95 时长"
+      },
+      "def": {
+        "en": "Latency signal for functions, actions and Logic",
+        "zh": "函数、Actions 和 Logic 的延迟信号"
+      }
+    },
+    {
+      "term": {
+        "en": "Model sunset",
+        "zh": "模型即将下线"
+      },
+      "def": {
+        "en": "Lifecycle stage announced via Upgrade Assistant before deprecation",
+        "zh": "在弃用前通过 Upgrade Assistant 通知的生命周期阶段"
+      }
+    },
+    {
+      "term": {
+        "en": "Ontology MCP",
+        "zh": "Ontology MCP"
+      },
+      "def": {
+        "en": "Exposes chosen Ontology tools to external agents",
+        "zh": "把选定的 Ontology 工具暴露给外部智能体"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Everyone wants AI in their product. Where do you actually start?",
+      "zh": "每个人都想在产品里加 AI。实际上该从哪里开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "With a decision that is slow because someone has to read before they decide. Emails, reports, requests.",
+      "zh": "从一个因为人必须先阅读才能决策而变慢的决策开始。邮件、报告、请求。"
+    },
+    {
+      "speaker": "A",
+      "en": "Not with a chatbot that can answer anything?",
+      "zh": "不是从一个什么都能回答的聊天机器人开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "That is the hardest thing to evaluate and secure, and it rarely moves a metric. Start narrow, where the right answer can be checked.",
+      "zh": "那是最难评估、最难保障安全的东西，而且很少能推动某个指标。要从窄处开始，从正确答案可以核对的地方开始。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why is AI on the Ontology different from AI anywhere else?",
+      "zh": "为什么 Ontology 上的 AI 和其他地方的 AI 不一样？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because the model gets meaningful context, tools to call, and the same governed Actions people use to change things.",
+      "zh": "因为模型得到了有含义的上下文、可以调用的工具，以及人们用来修改数据的同一套受治理的 Actions。"
+    },
+    {
+      "speaker": "A",
+      "en": "So which tool do I open? There are so many.",
+      "zh": "那我该打开哪个工具？选择太多了。"
+    },
+    {
+      "speaker": "B",
+      "en": "Look at the shape of the work. One object in, one decision out: AIP Logic. A conversation inside an app: a chatbot. Long-running work that pauses for people: the Agent Stack.",
+      "zh": "看工作的形状。一个对象进、一个决策出：AIP Logic。应用里的对话：聊天机器人。会暂停等人的长时间工作：Agent Stack。"
+    },
+    {
+      "speaker": "A",
+      "en": "And chatbots used to be called agents?",
+      "zh": "聊天机器人以前叫智能体？"
+    },
+    {
+      "speaker": "B",
+      "en": "Right. Chatbot Studio was Agent Studio. Old notes will confuse you if you do not know that.",
+      "zh": "对。Chatbot Studio 以前叫 Agent Studio。如果不知道这一点，旧资料会把你搞糊涂。"
+    },
+    {
+      "speaker": "A",
+      "en": "What makes a good tool for the model?",
+      "zh": "什么样的工具对模型来说是好工具？"
+    },
+    {
+      "speaker": "B",
+      "en": "Small and clearly described. A query on one object type with only the properties it needs. A function for exact math. An Action for writes.",
+      "zh": "小，而且描述清楚。一个只针对一个对象类型、只含必要属性的查询。一个负责精确计算的函数。一个负责写入的 Action。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why not let the model do the math?",
+      "zh": "为什么不让模型自己算？"
+    },
+    {
+      "speaker": "B",
+      "en": "Models are poor calculators and good callers. Let them call a function.",
+      "zh": "模型是糟糕的计算器，却是出色的调用者。让它去调用函数。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now the scary part. When do I let the AI change data?",
+      "zh": "现在说说吓人的部分。什么时候让 AI 修改数据？"
+    },
+    {
+      "speaker": "B",
+      "en": "Climb a ladder. First it suggests and people click. Then it stages edits that people approve. Only then does it automate a low-risk slice.",
+      "zh": "爬一个阶梯。先是它建议、人来点击。然后它暂存编辑、人来批准。最后才对低风险部分自动化。"
+    },
+    {
+      "speaker": "A",
+      "en": "What tells me I can climb?",
+      "zh": "什么能告诉我可以往上爬了？"
+    },
+    {
+      "speaker": "B",
+      "en": "Evidence. Eval results and the override rate. If people override a third of suggestions, you stay where you are.",
+      "zh": "证据。评估结果和推翻率。如果人们推翻了三分之一的建议，你就原地不动。"
+    },
+    {
+      "speaker": "A",
+      "en": "Tell me about evals. How do you test something that answers differently each time?",
+      "zh": "说说评估。一个每次回答都不一样的东西，要怎么测试？"
+    },
+    {
+      "speaker": "B",
+      "en": "AIP Evals. You build a suite of real cases with expert answers, run each case several times, and look at the variance, not just the average.",
+      "zh": "用 AIP Evals。你用带专家答案的真实用例构建一个套件，每个用例运行好几次，看波动，而不只是看平均值。"
+    },
+    {
+      "speaker": "A",
+      "en": "Where do the cases come from?",
+      "zh": "用例从哪里来？"
+    },
+    {
+      "speaker": "B",
+      "en": "Experts label them, and AIP Logic can turn past runs into test cases. Every human override is a gift: it becomes a new test.",
+      "zh": "由专家标注，而且 AIP Logic 能把过去的运行转换成测试用例。每一次人工推翻都是一份礼物：它会变成一个新的测试。"
+    },
+    {
+      "speaker": "A",
+      "en": "And after go-live?",
+      "zh": "上线之后呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Observability in Workflow Lineage: traces, P95 latency, token usage. AI usually gets slower or pricier before it fails.",
+      "zh": "用 Workflow Lineage 中的可观测性：追踪、P95 延迟、token 用量。AI 通常在失败之前会先变慢或变贵。"
+    },
+    {
+      "speaker": "A",
+      "en": "Which model should I pick?",
+      "zh": "我该选哪个模型？"
+    },
+    {
+      "speaker": "B",
+      "en": "Let your eval suite decide. Smaller models often do just as well on classification. And never put an experimental model into production.",
+      "zh": "让你的评估套件来决定。在分类任务上，小模型往往表现得一样好。而且永远不要把实验性模型放进生产。"
+    },
+    {
+      "speaker": "A",
+      "en": "What happens when a model is retired?",
+      "zh": "模型退役了怎么办？"
+    },
+    {
+      "speaker": "B",
+      "en": "You get notice through Upgrade Assistant. With a suite in place, migration is a rerun, not a crisis.",
+      "zh": "你会通过 Upgrade Assistant 收到通知。有了评估套件，迁移只是重新跑一遍，而不是一场危机。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last one: security. Is AI a hole in the wall?",
+      "zh": "最后一个问题：安全。AI 会不会是墙上的一个洞？"
+    },
+    {
+      "speaker": "B",
+      "en": "Tools run with the user's permissions and writes go through Actions. But generated text is not covered by row policies, so mark sensitive outputs.",
+      "zh": "工具以用户的权限运行，写入通过 Actions 进行。但生成的文本不受行级策略保护，所以要给敏感输出加上标记。"
+    },
+    {
+      "speaker": "A",
+      "en": "So: narrow decision, right builder, small tools, a ladder, evals, observability and guardrails.",
+      "zh": "总结一下：窄的决策、合适的构建工具、精简的工具、一个阶梯、评估、可观测性和护栏。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Treat the AI like a new colleague: give it clear tasks, check its work, and widen its authority only as it earns trust.",
+      "zh": "完全正确。像对待新同事一样对待 AI：给它明确的任务，检查它的工作，只有在它赢得信任后才扩大它的权限。"
+    }
+  ],
+  "apps": [
+    "aip-logic",
+    "agent-studio",
+    "agent-builder",
+    "aip-threads",
+    "aip-analyst",
+    "aip-assist",
+    "aip-evals",
+    "aip-observability",
+    "llm-models",
+    "model-catalog",
+    "automate",
+    "action-types",
+    "functions",
+    "ontology-mcp",
+    "markings",
+    "upgrade-assistant"
+  ],
+  "sources": [
+    {
+      "title": "AIP Logic overview",
+      "url": "https://www.palantir.com/docs/foundry/logic/overview/"
+    },
+    {
+      "title": "AIP Logic getting started",
+      "url": "https://www.palantir.com/docs/foundry/logic/getting-started/"
+    },
+    {
+      "title": "AIP Chatbot Studio overview",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/overview/"
+    },
+    {
+      "title": "Agent Builder overview",
+      "url": "https://www.palantir.com/docs/foundry/agent-builder/overview/"
+    },
+    {
+      "title": "Agent Stack",
+      "url": "https://www.palantir.com/docs/foundry/aip/agent-stack/"
+    },
+    {
+      "title": "AIP Evals overview",
+      "url": "https://www.palantir.com/docs/foundry/aip-evals/overview/"
+    },
+    {
+      "title": "AIP Evals getting started",
+      "url": "https://www.palantir.com/docs/foundry/aip-evals/getting-started/"
+    },
+    {
+      "title": "Ontology and AIP observability overview",
+      "url": "https://www.palantir.com/docs/foundry/aip-observability/overview/"
+    },
+    {
+      "title": "Supported LLMs",
+      "url": "https://www.palantir.com/docs/foundry/aip/supported-llms/"
+    },
+    {
+      "title": "AIP security and privacy",
+      "url": "https://www.palantir.com/docs/foundry/aip/aip-security/"
+    },
+    {
+      "title": "Automate overview",
+      "url": "https://www.palantir.com/docs/foundry/automate/overview/"
+    },
+    {
+      "title": "Ontology MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/"
+    },
+    {
+      "title": "AIP Threads overview",
+      "url": "https://www.palantir.com/docs/foundry/threads/overview/"
+    },
+    {
+      "title": "AIP Analyst overview",
+      "url": "https://www.palantir.com/docs/foundry/aip-analyst/overview/"
+    }
+  ]
+}

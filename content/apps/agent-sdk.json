@@ -5,10 +5,13 @@
   "category": "aip",
   "status": "ga",
   "level": 3,
-  "audience": ["developer", "data-scientist"],
+  "audience": [
+    "developer",
+    "data-scientist"
+  ],
   "tagline": {
-    "en": "The pro-code way to build agents in Foundry: define an agent in TypeScript with Palantir's Agent SDK and publish it to the Agent Stack, or use third-party agent SDKs as pro-code agents published as Foundry functions.",
-    "zh": "在 Foundry 中以代码方式构建智能体：用 Palantir 的 Agent SDK 以 TypeScript 定义智能体并发布到 Agent Stack，或使用第三方智能体 SDK 构建代码型智能体，并发布为 Foundry 函数。"
+    "en": "Write an agent in TypeScript when a visual builder runs out of road: your own state machine, deterministic rules and human approvals, published as a Foundry agent you run and inspect in Agent Manager.",
+    "zh": "当可视化构建器无法满足需求时，用 TypeScript 编写智能体：自己的状态机、确定性规则和人工审批，发布为 Foundry 智能体，并在 Agent Manager 中运行和检查。"
   },
   "analogy": {
     "en": "If Agent Builder is a well-equipped kit car you assemble from parts, the Agent SDK is the engineering workshop where you can machine your own parts. You can still bolt on the standard engine (a system prompt and tools), but you can also design a custom gearbox (your own state machine), add sensors (custom context items and events) and hard-wire safety interlocks (deterministic logic and human approvals). The analogy stops at the road rules: whatever you build still drives on Foundry's roads, with the same permissions, markings and monitoring in Agent Manager.",
@@ -19,18 +22,42 @@
     "zh": "**Palantir Agent SDK** 是**在 Agent Stack 上构建智能体的代码方式**。你用 **TypeScript** 定义智能体，并把它发布为 **Foundry 资源**，它的会话可以与 Agent Builder 构建的智能体一起在 Agent Manager 中监控。\n\nPalantir 把它描述为一个**高级智能体运行框架**（agent harness），专为具备**自定义可观测界面**、**人机协同交互**和**嵌入式确定性逻辑**的智能体而优化。该框架**与模型无关**，支持调用**开源或主权模型**（sovereign models）。其优势包括：\n- 用简单的 API 定义系统提示词和工具。\n- 以一等公民的方式处理智能体运行期间的**外部事件**。\n- 通过自定义**上下文项**、**事件**和**效果**（effects）定制运行时。\n- 与模型和运行框架均无关的设计。\n\n如果你能为智能体完成任务的尝试**打分**，就可以用 **Model Studio 中的 GRPO 训练器**，借助这些反馈对语言模型进行微调。\n\n另一条相关路径是 Code Repositories 中的**代码型智能体**（pro-code agents）：基于模板、用第三方 SDK（**Claude Agent SDK、OpenAI Agents SDK、Google ADK**）编写的自定义逻辑，发布为带有 Ontology 绑定和智能体 API 名称的 Foundry **函数**。它们开箱即可通过**限定范围的权限**向 OSDK、Ontology MCP 和 Palantir MCP 进行身份验证，并且可以在 Global Branching 上开发。Agent Stack 也支持第三方 SDK 集成。"
   },
   "how": {
-    "en": "Two pro-code routes, each with a typical flow:\n\n**A. Palantir Agent SDK (Agent Stack agent)**\n1. Follow the getting started guide to create an agent project in TypeScript.\n2. Define the **system prompt and tools**, starting simple.\n3. Customize as needed: add your own **context items** (typed information the session carries), **event handlers** and **state transitions** (for example, a 'waiting for approval' state), and custom **effects**.\n4. Embed **deterministic logic** where rules must never be left to the model, and points where a person must review.\n5. **Publish** the agent as a Foundry resource. It runs as sessions that Workshop, Automate or the Agent platform APIs can start or send events to, and you inspect them in **Agent Manager**.\n6. Optionally, if you can score attempts, fine-tune a model with the **GRPO trainer** in Model Studio.\n\n**B. Pro-code agent with a third-party SDK**\n1. Create a code repository from an **agent template** (Claude Agent SDK, OpenAI Agents SDK or Google ADK). It includes an OSDK client bound to your Ontology, Ontology MCP and Palantir MCP configuration, and the agent logic.\n2. Write the prompt, tools and stream handling; tools authenticate with **scoped permissions** automatically.\n3. **Publish** with an Ontology binding and agent API name; it becomes an **asynchronous function**.\n4. Trigger it from **Automate** (recommended), Workshop, the OSDK or Ontology actions, and test it with **AIP Evals**.",
-    "zh": "有两条代码路线，各自的典型流程如下：\n\n**A. Palantir Agent SDK（Agent Stack 智能体）**\n1. 按照入门指南，用 TypeScript 创建一个智能体项目。\n2. 定义**系统提示词和工具**，从简单开始。\n3. 按需定制：添加你自己的**上下文项**（会话携带的类型化信息）、**事件处理器**和**状态转换**（例如“等待审批”状态），以及自定义**效果**。\n4. 在规则绝不能交给模型决定的地方嵌入**确定性逻辑**，并设置必须由人审核的节点。\n5. **发布**：把智能体发布为 Foundry 资源。它以会话形式运行，Workshop、Automate 或 Agent 平台 API 都可以启动会话或向其发送事件，你可以在 **Agent Manager** 中检查这些会话。\n6. 可选：如果能为尝试打分，可以用 Model Studio 中的 **GRPO 训练器**微调模型。\n\n**B. 使用第三方 SDK 的代码型智能体**\n1. 基于**智能体模板**（Claude Agent SDK、OpenAI Agents SDK 或 Google ADK）创建代码仓库。模板包含绑定到你的 Ontology 的 OSDK 客户端、Ontology MCP 和 Palantir MCP 配置，以及智能体逻辑。\n2. 编写提示词、工具和流式响应处理；工具会自动以**限定范围的权限**进行身份验证。\n3. **发布**：附带 Ontology 绑定和智能体 API 名称发布后，它就成为一个**异步函数**。\n4. 从 **Automate**（推荐）、Workshop、OSDK 或 Ontology 动作中触发它，并用 **AIP Evals** 进行测试。"
+    "en": "**An agent is a definition plus a state machine.** The definition combines a **model**, a **system prompt** and **tools**; the SDK uses them to answer messages in a durable **session**. Underneath, the agent processes **queued events deterministically** and updates its state, which is what lets you embed logic the model can never override.\n\n**Agent state** is strongly typed. It can hold values tools need, track progress, drive a UI, and even decide which model, prompt or tool list the next request uses, because `model`, `systemPrompt` and `tools` can all be functions of state. Arguments passed when a session is created (`createSessionArgsSchema`) can be stored in state.\n\n**Context items** are typed pieces of session information. The SDK creates user messages, assistant messages and tool errors automatically; you define your own with `zodContextItem`, deciding how each **renders** to the model. A tool always returns a context item, and that item becomes the tool result on the next model request; a thrown error is shown to the model on the next turn. An item can render as **pending**, and generation waits until it is ready: this is how long-running tools show progress and how **human-in-the-loop** tools wait for a person's answer.\n\n**Events and effects.** Events can come from a user, from an automation on a schedule, or from the agent itself. Handlers update state, add or reorder context items and start **effects**: asynchronous work (calling a calendar service, loading a patient record) that dispatches another event when it finishes.\n\n**Models.** Built-in constructors cover Anthropic, OpenAI, Google and xAI models imported as resources; any object implementing `LanguageModel` works, so you can add a fallback model or call an open-source or fine-tuned model.\n\n**The other pro-code route.** Pro-code agents use third-party SDKs (Claude Agent SDK, OpenAI Agents SDK, Google ADK) from templates in Code Repositories and publish as asynchronous Foundry functions with scoped access to the OSDK, Ontology MCP and Palantir MCP.",
+    "zh": "**智能体 = 定义 + 状态机。** 定义由**模型**、**系统提示词**和**工具**组成；SDK 用它们在一个持久化的**会话**中回复消息。在底层，智能体**按顺序确定性地处理排队的事件**并更新自身状态，正因如此，你才能嵌入模型永远无法推翻的逻辑。\n\n**智能体状态**是强类型的。它可以保存工具需要的值、跟踪进度、驱动界面，甚至决定下一次请求使用哪个模型、哪段提示词或哪组工具，因为 `model`、`systemPrompt` 和 `tools` 都可以是状态的函数。创建会话时传入的参数（`createSessionArgsSchema`）也可以存入状态。\n\n**上下文项（context item）**是带类型的会话信息。SDK 会自动创建用户消息、助手消息和工具错误；你可以用 `zodContextItem` 定义自己的上下文项，并决定它如何**渲染**给模型。工具总是返回一个上下文项，它会成为下一次模型请求中的工具结果；抛出的错误会在下一轮展示给模型。上下文项可以渲染为 **pending（等待中）**，生成过程会一直等到它就绪：长时间运行的工具借此显示进度，**人在回路（human-in-the-loop）**工具也借此等待人的回答。\n\n**事件与 effect。** 事件可以来自用户、来自按计划运行的自动化，或来自智能体本身。事件处理器会更新状态、添加或重排上下文项，并启动 **effect**：一段异步工作（调用日历服务、加载病历），完成后再派发另一个事件。\n\n**模型。** 内置构造器支持以资源形式导入的 Anthropic、OpenAI、Google 和 xAI 模型；任何实现了 `LanguageModel` 的对象都可以使用，因此你可以加入备用模型，或调用开源模型、微调模型。\n\n**另一条代码路线。** 代码型智能体（pro-code agents）在 Code Repositories 中基于模板使用第三方 SDK（Claude Agent SDK、OpenAI Agents SDK、Google ADK），发布为异步 Foundry 函数，并获得对 OSDK、Ontology MCP 和 Palantir MCP 的限定范围访问。"
   },
   "features": [
-    { "en": "Define Agent Stack agents in TypeScript and publish them as Foundry resources", "zh": "用 TypeScript 定义 Agent Stack 智能体，并发布为 Foundry 资源" },
-    { "en": "Simple API for system prompt and tools, with first-class handling of external events", "zh": "用简单 API 定义系统提示词和工具，并以一等公民方式处理外部事件" },
-    { "en": "Custom context items, events, state transitions and effects", "zh": "支持自定义上下文项、事件、状态转换和效果" },
-    { "en": "Model agnostic harness, including open-source or sovereign models", "zh": "与模型无关的运行框架，可使用开源或主权模型" },
-    { "en": "Built for human-in-the-loop steps, embedded deterministic logic and custom observability", "zh": "专为人机协同步骤、嵌入式确定性逻辑和自定义可观测性而设计" },
-    { "en": "Third-party templates (Claude Agent SDK, OpenAI Agents SDK, Google ADK) for pro-code agents", "zh": "提供第三方模板（Claude Agent SDK、OpenAI Agents SDK、Google ADK）用于代码型智能体" },
-    { "en": "Scoped permissions to OSDK, Ontology MCP and Palantir MCP without managing client secrets", "zh": "通过限定范围的权限访问 OSDK、Ontology MCP 和 Palantir MCP，无需管理客户端密钥" },
-    { "en": "GRPO trainer in Model Studio to fine-tune models from scored agent attempts", "zh": "可用 Model Studio 中的 GRPO 训练器，基于智能体尝试的评分微调模型" }
+    {
+      "en": "Define Agent Stack agents in TypeScript and publish them as Foundry resources",
+      "zh": "用 TypeScript 定义 Agent Stack 智能体，并发布为 Foundry 资源"
+    },
+    {
+      "en": "Simple API for system prompt and tools, with first-class handling of external events",
+      "zh": "用简单 API 定义系统提示词和工具，并以一等公民方式处理外部事件"
+    },
+    {
+      "en": "Custom context items, events, state transitions and effects",
+      "zh": "支持自定义上下文项、事件、状态转换和效果"
+    },
+    {
+      "en": "Model agnostic harness, including open-source or sovereign models",
+      "zh": "与模型无关的运行框架，可使用开源或主权模型"
+    },
+    {
+      "en": "Built for human-in-the-loop steps, embedded deterministic logic and custom observability",
+      "zh": "专为人机协同步骤、嵌入式确定性逻辑和自定义可观测性而设计"
+    },
+    {
+      "en": "Third-party templates (Claude Agent SDK, OpenAI Agents SDK, Google ADK) for pro-code agents",
+      "zh": "提供第三方模板（Claude Agent SDK、OpenAI Agents SDK、Google ADK）用于代码型智能体"
+    },
+    {
+      "en": "Scoped permissions to OSDK, Ontology MCP and Palantir MCP without managing client secrets",
+      "zh": "通过限定范围的权限访问 OSDK、Ontology MCP 和 Palantir MCP，无需管理客户端密钥"
+    },
+    {
+      "en": "GRPO trainer in Model Studio to fine-tune models from scored agent attempts",
+      "zh": "可用 Model Studio 中的 GRPO 训练器，基于智能体尝试的评分微调模型"
+    }
   ],
   "useWhen": {
     "en": "Choose the Agent SDK when an agent needs behaviour a visual builder cannot express: a custom state machine, rules that must run deterministically, bespoke human approval steps, reactions to external events, or a specific open-source or sovereign model. Choose pro-code agents with a third-party SDK when your team already builds with the Claude Agent SDK, OpenAI Agents SDK or Google ADK and wants Foundry data and tools with scoped permissions.",
@@ -41,12 +68,48 @@
     "zh": "如果指令、输入、预计算变量和标准工具就足够了，Agent Builder（agent-builder）更快，也更便于他人维护。对于 Workshop 应用中的对话式助手，AIP Chatbot Studio（agent-studio）更简单；对于按对象执行的 LLM 步骤，用 AIP Logic（aip-logic）。如果你只需要让外部 AI 工具或 IDE 在 Foundry 中读取和构建，请通过 Palantir MCP（palantir-mcp）或 Ontology MCP（ontology-mcp）接入，而不必托管一个智能体。"
   },
   "related": [
-    { "id": "agent-builder", "why": { "en": "The low-code builder on the same Agent Stack; both are monitored in Agent Manager.", "zh": "同一 Agent Stack 上的低代码构建器；两者都在 Agent Manager 中监控。" } },
-    { "id": "ontology-sdk", "why": { "en": "Pro-code agents read and write Ontology data through an OSDK client.", "zh": "代码型智能体通过 OSDK 客户端读写 Ontology 数据。" } },
-    { "id": "ontology-mcp", "why": { "en": "Exposes Ontology resources to the agent's LLM with scoped permissions.", "zh": "以限定范围的权限向智能体的 LLM 暴露 Ontology 资源。" } },
-    { "id": "code-repositories", "why": { "en": "Where pro-code agents are created from templates and published.", "zh": "代码型智能体从模板创建并发布的地方。" } },
-    { "id": "model-studio", "why": { "en": "The GRPO trainer can fine-tune a model using scored agent attempts.", "zh": "GRPO 训练器可以利用对智能体尝试的评分来微调模型。" } },
-    { "id": "automate", "why": { "en": "The recommended way to trigger published pro-code agents.", "zh": "触发已发布代码型智能体的推荐方式。" } }
+    {
+      "id": "agent-builder",
+      "why": {
+        "en": "The low-code builder on the same Agent Stack; both are monitored in Agent Manager.",
+        "zh": "同一 Agent Stack 上的低代码构建器；两者都在 Agent Manager 中监控。"
+      }
+    },
+    {
+      "id": "ontology-sdk",
+      "why": {
+        "en": "Pro-code agents read and write Ontology data through an OSDK client.",
+        "zh": "代码型智能体通过 OSDK 客户端读写 Ontology 数据。"
+      }
+    },
+    {
+      "id": "ontology-mcp",
+      "why": {
+        "en": "Exposes Ontology resources to the agent's LLM with scoped permissions.",
+        "zh": "以限定范围的权限向智能体的 LLM 暴露 Ontology 资源。"
+      }
+    },
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "Where pro-code agents are created from templates and published.",
+        "zh": "代码型智能体从模板创建并发布的地方。"
+      }
+    },
+    {
+      "id": "model-studio",
+      "why": {
+        "en": "The GRPO trainer can fine-tune a model using scored agent attempts.",
+        "zh": "GRPO 训练器可以利用对智能体尝试的评分来微调模型。"
+      }
+    },
+    {
+      "id": "automate",
+      "why": {
+        "en": "The recommended way to trigger published pro-code agents.",
+        "zh": "触发已发布代码型智能体的推荐方式。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -59,7 +122,10 @@
     }
   },
   "example": {
-    "title": { "en": "A regulated loan exception agent at Larkspur Bank", "zh": "Larkspur Bank 受监管的贷款例外处理智能体" },
+    "title": {
+      "en": "A regulated loan exception agent at Larkspur Bank",
+      "zh": "Larkspur Bank 受监管的贷款例外处理智能体"
+    },
     "story": {
       "en": "Larkspur Bank wanted an agent to prepare loan exception packets: gather a borrower's documents, check them against policy, and draft a recommendation. Two requirements ruled out a purely visual build. Certain credit rules had to run as deterministic code, never as model judgement, and every packet needed a credit officer's sign-off before it could move on.\n\nTheir developers used the Agent SDK in TypeScript: tools pull borrower objects, a custom context item holds the structured policy checklist, and a state transition parks each session in 'awaiting officer review' until an approval event arrives from a Workshop app. Because the harness is model agnostic, compliance could choose an approved model. Auditors later used Agent Manager to replay sessions and see exactly which checks ran.",
       "zh": "Larkspur Bank 希望有一个智能体来准备贷款例外审批材料：收集借款人的文件、对照政策逐项检查，并起草建议。有两项要求排除了纯可视化构建的可能。某些信贷规则必须以确定性代码执行，绝不能交给模型判断；并且每份材料都必须经信贷专员签字后才能进入下一步。\n\n他们的开发人员用 TypeScript 和 Agent SDK 实现：工具提取借款人对象，一个自定义上下文项保存结构化的政策检查清单，一个状态转换把每个会话停在“等待专员审核”状态，直到从 Workshop 应用传来批准事件。由于运行框架与模型无关，合规部门可以选择经过批准的模型。审计人员后来用 Agent Manager 回放会话，清楚看到究竟运行了哪些检查。"
@@ -70,75 +136,558 @@
     "zh": "Agent SDK 让开发者在亲自编写智能体控制流程（包括使用主权或开源模型）的同时，依然保有 AIP 的各项保障：以 Ontology 为依据的工具、权限、人工审核和可观测的会话。"
   },
   "pitfalls": [
-    { "en": "Confusing the Palantir Agent SDK with pro-code agents. The Agent SDK builds Agent Stack agents in TypeScript; pro-code agents use third-party SDKs in Code Repositories and publish as functions.", "zh": "混淆 Palantir Agent SDK 与代码型智能体。Agent SDK 用 TypeScript 构建 Agent Stack 智能体；代码型智能体则在 Code Repositories 中使用第三方 SDK，并发布为函数。" },
-    { "en": "Leaving critical rules to the model. Put rules that must always hold into deterministic code and use explicit review states for consequential steps.", "zh": "把关键规则交给模型。必须始终成立的规则应写成确定性代码，对影响重大的步骤使用明确的审核状态。" },
-    { "en": "Hard-coding client IDs and secrets for tools. Pro-code agents get scoped permissions to OSDK and MCP out of the box; use them.", "zh": "为工具硬编码客户端 ID 和密钥。代码型智能体开箱即获得对 OSDK 和 MCP 的限定范围权限，应直接使用。" },
-    { "en": "Reaching for code too early. If Agent Builder can express the agent, it is quicker to build and easier for others to maintain.", "zh": "过早选择写代码。如果 Agent Builder 能表达该智能体，它构建更快，也更便于他人维护。" }
+    {
+      "en": "Confusing the Palantir Agent SDK with pro-code agents. The Agent SDK builds Agent Stack agents in TypeScript; pro-code agents use third-party SDKs in Code Repositories and publish as functions.",
+      "zh": "混淆 Palantir Agent SDK 与代码型智能体。Agent SDK 用 TypeScript 构建 Agent Stack 智能体；代码型智能体则在 Code Repositories 中使用第三方 SDK，并发布为函数。"
+    },
+    {
+      "en": "Leaving critical rules to the model. Put rules that must always hold into deterministic code and use explicit review states for consequential steps.",
+      "zh": "把关键规则交给模型。必须始终成立的规则应写成确定性代码，对影响重大的步骤使用明确的审核状态。"
+    },
+    {
+      "en": "Hard-coding client IDs and secrets for tools. Pro-code agents get scoped permissions to OSDK and MCP out of the box; use them.",
+      "zh": "为工具硬编码客户端 ID 和密钥。代码型智能体开箱即获得对 OSDK 和 MCP 的限定范围权限，应直接使用。"
+    },
+    {
+      "en": "Using an Ontology resource without importing it. Every object type, action or function an agent touches must be added in the Resource imports sidebar, or calls fail with permission errors.",
+      "zh": "使用了未导入的 Ontology 资源。智能体用到的每个对象类型、Action 或函数都必须在 Resource imports 侧边栏中添加，否则调用会因权限错误而失败。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Pro-code agents in Foundry", "zh": "Foundry 中的代码型智能体" },
-    "caption": { "en": "Code-defined agents use Ontology tools with scoped permissions and run where workflows happen.", "zh": "以代码定义的智能体以限定范围的权限使用 Ontology 工具，并在工作流发生的地方运行。" },
+    "title": {
+      "en": "Pro-code agents in Foundry",
+      "zh": "Foundry 中的代码型智能体"
+    },
+    "caption": {
+      "en": "Code-defined agents use Ontology tools with scoped permissions and run where workflows happen.",
+      "zh": "以代码定义的智能体以限定范围的权限使用 Ontology 工具，并在工作流发生的地方运行。"
+    },
     "nodes": [
-      { "id": "dev", "label": { "en": "Developer (TypeScript)", "zh": "开发者（TypeScript）" }, "x": 140, "y": 300, "kind": "user" },
-      { "id": "sdk", "label": { "en": "Agent SDK agent", "zh": "Agent SDK 智能体" }, "x": 400, "y": 300, "kind": "ai", "app": "agent-sdk" },
-      { "id": "tools", "label": { "en": "Ontology tools (OSDK, MCP)", "zh": "Ontology 工具（OSDK、MCP）" }, "x": 400, "y": 130, "kind": "app", "app": "ontology-sdk" },
-      { "id": "model", "label": { "en": "Any model, incl. sovereign", "zh": "任意模型（含主权模型）" }, "x": 400, "y": 470, "kind": "ai", "app": "llm-models" },
-      { "id": "run", "label": { "en": "Workshop / Automate / APIs", "zh": "Workshop / Automate / API" }, "x": 680, "y": 300, "kind": "app", "app": "automate" },
-      { "id": "mgr", "label": { "en": "Agent Manager", "zh": "Agent Manager" }, "x": 680, "y": 470, "kind": "app", "app": "agent-builder" }
+      {
+        "id": "dev",
+        "label": {
+          "en": "Developer (TypeScript)",
+          "zh": "开发者（TypeScript）"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "sdk",
+        "label": {
+          "en": "Agent SDK agent",
+          "zh": "Agent SDK 智能体"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "ai",
+        "app": "agent-sdk"
+      },
+      {
+        "id": "tools",
+        "label": {
+          "en": "Ontology tools (OSDK, MCP)",
+          "zh": "Ontology 工具（OSDK、MCP）"
+        },
+        "x": 400,
+        "y": 130,
+        "kind": "app",
+        "app": "ontology-sdk"
+      },
+      {
+        "id": "model",
+        "label": {
+          "en": "Any model, incl. sovereign",
+          "zh": "任意模型（含主权模型）"
+        },
+        "x": 400,
+        "y": 470,
+        "kind": "ai",
+        "app": "llm-models"
+      },
+      {
+        "id": "run",
+        "label": {
+          "en": "Workshop / Automate / APIs",
+          "zh": "Workshop / Automate / API"
+        },
+        "x": 680,
+        "y": 300,
+        "kind": "app",
+        "app": "automate"
+      },
+      {
+        "id": "mgr",
+        "label": {
+          "en": "Agent Manager",
+          "zh": "Agent Manager"
+        },
+        "x": 680,
+        "y": 470,
+        "kind": "app",
+        "app": "agent-builder"
+      }
     ],
     "edges": [
-      { "from": "dev", "to": "sdk", "label": { "en": "define, publish", "zh": "定义、发布" } },
-      { "from": "sdk", "to": "tools", "label": { "en": "scoped access", "zh": "限定访问" } },
-      { "from": "sdk", "to": "model" },
-      { "from": "run", "to": "sdk", "label": { "en": "sessions, events", "zh": "会话、事件" } },
-      { "from": "sdk", "to": "mgr", "label": { "en": "monitor", "zh": "监控" }, "dashed": true }
+      {
+        "from": "dev",
+        "to": "sdk",
+        "label": {
+          "en": "define, publish",
+          "zh": "定义、发布"
+        }
+      },
+      {
+        "from": "sdk",
+        "to": "tools",
+        "label": {
+          "en": "scoped access",
+          "zh": "限定访问"
+        }
+      },
+      {
+        "from": "sdk",
+        "to": "model"
+      },
+      {
+        "from": "run",
+        "to": "sdk",
+        "label": {
+          "en": "sessions, events",
+          "zh": "会话、事件"
+        }
+      },
+      {
+        "from": "sdk",
+        "to": "mgr",
+        "label": {
+          "en": "monitor",
+          "zh": "监控"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["dev", "sdk"], "text": { "en": "A developer defines the agent in code and publishes it as a Foundry resource.", "zh": "开发者用代码定义智能体，并发布为 Foundry 资源。" } },
-      { "nodes": ["tools", "model"], "text": { "en": "The agent uses Ontology tools with scoped permissions and any supported model.", "zh": "智能体以限定范围的权限使用 Ontology 工具，并可使用任何受支持的模型。" } },
-      { "nodes": ["run"], "text": { "en": "Workshop, Automate or APIs start sessions and send events to it.", "zh": "Workshop、Automate 或 API 启动会话并向它发送事件。" } },
-      { "nodes": ["mgr"], "text": { "en": "Agent Manager shows its sessions for debugging and audit.", "zh": "Agent Manager 展示它的会话，便于调试和审计。" } }
+      {
+        "nodes": [
+          "dev",
+          "sdk"
+        ],
+        "text": {
+          "en": "A developer defines the agent in code and publishes it as a Foundry resource.",
+          "zh": "开发者用代码定义智能体，并发布为 Foundry 资源。"
+        }
+      },
+      {
+        "nodes": [
+          "tools",
+          "model"
+        ],
+        "text": {
+          "en": "The agent uses Ontology tools with scoped permissions and any supported model.",
+          "zh": "智能体以限定范围的权限使用 Ontology 工具，并可使用任何受支持的模型。"
+        }
+      },
+      {
+        "nodes": [
+          "run"
+        ],
+        "text": {
+          "en": "Workshop, Automate or APIs start sessions and send events to it.",
+          "zh": "Workshop、Automate 或 API 启动会话并向它发送事件。"
+        }
+      },
+      {
+        "nodes": [
+          "mgr"
+        ],
+        "text": {
+          "en": "Agent Manager shows its sessions for debugging and audit.",
+          "zh": "Agent Manager 展示它的会话，便于调试和审计。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/agent-sdk/create-repository.png", "caption": { "en": "Creating a TypeScript agent repository: name the agent, choose a model and optionally bind an ontology.", "zh": "创建 TypeScript 智能体代码库：为智能体命名、选择模型，并可选择绑定本体。" } },
-    { "src": "foundry/agent-sdk/repository-checks.png", "caption": { "en": "The repository Checks view confirms that the agent code builds and passes its checks before release.", "zh": "代码库的 Checks 视图确认智能体代码在发布前能成功构建并通过检查。" } },
-    { "src": "foundry/agent-sdk/tag-and-release.png", "caption": { "en": "The Tag and release dialog publishes a new agent version as a patch, minor or major release.", "zh": "Tag and release 对话框以补丁、次要或主要版本的形式发布新的智能体版本。" } },
-    { "src": "foundry/aip/stack-agent-sdk-in-agent-manager.png", "caption": { "en": "A published Agent SDK agent in Agent Manager, showing its source, metadata and code preview.", "zh": "Agent Manager 中已发布的 Agent SDK 智能体，显示其来源、元数据和代码预览。" } }
+    {
+      "src": "foundry/agent-sdk/create-repository.png",
+      "caption": {
+        "en": "Creating a TypeScript agent: repository name, agent name, model and optional Ontology binding.",
+        "zh": "创建 TypeScript 智能体：代码库名称、智能体名称、模型以及可选的 Ontology 绑定。"
+      }
+    },
+    {
+      "src": "foundry/agent-sdk/import-model.png",
+      "caption": {
+        "en": "The Resource imports sidebar, where models are added under Add > Models.",
+        "zh": "Resource imports 侧边栏：在 Add > Models 下添加模型。"
+      }
+    },
+    {
+      "src": "foundry/agent-sdk/enable-scoped-mode.png",
+      "caption": {
+        "en": "Scope settings with Enable scoped mode turned on, required before an agent can apply actions.",
+        "zh": "打开了 Enable scoped mode 的 Scope settings，智能体执行 Action 之前必须开启。"
+      }
+    },
+    {
+      "src": "foundry/agent-sdk/tag-and-release.png",
+      "caption": {
+        "en": "The Tag and release dialog publishes the agent as a patch, minor, major or custom version.",
+        "zh": "Tag and release 对话框把智能体发布为补丁、次要、主要或自定义版本。"
+      }
+    },
+    {
+      "src": "foundry/aip/stack-agent-sdk-in-agent-manager.png",
+      "caption": {
+        "en": "A published Agent SDK agent in Agent Manager, with its source, metadata and code preview.",
+        "zh": "Agent Manager 中已发布的 Agent SDK 智能体，显示来源、元数据和代码预览。"
+      }
+    }
   ],
   "cards": [
-    { "id": "agent-sdk-c1", "front": { "en": "Language and target of the Palantir Agent SDK?", "zh": "Palantir Agent SDK 使用什么语言、面向什么？" }, "back": { "en": "TypeScript; it builds agents on the Agent Stack, published as Foundry resources.", "zh": "TypeScript；它在 Agent Stack 上构建智能体，并发布为 Foundry 资源。" } },
-    { "id": "agent-sdk-c2", "front": { "en": "Which third-party SDKs have pro-code agent templates?", "zh": "哪些第三方 SDK 提供代码型智能体模板？" }, "back": { "en": "Claude Agent SDK, OpenAI Agents SDK and Google ADK.", "zh": "Claude Agent SDK、OpenAI Agents SDK 和 Google ADK。" } },
-    { "id": "agent-sdk-c3", "front": { "en": "How is a published pro-code agent exposed?", "zh": "已发布的代码型智能体以什么形式提供？" }, "back": { "en": "As an asynchronous Foundry function with an Ontology binding and agent API name; Automate is the recommended trigger.", "zh": "作为带有 Ontology 绑定和智能体 API 名称的异步 Foundry 函数；推荐用 Automate 触发。" } }
+    {
+      "id": "agent-sdk-c1",
+      "front": {
+        "en": "Language and target of the Palantir Agent SDK?",
+        "zh": "Palantir Agent SDK 使用什么语言、面向什么？"
+      },
+      "back": {
+        "en": "TypeScript; it builds agents on the Agent Stack, published as Foundry resources.",
+        "zh": "TypeScript；它在 Agent Stack 上构建智能体，并发布为 Foundry 资源。"
+      }
+    },
+    {
+      "id": "agent-sdk-c2",
+      "front": {
+        "en": "Which third-party SDKs have pro-code agent templates?",
+        "zh": "哪些第三方 SDK 提供代码型智能体模板？"
+      },
+      "back": {
+        "en": "Claude Agent SDK, OpenAI Agents SDK and Google ADK.",
+        "zh": "Claude Agent SDK、OpenAI Agents SDK 和 Google ADK。"
+      }
+    },
+    {
+      "id": "agent-sdk-c3",
+      "front": {
+        "en": "How is a published pro-code agent exposed?",
+        "zh": "已发布的代码型智能体以什么形式提供？"
+      },
+      "back": {
+        "en": "As an asynchronous Foundry function with an Ontology binding and agent API name; Automate is the recommended trigger.",
+        "zh": "作为带有 Ontology 绑定和智能体 API 名称的异步 Foundry 函数；推荐用 Automate 触发。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "An agent must apply three credit rules exactly every time, wait for an officer's approval event, and use a sovereign model. Which build option fits best?", "zh": "某个智能体必须每次都严格执行三条信贷规则、等待专员的批准事件，并使用主权模型。哪种构建方式最合适？" },
+      "q": {
+        "en": "An agent must apply three credit rules exactly every time, wait for an officer's approval event, and use a sovereign model. Which build option fits best?",
+        "zh": "某个智能体必须每次都严格执行三条信贷规则、等待专员的批准事件，并使用主权模型。哪种构建方式最合适？"
+      },
       "options": [
-        { "en": "AIP Threads with a policy PDF", "zh": "配合政策 PDF 的 AIP Threads" },
-        { "en": "AIP Assist with a custom content source", "zh": "配合自定义内容源的 AIP Assist" },
-        { "en": "AIP Analyst with saved analyses", "zh": "配合已保存分析的 AIP Analyst" },
-        { "en": "The Agent SDK, with deterministic logic, a review state and the chosen model", "zh": "Agent SDK，配合确定性逻辑、审核状态和所选模型" }
+        {
+          "en": "AIP Threads with a policy PDF",
+          "zh": "配合政策 PDF 的 AIP Threads"
+        },
+        {
+          "en": "AIP Assist with a custom content source",
+          "zh": "配合自定义内容源的 AIP Assist"
+        },
+        {
+          "en": "AIP Analyst with saved analyses",
+          "zh": "配合已保存分析的 AIP Analyst"
+        },
+        {
+          "en": "The Agent SDK, with deterministic logic, a review state and the chosen model",
+          "zh": "Agent SDK，配合确定性逻辑、审核状态和所选模型"
+        }
       ],
       "answer": 3,
-      "why": { "en": "The Agent SDK is optimized for embedded deterministic logic and human-in-the-loop interactions, reacts to events, and is model agnostic, including sovereign models.", "zh": "Agent SDK 专为嵌入式确定性逻辑和人机协同交互而优化，能响应事件，并且与模型无关，包括主权模型。" }
+      "why": {
+        "en": "The Agent SDK is optimized for embedded deterministic logic and human-in-the-loop interactions, reacts to events, and is model agnostic, including sovereign models.",
+        "zh": "Agent SDK 专为嵌入式确定性逻辑和人机协同交互而优化，能响应事件，并且与模型无关，包括主权模型。"
+      }
     },
     {
-      "q": { "en": "A team built a pro-code agent from the OpenAI Agents SDK template. How do its tools authenticate to the OSDK and Ontology MCP?", "zh": "某团队基于 OpenAI Agents SDK 模板构建了一个代码型智能体。它的工具如何向 OSDK 和 Ontology MCP 进行身份验证？" },
+      "q": {
+        "en": "A team built a pro-code agent from the OpenAI Agents SDK template. How do its tools authenticate to the OSDK and Ontology MCP?",
+        "zh": "某团队基于 OpenAI Agents SDK 模板构建了一个代码型智能体。它的工具如何向 OSDK 和 Ontology MCP 进行身份验证？"
+      },
       "options": [
-        { "en": "With scoped permissions provided out of the box", "zh": "使用开箱即用的限定范围权限" },
-        { "en": "With a client ID and secret pasted into the code", "zh": "使用粘贴到代码中的客户端 ID 和密钥" },
-        { "en": "Through an AIP Assist content source", "zh": "通过 AIP Assist 内容源" },
-        { "en": "They cannot; pro-code agents have no Ontology access", "zh": "无法验证；代码型智能体不能访问 Ontology" }
+        {
+          "en": "With scoped permissions provided out of the box",
+          "zh": "使用开箱即用的限定范围权限"
+        },
+        {
+          "en": "With a client ID and secret pasted into the code",
+          "zh": "使用粘贴到代码中的客户端 ID 和密钥"
+        },
+        {
+          "en": "Through an AIP Assist content source",
+          "zh": "通过 AIP Assist 内容源"
+        },
+        {
+          "en": "They cannot; pro-code agents have no Ontology access",
+          "zh": "无法验证；代码型智能体不能访问 Ontology"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Pro-code agents authenticate against the OSDK, Ontology MCP and Palantir MCP with scoped permissions automatically; you do not pass a client ID and secret.", "zh": "代码型智能体会自动以限定范围的权限向 OSDK、Ontology MCP 和 Palantir MCP 进行身份验证；无需传入客户端 ID 和密钥。" }
+      "why": {
+        "en": "Pro-code agents authenticate against the OSDK, Ontology MCP and Palantir MCP with scoped permissions automatically; you do not pass a client ID and secret.",
+        "zh": "代码型智能体会自动以限定范围的权限向 OSDK、Ontology MCP 和 Palantir MCP 进行身份验证；无需传入客户端 ID 和密钥。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/agent-sdk/overview/",
   "sources": [
-    { "title": "Agent SDK overview", "url": "https://www.palantir.com/docs/foundry/agent-sdk/overview/" },
-    { "title": "Pro-code agents overview", "url": "https://www.palantir.com/docs/foundry/agents/overview/" },
-    { "title": "The Agent Stack", "url": "https://www.palantir.com/docs/foundry/aip/agent-stack/" }
+    {
+      "title": "Agent SDK overview",
+      "url": "https://www.palantir.com/docs/foundry/agent-sdk/overview/"
+    },
+    {
+      "title": "Pro-code agents overview",
+      "url": "https://www.palantir.com/docs/foundry/agents/overview/"
+    },
+    {
+      "title": "The Agent Stack",
+      "url": "https://www.palantir.com/docs/foundry/aip/agent-stack/"
+    },
+    {
+      "title": "Get started with the Agent SDK",
+      "url": "https://www.palantir.com/docs/foundry/agent-sdk/getting-started/"
+    },
+    {
+      "title": "Customize agents with Agent SDK",
+      "url": "https://www.palantir.com/docs/foundry/agent-sdk/customize-agent/"
+    },
+    {
+      "title": "Advanced customization of agents in Agent SDK",
+      "url": "https://www.palantir.com/docs/foundry/agent-sdk/advanced-customization/"
+    }
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "Agent SDK = the machine shop for agents",
+    "zh": "Agent SDK = 智能体的机加工车间"
+  },
+  "remember": [
+    {
+      "en": "Agent SDK builds TypeScript agents on the Agent Stack; pro-code agents wrap third-party SDKs as functions.",
+      "zh": "Agent SDK 在 Agent Stack 上构建 TypeScript 智能体；代码型智能体把第三方 SDK 封装为函数。"
+    },
+    {
+      "en": "An SDK agent is a state machine: events change state deterministically, effects do the async work.",
+      "zh": "SDK 智能体是一台状态机：事件确定性地改变状态，effect 负责异步工作。"
+    },
+    {
+      "en": "Import every Ontology resource, and turn on scoped mode before the agent applies actions.",
+      "zh": "导入用到的每个 Ontology 资源，并在智能体执行 Action 之前开启 scoped mode。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A bank wants an agent that prepares loan exception packets. In a prompt-only builder, the credit rules live in the instructions, so the model sometimes \"decides\" a rule does not apply. The sign-off step is a sentence asking the model to wait, which it does most of the time. When an auditor asks which checks ran on packet 4711, the team can show the chat transcript and little else.",
+      "zh": "一家银行想要一个准备贷款例外材料包的智能体。在只靠提示词的构建器里，信贷规则写在指令中，于是模型有时会“判断”某条规则不适用。签批环节只是一句让模型等待的话，它大多数时候会照做。当审计员问 4711 号材料包执行了哪些检查时，团队能拿出的只有聊天记录。"
+    },
+    "after": {
+      "en": "Developers write the agent in TypeScript. Credit rules run in event handlers, so they execute the same way every time. A human-in-the-loop item parks each session until a credit officer's approval event arrives from a Workshop app. A typed context item holds the policy checklist. The agent ships as a versioned Foundry resource, and Agent Manager shows each session's messages, events and context items for review.",
+      "zh": "开发者用 TypeScript 编写智能体。信贷规则在事件处理器中运行，每次都以同样的方式执行。一个人在回路的上下文项会让每个会话停住，直到 Workshop 应用发来信贷专员的审批事件。一个带类型的上下文项保存政策检查清单。智能体作为有版本的 Foundry 资源发布，Agent Manager 展示每个会话的消息、事件和上下文项，供复核使用。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Create an agent repository",
+        "zh": "创建智能体代码库"
+      },
+      "body": {
+        "en": "In a project, select **+ New > Agent > Build in code**. The form shown here asks for two names, the code repository that holds the agent definition and the published agent itself, plus the model and an optional Ontology binding. Binding lets other code call the agent through the Ontology and Platform SDK; agent API names must be unique within an Ontology. The repository comes with a working sample agent, and a matching Agent resource appears in your folder with no versions yet.",
+        "zh": "在项目中选择 **+ New > Agent > Build in code**。图中的表单需要两个名称，一个是存放智能体定义的代码库，另一个是发布出去的智能体本身，此外还要选择模型和可选的 Ontology 绑定。绑定后，其他代码可以通过 Ontology 和 Platform SDK 调用该智能体；智能体的 API 名称在同一个 Ontology 内必须唯一。代码库自带一个可运行的示例智能体，文件夹中也会出现一个对应的 Agent 资源，暂时还没有任何版本。"
+      },
+      "image": "foundry/agent-sdk/create-repository.png",
+      "tip": {
+        "en": "If your team already writes agents with the Claude Agent SDK, OpenAI Agents SDK or Google ADK, start from a pro-code agent template instead.",
+        "zh": "如果团队已经在用 Claude Agent SDK、OpenAI Agents SDK 或 Google ADK 编写智能体，可以改为从代码型智能体模板开始。"
+      }
+    },
+    {
+      "title": {
+        "en": "Set the model, prompt and first tools",
+        "zh": "设定模型、提示词和第一批工具"
+      },
+      "body": {
+        "en": "Open the sample under `src/agents/` and edit the three basics. `systemPrompt` tells the agent how to behave. `model` uses a provider constructor (`anthropic`, `openAi`, `google`, `xAi` and others) with a model you import from the **Resource imports** sidebar shown here, under **Add > Models**. Each tool has a name, a description and an argument schema; its `execute` function returns a context item that the model sees as the tool result.",
+        "zh": "打开 `src/agents/` 下的示例，修改三项基础配置。`systemPrompt` 告诉智能体该如何行事。`model` 使用某个供应商构造器（`anthropic`、`openAi`、`google`、`xAi` 等），模型从图中的 **Resource imports** 侧边栏通过 **Add > Models** 导入。每个工具都有名称、描述和参数 schema；它的 `execute` 函数返回一个上下文项，模型会把它当作工具结果。"
+      },
+      "image": "foundry/agent-sdk/import-model.png"
+    },
+    {
+      "title": {
+        "en": "Connect the agent to the Ontology",
+        "zh": "把智能体接入 Ontology"
+      },
+      "body": {
+        "en": "Tools reach Foundry through the TypeScript OSDK: read objects, call functions, apply actions. Import every Ontology resource you use from the Resource imports sidebar, or calls fail with permission errors. To let a tool apply an action, open **Scope settings** and turn on **Enable scoped mode**, as shown here; scoped mode lets the repository use additional resource types such as actions and datasets. Return what the model needs as a context item, not a raw object dump.",
+        "zh": "工具通过 TypeScript OSDK 访问 Foundry：读取对象、调用函数、执行 Action。用到的每个 Ontology 资源都要从 Resource imports 侧边栏导入，否则调用会因权限错误而失败。要让工具执行 Action，需打开 **Scope settings** 并开启 **Enable scoped mode**，如图所示；scoped mode 让代码库可以使用 Action、数据集等更多类型的资源。把模型需要的内容作为上下文项返回，而不是直接倾倒整个原始对象。"
+      },
+      "image": "foundry/agent-sdk/enable-scoped-mode.png"
+    },
+    {
+      "title": {
+        "en": "Add state, events and human checkpoints",
+        "zh": "加入状态、事件和人工检查点"
+      },
+      "body": {
+        "en": "This is where the SDK earns its keep. Define a typed agent state and custom context items. Write event handlers for steps that must be deterministic, for example \"officer approved\" moves the session to the next stage and starts an effect that files the packet. For human-in-the-loop, have a tool return a pending question item; your app shows it, a person answers, and the app dispatches the event that lets the model continue.",
+        "zh": "这一步才是 SDK 真正发挥价值的地方。定义带类型的智能体状态和自定义上下文项。为必须确定执行的步骤编写事件处理器，例如“专员已批准”会把会话推进到下一阶段，并启动一个提交材料包的 effect。对于人在回路，让工具返回一个 pending 状态的提问项；应用展示它，由人作答，再由应用派发事件，让模型继续。"
+      },
+      "tip": {
+        "en": "Ask of every rule: if the model ignored this, would we be in trouble? If yes, it belongs in an event handler, not the prompt.",
+        "zh": "对每条规则问一句：如果模型忽略了它，我们会有麻烦吗？如果会，它就应该写进事件处理器，而不是提示词。"
+      }
+    },
+    {
+      "title": {
+        "en": "Commit, check and release a version",
+        "zh": "提交、检查并发布版本"
+      },
+      "body": {
+        "en": "Commit your changes and watch the **Checks** tab until the build passes. Then go to **Tags** and publish: the Tag and release dialog shown here offers patch, minor, major and custom versions. Use semantic versions honestly, because apps and automations that start sessions depend on the agent's behaviour, and a changed state machine or tool contract is a breaking change.",
+        "zh": "提交修改，并在 **Checks** 标签页中等待构建通过。然后进入 **Tags** 发布：图中的 Tag and release 对话框提供补丁、次要、主要和自定义版本可选。认真对待语义化版本，因为启动会话的应用和自动化依赖智能体的行为，状态机或工具契约的变化就是破坏性变更。"
+      },
+      "image": "foundry/agent-sdk/tag-and-release.png"
+    },
+    {
+      "title": {
+        "en": "Run and inspect sessions in Agent Manager",
+        "zh": "在 Agent Manager 中运行和检查会话"
+      },
+      "body": {
+        "en": "Open the published agent in Agent Manager, shown here with its source, metadata and code preview. Start a session, send a question, and inspect the session's messages, events and context items to confirm the state machine did what you designed. From there, Workshop, Automate or the Agent platform APIs can start sessions and send events. If you can score the agent's attempts, the GRPO trainer in Model Studio can fine-tune a model on that feedback.",
+        "zh": "在 Agent Manager 中打开已发布的智能体，图中显示了它的来源、元数据和代码预览。启动一个会话、发送一个问题，然后检查会话的消息、事件和上下文项，确认状态机按设计运行。之后，Workshop、Automate 或 Agent 平台 API 都可以启动会话并发送事件。如果你能给智能体的尝试打分，还可以用 Model Studio 中的 GRPO trainer 基于这些反馈微调模型。"
+      },
+      "image": "foundry/aip/stack-agent-sdk-in-agent-manager.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-sdk",
+        "agent-sdk",
+        "agent-builder"
+      ],
+      "label": {
+        "en": "Code the agent, run it on the stack",
+        "zh": "用代码写智能体，在 Stack 上运行"
+      },
+      "why": {
+        "en": "Tools read and edit Ontology data through the OSDK; the published agent runs as sessions you observe in Agent Manager next to Agent Builder agents.",
+        "zh": "工具通过 OSDK 读写 Ontology 数据；发布后的智能体以会话形式运行，你可以在 Agent Manager 中与 Agent Builder 构建的智能体一起观察。"
+      }
+    },
+    {
+      "apps": [
+        "automate",
+        "agent-sdk",
+        "workshop"
+      ],
+      "label": {
+        "en": "Event-driven agent with a human checkpoint",
+        "zh": "带人工检查点的事件驱动智能体"
+      },
+      "why": {
+        "en": "Automate starts sessions or sends scheduled events, the agent works until it needs a decision, and a Workshop app shows the question and sends back the approval event.",
+        "zh": "Automate 启动会话或发送定时事件，智能体工作到需要决策时停下，Workshop 应用展示问题并回传审批事件。"
+      }
+    },
+    {
+      "apps": [
+        "agent-sdk",
+        "model-studio"
+      ],
+      "label": {
+        "en": "Agents that learn from scores",
+        "zh": "从打分中学习的智能体"
+      },
+      "why": {
+        "en": "When attempts can be scored, the GRPO trainer in Model Studio fine-tunes a language model that the agent can then call.",
+        "zh": "当智能体的尝试可以被打分时，Model Studio 中的 GRPO trainer 可以微调一个语言模型，再供智能体调用。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Instructions, inputs and standard tools describe the agent",
+        "zh": "用指令、输入和标准工具就能描述这个智能体"
+      },
+      "then": "agent-builder",
+      "why": {
+        "en": "Faster to build and easier for others to maintain than code.",
+        "zh": "比写代码更快构建，也更便于他人维护。"
+      }
+    },
+    {
+      "if": {
+        "en": "The agent needs a custom state machine, deterministic rules or bespoke approval steps",
+        "zh": "智能体需要自定义状态机、确定性规则或定制的审批步骤"
+      },
+      "then": "agent-sdk",
+      "why": {
+        "en": "Events, effects and typed context items give you control the model cannot override.",
+        "zh": "事件、effect 和带类型的上下文项给你模型无法推翻的控制力。"
+      }
+    },
+    {
+      "if": {
+        "en": "A conversational assistant embedded in a Workshop app",
+        "zh": "嵌入 Workshop 应用的对话式助手"
+      },
+      "then": "agent-studio",
+      "why": {
+        "en": "AIP Chatbot Studio configures it without code and plugs into the AIP Chatbot widget.",
+        "zh": "AIP Chatbot Studio 无需代码即可配置，并接入 AIP Chatbot widget。"
+      }
+    },
+    {
+      "if": {
+        "en": "One LLM step per object inside a workflow, not a long-running agent",
+        "zh": "在工作流中对每个对象执行一个 LLM 步骤，而不是长期运行的智能体"
+      },
+      "then": "aip-logic",
+      "why": {
+        "en": "AIP Logic builds and tests that function visually and publishes it for Actions and Automate.",
+        "zh": "AIP Logic 以可视化方式构建并测试这个函数，再发布给 Action 和 Automate 使用。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every Ontology resource is imported, and scoped mode is on only where the agent must apply actions.",
+      "zh": "所有 Ontology 资源都已导入，并且只在智能体必须执行 Action 时才开启 scoped mode。"
+    },
+    {
+      "en": "Rules that must always hold live in event handlers; consequential steps wait on a human-in-the-loop item.",
+      "zh": "必须始终成立的规则写在事件处理器中；关键步骤要等待人在回路的上下文项。"
+    },
+    {
+      "en": "Checks pass on every commit, and releases use honest semantic versions.",
+      "zh": "每次提交都通过 Checks，发布时如实使用语义化版本。"
+    },
+    {
+      "en": "Sessions are exercised in Agent Manager, including the rejection and error paths, before callers depend on them.",
+      "zh": "在调用方依赖它之前，已在 Agent Manager 中跑过会话，包括拒绝和出错的路径。"
+    },
+    {
+      "en": "The model is an approved, stable one, with a fallback `LanguageModel` if the workflow cannot tolerate outages.",
+      "zh": "使用经过批准的稳定模型；如果工作流无法容忍中断，配置一个备用 `LanguageModel`。"
+    },
+    {
+      "en": "Logs and context items carry IDs and outcomes, never credentials or unnecessary personal data.",
+      "zh": "日志和上下文项记录 ID 和结果，绝不包含凭据或不必要的个人数据。"
+    }
   ]
 }

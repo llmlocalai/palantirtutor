@@ -6,7 +6,7 @@ import { useHydrated } from '@/lib/useHydrated';
 import { T } from '@/lib/i18n';
 import { Bar } from './ui';
 
-export default function Lessons101({ lessons, names }: { lessons: LessonMeta[]; names: Record<string, string> }) {
+export default function Lessons101({ lessons, names, base = "/101/" }: { lessons: LessonMeta[]; names: Record<string, string>; base?: string }) {
   const h = useHydrated(); const prog = useGame((s) => s.lessons);
   if (!lessons.length) return <div className="card"><T v={{ en: 'Lessons are being written.', zh: '课程正在编写中。' }} /></div>;
   return (
@@ -14,7 +14,7 @@ export default function Lessons101({ lessons, names }: { lessons: LessonMeta[]; 
       {lessons.map((l) => {
         const read = h ? prog[l.id]?.read.length ?? 0 : 0;
         return (
-          <Link key={l.id} href={`/101/${l.id}/`} className="card lesson-row">
+          <Link key={l.id} href={`${base}${l.id}/`} className="card lesson-row">
             <div className="row between" style={{ alignItems: 'flex-start' }}>
               <div style={{ flex: '1 1 520px' }}>
                 <div className="row tiny"><span className="pill">{l.order}</span><span className="chip">⏱ {l.minutes} min</span><span className="chip">📖 {l.sections}</span><span className="chip">🃏 {l.cards}</span>{l.podcast > 0 && <span className="chip">🎧</span>}</div>

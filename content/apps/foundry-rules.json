@@ -5,45 +5,97 @@
   "category": "ontology",
   "status": "ga",
   "level": 2,
-  "audience": ["analyst", "business", "data-engineer"],
+  "audience": [
+    "analyst",
+    "business",
+    "data-engineer"
+  ],
   "tagline": {
-    "en": "Let business experts write and manage their own if-then rules, point and click, and apply them to datasets, objects and time series to raise alerts or categorize data.",
-    "zh": "让业务专家以点选方式自己编写和管理“如果—那么”规则，并把规则应用到数据集、对象和时间序列上，用于生成告警或对数据分类。"
+    "en": "A point-and-click rule book that business experts write and change themselves, applied to datasets, objects and time series to raise alerts or sort data into groups, with every change reviewed like a pull request.",
+    "zh": "一本由业务专家自己点选编写和修改的「规则手册」：把规则应用到数据集、对象和时间序列上，用来产生告警或给数据分组，而且每次修改都像 pull request 一样经过审阅。"
   },
   "analogy": {
-    "en": "Foundry Rules is like the email filter settings in your inbox, but for an entire business. Instead of asking IT to code a filter, you say 'if the sender is X and the subject contains Y, move it to Z' by picking from menus. Here the 'emails' are transactions, sensor readings or customers, and the 'folders' are alerts or cohorts. The analogy stops working because these rules can be far richer than an email filter, with aggregations and joins across data, and they run at enterprise scale.",
-    "zh": "Foundry Rules 就像邮箱里的邮件过滤设置，只不过面向整个企业。你不用请 IT 写代码，而是通过菜单选择来表达“如果发件人是 X 且主题包含 Y，就移到 Z 文件夹”。在这里，“邮件”是交易、传感器读数或客户，“文件夹”是告警或客户分群。这个比喻的局限在于：这些规则可以比邮件过滤器丰富得多，能跨数据做聚合和连接，并且以企业级规模运行。"
+    "en": "Foundry Rules is the email filter settings of a whole business. Instead of asking IT to code a filter, you say \"if the sender is X and the subject contains Y, flag it red\" by picking from menus. Here the emails are transactions, sensor readings or customers, and the flags are alerts or cohorts. Two things break the analogy: rules can aggregate and join across data, which no inbox filter does, and every rule change goes through a proposal that someone else approves before it takes effect.",
+    "zh": "Foundry Rules 就像整个企业的邮件过滤规则设置。你不用请 IT 写代码，而是通过菜单点选说出「如果发件人是 X 且主题包含 Y，就标成红色」。在这里，「邮件」是交易、传感器读数或客户，「标记」是告警或客群。这个类比有两处不成立：规则可以跨数据做聚合和关联，这是任何收件箱过滤器做不到的；而且每次规则修改都要先提交一个提案，由另一个人批准后才生效。"
   },
   "what": {
-    "en": "**Foundry Rules** (previously known as **Taurus**) lets users actively manage complex business logic with a **point-and-click, low-code interface**. Users create rules and apply them to **datasets, objects and time series** for use cases such as **alert generation** or **data categorization**.\n\nThe building blocks:\n\n- A **rule** is a set of **conditions** that, taken together, specify particular rows of data.\n- **Conditions** apply to the columns of the data and range from simple filters to complex **aggregations, joins** and other operators.\n\nExample use cases from the docs:\n\n- **Anti-money laundering (AML)**: flag suspicious transactions with rules on per-transaction and aggregated metrics.\n- **Equipment monitoring**: alert on potential degradation when sensor measurements reach specific values.\n- **Cohorting**: group customers with particular features for better targeted marketing.\n\nThe point is ownership: the people who know the business logic, such as compliance analysts or reliability engineers, can write and change the rules themselves instead of filing a ticket for a developer to change code. Foundry Rules is deployed and customized in your environment as a workflow; the docs describe its deployment, Workshop application and pipeline configuration.",
-    "zh": "**Foundry Rules**（前身为 **Taurus**）让用户通过 **点选式、低代码界面** 主动管理复杂的业务逻辑。用户创建规则，并把它们应用到 **数据集、对象和时间序列** 上，用于 **生成告警** 或 **数据分类** 等场景。\n\n组成部分：\n\n- **Rule（规则）** 是一组 **condition（条件）**，这些条件合在一起，指定出特定的数据行。\n- **Condition（条件）** 作用于数据的列，范围从简单的筛选到复杂的 **聚合、连接（join）** 及其他运算。\n\n文档中的示例用例：\n\n- **反洗钱（AML）**：基于单笔交易指标和聚合指标的规则，标记可疑交易。\n- **设备监控**：当传感器读数达到特定值时，对潜在的设备劣化发出告警。\n- **客户分群（Cohorting）**：把具有特定特征的客户分组，以便更精准地营销。\n\n关键在于“归属权”：真正懂业务逻辑的人——例如合规分析师或可靠性工程师——可以自己编写和修改规则，而不必提工单让开发者改代码。Foundry Rules 以工作流的形式在你的环境中部署和定制；文档介绍了它的部署方式、Workshop 应用和管道配置。"
+    "en": "**Foundry Rules** (previously known as **Taurus**) lets users actively manage complex business logic through a **point-and-click, low-code interface**, and apply it to **datasets, objects and time series** for use cases such as **alert generation** and **data categorization**.\n\nThe vocabulary is small:\n\n- A **rule** is a set of **conditions** that, together, pick out particular rows of data.\n- **Conditions** apply to the columns of the data and range from simple filters to **aggregations, joins** and other operators.\n- A **proposal** is a suggested change to a rule (create, edit or delete), reviewed and approved like a pull request.\n\nTypical uses from the docs: **anti-money laundering** (flag suspicious transactions on per-transaction and aggregated metrics), **equipment monitoring** (alert on likely degradation from sensor data) and **cohorting** (group customers with particular features for targeted marketing).\n\nThe point is ownership. Compliance analysts and reliability engineers, the people who actually know the logic, write and change the rules themselves, while a reviewer and an audit trail keep that power safe. Foundry Rules is set up per environment as a **workflow**: a workflow owner configures it, and users work in a Workshop application.",
+    "zh": "**Foundry Rules**（以前称为 **Taurus**）让用户通过**点选式、低代码界面**主动管理复杂的业务逻辑，并把这些逻辑应用到**数据集、对象和时间序列**上，用于**告警生成**、**数据分类**等场景。\n\n它的词汇很少：\n\n- **规则（rule）**：一组**条件**，合在一起筛选出特定的数据行。\n- **条件（condition）**：作用于数据的列，从简单的过滤到**聚合、关联（join）**及其他运算符都可以。\n- **提案（proposal）**：对规则的修改建议（新建、编辑或删除），像 pull request 一样经过审阅和批准。\n\n文档中的典型用途：**反洗钱**（根据单笔交易和聚合指标标记可疑交易）、**设备监控**（根据传感器数据对可能的性能退化发出告警）以及**客群划分**（把具备特定特征的客户分组，用于精准营销）。\n\n关键在于「归属权」。合规分析师和可靠性工程师这些真正懂逻辑的人，自己编写和修改规则；而审阅人和审计记录让这种权力保持安全。Foundry Rules 在每个环境中作为一个**工作流（workflow）**来搭建：由工作流负责人进行配置，用户则在一个 Workshop 应用中工作。"
   },
   "how": {
-    "en": "1. **Deploy** the Foundry Rules workflow in your environment (the docs cover deployment, including via Marketplace, and customization).\n2. **Choose the input**: a dataset, an object type or time series that the rule will run over, for example `Transactions`.\n3. **Author a rule** in the point-and-click editor: combine conditions such as amount > 9,000, then aggregate (more than 5 such transactions per account in 7 days), or join to another dataset (the counterparty is on a watch list).\n4. **Define the output**: what a match produces, for example an alert with a category and severity, using permitted and default output values.\n5. **Run it**: a pipeline evaluates the rules and writes the matching rows as outputs that feed alerts, objects and apps.\n6. **Act on results**: analysts triage alerts in an application, often a Workshop app, and can apply actions.\n7. **Iterate**: business users adjust thresholds and add rules as patterns change, without rewriting code.",
-    "zh": "1. 在你的环境中 **部署** Foundry Rules 工作流（文档介绍了部署方式，包括通过 Marketplace 部署，以及如何定制）。\n2. **选择输入**：规则要运行的数据集、对象类型或时间序列，例如 `Transactions（交易）`。\n3. 在点选式编辑器中 **编写规则**：组合各种条件，例如金额 > 9,000，再做聚合（同一账户 7 天内超过 5 笔此类交易），或与另一个数据集连接（交易对手在观察名单上）。\n4. **定义输出**：命中后产生什么，例如带分类和严重程度的告警，可使用允许的输出值和默认输出值。\n5. **运行**：管道评估规则，并把命中的数据行作为输出写出，供告警、对象和应用使用。\n6. **根据结果行动**：分析师在应用（通常是 Workshop 应用）中分诊告警，并可执行操作。\n7. **迭代**：随着模式变化，业务用户自行调整阈值、增加规则，无需重写代码。"
+    "en": "Under the hood, Foundry Rules is built from ordinary Ontology parts, which is why it can be customized so freely.\n\n**Rules are objects.** Each rule is a standard object with three groups of properties: **metadata** (name, description, author, rule type), **custom properties** that are applied to the matching rows or passed to the transform (for an alerting pattern, `alert_severity`, `alert_assignee` or `priority`; for categorization, `group` and `sub-group`), and a **logic property** that stores the match conditions as a compressed JSON blob following a fixed grammar.\n\n**Proposals are objects too.** A proposal holds the rule ID, metadata such as author, timestamp, status and reviewer, and the **diff** as paired properties (`old_rule_name` / `new_rule_name`, `old_logic` / `new_logic`). A rule can have several open proposals at once. Because creation and approval are ordinary **Actions**, the review flow can be shaped to match operational or regulatory requirements; proposals are a feature, not a requirement.\n\n**A Workshop app is the front end.** The standard app has a **Rule Editor** page and a **Proposal Reviewer** page, and a **Rule Viewer** widget is available for read-only display of rule logic. The Rule Editor widget generates its form from the parameters of the Action configured to create a rule.\n\n**A workflow configuration editor ties it together.** Workflow owners use it to customize Foundry Rules for their use case. Deployments made before July 2022 involve extra concepts and configuration.",
+    "zh": "从底层看，Foundry Rules 是用普通的 Ontology 构件搭起来的，这正是它能被自由定制的原因。\n\n**规则是对象。** 每条规则都是一个标准对象，包含三组属性：**元数据**（名称、描述、作者、规则类型）；**自定义属性**，会被附加到匹配的数据行上或传给转换逻辑（告警模式下如 `alert_severity`、`alert_assignee`、`priority`；分类模式下如 `group`、`sub-group`）；以及一个**逻辑属性**，以遵循固定语法的压缩 JSON 存储匹配条件。\n\n**提案也是对象。** 提案包含规则 ID、作者、时间戳、状态和审阅人等元数据，以及以成对属性表示的**差异（diff）**（`old_rule_name` / `new_rule_name`、`old_logic` / `new_logic`）。一条规则可以同时有多个未决提案。由于创建和批准都是普通的 **Action**，审阅流程可以按运营或监管要求来定制；提案是一项功能，而不是必选项。\n\n**Workshop 应用是前端。** 标准应用包含 **Rule Editor** 页面和 **Proposal Reviewer** 页面，另有 **Rule Viewer** widget 可用于只读展示规则逻辑。Rule Editor widget 会根据「创建规则」所配置 Action 的参数自动生成表单。\n\n**工作流配置编辑器把这一切串起来。** 工作流负责人用它为自己的用例定制 Foundry Rules。2022 年 7 月之前部署的版本还涉及额外的概念和配置。"
   },
   "features": [
-    { "en": "Point-and-click, low-code rule authoring for business users.", "zh": "面向业务用户的点选式、低代码规则编写。" },
-    { "en": "Rules run over datasets, objects and time series.", "zh": "规则可运行在数据集、对象和时间序列上。" },
-    { "en": "Conditions from simple filters to aggregations, joins and other operators.", "zh": "条件从简单筛选到聚合、连接及其他运算。" },
-    { "en": "Outputs for alert generation and data categorization or cohorting.", "zh": "输出可用于生成告警以及数据分类或分群。" },
-    { "en": "Deployable and customizable workflow, including a Workshop application and a pipeline.", "zh": "可部署、可定制的工作流，包括一个 Workshop 应用和一条管道。" },
-    { "en": "Formerly called Taurus; legacy setups can be migrated.", "zh": "前身为 Taurus；旧版部署可以迁移。" }
+    {
+      "en": "Point-and-click, low-code rule authoring for business users.",
+      "zh": "面向业务用户的点选式、低代码规则编写。"
+    },
+    {
+      "en": "Rules run over datasets, objects and time series.",
+      "zh": "规则可运行在数据集、对象和时间序列上。"
+    },
+    {
+      "en": "Conditions from simple filters to aggregations, joins and other operators.",
+      "zh": "条件从简单筛选到聚合、连接及其他运算。"
+    },
+    {
+      "en": "Outputs for alert generation and data categorization or cohorting.",
+      "zh": "输出可用于生成告警以及数据分类或分群。"
+    },
+    {
+      "en": "Deployable and customizable workflow, including a Workshop application and a pipeline.",
+      "zh": "可部署、可定制的工作流，包括一个 Workshop 应用和一条管道。"
+    },
+    {
+      "en": "Formerly called Taurus; legacy setups can be migrated.",
+      "zh": "前身为 Taurus；旧版部署可以迁移。"
+    }
   ],
   "useWhen": {
-    "en": "Use Foundry Rules when there are many business rules that domain experts should own and change often, such as AML scenarios, equipment thresholds or customer segments, and the output is alerts or categories that people then work through.",
-    "zh": "当存在大量应由领域专家负责且需要经常修改的业务规则（例如反洗钱场景、设备阈值或客户分群），而规则输出是需要人去处理的告警或分类时，就使用 Foundry Rules。"
+    "en": "Use Foundry Rules when there are many business rules that domain experts should own and change often, such as AML scenarios, equipment thresholds or customer segments; when the output is alerts or categories that people then work through; and when rule changes need review and an audit trail.",
+    "zh": "当存在大量应由领域专家掌握并经常修改的业务规则（例如反洗钱场景、设备阈值或客户分群），当输出是需要人逐条处理的告警或类别，并且规则修改需要审阅和审计记录时，就使用 Foundry Rules。"
   },
   "notWhen": {
-    "en": "For one or two fixed conditions that trigger a notification or action, automate is simpler. For logic that must be computed live inside an app, use functions. For general data transformation, use pipeline-builder. For tracking cases through a multi-step process, use machinery.",
-    "zh": "如果只有一两个固定条件用于触发通知或操作，用 automate 更简单。若逻辑需要在应用中实时计算，请用 functions。一般的数据转换请用 pipeline-builder。若要追踪案例在多步骤流程中的流转，请用 machinery。"
+    "en": "For one or two fixed conditions that trigger a notification or Action, Automate (automate) is simpler. For logic that must be computed live inside an app, write Functions (functions). For general data cleaning and transformation, use Pipeline Builder (pipeline-builder). For tracking cases through a multi-step process with states, use Machinery (machinery).",
+    "zh": "如果只是一两个固定条件去触发通知或 Action，Automate（automate）更简单。如果逻辑必须在应用内实时计算，请编写 Functions（functions）。一般的数据清洗和转换请用 Pipeline Builder（pipeline-builder）。如果要跟踪案件在多步骤、有状态的流程中的流转，请用 Machinery（machinery）。"
   },
   "related": [
-    { "id": "automate", "why": { "en": "Simpler condition-to-effect automations.", "zh": "更简单的“条件—效果”自动化。" } },
-    { "id": "workshop", "why": { "en": "Foundry Rules uses a Workshop application for authoring and triage.", "zh": "Foundry Rules 使用 Workshop 应用来编写规则和分诊告警。" } },
-    { "id": "pipeline-builder", "why": { "en": "Prepares the data that rules run over.", "zh": "准备规则所运行的数据。" } },
-    { "id": "marketplace", "why": { "en": "A way to deploy the Foundry Rules workflow.", "zh": "部署 Foundry Rules 工作流的一种方式。" } },
-    { "id": "action-types", "why": { "en": "Analysts act on alerts through actions.", "zh": "分析师通过操作来处理告警。" } }
+    {
+      "id": "automate",
+      "why": {
+        "en": "Simpler condition-to-effect automations.",
+        "zh": "更简单的“条件—效果”自动化。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Foundry Rules uses a Workshop application for authoring and triage.",
+        "zh": "Foundry Rules 使用 Workshop 应用来编写规则和分诊告警。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Prepares the data that rules run over.",
+        "zh": "准备规则所运行的数据。"
+      }
+    },
+    {
+      "id": "marketplace",
+      "why": {
+        "en": "A way to deploy the Foundry Rules workflow.",
+        "zh": "部署 Foundry Rules 工作流的一种方式。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "Analysts act on alerts through actions.",
+        "zh": "分析师通过操作来处理告警。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,78 +108,543 @@
     }
   },
   "example": {
-    "title": { "en": "Compliance analysts own their AML rules", "zh": "合规分析师自主管理反洗钱规则" },
+    "title": {
+      "en": "Compliance analysts own their AML rules",
+      "zh": "合规分析师自主管理反洗钱规则"
+    },
     "story": {
-      "en": "At **Granite Federal Credit Union**, every change to an anti-money laundering rule used to wait weeks in the IT queue. After deploying Foundry Rules, the compliance team wrote their own rules: one flags single cash deposits just under the reporting threshold; another aggregates deposits per member over seven days and flags members with more than four; a third joins transactions to a watch list. Each match produces an alert with a severity. Analysts triage alerts in a Workshop app and apply actions to escalate or close them. When regulators highlighted a new pattern, the team added a rule the same afternoon.",
-      "zh": "在 **Granite Federal Credit Union**，过去每次修改反洗钱规则都要在 IT 队列里等上几周。部署 Foundry Rules 后，合规团队自己编写规则：一条规则标记金额略低于申报门槛的单笔现金存款；另一条按会员汇总七天内的存款，标记次数超过四次的会员；第三条把交易与观察名单做连接。每次命中都会生成一条带严重程度的告警。分析师在 Workshop 应用中分诊告警，并执行升级或关闭的操作。当监管机构指出一种新模式时，团队当天下午就加上了相应规则。"
+      "en": "At **Granite Federal Credit Union**, every change to an anti-money laundering rule used to wait weeks in the IT queue. After setting up Foundry Rules, compliance analyst Marta opened the Rule Editor and wrote three rules herself: single cash deposits just under the reporting threshold; more than four such deposits per member in seven days (an aggregation); and transactions whose counterparty appears on a watch list (a join). Each rule set `alert_severity` and `alert_assignee`. Her submissions became proposals; her manager reviewed the diffs in the Proposal Reviewer and approved two, sending the third back with a comment about the threshold. Analysts now triage the resulting alerts in a Workshop app. When regulators highlighted a new pattern, the team proposed, reviewed and approved a new rule the same afternoon.",
+      "zh": "在 **Granite Federal Credit Union**，以往每次修改反洗钱规则都要在 IT 队列里等上几周。搭建 Foundry Rules 之后，合规分析师 Marta 打开 Rule Editor，自己写了三条规则：金额略低于申报门槛的单笔现金存款；同一会员七天内此类存款超过四笔（聚合）；以及交易对手出现在观察名单上的交易（关联）。每条规则都设置了 `alert_severity` 和 `alert_assignee`。她提交的内容变成了提案；经理在 Proposal Reviewer 中审阅差异，批准了两条，把第三条连同一条关于门槛的意见退了回去。分析师现在在一个 Workshop 应用中分诊由此产生的告警。当监管机构指出一种新模式时，团队在当天下午就完成了新规则的提案、审阅和批准。"
     }
   },
   "pitfalls": [
-    { "en": "Treating rules as a replacement for clean data. Rules over messy, unjoined data produce noisy alerts; prepare inputs in a pipeline first.", "zh": "把规则当作干净数据的替代品。基于杂乱、未连接数据的规则只会产生大量噪声告警；请先在管道中准备好输入。" },
-    { "en": "Letting rules multiply without ownership. Name, describe and review rules regularly, or alert fatigue sets in.", "zh": "让规则无序增长、无人负责。应为规则命名、写描述并定期复审，否则会出现告警疲劳。" },
-    { "en": "Expecting real-time, per-click evaluation. Rules are evaluated by a pipeline; for live logic inside an app, use functions.", "zh": "以为规则会按每次点击实时评估。规则由管道评估；如需在应用中实时运行逻辑，请用 functions。" }
+    {
+      "en": "Treating rules as a replacement for clean data. Rules over messy, unjoined data produce noisy alerts; prepare inputs in a pipeline first.",
+      "zh": "把规则当作数据清洗的替代品。基于杂乱、未关联数据的规则只会产生噪声告警；应先在管道中准备好输入数据。"
+    },
+    {
+      "en": "Letting rules multiply without ownership. Name, describe and review rules regularly, or alert fatigue sets in.",
+      "zh": "让规则无人负责地不断增多。要为规则命名、写描述并定期复查，否则会出现告警疲劳。"
+    },
+    {
+      "en": "Letting authors approve their own proposals. Shape the approval Action so a second person reviews every change to a sensitive rule.",
+      "zh": "让作者批准自己的提案。应配置批准用的 Action，让敏感规则的每次修改都由第二个人审阅。"
+    },
+    {
+      "en": "Expecting real-time, per-click evaluation. Rules are applied to data by the workflow, not inside each app interaction; for live logic in an app, use Functions.",
+      "zh": "期待每次点击都实时求值。规则由工作流应用到数据上，而不是在每次应用交互中执行；应用内的实时逻辑请用 Functions。"
+    }
   ],
   "diagram": {
-    "title": { "en": "From rule to alert to action", "zh": "从规则到告警再到行动" },
-    "caption": { "en": "Business users author rules; a pipeline applies them; analysts act on results.", "zh": "业务用户编写规则；管道应用规则；分析师根据结果采取行动。" },
+    "title": {
+      "en": "From rule to alert to action",
+      "zh": "从规则到告警再到行动"
+    },
+    "caption": {
+      "en": "Business users author rules; a pipeline applies them; analysts act on results.",
+      "zh": "业务用户编写规则；管道应用规则；分析师根据结果采取行动。"
+    },
     "nodes": [
-      { "id": "data", "label": { "en": "Transactions data", "zh": "交易数据" }, "x": 120, "y": 300, "kind": "data", "app": "pipeline-builder" },
-      { "id": "author", "label": { "en": "Analyst writes rules", "zh": "分析师编写规则" }, "x": 340, "y": 140, "kind": "user", "app": "foundry-rules" },
-      { "id": "engine", "label": { "en": "Rules pipeline", "zh": "规则管道" }, "x": 340, "y": 300, "kind": "app", "app": "foundry-rules", "note": { "en": "Filters, aggregations, joins.", "zh": "筛选、聚合、连接。" } },
-      { "id": "alerts", "label": { "en": "Alerts and categories", "zh": "告警与分类" }, "x": 580, "y": 300, "kind": "data" },
-      { "id": "triage", "label": { "en": "Triage app and actions", "zh": "分诊应用与操作" }, "x": 820, "y": 300, "kind": "app", "app": "workshop" }
+      {
+        "id": "data",
+        "label": {
+          "en": "Transactions data",
+          "zh": "交易数据"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "author",
+        "label": {
+          "en": "Analyst writes rules",
+          "zh": "分析师编写规则"
+        },
+        "x": 340,
+        "y": 140,
+        "kind": "user",
+        "app": "foundry-rules"
+      },
+      {
+        "id": "engine",
+        "label": {
+          "en": "Rules pipeline",
+          "zh": "规则管道"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "app",
+        "app": "foundry-rules",
+        "note": {
+          "en": "Filters, aggregations, joins.",
+          "zh": "筛选、聚合、连接。"
+        }
+      },
+      {
+        "id": "alerts",
+        "label": {
+          "en": "Alerts and categories",
+          "zh": "告警与分类"
+        },
+        "x": 580,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "triage",
+        "label": {
+          "en": "Triage app and actions",
+          "zh": "分诊应用与操作"
+        },
+        "x": 820,
+        "y": 300,
+        "kind": "app",
+        "app": "workshop"
+      }
     ],
     "edges": [
-      { "from": "data", "to": "engine" },
-      { "from": "author", "to": "engine", "label": { "en": "rules", "zh": "规则" } },
-      { "from": "engine", "to": "alerts", "label": { "en": "matches", "zh": "命中" } },
-      { "from": "alerts", "to": "triage" },
-      { "from": "triage", "to": "author", "label": { "en": "feedback", "zh": "反馈" }, "dashed": true }
+      {
+        "from": "data",
+        "to": "engine"
+      },
+      {
+        "from": "author",
+        "to": "engine",
+        "label": {
+          "en": "rules",
+          "zh": "规则"
+        }
+      },
+      {
+        "from": "engine",
+        "to": "alerts",
+        "label": {
+          "en": "matches",
+          "zh": "命中"
+        }
+      },
+      {
+        "from": "alerts",
+        "to": "triage"
+      },
+      {
+        "from": "triage",
+        "to": "author",
+        "label": {
+          "en": "feedback",
+          "zh": "反馈"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["data"], "text": { "en": "Clean data, objects or time series are the input.", "zh": "干净的数据、对象或时间序列作为输入。" } },
-      { "nodes": ["author"], "text": { "en": "Domain experts write rules point and click.", "zh": "领域专家以点选方式编写规则。" } },
-      { "nodes": ["engine", "alerts"], "text": { "en": "The pipeline applies rules and writes matching rows as alerts.", "zh": "管道应用规则，把命中的数据行写为告警。" } },
-      { "nodes": ["triage"], "text": { "en": "Analysts triage alerts and feed lessons back into rules.", "zh": "分析师分诊告警，并把经验反馈到规则中。" } }
+      {
+        "nodes": [
+          "data"
+        ],
+        "text": {
+          "en": "Clean data, objects or time series are the input.",
+          "zh": "干净的数据、对象或时间序列作为输入。"
+        }
+      },
+      {
+        "nodes": [
+          "author"
+        ],
+        "text": {
+          "en": "Domain experts write rules point and click.",
+          "zh": "领域专家以点选方式编写规则。"
+        }
+      },
+      {
+        "nodes": [
+          "engine",
+          "alerts"
+        ],
+        "text": {
+          "en": "The pipeline applies rules and writes matching rows as alerts.",
+          "zh": "管道应用规则，把命中的数据行写为告警。"
+        }
+      },
+      {
+        "nodes": [
+          "triage"
+        ],
+        "text": {
+          "en": "Analysts triage alerts and feed lessons back into rules.",
+          "zh": "分析师分诊告警，并把经验反馈到规则中。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/foundry-rules/filter_group.png", "caption": { "en": "A filter group combining rules and conditions.", "zh": "组合了规则与条件的筛选组。" } },
-    { "src": "foundry/foundry-rules/rules_editor_annotated.png", "caption": { "en": "The rules editor Workshop module, with panes for browsing rules, editing logic and previewing results.", "zh": "Rules editor Workshop 模块：分别用于浏览规则、编辑逻辑和预览结果的几个面板。" } },
-    { "src": "foundry/foundry-rules/example_proposal.png", "caption": { "en": "A rule change proposal diff, showing edits to metadata and logic before anything goes live.", "zh": "规则变更提案的差异视图，在生效前展示元数据和逻辑的修改。" } },
-    { "src": "foundry/foundry-rules/proposal_reviewer_annotated.png", "caption": { "en": "The proposal reviewer module, where approvers inspect and accept or reject rule changes.", "zh": "提案审核模块：审批人在这里检查并批准或拒绝规则变更。" } }
+    {
+      "src": "foundry/foundry-rules/rules_editor_annotated.png",
+      "caption": {
+        "en": "The Rule Editor page: a filter list, a list of existing rules, and the Rule Editor widget.",
+        "zh": "Rule Editor 页面：筛选列表、现有规则列表以及 Rule Editor widget。"
+      }
+    },
+    {
+      "src": "foundry/foundry-rules/filter_group.png",
+      "caption": {
+        "en": "A filter group combining conditions into a rule.",
+        "zh": "把多个条件组合成一条规则的筛选组。"
+      }
+    },
+    {
+      "src": "foundry/foundry-rules/example_rule.png",
+      "caption": {
+        "en": "A rule's metadata fields, a workflow-specific field such as level of suspicion, and its logic.",
+        "zh": "规则的元数据字段、工作流特有字段（如可疑程度）以及规则逻辑。"
+      }
+    },
+    {
+      "src": "foundry/foundry-rules/example_proposal.png",
+      "caption": {
+        "en": "A proposal diff showing changes to metadata and logic before anything goes live.",
+        "zh": "提案差异：在生效之前显示元数据和逻辑的改动。"
+      }
+    },
+    {
+      "src": "foundry/foundry-rules/proposal_reviewer_annotated.png",
+      "caption": {
+        "en": "The Proposal Reviewer page, where approvers accept or reject proposed rule changes.",
+        "zh": "Proposal Reviewer 页面：审批人在这里接受或拒绝规则修改提案。"
+      }
+    }
   ],
   "cards": [
-    { "id": "foundry-rules-c1", "front": { "en": "What was Foundry Rules previously called?", "zh": "Foundry Rules 以前叫什么？" }, "back": { "en": "Taurus.", "zh": "Taurus。" } },
-    { "id": "foundry-rules-c2", "front": { "en": "Rule vs condition in Foundry Rules?", "zh": "Foundry Rules 中规则和条件的区别？" }, "back": { "en": "A rule is a set of conditions that together pick out specific rows; conditions apply to columns and range from filters to aggregations and joins.", "zh": "规则是一组条件，合在一起选出特定的数据行；条件作用于列，范围从筛选到聚合和连接。" } }
+    {
+      "id": "foundry-rules-c1",
+      "front": {
+        "en": "What was Foundry Rules previously called?",
+        "zh": "Foundry Rules 以前叫什么？"
+      },
+      "back": {
+        "en": "Taurus.",
+        "zh": "Taurus。"
+      }
+    },
+    {
+      "id": "foundry-rules-c2",
+      "front": {
+        "en": "Rule vs condition in Foundry Rules?",
+        "zh": "Foundry Rules 中规则和条件的区别？"
+      },
+      "back": {
+        "en": "A rule is a set of conditions that together pick out specific rows; conditions apply to columns and range from filters to aggregations and joins.",
+        "zh": "规则是一组条件，合在一起选出特定的数据行；条件作用于列，范围从筛选到聚合和连接。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A bank's compliance team wants to change AML thresholds and add new detection scenarios themselves, without developers. Which app fits?", "zh": "某银行合规团队希望自行修改反洗钱阈值并增加新的检测场景，不依赖开发者。哪个应用合适？" },
+      "q": {
+        "en": "A bank's compliance team wants to change AML thresholds and add new detection scenarios themselves, without developers. Which app fits?",
+        "zh": "某银行合规团队希望自行修改反洗钱阈值并增加新的检测场景，不依赖开发者。哪个应用合适？"
+      },
       "options": [
-        { "en": "Foundry Rules", "zh": "Foundry Rules" },
-        { "en": "Code Repositories", "zh": "Code Repositories" },
-        { "en": "Vertex", "zh": "Vertex" },
-        { "en": "Ontology Manager", "zh": "Ontology Manager" }
+        {
+          "en": "Foundry Rules",
+          "zh": "Foundry Rules"
+        },
+        {
+          "en": "Code Repositories",
+          "zh": "Code Repositories"
+        },
+        {
+          "en": "Vertex",
+          "zh": "Vertex"
+        },
+        {
+          "en": "Ontology Manager",
+          "zh": "Ontology Manager"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Foundry Rules gives business users a low-code way to manage complex rules; AML is one of its documented use cases. Code Repositories needs developers, Vertex simulates networks, and Ontology Manager edits the schema.", "zh": "Foundry Rules 为业务用户提供了管理复杂规则的低代码方式，反洗钱正是文档列出的用例之一。Code Repositories 需要开发者，Vertex 用于网络仿真，Ontology Manager 用于编辑模式。" }
+      "why": {
+        "en": "Foundry Rules gives business users a low-code way to manage complex rules; AML is one of its documented use cases. Code Repositories needs developers, Vertex simulates networks, and Ontology Manager edits the schema.",
+        "zh": "Foundry Rules 为业务用户提供了管理复杂规则的低代码方式，反洗钱正是文档列出的用例之一。Code Repositories 需要开发者，Vertex 用于网络仿真，Ontology Manager 用于编辑模式。"
+      }
     },
     {
-      "q": { "en": "Which kind of condition can a Foundry Rules rule NOT be described as supporting, according to the docs?", "zh": "根据文档，下列哪种说法不属于 Foundry Rules 规则所支持的条件？" },
+      "q": {
+        "en": "Which kind of condition can a Foundry Rules rule NOT be described as supporting, according to the docs?",
+        "zh": "根据文档，下列哪种说法不属于 Foundry Rules 规则所支持的条件？"
+      },
       "options": [
-        { "en": "Simple filters on a column", "zh": "对某一列的简单筛选" },
-        { "en": "Aggregations such as counts over a window", "zh": "聚合，例如一个时间窗口内的计数" },
-        { "en": "Joins to another dataset", "zh": "与另一个数据集的连接" },
-        { "en": "Rewriting the source system's database directly", "zh": "直接改写源系统的数据库" }
+        {
+          "en": "Simple filters on a column",
+          "zh": "对某一列的简单筛选"
+        },
+        {
+          "en": "Aggregations such as counts over a window",
+          "zh": "聚合，例如一个时间窗口内的计数"
+        },
+        {
+          "en": "Joins to another dataset",
+          "zh": "与另一个数据集的连接"
+        },
+        {
+          "en": "Rewriting the source system's database directly",
+          "zh": "直接改写源系统的数据库"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Conditions range from simple filters to complex aggregations, joins and other operators; they select rows to produce outputs such as alerts. Rules do not directly rewrite source databases.", "zh": "条件的范围从简单筛选到复杂的聚合、连接及其他运算；它们选出数据行以产生告警等输出。规则不会直接改写源数据库。" }
+      "why": {
+        "en": "Conditions range from simple filters to complex aggregations, joins and other operators; they select rows to produce outputs such as alerts. Rules do not directly rewrite source databases.",
+        "zh": "条件的范围从简单筛选到复杂的聚合、连接及其他运算；它们选出数据行以产生告警等输出。规则不会直接改写源数据库。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/foundry-rules/overview/",
   "sources": [
-    { "title": "Foundry Rules overview", "url": "https://www.palantir.com/docs/foundry/foundry-rules/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Foundry Rules overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-rules/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Foundry Rules core concepts",
+      "url": "https://www.palantir.com/docs/foundry/foundry-rules/core-concepts/"
+    },
+    {
+      "title": "Foundry Rules object model",
+      "url": "https://www.palantir.com/docs/foundry/foundry-rules/object-model/"
+    },
+    {
+      "title": "Foundry Rules Workshop application",
+      "url": "https://www.palantir.com/docs/foundry/foundry-rules/workshop-application/"
+    }
+  ],
+  "layer": "logic",
+  "hook": {
+    "en": "Foundry Rules = business-owned if-then rules, peer-reviewed",
+    "zh": "Foundry Rules = 业务自管、同行审阅的 if-then 规则"
+  },
+  "remember": [
+    {
+      "en": "A rule is a set of conditions that picks out rows; outputs are alerts or categories.",
+      "zh": "规则是一组筛选数据行的条件；输出是告警或类别。"
+    },
+    {
+      "en": "Rules and proposals are ordinary objects changed by Actions, so the workflow is fully customizable.",
+      "zh": "规则和提案都是由 Action 修改的普通对象，因此整个工作流可以完全定制。"
+    },
+    {
+      "en": "Experts edit in the Rule Editor; a reviewer approves the diff in the Proposal Reviewer.",
+      "zh": "专家在 Rule Editor 中编辑；审阅人在 Proposal Reviewer 中批准差异。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "The fraud team knows a new laundering pattern on Monday. The detection logic, though, lives in SQL that only two engineers understand. A ticket goes in, the change ships three weeks later, and nobody outside engineering can say which thresholds are live today or who changed them last. Meanwhile the old rules keep firing hundreds of stale alerts that analysts quietly ignore.",
+      "zh": "反欺诈团队周一就发现了一种新的洗钱模式。可检测逻辑写在只有两位工程师看得懂的 SQL 里。提一张工单，三周后改动才上线；工程团队以外没人说得清今天生效的门槛是多少、最后是谁改的。与此同时，旧规则仍在不断触发几百条过时告警，分析师只能默默忽略。"
+    },
+    "after": {
+      "en": "The analysts open the Rule Editor and build the new rule from conditions, aggregations and joins by pointing and clicking. Submitting creates a proposal; a second reviewer sees exactly what changed and approves it the same day. Every rule is an object with an author, a description and a history, so \"what is live and why\" is a filter, not an investigation.",
+      "zh": "分析师打开 Rule Editor，通过点选用条件、聚合和关联拼出新规则。提交后生成一个提案；第二位审阅人能清楚看到改了什么，并在当天批准。每条规则都是一个带有作者、描述和历史的对象，所以「现在生效的是什么、为什么」只需一个筛选，而不是一次调查。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Decide the pattern and the outputs",
+        "zh": "确定模式和输出"
+      },
+      "body": {
+        "en": "Before anyone writes a rule, the workflow owner decides what a match should produce. For an alerting pattern, that means custom properties such as `alert_severity`, `alert_assignee` or `priority`; for categorization, `group` and `sub-group`. These choices, along with which data the rules run on, are set in the workflow configuration editor. Get the outputs right first: they are what analysts will sort, assign and close every day.",
+        "zh": "在任何人写规则之前，工作流负责人先确定一条匹配应该产生什么。告警模式下，这意味着 `alert_severity`、`alert_assignee` 或 `priority` 等自定义属性；分类模式下则是 `group` 和 `sub-group`。这些选择以及规则作用于哪些数据，都在工作流配置编辑器中设置。先把输出定好：分析师每天要排序、分派和关闭的正是这些内容。"
+      },
+      "tip": {
+        "en": "Clean and join the input data in a pipeline first; rules over messy data only produce noisy alerts.",
+        "zh": "先在管道中清洗并关联好输入数据；基于杂乱数据的规则只会产生噪声告警。"
+      }
+    },
+    {
+      "title": {
+        "en": "Find your way around the Rule Editor",
+        "zh": "熟悉 Rule Editor"
+      },
+      "body": {
+        "en": "Open the Workshop application and go to the Rule Editor page shown here. It has three panes: a **filter list** on the left to narrow the rules shown, an **object list** of existing rules in the middle, and the **Rule Editor** widget on the right, which fills when you select a rule. The widget's form is generated from the parameters of the Action configured to create rules, so what you see depends on how your workflow was set up.",
+        "zh": "打开 Workshop 应用，进入图中所示的 Rule Editor 页面。它有三个窗格：左侧的**筛选列表**用来缩小显示的规则范围，中间是现有规则的**对象列表**，右侧是 **Rule Editor** widget，选中一条规则后会填充内容。这个 widget 的表单是根据「创建规则」所配置 Action 的参数生成的，所以你看到的内容取决于工作流的配置方式。"
+      },
+      "image": "foundry/foundry-rules/rules_editor_annotated.png"
+    },
+    {
+      "title": {
+        "en": "Build the logic from conditions",
+        "zh": "用条件构建逻辑"
+      },
+      "body": {
+        "en": "Write the logic by combining conditions on the input's columns. The filter group shown here joins several conditions into one rule. Start simple (amount greater than 9,000), then add an aggregation (more than four such transactions per account in seven days) or a join to another dataset (counterparty on a watch list). Read the rule back in plain words before moving on: if you cannot explain it in one sentence, split it into two rules.",
+        "zh": "通过组合输入数据各列上的条件来编写逻辑。图中的筛选组把多个条件合成一条规则。从简单的开始（金额大于 9,000），再加一个聚合（同一账户七天内此类交易超过四笔），或者与另一个数据集关联（交易对手在观察名单上）。继续之前，用大白话把规则读一遍：如果一句话说不清，就拆成两条规则。"
+      },
+      "image": "foundry/foundry-rules/filter_group.png"
+    },
+    {
+      "title": {
+        "en": "Fill in metadata and submit a proposal",
+        "zh": "填写元数据并提交提案"
+      },
+      "body": {
+        "en": "Give the rule a clear name and description and set the workflow-specific fields; the example shown here has a level-of-suspicion field next to the metadata and a simple filter as its logic. Then select **Submit changes**. Nothing goes live yet: submitting creates a **proposal**, an object that records which rule it touches, who proposed it and the old and new values of every changed property.",
+        "zh": "给规则起一个清晰的名称、写好描述，并填写工作流特有的字段；图中示例在元数据旁有一个「可疑程度」字段，逻辑是一个简单的筛选。然后点击 **Submit changes**。此时还不会生效：提交会创建一个**提案**，这个对象记录了它涉及哪条规则、由谁提出，以及每个被修改属性的新旧值。"
+      },
+      "image": "foundry/foundry-rules/example_rule.png"
+    },
+    {
+      "title": {
+        "en": "Read the diff like a code review",
+        "zh": "像代码审查一样阅读差异"
+      },
+      "body": {
+        "en": "A proposal works like a pull request. The diff shown here lays the old and new versions side by side, for the metadata fields and for the rule logic. A reviewer can see at a glance that only the threshold moved, or that a whole condition was removed. A rule can have several open proposals at the same time, so keep each one small and focused on a single change.",
+        "zh": "提案的作用就像 pull request。图中的差异把元数据字段和规则逻辑的新旧版本并排展示。审阅人一眼就能看出只是门槛变了，还是整条条件被删掉了。一条规则可以同时有多个未决提案，所以每个提案都应小而聚焦，只包含一处修改。"
+      },
+      "image": "foundry/foundry-rules/example_proposal.png"
+    },
+    {
+      "title": {
+        "en": "Approve or reject in the Proposal Reviewer",
+        "zh": "在 Proposal Reviewer 中批准或拒绝"
+      },
+      "body": {
+        "en": "Reviewers work on the Proposal Reviewer page shown here, laid out like the editor: a filter list, a list of proposals, and the reviewer widget. Changed values appear in yellow, prior values in faded gray. Approving runs an Action that applies the edits, creating, editing or deleting the rule; rejecting leaves the live rule untouched. Because approval is just an Action, you can require a particular role, or a second person, to match your regulator's expectations.",
+        "zh": "审阅人在图中所示的 Proposal Reviewer 页面工作，布局与编辑器相同：筛选列表、提案列表和审阅 widget。修改后的值以黄色显示，原先的值以淡灰色显示。批准会运行一个 Action 来应用这些修改，从而新建、编辑或删除规则；拒绝则不会影响当前生效的规则。由于批准只是一个 Action，你可以要求特定角色或第二个人来审批，以满足监管要求。"
+      },
+      "image": "foundry/foundry-rules/proposal_reviewer_annotated.png"
+    },
+    {
+      "title": {
+        "en": "Put the outputs to work",
+        "zh": "让输出发挥作用"
+      },
+      "body": {
+        "en": "Approved rules are applied to the data by the workflow, and the matching rows come out carrying the rule's custom properties: an alert with a severity and an assignee, or a customer with a cohort label. Feed those into an alert object type and a Workshop triage app where analysts escalate or close each one with Actions. Review alert volumes per rule regularly and retire rules that only produce noise.",
+        "zh": "批准的规则由工作流应用到数据上，匹配的数据行会带着规则的自定义属性输出：一条带有严重程度和处理人的告警，或一位带有客群标签的客户。把这些结果送进一个告警对象类型和一个 Workshop 分诊应用，分析师在其中用 Action 升级或关闭每一条。定期按规则查看告警量，淘汰只会制造噪声的规则。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "pipeline-builder",
+        "foundry-rules",
+        "workshop"
+      ],
+      "label": {
+        "en": "Detect and triage",
+        "zh": "检测与分诊"
+      },
+      "why": {
+        "en": "Pipelines prepare clean, joined inputs; Foundry Rules flags the matching rows; analysts work the resulting alerts in a Workshop app.",
+        "zh": "管道准备好清洗、关联后的输入；Foundry Rules 标出匹配的数据行；分析师在 Workshop 应用中处理产生的告警。"
+      }
+    },
+    {
+      "apps": [
+        "foundry-rules",
+        "action-types",
+        "workshop"
+      ],
+      "label": {
+        "en": "Governed rule changes",
+        "zh": "受治理的规则变更"
+      },
+      "why": {
+        "en": "Rules and proposals are objects changed by Actions, and the Rule Editor and Proposal Reviewer are Workshop pages that call them.",
+        "zh": "规则和提案都是由 Action 修改的对象，而 Rule Editor 和 Proposal Reviewer 就是调用这些 Action 的 Workshop 页面。"
+      }
+    },
+    {
+      "apps": [
+        "foundry-rules",
+        "automate"
+      ],
+      "label": {
+        "en": "From alert to notification",
+        "zh": "从告警到通知"
+      },
+      "why": {
+        "en": "Rules produce the alerts; Automate can watch for new high-severity ones and notify the right people.",
+        "zh": "规则产生告警；Automate 可以监视新出现的高严重度告警，并通知相应的人员。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Many business-owned rules that change often and need review",
+        "zh": "大量由业务掌握、经常修改且需要审阅的规则"
+      },
+      "then": "foundry-rules",
+      "why": {
+        "en": "Experts edit rules themselves, and proposals give every change a reviewer and an audit trail.",
+        "zh": "专家可自行编辑规则，提案让每次修改都有审阅人和审计记录。"
+      }
+    },
+    {
+      "if": {
+        "en": "One or two fixed conditions that should notify someone or run an Action",
+        "zh": "一两个固定条件，用于通知某人或运行 Action"
+      },
+      "then": "automate",
+      "why": {
+        "en": "An automation is quicker to set up than a full rules workflow.",
+        "zh": "设置一个自动化比搭建完整的规则工作流更快。"
+      }
+    },
+    {
+      "if": {
+        "en": "Logic computed live inside an app for the current user",
+        "zh": "在应用内为当前用户实时计算的逻辑"
+      },
+      "then": "functions",
+      "why": {
+        "en": "Functions run on demand when the app calls them; rules are applied to data by the workflow.",
+        "zh": "Functions 在应用调用时按需运行；规则则由工作流应用到数据上。"
+      }
+    },
+    {
+      "if": {
+        "en": "General cleaning, joining and reshaping of data",
+        "zh": "一般的数据清洗、关联和重塑"
+      },
+      "then": "pipeline-builder",
+      "why": {
+        "en": "Pipelines are the place for data transformation; rules sit on top of their clean output.",
+        "zh": "数据转换应放在管道中；规则建立在管道的干净输出之上。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every rule has an owner, a clear name and a description, and inactive rules are retired.",
+      "zh": "每条规则都有负责人、清晰的名称和描述，停用的规则会被清理。"
+    },
+    {
+      "en": "The approval Action requires a reviewer other than the author for sensitive rules.",
+      "zh": "对于敏感规则，批准用的 Action 要求由作者以外的人审阅。"
+    },
+    {
+      "en": "Alert volume per rule is monitored, and rules that produce noise are tuned or removed.",
+      "zh": "持续监控每条规则的告警量，对制造噪声的规则进行调整或移除。"
+    },
+    {
+      "en": "Inputs are prepared in a governed pipeline so rules run on clean, joined data.",
+      "zh": "输入数据在受治理的管道中准备好，规则运行在干净、已关联的数据上。"
+    },
+    {
+      "en": "Custom output properties (severity, assignee, group) are agreed with the teams that triage them.",
+      "zh": "自定义输出属性（严重程度、处理人、分组）已与负责分诊的团队达成一致。"
+    }
   ]
 }

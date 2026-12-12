@@ -5,10 +5,14 @@
   "category": "aip",
   "status": "ga",
   "level": 1,
-  "audience": ["business", "analyst", "data-scientist"],
+  "audience": [
+    "business",
+    "analyst",
+    "data-scientist"
+  ],
   "tagline": {
-    "en": "Ask a business question in plain language and an agent searches your Ontology, builds object sets, filters and aggregates the data, then writes a summary with visualizations.",
-    "zh": "用日常语言提出业务问题，一个智能体就会搜索你的 Ontology、构建对象集、筛选和聚合数据，然后写出带可视化的总结。"
+    "en": "Ask a business question in plain language and an agent investigates your Ontology for you: it finds the right object types, builds and filters object sets, aggregates, charts and writes a summary you can trace step by step.",
+    "zh": "用自然语言提出业务问题，一个 agent 就会替你调查 Ontology：找到合适的对象类型，构建并筛选对象集，做聚合、画图，再写出一份可以逐步追溯的总结。"
   },
   "analogy": {
     "en": "AIP Analyst is like handing a question to a sharp junior analyst who knows where every filing cabinet in the building is. You say 'which coffee shops are within 10 km of Northampton?'; they find the right cabinet (object type), pull the relevant folders (object set), apply a map filter, count by chain, and come back with a short memo and a chart, showing their working. Unlike a junior analyst, it can only open cabinets you are allowed to open, and every step costs compute, so it is not the right tool for the same report every morning.",
@@ -19,17 +23,38 @@
     "zh": "AIP Analyst 是一个**面向智能体工作流的界面**，让你**用自然语言对整个 Ontology 进行临时分析**。你提出问题，智能体会**自主搜索 Ontology、创建对象集并转换数据**，然后生成**总结和可视化**。\n\nPalantir 的示例是：一位咖啡连锁店老板问北安普顿 10 公里内有哪些咖啡店、是否有连锁品牌占主导。智能体会用多个搜索词查找相关的对象类型，施加**地理空间筛选**，按连锁品牌聚合，再写出总结。\n\n除了一次性提问，分析还可以**保存为 Compass 资源**以便日后查看或分享，可以通过 **Workshop 组件**嵌入 Workshop，也可以通过 **URL 参数**以 iframe 形式嵌入 OSDK 或其他 Foundry 应用。管理员可以在 Control Panel 中配置**能力**（capabilities）、按组配置**技能**（skills）、搜索默认值以及必需的 **PDF 水印**。\n\n它面向那些清楚要问什么、却不知道数据在哪里的业务用户和分析师。由于它是智能体式的，一个问题可能触发**大量模型调用和大量 Foundry 查询**：用量既来自智能体推理所用的 LLM token，也来自每次工具调用背后的计算资源。"
   },
   "how": {
-    "en": "What happens when you ask a question:\n\n1. **Ask** in plain language, for example 'Which suppliers had the most late deliveries to our northern plants this quarter?'.\n2. **Search:** the agent searches the Ontology with multiple terms to raise the chance of finding the right object types.\n3. **Build object sets:** it creates object sets and applies filters, including geospatial ones, using only data you are permitted to read.\n4. **Transform and aggregate:** it groups, counts and computes as needed.\n5. **Summarize and visualize:** it returns a written summary with charts, and you can follow its steps to see how it got there.\n6. **Keep or share:** save the analysis as a Compass resource, or embed AIP Analyst in a Workshop module or another application.\n7. **Mind the cost:** each capability consumes LLM tokens and the compute of the system behind the tool call (the Ontology, a dataset or a function). Palantir's compute guidance explains how usage is attributed to projects and resources, and when to **move repeated work out of the agent's tool loop** into a function or a pro-code agent.\n\nThe key mental shift: you are not writing a query, you are delegating a small investigation to an agent whose tools are Ontology searches and transforms.",
-    "zh": "当你提出一个问题时会发生什么：\n\n1. **提问**：用日常语言，例如“本季度哪些供应商向我们北方工厂延迟交货的次数最多？”\n2. **搜索**：智能体用多个搜索词检索 Ontology，提高找到正确对象类型的概率。\n3. **构建对象集**：它创建对象集并施加筛选（包括地理空间筛选），只使用你有权读取的数据。\n4. **转换与聚合**：根据需要进行分组、计数和计算。\n5. **总结与可视化**：返回带图表的文字总结，你可以沿着它的步骤查看它是如何得出结论的。\n6. **保存或分享**：把分析保存为 Compass 资源，或把 AIP Analyst 嵌入 Workshop 模块或其他应用。\n7. **注意成本**：每种能力都会消耗 LLM token 以及工具调用背后系统（Ontology、数据集或函数）的计算资源。Palantir 的计算用量指南说明了用量如何归属到项目和资源，以及何时应**把重复性工作移出智能体的工具循环**，改为函数或代码型智能体。\n\n关键的思维转变是：你不是在写查询，而是在把一次小型调查委托给一个智能体，它的工具就是 Ontology 搜索和数据转换。"
+    "en": "**An agent with a toolbox, not a query box.** Each question starts a loop: the model decides which tool to call, reads the result, and decides the next step until it can answer. Most tools do no computation themselves; they call an existing Foundry system, so the Ontology, a dataset or a function does the work under its own compute model.\n\n**The toolbox is grouped by category.** Ontology (object type search and lookup, object search, object sets with filters, search-arounds and semantic search, Ontology SQL, aggregations, maps), Visualization (Vega-Lite charts), Planning (clarifying questions, context cleanup, skills), Datasets (dataset SQL), Functions, Actions, Media (PDF pages and semantic search), Time series, Notepad, Quiver, Contour, Workshop and Machinery lookups. You can switch categories off, and the agent can adjust them with **Manage tools**. **Execute action** asks for your approval unless the action is configured to submit automatically.\n\n**Context is what it knows.** Your messages, tool results and resources you add (with +, or by dragging a resource or its URL into the chat). The outline shows token use per tool call and lets you hide results so they are not resent. **Skills** add reusable instructions: the agent sees each skill's name and description and loads the full text only when relevant.\n\n**Scope, models and cost.** Search scope can be limited by Ontology, object type groups, statuses, visibility and projects. Models come in Fast, Balanced and Smart categories. Usage is LLM tokens plus the compute behind each tool call, attributed to a project you choose for unsaved analyses.\n\n**Trust comes from provenance.** The graph view traces every step from question to result, with the data used at each one.",
+    "zh": "**它是带着工具箱的 agent，而不是一个查询框。** 每个问题都会启动一个循环：模型决定调用哪个工具，读取结果，再决定下一步，直到能够作答。大多数工具本身不做计算，而是调用现有的 Foundry 系统，因此真正干活的是 Ontology、数据集或函数，并按各自的计算模型计费。\n\n**工具箱按类别分组。** Ontology 类（对象类型搜索与查看、对象搜索、带筛选/关联查询/语义搜索的对象集、Ontology SQL、聚合、地图）、Visualization 类（Vega-Lite 图表）、Planning 类（澄清问题、上下文清理、skill）、Datasets 类（dataset SQL）、Functions、Actions、Media（PDF 分页读取与语义搜索）、时间序列、Notepad、Quiver、Contour、Workshop 和 Machinery 查询。你可以关闭某些类别，agent 也可以通过 **Manage tools** 自行调整。**Execute action** 会请求你的批准，除非该 Action 被配置为自动提交。\n\n**上下文就是它知道的东西。** 包括你的消息、工具结果，以及你添加的资源（点击 +，或把资源及其 URL 拖进对话框）。大纲（outline）显示每次工具调用的 token 用量，并允许隐藏某些结果，使其不再被重复发送。**Skill** 提供可复用的指令：agent 能看到每个 skill 的名称和描述，只在相关时才加载完整内容。\n\n**范围、模型与成本。** 搜索范围可以按 Ontology、对象类型组、状态、可见性和项目进行限制。模型分为 Fast、Balanced、Smart 三类。用量由大模型 token 加上每次工具调用背后的计算组成；未保存分析的费用记到你指定的项目上。\n\n**信任来自可追溯性。** 图谱（graph）视图追踪从问题到结果的每一步，并展示每一步用到的数据。"
   },
   "features": [
-    { "en": "Natural-language questions answered by an agent across the Ontology", "zh": "由智能体跨 Ontology 回答自然语言问题" },
-    { "en": "Autonomous object type search using multiple search terms", "zh": "使用多个搜索词自主搜索对象类型" },
-    { "en": "Creates object sets, applies filters (including geospatial) and aggregates data", "zh": "创建对象集，施加筛选（包括地理空间筛选）并聚合数据" },
-    { "en": "Generates written summaries and visualizations", "zh": "生成文字总结和可视化" },
-    { "en": "Save analyses as Compass resources to revisit or share", "zh": "可将分析保存为 Compass 资源，以便日后查看或分享" },
-    { "en": "Embed via a Workshop widget or URL parameters for iframes", "zh": "可通过 Workshop 组件或 URL 参数以 iframe 方式嵌入" },
-    { "en": "Admin controls for capabilities, group skills, search defaults and PDF watermarks", "zh": "管理员可控制能力、组级技能、搜索默认值和 PDF 水印" }
+    {
+      "en": "Natural-language questions answered by an agent across the Ontology",
+      "zh": "由智能体跨 Ontology 回答自然语言问题"
+    },
+    {
+      "en": "Autonomous object type search using multiple search terms",
+      "zh": "使用多个搜索词自主搜索对象类型"
+    },
+    {
+      "en": "Creates object sets, applies filters (including geospatial) and aggregates data",
+      "zh": "创建对象集，施加筛选（包括地理空间筛选）并聚合数据"
+    },
+    {
+      "en": "Generates written summaries and visualizations",
+      "zh": "生成文字总结和可视化"
+    },
+    {
+      "en": "Save analyses as Compass resources to revisit or share",
+      "zh": "可将分析保存为 Compass 资源，以便日后查看或分享"
+    },
+    {
+      "en": "Embed via a Workshop widget or URL parameters for iframes",
+      "zh": "可通过 Workshop 组件或 URL 参数以 iframe 方式嵌入"
+    },
+    {
+      "en": "Admin controls for capabilities, group skills, search defaults and PDF watermarks",
+      "zh": "管理员可控制能力、组级技能、搜索默认值和 PDF 水印"
+    }
   ],
   "useWhen": {
     "en": "Use AIP Analyst for exploratory, one-off questions about operational data when you do not know which object types hold the answer or do not want to build a dashboard first, such as competitive analysis, a quick root-cause hunt, or a briefing for a meeting.",
@@ -40,11 +65,41 @@
     "zh": "对于业务每天都要查看的指标，请在 Quiver（quiver）或 Contour（contour）中搭建仪表板，或构建 Workshop 应用（workshop）：成本更低且结果一致。对于重复的 LLM 步骤，应按照 Palantir 计算用量指南的建议，把工作移到 AIP Logic 函数（aip-logic）或代码型智能体（agent-sdk）中。针对 PDF 的问题，请用 AIP Threads（aip-threads）；平台操作类问题，请用 AIP Assist（aip-assist）。"
   },
   "related": [
-    { "id": "ontology", "why": { "en": "The agent's search space and the source of its object sets.", "zh": "智能体的搜索空间，也是其对象集的来源。" } },
-    { "id": "quiver", "why": { "en": "The analyst-driven, repeatable alternative for Ontology analysis.", "zh": "由分析师主导、可重复的 Ontology 分析替代方案。" } },
-    { "id": "object-explorer", "why": { "en": "Manual search and exploration of Ontology objects.", "zh": "手动搜索和浏览 Ontology 对象。" } },
-    { "id": "workshop", "why": { "en": "AIP Analyst can be embedded in a module via its widget.", "zh": "AIP Analyst 可以通过其组件嵌入到模块中。" } },
-    { "id": "resource-management", "why": { "en": "Where the token and compute usage of agentic analyses is tracked.", "zh": "跟踪智能体式分析的 token 和计算用量的地方。" } }
+    {
+      "id": "ontology",
+      "why": {
+        "en": "The agent's search space and the source of its object sets.",
+        "zh": "智能体的搜索空间，也是其对象集的来源。"
+      }
+    },
+    {
+      "id": "quiver",
+      "why": {
+        "en": "The analyst-driven, repeatable alternative for Ontology analysis.",
+        "zh": "由分析师主导、可重复的 Ontology 分析替代方案。"
+      }
+    },
+    {
+      "id": "object-explorer",
+      "why": {
+        "en": "Manual search and exploration of Ontology objects.",
+        "zh": "手动搜索和浏览 Ontology 对象。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "AIP Analyst can be embedded in a module via its widget.",
+        "zh": "AIP Analyst 可以通过其组件嵌入到模块中。"
+      }
+    },
+    {
+      "id": "resource-management",
+      "why": {
+        "en": "Where the token and compute usage of agentic analyses is tracked.",
+        "zh": "跟踪智能体式分析的 token 和计算用量的地方。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,7 +112,10 @@
     }
   },
   "example": {
-    "title": { "en": "Siting a new store for Copperleaf Coffee", "zh": "为 Copperleaf Coffee 选址开新店" },
+    "title": {
+      "en": "Siting a new store for Copperleaf Coffee",
+      "zh": "为 Copperleaf Coffee 选址开新店"
+    },
     "story": {
       "en": "Copperleaf Coffee, a growing UK chain, is weighing a new location in Northampton. The expansion lead, who has never written a query, opens AIP Analyst and asks which coffee shops are within 10 km of Northampton and whether any chains are particularly prominent.\n\nThe agent searches the Ontology using several terms, finds a Coffee Shop object type, applies a geospatial filter around Northampton, aggregates by chain, and returns a summary with a chart: two national chains account for most locations, with a gap in the town's east. She saves the analysis as a Compass resource and shares it with the property team. When the board later wants a monthly competitor view across all regions, the data team builds a Quiver dashboard instead of rerunning the agent.",
       "zh": "Copperleaf Coffee 是一家不断扩张的英国连锁咖啡品牌，正在考虑在北安普顿开新店。负责扩张的主管从未写过查询，她打开 AIP Analyst，问北安普顿 10 公里内有哪些咖啡店、是否有特别突出的连锁品牌。\n\n智能体用多个搜索词检索 Ontology，找到 Coffee Shop 对象类型，以北安普顿为中心施加地理空间筛选，按连锁品牌聚合，并返回一份带图表的总结：两家全国性连锁占据了大部分门店，而城镇东部存在空白。她把分析保存为 Compass 资源，分享给物业团队。后来董事会希望每月查看所有区域的竞争对手情况，数据团队便搭建了一个 Quiver 仪表板，而不是反复运行智能体。"
@@ -68,70 +126,522 @@
     "zh": "AIP Analyst 说明了以 Ontology 为依据的重要性：智能体的工具是对受治理业务对象的搜索和转换，因此答案来自你的数据，经过你的权限过滤，并且步骤可见，而不是模型的猜测。"
   },
   "pitfalls": [
-    { "en": "Using it as a scheduled report engine. Each question can trigger many model calls and queries; move recurring work to dashboards, functions or pro-code agents.", "zh": "把它当作定时报表引擎。每个问题都可能触发大量模型调用和查询；应把重复性工作移到仪表板、函数或代码型智能体中。" },
-    { "en": "Accepting a summary without checking the object types and filters it chose. Review the steps, especially when several object types could match.", "zh": "不检查它选择的对象类型和筛选条件就接受总结。要审视它的步骤，尤其是当多个对象类型都可能匹配时。" },
-    { "en": "Expecting it to find data that is not in the Ontology or that you cannot access. It only works over Ontology data visible to you.", "zh": "期望它找到不在 Ontology 中或你无权访问的数据。它只能处理你可见的 Ontology 数据。" }
+    {
+      "en": "Using it as a scheduled report engine. Each question can trigger many model calls and queries; move recurring work to dashboards, functions or pro-code agents.",
+      "zh": "把它当作定时报表引擎。每个问题都可能触发大量模型调用和查询；应把重复性工作移到仪表板、函数或代码型智能体中。"
+    },
+    {
+      "en": "Accepting a summary without checking the object types and filters it chose. Review the steps, especially when several object types could match.",
+      "zh": "不检查它选择的对象类型和筛选条件就接受总结。要审视它的步骤，尤其是当多个对象类型都可能匹配时。"
+    },
+    {
+      "en": "Expecting it to find data that is not in the Ontology or that you cannot access. It only works over Ontology data visible to you.",
+      "zh": "期望它找到不在 Ontology 中或你无权访问的数据。它只能处理你可见的 Ontology 数据。"
+    }
   ],
   "diagram": {
-    "title": { "en": "How AIP Analyst answers a question", "zh": "AIP Analyst 如何回答问题" },
-    "caption": { "en": "An agent chains Ontology searches, object sets and transforms into a summary.", "zh": "智能体把 Ontology 搜索、对象集和转换串联起来，形成总结。" },
+    "title": {
+      "en": "How AIP Analyst answers a question",
+      "zh": "AIP Analyst 如何回答问题"
+    },
+    "caption": {
+      "en": "An agent chains Ontology searches, object sets and transforms into a summary.",
+      "zh": "智能体把 Ontology 搜索、对象集和转换串联起来，形成总结。"
+    },
     "nodes": [
-      { "id": "user", "label": { "en": "Business question", "zh": "业务问题" }, "x": 140, "y": 300, "kind": "user" },
-      { "id": "agent", "label": { "en": "AIP Analyst agent", "zh": "AIP Analyst 智能体" }, "x": 380, "y": 300, "kind": "ai", "app": "aip-analyst" },
-      { "id": "search", "label": { "en": "Search object types", "zh": "搜索对象类型" }, "x": 640, "y": 130, "kind": "app", "app": "ontology" },
-      { "id": "sets", "label": { "en": "Object sets and filters", "zh": "对象集与筛选" }, "x": 640, "y": 300, "kind": "data" },
-      { "id": "out", "label": { "en": "Summary and charts", "zh": "总结与图表" }, "x": 640, "y": 470, "kind": "data" }
+      {
+        "id": "user",
+        "label": {
+          "en": "Business question",
+          "zh": "业务问题"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "agent",
+        "label": {
+          "en": "AIP Analyst agent",
+          "zh": "AIP Analyst 智能体"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "ai",
+        "app": "aip-analyst"
+      },
+      {
+        "id": "search",
+        "label": {
+          "en": "Search object types",
+          "zh": "搜索对象类型"
+        },
+        "x": 640,
+        "y": 130,
+        "kind": "app",
+        "app": "ontology"
+      },
+      {
+        "id": "sets",
+        "label": {
+          "en": "Object sets and filters",
+          "zh": "对象集与筛选"
+        },
+        "x": 640,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "out",
+        "label": {
+          "en": "Summary and charts",
+          "zh": "总结与图表"
+        },
+        "x": 640,
+        "y": 470,
+        "kind": "data"
+      }
     ],
     "edges": [
-      { "from": "user", "to": "agent", "label": { "en": "asks", "zh": "提问" } },
-      { "from": "agent", "to": "search", "label": { "en": "tool call", "zh": "工具调用" } },
-      { "from": "agent", "to": "sets", "label": { "en": "tool call", "zh": "工具调用" } },
-      { "from": "agent", "to": "out", "label": { "en": "writes", "zh": "生成" } }
+      {
+        "from": "user",
+        "to": "agent",
+        "label": {
+          "en": "asks",
+          "zh": "提问"
+        }
+      },
+      {
+        "from": "agent",
+        "to": "search",
+        "label": {
+          "en": "tool call",
+          "zh": "工具调用"
+        }
+      },
+      {
+        "from": "agent",
+        "to": "sets",
+        "label": {
+          "en": "tool call",
+          "zh": "工具调用"
+        }
+      },
+      {
+        "from": "agent",
+        "to": "out",
+        "label": {
+          "en": "writes",
+          "zh": "生成"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["user", "agent"], "text": { "en": "A user asks a question in plain language.", "zh": "用户用日常语言提出问题。" } },
-      { "nodes": ["search"], "text": { "en": "The agent searches the Ontology with several terms to find relevant object types.", "zh": "智能体用多个搜索词检索 Ontology，找到相关对象类型。" } },
-      { "nodes": ["sets"], "text": { "en": "It builds object sets, applies filters and aggregates the data.", "zh": "它构建对象集，施加筛选并聚合数据。" } },
-      { "nodes": ["out"], "text": { "en": "It returns a summary with visualizations that can be saved and shared.", "zh": "它返回带可视化的总结，可以保存和分享。" } }
+      {
+        "nodes": [
+          "user",
+          "agent"
+        ],
+        "text": {
+          "en": "A user asks a question in plain language.",
+          "zh": "用户用日常语言提出问题。"
+        }
+      },
+      {
+        "nodes": [
+          "search"
+        ],
+        "text": {
+          "en": "The agent searches the Ontology with several terms to find relevant object types.",
+          "zh": "智能体用多个搜索词检索 Ontology，找到相关对象类型。"
+        }
+      },
+      {
+        "nodes": [
+          "sets"
+        ],
+        "text": {
+          "en": "It builds object sets, applies filters and aggregates the data.",
+          "zh": "它构建对象集，施加筛选并聚合数据。"
+        }
+      },
+      {
+        "nodes": [
+          "out"
+        ],
+        "text": {
+          "en": "It returns a summary with visualizations that can be saved and shared.",
+          "zh": "它返回带可视化的总结，可以保存和分享。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/aip-analyst/aip-analyst-workflow-1.png", "caption": { "en": "AIP Analyst searching for a relevant object type.", "zh": "AIP Analyst 正在搜索相关的对象类型。" } },
-    { "src": "foundry/aip-analyst/aip-analyst-workflow-3.png", "caption": { "en": "A summary produced by AIP Analyst.", "zh": "AIP Analyst 生成的总结。" } },
-    { "src": "foundry/aip-analyst/aip-analyst-tools.png", "caption": { "en": "The AIP Analyst tools menu, listing the data and analysis capabilities the agent can use while answering.", "zh": "AIP Analyst 工具菜单，列出智能体回答问题时可使用的数据与分析能力。" } },
-    { "src": "foundry/aip-analyst/aip-analyst-graph.png", "caption": { "en": "An AIP Analyst graph tracing how a question led through each step of the analysis to its results.", "zh": "AIP Analyst 图谱，追踪一个问题如何经由各个分析步骤得到结果。" } },
-    { "src": "foundry/aip-analyst/aip-analyst-workshop-widget-config.png", "caption": { "en": "Configuring the AIP Analyst Workshop widget to embed the analyst experience inside an operational application.", "zh": "配置 AIP Analyst Workshop widget，将分析体验嵌入到业务应用中。" } }
+    {
+      "src": "foundry/aip-analyst/aip-analyst-workflow-1.png",
+      "caption": {
+        "en": "AIP Analyst searching the Ontology with several terms to find a relevant object type for the question.",
+        "zh": "AIP Analyst 用多个搜索词在 Ontology 中查找与问题相关的对象类型。"
+      }
+    },
+    {
+      "src": "foundry/aip-analyst/aip-analyst-tools.png",
+      "caption": {
+        "en": "The Tools menu, where whole categories or single tools can be switched on or off.",
+        "zh": "Tools 菜单，可以开启或关闭整个类别或单个工具。"
+      }
+    },
+    {
+      "src": "foundry/aip-analyst/aip-analyst-workflow-3.png",
+      "caption": {
+        "en": "The final summary of coffee shops within 10 km of Northampton and the chains that dominate.",
+        "zh": "最终总结：北安普顿 10 公里内的咖啡店，以及占主导的连锁品牌。"
+      }
+    },
+    {
+      "src": "foundry/aip-analyst/aip-analyst-graph.png",
+      "caption": {
+        "en": "The graph view: a directed graph tracing how the question flowed through each tool call to the results.",
+        "zh": "图谱视图：一张有向图，追踪问题如何经过每一次工具调用得出结果。"
+      }
+    },
+    {
+      "src": "foundry/aip-analyst/aip-analyst-workshop-widget-config.png",
+      "caption": {
+        "en": "Configuring the AIP Analyst widget in Workshop: system prompt, inputs, outputs and tool settings.",
+        "zh": "在 Workshop 中配置 AIP Analyst widget：系统提示词、输入、输出和工具设置。"
+      }
+    }
   ],
   "cards": [
-    { "id": "aip-analyst-c1", "front": { "en": "What are the two sources of AIP Analyst usage?", "zh": "AIP Analyst 用量的两个来源是什么？" }, "back": { "en": "LLM tokens for the agent's reasoning, and compute of the Foundry system behind each tool call.", "zh": "智能体推理所用的 LLM token，以及每次工具调用背后 Foundry 系统的计算资源。" } },
-    { "id": "aip-analyst-c2", "front": { "en": "Two ways to embed AIP Analyst elsewhere?", "zh": "把 AIP Analyst 嵌入其他地方的两种方式？" }, "back": { "en": "A Workshop widget, or URL parameters for iframe embedding in OSDK or other Foundry apps.", "zh": "Workshop 组件，或通过 URL 参数以 iframe 方式嵌入 OSDK 或其他 Foundry 应用。" } }
+    {
+      "id": "aip-analyst-c1",
+      "front": {
+        "en": "What are the two sources of AIP Analyst usage?",
+        "zh": "AIP Analyst 用量的两个来源是什么？"
+      },
+      "back": {
+        "en": "LLM tokens for the agent's reasoning, and compute of the Foundry system behind each tool call.",
+        "zh": "智能体推理所用的 LLM token，以及每次工具调用背后 Foundry 系统的计算资源。"
+      }
+    },
+    {
+      "id": "aip-analyst-c2",
+      "front": {
+        "en": "Two ways to embed AIP Analyst elsewhere?",
+        "zh": "把 AIP Analyst 嵌入其他地方的两种方式？"
+      },
+      "back": {
+        "en": "A Workshop widget, or URL parameters for iframe embedding in OSDK or other Foundry apps.",
+        "zh": "Workshop 组件，或通过 URL 参数以 iframe 方式嵌入 OSDK 或其他 Foundry 应用。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A director wants to know, just once, which depots had the most vehicle breakdowns near the coast last month, but has no idea which object types hold that data. Which tool fits best?", "zh": "一位总监只想一次性了解上个月沿海地区哪些车场的车辆故障最多，但完全不知道这些数据在哪些对象类型中。哪个工具最合适？" },
+      "q": {
+        "en": "A director wants to know, just once, which depots had the most vehicle breakdowns near the coast last month, but has no idea which object types hold that data. Which tool fits best?",
+        "zh": "一位总监只想一次性了解上个月沿海地区哪些车场的车辆故障最多，但完全不知道这些数据在哪些对象类型中。哪个工具最合适？"
+      },
       "options": [
-        { "en": "AIP Assist", "zh": "AIP Assist" },
-        { "en": "AIP Threads", "zh": "AIP Threads" },
-        { "en": "AIP Evals", "zh": "AIP Evals" },
-        { "en": "AIP Analyst", "zh": "AIP Analyst" }
+        {
+          "en": "AIP Assist",
+          "zh": "AIP Assist"
+        },
+        {
+          "en": "AIP Threads",
+          "zh": "AIP Threads"
+        },
+        {
+          "en": "AIP Evals",
+          "zh": "AIP Evals"
+        },
+        {
+          "en": "AIP Analyst",
+          "zh": "AIP Analyst"
+        }
       ],
       "answer": 3,
-      "why": { "en": "AIP Analyst searches the Ontology for relevant object types, applies filters including geospatial ones, and summarizes. Assist does not read data, Threads works on documents, and Evals tests functions.", "zh": "AIP Analyst 会在 Ontology 中搜索相关对象类型，施加包括地理空间在内的筛选并进行总结。Assist 不读取数据，Threads 处理文档，Evals 用于测试函数。" }
+      "why": {
+        "en": "AIP Analyst searches the Ontology for relevant object types, applies filters including geospatial ones, and summarizes. Assist does not read data, Threads works on documents, and Evals tests functions.",
+        "zh": "AIP Analyst 会在 Ontology 中搜索相关对象类型，施加包括地理空间在内的筛选并进行总结。Assist 不读取数据，Threads 处理文档，Evals 用于测试函数。"
+      }
     },
     {
-      "q": { "en": "Finance notices high usage because a team asks AIP Analyst the same KPI question every morning. What does Palantir's guidance suggest?", "zh": "财务部门发现用量很高，原因是某团队每天早上都向 AIP Analyst 问同一个 KPI 问题。Palantir 的指南建议怎么做？" },
+      "q": {
+        "en": "Finance notices high usage because a team asks AIP Analyst the same KPI question every morning. What does Palantir's guidance suggest?",
+        "zh": "财务部门发现用量很高，原因是某团队每天早上都向 AIP Analyst 问同一个 KPI 问题。Palantir 的指南建议怎么做？"
+      },
       "options": [
-        { "en": "Switch the team to AIP Threads, which is free", "zh": "让团队改用免费的 AIP Threads" },
-        { "en": "Move the recurring work out of the agent's tool loop into a function, pro-code agent or dashboard", "zh": "把重复性工作移出智能体的工具循环，改为函数、代码型智能体或仪表板" },
-        { "en": "Disable geospatial filters to reduce compute", "zh": "禁用地理空间筛选以减少计算" },
-        { "en": "Ask an admin to remove the PDF watermark", "zh": "请管理员移除 PDF 水印" }
+        {
+          "en": "Switch the team to AIP Threads, which is free",
+          "zh": "让团队改用免费的 AIP Threads"
+        },
+        {
+          "en": "Move the recurring work out of the agent's tool loop into a function, pro-code agent or dashboard",
+          "zh": "把重复性工作移出智能体的工具循环，改为函数、代码型智能体或仪表板"
+        },
+        {
+          "en": "Disable geospatial filters to reduce compute",
+          "zh": "禁用地理空间筛选以减少计算"
+        },
+        {
+          "en": "Ask an admin to remove the PDF watermark",
+          "zh": "请管理员移除 PDF 水印"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Agentic questions consume tokens and tool compute each time. Palantir's compute guidance covers when to move work into a function or a pro-code agent; dashboards suit fixed KPIs.", "zh": "智能体式提问每次都会消耗 token 和工具计算资源。Palantir 的计算用量指南说明了何时应把工作移到函数或代码型智能体中；固定 KPI 则适合用仪表板。" }
+      "why": {
+        "en": "Agentic questions consume tokens and tool compute each time. Palantir's compute guidance covers when to move work into a function or a pro-code agent; dashboards suit fixed KPIs.",
+        "zh": "智能体式提问每次都会消耗 token 和工具计算资源。Palantir 的计算用量指南说明了何时应把工作移到函数或代码型智能体中；固定 KPI 则适合用仪表板。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/aip-analyst/overview/",
   "sources": [
-    { "title": "AIP Analyst overview", "url": "https://www.palantir.com/docs/foundry/aip-analyst/overview/" }
+    {
+      "title": "AIP Analyst overview",
+      "url": "https://www.palantir.com/docs/foundry/aip-analyst/overview/"
+    },
+    {
+      "title": "AIP Analyst capabilities",
+      "url": "https://www.palantir.com/docs/foundry/aip-analyst/capabilities/"
+    },
+    {
+      "title": "Using AIP Analyst",
+      "url": "https://www.palantir.com/docs/foundry/aip-analyst/using-aip-analyst/"
+    },
+    {
+      "title": "AIP Analyst Workshop widget",
+      "url": "https://www.palantir.com/docs/foundry/aip-analyst/workshop-widget/"
+    }
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "AIP Analyst = a junior analyst on demand",
+    "zh": "AIP Analyst = 随叫随到的初级分析师"
+  },
+  "remember": [
+    {
+      "en": "You delegate an investigation: it searches the Ontology, builds object sets, aggregates and charts.",
+      "zh": "你委派的是一项调查：它搜索 Ontology、构建对象集、做聚合并画图。"
+    },
+    {
+      "en": "Check its work in the graph view before you repeat a number in a meeting.",
+      "zh": "在会上引用某个数字之前，先在图谱视图中检查它的推导过程。"
+    },
+    {
+      "en": "Agentic means many calls: move questions asked every week into dashboards or functions.",
+      "zh": "agent 化意味着大量调用：每周都问的问题，应该做成仪表板或函数。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "An expansion manager wants to know how many competing coffee shops sit within 10 km of a candidate town. She does not know which object type holds shop locations, cannot write SQL, and the data team's queue is two weeks long. By the time a one-off dashboard arrives, the property option has expired and the question has changed twice.",
+      "zh": "一位拓展经理想知道某个候选城镇 10 公里内有多少家竞争对手的咖啡店。她不知道门店位置存放在哪个对象类型里，不会写 SQL，而数据团队的排队要两周。等一个一次性仪表板做出来时，物业的选择权已经过期，问题也变了两次。"
+    },
+    "after": {
+      "en": "She types the question into AIP Analyst. The agent finds the Coffee Shop object type, applies a geospatial filter, aggregates by chain and returns a summary with a chart in minutes. She opens the graph to confirm which data and filters it used, forks a tab to test another town, and saves the analysis for the property team.",
+      "zh": "她把问题输入 AIP Analyst。agent 找到 Coffee Shop 对象类型，应用地理空间筛选，按连锁品牌聚合，几分钟内就返回了带图表的总结。她打开图谱确认它用了哪些数据和筛选条件，再分出一个标签页测试另一个城镇，最后把分析保存下来分享给物业团队。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Set the scope and model before you ask",
+        "zh": "提问前先设定范围和模型"
+      },
+      "body": {
+        "en": "Open **Settings**. Under Analysis, limit the search scope to the right Ontology, object type groups and statuses such as Endorsed or Active, especially in an Ontology with hundreds of object types; this makes search faster and more accurate. Under Models, choose Fast, Balanced or Smart (Balanced is the usual default). Unsaved-analysis cost goes to the project you set in General.",
+        "zh": "打开 **Settings**。在 Analysis 中，把搜索范围限制在合适的 Ontology、对象类型组以及 Endorsed、Active 等状态上，在拥有数百个对象类型的 Ontology 中尤其如此；这能让搜索更快、更准。在 Models 中选择 Fast、Balanced 或 Smart（通常默认是 Balanced）。未保存分析的费用记到你在 General 中设置的项目上。"
+      },
+      "tip": {
+        "en": "Add the object types or saved object sets you already know with the + button; the agent then skips the search.",
+        "zh": "用 + 按钮添加你已知的对象类型或已保存的对象集，agent 就可以跳过搜索。"
+      }
+    },
+    {
+      "title": {
+        "en": "Ask a concrete question and watch it search",
+        "zh": "提出具体问题，观察它如何搜索"
+      },
+      "body": {
+        "en": "Write the question as you would to a colleague, with place, time and measure: \"Which coffee shops are within 10 km of Northampton? Are any chains particularly prominent?\" As shown here, the agent first runs **Object type search** with several search terms to raise the chance of finding the right object type, and shows each tool call as it goes. If the question is ambiguous, it may ask a clarifying question first.",
+        "zh": "像问同事一样写下问题，带上地点、时间和衡量指标：「北安普顿 10 公里内有哪些咖啡店？有没有特别突出的连锁品牌？」如图所示，agent 先用多个搜索词运行 **Object type search**，以提高找到正确对象类型的概率，并在过程中展示每一次工具调用。如果问题有歧义，它可能会先提出澄清问题。"
+      },
+      "image": "foundry/aip-analyst/aip-analyst-workflow-1.png"
+    },
+    {
+      "title": {
+        "en": "Shape the toolbox",
+        "zh": "调整工具箱"
+      },
+      "body": {
+        "en": "Open the **Tools** menu shown here. Each category (Ontology, Visualization, Datasets, Functions, Actions, Media and more) can be switched on or off, as can single tools. Keep only what the question needs; fewer tools mean a more focused agent and less cost. If you enable **Actions**, note that **Execute action** waits for your approval unless the action is set to submit automatically.",
+        "zh": "打开图中的 **Tools** 菜单。每个类别（Ontology、Visualization、Datasets、Functions、Actions、Media 等）以及单个工具都可以开关。只保留问题需要的工具：工具越少，agent 越专注，成本也越低。如果启用了 **Actions**，请注意 **Execute action** 会等待你的批准，除非该 Action 被设置为自动提交。"
+      },
+      "image": "foundry/aip-analyst/aip-analyst-tools.png"
+    },
+    {
+      "title": {
+        "en": "Read the answer, then push further",
+        "zh": "阅读答案，然后继续深入"
+      },
+      "body": {
+        "en": "The agent filters, aggregates and ends with a summary like the one shown here: the shops in range and the chains that dominate, with a chart. Now ask follow-ups (\"only those opened in the last two years\"), or fork the conversation into a new tab from any message to explore an alternative without losing the original path. Tabs keep running even when not in focus.",
+        "zh": "agent 完成筛选和聚合后，会给出图中这样的总结：范围内的门店以及占主导的连锁品牌，并附有图表。接着你可以追问（「只看最近两年开业的」），或者从任意一条消息分叉出一个新标签页，探索另一种思路而不丢失原有路径。即使不在当前焦点，标签页也会继续运行。"
+      },
+      "image": "foundry/aip-analyst/aip-analyst-workflow-3.png"
+    },
+    {
+      "title": {
+        "en": "Verify the reasoning in the graph",
+        "zh": "在图谱中验证推理过程"
+      },
+      "body": {
+        "en": "Before you repeat any number, open the **graph** view shown here. It is a directed graph of each step from your question to the result, with the Ontology data used at each one. Check that it picked the right object type, that filters match what you meant, and that aggregations count what you think they count. The outline lists the same steps with token use, and lets you hide stale results.",
+        "zh": "在引用任何数字之前，先打开图中的 **graph（图谱）**视图。它是一张有向图，展示从你的问题到结果的每一步，以及每一步用到的 Ontology 数据。检查它是否选对了对象类型、筛选条件是否符合你的本意、聚合统计的是否就是你以为的内容。大纲以列表形式展示同样的步骤及其 token 用量，并允许你隐藏过时的结果。"
+      },
+      "image": "foundry/aip-analyst/aip-analyst-graph.png"
+    },
+    {
+      "title": {
+        "en": "Save, export or turn it into a skill",
+        "zh": "保存、导出，或把它变成 skill"
+      },
+      "body": {
+        "en": "Save the analysis as a Compass resource so colleagues can open it rather than a screenshot. From **Export**, print to PDF, export or summarize to Notepad, or convert results into a Quiver or Contour analysis when the question will recur. **Generate AIP Skill** turns your approach into reusable instructions the agent can apply to similar questions later.",
+        "zh": "把分析保存为 Compass 资源，让同事打开分析本身，而不是看截图。在 **Export** 中，可以打印为 PDF、导出或总结到 Notepad；如果这个问题还会反复出现，就把结果转换为 Quiver 或 Contour 分析。**Generate AIP Skill** 能把你的分析方法变成可复用的指令，让 agent 日后处理类似问题时使用。"
+      }
+    },
+    {
+      "title": {
+        "en": "Embed it in a Workshop app",
+        "zh": "把它嵌入 Workshop 应用"
+      },
+      "body": {
+        "en": "For an operational team, add the **AIP Analyst widget** to a Workshop module and configure it as shown: a custom system prompt appended to the default, suggested prompts, input object sets and object types, functions and actions, and filters on Ontology and object type groups. Map outputs such as the last object set or Vega chart specs to Workshop variables, and hide the configure-tools button to fix the toolset.",
+        "zh": "面向运营团队时，把 **AIP Analyst widget** 加入 Workshop 模块，并如图所示进行配置：追加在默认提示词之后的自定义系统提示词、建议问题、输入的对象集和对象类型、函数和 Action，以及针对 Ontology 和对象类型组的筛选。把最后一个对象集或 Vega 图表规格等输出映射到 Workshop 变量，并隐藏配置工具按钮以固定工具集。"
+      },
+      "image": "foundry/aip-analyst/aip-analyst-workshop-widget-config.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology",
+        "aip-analyst",
+        "quiver"
+      ],
+      "label": {
+        "en": "Explore, then publish",
+        "zh": "先探索，再发布"
+      },
+      "why": {
+        "en": "The agent explores Ontology objects to find the answer; a question that will recur is converted into a Quiver analysis or dashboard.",
+        "zh": "agent 在 Ontology 对象中探索答案；会反复出现的问题被转换为 Quiver 分析或仪表板。"
+      }
+    },
+    {
+      "apps": [
+        "aip-analyst",
+        "notepad"
+      ],
+      "label": {
+        "en": "Brief the meeting",
+        "zh": "为会议准备简报"
+      },
+      "why": {
+        "en": "The analysis is summarized or exported into a Notepad document that colleagues can annotate and share.",
+        "zh": "分析结果被总结或导出到 Notepad 文档中，同事可以批注和分享。"
+      }
+    },
+    {
+      "apps": [
+        "ontology",
+        "aip-analyst",
+        "workshop"
+      ],
+      "label": {
+        "en": "An analyst inside the app",
+        "zh": "嵌在应用里的分析师"
+      },
+      "why": {
+        "en": "The Workshop widget preloads the screen's object sets, and its outputs flow back into Workshop variables.",
+        "zh": "Workshop widget 预先加载界面中的对象集，其输出再回流到 Workshop 变量中。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A one-off business question over Ontology data when you do not know where the data lives",
+        "zh": "针对 Ontology 数据的一次性业务问题，而你不知道数据在哪里"
+      },
+      "then": "aip-analyst",
+      "why": {
+        "en": "The agent finds object types, filters, aggregates and charts, and shows its working in the graph.",
+        "zh": "agent 会找到对象类型、筛选、聚合并画图，还会在图谱中展示推导过程。"
+      }
+    },
+    {
+      "if": {
+        "en": "A metric the business checks every day or week",
+        "zh": "业务每天或每周都要查看的指标"
+      },
+      "then": "quiver",
+      "why": {
+        "en": "A dashboard is consistent and cheap to reopen; rerunning an agent repeats all its model calls.",
+        "zh": "仪表板结果一致、重复打开成本低；反复运行 agent 会重复所有模型调用。"
+      }
+    },
+    {
+      "if": {
+        "en": "Questions about the contents of a few PDFs",
+        "zh": "关于几份 PDF 内容的问题"
+      },
+      "then": "aip-threads",
+      "why": {
+        "en": "Threads is built for document Q&A with page citations and needs no setup.",
+        "zh": "Threads 专为文档问答设计，带页码引用，无需配置。"
+      }
+    },
+    {
+      "if": {
+        "en": "The same LLM step applied to every new object",
+        "zh": "对每个新对象执行相同的大模型步骤"
+      },
+      "then": "aip-logic",
+      "why": {
+        "en": "Move repeated work out of the agent loop into a typed, testable function.",
+        "zh": "把重复性工作从 agent 循环中移出，做成带类型、可测试的函数。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Search scope is limited to the right Ontology, object type groups and Endorsed or Active types for each analysis or widget.",
+      "zh": "每个分析或 widget 的搜索范围都限制在正确的 Ontology、对象类型组以及 Endorsed 或 Active 状态的类型上。"
+    },
+    {
+      "en": "Object types have clear display names, descriptions and aliases, so the agent's search finds them.",
+      "zh": "对象类型具有清晰的显示名称、描述和别名，让 agent 能搜索到它们。"
+    },
+    {
+      "en": "Tools are curated per use; actions auto-submit only when that is truly intended.",
+      "zh": "按用途精选工具；只有在确实需要时才让 Action 自动提交。"
+    },
+    {
+      "en": "Cost attribution goes to the right project and usage is monitored against Palantir's compute guidance.",
+      "zh": "费用记到正确的项目上，并按照 Palantir 的计算用量指南监控使用情况。"
+    },
+    {
+      "en": "Results that inform decisions are checked in the graph view and shared as saved analyses, not screenshots.",
+      "zh": "用于支撑决策的结果都在图谱视图中核查过，并以保存的分析而非截图的形式分享。"
+    },
+    {
+      "en": "Recurring questions are moved to Quiver, Contour or functions instead of being re-asked of the agent.",
+      "zh": "反复出现的问题被转移到 Quiver、Contour 或函数中，而不是一再交给 agent。"
+    }
   ]
 }

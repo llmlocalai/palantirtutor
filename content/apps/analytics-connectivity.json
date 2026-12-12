@@ -5,10 +5,15 @@
   "category": "analytics",
   "status": "ga",
   "level": 2,
-  "audience": ["analyst", "business", "data-engineer", "admin"],
+  "audience": [
+    "analyst",
+    "business",
+    "data-engineer",
+    "admin"
+  ],
   "tagline": {
-    "en": "Connectors, drivers and APIs that let Power BI, Tableau, Excel, Qlik Sense, MicroStrategy and other tools read Foundry data, authenticating through Foundry.",
-    "zh": "一组连接器、驱动程序和 API，让 Power BI、Tableau、Excel、Qlik Sense、MicroStrategy 等工具通过 Foundry 认证来读取 Foundry 数据。"
+    "en": "Certified connectors and ODBC/JDBC drivers that let Power BI, Tableau, Excel, Report Builder, Qlik Sense and MicroStrategy read curated Foundry data, so existing BI teams keep their tools while Foundry stays the governed source.",
+    "zh": "经过认证的连接器和 ODBC/JDBC 驱动，让 Power BI、Tableau、Excel、Report Builder、Qlik Sense 和 MicroStrategy 读取精选的 Foundry 数据：现有 BI 团队继续使用熟悉的工具，Foundry 依然是受治理的数据源。"
   },
   "analogy": {
     "en": "Analytics connectivity is the set of standard power sockets on the wall of the Foundry building. Your existing appliances (Power BI, Tableau, Excel) plug in without rewiring, and each plug checks your badge before electricity flows. The analogy stops where the appliance takes over: once data is inside the BI tool's own model or extract, what happens to that copy is governed by that tool, not by Foundry.",
@@ -19,15 +24,30 @@
     "zh": "Foundry 采用**开放式架构**：数据以开放格式存储，对外提供 API，第三方和开源工具都可以访问数据和转换逻辑。分析连接就是文档中“Connectivity: SQL & BI”这一部分，讲解如何把商业智能（BI）工具接入 Foundry。\n\n可用的方式包括：\n- 面向 **Power BI**、**Tableau**、**Microsoft Report Builder**、**Excel**、**Qlik Sense** 和 **MicroStrategy** 的**连接器**\n- 面向其他支持标准 SQL 连接的工具的 **Foundry ODBC 和 JDBC 驱动程序**\n- 用于临时连接的 **REST API**，以及面向数据科学工具的 **Python 和 R SDK**\n\n该指南涵盖安装配置、**通过 Foundry 进行认证**，以及在各工具中开始使用 Foundry 数据。架构页面说明了技术方面的注意事项，驱动程序和连接器的使用则受 **Foundry Connector Terms of Service** 约束。\n\n受众：已经在 Power BI 或 Tableau 中积累了仪表盘和技能的 BI 团队和分析师，以及负责安装和管理连接器的管理员。它位于平台的边缘：Foundry 仍是受治理的数据源，BI 工具只是又多了一个消费者。"
   },
   "how": {
-    "en": "1. **Pick the path**: a dedicated connector if your tool is on the list (Power BI, Tableau, Report Builder, Excel, Qlik Sense, MicroStrategy); otherwise the ODBC or JDBC driver; for scripts, the REST API or Python/R SDK.\n2. **Install** the connector or driver from the downloads page, following the setup guide for your tool (for example Tableau desktop vs Tableau Server, or Power BI setup).\n3. **Authenticate via Foundry**: users sign in with their Foundry identity, so the data they can query depends on their Foundry access.\n4. **Identify the data**: point the tool at the dataset you need (the docs include a page on identifying a dataset's RID).\n5. **Build** your report or workbook in the BI tool as usual.\n6. **Govern the edge**: decide which curated datasets BI users should read, and remember that copies held in a BI tool's extracts or caches are managed by that tool.\n7. **Troubleshoot** with the ODBC/JDBC troubleshooting and FAQ pages if connections fail.\n\nA healthy pattern: build and clean data in Foundry pipelines, publish a curated dataset, and let BI tools read that dataset instead of raw sources.",
-    "zh": "1. **选择路径**：如果你的工具在列表中（Power BI、Tableau、Report Builder、Excel、Qlik Sense、MicroStrategy），使用专用连接器；否则使用 ODBC 或 JDBC 驱动程序；脚本场景则用 REST API 或 Python/R SDK。\n2. 从下载页面**安装**连接器或驱动程序，并按照对应工具的配置指南操作（例如 Tableau 桌面版与 Tableau Server 的区别，或 Power BI 的配置）。\n3. **通过 Foundry 认证**：用户用自己的 Foundry 身份登录，因此能查询哪些数据取决于其在 Foundry 中的访问权限。\n4. **定位数据**：让工具指向你需要的数据集（文档中有一页专门讲如何找到数据集的 RID）。\n5. 像平常一样在 BI 工具中**构建**报表或工作簿。\n6. **管好边界**：决定 BI 用户应读取哪些经过整理的数据集，并记住保存在 BI 工具数据提取或缓存中的副本由该工具管理。\n7. 连接失败时，借助 ODBC/JDBC 故障排查和常见问题页面进行**排查**。\n\n一个健康的模式是：在 Foundry 管道中构建和清洗数据，发布一个经过整理的数据集，让 BI 工具读取该数据集，而不是直接读取原始数据源。"
+    "en": "**Open by design.** Foundry stores data in open formats and exposes APIs, so third-party tools can read it. Analytics connectivity is the outbound side of that openness: custom connectors for **Power BI**, **Tableau**, **Microsoft Report Builder**, **Excel**, **Qlik Sense** and **MicroStrategy**, plus **Foundry ODBC and JDBC drivers** for anything else that speaks standard SQL connectivity. Queries are answered by Foundry's SQL server; the Architecture page covers how queries become eligible for faster direct reads.\n\n**The Power BI connector is a certified Power Query connector.** It supports Import and DirectQuery, works in Power BI Desktop (June 2020 or later) and Power BI Service through the gateway, and is reachable from Microsoft Fabric Dataflow Gen2, Power Platform (including Dataverse and Power Apps) and Power BI dataflows. Power BI Report Server is not supported by the connector; use the ODBC driver there. Tableau Desktop 2019.4 or later supports Live connections and Extracts.\n\n**Authentication decides whose permissions apply.** **Foundry OAuth** signs each user in with their Foundry identity, so they see only what Foundry already allows; it is the simplest for desktop use and the right choice when a published report should respect each viewer. A **Foundry token** is a user-generated token pasted into the tool, valid until it expires. **Client credentials** from a third-party application (confidential client, client credentials grant, Ontology SDK not enabled) do not expire and use one service user's access for everyone.\n\n**Copies leave the building.** Import mode and Tableau Extracts copy data into the BI tool; from then on, refresh, sharing and caching of that copy are governed by the BI tool. Use of the drivers and connectors is covered by the Foundry Connector Terms of Service.",
+    "zh": "**生来开放。** Foundry 以开放格式存储数据并开放 API，因此第三方工具可以读取它。Analytics connectivity 就是这种开放性的「出口」一侧：为 **Power BI**、**Tableau**、**Microsoft Report Builder**、**Excel**、**Qlik Sense** 和 **MicroStrategy** 提供的定制连接器，以及面向其他支持标准 SQL 连接的工具的 **Foundry ODBC 和 JDBC 驱动**。查询由 Foundry 的 SQL 服务器响应；Architecture 页面介绍了查询如何满足更快的直接读取（direct read）条件。\n\n**Power BI 连接器是经过认证的 Power Query 连接器。** 它支持 Import 和 DirectQuery 两种模式，可用于 Power BI Desktop（2020 年 6 月及以后版本）以及通过网关使用的 Power BI Service，并可在 Microsoft Fabric Dataflow Gen2、Power Platform（包括 Dataverse 和 Power Apps）以及 Power BI 数据流中使用。该连接器不支持 Power BI Report Server，那种情况请改用 ODBC 驱动。Tableau Desktop 2019.4 及以后版本支持 Live 连接和 Extract。\n\n**认证方式决定适用谁的权限。** **Foundry OAuth** 让每个用户以自己的 Foundry 身份登录，因此只能看到 Foundry 已允许的内容；它在桌面端最简单，也是发布报告时需要按每位查看者权限控制的正确选择。**Foundry token** 是用户自行生成并粘贴到工具中的令牌，在过期前有效。来自第三方应用的 **client credentials**（confidential client、启用 client credentials grant、不启用 Ontology SDK）不会过期，所有人都使用同一个服务用户的访问权限。\n\n**副本会离开大楼。** Import 模式和 Tableau Extract 会把数据复制到 BI 工具中；此后这份副本的刷新、共享和缓存都由 BI 工具管理。驱动和连接器的使用受 Foundry Connector Terms of Service 约束。"
   },
   "features": [
-    { "en": "Connectors for Power BI, Tableau, Microsoft Report Builder, Excel, Qlik Sense and MicroStrategy", "zh": "支持 Power BI、Tableau、Microsoft Report Builder、Excel、Qlik Sense 和 MicroStrategy 的连接器" },
-    { "en": "Foundry ODBC and JDBC drivers for other third-party tools", "zh": "面向其他第三方工具的 Foundry ODBC 和 JDBC 驱动程序" },
-    { "en": "Authentication through Foundry identities", "zh": "通过 Foundry 身份进行认证" },
-    { "en": "REST APIs and Python/R SDKs for programmatic access", "zh": "REST API 和 Python/R SDK，支持程序化访问" },
-    { "en": "Setup guides, architecture notes and troubleshooting pages per tool", "zh": "各工具的配置指南、架构说明和故障排查页面" }
+    {
+      "en": "Connectors for Power BI, Tableau, Microsoft Report Builder, Excel, Qlik Sense and MicroStrategy",
+      "zh": "支持 Power BI、Tableau、Microsoft Report Builder、Excel、Qlik Sense 和 MicroStrategy 的连接器"
+    },
+    {
+      "en": "Foundry ODBC and JDBC drivers for other third-party tools",
+      "zh": "面向其他第三方工具的 Foundry ODBC 和 JDBC 驱动程序"
+    },
+    {
+      "en": "Authentication through Foundry identities",
+      "zh": "通过 Foundry 身份进行认证"
+    },
+    {
+      "en": "REST APIs and Python/R SDKs for programmatic access",
+      "zh": "REST API 和 Python/R SDK，支持程序化访问"
+    },
+    {
+      "en": "Setup guides, architecture notes and troubleshooting pages per tool",
+      "zh": "各工具的配置指南、架构说明和故障排查页面"
+    }
   ],
   "useWhen": {
     "en": "Use it when an organization has an established BI estate (Power BI, Tableau, Excel models) and wants those tools to read curated Foundry data, or when a third-party tool needs standard ODBC/JDBC access.",
@@ -38,11 +58,41 @@
     "zh": "如果用户需要对数据采取行动（审批、分派、更新），请用 **workshop** 配合 **action-types** 构建应用，因为 BI 工具只是只读视图。需要带血缘和回写能力的平台内分析时，请用 **contour**、**quiver** 或 **insight**。若要把外部数据引入 Foundry，请用 **data-connection**（方向相反的连接）。自定义应用请用 **ontology-sdk**。"
   },
   "related": [
-    { "id": "data-connection", "why": { "en": "The inbound direction: bringing external data into Foundry.", "zh": "入站方向：把外部数据引入 Foundry。" } },
-    { "id": "contour", "why": { "en": "The in-platform alternative for tabular dashboards.", "zh": "平台内的表格仪表盘替代方案。" } },
-    { "id": "fusion", "why": { "en": "An in-platform spreadsheet when Excel users need write-back.", "zh": "当 Excel 用户需要回写时，可用的平台内电子表格。" } },
-    { "id": "ontology-sdk", "why": { "en": "Programmatic, object-level access for custom applications.", "zh": "面向自定义应用的程序化、对象级访问。" } },
-    { "id": "markings", "why": { "en": "Foundry permissions decide what a BI user can query.", "zh": "Foundry 权限决定 BI 用户能查询哪些数据。" } }
+    {
+      "id": "data-connection",
+      "why": {
+        "en": "The inbound direction: bringing external data into Foundry.",
+        "zh": "入站方向：把外部数据引入 Foundry。"
+      }
+    },
+    {
+      "id": "contour",
+      "why": {
+        "en": "The in-platform alternative for tabular dashboards.",
+        "zh": "平台内的表格仪表盘替代方案。"
+      }
+    },
+    {
+      "id": "fusion",
+      "why": {
+        "en": "An in-platform spreadsheet when Excel users need write-back.",
+        "zh": "当 Excel 用户需要回写时，可用的平台内电子表格。"
+      }
+    },
+    {
+      "id": "ontology-sdk",
+      "why": {
+        "en": "Programmatic, object-level access for custom applications.",
+        "zh": "面向自定义应用的程序化、对象级访问。"
+      }
+    },
+    {
+      "id": "markings",
+      "why": {
+        "en": "Foundry permissions decide what a BI user can query.",
+        "zh": "Foundry 权限决定 BI 用户能查询哪些数据。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -55,78 +105,526 @@
     }
   },
   "example": {
-    "title": { "en": "Meridian Bank keeps its Power BI estate", "zh": "Meridian Bank 保留现有的 Power BI 体系" },
+    "title": {
+      "en": "Meridian Bank keeps its Power BI estate",
+      "zh": "Meridian Bank 保留现有的 Power BI 体系"
+    },
     "story": {
       "en": "**Meridian Bank** moved its loan data integration into Foundry, but 300 branch managers live in Power BI every morning. Instead of rebuilding everything, the data team publishes a curated 'Loan Portfolio Daily' dataset from a Foundry pipeline. The BI team installs the **Power BI connector**, and each analyst signs in with their Foundry identity, so a regional analyst only sees what Foundry already allows.\n\nThe existing reports are repointed to the curated dataset, and the numbers now match the Foundry apps exactly. When managers ask for a 'request credit review' button, the team does not try to bolt it onto Power BI; they build a small Workshop app with an Action and link to it from the report.",
       "zh": "**Meridian Bank** 已把贷款数据集成迁移到 Foundry，但 300 位支行经理每天早上都离不开 Power BI。数据团队没有推倒重来，而是从 Foundry 管道发布了一个经过整理的“Loan Portfolio Daily”数据集。BI 团队安装了 **Power BI 连接器**，每位分析师都用自己的 Foundry 身份登录，因此区域分析师只能看到 Foundry 本来就允许其看到的数据。\n\n现有报表被重新指向这个整理过的数据集，数字与 Foundry 应用中的完全一致。当经理们提出想要一个“申请信贷复核”按钮时，团队并没有试图把它硬塞进 Power BI，而是用 Action 构建了一个小型 Workshop 应用，并在报表中放上指向它的链接。"
     }
   },
   "pitfalls": [
-    { "en": "Pointing BI tools at raw, uncleaned datasets. Fix: publish curated datasets from pipelines and connect to those.", "zh": "让 BI 工具直接连接未经清洗的原始数据集。解决办法：从管道发布经过整理的数据集，并连接这些数据集。" },
-    { "en": "Assuming Foundry governance follows data into BI extracts. Fix: treat extracts as copies and manage sharing in the BI tool too.", "zh": "以为 Foundry 的治理会跟随数据进入 BI 数据提取。解决办法：把数据提取视为副本，同时在 BI 工具中管理共享。" },
-    { "en": "Confusing outbound BI connectivity with Data Connection. Fix: Data Connection brings data in; analytics connectivity lets tools read data out.", "zh": "把出站的 BI 连接与 Data Connection 混为一谈。解决办法：Data Connection 负责把数据引入；分析连接让外部工具读取数据。" }
+    {
+      "en": "Pointing BI tools at raw, uncleaned datasets. Fix: publish curated datasets from pipelines and connect to those.",
+      "zh": "让 BI 工具直接连接未经清洗的原始数据集。解决办法：从管道发布经过整理的数据集，并连接这些数据集。"
+    },
+    {
+      "en": "Assuming Foundry governance follows data into BI extracts. Fix: treat extracts as copies and manage sharing in the BI tool too.",
+      "zh": "以为 Foundry 的治理会跟随数据进入 BI 数据提取。解决办法：把数据提取视为副本，同时在 BI 工具中管理共享。"
+    },
+    {
+      "en": "Confusing outbound BI connectivity with Data Connection. Fix: Data Connection brings data in; analytics connectivity lets tools read data out.",
+      "zh": "把出站的 BI 连接与 Data Connection 混为一谈。解决办法：Data Connection 负责把数据引入；分析连接让外部工具读取数据。"
+    }
   ],
   "diagram": {
-    "title": { "en": "BI tools reading curated Foundry data", "zh": "BI 工具读取整理后的 Foundry 数据" },
-    "caption": { "en": "Foundry stays the governed source; BI tools connect through connectors or drivers.", "zh": "Foundry 仍是受治理的数据源；BI 工具通过连接器或驱动程序接入。" },
+    "title": {
+      "en": "BI tools reading curated Foundry data",
+      "zh": "BI 工具读取整理后的 Foundry 数据"
+    },
+    "caption": {
+      "en": "Foundry stays the governed source; BI tools connect through connectors or drivers.",
+      "zh": "Foundry 仍是受治理的数据源；BI 工具通过连接器或驱动程序接入。"
+    },
     "nodes": [
-      { "id": "pipe", "label": { "en": "Foundry pipeline", "zh": "Foundry 管道" }, "x": 140, "y": 300, "kind": "app", "app": "pipeline-builder" },
-      { "id": "cur", "label": { "en": "Curated dataset", "zh": "整理后的数据集" }, "x": 380, "y": 300, "kind": "data" },
-      { "id": "auth", "label": { "en": "Sign in via Foundry", "zh": "通过 Foundry 登录" }, "x": 380, "y": 120, "kind": "decision", "app": "markings" },
-      { "id": "conn", "label": { "en": "Connector / ODBC / JDBC", "zh": "连接器 / ODBC / JDBC" }, "x": 620, "y": 300, "kind": "app", "app": "analytics-connectivity" },
-      { "id": "bi", "label": { "en": "Power BI / Tableau / Excel", "zh": "Power BI / Tableau / Excel" }, "x": 860, "y": 300, "kind": "external" },
-      { "id": "ws", "label": { "en": "Workshop for actions", "zh": "用 Workshop 执行操作" }, "x": 860, "y": 480, "kind": "app", "app": "workshop" }
+      {
+        "id": "pipe",
+        "label": {
+          "en": "Foundry pipeline",
+          "zh": "Foundry 管道"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "app",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "cur",
+        "label": {
+          "en": "Curated dataset",
+          "zh": "整理后的数据集"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "auth",
+        "label": {
+          "en": "Sign in via Foundry",
+          "zh": "通过 Foundry 登录"
+        },
+        "x": 380,
+        "y": 120,
+        "kind": "decision",
+        "app": "markings"
+      },
+      {
+        "id": "conn",
+        "label": {
+          "en": "Connector / ODBC / JDBC",
+          "zh": "连接器 / ODBC / JDBC"
+        },
+        "x": 620,
+        "y": 300,
+        "kind": "app",
+        "app": "analytics-connectivity"
+      },
+      {
+        "id": "bi",
+        "label": {
+          "en": "Power BI / Tableau / Excel",
+          "zh": "Power BI / Tableau / Excel"
+        },
+        "x": 860,
+        "y": 300,
+        "kind": "external"
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop for actions",
+          "zh": "用 Workshop 执行操作"
+        },
+        "x": 860,
+        "y": 480,
+        "kind": "app",
+        "app": "workshop"
+      }
     ],
     "edges": [
-      { "from": "pipe", "to": "cur", "label": { "en": "build", "zh": "构建" } },
-      { "from": "cur", "to": "conn" },
-      { "from": "auth", "to": "conn", "label": { "en": "permissions", "zh": "权限" }, "dashed": true },
-      { "from": "conn", "to": "bi", "label": { "en": "query", "zh": "查询" } },
-      { "from": "bi", "to": "ws", "label": { "en": "link out", "zh": "跳转" }, "dashed": true }
+      {
+        "from": "pipe",
+        "to": "cur",
+        "label": {
+          "en": "build",
+          "zh": "构建"
+        }
+      },
+      {
+        "from": "cur",
+        "to": "conn"
+      },
+      {
+        "from": "auth",
+        "to": "conn",
+        "label": {
+          "en": "permissions",
+          "zh": "权限"
+        },
+        "dashed": true
+      },
+      {
+        "from": "conn",
+        "to": "bi",
+        "label": {
+          "en": "query",
+          "zh": "查询"
+        }
+      },
+      {
+        "from": "bi",
+        "to": "ws",
+        "label": {
+          "en": "link out",
+          "zh": "跳转"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["pipe", "cur"], "text": { "en": "Publish a clean, curated dataset in Foundry.", "zh": "在 Foundry 中发布干净、经过整理的数据集。" } },
-      { "nodes": ["conn", "auth"], "text": { "en": "Install a connector or driver; users authenticate via Foundry.", "zh": "安装连接器或驱动程序；用户通过 Foundry 认证。" } },
-      { "nodes": ["bi"], "text": { "en": "Build reports in the BI tool as usual.", "zh": "像平常一样在 BI 工具中构建报表。" } },
-      { "nodes": ["ws"], "text": { "en": "When users must act, send them to a Workshop app.", "zh": "当用户需要采取行动时，引导他们进入 Workshop 应用。" } }
+      {
+        "nodes": [
+          "pipe",
+          "cur"
+        ],
+        "text": {
+          "en": "Publish a clean, curated dataset in Foundry.",
+          "zh": "在 Foundry 中发布干净、经过整理的数据集。"
+        }
+      },
+      {
+        "nodes": [
+          "conn",
+          "auth"
+        ],
+        "text": {
+          "en": "Install a connector or driver; users authenticate via Foundry.",
+          "zh": "安装连接器或驱动程序；用户通过 Foundry 认证。"
+        }
+      },
+      {
+        "nodes": [
+          "bi"
+        ],
+        "text": {
+          "en": "Build reports in the BI tool as usual.",
+          "zh": "像平常一样在 BI 工具中构建报表。"
+        }
+      },
+      {
+        "nodes": [
+          "ws"
+        ],
+        "text": {
+          "en": "When users must act, send them to a Workshop app.",
+          "zh": "当用户需要采取行动时，引导他们进入 Workshop 应用。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/analytics-connectivity/power-bi_connection-settings.png", "caption": { "en": "Configuring the Foundry connector settings in Power BI, the first step to reading Foundry data from a BI tool.", "zh": "在 Power BI 中配置 Foundry 连接器设置，这是从 BI 工具读取 Foundry 数据的第一步。" } },
-    { "src": "foundry/analytics-connectivity/power-bi_dataset-selection.png", "caption": { "en": "The Power BI Navigator browsing Foundry projects and previewing a dataset before loading it into a report.", "zh": "Power BI 的 Navigator 浏览 Foundry 项目，并在加载到报表前预览数据集。" } },
-    { "src": "foundry/analytics-connectivity/tableau_tableau-new-connection.png", "caption": { "en": "Choosing Palantir Foundry as a new data source in Tableau, showing the same data reaches other BI tools.", "zh": "在 Tableau 中选择 Palantir Foundry 作为新数据源，说明同样的数据也可供其他 BI 工具使用。" } }
+    {
+      "src": "foundry/analytics-connectivity/power-bi_connection-settings.png",
+      "caption": {
+        "en": "The Palantir Foundry connection dialog in Power BI: Base URL, optional dataset RID and branch, and Import or DirectQuery mode.",
+        "zh": "Power BI 中的 Palantir Foundry 连接对话框：Base URL、可选的数据集 RID 和分支，以及 Import 或 DirectQuery 模式。"
+      }
+    },
+    {
+      "src": "foundry/analytics-connectivity/power-bi_oauth.png",
+      "caption": {
+        "en": "The Power BI authentication dialog with Foundry OAuth selected, opening a Foundry sign-in window.",
+        "zh": "选择了 Foundry OAuth 的 Power BI 认证对话框，会打开 Foundry 登录窗口。"
+      }
+    },
+    {
+      "src": "foundry/analytics-connectivity/power-bi_dataset-selection.png",
+      "caption": {
+        "en": "The Power BI Navigator browsing Foundry projects and previewing a dataset before Load or Transform Data.",
+        "zh": "Power BI 导航器浏览 Foundry 项目，并在 Load 或 Transform Data 之前预览数据集。"
+      }
+    },
+    {
+      "src": "foundry/analytics-connectivity/tableau_tableau-new-connection.png",
+      "caption": {
+        "en": "Choosing Foundry by Palantir as a new server connection in Tableau.",
+        "zh": "在 Tableau 中选择 Foundry by Palantir 作为新的服务器连接。"
+      }
+    }
   ],
   "cards": [
-    { "id": "analytics-connectivity-c1", "front": { "en": "Name four BI tools with Foundry connectors.", "zh": "说出四个拥有 Foundry 连接器的 BI 工具。" }, "back": { "en": "Power BI, Tableau, Microsoft Report Builder, Excel (also Qlik Sense and MicroStrategy).", "zh": "Power BI、Tableau、Microsoft Report Builder、Excel（还有 Qlik Sense 和 MicroStrategy）。" } },
-    { "id": "analytics-connectivity-c2", "front": { "en": "What if your tool has no dedicated connector?", "zh": "如果你的工具没有专用连接器怎么办？" }, "back": { "en": "Use the Foundry ODBC or JDBC drivers, or the REST APIs and Python/R SDKs.", "zh": "使用 Foundry ODBC 或 JDBC 驱动程序，或者 REST API 和 Python/R SDK。" } }
+    {
+      "id": "analytics-connectivity-c1",
+      "front": {
+        "en": "Name four BI tools with Foundry connectors.",
+        "zh": "说出四个拥有 Foundry 连接器的 BI 工具。"
+      },
+      "back": {
+        "en": "Power BI, Tableau, Microsoft Report Builder, Excel (also Qlik Sense and MicroStrategy).",
+        "zh": "Power BI、Tableau、Microsoft Report Builder、Excel（还有 Qlik Sense 和 MicroStrategy）。"
+      }
+    },
+    {
+      "id": "analytics-connectivity-c2",
+      "front": {
+        "en": "What if your tool has no dedicated connector?",
+        "zh": "如果你的工具没有专用连接器怎么办？"
+      },
+      "back": {
+        "en": "Use the Foundry ODBC or JDBC drivers, or the REST APIs and Python/R SDKs.",
+        "zh": "使用 Foundry ODBC 或 JDBC 驱动程序，或者 REST API 和 Python/R SDK。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A company uses a niche reporting tool that supports JDBC but has no Foundry connector. How can it read Foundry datasets?", "zh": "某公司使用一款小众报表工具，它支持 JDBC，但没有 Foundry 连接器。它如何读取 Foundry 数据集？" },
+      "q": {
+        "en": "A company uses a niche reporting tool that supports JDBC but has no Foundry connector. How can it read Foundry datasets?",
+        "zh": "某公司使用一款小众报表工具，它支持 JDBC，但没有 Foundry 连接器。它如何读取 Foundry 数据集？"
+      },
       "options": [
-        { "en": "Through the Foundry JDBC driver", "zh": "通过 Foundry JDBC 驱动程序" },
-        { "en": "Through Data Connection, which pushes data to any tool", "zh": "通过 Data Connection，它可以把数据推送到任何工具" },
-        { "en": "Through Notepad PDF exports only", "zh": "只能通过 Notepad 导出的 PDF" },
-        { "en": "It cannot; only Power BI and Tableau are supported", "zh": "做不到；只支持 Power BI 和 Tableau" }
+        {
+          "en": "Through the Foundry JDBC driver",
+          "zh": "通过 Foundry JDBC 驱动程序"
+        },
+        {
+          "en": "Through Data Connection, which pushes data to any tool",
+          "zh": "通过 Data Connection，它可以把数据推送到任何工具"
+        },
+        {
+          "en": "Through Notepad PDF exports only",
+          "zh": "只能通过 Notepad 导出的 PDF"
+        },
+        {
+          "en": "It cannot; only Power BI and Tableau are supported",
+          "zh": "做不到；只支持 Power BI 和 Tableau"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Foundry provides ODBC and JDBC drivers for integrations with additional third-party tools beyond the dedicated connectors.", "zh": "除专用连接器之外，Foundry 还提供 ODBC 和 JDBC 驱动程序，用于与更多第三方工具集成。" }
+      "why": {
+        "en": "Foundry provides ODBC and JDBC drivers for integrations with additional third-party tools beyond the dedicated connectors.",
+        "zh": "除专用连接器之外，Foundry 还提供 ODBC 和 JDBC 驱动程序，用于与更多第三方工具集成。"
+      }
     },
     {
-      "q": { "en": "Branch managers in Power BI now want to approve loan exceptions directly from their report. What is the best design?", "zh": "使用 Power BI 的支行经理现在希望直接在报表中审批贷款例外。最好的设计是什么？" },
+      "q": {
+        "en": "Branch managers in Power BI now want to approve loan exceptions directly from their report. What is the best design?",
+        "zh": "使用 Power BI 的支行经理现在希望直接在报表中审批贷款例外。最好的设计是什么？"
+      },
       "options": [
-        { "en": "Use the ODBC driver to write approvals back into the dataset", "zh": "用 ODBC 驱动程序把审批结果写回数据集" },
-        { "en": "Export the report to Excel and upload it with Fusion each night", "zh": "把报表导出到 Excel，每晚再用 Fusion 上传" },
-        { "en": "Create a Reports dashboard with an approval parameter", "zh": "创建一个带审批参数的 Reports 仪表盘" },
-        { "en": "Build a Workshop app with an Action and link to it from the report", "zh": "用 Action 构建 Workshop 应用，并在报表中放上指向它的链接" }
+        {
+          "en": "Use the ODBC driver to write approvals back into the dataset",
+          "zh": "用 ODBC 驱动程序把审批结果写回数据集"
+        },
+        {
+          "en": "Export the report to Excel and upload it with Fusion each night",
+          "zh": "把报表导出到 Excel，每晚再用 Fusion 上传"
+        },
+        {
+          "en": "Create a Reports dashboard with an approval parameter",
+          "zh": "创建一个带审批参数的 Reports 仪表盘"
+        },
+        {
+          "en": "Build a Workshop app with an Action and link to it from the report",
+          "zh": "用 Action 构建 Workshop 应用，并在报表中放上指向它的链接"
+        }
       ],
       "answer": 3,
-      "why": { "en": "BI connectivity is for reading and analyzing data. Governed decisions belong in Actions, typically surfaced in Workshop. Reports is sunset.", "zh": "BI 连接用于读取和分析数据。受治理的决策应通过 Action 进行，通常在 Workshop 中呈现。Reports 已进入 sunset 阶段。" }
+      "why": {
+        "en": "BI connectivity is for reading and analyzing data. Governed decisions belong in Actions, typically surfaced in Workshop. Reports is sunset.",
+        "zh": "BI 连接用于读取和分析数据。受治理的决策应通过 Action 进行，通常在 Workshop 中呈现。Reports 已进入 sunset 阶段。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/analytics-connectivity/overview/",
   "sources": [
-    { "title": "Connectivity: SQL & BI overview", "url": "https://www.palantir.com/docs/foundry/analytics-connectivity/overview/" },
-    { "title": "Analytics overview", "url": "https://www.palantir.com/docs/foundry/analytics/overview/" }
+    {
+      "title": "Connectivity: SQL & BI overview",
+      "url": "https://www.palantir.com/docs/foundry/analytics-connectivity/overview/"
+    },
+    {
+      "title": "Analytics overview",
+      "url": "https://www.palantir.com/docs/foundry/analytics/overview/"
+    },
+    {
+      "title": "Power BI overview",
+      "url": "https://www.palantir.com/docs/foundry/analytics-connectivity/power-bi-overview/"
+    },
+    {
+      "title": "Power BI getting started",
+      "url": "https://www.palantir.com/docs/foundry/analytics-connectivity/power-bi-getting-started/"
+    },
+    {
+      "title": "Tableau getting started",
+      "url": "https://www.palantir.com/docs/foundry/analytics-connectivity/tableau-getting-started/"
+    }
+  ],
+  "layer": "analytics",
+  "hook": {
+    "en": "Connectivity = wall sockets for your BI tools",
+    "zh": "Connectivity = 给 BI 工具用的墙上插座"
+  },
+  "remember": [
+    {
+      "en": "Data flows out to BI tools here; bringing data into Foundry is Data Connection.",
+      "zh": "这里是数据流出到 BI 工具；把数据导入 Foundry 则是 Data Connection 的工作。"
+    },
+    {
+      "en": "OAuth respects each viewer's Foundry permissions; client credentials use one service user's access.",
+      "zh": "OAuth 遵循每位查看者的 Foundry 权限；client credentials 使用同一个服务用户的权限。"
+    },
+    {
+      "en": "Imports and extracts are copies: once copied, the BI tool governs them.",
+      "zh": "Import 和 Extract 都是副本：一旦复制出去，就由 BI 工具来管理。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A bank has moved loan data integration into Foundry, but 300 branch managers start every day in Power BI. The BI team exports CSVs from Foundry each night and uploads them by hand. Numbers in Power BI drift from the Foundry apps, a regional analyst can see every region's loans because the export ignores permissions, and nobody knows which file is current.",
+      "zh": "一家银行已把贷款数据集成迁入 Foundry，但 300 位支行经理每天一早都打开 Power BI。BI 团队每晚从 Foundry 导出 CSV，再手工上传。Power BI 中的数字和 Foundry 应用渐行渐远；因为导出不管权限，区域分析师能看到所有区域的贷款；也没人知道哪个文件才是最新的。"
+    },
+    "after": {
+      "en": "The data team publishes a curated \"Loan Portfolio Daily\" dataset from a pipeline. The BI team installs the certified Power BI connector, analysts sign in with Foundry OAuth and see only what Foundry allows, and existing reports are repointed to the curated dataset. The numbers match the Foundry apps, and the nightly CSV job is switched off.",
+      "zh": "数据团队从管道发布一个精选的「Loan Portfolio Daily」数据集。BI 团队安装经过认证的 Power BI 连接器，分析师用 Foundry OAuth 登录，只能看到 Foundry 允许的内容，现有报告被重新指向这个精选数据集。数字与 Foundry 应用完全一致，每晚导出 CSV 的任务也停掉了。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Publish a curated dataset as the contract",
+        "zh": "发布一个精选数据集作为契约"
+      },
+      "body": {
+        "en": "Before touching the BI tool, decide what it should read. Build a clean, documented dataset in a pipeline with stable column names and the grain the reports need, and put it in a project whose permissions match the audience. This dataset is the contract between Foundry and the BI estate: reports point at it, never at raw sources, so a pipeline change does not silently break forty dashboards.",
+        "zh": "在动 BI 工具之前，先决定它应该读取什么。在管道中构建一个干净、有文档说明的数据集，列名稳定、粒度符合报告需要，并把它放在权限与受众匹配的项目中。这个数据集就是 Foundry 与 BI 体系之间的契约：报告指向它，而不是指向原始数据源，这样管道的变动就不会悄无声息地弄坏四十个仪表板。"
+      },
+      "tip": {
+        "en": "Keep BI-facing datasets in their own folder so their owners know every change has external consumers.",
+        "zh": "把面向 BI 的数据集放在单独的文件夹中，让负责人明白每次修改都有外部使用方。"
+      }
+    },
+    {
+      "title": {
+        "en": "Connect Power BI to Foundry",
+        "zh": "把 Power BI 连接到 Foundry"
+      },
+      "body": {
+        "en": "After installing the connector, select **Get data > More** in Power BI and choose **Palantir Foundry**. In the dialog shown here, enter the **Base URL** you use to reach Foundry, optionally a dataset RID and branch if you already know them, and choose the data connectivity mode: **Import** copies data into Power BI, **DirectQuery** queries Foundry live. Leave RID and branch blank to browse instead.",
+        "zh": "安装连接器后，在 Power BI 中选择 **Get data > More**，然后选择 **Palantir Foundry**。在图中的对话框里输入你访问 Foundry 所用的 **Base URL**；如果已经知道数据集 RID 和分支，也可以填上；再选择数据连接模式：**Import** 把数据复制进 Power BI，**DirectQuery** 实时查询 Foundry。RID 和分支留空，则可以在后续步骤中浏览选择。"
+      },
+      "image": "foundry/analytics-connectivity/power-bi_connection-settings.png"
+    },
+    {
+      "title": {
+        "en": "Sign in with the right identity",
+        "zh": "用正确的身份登录"
+      },
+      "body": {
+        "en": "Choose an authentication method on the left of the dialog. For Power BI Desktop, **Foundry OAuth**, shown here, is recommended: select Sign in, approve Power BI's access the first time, and log in to Foundry. A **Foundry token** works if OAuth is not yet enabled. For reports published to Power BI Service, administrators typically use **client credentials** from a third-party application, whose service user's permissions then apply to everyone.",
+        "zh": "在对话框左侧选择认证方式。对于 Power BI Desktop，推荐使用图中的 **Foundry OAuth**：点击 Sign in，首次使用时批准 Power BI 的访问请求，然后登录 Foundry。如果组织尚未启用 OAuth，可以用 **Foundry token**。对于发布到 Power BI Service 的报告，管理员通常使用第三方应用的 **client credentials**，此时所有人都适用该服务用户的权限。"
+      },
+      "image": "foundry/analytics-connectivity/power-bi_oauth.png",
+      "tip": {
+        "en": "If OAuth shows an error page, ask an administrator to enable Power BI as a third-party application in Foundry.",
+        "zh": "如果 OAuth 显示错误页面，请管理员在 Foundry 中把 Power BI 启用为第三方应用。"
+      }
+    },
+    {
+      "title": {
+        "en": "Pick the dataset and build the report",
+        "zh": "选择数据集并构建报告"
+      },
+      "body": {
+        "en": "The Navigator shown here lists the Foundry projects you can access; browse to the curated dataset and preview it. Select **Load** to use it as is, or **Transform Data** to shape it in Power Query first, then build the report as usual. Because the connector is a certified Power Query connector, the same Foundry data can feed Microsoft Fabric Dataflow Gen2 and Power Platform.",
+        "zh": "图中的导航器列出了你有权访问的 Foundry 项目；浏览到精选数据集并预览。选择 **Load** 直接使用，或选择 **Transform Data** 先在 Power Query 中整理，然后照常构建报告。由于该连接器是经过认证的 Power Query 连接器，同一份 Foundry 数据还可以供 Microsoft Fabric Dataflow Gen2 和 Power Platform 使用。"
+      },
+      "image": "foundry/analytics-connectivity/power-bi_dataset-selection.png"
+    },
+    {
+      "title": {
+        "en": "Do the same in Tableau or another tool",
+        "zh": "在 Tableau 或其他工具中如法炮制"
+      },
+      "body": {
+        "en": "In Tableau, select **Connect to Data**, then under **To a Server** select **More** and choose **Foundry by Palantir**, as shown. Enter your Foundry host in the **Server** field (no https:// and nothing after the domain), authenticate, pick a project under Database and a dataset under Table, then choose **Live** or **Extract**. For tools without a dedicated connector, install the ODBC or JDBC driver.",
+        "zh": "在 Tableau 中选择 **Connect to Data**，然后在 **To a Server** 下选择 **More**，再选择 **Foundry by Palantir**，如图所示。在 **Server** 字段中输入你的 Foundry 主机名（不带 https://，域名之后的部分也不要），完成认证，在 Database 下选择项目、在 Table 下选择数据集，然后选择 **Live** 或 **Extract**。对于没有专用连接器的工具，安装 ODBC 或 JDBC 驱动即可。"
+      },
+      "image": "foundry/analytics-connectivity/tableau_tableau-new-connection.png"
+    },
+    {
+      "title": {
+        "en": "Publish for others with deliberate credentials",
+        "zh": "为他人发布时慎选凭据"
+      },
+      "body": {
+        "en": "Decide whose permissions a published report uses. With OAuth, each viewer authenticates and sees only what Foundry allows them. With client credentials, everyone sees what the service user sees, so grant that user only the curated datasets. In Tableau the authentication method cannot be changed on the server after publishing; republish from Desktop to change it. Set refresh schedules for imports and extracts.",
+        "zh": "决定已发布的报告使用谁的权限。使用 OAuth 时，每位查看者各自认证，只能看到 Foundry 允许他看的内容。使用 client credentials 时，所有人看到的都是服务用户能看到的内容，所以只给该用户授予精选数据集的权限。在 Tableau 中，发布后无法在服务器上更改认证方式，需要从 Desktop 重新发布。为 Import 和 Extract 设置刷新计划。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "data-connection",
+        "pipeline-builder",
+        "analytics-connectivity"
+      ],
+      "label": {
+        "en": "In, clean, out",
+        "zh": "导入、清洗、输出"
+      },
+      "why": {
+        "en": "Data Connection brings sources in, a pipeline publishes a curated dataset, and BI tools read it through the connector.",
+        "zh": "Data Connection 导入数据源，管道发布精选数据集，BI 工具通过连接器读取它。"
+      }
+    },
+    {
+      "apps": [
+        "pipeline-builder",
+        "analytics-connectivity"
+      ],
+      "label": {
+        "en": "One number everywhere",
+        "zh": "处处同一个数字"
+      },
+      "why": {
+        "en": "Foundry apps and Power BI read the same pipeline output, so dashboards inside and outside the platform agree.",
+        "zh": "Foundry 应用和 Power BI 读取同一个管道输出，平台内外的仪表板因此保持一致。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "An established Power BI, Tableau or Excel estate must read curated Foundry data",
+        "zh": "已有的 Power BI、Tableau 或 Excel 体系需要读取精选的 Foundry 数据"
+      },
+      "then": "analytics-connectivity",
+      "why": {
+        "en": "Certified connectors and drivers keep the BI tools while authentication runs through Foundry.",
+        "zh": "经过认证的连接器和驱动让你保留 BI 工具，同时通过 Foundry 进行认证。"
+      }
+    },
+    {
+      "if": {
+        "en": "Users must act on the data: approve, assign, update",
+        "zh": "用户需要基于数据采取行动：审批、分派、更新"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "BI tools are read-only views; a Workshop app with Actions writes back with governance.",
+        "zh": "BI 工具只是只读视图；带 Action 的 Workshop 应用能在治理之下写回。"
+      }
+    },
+    {
+      "if": {
+        "en": "Analysis that should stay inside the platform with lineage",
+        "zh": "需要留在平台内并保留血缘关系的分析"
+      },
+      "then": "contour",
+      "why": {
+        "en": "Contour analyses keep data governed and connected to its lineage instead of copied out.",
+        "zh": "Contour 分析让数据保持受治理、与血缘相连，而不是被复制出去。"
+      }
+    },
+    {
+      "if": {
+        "en": "External data must come into Foundry",
+        "zh": "外部数据需要导入 Foundry"
+      },
+      "then": "data-connection",
+      "why": {
+        "en": "That is the inbound direction; analytics connectivity is outbound.",
+        "zh": "那是数据流入的方向；analytics connectivity 负责流出。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "BI tools read curated, documented datasets only, never raw sources.",
+      "zh": "BI 工具只读取精选且有文档说明的数据集，绝不读取原始数据源。"
+    },
+    {
+      "en": "Authentication is chosen on purpose: OAuth for per-viewer permissions, client credentials for shared reports.",
+      "zh": "有意识地选择认证方式：需要按查看者控制权限时用 OAuth，共享报告用 client credentials。"
+    },
+    {
+      "en": "Third-party applications use a confidential client with the client credentials grant, the Ontology SDK disabled, and a least-privilege service user.",
+      "zh": "第三方应用使用 confidential client 和 client credentials grant，不启用 Ontology SDK，服务用户遵循最小权限原则。"
+    },
+    {
+      "en": "Import and extract refresh schedules are set, and sharing of copies is governed in the BI tool.",
+      "zh": "已设置 Import 和 Extract 的刷新计划，副本的共享在 BI 工具中受到管理。"
+    },
+    {
+      "en": "Large datasets use extracts and direct-read-eligible queries, following the Architecture guidance.",
+      "zh": "大型数据集按照 Architecture 指南使用 Extract 和满足直接读取条件的查询。"
+    },
+    {
+      "en": "Supported product versions are confirmed, with the ODBC driver used where a connector is unsupported.",
+      "zh": "已确认产品版本受支持；连接器不支持的场景改用 ODBC 驱动。"
+    }
   ]
 }

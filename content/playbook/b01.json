@@ -1,0 +1,1725 @@
+{
+  "id": "b01",
+  "order": 1,
+  "title": {
+    "en": "How Palantir builders think",
+    "zh": "Palantir 构建者如何思考"
+  },
+  "summary": {
+    "en": "The mental model behind every good Palantir build: the decision loop from data to objects, decisions, actions, write-back and learning; Ontology-first design; nouns and verbs; operational over analytical; the forward-deployed habit of starting with one decision, one user and one week; and a map of the build stack.",
+    "zh": "每一个优秀 Palantir 构建背后的心智模型：从数据到对象、决策、动作、回写与学习的决策闭环；Ontology 优先的设计；名词与动词；运营型胜过分析型；从一个决策、一个用户、一周时间起步的前线部署习惯；以及构建栈全景图。"
+  },
+  "minutes": 35,
+  "objectives": [
+    {
+      "en": "Describe the decision loop and explain why it, not the pipeline or the dashboard, is the unit of value.",
+      "zh": "描述决策闭环，并解释为什么价值单位是闭环，而不是管道或仪表盘。"
+    },
+    {
+      "en": "Contrast Ontology-first with dashboard-first design and turn a dashboard request into decisions, users and actions.",
+      "zh": "对比 Ontology 优先与仪表盘优先的设计，并把一个仪表盘需求转化为决策、用户和动作。"
+    },
+    {
+      "en": "Use the nouns-and-verbs exercise to draft object types and action types from a user's day.",
+      "zh": "用“名词与动词”练习，从用户的一天中草拟对象类型和动作类型。"
+    },
+    {
+      "en": "Scope a first release as one decision, one user and one week, with a measurable outcome.",
+      "zh": "把首次发布限定为一个决策、一个用户、一周时间，并设定可衡量的结果。"
+    },
+    {
+      "en": "Place the main Palantir apps on the build stack and pick the lowest-code tool that meets a requirement.",
+      "zh": "把主要的 Palantir 应用放到构建栈上，并为需求选择代码量最少的合适工具。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-decision-loop",
+      "heading": {
+        "en": "The decision loop is the product",
+        "zh": "决策闭环才是真正的产品"
+      },
+      "image": "foundry/platform-overview/action-data-logic.png",
+      "caption": {
+        "en": "Palantir's platform overview: data, logic and action on one circle around a supply network, labeled with closed-loop decision making and writeback and learning loops.",
+        "zh": "Palantir 平台概览中的示意图：数据、逻辑与动作围绕一个供应网络连成一个圆环，并标注了“闭环决策”以及“回写与学习闭环”。"
+      },
+      "body": {
+        "en": "Most data projects are judged by what they show. Palantir builders judge their work by what it changes. The platform overview says it plainly: every decision can be broken down into **data**, **logic** and **actions**. Data is the set of facts that forms the context. Logic is the rules, models and past experience that guide the choice. Actions are the kinetics: how the decision shows up in the world.\n\nIn the screenshot below, from Palantir's platform overview, the three sit on a circle around a supply network of plants, distribution centers, raw materials and customers. Look at the small labels along the dotted lines: *closed loop decision making* and *writeback / learning loops*. That circle is the mental model of this whole playbook.\n\nStretch it out into the six steps a builder actually wires up:\n\n1. **Data**: sources are synced and cleaned into trustworthy datasets (chapter 2).\n2. **Objects**: datasets back object types and links, the nouns people recognize (chapter 3).\n3. **Decisions**: a person, or an AI proposal, chooses what to do, helped by logic such as functions, rules and models (chapters 4 and 6).\n4. **Actions**: the choice is applied as a governed action, one transaction with rules, submission criteria and side effects (chapter 4).\n5. **Write-back**: the edits land in the Ontology at once and, where needed, reach the system of record through side effects such as webhooks.\n6. **Learning**: because the decision is now data, the next loop can measure its outcome. The getting-started guide calls this a data-driven loop: use data to make a decision, capture the decision that was made, then use data to assess its impact over time.\n\n**Why the loop, not the pipeline, is the unit of value.** A pipeline that feeds no decision is a cost. A dashboard that informs a decision nobody records leaves no trace: next quarter you cannot tell whether the decision was good. A loop compounds. Every turn leaves behind decisions, reasons and outcomes that make the next turn smarter, for people and for models alike.\n\n**A builder's test.** Before you build anything, try to finish this sentence: \"When *[user]* sees *[object]* in *[state]*, they decide to *[verb]*, and we will know it worked when *[measure]*.\" If you cannot fill all five blanks, you are not ready to build. You are ready to go and talk to users.\n\n**Practice advice:** draw the loop for your use case on one page before you open any app. Mark which steps already exist (most organizations have data and dashboards) and which are missing (usually actions, write-back and learning). The missing steps are your roadmap, and they are almost always where the value is.",
+        "zh": "大多数数据项目以“展示了什么”来评判。Palantir 的构建者则以“改变了什么”来评判自己的工作。平台概览说得很直白：每一个决策都可以拆解为**数据**、**逻辑**和**动作**。数据是构成决策背景的事实；逻辑是指导选择的规则、模型和过往经验；动作是“动能”，也就是这个决策如何体现在真实世界中。\n\n在下方截图中（来自 Palantir 平台概览），这三者分布在一个圆环上，环绕着由工厂、配送中心、原材料和客户组成的供应网络。请留意虚线旁的小字：*闭环决策*，以及*回写 / 学习闭环*。这个圆环就是整本手册的心智模型。\n\n把它展开，就是构建者真正要搭建的六个步骤：\n\n1. **数据**：源系统被同步进来，并清洗成可信的数据集（第 2 章）。\n2. **对象**：数据集支撑对象类型和链接类型，也就是人们认得出的“名词”（第 3 章）。\n3. **决策**：一个人，或一份 AI 提案，在函数、规则和模型等逻辑的帮助下决定要做什么（第 4 章和第 6 章）。\n4. **动作**：这个选择通过受治理的动作落地，它是一个带有规则、提交条件和副作用的单一事务（第 4 章）。\n5. **回写**：编辑立即写入 Ontology，必要时再通过 Webhook 等副作用同步到记录系统。\n6. **学习**：因为决策本身已经变成了数据，下一轮闭环就能衡量它的结果。入门指南把这称为数据驱动的闭环：用数据做决策，记录所做的决策，再用数据持续评估它的影响。\n\n**为什么价值单位是闭环，而不是管道。**一条不服务任何决策的管道只是成本。一个为决策提供信息、但决策本身从未被记录的仪表盘，不会留下任何痕迹：下个季度你根本无法判断那个决策是好是坏。闭环则会复利增长。每转一圈，都会留下决策、理由和结果，让下一圈对人和模型都更聪明。\n\n**构建者的自测题。**在动手之前，试着把这句话补完整：“当 *[某个用户]* 看到处于 *[某种状态]* 的 *[某个对象]* 时，他会决定 *[某个动词]*；当 *[某个指标]* 出现时，我们就知道它奏效了。”如果五个空填不满，说明你还没准备好构建，而是该去和用户聊聊了。\n\n**实践建议：**在打开任何应用之前，先用一页纸画出你这个用例的闭环。标出哪些步骤已经存在（大多数组织都有数据和仪表盘），哪些缺失（通常是动作、回写和学习）。缺失的步骤就是你的路线图，而价值几乎总是藏在那里。"
+      }
+    },
+    {
+      "id": "s-ontology-first",
+      "heading": {
+        "en": "Ontology-first, not dashboard-first",
+        "zh": "先建 Ontology，而不是先做仪表盘"
+      },
+      "image": "foundry/use-case-life-cycle/data-model.png",
+      "caption": {
+        "en": "The solution design framework from the use case lifecycle: Transform, Structure and Interact, with \"work forward from data\" and \"work backward from interfaces\" meeting at Structure.",
+        "zh": "用例生命周期中的方案设计框架：Transform（转换）、Structure（结构）与 Interact（交互）；“从数据向前推进”和“从界面向后倒推”两条箭头在 Structure 处汇合。"
+      },
+      "body": {
+        "en": "The getting-started guide gives a pointed example: instead of starting with a need to build a sales dashboard, seek to understand what decisions and outcomes your work will enable. Is the real outcome about allocating time and people to sales regions? Then the work is to model regions, salespeople and allocations, and to give someone a way to change an allocation. The dashboard, if it survives, becomes one view of that model.\n\n**Dashboard-first** starts from a picture: a list of charts a stakeholder asked for. The team finds tables, joins them into a wide reporting table and draws the charts. It ships quickly. Then the questions begin. Can I flag this one? Who approved that? Can the planner see only her region? Each answer is a new table, a new screen, a new copy of the logic. The data model is shaped by the charts, so it cannot carry decisions.\n\n**Ontology-first** starts from the world: which things does the business act on, how are they related, and what can people do to them? You model those as object types, link types and action types, then build screens on top. Palantir's use case lifecycle says the Ontology design acts as the use case API: it abstracts pipeline implementation details away from end-user interactions.\n\nThe screenshot below, from that lifecycle guide, shows the method. It has three buckets: **Transform** (source system limitations, data constraints, performance and cost), **Structure** (objects and properties, relations, actions) and **Interact** (platform capability, functional requirement, user empathy). Two arrows meet in the middle: *work forward from data* and *work backward from interfaces*. The Ontology is where both directions have to agree.\n\nThis framing also keeps scope honest. The same guide describes a business requirement for a specific chart and form input that would need odd Ontology configuration and significant custom front-end work in Slate. Meeting the *functional* requirement instead, with equivalent visualizations and actions in Workshop, costs about a tenth of the front-end investment and keeps the Ontology cleaner. The lesson: negotiate requirements in terms of the decision, not the pixels.\n\n**Ontology-first does not mean Ontology-only.** Exploratory analysis still starts in Contour or a notebook, because you often need to look at the data before you can name the objects. The rule is about what you ship: anything people will use repeatedly to decide and act should sit on objects and actions, not on a one-off reporting table.\n\n**Practice advice:** when a stakeholder hands you a dashboard mock-up, ask three questions about every chart. What would you do differently if this number were bad? Who would do it? Where is that action recorded today? The answers are your action types, your users and your write-back requirements.",
+        "zh": "入门指南给了一个很尖锐的例子：不要一上来就想着“我们需要一个销售仪表盘”，而要先弄清楚你的工作将帮助人们做出哪些决策、达成哪些结果。真正的目标是不是在各个销售大区之间分配时间和人手？如果是，那么要做的事情就是为大区、销售人员和分配方案建模，并让某个人能够修改分配。至于仪表盘，如果它还有存在的必要，也只是这个模型的一个视图。\n\n**仪表盘优先**从一张图出发：利益相关方列出想要的图表，团队去找表、把它们连接成一张宽宽的报表，然后画图。交付很快。接着问题就来了：能不能把这一条标记一下？那一条是谁批准的？规划员能不能只看到她自己的大区？每个回答都意味着一张新表、一个新界面、一份新的逻辑副本。数据模型是按图表塑造的，因此承载不了决策。\n\n**Ontology 优先**从真实世界出发：业务要对哪些事物采取行动？它们之间是什么关系？人们可以对它们做什么？你把这些建模为对象类型、链接类型和动作类型，再在其上构建界面。Palantir 的用例生命周期指出，Ontology 设计扮演着用例 API 的角色：它把管道的实现细节与终端用户的交互隔离开来。\n\n下方截图来自这份生命周期指南，展示了具体方法。它分为三个部分：**Transform**（源系统限制、数据约束、性能与成本）、**Structure**（对象与属性、关系、动作）和 **Interact**（平台能力、功能需求、用户同理心）。两条箭头在中间汇合：*从数据向前推进*，以及*从界面向后倒推*。Ontology 就是两个方向必须达成一致的地方。\n\n这种框架还能让范围保持诚实。同一份指南描述过这样一个需求：业务方要求一个特定的图表和表单输入，这需要古怪的 Ontology 配置，并在 Slate 中投入大量定制前端开发。如果转而满足*功能*需求，在 Workshop 中用等效的可视化和动作来实现，前端投入只需大约十分之一，而且 Ontology 结构更干净。教训是：用“决策”而不是“像素”来谈需求。\n\n**Ontology 优先并不等于只有 Ontology。**探索性分析依然从 Contour 或 notebook 开始，因为你往往需要先看看数据，才能给对象命名。这条规则针对的是你交付的东西：凡是人们会反复用来做决策、采取行动的内容，都应该建立在对象和动作之上，而不是一张一次性的报表上。\n\n**实践建议：**当利益相关方递给你一份仪表盘草图时，针对每个图表问三个问题：如果这个数字很糟，你会采取什么不同的做法？由谁来做？这个动作今天记录在哪里？答案就是你的动作类型、你的用户，以及你的回写需求。"
+      }
+    },
+    {
+      "id": "s-nouns-verbs",
+      "heading": {
+        "en": "Nouns, verbs and the kinetic layer",
+        "zh": "名词、动词与动能层"
+      },
+      "body": {
+        "en": "Palantir describes the Ontology in two halves. The **semantic** elements describe the world: object types, properties and link types. The **kinetic** elements change it: action types, functions and dynamic security. Builders shorten this to *nouns and verbs*, and the grammar metaphor turns out to be a practical design tool.\n\n**Nouns are object types.** The core concepts page draws the parallel with datasets: an object type is like a dataset, an object like a row, a property like a column, a link type like a join. But a noun is not a table. Source systems split one real thing across many tables (a work order header, its lines, its status history) and sometimes cram several things into one. Your job is to name the things people actually talk about: Asset, Work Order, Crew, Inspection.\n\n**Verbs are action types.** An action type defines a set of edits to objects, property values and links that a user takes at once, plus the side effects that happen on submission. \"Assign crew\", \"Escalate work order\" and \"Close inspection\" are verbs. Each carries its own rules: who may do it, under which conditions, what changes and who is notified. The platform overview calls actions the verbs of the enterprise and stresses that the permissions on each action decide which user or agent can execute it, and under what conditions.\n\n**Adjectives come from logic.** Functions compute what a noun does not store: a risk score, the next free crew, an estimated cost. Models and LLM-powered functions add judgment. Logic informs the verb; it should not quietly replace it.\n\n**The kinetic layer is where most value hides.** Teams new to Palantir often spend months on nouns and never ship a verb. They end up with a beautiful catalog that changes nothing. The introductory concepts page is clear about the purpose: converting data into objects unlocks actions, and actions let you build applications that capture user decisions back into the system. That capture is the point.\n\n**A grammar exercise.** Write a day in your user's life as plain sentences: \"The planner reviews new defects on high-risk assets. She assigns a crew to the worst one, or defers it with a reason.\" Underline the nouns: defect, asset, crew, reason. Circle the verbs: reviews, assigns, defers. Nouns become object types or properties. Verbs that change something become action types. Words like \"high-risk\" and \"worst\" become properties or functions. \"Reviews\" becomes a screen.\n\n**Practice advice:** aim for a small vocabulary that is exactly right. Three to six object types and two or three action types are plenty for a first release. Every extra noun must earn its place by appearing in a sentence a real user actually says.",
+        "zh": "Palantir 把 Ontology 分成两半来描述。**语义**元素描述世界：对象类型、属性和链接类型。**动能**元素改变世界：动作类型、函数和动态安全。构建者把它简称为*名词与动词*，而这个语法比喻其实是一个很实用的设计工具。\n\n**名词就是对象类型。**核心概念页面把它和数据集做了类比：对象类型好比数据集，对象好比一行，属性好比一列，链接类型好比一次连接（join）。但名词不是表。源系统常常把一个真实事物拆散在很多张表里（工单抬头、工单行、状态历史），有时又把好几种事物塞进同一张表。你的任务是给人们真正挂在嘴边的事物命名：资产（Asset）、工单（Work Order）、班组（Crew）、检查（Inspection）。\n\n**动词就是动作类型。**动作类型定义了用户一次性对对象、属性值和链接所做的一组编辑，以及提交时发生的副作用。“指派班组”“升级工单”“关闭检查”都是动词。每个动词都有自己的规则：谁可以执行、在什么条件下、改变什么、通知谁。平台概览把动作称为企业的动词，并强调每个动作上的权限决定了哪个用户或智能体、在什么条件下可以执行它。\n\n**形容词来自逻辑。**函数计算名词本身不存储的东西：风险评分、下一个空闲班组、预估成本。模型和由大语言模型驱动的函数提供判断。逻辑为动词提供依据，但不应该悄悄取代动词。\n\n**大部分价值藏在动能层。**刚接触 Palantir 的团队常常在名词上花好几个月，却从来没有交付一个动词。最后得到的是一份漂亮的目录，什么都没改变。入门概念页面对目的说得很清楚：把数据转换为对象就解锁了动作，而动作让你能够构建把用户决策记录回系统的应用。这种记录才是关键。\n\n**一个语法练习。**把用户的一天写成简单的句子：“规划员查看高风险资产上的新缺陷。她给最严重的那个指派一个班组，或者填写理由后将其延期。”给名词画横线：缺陷、资产、班组、理由。给动词画圈：查看、指派、延期。名词变成对象类型或属性；会改变状态的动词变成动作类型；“高风险”“最严重”这样的词变成属性或函数；“查看”则变成一个界面。\n\n**实践建议：**追求一套小而精准的词汇。首次发布时，三到六个对象类型、两三个动作类型就绰绰有余。每多一个名词，都必须靠出现在真实用户确实会说的句子里来证明自己的价值。"
+      }
+    },
+    {
+      "id": "s-operational",
+      "heading": {
+        "en": "Why operational beats analytical",
+        "zh": "为什么“运营型”胜过“分析型”"
+      },
+      "body": {
+        "en": "An analytical tool answers a question. An operational tool changes a state. Both are useful, but they create value in different ways, and Palantir is built to close the gap between them.\n\nThink about the life of an insight in a typical organization. An analyst finds that twelve pumps are drifting toward failure. She puts it on a slide. The slide is discussed in a meeting. Someone emails a supervisor. The supervisor creates tickets in another system by hand, if he remembers. Three weeks later nobody can say which of the twelve pumps were fixed, or whether the analysis was even right. The insight evaporated somewhere between the chart and the work order.\n\nThe getting-started guide describes the alternative: rather than relying on emailed spreadsheets and static analyses, people collaborate directly on data in real time, and decisions are captured so their impact can be assessed. In platform terms, the pump becomes an object, the drift becomes a property or a function, and \"Create work order\" becomes an action available right next to the chart. The supervisor acts where he sees. The action writes back. The next analysis can count how many flagged pumps were fixed and how many failed anyway.\n\n**Three signs a build is still analytical:**\n\n1. The final artifact is a chart, a table export or a slide.\n2. Decisions are made somewhere else and never return to the platform.\n3. You cannot answer \"what did we do about it, and did it work?\" from the data.\n\n**Three signs it has become operational:**\n\n1. The screen has buttons that change things, backed by action types.\n2. Decisions, reasons and owners are stored as Ontology edits.\n3. Outcomes in later data can be joined back to the decisions that caused them.\n\nThis does not make analytics a second-class citizen. The platform overview notes that Palantir's analytics suite goes beyond read-only paradigms and can write data back into the Ontology. Analysis is often the first loop: you explore in Contour, prototype metrics and a dashboard, and collect feedback. The delivering-a-use-case guide says this can be a perfectly good end point for a small project. For larger or production work, it suggests converting the logic to a pipeline in Code Repositories with scheduled updates, and building Object Views or a Workshop app so the team can capture decisions back into the system, not just view them.\n\n**Practice advice:** track one number from the start: the share of recommendations that end in a recorded decision, whether accepted, rejected or deferred. If it stays near zero, you have built a report, however good the charts look. If it climbs, you have built a loop, and you can start measuring whether the decisions were good.",
+        "zh": "分析型工具回答一个问题；运营型工具改变一个状态。两者都有用，但创造价值的方式不同，而 Palantir 正是为了弥合两者之间的鸿沟而设计的。\n\n想想一个洞察在典型组织里的一生。一位分析师发现有十二台水泵正在逐渐走向故障。她把这个发现放进一页幻灯片。幻灯片在会上被讨论。有人给一位主管发了封邮件。主管在另一个系统里手工创建工单，如果他还记得的话。三周后，没有人说得清这十二台水泵中哪些修好了，甚至说不清那份分析到底对不对。这个洞察在图表和工单之间的某个地方蒸发了。\n\n入门指南描述了另一种做法：不再依赖通过邮件传来传去的电子表格和静态分析，人们直接在数据上实时协作，并把决策记录下来，以便评估其影响。用平台的语言来说：水泵变成一个对象，性能漂移变成一个属性或函数，“创建工单”变成紧挨着图表的一个动作。主管在看到问题的地方直接采取行动；动作完成回写；下一次分析就能统计出被标记的水泵中有多少修好了，又有多少仍然发生了故障。\n\n**构建仍停留在“分析型”的三个信号：**\n\n1. 最终产物是一张图表、一份导出的表格或一页幻灯片。\n2. 决策在别处做出，而且从不回到平台。\n3. 你无法从数据中回答“我们对此做了什么？有没有效果？”\n\n**构建已经变成“运营型”的三个信号：**\n\n1. 界面上有能改变状态的按钮，背后是动作类型。\n2. 决策、理由和负责人都作为 Ontology 编辑被保存下来。\n3. 后续数据中的结果可以与导致它们的决策关联起来。\n\n这并不意味着分析是二等公民。平台概览指出，Palantir 的分析套件超越了传统的“只读”范式，能够把数据写回 Ontology。分析往往就是第一圈闭环：你在 Contour 里探索，做出指标和仪表盘原型，收集反馈。“交付用例”指南说，对小项目而言，这完全可以是一个很好的终点。对于更大的项目或生产级工作，它建议把逻辑转成 Code Repositories 中的管道并定期调度更新，再构建 Object Views 或 Workshop 应用，让团队不仅能查看数据，还能把决策记录回系统。\n\n**实践建议：**从第一天起跟踪一个数字：最终形成已记录决策（无论接受、拒绝还是延期）的建议所占的比例。如果它一直接近零，那么无论图表多好看，你做的都只是一份报告。如果它在上升，你就搭起了一个闭环，并且可以开始衡量这些决策到底好不好。"
+      }
+    },
+    {
+      "id": "s-fde-mindset",
+      "heading": {
+        "en": "The forward-deployed mindset: one decision, one user, one week",
+        "zh": "前线部署思维：一个决策、一个用户、一周时间"
+      },
+      "body": {
+        "en": "Palantir's forward deployed engineers (FDEs) work on site with users and build directly in the platform. You do not need the job title to borrow their habits, and the core habit is a refusal to start big.\n\nPalantir's use case lifecycle defines a use case as a time-bound effort by a dedicated team to deliver new capabilities on the platform for a set of users. It also says what a use case is *not*: not \"integrate source system X\", not \"apply ML technique Y\". Those are implementation details. The framing forces two questions immediately: whose work life will improve, and what can we measure to know we succeeded?\n\n**One decision.** Pick a single, recurring, consequential decision: which defects to repair this week, which shipment to expedite, which claim to investigate. Recurring, because a one-off decision does not justify a loop. Consequential, because the value of a better decision scales with the cost of getting it wrong.\n\n**One user.** Pick a named person who makes that decision today, not a persona. Sit next to her. Watch which spreadsheets she opens, which phone calls she makes, which systems she copies data between. The getting-started guide warns that this outcome-oriented understanding means more work at the start, especially when you build something for someone else. It is also the cheapest work you will ever do on the project.\n\n**One week.** Aim to put something real in her hands within days: a thin slice of the loop with real data, a few objects, one action and a simple screen. Palantir's platform overview mentions AIP Bootcamps, where customers are hands-on-keyboard and reach outcomes with AI in a matter of hours. The exact time box matters less than the rhythm: build, show, watch, adjust.\n\n**Why so small?** Because every assumption made in a meeting room is wrong in some detail, and you only learn which ones by watching real use. A thin slice in front of a real user reveals the missing property, the wrong default, the approval step nobody mentioned. Fixing that on day five is cheap. Fixing it in month five is a migration.\n\n**Then widen deliberately.** Once the first decision works, expand along one axis at a time: more users of the same decision, the next decision in the same workflow, or richer data for the same decision. Each expansion reuses the objects you already built, which is where the Ontology starts to compound.\n\n**Practice advice:** before you build, write a one-paragraph use case card: the decision, the user, today's process, the target process, the success measure and the data you think you need. The delivering-a-use-case guide also recommends considering privacy and civil liberties at this stage: define the purpose and affected stakeholders before selecting data, so the use case collects only what the decision needs and keeps human oversight where it matters.",
+        "zh": "Palantir 的前线部署工程师（FDE）在现场与用户一起工作，直接在平台上构建。你不需要这个头衔也能借鉴他们的习惯，而其中最核心的习惯就是：拒绝从大处着手。\n\nPalantir 的用例生命周期把用例定义为：由一支专职团队在限定时间内，为一组用户在平台上交付新能力的工作。它也说明了用例*不是*什么：不是“集成源系统 X”，也不是“应用机器学习技术 Y”，那些只是实现细节。这种框架会立刻逼出两个问题：谁的工作会因此变得更好？我们能衡量什么来判断是否成功？\n\n**一个决策。**挑选一个反复出现、后果重大的决策：本周修哪些缺陷、加急哪批货、调查哪起理赔。之所以要“反复出现”，是因为一次性的决策不值得搭建闭环；之所以要“后果重大”，是因为更好决策的价值与决策失误的代价成正比。\n\n**一个用户。**挑选一位今天就在做这个决策的具体的人，而不是一个用户画像。坐在她旁边，观察她打开哪些电子表格、打哪些电话、在哪些系统之间来回复制数据。入门指南提醒，这种以结果为导向的理解意味着前期要多花功夫，尤其是当你为别人构建东西时。但这也是整个项目中成本最低的工作。\n\n**一周时间。**争取在几天之内把真实可用的东西交到她手中：一条带真实数据的薄切片闭环，几个对象、一个动作、一个简单的界面。Palantir 的平台概览提到了 AIP Bootcamp，客户在那里亲自上手操作，在短短几个小时内就借助 AI 取得成果。具体的时间框并没有节奏重要：构建、展示、观察、调整。\n\n**为什么要这么小？**因为在会议室里做出的每个假设，总会在某些细节上出错，而只有观察真实使用才能知道错在哪里。放在真实用户面前的一条薄切片，会暴露出缺失的属性、错误的默认值、没人提到过的审批步骤。第五天修正它很便宜；第五个月再修正，就是一次迁移。\n\n**然后有意识地扩展。**第一个决策跑通之后，每次只沿一个方向扩展：让更多用户使用同一个决策，覆盖同一工作流中的下一个决策，或者为同一个决策引入更丰富的数据。每一次扩展都会复用已经构建好的对象，Ontology 的复利效应正是从这里开始的。\n\n**实践建议：**动手构建之前，先写一张一段话的用例卡片：决策、用户、当前流程、目标流程、成功指标，以及你认为需要的数据。“交付用例”指南还建议在这个阶段就考虑隐私与公民自由：在选择数据之前先明确目的和受影响的相关方，让用例只收集决策真正需要的数据，并在关键之处保留人工监督。"
+      }
+    },
+    {
+      "id": "s-build-stack",
+      "heading": {
+        "en": "The build stack: where every app lives",
+        "zh": "构建栈：每个应用各居何处"
+      },
+      "image": "foundry/platform-overview/ai-mesh.png",
+      "caption": {
+        "en": "The Palantir platform from the platform overview: Apollo's software delivery layer at the bottom; security and governance, data, AI and workflow services, and the Ontology layer in the middle (AIP and Foundry); prebuilt and custom AI products on top.",
+        "zh": "平台概览中的 Palantir 平台全貌：底部是 Apollo 软件交付层；中间（AIP 与 Foundry）依次是安全与治理层、数据服务、AI 服务、工作流服务以及 Ontology 层；顶部是预置和定制的 AI 产品。"
+      },
+      "body": {
+        "en": "Palantir has dozens of applications, and newcomers often try to learn them alphabetically. Builders learn them by layer, in the order a use case needs them. The screenshot below, from the platform overview, shows the big picture: Apollo's software delivery layer at the bottom; a security and governance layer, data, AI and workflow services, and the Ontology layer in the middle, which is Foundry and AIP; and prebuilt and custom AI products on top. Inside that middle band, this tutor groups the apps into a build stack:\n\n| Layer | Job | Main apps |\n|---|---|---|\n| Foundation | Where everything lives | Projects and resources, Solution Designer |\n| Connect | Bring source data in | Data Connection, HyperAuto |\n| Transform | Clean, join and check | Pipeline Builder, Transforms, Data Lineage, Data Health |\n| Ontology | Model the nouns | Ontology Manager |\n| Logic | The verbs and rules | Action types, Functions, Foundry Rules, Automate |\n| Models | Train and serve ML | Model Studio, Modeling Objectives |\n| AI | LLMs and agents | AIP Logic, Agent Studio, AIP Evals |\n| Apps | Where people decide | Workshop, Object Views, OSDK React |\n| Analyze | Explore and report | Contour, Quiver, Object Explorer |\n| Pro-code | Build with code | Code Repositories, Ontology SDK, Developer Console |\n| Govern | Secure and audit | Markings, Object permissioning, Checkpoints |\n| Ship | Release and operate | Global Branching, Foundry DevOps, Monitoring views |\n\nRead the table top to bottom and you have the order of a typical build. Read it against the decision loop and you see which layers serve which step: Connect and Transform feed data; the Ontology holds the objects; Logic, Models and AI inform and execute decisions; Apps and Analyze are where people see and act; Govern and Ship make it safe to run.\n\n**Three rules for navigating the stack:**\n\n1. **Choose the lowest-code tool that meets the functional requirement.** Workshop before OSDK React, Pipeline Builder before hand-written transforms, action rules before function-backed actions. Move to code when you hit a real limit, not a hypothetical one. The use case lifecycle's Workshop-versus-Slate example is the canonical argument.\n2. **Every layer talks to the next through a stable contract.** Datasets are the contract between Transform and Ontology; object types and action types are the contract between the Ontology and everything above it. The platform overview notes that modeling data in the Ontology automatically creates an API gateway and the Ontology SDK (OSDK), an \"operational bus\" for the enterprise. Keep those contracts clean and you can change what sits on either side.\n3. **Govern and Ship are not the last step.** Projects, permissions and branching shape how you build from day one, and retrofitting them is painful.\n\nThe rest of this playbook follows the stack: chapter 2 covers Connect and Transform, chapter 3 the Ontology, chapter 4 Logic, then applications, AI, production readiness and a complete capstone build.",
+        "zh": "Palantir 有几十个应用，新手常常试图按字母顺序去学。构建者则按层来学，按照用例需要它们的先后顺序来学。下方截图来自平台概览，展示了全貌：最底层是 Apollo 的软件交付层；中间是安全与治理层、数据服务、AI 服务、工作流服务以及 Ontology 层，也就是 Foundry 和 AIP；最上层是预置和定制的 AI 产品。在中间这一带里，本教程把各个应用归入一个构建栈：\n\n| 层 | 职责 | 主要应用 |\n|---|---|---|\n| 平台基础 | 一切资源存放之处 | Projects 与资源、Solution Designer |\n| 接入 | 把源数据接进来 | Data Connection、HyperAuto |\n| 加工 | 清洗、关联与校验 | Pipeline Builder、Transforms、Data Lineage、Data Health |\n| 本体 | 为名词建模 | Ontology Manager |\n| 逻辑 | 动词与规则 | 动作类型、函数、Foundry Rules、Automate |\n| 模型 | 训练与部署机器学习模型 | Model Studio、Modeling Objectives |\n| AI | 大语言模型与智能体 | AIP Logic、Agent Studio、AIP Evals |\n| 应用 | 人们做决策的地方 | Workshop、Object Views、OSDK React |\n| 分析 | 探索与报告 | Contour、Quiver、Object Explorer |\n| 专业代码 | 用代码构建 | Code Repositories、Ontology SDK、Developer Console |\n| 治理 | 安全与审计 | Markings、对象权限（Object permissioning）、Checkpoints |\n| 发布与运维 | 发布与运行 | Global Branching、Foundry DevOps、监控视图 |\n\n从上往下读这张表，就是一次典型构建的顺序。对照决策闭环来读，就能看出哪一层服务于哪一步：接入和加工提供数据；Ontology 承载对象；逻辑、模型和 AI 为决策提供依据并执行决策；应用和分析是人们查看和行动的地方；治理和发布让整个系统可以安全运行。\n\n**在构建栈中导航的三条规则：**\n\n1. **选择能满足功能需求的、代码量最少的工具。**先 Workshop 后 OSDK React，先 Pipeline Builder 后手写转换，先动作规则后函数驱动的动作。只有碰到真实的限制，而不是假想的限制时，才转向代码。用例生命周期中“Workshop 对比 Slate”的例子就是最经典的论据。\n2. **每一层都通过稳定的契约与下一层对话。**数据集是加工层与 Ontology 之间的契约；对象类型和动作类型是 Ontology 与其上所有东西之间的契约。平台概览指出，在 Ontology 中建模数据会自动生成一个 API 网关和 Ontology SDK（OSDK），成为企业的“运营总线”。守住这些契约的整洁，你就可以自由更换契约两侧的东西。\n3. **治理和发布不是最后一步。**Projects、权限和分支从第一天起就决定着你的构建方式，事后再补会非常痛苦。\n\n本手册接下来的章节就沿着这个构建栈展开：第 2 章讲接入与加工，第 3 章讲 Ontology，第 4 章讲逻辑，随后是应用、AI、生产就绪，以及一个完整的综合实战构建。"
+      }
+    },
+    {
+      "id": "s-compounding",
+      "heading": {
+        "en": "Habits that compound: names, reuse and the AI reader",
+        "zh": "会产生复利的习惯：命名、复用与 AI 读者"
+      },
+      "body": {
+        "en": "The first loop is the hardest. The second should be cheaper, and the tenth almost free. Whether that happens depends on a few habits that feel like overhead in week one.\n\n**Name things the way the business talks.** Palantir's Ontology structural guidance calls consistent, descriptive naming one of the most impactful investments in Ontology quality, because names are far harder to correct once the Ontology is in use. Object types are singular, concrete nouns a domain expert recognizes: WorkOrder, not Record or wo_hdr. Properties are self-evident: lastInspectionDate, not dtLastInspMod. Ambiguous words get qualified: riskScore, not score.\n\n**Write for two readers: humans and AI.** The same guidance says clear names make the Ontology easier for both humans and AI agents to navigate. An LLM deciding which tool to call reads your action names and descriptions; an agent searching objects reads your property names. A vague name is not just ugly, it is a source of wrong answers. Give every object type, important property and action type a description.\n\n**Store each fact once.** Copying a value onto several objects turns every future change into a hunt for copies. The guidance's rule is to store each fact where it semantically belongs and use derived properties for convenience. Chapter 3 goes deep on this.\n\n**Build for the next use case, but only a little.** The guidance invokes \"do not repeat yourself\" and \"open for extension, closed for modification\", with interfaces as the main tool. In practice: when a second use case needs the same noun, extend the existing object type instead of creating a near-duplicate; when several object types share a shape, consider an interface. Do not design a grand enterprise model up front. Let reuse earn its abstractions.\n\n**Keep humans in the loop by design.** The platform overview describes the pattern used in most AI workflows: rather than making changes directly, agents create proposals that people review, and the granular permissions on actions act as a control plane that sandboxes what agents can do. If your verbs are well-defined action types, adding AI later means giving an agent access to the right verbs. If changes happen through ad-hoc table edits, there is nothing safe to hand it.\n\n**Leave a trail.** Lineage, action logs and branches give you history almost for free if you use them. Projects as permission boundaries, branches for change, descriptions for intent: a newcomer, human or AI, should be able to understand why the system is the way it is.\n\n**Practice advice:** before your first release, run a short vocabulary review with two or three end users. Show them the object, property and action names and ask them to explain each one back to you. Every hesitation is a rename you should make now, while it is still cheap.",
+        "zh": "第一圈闭环最难。第二圈应该更便宜，第十圈几乎不花成本。能否做到这一点，取决于几个在第一周看起来像额外负担的习惯。\n\n**用业务的语言给事物命名。**Palantir 的 Ontology 结构指南把一致、描述清晰的命名称为对 Ontology 质量影响最大的投入之一，因为 Ontology 一旦投入使用，名字就很难再改。对象类型使用领域专家认得出的单数具体名词：WorkOrder，而不是 Record 或 wo_hdr。属性名要一目了然：lastInspectionDate，而不是 dtLastInspMod。含义模糊的词要加限定：riskScore，而不是 score。\n\n**为两类读者而写：人和 AI。**同一份指南指出，清晰的名字让人和 AI 智能体都更容易在 Ontology 中导航。决定调用哪个工具的大语言模型会读你的动作名称和描述；搜索对象的智能体会读你的属性名。含糊的名字不只是难看，它还是错误答案的来源。请为每个对象类型、重要属性和动作类型写上描述。\n\n**每个事实只存一次。**把一个值复制到多个对象上，会让以后的每一次修改都变成一场“找副本”的游戏。指南的规则是：把每个事实存放在语义上所属的对象上，需要便利时使用派生属性。第 3 章会深入讨论这一点。\n\n**为下一个用例做准备，但只做一点点。**指南援引了“不要重复自己”和“对扩展开放、对修改关闭”两条原则，并把接口作为主要工具。实践中：当第二个用例需要同一个名词时，扩展已有的对象类型，而不是新建一个近似的副本；当多个对象类型具有相同的形态时，考虑使用接口。不要一开始就设计宏大的企业模型，让复用来证明抽象的价值。\n\n**从设计上让人留在回路中。**平台概览描述了大多数 AI 工作流采用的模式：智能体并不直接修改数据，而是创建提案交由人审核；动作上细粒度的权限充当“控制平面”，把智能体能做的事限制在沙箱之内。如果你的动词是定义良好的动作类型，以后引入 AI 只需要把合适的动词授权给智能体。如果修改是通过临时的表格编辑完成的，你就没有任何可以安全交给它的东西。\n\n**留下痕迹。**只要用起来，血缘、动作日志和分支几乎免费地为你保留了历史。以 Projects 作为权限边界，用分支管理变更，用描述说明意图：一个新来的人，无论是人还是 AI，都应该能理解系统为什么是现在这个样子。\n\n**实践建议：**在首次发布之前，和两三位终端用户做一次简短的“词汇评审”。把对象、属性和动作的名字给他们看，请他们逐一用自己的话解释给你听。每一次迟疑，都是一个你应该趁现在成本还低时就改掉的名字。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Every decision breaks down into data, logic and actions; a good build wires all three into a closed loop.",
+      "zh": "每个决策都可以拆解为数据、逻辑和动作；好的构建把三者连成一个闭环。"
+    },
+    {
+      "en": "The loop is data, objects, decisions, actions, write-back and learning; the missing steps are usually where value is.",
+      "zh": "闭环包括数据、对象、决策、动作、回写和学习；缺失的那几步通常正是价值所在。"
+    },
+    {
+      "en": "Start from decisions and outcomes, not from a dashboard; the Ontology design acts as the use case API.",
+      "zh": "从决策和结果出发，而不是从仪表盘出发；Ontology 设计扮演着用例 API 的角色。"
+    },
+    {
+      "en": "Semantic elements (objects, properties, links) are nouns; kinetic elements (actions, functions) are verbs, and verbs create the value.",
+      "zh": "语义元素（对象、属性、链接）是名词；动能元素（动作、函数）是动词，而价值由动词创造。"
+    },
+    {
+      "en": "An operational build stores decisions, reasons and owners as Ontology edits, so outcomes can be measured later.",
+      "zh": "运营型构建把决策、理由和负责人作为 Ontology 编辑保存下来，以便日后衡量结果。"
+    },
+    {
+      "en": "A use case is time-bound, for named users and measurable; \"integrate system X\" is not a use case.",
+      "zh": "用例有时间限制、面向具体用户且可衡量；“集成系统 X”不是用例。"
+    },
+    {
+      "en": "Pick the lowest-code tool that meets the functional requirement; Workshop can cost a tenth of a custom front end.",
+      "zh": "选择能满足功能需求的、代码量最少的工具；Workshop 的成本可能只有定制前端的十分之一。"
+    },
+    {
+      "en": "Clear names and descriptions serve both humans and AI agents, and are hard to change later.",
+      "zh": "清晰的名字和描述同时服务于人和 AI 智能体，而且日后很难更改。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Trap: \"First we integrate every source, then we find use cases.\" Work backwards from one decision and connect only the data it needs.",
+      "zh": "误区：“先把所有源都集成进来，再去找用例。”应从一个决策倒推，只接入它需要的数据。"
+    },
+    {
+      "en": "Trap: \"The deliverable is the dashboard.\" A dashboard whose decisions are never recorded leaves no trace; add the action and the write-back.",
+      "zh": "误区：“交付物就是仪表盘。”决策从不被记录的仪表盘不会留下任何痕迹；要补上动作和回写。"
+    },
+    {
+      "en": "Trap: mirroring source tables one-to-one as object types. Name the things users talk about, not the tables systems store.",
+      "zh": "误区：把源表一对一照搬成对象类型。应命名用户谈论的事物，而不是系统存储的表。"
+    },
+    {
+      "en": "Trap: \"We will add permissions and branching before go-live.\" Projects, permissions and branches shape the build from day one.",
+      "zh": "误区：“上线前再加权限和分支。”Projects、权限和分支从第一天起就决定着构建方式。"
+    },
+    {
+      "en": "Trap: letting an AI agent edit data directly. Give it well-defined action types and let it create proposals people review.",
+      "zh": "误区：让 AI 智能体直接编辑数据。应给它定义良好的动作类型，让它创建由人审核的提案。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Dashboard-first vs Ontology-first",
+        "zh": "仪表盘优先 vs Ontology 优先"
+      },
+      "columns": [
+        {
+          "en": "Question",
+          "zh": "问题"
+        },
+        {
+          "en": "Dashboard-first",
+          "zh": "仪表盘优先"
+        },
+        {
+          "en": "Ontology-first",
+          "zh": "Ontology 优先"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Starting point",
+              "zh": "起点"
+            },
+            {
+              "en": "A list of charts",
+              "zh": "一份图表清单"
+            },
+            {
+              "en": "A decision, a user, an outcome",
+              "zh": "一个决策、一个用户、一个结果"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Data model",
+              "zh": "数据模型"
+            },
+            {
+              "en": "Wide reporting tables shaped by charts",
+              "zh": "按图表塑造的宽报表"
+            },
+            {
+              "en": "Object types, links and action types shaped by the business",
+              "zh": "按业务塑造的对象类型、链接类型和动作类型"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Where decisions happen",
+              "zh": "决策发生在哪里"
+            },
+            {
+              "en": "Elsewhere: email, meetings, other systems",
+              "zh": "别处：邮件、会议、其他系统"
+            },
+            {
+              "en": "In the app, through actions",
+              "zh": "在应用中，通过动作"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "What is recorded",
+              "zh": "记录了什么"
+            },
+            {
+              "en": "Numbers",
+              "zh": "数字"
+            },
+            {
+              "en": "Numbers, decisions, reasons and owners",
+              "zh": "数字、决策、理由和负责人"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Second use case",
+              "zh": "第二个用例"
+            },
+            {
+              "en": "New tables and new logic copies",
+              "zh": "新表和新的逻辑副本"
+            },
+            {
+              "en": "Reuses existing objects and actions",
+              "zh": "复用已有的对象和动作"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Adding AI later",
+              "zh": "日后引入 AI"
+            },
+            {
+              "en": "Nothing safe to give an agent",
+              "zh": "没有可以安全交给智能体的东西"
+            },
+            {
+              "en": "Agents use governed action types",
+              "zh": "智能体使用受治理的动作类型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Which layer answers which question",
+        "zh": "哪一层回答哪个问题"
+      },
+      "columns": [
+        {
+          "en": "Layer",
+          "zh": "层"
+        },
+        {
+          "en": "Question it answers",
+          "zh": "它回答的问题"
+        },
+        {
+          "en": "Playbook chapter",
+          "zh": "手册章节"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Connect and Transform",
+              "zh": "接入与加工"
+            },
+            {
+              "en": "Can we trust the facts, and are they fresh enough for the decision?",
+              "zh": "事实可信吗？对这个决策而言足够新鲜吗？"
+            },
+            {
+              "en": "Chapter 2",
+              "zh": "第 2 章"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Ontology",
+              "zh": "本体"
+            },
+            {
+              "en": "What are the things we act on, and how are they related?",
+              "zh": "我们要对哪些事物采取行动？它们之间有什么关系？"
+            },
+            {
+              "en": "Chapter 3",
+              "zh": "第 3 章"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Logic",
+              "zh": "逻辑"
+            },
+            {
+              "en": "What can people do, under which rules, with what side effects?",
+              "zh": "人们能做什么？遵循什么规则？有什么副作用？"
+            },
+            {
+              "en": "Chapter 4",
+              "zh": "第 4 章"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Apps and Analyze",
+              "zh": "应用与分析"
+            },
+            {
+              "en": "Where does the user see the situation and act on it?",
+              "zh": "用户在哪里看清局势并采取行动？"
+            },
+            {
+              "en": "Chapter 5",
+              "zh": "第 5 章"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Models and AI",
+              "zh": "模型与 AI"
+            },
+            {
+              "en": "Where does judgment or language help, and how do we keep it safe?",
+              "zh": "哪里需要判断力或语言能力？如何保证安全？"
+            },
+            {
+              "en": "Chapter 6",
+              "zh": "第 6 章"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Govern and Ship",
+              "zh": "治理与发布"
+            },
+            {
+              "en": "Who may see and change what, and how do changes reach production?",
+              "zh": "谁能看到、修改什么？变更如何进入生产？"
+            },
+            {
+              "en": "Chapter 7",
+              "zh": "第 7 章"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "The decision loop a Palantir builder wires up",
+      "zh": "Palantir 构建者要搭建的决策闭环"
+    },
+    "caption": {
+      "en": "Data becomes objects, logic informs a decision in an app, an action writes it back, and the outcome feeds the next loop.",
+      "zh": "数据变成对象，逻辑在应用中为决策提供依据，动作把决策回写，结果再喂给下一轮闭环。"
+    },
+    "nodes": [
+      {
+        "id": "src",
+        "label": {
+          "en": "Source systems",
+          "zh": "源系统"
+        },
+        "x": 140,
+        "y": 140,
+        "kind": "external",
+        "app": "data-connection",
+        "note": {
+          "en": "ERP, maintenance, sensors.",
+          "zh": "ERP、维修系统、传感器。"
+        }
+      },
+      {
+        "id": "ds",
+        "label": {
+          "en": "Trustworthy datasets",
+          "zh": "可信数据集"
+        },
+        "x": 380,
+        "y": 140,
+        "kind": "data",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Cleaned, checked, with lineage.",
+          "zh": "经过清洗和校验，带有血缘。"
+        }
+      },
+      {
+        "id": "obj",
+        "label": {
+          "en": "Objects and links (nouns)",
+          "zh": "对象与链接（名词）"
+        },
+        "x": 620,
+        "y": 140,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "logic",
+        "label": {
+          "en": "Logic: functions, rules, AI",
+          "zh": "逻辑：函数、规则、AI"
+        },
+        "x": 860,
+        "y": 140,
+        "kind": "ai",
+        "app": "functions",
+        "note": {
+          "en": "Scores, recommendations, proposals.",
+          "zh": "评分、建议、提案。"
+        }
+      },
+      {
+        "id": "app",
+        "label": {
+          "en": "Decision in an app",
+          "zh": "在应用中做决策"
+        },
+        "x": 860,
+        "y": 420,
+        "kind": "user",
+        "app": "workshop"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Action (verb, governed)",
+          "zh": "动作（受治理的动词）"
+        },
+        "x": 620,
+        "y": 420,
+        "kind": "decision",
+        "app": "action-types",
+        "note": {
+          "en": "One transaction with rules and criteria.",
+          "zh": "一个带规则和提交条件的事务。"
+        }
+      },
+      {
+        "id": "wb",
+        "label": {
+          "en": "Write-back and side effects",
+          "zh": "回写与副作用"
+        },
+        "x": 380,
+        "y": 420,
+        "kind": "external",
+        "note": {
+          "en": "Webhooks to systems of record.",
+          "zh": "通过 Webhook 同步到记录系统。"
+        }
+      },
+      {
+        "id": "learn",
+        "label": {
+          "en": "Outcomes measured",
+          "zh": "衡量结果"
+        },
+        "x": 140,
+        "y": 420,
+        "kind": "data",
+        "app": "contour"
+      }
+    ],
+    "edges": [
+      {
+        "from": "src",
+        "to": "ds",
+        "label": {
+          "en": "sync, clean",
+          "zh": "同步、清洗"
+        }
+      },
+      {
+        "from": "ds",
+        "to": "obj",
+        "label": {
+          "en": "back",
+          "zh": "支撑"
+        }
+      },
+      {
+        "from": "obj",
+        "to": "logic",
+        "label": {
+          "en": "context",
+          "zh": "上下文"
+        }
+      },
+      {
+        "from": "logic",
+        "to": "app",
+        "label": {
+          "en": "recommend",
+          "zh": "建议"
+        }
+      },
+      {
+        "from": "app",
+        "to": "act",
+        "label": {
+          "en": "submit",
+          "zh": "提交"
+        }
+      },
+      {
+        "from": "act",
+        "to": "wb",
+        "label": {
+          "en": "commit",
+          "zh": "提交事务"
+        }
+      },
+      {
+        "from": "act",
+        "to": "obj",
+        "label": {
+          "en": "edits",
+          "zh": "编辑"
+        },
+        "dashed": true
+      },
+      {
+        "from": "wb",
+        "to": "learn",
+        "label": {
+          "en": "observe",
+          "zh": "观察"
+        }
+      },
+      {
+        "from": "learn",
+        "to": "ds",
+        "label": {
+          "en": "next loop",
+          "zh": "下一轮闭环"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [
+      {
+        "label": {
+          "en": "Data and context",
+          "zh": "数据与上下文"
+        },
+        "x": 40,
+        "y": 60,
+        "w": 920,
+        "h": 170,
+        "tone": "blue"
+      },
+      {
+        "label": {
+          "en": "Decision and kinetics",
+          "zh": "决策与动能"
+        },
+        "x": 40,
+        "y": 340,
+        "w": 920,
+        "h": 170,
+        "tone": "brand"
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "src",
+          "ds"
+        ],
+        "text": {
+          "en": "Sync only the sources the decision needs, and clean them into datasets you can trust.",
+          "zh": "只同步决策所需的源，并把它们清洗成可信的数据集。"
+        }
+      },
+      {
+        "nodes": [
+          "obj"
+        ],
+        "text": {
+          "en": "Datasets back object types and links: the nouns users point at.",
+          "zh": "数据集支撑对象类型和链接：用户会指着说的名词。"
+        }
+      },
+      {
+        "nodes": [
+          "logic",
+          "app"
+        ],
+        "text": {
+          "en": "Logic and AI turn context into a recommendation inside the app where the user decides.",
+          "zh": "逻辑和 AI 把上下文变成建议，呈现在用户做决策的应用里。"
+        }
+      },
+      {
+        "nodes": [
+          "act",
+          "wb"
+        ],
+        "text": {
+          "en": "The decision is applied as a governed action, written back and pushed to systems of record.",
+          "zh": "决策通过受治理的动作落地，完成回写，并推送到记录系统。"
+        }
+      },
+      {
+        "nodes": [
+          "learn"
+        ],
+        "text": {
+          "en": "Outcomes in later data are joined to decisions, and the next loop starts smarter.",
+          "zh": "后续数据中的结果与决策关联起来，下一轮闭环从更聪明的起点开始。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "One decision, one user, one week",
+        "zh": "一个决策、一个用户、一周时间"
+      },
+      "caption": {
+        "en": "Practice advice: the forward-deployed rhythm for a first thin slice.",
+        "zh": "实践建议：首个薄切片的前线部署节奏。"
+      },
+      "nodes": [
+        {
+          "id": "m1",
+          "label": {
+            "en": "Name one decision",
+            "zh": "确定一个决策"
+          },
+          "x": 140,
+          "y": 140,
+          "kind": "decision",
+          "note": {
+            "en": "Recurring and consequential.",
+            "zh": "反复出现且后果重大。"
+          }
+        },
+        {
+          "id": "m2",
+          "label": {
+            "en": "Shadow one real user",
+            "zh": "跟随一位真实用户"
+          },
+          "x": 380,
+          "y": 140,
+          "kind": "user"
+        },
+        {
+          "id": "m3",
+          "label": {
+            "en": "Sketch nouns and verbs",
+            "zh": "勾画名词和动词"
+          },
+          "x": 620,
+          "y": 140,
+          "kind": "app",
+          "app": "solution-designer"
+        },
+        {
+          "id": "m4",
+          "label": {
+            "en": "Connect only needed data",
+            "zh": "只接入需要的数据"
+          },
+          "x": 860,
+          "y": 140,
+          "kind": "app",
+          "app": "data-connection"
+        },
+        {
+          "id": "m5",
+          "label": {
+            "en": "Model objects + one action",
+            "zh": "建模对象与一个动作"
+          },
+          "x": 860,
+          "y": 420,
+          "kind": "app",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "m6",
+          "label": {
+            "en": "Thin Workshop screen",
+            "zh": "简洁的 Workshop 界面"
+          },
+          "x": 620,
+          "y": 420,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "m7",
+          "label": {
+            "en": "User makes a real decision",
+            "zh": "用户做出真实决策"
+          },
+          "x": 380,
+          "y": 420,
+          "kind": "user"
+        },
+        {
+          "id": "m8",
+          "label": {
+            "en": "Measure, then widen",
+            "zh": "衡量，再扩展"
+          },
+          "x": 140,
+          "y": 420,
+          "kind": "data"
+        }
+      ],
+      "edges": [
+        {
+          "from": "m1",
+          "to": "m2"
+        },
+        {
+          "from": "m2",
+          "to": "m3"
+        },
+        {
+          "from": "m3",
+          "to": "m4"
+        },
+        {
+          "from": "m4",
+          "to": "m5"
+        },
+        {
+          "from": "m5",
+          "to": "m6"
+        },
+        {
+          "from": "m6",
+          "to": "m7"
+        },
+        {
+          "from": "m7",
+          "to": "m8"
+        },
+        {
+          "from": "m8",
+          "to": "m1",
+          "label": {
+            "en": "next decision",
+            "zh": "下一个决策"
+          },
+          "dashed": true
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "m1",
+            "m2"
+          ],
+          "text": {
+            "en": "Write the use case card and watch the person who makes the decision today.",
+            "zh": "写下用例卡片，并观察今天负责做这个决策的人。"
+          }
+        },
+        {
+          "nodes": [
+            "m3"
+          ],
+          "text": {
+            "en": "Turn her day into sentences: nouns become object types, verbs become action types.",
+            "zh": "把她的一天写成句子：名词变成对象类型，动词变成动作类型。"
+          }
+        },
+        {
+          "nodes": [
+            "m4",
+            "m5"
+          ],
+          "text": {
+            "en": "Bring in only the data the decision needs and model a few objects and one action.",
+            "zh": "只接入决策需要的数据，建模几个对象和一个动作。"
+          }
+        },
+        {
+          "nodes": [
+            "m6",
+            "m7"
+          ],
+          "text": {
+            "en": "Put a thin screen in front of the real user and let her decide with it.",
+            "zh": "把一个简洁的界面交给真实用户，让她用它做决策。"
+          }
+        },
+        {
+          "nodes": [
+            "m8"
+          ],
+          "text": {
+            "en": "Measure decisions recorded and outcomes, then widen along one axis.",
+            "zh": "衡量已记录的决策和结果，然后沿一个方向扩展。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "The build stack in build order",
+        "zh": "按构建顺序排列的构建栈"
+      },
+      "caption": {
+        "en": "Twelve layers, each with a representative app; read left to right, top to bottom.",
+        "zh": "十二个层，每层配一个代表性应用；从左到右、从上到下阅读。"
+      },
+      "nodes": [
+        {
+          "id": "f",
+          "label": {
+            "en": "Foundation: Projects",
+            "zh": "平台基础：Projects"
+          },
+          "x": 140,
+          "y": 120,
+          "kind": "app",
+          "app": "projects-resources"
+        },
+        {
+          "id": "c",
+          "label": {
+            "en": "Connect: Data Connection",
+            "zh": "接入：Data Connection"
+          },
+          "x": 380,
+          "y": 120,
+          "kind": "app",
+          "app": "data-connection"
+        },
+        {
+          "id": "t",
+          "label": {
+            "en": "Transform: Pipeline Builder",
+            "zh": "加工：Pipeline Builder"
+          },
+          "x": 620,
+          "y": 120,
+          "kind": "app",
+          "app": "pipeline-builder"
+        },
+        {
+          "id": "o",
+          "label": {
+            "en": "Ontology: Ontology Manager",
+            "zh": "本体：Ontology Manager"
+          },
+          "x": 860,
+          "y": 120,
+          "kind": "app",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "l",
+          "label": {
+            "en": "Logic: Action types",
+            "zh": "逻辑：动作类型"
+          },
+          "x": 860,
+          "y": 300,
+          "kind": "app",
+          "app": "action-types"
+        },
+        {
+          "id": "m",
+          "label": {
+            "en": "Models: Model Studio",
+            "zh": "模型：Model Studio"
+          },
+          "x": 620,
+          "y": 300,
+          "kind": "app",
+          "app": "model-studio"
+        },
+        {
+          "id": "ai",
+          "label": {
+            "en": "AI: AIP Logic",
+            "zh": "AI：AIP Logic"
+          },
+          "x": 380,
+          "y": 300,
+          "kind": "app",
+          "app": "aip-logic"
+        },
+        {
+          "id": "ap",
+          "label": {
+            "en": "Apps: Workshop",
+            "zh": "应用：Workshop"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "an",
+          "label": {
+            "en": "Analyze: Contour",
+            "zh": "分析：Contour"
+          },
+          "x": 140,
+          "y": 480,
+          "kind": "app",
+          "app": "contour"
+        },
+        {
+          "id": "pc",
+          "label": {
+            "en": "Pro-code: Code Repositories",
+            "zh": "专业代码：Code Repositories"
+          },
+          "x": 380,
+          "y": 480,
+          "kind": "app",
+          "app": "code-repositories"
+        },
+        {
+          "id": "g",
+          "label": {
+            "en": "Govern: Markings",
+            "zh": "治理：Markings"
+          },
+          "x": 620,
+          "y": 480,
+          "kind": "app",
+          "app": "markings"
+        },
+        {
+          "id": "s",
+          "label": {
+            "en": "Ship: Global Branching",
+            "zh": "发布：Global Branching"
+          },
+          "x": 860,
+          "y": 480,
+          "kind": "app",
+          "app": "global-branching"
+        }
+      ],
+      "edges": [
+        {
+          "from": "f",
+          "to": "c"
+        },
+        {
+          "from": "c",
+          "to": "t"
+        },
+        {
+          "from": "t",
+          "to": "o"
+        },
+        {
+          "from": "o",
+          "to": "l"
+        },
+        {
+          "from": "l",
+          "to": "m"
+        },
+        {
+          "from": "m",
+          "to": "ai"
+        },
+        {
+          "from": "ai",
+          "to": "ap"
+        },
+        {
+          "from": "ap",
+          "to": "an"
+        },
+        {
+          "from": "an",
+          "to": "pc"
+        },
+        {
+          "from": "pc",
+          "to": "g"
+        },
+        {
+          "from": "g",
+          "to": "s"
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "f",
+            "c",
+            "t"
+          ],
+          "text": {
+            "en": "Set up Projects, connect sources and build trustworthy datasets (chapter 2).",
+            "zh": "建立 Projects，接入数据源，构建可信数据集（第 2 章）。"
+          }
+        },
+        {
+          "nodes": [
+            "o",
+            "l"
+          ],
+          "text": {
+            "en": "Model the nouns, then the verbs (chapters 3 and 4).",
+            "zh": "先为名词建模，再为动词建模（第 3 章和第 4 章）。"
+          }
+        },
+        {
+          "nodes": [
+            "m",
+            "ai"
+          ],
+          "text": {
+            "en": "Add models and LLM-powered logic where judgment helps (chapter 6).",
+            "zh": "在需要判断力的地方加入模型和大语言模型驱动的逻辑（第 6 章）。"
+          }
+        },
+        {
+          "nodes": [
+            "ap",
+            "an",
+            "pc"
+          ],
+          "text": {
+            "en": "Build the screens people decide in, with low-code first and code when needed (chapter 5).",
+            "zh": "构建人们做决策的界面，先低代码，必要时再写代码（第 5 章）。"
+          }
+        },
+        {
+          "nodes": [
+            "g",
+            "s"
+          ],
+          "text": {
+            "en": "Govern and ship it safely, but plan both from day one (chapter 7).",
+            "zh": "安全地治理和发布，但两者都要从第一天就规划（第 7 章）。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Harbor Line Rail: from \"we need a dashboard\" to a decision loop",
+      "zh": "Harbor Line Rail：从“我们需要一个仪表盘”到决策闭环"
+    },
+    "context": {
+      "en": "Harbor Line Rail is a fictional regional railway with 3,000 assets (switches, signals, track segments) and a maintenance backlog of 9,000 open defects. The head of maintenance asks the data team for \"a dashboard of defects by region\". A small team of two builders and one product owner has six weeks.",
+      "zh": "Harbor Line Rail 是一家虚构的区域铁路公司，拥有 3,000 项资产（道岔、信号机、轨道区段），积压着 9,000 个未处理的缺陷。维修主管向数据团队提出需求：“做一个按区域统计缺陷的仪表盘。”一支由两名构建者和一名产品负责人组成的小团队有六周时间。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Reframe the ask.** The product owner asks the three chart questions. The answers reveal the real decision: every Monday, regional planners choose which defects to repair this week, and today they do it in a spreadsheet emailed between depots.",
+        "zh": "**重新定义需求。**产品负责人针对图表问了三个问题，答案揭示了真正的决策：每周一，区域规划员决定本周修复哪些缺陷，而今天他们是在各车辆段之间通过邮件传递的电子表格里完成的。"
+      },
+      {
+        "en": "**Write the use case card.** Decision: weekly repair selection. User: Mei, the northern region planner. Measure: share of high-risk defects repaired within 14 days, and repeat failures. Data: defects, assets, crews and the work order system.",
+        "zh": "**写下用例卡片。**决策：每周的维修选择。用户：北部区域规划员 Mei。指标：14 天内修复的高风险缺陷占比，以及重复故障次数。数据：缺陷、资产、班组和工单系统。"
+      },
+      {
+        "en": "**Nouns and verbs.** Shadowing Mei for a morning yields the sentences \"Mei reviews new defects on critical assets, assigns a crew to the worst ones and defers the rest with a reason.\" Object types: Asset, Defect, Crew, Work Order. Action types: Assign Crew, Defer Defect.",
+        "zh": "**名词与动词。**跟随 Mei 工作一个上午，得到这样的句子：“Mei 查看关键资产上的新缺陷，给最严重的指派班组，其余的填写理由后延期。”对象类型：资产、缺陷、班组、工单。动作类型：指派班组、延期缺陷。"
+      },
+      {
+        "en": "**Thin slice in week one.** The team syncs only the defect, asset and crew tables, builds clean datasets in Pipeline Builder, models four object types in Ontology Manager and creates the two action types. A Workshop module shows Mei's region with an Assign button.",
+        "zh": "**第一周的薄切片。**团队只同步了缺陷、资产和班组三张表，在 Pipeline Builder 中构建干净的数据集，在 Ontology Manager 中建模四个对象类型，并创建两个动作类型。一个 Workshop 模块展示 Mei 所在区域，并带有“指派”按钮。"
+      },
+      {
+        "en": "**Watch and adjust.** On Monday Mei uses it for real. She needs the asset's last inspection date and a mandatory reason when she defers. Both are added the same day. A webhook side effect creates the work order in the maintenance system so crews see no change in their tools.",
+        "zh": "**观察与调整。**周一，Mei 真正用上了它。她需要看到资产的上次检查日期，并希望延期时必须填写理由。这两项当天就加上了。一个 Webhook 副作用会在维修系统中创建工单，因此班组使用的工具没有任何变化。"
+      },
+      {
+        "en": "**Measure, then widen.** After three weeks every repair decision in the north is recorded with an owner and reason. The team rolls out to two more regions, then adds a risk score function, and only then builds the regional chart the head of maintenance originally asked for, now on top of real decisions.",
+        "zh": "**衡量，再扩展。**三周后，北部区域的每一个维修决策都带着负责人和理由被记录下来。团队把它推广到另外两个区域，接着加入一个风险评分函数，直到这时才构建维修主管最初要的区域图表，而它现在建立在真实决策之上。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b01-c1",
+      "front": {
+        "en": "Into which three components does Palantir break every decision?",
+        "zh": "Palantir 把每个决策拆解为哪三个组成部分？"
+      },
+      "back": {
+        "en": "Data, logic and actions.",
+        "zh": "数据、逻辑和动作。"
+      }
+    },
+    {
+      "id": "b01-c2",
+      "front": {
+        "en": "Name the six steps of the decision loop.",
+        "zh": "说出决策闭环的六个步骤。"
+      },
+      "back": {
+        "en": "Data, objects, decisions, actions, write-back, learning.",
+        "zh": "数据、对象、决策、动作、回写、学习。"
+      }
+    },
+    {
+      "id": "b01-c3",
+      "front": {
+        "en": "What does the use case lifecycle say the Ontology design acts as?",
+        "zh": "用例生命周期说 Ontology 设计扮演什么角色？"
+      },
+      "back": {
+        "en": "The use case API, abstracting pipeline details from end-user interactions.",
+        "zh": "用例 API，把管道细节与终端用户交互隔离开。"
+      }
+    },
+    {
+      "id": "b01-c4",
+      "front": {
+        "en": "Semantic vs kinetic elements of the Ontology?",
+        "zh": "Ontology 的语义元素和动能元素分别是什么？"
+      },
+      "back": {
+        "en": "Semantic: object types, properties, links (nouns). Kinetic: actions, functions, dynamic security (verbs).",
+        "zh": "语义：对象类型、属性、链接（名词）。动能：动作、函数、动态安全（动词）。"
+      }
+    },
+    {
+      "id": "b01-c5",
+      "front": {
+        "en": "How does Palantir define a use case?",
+        "zh": "Palantir 如何定义用例？"
+      },
+      "back": {
+        "en": "A time-bound effort by a dedicated team to deliver new capabilities on the platform for a set of users.",
+        "zh": "由一支专职团队在限定时间内，为一组用户在平台上交付新能力的工作。"
+      }
+    },
+    {
+      "id": "b01-c6",
+      "front": {
+        "en": "Is \"integrate source system X\" a use case?",
+        "zh": "“集成源系统 X”是用例吗？"
+      },
+      "back": {
+        "en": "No. It is an implementation detail; a use case names users, a capability and a measure of success.",
+        "zh": "不是。那只是实现细节；用例要明确用户、能力和成功指标。"
+      }
+    },
+    {
+      "id": "b01-c7",
+      "front": {
+        "en": "What did the Workshop-vs-Slate example in the use case lifecycle show?",
+        "zh": "用例生命周期中“Workshop 对比 Slate”的例子说明了什么？"
+      },
+      "back": {
+        "en": "Meeting the functional requirement in Workshop costs about a tenth of the front-end effort and keeps the Ontology cleaner.",
+        "zh": "在 Workshop 中满足功能需求，前端投入约为十分之一，而且 Ontology 更干净。"
+      }
+    },
+    {
+      "id": "b01-c8",
+      "front": {
+        "en": "The five-blank builder's test sentence?",
+        "zh": "构建者自测的五空句子是什么？"
+      },
+      "back": {
+        "en": "When [user] sees [object] in [state], they decide to [verb], and we know it worked when [measure].",
+        "zh": "当 [用户] 看到处于 [状态] 的 [对象] 时，会决定 [动词]；当 [指标] 出现时，我们就知道它奏效了。"
+      }
+    },
+    {
+      "id": "b01-c9",
+      "front": {
+        "en": "What does the Ontology automatically create, per the platform overview, that acts as an operational bus?",
+        "zh": "根据平台概览，Ontology 会自动生成什么来充当运营总线？"
+      },
+      "back": {
+        "en": "An API gateway and the Ontology SDK (OSDK).",
+        "zh": "一个 API 网关和 Ontology SDK（OSDK）。"
+      }
+    },
+    {
+      "id": "b01-c10",
+      "front": {
+        "en": "How do AI agents usually change data in Palantir's recommended pattern?",
+        "zh": "在 Palantir 推荐的模式中，AI 智能体通常如何修改数据？"
+      },
+      "back": {
+        "en": "They create proposals that people review; action permissions act as a control plane.",
+        "zh": "它们创建由人审核的提案；动作权限充当控制平面。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "The head of maintenance asks for \"a dashboard of defects by region\". What is the Ontology-first builder's first move?",
+        "zh": "维修主管要一个“按区域统计缺陷的仪表盘”。Ontology 优先的构建者第一步该做什么？"
+      },
+      "options": [
+        {
+          "en": "Sync every maintenance table with Data Connection so nothing is missing",
+          "zh": "用 Data Connection 同步所有维修相关的表，以免遗漏"
+        },
+        {
+          "en": "Ask which decisions the dashboard should change, who makes them and where they are recorded today",
+          "zh": "询问这个仪表盘要改变哪些决策、由谁做出、今天记录在哪里"
+        },
+        {
+          "en": "Build the charts in Contour and share them with the team",
+          "zh": "在 Contour 中做好图表并分享给团队"
+        },
+        {
+          "en": "Create a Workshop module that shows every available object type",
+          "zh": "创建一个展示所有可用对象类型的 Workshop 模块"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "The getting-started guide says to understand the decisions and outcomes before building a dashboard; the answers reveal action types, users and write-back needs.",
+        "zh": "入门指南要求在构建仪表盘之前先弄清决策和结果；这些答案会揭示动作类型、用户和回写需求。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which of these is a kinetic element of the Ontology?",
+        "zh": "下列哪一项属于 Ontology 的动能元素？"
+      },
+      "options": [
+        {
+          "en": "Link type",
+          "zh": "链接类型"
+        },
+        {
+          "en": "Property",
+          "zh": "属性"
+        },
+        {
+          "en": "Object set",
+          "zh": "对象集"
+        },
+        {
+          "en": "Action type",
+          "zh": "动作类型"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Kinetic elements change the world: action types, functions and dynamic security. Link types and properties are semantic.",
+        "zh": "动能元素改变世界：动作类型、函数和动态安全。链接类型和属性属于语义元素。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which is a well-framed use case according to Palantir's use case lifecycle?",
+        "zh": "根据 Palantir 的用例生命周期，哪一个是框架良好的用例？"
+      },
+      "options": [
+        {
+          "en": "Help regional planners choose which defects to repair each week, measured by repeat failures",
+          "zh": "帮助区域规划员决定每周修复哪些缺陷，以重复故障次数衡量"
+        },
+        {
+          "en": "Integrate the ERP system into Foundry",
+          "zh": "把 ERP 系统集成到 Foundry"
+        },
+        {
+          "en": "Apply gradient boosting to the sensor data",
+          "zh": "对传感器数据应用梯度提升算法"
+        },
+        {
+          "en": "Move all existing reports into Quiver",
+          "zh": "把现有的所有报表迁移到 Quiver"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "A use case names users, a capability and a measure of success; integrating a system or applying an ML technique are implementation details.",
+        "zh": "用例要明确用户、能力和成功指标；集成系统或应用机器学习技术只是实现细节。"
+      }
+    },
+    {
+      "q": {
+        "en": "A requirement asks for a pixel-exact chart and form that would need heavy custom work in Slate, but Workshop can meet the same functional need. What does the use case lifecycle suggest?",
+        "zh": "某个需求要求一个像素级精确的图表和表单，需要在 Slate 中大量定制开发，而 Workshop 可以满足相同的功能需求。用例生命周期建议怎么做？"
+      },
+      "options": [
+        {
+          "en": "Build it in Slate so it matches the request exactly",
+          "zh": "在 Slate 中构建，以精确匹配需求"
+        },
+        {
+          "en": "Export the data to an external BI tool instead",
+          "zh": "改为把数据导出到外部 BI 工具"
+        },
+        {
+          "en": "Meet the functional requirement in Workshop, at about a tenth of the front-end investment",
+          "zh": "在 Workshop 中满足功能需求，前端投入约为十分之一"
+        },
+        {
+          "en": "Postpone the use case until a custom widget library exists",
+          "zh": "推迟该用例，直到有了自定义组件库"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "The lifecycle guide shows that meeting the functional requirement in Workshop costs about a tenth of the front-end effort and keeps the Ontology cleaner.",
+        "zh": "生命周期指南表明，在 Workshop 中满足功能需求，前端投入约为十分之一，并且 Ontology 结构更干净。"
+      }
+    },
+    {
+      "q": {
+        "en": "Why should an AI agent change data through action types rather than direct edits?",
+        "zh": "为什么 AI 智能体应该通过动作类型而不是直接编辑来修改数据？"
+      },
+      "options": [
+        {
+          "en": "Action types run faster than functions",
+          "zh": "动作类型比函数运行得更快"
+        },
+        {
+          "en": "Action permissions act as a control plane, and agents usually create proposals people review",
+          "zh": "动作权限充当控制平面，而且智能体通常创建由人审核的提案"
+        },
+        {
+          "en": "LLMs cannot read objects, only actions",
+          "zh": "大语言模型无法读取对象，只能读取动作"
+        },
+        {
+          "en": "Actions skip submission criteria when an agent submits them",
+          "zh": "智能体提交动作时会跳过提交条件"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "The platform overview describes action permissions as a control plane that sandboxes agents, and agents typically create proposals for human review.",
+        "zh": "平台概览把动作权限描述为把智能体限制在沙箱内的控制平面，智能体通常创建提案供人审核。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Decision loop",
+        "zh": "决策闭环"
+      },
+      "def": {
+        "en": "Data, objects, decisions, actions, write-back and learning, repeated",
+        "zh": "数据、对象、决策、动作、回写与学习的循环往复"
+      }
+    },
+    {
+      "term": {
+        "en": "Semantic elements",
+        "zh": "语义元素"
+      },
+      "def": {
+        "en": "Object types, properties and links: the nouns",
+        "zh": "对象类型、属性和链接：名词"
+      }
+    },
+    {
+      "term": {
+        "en": "Kinetic elements",
+        "zh": "动能元素"
+      },
+      "def": {
+        "en": "Actions, functions and dynamic security: the verbs",
+        "zh": "动作、函数和动态安全：动词"
+      }
+    },
+    {
+      "term": {
+        "en": "Use case",
+        "zh": "用例"
+      },
+      "def": {
+        "en": "Time-bound effort delivering a capability to named users",
+        "zh": "有时间限制、为具体用户交付能力的工作"
+      }
+    },
+    {
+      "term": {
+        "en": "Write-back",
+        "zh": "回写"
+      },
+      "def": {
+        "en": "Decisions stored as edits and pushed to systems of record",
+        "zh": "决策作为编辑被保存，并推送到记录系统"
+      }
+    },
+    {
+      "term": {
+        "en": "Use case API",
+        "zh": "用例 API"
+      },
+      "def": {
+        "en": "The Ontology design, hiding pipeline details from apps",
+        "zh": "Ontology 设计，向应用隐藏管道细节"
+      }
+    },
+    {
+      "term": {
+        "en": "Forward deployed engineer",
+        "zh": "前线部署工程师"
+      },
+      "def": {
+        "en": "Builds on site with users in short, real iterations",
+        "zh": "在现场与用户一起以短周期真实迭代进行构建"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Today is the first chapter of the builder's playbook. I already know what the Ontology is. What is left to learn?",
+      "zh": "今天是构建者手册的第一章。我已经知道 Ontology 是什么了，还有什么要学的？"
+    },
+    {
+      "speaker": "B",
+      "en": "How to think while you build. Knowing the parts is like knowing the pieces in chess. This is about how to play.",
+      "zh": "构建时该怎么思考。认识各个部件，就像认识国际象棋的棋子；这一章讲的是怎么下棋。"
+    },
+    {
+      "speaker": "A",
+      "en": "Fine. So where does a good builder start?",
+      "zh": "好。那一个好的构建者从哪里开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "With a decision. Palantir says every decision breaks down into three things: data, logic and actions.",
+      "zh": "从一个决策开始。Palantir 说每个决策都可以拆成三样东西：数据、逻辑和动作。"
+    },
+    {
+      "speaker": "A",
+      "en": "Data I get. Logic is the rules and models. What exactly is the action part?",
+      "zh": "数据我懂，逻辑是规则和模型。那动作具体指什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "How the decision shows up in the world. A crew gets assigned, a shipment gets rerouted. And then that decision is written back as data.",
+      "zh": "决策如何体现在真实世界中。一个班组被指派了，一批货被改道了。然后这个决策会作为数据被回写。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why does writing it back matter so much?",
+      "zh": "为什么回写这么重要？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because otherwise you can never learn. Next quarter you want to ask, of the defects we deferred, how many failed? If the deferral was never recorded, you cannot answer.",
+      "zh": "因为否则你永远无法学习。下个季度你想问：我们延期的那些缺陷，有多少后来出了故障？如果延期从来没被记录，你就答不上来。"
+    },
+    {
+      "speaker": "A",
+      "en": "So the loop is data, objects, decision, action, write back, learn.",
+      "zh": "所以闭环就是数据、对象、决策、动作、回写、学习。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. And most organizations already have the first two. The missing steps are where the value is.",
+      "zh": "没错。而且大多数组织已经有了前两步。缺失的那几步才是价值所在。"
+    },
+    {
+      "speaker": "A",
+      "en": "My boss always asks for dashboards first, though.",
+      "zh": "可我老板总是先要仪表盘。"
+    },
+    {
+      "speaker": "B",
+      "en": "Everyone's boss does. The docs actually use that example: instead of starting with a sales dashboard, ask what decisions it should enable.",
+      "zh": "每个人的老板都这样。文档里恰好用了这个例子：不要从销售仪表盘开始，而要问它应该支持哪些决策。"
+    },
+    {
+      "speaker": "A",
+      "en": "And what do I do with the answer?",
+      "zh": "那我拿到答案之后做什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "You model the things people act on as object types, and the things they do as action types. The dashboard becomes one view of that model.",
+      "zh": "把人们要对其采取行动的事物建模为对象类型，把他们做的事建模为动作类型。仪表盘只是这个模型的一个视图。"
+    },
+    {
+      "speaker": "A",
+      "en": "You keep saying nouns and verbs.",
+      "zh": "你一直在说名词和动词。"
+    },
+    {
+      "speaker": "B",
+      "en": "It is the best trick I know. Write the user's day as sentences. Underline the nouns, circle the verbs. Nouns become object types, verbs become actions.",
+      "zh": "这是我知道的最好用的技巧。把用户的一天写成句子，名词画横线，动词画圈。名词变成对象类型，动词变成动作。"
+    },
+    {
+      "speaker": "A",
+      "en": "What goes wrong if I only model nouns?",
+      "zh": "如果我只建模名词，会出什么问题？"
+    },
+    {
+      "speaker": "B",
+      "en": "You build a lovely catalog that changes nothing. People can look, but they cannot act, so decisions still happen in email.",
+      "zh": "你会得到一份漂亮的目录，却什么都改变不了。人们能看，却不能行动，于是决策仍然发生在邮件里。"
+    },
+    {
+      "speaker": "A",
+      "en": "Is analysis useless, then?",
+      "zh": "那分析就没用了吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Not at all. Exploring in Contour is often the first loop. The docs even say a few good dashboards can be a fine end point for a small project. But for production you want decisions captured.",
+      "zh": "完全不是。在 Contour 里探索往往就是第一圈闭环。文档甚至说，对小项目来说几个好的仪表盘就可以是不错的终点。但到了生产阶段，你需要把决策记录下来。"
+    },
+    {
+      "speaker": "A",
+      "en": "How big should the first version be?",
+      "zh": "第一个版本应该做多大？"
+    },
+    {
+      "speaker": "B",
+      "en": "Small. One decision, one user, one week. Pick a real person who makes the decision today and sit next to her.",
+      "zh": "要小。一个决策、一个用户、一周时间。挑一个今天就在做这个决策的真实的人，坐到她旁边去。"
+    },
+    {
+      "speaker": "A",
+      "en": "One week sounds aggressive.",
+      "zh": "一周听起来很激进。"
+    },
+    {
+      "speaker": "B",
+      "en": "The exact number matters less than the rhythm. Palantir runs bootcamps where customers get outcomes in hours. Build, show, watch, adjust.",
+      "zh": "具体数字没有节奏重要。Palantir 办的训练营里，客户几个小时就能拿到成果。构建、展示、观察、调整。"
+    },
+    {
+      "speaker": "A",
+      "en": "And what about \"integrate our ERP\"? That is what our project plan says.",
+      "zh": "那“集成我们的 ERP”呢？我们的项目计划上就是这么写的。"
+    },
+    {
+      "speaker": "B",
+      "en": "The use case docs say explicitly that integrating a source system is not a use case. It is an implementation detail. Ask whose work life improves and how you will measure it.",
+      "zh": "用例文档明确说，集成源系统不是用例，而是实现细节。要问谁的工作会变得更好，以及你怎么衡量。"
+    },
+    {
+      "speaker": "A",
+      "en": "There are so many apps. How do I keep them straight?",
+      "zh": "应用这么多，我怎么理清楚？"
+    },
+    {
+      "speaker": "B",
+      "en": "By layer, in build order. Connect, transform, ontology, logic, models, AI, apps, analyze, pro code, govern, ship.",
+      "zh": "按层、按构建顺序来理。接入、加工、本体、逻辑、模型、AI、应用、分析、专业代码、治理、发布。"
+    },
+    {
+      "speaker": "A",
+      "en": "And how do I pick between two apps in the same layer?",
+      "zh": "那同一层里有两个应用，我怎么选？"
+    },
+    {
+      "speaker": "B",
+      "en": "Pick the lowest code tool that meets the functional requirement. The docs have an example where Workshop did the job for about a tenth of the cost of a custom Slate front end.",
+      "zh": "选能满足功能需求、代码量最少的那个。文档里有个例子，Workshop 完成同样的工作，成本大约只有定制 Slate 前端的十分之一。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last question. Where does AI fit into all this?",
+      "zh": "最后一个问题。AI 在这一切中处于什么位置？"
+    },
+    {
+      "speaker": "B",
+      "en": "On top of the verbs. Agents usually create proposals that people review, and the permissions on actions act as a control plane. Good action types today make safe AI possible tomorrow.",
+      "zh": "建立在动词之上。智能体通常创建由人审核的提案，而动作上的权限充当控制平面。今天把动作类型做好，明天才能安全地用上 AI。"
+    },
+    {
+      "speaker": "A",
+      "en": "So names matter too, because the AI reads them.",
+      "zh": "所以名字也很重要，因为 AI 会读它们。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Name things the way the business talks, write descriptions, and you serve both readers: people and agents.",
+      "zh": "正是如此。用业务的语言命名，写好描述，你就同时服务了两类读者：人和智能体。"
+    }
+  ],
+  "apps": [
+    "foundry",
+    "ontology",
+    "data-connection",
+    "pipeline-builder",
+    "ontology-manager",
+    "action-types",
+    "functions",
+    "workshop",
+    "contour",
+    "code-repositories",
+    "object-views",
+    "slate",
+    "solution-designer",
+    "aip-logic",
+    "ontology-sdk",
+    "global-branching",
+    "markings",
+    "model-studio",
+    "projects-resources"
+  ],
+  "sources": [
+    {
+      "title": "Platform overview",
+      "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/"
+    },
+    {
+      "title": "Delivering a use case",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/delivering-a-use-case/"
+    },
+    {
+      "title": "Introductory concepts",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/introductory-concepts/"
+    },
+    {
+      "title": "Use case lifecycle",
+      "url": "https://www.palantir.com/docs/foundry/use-case-life-cycle/overview/"
+    },
+    {
+      "title": "Ontology building overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology/overview/"
+    },
+    {
+      "title": "Ontology core concepts",
+      "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/"
+    },
+    {
+      "title": "Ontology design: Structural guidance",
+      "url": "https://www.palantir.com/docs/foundry/ontology/ontology-structural-guidance/"
+    },
+    {
+      "title": "Action types",
+      "url": "https://www.palantir.com/docs/foundry/action-types/overview/"
+    },
+    {
+      "title": "Projects and resources",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/projects-and-resources/"
+    }
+  ]
+}

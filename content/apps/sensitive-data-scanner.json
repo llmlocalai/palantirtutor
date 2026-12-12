@@ -5,10 +5,13 @@
   "category": "security",
   "status": "ga",
   "level": 3,
-  "audience": ["admin", "data-engineer"],
+  "audience": [
+    "admin",
+    "data-engineer"
+  ],
   "tagline": {
-    "en": "A governance tool that scans datasets, once or on a schedule, for patterns of sensitive data you define, and takes an automated action when it finds them.",
-    "zh": "一款治理工具：按你定义的敏感数据模式对数据集进行一次性或定期扫描，发现后自动执行相应操作。"
+    "en": "Scan datasets, virtual tables and media sets for personal data you describe, once or on a schedule, and automatically open an Issue, apply a Marking or obfuscate what it finds.",
+    "zh": "按你描述的规则扫描数据集、虚拟表和媒体集中的个人数据，可一次性或按计划执行，并对发现的内容自动创建 Issue、施加 Marking 或进行混淆。"
   },
   "analogy": {
     "en": "Sensitive Data Scanner is the airport baggage X-ray for your data platform. You tell it what to look for (passport numbers, card numbers, health codes), it checks every bag on the belt, once or every day, and when something matches it does what you told it to, such as pulling the bag aside. The analogy breaks a little: the scanner only finds what you described, so a new kind of sensitive item will slip through until you add a pattern for it.",
@@ -19,31 +22,79 @@
     "zh": "Sensitive Data Scanner（**SDS**，前称 **Foundry Inference**）帮助组织在 Foundry 中**发现并保护敏感数据**。治理用户指定需要识别的**敏感数据模式**，以及发现此类数据时应执行的**自动操作**。\n\n你在其中创建的主要内容有：\n- **匹配条件（match conditions）**：描述敏感数据的模式，例如身份证号或邮箱地址的格式\n- **匹配操作（match actions）**：发现匹配时应自动执行的操作\n- **扫描（scans）**：对指定数据集执行**一次性扫描**或**定期循环扫描**（文档也涵盖了对媒体集 media sets 的扫描）\n\nSDS 让治理用户能够洞察并掌控敏感数据存放在哪里，从而落实组织特定的数据保护政策。文档建议**尽早**发现敏感数据——在其扩散到各个数据工作流之前——这样团队就能及时减少其使用并施加保护。\n\nSDS 可能**默认未启用**：需要管理员在 **Control Panel >（你的 Organization）> Application access** 中，于 Security and governance 部分将其启用。最佳实践指南介绍了如何减少扫描的计算时间，以及如何根据资源权限管理用户交互。"
   },
   "how": {
-    "en": "1. **Enable SDS** for your Organization in Control Panel (Application access, Security and governance).\n2. **Agree on what is sensitive** with privacy and legal teams: for example national IDs, payment card numbers, health identifiers, personal emails.\n3. **Create match conditions** that describe each pattern.\n4. **Create match actions** that define what to do automatically when a condition matches, in line with your policy.\n5. **Create a scan**: choose the datasets (or media sets) in scope and run it **once** for a baseline or on a **schedule** to catch new data.\n6. **Review results**: see which datasets contain which kinds of sensitive data and confirm the automated actions are appropriate.\n7. **Protect and minimize**: follow up by restricting access with Markings, obfuscating columns with Cipher, removing unneeded fields in pipelines, or setting retention with Data Lifetime.\n8. **Tune for cost**: follow the best practices guide to limit scope and reduce compute time.\n\nSDS is a discovery and response tool: it tells you where sensitive data is and triggers your defined response; the protections themselves come from the platform's access controls and privacy tools.",
-    "zh": "1. 在 Control Panel 中为你的 Organization **启用 SDS**（Application access，Security and governance 部分）。\n2. 与隐私和法务团队**商定哪些属于敏感数据**：例如身份证号、银行卡号、健康标识符、个人邮箱。\n3. **创建匹配条件**，描述每一种模式。\n4. **创建匹配操作**，按照政策定义条件匹配时应自动执行的操作。\n5. **创建扫描**：选择范围内的数据集（或媒体集），先执行**一次性**扫描建立基线，或按**计划**扫描以捕获新数据。\n6. **查看结果**：看清哪些数据集包含哪类敏感数据，并确认自动操作是否恰当。\n7. **保护与最小化**：后续可用 Marking 限制访问、用 Cipher 混淆列、在管道中移除不需要的字段，或用 Data Lifetime 设置保留策略。\n8. **控制成本**：按照最佳实践指南限定扫描范围，减少计算时间。\n\nSDS 是一个发现与响应工具：它告诉你敏感数据在哪里，并触发你定义好的响应；而真正的保护措施来自平台的访问控制和隐私工具。"
+    "en": "Sensitive Data Scanner (**SDS**, formerly **Foundry Inference**) is built on three concepts.\n\n**Match conditions** describe sensitive data. Built-in conditions cover common PII such as Social Security numbers, e-mail addresses and phone numbers; custom conditions come in three types:\n- **Regular expression**: a *content regex* (checked against values), a *column name regex*, or both combined with AND / OR. An optional content threshold (0-100%) sets the share of cells that must match. With AIP enabled, **Generate Regex with AI** writes the regex from a description.\n- **Value overlap**: flags a dataset when any cell matches a value in a reference column you already know is sensitive, such as a list of employee names.\n- **Language model**: an LLM classifies content, column names, or both, from a natural-language prompt with optional examples and counter-examples. LLM usage is attributed to each scanned resource.\n\n**Match actions** respond automatically: **Create Issues** for human triage, **Apply Markings** to restrict access, or **Obfuscate Data** by encrypting or hashing with Cipher. A scan can also run with no actions at all.\n\n**Scans** combine resources, conditions and actions. Scope comes from included and excluded folders and datasets (the most specific rule wins), optional Marking filters, a transaction-type strategy (**Scan only source datasets**, recommended, or **Scan all datasets**) and a row strategy (**Scan all rows**, recommended for exhaustive results, or a random subset to save compute). A **one-time** scan runs now; a **recurring** scan runs **Daily**, **Weekly**, **Monthly** (00:00 UTC) or **Continuous**ly as new data arrives.\n\nFor inactive scans created in the last seven days you can apply additional match actions or reverse Issues and Markings, but **Obfuscate data** can never be reverted. SDS may need to be enabled by an administrator in Control Panel under Application access.",
+    "zh": "Sensitive Data Scanner（**SDS**，前身为 **Foundry Inference**）建立在三个概念之上。\n\n**匹配条件（match condition）** 描述敏感数据。内置条件覆盖常见 PII，例如社会安全号、电子邮件地址和电话号码；自定义条件分三种：\n- **正则表达式（Regular expression）**：*内容正则*（匹配值）、*列名正则*，或二者以 AND / OR 组合。可选的内容阈值（0-100%）规定必须匹配的单元格比例。启用 AIP 后，**Generate Regex with AI** 能根据描述自动写出正则。\n- **值重叠（Value overlap）**：只要某个单元格与你已知敏感的参考列（例如员工姓名清单）中的值相同，就标记该数据集。\n- **语言模型（Language model）**：由 LLM 根据自然语言提示词（可附正例和反例）判断内容、列名或两者。LLM 用量会归属到每个被扫描的资源。\n\n**匹配操作（match action）** 自动响应：**Create Issues** 交给人工分诊，**Apply Markings** 限制访问，**Obfuscate Data** 用 Cipher 加密或哈希。扫描也可以完全不带操作运行。\n\n**扫描（scan）** 把资源、条件和操作组合起来。范围由包含和排除的文件夹与数据集决定（最具体的规则优先），还可以按 Marking 过滤，并选择事务类型策略（**Scan only source datasets**，推荐；或 **Scan all datasets**）和行策略（**Scan all rows**，结果完整，推荐；或随机抽样以节省计算）。**一次性**扫描立即运行；**循环**扫描按 **Daily**、**Weekly**、**Monthly**（UTC 00:00）运行，或在新数据到达时 **Continuous** 运行。\n\n对于过去七天内创建、当前未激活的扫描，你可以追加匹配操作，或撤销已创建的 Issue 和已施加的 Marking，但 **Obfuscate data** 永远无法撤销。SDS 可能需要管理员在 Control Panel 的 Application access 中启用。"
   },
   "features": [
-    { "en": "Define patterns of sensitive data with match conditions", "zh": "通过匹配条件定义敏感数据模式" },
-    { "en": "Automated match actions when sensitive data is found", "zh": "发现敏感数据时自动执行匹配操作" },
-    { "en": "One-time or scheduled recurring scans across chosen datasets", "zh": "对选定数据集执行一次性或定期循环扫描" },
-    { "en": "Media set scanning in addition to datasets", "zh": "除数据集外，还支持扫描媒体集" },
-    { "en": "Organization-specific data protection policies, enabled per Organization in Control Panel", "zh": "落实组织特定的数据保护政策，在 Control Panel 中按 Organization 启用" },
-    { "en": "Best practices for reducing scan compute and respecting resource permissions", "zh": "提供降低扫描计算量、尊重资源权限的最佳实践" }
+    {
+      "en": "Define patterns of sensitive data with match conditions",
+      "zh": "通过匹配条件定义敏感数据模式"
+    },
+    {
+      "en": "Automated match actions when sensitive data is found",
+      "zh": "发现敏感数据时自动执行匹配操作"
+    },
+    {
+      "en": "One-time or scheduled recurring scans across chosen datasets",
+      "zh": "对选定数据集执行一次性或定期循环扫描"
+    },
+    {
+      "en": "Media set scanning in addition to datasets",
+      "zh": "除数据集外，还支持扫描媒体集"
+    },
+    {
+      "en": "Organization-specific data protection policies, enabled per Organization in Control Panel",
+      "zh": "落实组织特定的数据保护政策，在 Control Panel 中按 Organization 启用"
+    },
+    {
+      "en": "Best practices for reducing scan compute and respecting resource permissions",
+      "zh": "提供降低扫描计算量、尊重资源权限的最佳实践"
+    }
   ],
   "useWhen": {
-    "en": "Use SDS when you need to know where sensitive data lives across many datasets, when new data keeps arriving and must be checked regularly, or when policy requires a consistent automated response to sensitive findings.",
-    "zh": "当你需要了解敏感数据分布在众多数据集中的哪些位置、新数据不断涌入且必须定期检查，或者政策要求对敏感发现做出一致的自动响应时，使用 SDS。"
+    "en": "Use SDS when you need to know where personal data lives across many datasets, when new feeds keep arriving and must be checked at the border, or when policy requires the same automated response (Issue, Marking or obfuscation) every time sensitive data appears. It also scans virtual tables in reachable source systems and media sets with audio, document or image files.",
+    "zh": "当你需要知道个人数据分布在众多数据集中的哪些地方、新数据源不断到来且必须在边界处检查，或者政策要求每次出现敏感数据都做出相同的自动响应（Issue、Marking 或混淆）时，就用 SDS。它还能扫描可访问源系统中的虚拟表，以及包含音频、文档或图像文件的媒体集。"
   },
   "notWhen": {
-    "en": "SDS finds data; it is not itself the lock. To restrict who can see data, use **markings** and roles. To obfuscate values, use **cipher**. To delete data after a period, use **data-lifetime**. To ask users why they export, use **checkpoints**. For data quality rules (nulls, schema), use **data-health** checks.",
-    "zh": "SDS 负责发现数据，它本身并不是“锁”。要限制谁能看到数据，请使用 **markings** 和角色。要混淆数值，请用 **cipher**。要在一段时间后删除数据，请用 **data-lifetime**。要询问用户为何导出，请用 **checkpoints**。数据质量规则（空值、结构）请用 **data-health** 检查。"
+    "en": "SDS finds data; it is not the lock. To restrict who can see data, use **markings** and roles (SDS can apply them, but the Marking does the protecting). To obfuscate values inside a designed pipeline, use **cipher** directly. To delete data after a period, use **data-lifetime**. To ask users why they export, use **checkpoints**. For data quality rules such as nulls or schema changes, use **data-health** checks.",
+    "zh": "SDS 负责发现数据，它本身不是锁。要限制谁能看到数据，请用 **markings** 和角色（SDS 可以施加 Marking，但真正起保护作用的是 Marking）。要在设计好的管道里混淆值，请直接用 **cipher**。要在一段时间后删除数据，请用 **data-lifetime**。要询问用户为什么导出，请用 **checkpoints**。对于空值、Schema 变化等数据质量规则，请用 **data-health** 检查。"
   },
   "related": [
-    { "id": "markings", "why": { "en": "Restrict access to datasets where sensitive data is found.", "zh": "对发现敏感数据的数据集限制访问。" } },
-    { "id": "cipher", "why": { "en": "Obfuscate sensitive columns that SDS discovers.", "zh": "对 SDS 发现的敏感列进行混淆。" } },
-    { "id": "data-lifetime", "why": { "en": "Set retention on sensitive data that should not be kept indefinitely.", "zh": "为不应无限期保留的敏感数据设置保留策略。" } },
-    { "id": "control-panel", "why": { "en": "SDS is enabled per Organization in Control Panel.", "zh": "SDS 需在 Control Panel 中按 Organization 启用。" } },
-    { "id": "data-lineage", "why": { "en": "See where flagged data flows downstream.", "zh": "查看被标记的数据流向下游的哪些地方。" } }
+    {
+      "id": "markings",
+      "why": {
+        "en": "Restrict access to datasets where sensitive data is found.",
+        "zh": "对发现敏感数据的数据集限制访问。"
+      }
+    },
+    {
+      "id": "cipher",
+      "why": {
+        "en": "Obfuscate sensitive columns that SDS discovers.",
+        "zh": "对 SDS 发现的敏感列进行混淆。"
+      }
+    },
+    {
+      "id": "data-lifetime",
+      "why": {
+        "en": "Set retention on sensitive data that should not be kept indefinitely.",
+        "zh": "为不应无限期保留的敏感数据设置保留策略。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "SDS is enabled per Organization in Control Panel.",
+        "zh": "SDS 需在 Control Panel 中按 Organization 启用。"
+      }
+    },
+    {
+      "id": "data-lineage",
+      "why": {
+        "en": "See where flagged data flows downstream.",
+        "zh": "查看被标记的数据流向下游的哪些地方。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,81 +107,560 @@
     }
   },
   "example": {
-    "title": { "en": "Tidewater Logistics finds passport numbers in a free-text column", "zh": "Tidewater Logistics 在自由文本列中发现护照号" },
+    "title": {
+      "en": "Tidewater Logistics finds passport numbers in a free-text column",
+      "zh": "Tidewater Logistics 在自由文本列中发现护照号"
+    },
     "story": {
       "en": "**Tidewater Logistics** ingests shipment data from 40 customs brokers. The governance lead, Rafael, enables SDS and creates match conditions for passport numbers, national ID formats and personal email addresses, with a match action that flags matching datasets for his team. A baseline scan across 2,300 datasets surprises everyone: a 'driver notes' free-text column from one broker contains passport numbers typed in by drivers.\n\nThe team applies a restrictive Marking to the affected datasets, changes the pipeline to drop the notes column for most users, and sets a **weekly scheduled scan** so any new broker feed is checked automatically. Two months later the scan catches a second broker making the same mistake within days instead of years.",
       "zh": "**Tidewater Logistics** 从 40 家报关行接入货运数据。治理负责人 Rafael 启用了 SDS，为护照号、身份证号格式和个人邮箱地址创建了匹配条件，并设置了一个匹配操作：把匹配到的数据集标记出来交给他的团队。一次覆盖 2,300 个数据集的基线扫描让所有人大吃一惊：某家报关行的“司机备注”自由文本列中，竟然有司机手动录入的护照号。\n\n团队为受影响的数据集施加了一个限制性 Marking，修改管道使大多数用户看不到备注列，并设置了**每周定期扫描**，让任何新的报关行数据源都能被自动检查。两个月后，扫描在几天之内就发现了第二家报关行犯了同样的错误——而不是拖上几年才被发现。"
     }
   },
   "pitfalls": [
-    { "en": "Assuming SDS is on by default. Fix: an administrator may need to enable it in Control Panel Application access.", "zh": "以为 SDS 默认已启用。解决办法：可能需要管理员在 Control Panel 的 Application access 中启用。" },
-    { "en": "Running one scan and stopping. Fix: schedule recurring scans so new and changed data is checked.", "zh": "只扫描一次就不管了。解决办法：设置定期循环扫描，检查新增和变更的数据。" },
-    { "en": "Scanning everything at maximum scope and paying for it. Fix: follow the best practices guide to narrow scope and reduce compute time.", "zh": "以最大范围扫描所有内容，结果付出高昂代价。解决办法：按照最佳实践指南缩小范围、减少计算时间。" }
+    {
+      "en": "Assuming SDS is on by default. Fix: an administrator may need to enable it in Control Panel Application access.",
+      "zh": "以为 SDS 默认已启用。解决办法：可能需要管理员在 Control Panel 的 Application access 中启用。"
+    },
+    {
+      "en": "Switching on Markings or obfuscation with an untested regex. Fix: run with No Match Actions first; obfuscation cannot be reverted.",
+      "zh": "用未经测试的正则直接启用 Marking 或混淆。解决办法：先用 No Match Actions 运行；混淆无法撤销。"
+    },
+    {
+      "en": "Running one scan and stopping. Fix: a one-time scan ignores future data; set a recurring scan on source datasets.",
+      "zh": "只扫描一次就不管了。解决办法：一次性扫描不会覆盖未来的数据；请对源数据集设置循环扫描。"
+    },
+    {
+      "en": "Scanning every derived dataset and every row with an LLM condition. Fix: scan source datasets, exclude marked data, and sample rows.",
+      "zh": "用 LLM 条件扫描所有派生数据集的每一行。解决办法：只扫描源数据集，排除已加 Marking 的数据，并对行抽样。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Discover, act, protect", "zh": "发现、响应、保护" },
-    "caption": { "en": "SDS finds sensitive patterns; other tools apply the protection.", "zh": "SDS 找出敏感模式；其他工具负责施加保护。" },
+    "title": {
+      "en": "Discover, act, protect",
+      "zh": "发现、响应、保护"
+    },
+    "caption": {
+      "en": "SDS finds sensitive patterns; other tools apply the protection.",
+      "zh": "SDS 找出敏感模式；其他工具负责施加保护。"
+    },
     "nodes": [
-      { "id": "ds", "label": { "en": "Datasets and media sets", "zh": "数据集与媒体集" }, "x": 140, "y": 300, "kind": "data" },
-      { "id": "cond", "label": { "en": "Match conditions", "zh": "匹配条件" }, "x": 400, "y": 120, "kind": "decision" },
-      { "id": "sds", "label": { "en": "SDS scan (once / scheduled)", "zh": "SDS 扫描（一次 / 定期）" }, "x": 400, "y": 300, "kind": "app", "app": "sensitive-data-scanner" },
-      { "id": "act", "label": { "en": "Match action", "zh": "匹配操作" }, "x": 660, "y": 300, "kind": "app", "app": "sensitive-data-scanner" },
-      { "id": "mk", "label": { "en": "Restrict with Markings", "zh": "用 Marking 限制" }, "x": 880, "y": 160, "kind": "app", "app": "markings" },
-      { "id": "ci", "label": { "en": "Obfuscate with Cipher", "zh": "用 Cipher 混淆" }, "x": 880, "y": 300, "kind": "app", "app": "cipher" },
-      { "id": "dl", "label": { "en": "Retain with Data Lifetime", "zh": "用 Data Lifetime 设定保留" }, "x": 880, "y": 440, "kind": "app", "app": "data-lifetime" }
+      {
+        "id": "ds",
+        "label": {
+          "en": "Datasets and media sets",
+          "zh": "数据集与媒体集"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "cond",
+        "label": {
+          "en": "Match conditions",
+          "zh": "匹配条件"
+        },
+        "x": 400,
+        "y": 120,
+        "kind": "decision"
+      },
+      {
+        "id": "sds",
+        "label": {
+          "en": "SDS scan (once / scheduled)",
+          "zh": "SDS 扫描（一次 / 定期）"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "app",
+        "app": "sensitive-data-scanner"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Match action",
+          "zh": "匹配操作"
+        },
+        "x": 660,
+        "y": 300,
+        "kind": "app",
+        "app": "sensitive-data-scanner"
+      },
+      {
+        "id": "mk",
+        "label": {
+          "en": "Restrict with Markings",
+          "zh": "用 Marking 限制"
+        },
+        "x": 880,
+        "y": 160,
+        "kind": "app",
+        "app": "markings"
+      },
+      {
+        "id": "ci",
+        "label": {
+          "en": "Obfuscate with Cipher",
+          "zh": "用 Cipher 混淆"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "app",
+        "app": "cipher"
+      },
+      {
+        "id": "dl",
+        "label": {
+          "en": "Retain with Data Lifetime",
+          "zh": "用 Data Lifetime 设定保留"
+        },
+        "x": 880,
+        "y": 440,
+        "kind": "app",
+        "app": "data-lifetime"
+      }
     ],
     "edges": [
-      { "from": "ds", "to": "sds", "label": { "en": "scan", "zh": "扫描" } },
-      { "from": "cond", "to": "sds", "dashed": true },
-      { "from": "sds", "to": "act", "label": { "en": "match found", "zh": "发现匹配" } },
-      { "from": "act", "to": "mk", "dashed": true },
-      { "from": "act", "to": "ci", "dashed": true },
-      { "from": "act", "to": "dl", "dashed": true }
+      {
+        "from": "ds",
+        "to": "sds",
+        "label": {
+          "en": "scan",
+          "zh": "扫描"
+        }
+      },
+      {
+        "from": "cond",
+        "to": "sds",
+        "dashed": true
+      },
+      {
+        "from": "sds",
+        "to": "act",
+        "label": {
+          "en": "match found",
+          "zh": "发现匹配"
+        }
+      },
+      {
+        "from": "act",
+        "to": "mk",
+        "dashed": true
+      },
+      {
+        "from": "act",
+        "to": "ci",
+        "dashed": true
+      },
+      {
+        "from": "act",
+        "to": "dl",
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["cond"], "text": { "en": "Governance defines what sensitive data looks like.", "zh": "治理团队定义敏感数据的特征。" } },
-      { "nodes": ["ds", "sds"], "text": { "en": "SDS scans chosen datasets once or on a schedule.", "zh": "SDS 对选定的数据集进行一次性或定期扫描。" } },
-      { "nodes": ["act"], "text": { "en": "Matches trigger the automated action you configured.", "zh": "发现匹配时触发你配置的自动操作。" } },
-      { "nodes": ["mk", "ci", "dl"], "text": { "en": "Follow up with access controls, obfuscation or retention.", "zh": "后续通过访问控制、混淆或保留策略加以保护。" } }
+      {
+        "nodes": [
+          "cond"
+        ],
+        "text": {
+          "en": "Governance defines what sensitive data looks like.",
+          "zh": "治理团队定义敏感数据的特征。"
+        }
+      },
+      {
+        "nodes": [
+          "ds",
+          "sds"
+        ],
+        "text": {
+          "en": "SDS scans chosen datasets once or on a schedule.",
+          "zh": "SDS 对选定的数据集进行一次性或定期扫描。"
+        }
+      },
+      {
+        "nodes": [
+          "act"
+        ],
+        "text": {
+          "en": "Matches trigger the automated action you configured.",
+          "zh": "发现匹配时触发你配置的自动操作。"
+        }
+      },
+      {
+        "nodes": [
+          "mk",
+          "ci",
+          "dl"
+        ],
+        "text": {
+          "en": "Follow up with access controls, obfuscation or retention.",
+          "zh": "后续通过访问控制、混淆或保留策略加以保护。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/sensitive-data-scanner/sds_landing_page.png", "caption": { "en": "The Sensitive Data Scanner landing page, the starting point for creating scans and match conditions.", "zh": "Sensitive Data Scanner 首页，是创建扫描和匹配条件的起点。" } },
-    { "src": "foundry/sensitive-data-scanner/create-match-condition-modal-start.png", "caption": { "en": "Creating a match condition: choose a type, such as regex or language model, to define what counts as sensitive.", "zh": "创建匹配条件：选择正则或语言模型等类型，来定义何为敏感数据。" } },
-    { "src": "foundry/sensitive-data-scanner/llm-match-condition-logic.png", "caption": { "en": "A language model match condition, with separate prompts for judging column content and column names.", "zh": "语言模型匹配条件，分别为列内容和列名配置判断提示词。" } },
-    { "src": "foundry/sensitive-data-scanner/scan-schedule.png", "caption": { "en": "The scan schedule section, which lets a scan rerun automatically to catch newly arriving sensitive data.", "zh": "扫描计划设置，让扫描自动重复运行，以发现新到达的敏感数据。" } }
+    {
+      "src": "foundry/sensitive-data-scanner/sds_landing_page.png",
+      "caption": {
+        "en": "The Sensitive Data Scanner landing page: scans with progress bars, and available match conditions and actions on the right.",
+        "zh": "Sensitive Data Scanner 首页：带进度条的扫描列表，右侧是可用的匹配条件和匹配操作。"
+      }
+    },
+    {
+      "src": "foundry/sensitive-data-scanner/create-match-condition-modal-start.png",
+      "caption": {
+        "en": "Creating a match condition: choose regular expression, language model or value overlap.",
+        "zh": "创建匹配条件：选择正则表达式、语言模型或值重叠。"
+      }
+    },
+    {
+      "src": "foundry/sensitive-data-scanner/scan-strategy.png",
+      "caption": {
+        "en": "Scan strategy: Scan only source datasets (recommended) or Scan all datasets.",
+        "zh": "扫描策略：Scan only source datasets（推荐）或 Scan all datasets。"
+      }
+    },
+    {
+      "src": "foundry/sensitive-data-scanner/select-match-actions.png",
+      "caption": {
+        "en": "Selecting match actions, or No Match Actions to test new conditions safely.",
+        "zh": "选择匹配操作，或选择 No Match Actions 以安全测试新条件。"
+      }
+    },
+    {
+      "src": "foundry/sensitive-data-scanner/scan-schedule.png",
+      "caption": {
+        "en": "Scan schedule: one-time, or recurring Daily, Weekly, Monthly or Continuous.",
+        "zh": "扫描计划：一次性，或按 Daily、Weekly、Monthly、Continuous 循环。"
+      }
+    }
   ],
   "cards": [
-    { "id": "sensitive-data-scanner-c1", "front": { "en": "What was Sensitive Data Scanner formerly called?", "zh": "Sensitive Data Scanner 以前叫什么？" }, "back": { "en": "Foundry Inference.", "zh": "旧称 Foundry Inference。" } },
-    { "id": "sensitive-data-scanner-c2", "front": { "en": "Two building blocks you configure in SDS?", "zh": "在 SDS 中需要配置的两个构建块是什么？" }, "back": { "en": "Match conditions (patterns to find) and match actions (what to do automatically when found).", "zh": "匹配条件（要查找的模式）和匹配操作（发现后自动执行的操作）。" } }
+    {
+      "id": "sensitive-data-scanner-c1",
+      "front": {
+        "en": "What was Sensitive Data Scanner formerly called?",
+        "zh": "Sensitive Data Scanner 以前叫什么？"
+      },
+      "back": {
+        "en": "Foundry Inference.",
+        "zh": "旧称 Foundry Inference。"
+      }
+    },
+    {
+      "id": "sensitive-data-scanner-c2",
+      "front": {
+        "en": "Two building blocks you configure in SDS?",
+        "zh": "在 SDS 中需要配置的两个构建块是什么？"
+      },
+      "back": {
+        "en": "Match conditions (patterns to find) and match actions (what to do automatically when found).",
+        "zh": "匹配条件（要查找的模式）和匹配操作（发现后自动执行的操作）。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A governance lead must find every dataset that contains payment card numbers, including in new data arriving next month. What should she set up?", "zh": "某治理负责人必须找出所有包含银行卡号的数据集，包括下个月新进入的数据。她应该配置什么？" },
+      "q": {
+        "en": "A governance lead must find every dataset that contains payment card numbers, including in new data arriving next month. What should she set up?",
+        "zh": "某治理负责人必须找出所有包含银行卡号的数据集，包括下个月新进入的数据。她应该配置什么？"
+      },
       "options": [
-        { "en": "A scheduled Sensitive Data Scanner scan with a card-number match condition", "zh": "配置银行卡号匹配条件的 Sensitive Data Scanner 定期扫描" },
-        { "en": "A Checkpoint on every dataset open", "zh": "在每次打开数据集时设置检查点" },
-        { "en": "A Cipher Channel applied to all datasets", "zh": "对所有数据集应用一个 Cipher Channel" },
-        { "en": "An Audit Explorer search for 'card'", "zh": "在 Audit Explorer 中搜索“card”" }
+        {
+          "en": "A scheduled Sensitive Data Scanner scan with a card-number match condition",
+          "zh": "配置银行卡号匹配条件的 Sensitive Data Scanner 定期扫描"
+        },
+        {
+          "en": "A Checkpoint on every dataset open",
+          "zh": "在每次打开数据集时设置检查点"
+        },
+        {
+          "en": "A Cipher Channel applied to all datasets",
+          "zh": "对所有数据集应用一个 Cipher Channel"
+        },
+        {
+          "en": "An Audit Explorer search for 'card'",
+          "zh": "在 Audit Explorer 中搜索“card”"
+        }
       ],
       "answer": 0,
-      "why": { "en": "SDS discovers sensitive patterns across datasets, once or on a recurring schedule. Cipher obfuscates known columns; Audit Explorer searches activity logs, not data contents.", "zh": "SDS 可对数据集进行一次性或定期扫描，发现敏感模式。Cipher 用于混淆已知列；Audit Explorer 搜索的是活动日志，而不是数据内容。" }
+      "why": {
+        "en": "SDS discovers sensitive patterns across datasets, once or on a recurring schedule. Cipher obfuscates known columns; Audit Explorer searches activity logs, not data contents.",
+        "zh": "SDS 可对数据集进行一次性或定期扫描，发现敏感模式。Cipher 用于混淆已知列；Audit Explorer 搜索的是活动日志，而不是数据内容。"
+      }
     },
     {
-      "q": { "en": "A new team cannot find Sensitive Data Scanner in their navigation. What is the most likely fix?", "zh": "一个新团队在导航中找不到 Sensitive Data Scanner。最可能的解决办法是什么？" },
+      "q": {
+        "en": "A new team cannot find Sensitive Data Scanner in their navigation. What is the most likely fix?",
+        "zh": "一个新团队在导航中找不到 Sensitive Data Scanner。最可能的解决办法是什么？"
+      },
       "options": [
-        { "en": "Install it from Marketplace as a product", "zh": "从 Marketplace 中把它作为产品安装" },
-        { "en": "An admin enables it in Control Panel under Application access for the Organization", "zh": "由管理员在 Control Panel 中为该 Organization 的 Application access 启用它" },
-        { "en": "Request the PII Marking through Approvals", "zh": "通过 Approvals 申请 PII Marking" },
-        { "en": "Create a Code Workbook that imports it", "zh": "创建一个导入它的 Code Workbook" }
+        {
+          "en": "Install it from Marketplace as a product",
+          "zh": "从 Marketplace 中把它作为产品安装"
+        },
+        {
+          "en": "An admin enables it in Control Panel under Application access for the Organization",
+          "zh": "由管理员在 Control Panel 中为该 Organization 的 Application access 启用它"
+        },
+        {
+          "en": "Request the PII Marking through Approvals",
+          "zh": "通过 Approvals 申请 PII Marking"
+        },
+        {
+          "en": "Create a Code Workbook that imports it",
+          "zh": "创建一个导入它的 Code Workbook"
+        }
       ],
       "answer": 1,
-      "why": { "en": "The docs note SDS may not be enabled by default and describe enabling it in Control Panel > Organization > Application access.", "zh": "文档指出 SDS 可能默认未启用，并说明需在 Control Panel > Organization > Application access 中启用。" }
+      "why": {
+        "en": "The docs note SDS may not be enabled by default and describe enabling it in Control Panel > Organization > Application access.",
+        "zh": "文档指出 SDS 可能默认未启用，并说明需在 Control Panel > Organization > Application access 中启用。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/sensitive-data-scanner/overview/",
   "sources": [
-    { "title": "Sensitive Data Scanner overview", "url": "https://www.palantir.com/docs/foundry/sensitive-data-scanner/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Sensitive Data Scanner overview",
+      "url": "https://www.palantir.com/docs/foundry/sensitive-data-scanner/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Sensitive Data Scanner core concepts",
+      "url": "https://www.palantir.com/docs/foundry/sensitive-data-scanner/core-concepts/"
+    },
+    {
+      "title": "Create a sensitive data scan",
+      "url": "https://www.palantir.com/docs/foundry/sensitive-data-scanner/create-a-sensitive-data-scan/"
+    },
+    {
+      "title": "Create match conditions",
+      "url": "https://www.palantir.com/docs/foundry/sensitive-data-scanner/create-match-conditions/"
+    }
+  ],
+  "layer": "govern",
+  "hook": {
+    "en": "SDS = the airport X-ray for your data",
+    "zh": "SDS = 数据平台的机场安检 X 光机"
+  },
+  "remember": [
+    {
+      "en": "Match condition = what to look for (regex, overlap list, or LLM prompt). Match action = what to do when found.",
+      "zh": "匹配条件 = 找什么（正则、重叠列表或 LLM 提示词）；匹配操作 = 找到后做什么。"
+    },
+    {
+      "en": "Watch the border: scan source datasets on a recurring schedule, so personal data is caught as it enters.",
+      "zh": "守住边界：按计划循环扫描源数据集，让个人数据在进入平台时就被发现。"
+    },
+    {
+      "en": "Test new conditions with No Match Actions first. Obfuscate data cannot be reversed.",
+      "zh": "新条件先用 No Match Actions 测试。Obfuscate data 无法撤销。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Forty customs brokers send data every day, and each one fills a \"notes\" column differently. Nobody knows that one of them types passport numbers into it. The privacy team learns about personal data the hard way: an analyst stumbles on it, or an auditor does. By then the column has been copied into a dozen derived datasets and an Ontology object, and every copy has to be found and fixed by hand.",
+      "zh": "四十家报关行每天都在发送数据，每家填写“备注”列的方式都不一样。没人知道其中一家会把护照号录进去。隐私团队总是以最痛苦的方式发现个人数据：某位分析师偶然看到，或者审计员发现。到那时，这一列早已被复制进十几个派生数据集和一个本体对象，每一份副本都得手工找出来修复。"
+    },
+    "after": {
+      "en": "A recurring scan watches the **source datasets** at the platform's border with built-in and custom match conditions. The day a new broker feed contains passport numbers, the scan matches it and its match actions run: an Issue lands with the governance team and a restrictive Marking is applied to the dataset. The problem is caught at the door, before it spreads downstream, and the response is the same every time.",
+      "zh": "一个循环扫描用内置和自定义匹配条件，在平台边界处监视**源数据集**。某个新报关行的数据源一旦出现护照号，扫描当天就会匹配到，并执行匹配操作：给治理团队创建一个 Issue，并为该数据集施加限制性 Marking。问题在门口就被拦下，还没扩散到下游，而且每次的处理方式都一样。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Open the scanner and take stock",
+        "zh": "打开扫描器，先盘点"
+      },
+      "body": {
+        "en": "If SDS is not in your navigation, ask an administrator to enable it in Control Panel under Application access. The landing page shown here is your control room: **Create new scan** at the top, tabs for **One-time scans** and **Recurring scans**, each scan with a coloured progress bar and dataset count, and on the right the match conditions (here Employee ID and SSN) and match actions (Flag PII) available in your space.",
+        "zh": "如果导航中没有 SDS，请让管理员在 Control Panel 的 Application access 中启用。如图所示的首页就是你的控制室：顶部是 **Create new scan**，下方是 **One-time scans** 和 **Recurring scans** 两个标签页，每个扫描都有彩色进度条和数据集数量；右侧列出当前 space 中可用的匹配条件（这里是 Employee ID 和 SSN）和匹配操作（Flag PII）。"
+      },
+      "image": "foundry/sensitive-data-scanner/sds_landing_page.png"
+    },
+    {
+      "title": {
+        "en": "Describe what counts as sensitive",
+        "zh": "描述什么算敏感数据"
+      },
+      "body": {
+        "en": "Start from the built-in conditions for common PII and check they fit your formats. For anything else, click **Add** next to custom match conditions and pick a type in the modal shown here. Use a **regex** for shaped values (IDs, card numbers), combining a content regex with a column name regex for precision; a **value overlap** when you already hold a list of the sensitive values; a **language model** condition for data that has no fixed shape, described in plain language.",
+        "zh": "先从覆盖常见 PII 的内置条件入手，确认它们符合你的数据格式。其他情况则点击自定义匹配条件旁的 **Add**，在如图所示的对话框中选择类型。有固定形态的值（证件号、卡号）用**正则**，并把内容正则和列名正则结合起来提高精度；手上已有敏感值清单时用**值重叠**；没有固定形态的数据，用自然语言描述并选择**语言模型**条件。"
+      },
+      "image": "foundry/sensitive-data-scanner/create-match-condition-modal-start.png",
+      "tip": {
+        "en": "Not fluent in regex? With AIP enabled, Generate Regex with AI writes one from \"all email addresses\" and shows matching examples.",
+        "zh": "不熟悉正则？启用 AIP 后，Generate Regex with AI 能根据“所有电子邮件地址”这样的描述生成正则，并展示匹配示例。"
+      }
+    },
+    {
+      "title": {
+        "en": "Point the scan at the border",
+        "zh": "把扫描对准边界"
+      },
+      "body": {
+        "en": "Click **Create new scan** and choose resources: datasets, virtual tables or media sets, included folders and any exclusions. Then set the strategy shown here. **Scan only source datasets** is recommended: it watches the data boundary (Data Connection Syncs, Uploaded Datasets, Manually Entered Data and the other types ticked) instead of every derived copy. Keep **Scan all rows** for exhaustive results, or sample rows when an LLM condition makes full scans slow and costly.",
+        "zh": "点击 **Create new scan** 并选择资源：数据集、虚拟表或媒体集，包含的文件夹以及需要排除的部分。然后设置如图所示的策略。推荐 **Scan only source datasets**：它监视的是数据边界（Data Connection Syncs、Uploaded Datasets、Manually Entered Data 以及其他勾选的类型），而不是每一份派生副本。想要完整结果就保留 **Scan all rows**；如果 LLM 条件让全量扫描又慢又贵，就改为抽样。"
+      },
+      "image": "foundry/sensitive-data-scanner/scan-strategy.png",
+      "tip": {
+        "en": "Exclude datasets that already carry your PII Marking, so the scan spends compute on the unknown.",
+        "zh": "排除已经带有 PII Marking 的数据集，让扫描把算力花在未知的数据上。"
+      }
+    },
+    {
+      "title": {
+        "en": "Choose the response, but test first",
+        "zh": "选择响应方式，但先测试"
+      },
+      "body": {
+        "en": "Next, select the match conditions, then the match actions. The panel shown here offers **Perform Match Actions** (create an Issue, apply Markings, or obfuscate with Cipher) or **No Match Actions**, which the docs recommend for testing new conditions. A badly written regex across thousands of datasets creates thousands of wrong Issues or Markings. Run it dry, check the matches, then apply actions from the scan's overview page.",
+        "zh": "接下来先选匹配条件，再选匹配操作。如图所示的面板提供 **Perform Match Actions**（创建 Issue、施加 Marking 或用 Cipher 混淆）和 **No Match Actions** 两种选择，文档推荐用后者测试新条件。一个写错的正则扫过几千个数据集，就会产生几千个错误的 Issue 或 Marking。先空跑一遍、检查匹配结果，再从扫描的概览页追加操作。"
+      },
+      "image": "foundry/sensitive-data-scanner/select-match-actions.png"
+    },
+    {
+      "title": {
+        "en": "Schedule it, review and run",
+        "zh": "设置计划、复核并运行"
+      },
+      "body": {
+        "en": "In **Scan schedule**, shown here, a **One-time scan** queues today's resources only, good for a baseline. A **Recurring scan** runs **Daily**, **Weekly**, **Monthly** or **Continuous**ly as data arrives; tick **Perform an initial scan of all matching resources** so existing datasets are covered too. On **Review & Run** SDS computes which datasets are in scope, then you choose **Run One-Time Scan** or name it and **Save as Recurring Scan**.",
+        "zh": "在如图所示的 **Scan schedule** 中，**One-time scan** 只会扫描当前已有的资源，适合建立基线。**Recurring scan** 按 **Daily**、**Weekly**、**Monthly** 运行，或在数据到达时 **Continuous** 运行；勾选 **Perform an initial scan of all matching resources**，现有数据集也会被覆盖。在 **Review & Run** 步骤中，SDS 会计算出扫描范围内的数据集，然后你选择 **Run One-Time Scan**，或命名后 **Save as Recurring Scan**。"
+      },
+      "image": "foundry/sensitive-data-scanner/scan-schedule.png"
+    },
+    {
+      "title": {
+        "en": "Act on findings and close the loop",
+        "zh": "处理发现，形成闭环"
+      },
+      "body": {
+        "en": "Triage the Issues the scan created, confirm Markings landed where they should, and fix the source: drop the column in the pipeline, encrypt it with Cipher, or set retention with Data Lifetime. For an inactive scan created in the last seven days you can still apply extra actions, or reverse Issues and Markings if a condition was wrong; obfuscation cannot be undone. Then tune the condition so next week's run is cleaner.",
+        "zh": "分诊扫描创建的 Issue，确认 Marking 施加在了正确的位置，并从源头修复：在管道中删除该列、用 Cipher 加密，或用 Data Lifetime 设置保留期。对于过去七天内创建、当前未激活的扫描，你仍然可以追加操作；如果条件写错了，也可以撤销 Issue 和 Marking，但混淆无法撤销。最后调整条件，让下周的运行结果更干净。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "data-connection",
+        "sensitive-data-scanner",
+        "markings"
+      ],
+      "label": {
+        "en": "Guard the border",
+        "zh": "守住边界"
+      },
+      "why": {
+        "en": "New syncs land as source datasets; a recurring scan checks them and applies a Marking when personal data appears.",
+        "zh": "新的同步落地为源数据集；循环扫描检查它们，一旦出现个人数据就施加 Marking。"
+      }
+    },
+    {
+      "apps": [
+        "sensitive-data-scanner",
+        "cipher",
+        "ontology-manager"
+      ],
+      "label": {
+        "en": "Find and obfuscate",
+        "zh": "发现并混淆"
+      },
+      "why": {
+        "en": "SDS finds the columns, Cipher encrypts or hashes them, and the Ontology only ever holds the obfuscated values.",
+        "zh": "SDS 找出列，Cipher 对其加密或哈希，本体中只保存混淆后的值。"
+      }
+    },
+    {
+      "apps": [
+        "sensitive-data-scanner",
+        "data-lineage",
+        "data-lifetime"
+      ],
+      "label": {
+        "en": "Trace and retire",
+        "zh": "追溯并清除"
+      },
+      "why": {
+        "en": "After a match, lineage shows where the data flowed downstream; Data Lifetime removes what should not be kept.",
+        "zh": "匹配之后，血缘图显示数据流向了下游的哪些地方；Data Lifetime 删除不该保留的数据。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You do not know where personal data lives, or new feeds keep arriving",
+        "zh": "你不知道个人数据在哪里，或者新的数据源不断到来"
+      },
+      "then": "sensitive-data-scanner",
+      "why": {
+        "en": "Discovery at scale with an automatic, consistent response.",
+        "zh": "大规模发现，并给出自动、一致的响应。"
+      }
+    },
+    {
+      "if": {
+        "en": "You already know the column and want it encrypted or hashed in a pipeline",
+        "zh": "你已经知道是哪一列，想在管道中对其加密或哈希"
+      },
+      "then": "cipher",
+      "why": {
+        "en": "Design the obfuscation directly; no scan is needed to find a known column.",
+        "zh": "直接设计混淆方案；已知的列不需要扫描去发现。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to control who can see a dataset",
+        "zh": "你需要控制谁能看到某个数据集"
+      },
+      "then": "markings",
+      "why": {
+        "en": "Markings are the protection; SDS can only apply them for you.",
+        "zh": "Marking 才是保护手段；SDS 只是替你施加它们。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want to check nulls, freshness or schema, not personal data",
+        "zh": "你要检查空值、新鲜度或 Schema，而不是个人数据"
+      },
+      "then": "data-health",
+      "why": {
+        "en": "Health checks monitor data quality; SDS looks for sensitive content.",
+        "zh": "健康检查监控数据质量；SDS 寻找的是敏感内容。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every custom match condition was tested with No Match Actions on known samples before actions were switched on.",
+      "zh": "每个自定义匹配条件在启用操作前，都已用 No Match Actions 在已知样本上测试过。"
+    },
+    {
+      "en": "A recurring scan covers the source datasets of each space, with an initial scan of existing resources.",
+      "zh": "每个 space 的源数据集都有循环扫描覆盖，并对现有资源做过初始扫描。"
+    },
+    {
+      "en": "Each match action has an owner: someone triages Issues, and the Marking applied is the one policy requires.",
+      "zh": "每个匹配操作都有负责人：有人分诊 Issue，施加的 Marking 正是政策要求的那个。"
+    },
+    {
+      "en": "Obfuscate Data actions are used only after sign-off, because they cannot be reversed.",
+      "zh": "Obfuscate Data 操作只有在签批之后才使用，因为它无法撤销。"
+    },
+    {
+      "en": "Compute and LLM cost is controlled: source datasets only, exclusions for already-marked data, row sampling for language model conditions.",
+      "zh": "计算和 LLM 成本受控：只扫描源数据集，排除已加 Marking 的数据，语言模型条件使用行抽样。"
+    }
   ]
 }

@@ -5,45 +5,97 @@
   "category": "security",
   "status": "ga",
   "level": 3,
-  "audience": ["admin", "data-engineer", "analyst"],
+  "audience": [
+    "admin",
+    "data-engineer",
+    "analyst"
+  ],
   "tagline": {
-    "en": "A service for obfuscating data with encryption, decryption and hashing, managed through Channels (algorithms and keys) and Licenses (who may apply which operation, where).",
-    "zh": "一项通过加密、解密和哈希来混淆数据的服务，通过 Channel（算法与密钥）和 License（谁可以在何处执行哪种操作）进行管理。"
+    "en": "Encrypt or hash sensitive values inside your workflows so people can join and analyze on them without seeing them, and let a few licensed users reveal one value when they truly need it.",
+    "zh": "在工作流内部对敏感值做加密或哈希，让大家能在看不到原值的情况下关联和分析数据；只有少数持有许可的用户在确有需要时才能还原某一个值。"
   },
   "analogy": {
-    "en": "Think of Cipher as a coat check. Analysts hand in the real names and get back numbered tickets; they can do all their work with the tickets, and two tickets with the same number always mean the same coat. Only a few people hold a permit to swap a ticket back for the real coat, and every swap is controlled. The analogy breaks in one respect: with hashing, there is no counter where you can get the coat back at all.",
-    "zh": "可以把 Cipher 想象成衣帽寄存处。分析师交出真实姓名，换回一张张编号牌；他们可以用这些编号牌完成所有工作，而且相同编号的牌永远对应同一件外套。只有少数人持有许可证，可以用编号牌换回真正的外套，而且每一次兑换都受到控制。这个比喻在一点上不成立：如果用的是哈希，就根本没有可以取回外套的柜台。"
+    "en": "Think of Cipher as a coat check. Analysts hand in the real names and get back numbered tickets; they can do all their work with the tickets, and with a deterministic algorithm two identical coats always get the same number. Only people holding the right permit can swap a ticket back for the coat, one at a time, and the counter keeps a log. The analogy breaks for hashing: there is no counter where you can ever get that coat back.",
+    "zh": "把 Cipher 想象成衣帽寄存处。分析师交出真实姓名，换回带编号的号牌；他们拿着号牌就能完成所有工作，而且使用确定性算法时，同样的两件大衣总会拿到同一个号码。只有持有相应许可的人才能用号牌换回大衣，每次一件，柜台还会登记。哈希是类比失效的地方：那件大衣再也没有柜台能换回来。"
   },
   "what": {
     "en": "Cipher is a service that lets users **obfuscate data using cryptographic operations**: encryption, decryption or hashing. Foundry already encrypts all data at the storage and network levels; Cipher adds **an extra layer inside workflows**, so that sensitive values such as national IDs, emails or account numbers can be replaced by ciphertext or hashes while analysis continues.\n\nTwo core concepts:\n- **Cipher Channels** reliably manage the cryptographic **algorithms and keys**.\n- **Cipher Licenses** control **permissions** and let users apply cryptographic operations in workflows, for example bulk-encrypting columns of a dataset, or decrypting individual values in **Object Explorer**.\n\nThese concepts are designed so that people who do not code, or who lack specialist cryptography knowledge, can deploy privacy-enhancing tools in legible and reliable ways. The docs also cover visual obfuscation, ciphertext in functions and actions, and packaging Cipher resources with Marketplace.\n\nUsers are governance and privacy teams (who set up Channels and Licenses), data engineers (who apply encryption or hashing in pipelines) and a small set of authorized operational users (who decrypt a specific value when they have a legitimate need). The docs present obfuscating identifiers that a workflow does not need as a **data minimization** best practice.",
     "zh": "Cipher 是一项让用户**通过密码学操作混淆数据**的服务：加密、解密或哈希。Foundry 本身已在存储和网络层面对所有数据进行加密；Cipher 则在**工作流内部再加一层保护**，让身份证号、邮箱或账号等敏感值被替换为密文或哈希值，同时分析工作照常进行。\n\n两个核心概念：\n- **Cipher Channel**：可靠地管理密码学**算法和密钥**。\n- **Cipher License**：控制**权限**，让用户能够在工作流中执行密码学操作，例如批量加密数据集中的列，或在 **Object Explorer** 中解密单个值。\n\n这些概念的设计初衷，是让不写代码或不具备专业密码学知识的人，也能以清晰、可靠的方式部署隐私增强工具。文档还涵盖了视觉混淆（visual obfuscation）、函数和 Action 中的密文处理，以及通过 Marketplace 打包 Cipher 资源。\n\n使用者包括：治理和隐私团队（负责设置 Channel 和 License）、数据工程师（在管道中执行加密或哈希），以及少数获得授权的业务用户（在有正当需要时解密某个具体值）。文档将“对工作流不需要的标识符进行混淆”作为一项**数据最小化**最佳实践。"
   },
   "how": {
-    "en": "1. **Decide the goal** with privacy and legal teams: does anyone ever need the original value back? If yes, use **encryption**; if no, prefer **hashing**, which still lets you join and count on the same value without revealing it.\n2. **Create a Channel**: it holds the algorithm and key material, managed by Cipher rather than pasted into code.\n3. **Issue Licenses**: each License defines who can perform which operation with that Channel, for example an encrypt license for the pipeline, a decrypt license for a small investigations group.\n4. **Apply operations in workflows**: bulk-encrypt or hash columns of a dataset in a pipeline, so downstream datasets and the Ontology only hold obfuscated values.\n5. **Analyze on obfuscated data**: analysts join, group and count on ciphertext or hashes without seeing raw identifiers.\n6. **Decrypt narrowly**: an authorized user decrypts an individual value, for example in Object Explorer, only when there is a legitimate need; other workflows can also handle ciphertext in functions and actions.\n7. **Combine with other controls**: pair Cipher with Markings, Checkpoints (justify a decryption) and audit logs for a defense-in-depth design.",
-    "zh": "1. 与隐私和法务团队一起**确定目标**：是否有人需要取回原始值？如果需要，用**加密**；如果不需要，优先用**哈希**——它仍然允许你基于同一个值进行关联和计数，而不会暴露原值。\n2. **创建 Channel**：其中保存算法和密钥材料，由 Cipher 统一管理，而不是粘贴在代码里。\n3. **签发 License**：每个 License 规定谁可以用该 Channel 执行哪种操作，例如给管道签发加密许可，给一个小型调查组签发解密许可。\n4. **在工作流中执行操作**：在管道中对数据集的列进行批量加密或哈希，使下游数据集和 Ontology 只保存混淆后的值。\n5. **基于混淆数据进行分析**：分析师在密文或哈希值上进行关联、分组和计数，而看不到原始标识符。\n6. **严格限定解密**：只有在有正当需要时，获授权的用户才解密某个具体值（例如在 Object Explorer 中）；其他工作流也可以在函数和 Action 中处理密文。\n7. **与其他控制手段结合**：把 Cipher 与 Marking、Checkpoints（为解密说明理由）和审计日志结合起来，形成纵深防御设计。"
+    "en": "Cipher adds a layer on top of Foundry's always-on encryption at rest and in transit: it obfuscates **values inside workflows**.\n\n**Channel.** A Foundry resource in the filesystem that defines one protocol: an encryption algorithm and key, a hashing algorithm and secret, or an image-scrambling seed. Supported algorithms: **AES_GCM_SIV** (probabilistic encryption), **AES_SIV / AES-256-SIV** (deterministic encryption), **SHA-256** and **SHA-512** hashing with a pepper, and **Visual Obfuscation Image Scrambling** (deterministic and reversible). Two choices matter:\n- *Encrypt or hash?* Encrypted values can be decrypted by someone with permission; hashed values can never be re-identified cryptographically.\n- *Deterministic or probabilistic?* Joins and aggregations need deterministic output (same input, same output). For low-cardinality or well-known distributions, probabilistic encryption limits dictionary and statistical attacks.\n\nKeys come from a secret through **stretching key derivation** (recommended) or a **single key** you supply as a 64-character base64 AES_SIV key.\n\n**License.** A resource tied to exactly one Channel. Anyone who can **view** a License can use the operations it allows, so moving or sharing a License changes who can encrypt or decrypt. Three types:\n\n| | Operational User | Data Manager | Admin |\n|---|---|---|---|\n| Scope | single values | whole columns | whole columns |\n| Where | Workshop, Object Explorer, Functions | Pipeline Builder, Contour | Code Repositories |\n| Audited per cell / rate limit | yes / yes | no / no | no / no |\n| Key access | no | no | effectively yes |\n\nEncrypted values use the format `CIPHER::<channel-rid>::<encrypted-value>::CIPHER`, which carries the metadata Cipher needs to decrypt them for a permitted user. An Operational User License can be set to **bypass checkpoints** so it works in Functions or direct API calls; it is still audited and rate-limited.",
+    "zh": "Cipher 在 Foundry 始终开启的静态加密和传输加密之上再加一层：它对**工作流中的值**做混淆。\n\n**Channel。** 文件系统中的一种 Foundry 资源，定义一种协议：加密算法和密钥、哈希算法和密钥（secret），或图像打乱的种子。支持的算法：**AES_GCM_SIV**（概率性加密）、**AES_SIV / AES-256-SIV**（确定性加密）、加 pepper 的 **SHA-256** 和 **SHA-512** 哈希，以及 **Visual Obfuscation Image Scrambling**（确定性且可逆）。有两个关键选择：\n- *加密还是哈希？* 加密值可以被有权限的人解密；哈希值永远无法通过密码学操作重新识别。\n- *确定性还是概率性？* 关联和聚合需要确定性输出（相同输入得到相同输出）。如果数据基数低或分布众所周知，概率性加密能降低字典攻击和统计攻击的风险。\n\n密钥通过**拉伸式密钥派生（stretching key derivation）**（推荐）从 secret 派生，或者使用你提供的**单一密钥**（64 字符的 base64 AES_SIV 密钥）。\n\n**License。** 一种只对应一个 Channel 的资源。任何能**查看**某个 License 的人，都能使用它允许的操作，因此移动或共享 License 会改变谁能加密或解密。共有三种类型：\n\n| | Operational User | Data Manager | Admin |\n|---|---|---|---|\n| 范围 | 单个值 | 整列 | 整列 |\n| 使用位置 | Workshop、Object Explorer、Functions | Pipeline Builder、Contour | Code Repositories |\n| 按单元格审计 / 速率限制 | 是 / 是 | 否 / 否 | 否 / 否 |\n| 密钥访问 | 无 | 无 | 实际上有 |\n\n加密值采用 `CIPHER::<channel-rid>::<encrypted-value>::CIPHER` 格式，其中携带了 Cipher 为有权限用户解密所需的元数据。Operational User License 可以设置为**绕过检查点（bypass checkpoints）**，以便在 Functions 或直接 API 调用中使用；它依然会被审计并受速率限制。"
   },
   "features": [
-    { "en": "Encryption, decryption and hashing operations on data in workflows", "zh": "在工作流中对数据执行加密、解密和哈希操作" },
-    { "en": "Channels that manage cryptographic algorithms and keys", "zh": "Channel：管理密码学算法和密钥" },
-    { "en": "Licenses that control who may apply which operation", "zh": "License：控制谁可以执行哪种操作" },
-    { "en": "Bulk-encrypt dataset columns; decrypt individual values in Object Explorer", "zh": "批量加密数据集列；在 Object Explorer 中解密单个值" },
-    { "en": "Visual obfuscation and ciphertext handling in functions and actions", "zh": "视觉混淆，以及在函数和 Action 中处理密文" },
-    { "en": "Designed for non-coders to deploy privacy-enhancing tools reliably", "zh": "专为非程序员可靠部署隐私增强工具而设计" }
+    {
+      "en": "Encryption, decryption and hashing operations on data in workflows",
+      "zh": "在工作流中对数据执行加密、解密和哈希操作"
+    },
+    {
+      "en": "Channels that manage cryptographic algorithms and keys",
+      "zh": "Channel：管理密码学算法和密钥"
+    },
+    {
+      "en": "Licenses that control who may apply which operation",
+      "zh": "License：控制谁可以执行哪种操作"
+    },
+    {
+      "en": "Bulk-encrypt dataset columns; decrypt individual values in Object Explorer",
+      "zh": "批量加密数据集列；在 Object Explorer 中解密单个值"
+    },
+    {
+      "en": "Visual obfuscation and ciphertext handling in functions and actions",
+      "zh": "视觉混淆，以及在函数和 Action 中处理密文"
+    },
+    {
+      "en": "Designed for non-coders to deploy privacy-enhancing tools reliably",
+      "zh": "专为非程序员可靠部署隐私增强工具而设计"
+    }
   ],
   "useWhen": {
-    "en": "Use Cipher when a workflow needs to link or count records by an identifier but most users should never see its real value, or when a few people must occasionally reveal a specific value under control.",
-    "zh": "当某个工作流需要按标识符关联或统计记录，但大多数用户永远不应看到其真实值，或者少数人需要在受控条件下偶尔查看某个具体值时，使用 Cipher。"
+    "en": "Use Cipher when a workflow needs to link, count or display records by an identifier (national ID, email, account number, employee name) but most users never need its real value, and a small group must occasionally reveal a single value under audit. It is also the tool for scrambling images that must stay reversible.",
+    "zh": "当工作流需要按某个标识符（身份证号、邮箱、账号、员工姓名）关联、计数或展示记录，而大多数用户永远不需要看到真实值、只有一小组人偶尔要在审计下还原单个值时，就用 Cipher。需要可逆地打乱图像时，它同样适用。"
   },
   "notWhen": {
-    "en": "If certain users should simply not see a dataset, column or object at all, use **markings**, restricted views or **object-permissioning** instead of encrypting. To find which datasets contain sensitive values in the first place, run **sensitive-data-scanner**. To delete data on a schedule, use **data-lifetime**. Do not use Cipher as a replacement for the platform's built-in encryption at rest and in transit, which is always on.",
-    "zh": "如果某些用户根本就不应看到某个数据集、列或对象，请使用 **markings**、受限视图（restricted views）或 **object-permissioning**，而不是加密。要先找出哪些数据集包含敏感值，请运行 **sensitive-data-scanner**。要按计划删除数据，请用 **data-lifetime**。不要把 Cipher 当作平台内置的静态和传输加密的替代品——后者始终开启。"
+    "en": "If certain users should simply not see a dataset, column or object, use **markings**, restricted views or **object-permissioning**; access control is simpler than encryption. To find which datasets contain sensitive values in the first place, run **sensitive-data-scanner**. To delete data on a schedule, use **data-lifetime**. To capture *why* someone decrypts, add **checkpoints** rather than building it yourself. Cipher never replaces the built-in encryption at rest and in transit.",
+    "zh": "如果某些用户只是不应该看到某个数据集、列或对象，请用 **markings**、受限视图或 **object-permissioning**；访问控制比加密简单。要先找出哪些数据集含有敏感值，请运行 **sensitive-data-scanner**。要按计划删除数据，请用 **data-lifetime**。要记录某人*为什么*解密，请加上 **checkpoints**，而不是自己实现。Cipher 从不取代平台内置的静态加密和传输加密。"
   },
   "related": [
-    { "id": "sensitive-data-scanner", "why": { "en": "Find sensitive columns first, then obfuscate them with Cipher.", "zh": "先找出敏感列，再用 Cipher 对其进行混淆。" } },
-    { "id": "markings", "why": { "en": "Mandatory access controls complement obfuscation.", "zh": "强制访问控制与混淆相辅相成。" } },
-    { "id": "object-explorer", "why": { "en": "Authorized users can decrypt individual values there.", "zh": "获授权的用户可以在其中解密单个值。" } },
-    { "id": "checkpoints", "why": { "en": "Ask for a justification around sensitive interactions such as revealing data.", "zh": "在揭示数据等敏感操作前后要求说明理由。" } },
-    { "id": "pipeline-builder", "why": { "en": "Pipelines are where columns are typically encrypted or hashed in bulk.", "zh": "通常在管道中对列进行批量加密或哈希。" } }
+    {
+      "id": "sensitive-data-scanner",
+      "why": {
+        "en": "Find sensitive columns first, then obfuscate them with Cipher.",
+        "zh": "先找出敏感列，再用 Cipher 对其进行混淆。"
+      }
+    },
+    {
+      "id": "markings",
+      "why": {
+        "en": "Mandatory access controls complement obfuscation.",
+        "zh": "强制访问控制与混淆相辅相成。"
+      }
+    },
+    {
+      "id": "object-explorer",
+      "why": {
+        "en": "Authorized users can decrypt individual values there.",
+        "zh": "获授权的用户可以在其中解密单个值。"
+      }
+    },
+    {
+      "id": "checkpoints",
+      "why": {
+        "en": "Ask for a justification around sensitive interactions such as revealing data.",
+        "zh": "在揭示数据等敏感操作前后要求说明理由。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Pipelines are where columns are typically encrypted or hashed in bulk.",
+        "zh": "通常在管道中对列进行批量加密或哈希。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,81 +108,549 @@
     }
   },
   "example": {
-    "title": { "en": "Orchard Lane Retail analyzes loyalty data without emails", "zh": "Orchard Lane Retail 在看不到邮箱的情况下分析会员数据" },
+    "title": {
+      "en": "Orchard Lane Retail analyzes loyalty data without emails",
+      "zh": "Orchard Lane Retail 在看不到邮箱的情况下分析会员数据"
+    },
     "story": {
       "en": "**Orchard Lane Retail** wants marketing analysts to study loyalty-member behavior across online and store purchases, which are linked by email address. The privacy team creates a **Cipher Channel** and gives the ingestion pipeline a License to **hash** emails and **encrypt** phone numbers. Every downstream dataset and the Customer object now holds only hashes and ciphertext.\n\nAnalysts join online and store purchases on the hashed email and build segments in Contour without ever seeing a real address. When a customer calls about a fraud alert, a small customer-protection team holding a **decrypt License** reveals that one customer's phone number in Object Explorer, after a checkpoint asks for the case number.",
       "zh": "**Orchard Lane Retail** 希望营销分析师研究会员在线上和门店的购买行为，而这两类购买是通过邮箱地址关联起来的。隐私团队创建了一个 **Cipher Channel**，并给数据接入管道签发 License，用于对邮箱做**哈希**、对电话号码做**加密**。现在，所有下游数据集和 Customer 对象中只保存哈希值和密文。\n\n分析师用哈希后的邮箱关联线上和门店购买记录，在 Contour 中构建客户分群，自始至终看不到任何真实邮箱。当某位客户因欺诈警报打来电话时，持有**解密 License** 的小型客户保护团队会在 Object Explorer 中解密这位客户的电话号码——在此之前，一个检查点会要求他们填写案件编号。"
     }
   },
   "pitfalls": [
-    { "en": "Encrypting when nobody will ever need the original. Fix: prefer hashing for pure linkage; it cannot be reversed.", "zh": "在没人需要原值的情况下仍使用加密。解决办法：纯粹用于关联时优先使用哈希，它无法被还原。" },
-    { "en": "Handing out decrypt Licenses broadly. Fix: keep decrypt permissions to a small, justified group and combine with checkpoints and audit review.", "zh": "大范围分发解密 License。解决办法：只把解密权限授予一个有正当理由的小组，并结合检查点和审计审查。" },
-    { "en": "Using Cipher where an access control is enough. Fix: if users should not see a column at all, use Markings or restricted views.", "zh": "在访问控制就足够的场景下使用 Cipher。解决办法：如果用户根本不应看到某一列，请使用 Marking 或受限视图。" }
+    {
+      "en": "Encrypting when nobody will ever need the original. Fix: prefer hashing for pure linkage; it cannot be reversed.",
+      "zh": "在没人需要原值的情况下仍使用加密。解决办法：纯粹用于关联时优先使用哈希，它无法被还原。"
+    },
+    {
+      "en": "Choosing probabilistic encryption and then trying to join on the column. Fix: joins and aggregations need a deterministic algorithm such as AES_SIV.",
+      "zh": "选择了概率性加密，却又想在该列上做关联。解决办法：关联和聚合需要确定性算法，例如 AES_SIV。"
+    },
+    {
+      "en": "Sharing a License like a normal file. Fix: View access to a License grants its operations; treat it like a key and give decrypt and Admin Licenses to a small, justified group.",
+      "zh": "像普通文件一样共享 License。解决办法：对 License 的 View 权限就等于授予其操作；把它当作钥匙，只把解密和 Admin License 交给一个有正当理由的小组。"
+    },
+    {
+      "en": "Using Cipher where an access control is enough. Fix: if users should not see a column at all, use Markings or restricted views.",
+      "zh": "在访问控制就足够的场景下使用 Cipher。解决办法：如果用户根本不应看到某一列，请使用 Marking 或受限视图。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Cipher in a pipeline", "zh": "管道中的 Cipher" },
-    "caption": { "en": "Identifiers are obfuscated early; only licensed users can reveal individual values.", "zh": "标识符在早期就被混淆；只有持有许可的用户才能揭示单个值。" },
+    "title": {
+      "en": "Cipher in a pipeline",
+      "zh": "管道中的 Cipher"
+    },
+    "caption": {
+      "en": "Identifiers are obfuscated early; only licensed users can reveal individual values.",
+      "zh": "标识符在早期就被混淆；只有持有许可的用户才能揭示单个值。"
+    },
     "nodes": [
-      { "id": "raw", "label": { "en": "Raw data with emails", "zh": "含邮箱的原始数据" }, "x": 140, "y": 300, "kind": "data" },
-      { "id": "chan", "label": { "en": "Channel + Licenses", "zh": "Channel 与 License" }, "x": 400, "y": 120, "kind": "app", "app": "cipher" },
-      { "id": "pipe", "label": { "en": "Pipeline: hash / encrypt", "zh": "管道：哈希 / 加密" }, "x": 400, "y": 300, "kind": "app", "app": "pipeline-builder" },
-      { "id": "obf", "label": { "en": "Obfuscated datasets", "zh": "混淆后的数据集" }, "x": 660, "y": 300, "kind": "data" },
-      { "id": "ana", "label": { "en": "Analysts join on hashes", "zh": "分析师基于哈希关联" }, "x": 880, "y": 200, "kind": "user" },
-      { "id": "dec", "label": { "en": "Licensed decrypt (one value)", "zh": "持证解密（单个值）" }, "x": 880, "y": 420, "kind": "decision", "app": "object-explorer" }
+      {
+        "id": "raw",
+        "label": {
+          "en": "Raw data with emails",
+          "zh": "含邮箱的原始数据"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "chan",
+        "label": {
+          "en": "Channel + Licenses",
+          "zh": "Channel 与 License"
+        },
+        "x": 400,
+        "y": 120,
+        "kind": "app",
+        "app": "cipher"
+      },
+      {
+        "id": "pipe",
+        "label": {
+          "en": "Pipeline: hash / encrypt",
+          "zh": "管道：哈希 / 加密"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "app",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "obf",
+        "label": {
+          "en": "Obfuscated datasets",
+          "zh": "混淆后的数据集"
+        },
+        "x": 660,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "ana",
+        "label": {
+          "en": "Analysts join on hashes",
+          "zh": "分析师基于哈希关联"
+        },
+        "x": 880,
+        "y": 200,
+        "kind": "user"
+      },
+      {
+        "id": "dec",
+        "label": {
+          "en": "Licensed decrypt (one value)",
+          "zh": "持证解密（单个值）"
+        },
+        "x": 880,
+        "y": 420,
+        "kind": "decision",
+        "app": "object-explorer"
+      }
     ],
     "edges": [
-      { "from": "raw", "to": "pipe" },
-      { "from": "chan", "to": "pipe", "label": { "en": "keys and permission", "zh": "密钥与权限" }, "dashed": true },
-      { "from": "pipe", "to": "obf" },
-      { "from": "obf", "to": "ana" },
-      { "from": "obf", "to": "dec", "label": { "en": "rare, justified", "zh": "少量、有理由" } }
+      {
+        "from": "raw",
+        "to": "pipe"
+      },
+      {
+        "from": "chan",
+        "to": "pipe",
+        "label": {
+          "en": "keys and permission",
+          "zh": "密钥与权限"
+        },
+        "dashed": true
+      },
+      {
+        "from": "pipe",
+        "to": "obf"
+      },
+      {
+        "from": "obf",
+        "to": "ana"
+      },
+      {
+        "from": "obf",
+        "to": "dec",
+        "label": {
+          "en": "rare, justified",
+          "zh": "少量、有理由"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["chan"], "text": { "en": "Privacy team creates a Channel and issues Licenses.", "zh": "隐私团队创建 Channel 并签发 License。" } },
-      { "nodes": ["raw", "pipe"], "text": { "en": "The pipeline hashes or encrypts identifier columns.", "zh": "管道对标识符列进行哈希或加密。" } },
-      { "nodes": ["obf", "ana"], "text": { "en": "Analysts work on obfuscated values, still able to join and count.", "zh": "分析师基于混淆后的值工作，仍可关联和计数。" } },
-      { "nodes": ["dec"], "text": { "en": "Only licensed users reveal a single value when needed.", "zh": "只有持证用户在需要时才揭示单个值。" } }
+      {
+        "nodes": [
+          "chan"
+        ],
+        "text": {
+          "en": "Privacy team creates a Channel and issues Licenses.",
+          "zh": "隐私团队创建 Channel 并签发 License。"
+        }
+      },
+      {
+        "nodes": [
+          "raw",
+          "pipe"
+        ],
+        "text": {
+          "en": "The pipeline hashes or encrypts identifier columns.",
+          "zh": "管道对标识符列进行哈希或加密。"
+        }
+      },
+      {
+        "nodes": [
+          "obf",
+          "ana"
+        ],
+        "text": {
+          "en": "Analysts work on obfuscated values, still able to join and count.",
+          "zh": "分析师基于混淆后的值工作，仍可关联和计数。"
+        }
+      },
+      {
+        "nodes": [
+          "dec"
+        ],
+        "text": {
+          "en": "Only licensed users reveal a single value when needed.",
+          "zh": "只有持证用户在需要时才揭示单个值。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/cipher/channel_view.png", "caption": { "en": "A Cipher Channel holds the encryption algorithm and lists the Cipher Licenses issued against it.", "zh": "Cipher Channel 保存加密算法，并列出基于它签发的 Cipher License。" } },
-    { "src": "foundry/cipher/license_permit_types.png", "caption": { "en": "Issuing a Cipher License: choose which operations, such as encrypt or decrypt, the license permits.", "zh": "签发 Cipher License：选择该许可允许的操作，例如加密或解密。" } },
-    { "src": "foundry/cipher/end_state_builder.png", "caption": { "en": "A Pipeline Builder pipeline that encrypts a column, producing CIPHER-prefixed values in the output.", "zh": "在 Pipeline Builder 管道中加密某一列，输出中生成以 CIPHER 开头的密文值。" } },
-    { "src": "foundry/cipher/employee_object_view.png", "caption": { "en": "Configuring a Ciphertext property type in the Ontology so encrypted values are handled correctly in apps.", "zh": "在本体中配置 Ciphertext 属性类型，使加密值在应用中得到正确处理。" } },
-    { "src": "foundry/cipher/decryption_request.gif", "caption": { "en": "A user requests decryption of a protected value, showing how Cipher gates access to plaintext.", "zh": "用户请求解密受保护的值，展示 Cipher 如何控制对明文的访问。" } }
+    {
+      "src": "foundry/cipher/cipher_arch_diagram.png",
+      "caption": {
+        "en": "Reference architecture: encrypt and unmark in a landing project, selectively decrypt in the operational project.",
+        "zh": "参考架构：在落地项目中加密并去掉 Marking，在运营项目中有选择地解密。"
+      }
+    },
+    {
+      "src": "foundry/cipher/channel_view.png",
+      "caption": {
+        "en": "A Cipher Channel: Licenses issued on the left, the AES SIV deterministic algorithm on the right.",
+        "zh": "Cipher Channel：左侧是已签发的 License，右侧是 AES SIV 确定性算法。"
+      }
+    },
+    {
+      "src": "foundry/cipher/license_permit_types.png",
+      "caption": {
+        "en": "Creating a Cipher License: choose Ontology operations or Dataset operations first.",
+        "zh": "创建 Cipher License：先选择 Ontology operations 或 Dataset operations。"
+      }
+    },
+    {
+      "src": "foundry/cipher/end_state_builder.png",
+      "caption": {
+        "en": "Pipeline Builder output with the Employee_name column encrypted into CIPHER:: values (notional data).",
+        "zh": "Pipeline Builder 输出中，Employee_name 列已被加密为 CIPHER:: 值（示意数据）。"
+      }
+    },
+    {
+      "src": "foundry/cipher/decryption_request.gif",
+      "caption": {
+        "en": "A licensed user decrypting a single encrypted value on an object.",
+        "zh": "持有许可的用户解密对象上的单个加密值。"
+      }
+    }
   ],
   "cards": [
-    { "id": "cipher-c1", "front": { "en": "Cipher Channel vs Cipher License?", "zh": "Cipher Channel 与 Cipher License 有何区别？" }, "back": { "en": "A Channel manages the algorithm and keys; a License controls who can apply which operation with it.", "zh": "Channel 管理算法和密钥；License 控制谁可以用它执行哪种操作。" } },
-    { "id": "cipher-c2", "front": { "en": "Hash or encrypt?", "zh": "哈希还是加密？" }, "back": { "en": "Encrypt if someone must recover the original value; hash if you only need consistent linkage without reversal.", "zh": "如果有人需要还原原始值，就加密；如果只需要一致的关联而无需还原，就哈希。" } }
+    {
+      "id": "cipher-c1",
+      "front": {
+        "en": "Cipher Channel vs Cipher License?",
+        "zh": "Cipher Channel 与 Cipher License 有何区别？"
+      },
+      "back": {
+        "en": "A Channel manages the algorithm and keys; a License controls who can apply which operation with it.",
+        "zh": "Channel 管理算法和密钥；License 控制谁可以用它执行哪种操作。"
+      }
+    },
+    {
+      "id": "cipher-c2",
+      "front": {
+        "en": "Hash or encrypt?",
+        "zh": "哈希还是加密？"
+      },
+      "back": {
+        "en": "Encrypt if someone must recover the original value; hash if you only need consistent linkage without reversal.",
+        "zh": "如果有人需要还原原始值，就加密；如果只需要一致的关联而无需还原，就哈希。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "Foundry already encrypts data at rest and in transit. What does Cipher add?", "zh": "Foundry 已经对静态和传输中的数据进行了加密。Cipher 还增加了什么？" },
+      "q": {
+        "en": "Foundry already encrypts data at rest and in transit. What does Cipher add?",
+        "zh": "Foundry 已经对静态和传输中的数据进行了加密。Cipher 还增加了什么？"
+      },
       "options": [
-        { "en": "It replaces storage encryption with stronger algorithms", "zh": "用更强的算法替换存储加密" },
-        { "en": "It scans datasets to discover sensitive values", "zh": "扫描数据集以发现敏感值" },
-        { "en": "An extra layer inside workflows, obfuscating specific values with permissioned encryption, decryption or hashing", "zh": "在工作流内部增加一层保护，用带权限控制的加密、解密或哈希来混淆特定值" },
-        { "en": "It deletes sensitive columns after a retention period", "zh": "在保留期结束后删除敏感列" }
+        {
+          "en": "It replaces storage encryption with stronger algorithms",
+          "zh": "用更强的算法替换存储加密"
+        },
+        {
+          "en": "It scans datasets to discover sensitive values",
+          "zh": "扫描数据集以发现敏感值"
+        },
+        {
+          "en": "An extra layer inside workflows, obfuscating specific values with permissioned encryption, decryption or hashing",
+          "zh": "在工作流内部增加一层保护，用带权限控制的加密、解密或哈希来混淆特定值"
+        },
+        {
+          "en": "It deletes sensitive columns after a retention period",
+          "zh": "在保留期结束后删除敏感列"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Cipher sits on top of platform encryption, letting users obfuscate values in operational workflows. Discovery is Sensitive Data Scanner; deletion is Data Lifetime.", "zh": "Cipher 位于平台加密之上，让用户在运营工作流中混淆数值。发现敏感数据是 Sensitive Data Scanner 的职责；删除数据是 Data Lifetime 的职责。" }
+      "why": {
+        "en": "Cipher sits on top of platform encryption, letting users obfuscate values in operational workflows. Discovery is Sensitive Data Scanner; deletion is Data Lifetime.",
+        "zh": "Cipher 位于平台加密之上，让用户在运营工作流中混淆数值。发现敏感数据是 Sensitive Data Scanner 的职责；删除数据是 Data Lifetime 的职责。"
+      }
     },
     {
-      "q": { "en": "Analysts must count repeat customers across two systems by national ID, but nobody should ever see or recover the real ID. What is the best approach?", "zh": "分析师需要通过身份证号统计两个系统中的回头客，但任何人都不应看到或还原真实的身份证号。最好的做法是什么？" },
+      "q": {
+        "en": "Analysts must count repeat customers across two systems by national ID, but nobody should ever see or recover the real ID. What is the best approach?",
+        "zh": "分析师需要通过身份证号统计两个系统中的回头客，但任何人都不应看到或还原真实的身份证号。最好的做法是什么？"
+      },
       "options": [
-        { "en": "Encrypt the ID and give every analyst a decrypt License", "zh": "加密身份证号，并给每位分析师签发解密 License" },
-        { "en": "Put the ID in a Notepad document with frozen content", "zh": "把身份证号放进内容已冻结的 Notepad 文档" },
-        { "en": "Use a Checkpoint so analysts justify each view of the ID", "zh": "使用检查点，让分析师每次查看身份证号时都说明理由" },
-        { "en": "Hash the ID with Cipher so records can still be linked", "zh": "用 Cipher 对身份证号做哈希，使记录仍可关联" }
+        {
+          "en": "Encrypt the ID and give every analyst a decrypt License",
+          "zh": "加密身份证号，并给每位分析师签发解密 License"
+        },
+        {
+          "en": "Put the ID in a Notepad document with frozen content",
+          "zh": "把身份证号放进内容已冻结的 Notepad 文档"
+        },
+        {
+          "en": "Use a Checkpoint so analysts justify each view of the ID",
+          "zh": "使用检查点，让分析师每次查看身份证号时都说明理由"
+        },
+        {
+          "en": "Hash the ID with Cipher so records can still be linked",
+          "zh": "用 Cipher 对身份证号做哈希，使记录仍可关联"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Hashing gives a consistent value for linkage that cannot be reversed. Broad decrypt Licenses defeat the purpose, and a checkpoint still exposes the raw value.", "zh": "哈希能为关联提供一致且不可还原的值。大范围分发解密 License 违背了初衷，而检查点仍然会暴露原始值。" }
+      "why": {
+        "en": "Hashing gives a consistent value for linkage that cannot be reversed. Broad decrypt Licenses defeat the purpose, and a checkpoint still exposes the raw value.",
+        "zh": "哈希能为关联提供一致且不可还原的值。大范围分发解密 License 违背了初衷，而检查点仍然会暴露原始值。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/cipher/overview/",
   "sources": [
-    { "title": "Cipher overview", "url": "https://www.palantir.com/docs/foundry/cipher/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" },
-    { "title": "Security and governance overview", "url": "https://www.palantir.com/docs/foundry/security/overview/" }
+    {
+      "title": "Cipher overview",
+      "url": "https://www.palantir.com/docs/foundry/cipher/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Security and governance overview",
+      "url": "https://www.palantir.com/docs/foundry/security/overview/"
+    },
+    {
+      "title": "Cipher core concepts",
+      "url": "https://www.palantir.com/docs/foundry/cipher/core-concepts/"
+    },
+    {
+      "title": "Cipher getting started",
+      "url": "https://www.palantir.com/docs/foundry/cipher/getting-started/"
+    },
+    {
+      "title": "Example Cipher use case",
+      "url": "https://www.palantir.com/docs/foundry/cipher/example-use-case/"
+    }
+  ],
+  "layer": "govern",
+  "hook": {
+    "en": "Cipher = a coat check for sensitive values",
+    "zh": "Cipher = 敏感值的衣帽寄存处"
+  },
+  "remember": [
+    {
+      "en": "Channel = the algorithm and secret. License = who may use which operation, where. Access to a License is just View access.",
+      "zh": "Channel = 算法和密钥；License = 谁能在哪里使用哪种操作。获得 License 就是获得它的 View 权限。"
+    },
+    {
+      "en": "Need the original back? Encrypt. Never? Hash. Need joins on it? Pick a deterministic algorithm.",
+      "zh": "需要还原原值？用加密。永远不需要？用哈希。需要在上面做关联？选确定性算法。"
+    },
+    {
+      "en": "Encrypt by default, decrypt one value at a time: Operational User Licenses are audited per cell and can be rate-limited.",
+      "zh": "默认加密，一次只解密一个值：Operational User License 按单元格审计，并可设置速率限制。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Analysts need customer emails to link online and in-store purchases, so the emails sit in plain text in every downstream dataset, Ontology object and export. The only way to hide them is to remove the column, which breaks the join. When the fraud team needs one customer's phone number, they get the whole table. Every copy is a place where personal data can leak, and nobody can say who looked at which value.",
+      "zh": "分析师需要客户邮箱来关联线上和门店的购买记录，于是邮箱以明文形式出现在每个下游数据集、本体对象和导出文件里。想隐藏它，唯一的办法是删掉这一列，可这样关联就断了。反欺诈团队需要某一位客户的电话时，拿到的却是整张表。每一份副本都是个人数据可能泄露的地方，也没人说得清谁看过哪个值。"
+    },
+    "after": {
+      "en": "The landing pipeline encrypts or hashes the sensitive columns once. Downstream datasets carry values like `CIPHER::<channel-rid>::...::CIPHER`, and because the algorithm is deterministic, joins and counts still work. The minimized dataset can be shared widely. When a fraud investigator needs one phone number, they decrypt that single property in Object Explorer with an Operational User License: the operation is audited at the cell level and rate-limited.",
+      "zh": "接入管道只需对敏感列做一次加密或哈希。下游数据集中保存的是形如 `CIPHER::<channel-rid>::...::CIPHER` 的值，而且由于算法是确定性的，关联和计数仍然有效。最小化后的数据集可以广泛共享。当反欺诈调查员需要某一个电话号码时，他用 Operational User License 在 Object Explorer 中解密这一个属性：该操作按单元格审计，并受速率限制。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Design the flow: where to encrypt, who may decrypt",
+        "zh": "设计流程：在哪里加密、谁可以解密"
+      },
+      "body": {
+        "en": "Start on paper with privacy and legal. The reference architecture shown here is the pattern to copy: raw data lands Marked in a **landing project**; a pipeline holding a Data Manager License encrypts the sensitive columns and the minimized output is unmarked; operational users in a second project see only ciphertext in the Ontology, and selectively decrypt in Object Explorer, Workshop or Quiver with an Operational User License. Decide column by column: encrypt, hash, or drop.",
+        "zh": "先和隐私、法务团队在纸上设计。如图所示的参考架构就是值得照搬的模式：原始数据带着 Marking 落在**落地项目**中；持有 Data Manager License 的管道对敏感列加密，最小化后的输出去掉 Marking；第二个项目里的运营用户在本体中只能看到密文，并借助 Operational User License 在 Object Explorer、Workshop 或 Quiver 中有选择地解密。逐列决定：加密、哈希，还是直接删除。"
+      },
+      "image": "foundry/cipher/cipher_arch_diagram.png",
+      "tip": {
+        "en": "If nobody will ever need the original value back, hash it. A key that does not exist cannot leak.",
+        "zh": "如果永远没人需要还原原值，就用哈希。不存在的密钥不会泄露。"
+      }
+    },
+    {
+      "title": {
+        "en": "Create a Channel and choose the algorithm",
+        "zh": "创建 Channel 并选择算法"
+      },
+      "body": {
+        "en": "In the landing project choose **+ New > Cipher Channel**, or open Cipher under **Data Governance**. Pick the algorithm, then the secret: stretching key derivation from a generated secret is the recommended default. The Channel page shown here lists the **Cipher Licenses Issued** on the left and the **Cipher Channel Details** on the right, here AES SIV, \"Symmetric-Key Deterministic Encryption\", the docs' recommendation when you need to join on encrypted values.",
+        "zh": "在落地项目中选择 **+ New > Cipher Channel**，或者从 **Data Governance** 下打开 Cipher。先选算法，再设 secret：用生成的 secret 做拉伸式密钥派生是推荐的默认做法。如图所示的 Channel 页面左侧列出 **Cipher Licenses Issued**，右侧是 **Cipher Channel Details**，这里是 AES SIV，即“Symmetric-Key Deterministic Encryption”，也是文档推荐的、需要在加密值上做关联时的选择。"
+      },
+      "image": "foundry/cipher/channel_view.png"
+    },
+    {
+      "title": {
+        "en": "Issue Licenses for each job",
+        "zh": "为每项工作签发 License"
+      },
+      "body": {
+        "en": "Click **Create New Cipher License**. The wizard shown here starts with **License type**: **Ontology operations** (encrypt or decrypt object properties, which gives an Operational User License) or **Dataset operations** (whole columns, a Data Manager License; the Admin License for Code Repositories also works on columns). Then pick the cryptographic operations, such as encrypt only or decrypt only, and an optional rate limit. Grant a License by giving people **View** access to it.",
+        "zh": "点击 **Create New Cipher License**。如图所示的向导从 **License type** 开始：**Ontology operations**（加密或解密对象属性，对应 Operational User License）或 **Dataset operations**（处理整列，对应 Data Manager License；用于 Code Repositories 的 Admin License 也作用于整列）。接着选择加密操作，例如只允许加密或只允许解密，并可设置速率限制。给某人授予 License，就是给他该 License 的 **View** 权限。"
+      },
+      "image": "foundry/cipher/license_permit_types.png",
+      "tip": {
+        "en": "Keep encrypt and decrypt in separate Licenses: the pipeline needs one, a handful of investigators need the other.",
+        "zh": "把加密和解密放在不同的 License 里：管道需要前者，只有少数调查员需要后者。"
+      }
+    },
+    {
+      "title": {
+        "en": "Encrypt the columns in the pipeline",
+        "zh": "在管道中加密列"
+      },
+      "body": {
+        "en": "In Pipeline Builder, apply the `Cipher encrypt` transform with the Data Manager License to the sensitive column, then add an object type output. In the pipeline shown here, the preview at the bottom shows `Employee_name` now holding values that start with `CIPHER::ri...`, while Employee number, State and Dob stay readable, and the right panel configures the **Employee Object Encrypted** output. Code-first teams do the same in Transforms with an Admin License.",
+        "zh": "在 Pipeline Builder 中，用 Data Manager License 对敏感列应用 `Cipher encrypt` 变换，然后添加一个对象类型输出。在如图所示的管道里，底部预览中的 `Employee_name` 现在都是以 `CIPHER::ri...` 开头的值，而 Employee number、State 和 Dob 仍然可读；右侧面板配置的是 **Employee Object Encrypted** 输出。偏好写代码的团队可以用 Admin License 在 Transforms 中做同样的事。"
+      },
+      "image": "foundry/cipher/end_state_builder.png"
+    },
+    {
+      "title": {
+        "en": "Render ciphertext in the Ontology",
+        "zh": "在本体中渲染密文"
+      },
+      "body": {
+        "en": "Deploy the output to the target Ontology and enable rendering of encrypted values on the property. Users who open an object now see the property as **Encrypted value** with a lock instead of a name, while every other property displays as usual. Move the minimized dataset and the Ontology into the project your operational users can reach, and remove the original Marking only from the minimized copy.",
+        "zh": "把输出部署到目标本体，并在该属性上启用加密值渲染。用户打开对象时，该属性会显示为带锁图标的 **Encrypted value**，而不是姓名，其他属性照常显示。把最小化后的数据集和本体放进运营用户能访问的项目里，原始 Marking 只从最小化副本上移除。"
+      }
+    },
+    {
+      "title": {
+        "en": "Decrypt one value, with a reason",
+        "zh": "带着理由解密一个值"
+      },
+      "body": {
+        "en": "Create an Operational User License with a decryption permit and move it into the operational project. As the recording here shows, a user who can view that License clicks the encrypted property and reveals just that one value; others still see ciphertext. Every decryption is audited at the cell level and counts against the rate limit. Add a **Cipher decrypt** checkpoint so each reveal also records a purpose.",
+        "zh": "创建一个带解密权限的 Operational User License，并把它移到运营项目中。如录屏所示，能查看该 License 的用户点击加密属性，就只会还原这一个值；其他人看到的仍是密文。每次解密都按单元格审计，并计入速率限制。再加上 **Cipher decrypt** 检查点，让每一次还原都同时记录用途。"
+      },
+      "image": "foundry/cipher/decryption_request.gif"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "sensitive-data-scanner",
+        "pipeline-builder",
+        "cipher"
+      ],
+      "label": {
+        "en": "Find it, then obfuscate it",
+        "zh": "先发现，再混淆"
+      },
+      "why": {
+        "en": "The scanner finds columns with personal data; a pipeline applies Cipher encrypt or hash to exactly those columns.",
+        "zh": "扫描器找出含有个人数据的列；管道只对这些列应用 Cipher 加密或哈希。"
+      }
+    },
+    {
+      "apps": [
+        "cipher",
+        "ontology-manager",
+        "object-explorer"
+      ],
+      "label": {
+        "en": "Encrypt by default, decrypt on demand",
+        "zh": "默认加密，按需解密"
+      },
+      "why": {
+        "en": "Ciphertext flows into object properties; licensed users reveal single values in Object Explorer or Workshop.",
+        "zh": "密文流入对象属性；持有许可的用户在 Object Explorer 或 Workshop 中还原单个值。"
+      }
+    },
+    {
+      "apps": [
+        "markings",
+        "cipher",
+        "checkpoints",
+        "audit-explorer"
+      ],
+      "label": {
+        "en": "Defense in depth",
+        "zh": "纵深防御"
+      },
+      "why": {
+        "en": "Markings protect the raw data, Cipher protects the shared copy, a checkpoint asks why each decryption happens, and audit logs keep the trail.",
+        "zh": "Marking 保护原始数据，Cipher 保护共享副本，检查点询问每次解密的原因，审计日志保留全部轨迹。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Users must join or analyze on an identifier but should not see it, and a few must reveal single values",
+        "zh": "用户需要在某个标识符上关联或分析但不应看到它，少数人需要还原单个值"
+      },
+      "then": "cipher",
+      "why": {
+        "en": "Deterministic encryption keeps joins working; Operational User Licenses allow audited, rate-limited reveals.",
+        "zh": "确定性加密让关联照常可用；Operational User License 允许经审计、受限速的还原。"
+      }
+    },
+    {
+      "if": {
+        "en": "Some users must not see the column or dataset at all",
+        "zh": "某些用户根本不能看到这一列或这个数据集"
+      },
+      "then": "markings",
+      "why": {
+        "en": "Access control is simpler and stronger than handing out ciphertext.",
+        "zh": "访问控制比分发密文更简单、更有力。"
+      }
+    },
+    {
+      "if": {
+        "en": "You do not yet know which datasets hold personal data",
+        "zh": "你还不知道哪些数据集含有个人数据"
+      },
+      "then": "sensitive-data-scanner",
+      "why": {
+        "en": "Scan first, then decide which columns to encrypt, hash or mark.",
+        "zh": "先扫描，再决定哪些列要加密、哈希或加 Marking。"
+      }
+    },
+    {
+      "if": {
+        "en": "The data should not exist after a retention period",
+        "zh": "数据在保留期之后就不应再存在"
+      },
+      "then": "data-lifetime",
+      "why": {
+        "en": "Deletion on a schedule removes the risk instead of disguising it.",
+        "zh": "按计划删除是消除风险，而不是掩盖风险。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Algorithm chosen on purpose: deterministic only where joins are needed, probabilistic for low-cardinality fields, hashing where re-identification is never needed.",
+      "zh": "算法经过有意选择：只在需要关联的地方用确定性算法，低基数字段用概率性加密，永远不需要还原的用哈希。"
+    },
+    {
+      "en": "Admin Licenses (which effectively grant key access) are held by very few named people; pipelines use Data Manager Licenses.",
+      "zh": "Admin License（实际上可访问密钥）只由极少数具名人员持有；管道使用 Data Manager License。"
+    },
+    {
+      "en": "Decrypt Operational User Licenses have a rate limit, live in the operational project, and are paired with a Cipher decrypt checkpoint.",
+      "zh": "用于解密的 Operational User License 设置了速率限制、放在运营项目中，并搭配 Cipher decrypt 检查点。"
+    },
+    {
+      "en": "The raw landing dataset keeps its Marking; only the minimized output is shared more widely.",
+      "zh": "原始落地数据集保留 Marking；只有最小化后的输出才更广泛地共享。"
+    },
+    {
+      "en": "License sharing is reviewed regularly, because View access to a License is the permission.",
+      "zh": "定期复查 License 的共享情况，因为对 License 的 View 权限就是解密或加密权限本身。"
+    },
+    {
+      "en": "Any License set to bypass checkpoints (for Functions or API use) is justified, documented and monitored in audit logs.",
+      "zh": "任何设置为绕过检查点的 License（用于 Functions 或 API）都有正当理由、有文档记录，并在审计日志中受监控。"
+    }
   ]
 }

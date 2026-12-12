@@ -10,8 +10,8 @@
     "app-builder"
   ],
   "tagline": {
-    "en": "Build completely custom React user interfaces that treat Foundry as the backend, using a generated, type-safe Ontology SDK for objects, Actions and Functions.",
-    "zh": "构建完全定制的 React 用户界面，把 Foundry 当作后端，并通过自动生成、类型安全的 Ontology SDK 访问对象、Action 和 Function。"
+    "en": "Build any React interface you can imagine on top of the Ontology: Developer Console decides what the app may touch, a generated OSDK makes it typed, and Foundry can host the result.",
+    "zh": "在 Ontology 之上构建你能想到的任何 React 界面：Developer Console 决定应用能触及什么，生成的 OSDK 让它有类型，Foundry 还能托管最终成果。"
   },
   "analogy": {
     "en": "Picture opening your own restaurant dining room while using a central commissary kitchen. You design the room, the menu cards and the service style however you like (React), but ingredients, food-safety rules and standard recipes come from the commissary (the Ontology, permissions and Actions), delivered through a precise order form (the generated OSDK). The analogy breaks in one place: the commissary only sends what your order form lists, because the SDK contains just the Ontology subset you selected.",
@@ -22,8 +22,8 @@
     "zh": "**OSDK React 应用**是用 **React** 编写、由 **Ontology SDK（OSDK）**驱动的定制前端。它们通过 **Developer Console** 创建：Developer Console 负责登记应用、它的 OAuth 客户端以及它可以使用的 Ontology 资源，然后生成一个 SDK（TypeScript 对应 npm 包），其中只包含预先选定的那部分 Ontology。\n\n通过把 Foundry 当作后端，开发者可以把 React 生态与 Ontology 的大规模查询、受治理的修改和细粒度权限结合起来。应用可以：\n- 加载、筛选对象并遍历链接。\n- 执行 Action 来修改数据。\n- 调用 Function；在启用 AIP 的环境中还能调用 AIP Logic 函数。\n\n有两个库可以提供帮助：**`@osdk/react`**（类型化 hook、共享缓存、Action、Function）和 **`@osdk/react-components`**（基于 `@osdk/react` 构建的、理解 Ontology 的预制界面组件）。\n\n应用可以通过 Developer Console 的网页托管部署在 **Foundry 子域名**上，也可以通过 Marketplace 分发，或托管在外部。使用者是开发者和技术型构建者；终端用户则是应用被共享给的任何人，包括通过 consumer mode 接入的外部用户。"
   },
   "how": {
-    "en": "The mental model: Developer Console defines *what the app may touch*, the OSDK gives you *typed code to touch it*, and React gives you *any UI you want*.\n\nTypical steps:\n1. **Create a Developer Console application.** Choose the object types, action types and functions the app needs; these become application restrictions so tokens only reach approved resources.\n2. **Generate the SDK.** Developer Console publishes an application-specific OSDK package plus auto-generated API documentation with code snippets.\n3. **Set up a development environment.** Palantir recommends VS Code (VS Code workspaces in the platform); Code Workspaces and local development are also supported.\n4. **Build the UI.** Use `@osdk/react` hooks to fetch objects, subscribe to updates and run actions, and `@osdk/react-components` for ready-made Ontology-aware elements.\n5. **Authenticate.** The app uses an OAuth flow as a public or confidential client, so every call runs with the end user's permissions.\n6. **Deploy.** Host the frontend on a Foundry subdomain through Developer Console web hosting, or host externally; package for other environments with Marketplace.\n7. **Monitor.** Developer Console shows request volume, success rates and API latency.\n\nThe Examples application offers self-paced tutorials, such as building a to-do application with OSDK and one powered by AIP Logic.",
-    "zh": "心智模型：Developer Console 定义*应用可以触碰什么*，OSDK 给你*触碰它们的类型化代码*，React 让你*做出任何想要的界面*。\n\n典型步骤：\n1. **创建 Developer Console 应用。** 选择应用需要的对象类型、Action 类型和 Function；这些会成为应用限制（application restrictions），确保令牌只能访问已批准的资源。\n2. **生成 SDK。** Developer Console 会发布一个应用专属的 OSDK 包，以及附带代码片段的自动生成 API 文档。\n3. **搭建开发环境。** Palantir 推荐使用 VS Code（平台内的 VS Code workspaces）；也支持 Code Workspaces 和本地开发。\n4. **构建界面。** 用 `@osdk/react` 的 hook 获取对象、订阅更新、执行 Action，用 `@osdk/react-components` 提供现成的、理解 Ontology 的组件。\n5. **身份认证。** 应用以公共客户端或机密客户端的方式使用 OAuth 流程，因此每次调用都以终端用户的权限执行。\n6. **部署。** 通过 Developer Console 的网页托管把前端部署到 Foundry 子域名，或托管在外部；需要部署到其他环境时用 Marketplace 打包。\n7. **监控。** Developer Console 会显示请求量、成功率和 API 延迟。\n\nExamples 应用提供自学教程，例如用 OSDK 构建待办事项应用，以及由 AIP Logic 驱动的待办事项应用。"
+    "en": "An OSDK React application is three layers stacked on one another.\n\n1. **The contract: a Developer Console application.** It lists the object types, action types and functions the app may use, owns the OAuth client and becomes the application restrictions. Nothing outside the list exists for the app.\n2. **The typed bridge: the generated OSDK.** An npm package generated for that list, with types for every object, property, action and function.\n3. **The UI: React, plus two Palantir libraries.**\n   - **`@osdk/react`** connects the OSDK to the React component lifecycle: typed hooks for objects, object sets, links and aggregations; action application and validation with optimistic updates; function calls with dependency tracking; and a shared, normalized cache that is synchronised automatically after actions. Palantir recommends always using it.\n   - **`@osdk/react-components`** builds on those hooks with Ontology-aware components: object tables, filters backed by object set aggregations, forms that validate and apply actions, and viewers for documents, PDFs, spreadsheets, email, images and video. They are themed through CSS custom properties and CSS layers.\n\n```tsx\nconst { data, isLoading } = useOsdkObjects(Todo, {\n  orderBy: { createdAt: \"desc\" },\n  where: { isComplete: false },\n});\n```\n\nAt runtime the app is a frontend that authenticates users through OAuth, so every query and action runs with the signed-in user's own permissions. It can be hosted on a Foundry subdomain through Developer Console web hosting, hosted elsewhere, or packaged with Marketplace; external users can be given access through consumer mode. The **Examples** application has self-paced tutorials, including a to-do app and one powered by AIP Logic.",
+    "zh": "一个 OSDK React 应用由三层叠加而成。\n\n1. **契约：一个 Developer Console 应用。** 它列出应用可以使用的对象类型、Action 类型和 Function，拥有 OAuth 客户端，并构成应用限制。清单之外的东西，对这个应用来说都不存在。\n2. **类型化的桥梁：生成的 OSDK。** 一个专为这份清单生成的 npm 包，为每个对象、属性、Action 和 Function 提供类型。\n3. **界面：React，加上两个 Palantir 库。**\n   - **`@osdk/react`** 把 OSDK 接入 React 组件生命周期：为对象、对象集、链接和聚合提供类型化 hook；应用和校验 Action，并支持乐观更新；调用 Function 并跟踪依赖；还有一个共享、规范化的缓存，会在 Action 之后自动同步。Palantir 建议始终使用它。\n   - **`@osdk/react-components`** 在这些 hook 之上提供理解 Ontology 的组件：对象表格、基于对象集聚合的筛选器、可校验并应用 Action 的表单，以及文档、PDF、电子表格、邮件、图片和视频的查看器。它们通过 CSS 自定义属性和 CSS layer 进行主题定制。\n\n```tsx\nconst { data, isLoading } = useOsdkObjects(Todo, {\n  orderBy: { createdAt: \"desc\" },\n  where: { isComplete: false },\n});\n```\n\n运行时，应用是一个通过 OAuth 验证用户身份的前端，因此每次查询和 Action 都以登录用户本人的权限执行。它可以通过 Developer Console 的 Web 托管放在 Foundry 子域名上，也可以托管在别处，或用 Marketplace 打包；外部用户可以通过 consumer mode 获得访问权限。**Examples** 应用提供自学教程，包括一个待办应用以及一个由 AIP Logic 驱动的版本。"
   },
   "features": [
     {
@@ -339,24 +339,24 @@
   },
   "images": [
     {
-      "src": "foundry/developer-console/hosting.png",
+      "src": "foundry/vs-code/vscode-dev-console-code-repository.png",
       "caption": {
-        "en": "Developer Console web hosting page for serving a React app on a Foundry subdomain.",
-        "zh": "Developer Console 的网页托管页面，用于把 React 应用部署到 Foundry 子域名。"
+        "en": "The Code repository page of a Developer Console application, offering Code Repositories or a VS Code workspace for the app's code.",
+        "zh": "Developer Console 应用的 Code repository 页面，可选择用 Code Repositories 或 VS Code workspace 编写应用代码。"
       }
     },
     {
       "src": "foundry/ontology-sdk-react-applications/advanced-to-do-application.png",
       "caption": {
-        "en": "An annotated to-do application built with React and the Ontology SDK, reading and editing Ontology objects.",
-        "zh": "使用 React 和 Ontology SDK 构建的待办应用（带标注），可读取并编辑本体对象。"
+        "en": "The advanced to-do application, annotated where advanced OSDK features are used.",
+        "zh": "高级待办应用，标注了使用高级 OSDK 功能的位置。"
       }
     },
     {
-      "src": "foundry/ontology-sdk/osdk-demo-app.png",
+      "src": "foundry/developer-console/hosting.png",
       "caption": {
-        "en": "The demo app setup page in Developer Console, with example code to start a React app on the OSDK.",
-        "zh": "Developer Console 中的演示应用设置页，提供基于 OSDK 启动 React 应用的示例代码。"
+        "en": "Developer Console web hosting, which serves the built React app on a Foundry subdomain.",
+        "zh": "Developer Console 的 Web 托管页面，在 Foundry 子域名上提供构建好的 React 应用。"
       }
     }
   ],
@@ -447,20 +447,263 @@
   "docs": "https://www.palantir.com/docs/foundry/ontology-sdk-react-applications/overview/",
   "sources": [
     {
-      "title": "OSDK React applications overview",
+      "title": "OSDK React applications",
       "url": "https://www.palantir.com/docs/foundry/ontology-sdk-react-applications/overview/"
+    },
+    {
+      "title": "Build applications with @osdk/react",
+      "url": "https://www.palantir.com/docs/foundry/ontology-sdk-react-applications/osdk-react/"
+    },
+    {
+      "title": "OSDK React components",
+      "url": "https://www.palantir.com/docs/foundry/ontology-sdk-react-applications/osdk-react-components/"
+    },
+    {
+      "title": "Advanced to-do application",
+      "url": "https://www.palantir.com/docs/foundry/ontology-sdk-react-applications/advanced-todo-application-overview/"
     },
     {
       "title": "Developer Console overview",
       "url": "https://www.palantir.com/docs/foundry/developer-console/overview/"
     },
     {
+      "title": "VS Code workspaces",
+      "url": "https://www.palantir.com/docs/foundry/vs-code/overview/"
+    },
+    {
       "title": "Use case development (application building)",
       "url": "https://www.palantir.com/docs/foundry/app-building/overview/"
     },
     {
-      "title": "Consumer mode overview",
+      "title": "Consumer mode",
       "url": "https://www.palantir.com/docs/foundry/consumer-mode/overview/"
+    }
+  ],
+  "layer": "apps",
+  "hook": {
+    "en": "OSDK React = your own UI, Foundry as backend",
+    "zh": "OSDK React = 你自己的界面，Foundry 做后端"
+  },
+  "remember": [
+    {
+      "en": "Developer Console decides what the app may touch; the OSDK makes it typed; the React UI is yours.",
+      "zh": "Developer Console 决定应用能触及什么；OSDK 让它有类型；React 界面完全属于你。"
+    },
+    {
+      "en": "Use @osdk/react hooks for data and actions instead of hand-rolled fetching and state.",
+      "zh": "用 @osdk/react 的 hook 处理数据和 Action，而不是自己手写请求和状态管理。"
+    },
+    {
+      "en": "Every user's permissions still apply; business rules belong in Actions, not in the frontend.",
+      "zh": "每个用户的权限依然生效；业务规则属于 Action，而不是前端。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A logistics company wants carriers to confirm pickups in a portal that matches its brand, with a drag-and-drop dock calendar no standard widget offers. The usual route is a separate web app with its own database copy, its own API layer, its own login and its own permission rules, all drifting out of sync with what the operations team sees internally.",
+      "zh": "一家物流公司希望承运商在一个符合品牌形象的门户中确认提货，门户里还要有标准 widget 提供不了的拖放式码头日历。通常的做法是另建一个 Web 应用，配上自己的数据库副本、自己的 API 层、自己的登录和自己的权限规则，而这些都会与运营团队内部看到的数据渐行渐远。"
+    },
+    "after": {
+      "en": "The team registers an application limited to `Shipment`, `Carrier` and `DockSlot` plus two Actions, builds the portal in React with `@osdk/react` hooks, and hosts it on a Foundry subdomain. There is no second database and no custom API: confirmations run through the same Actions as internal tools, so the operations dashboards update the moment a carrier clicks **Confirm**.",
+      "zh": "现在团队登记了一个只包含 `Shipment`、`Carrier`、`DockSlot` 和两个 Action 的应用，用 `@osdk/react` hook 以 React 构建门户，并托管在 Foundry 子域名上。没有第二个数据库，也没有定制 API：确认操作走的是和内部工具相同的 Action，所以承运商一点击 **Confirm**，运营仪表板就立即更新。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Register the app and its Ontology slice",
+        "zh": "登记应用及其 Ontology 范围"
+      },
+      "body": {
+        "en": "Create a Developer Console application and add only the object types, action types and functions the UI needs; they become the app's restrictions and the content of its SDK. Choose an OAuth client suitable for a browser app, generate the SDK and skim the auto-generated API documentation. If the Ontology lacks something the screen needs, add it in Ontology Manager first rather than faking it in the frontend.",
+        "zh": "创建一个 Developer Console 应用，只加入界面需要的对象类型、Action 类型和 Function；它们会成为应用的限制条件和 SDK 的内容。选择适合浏览器应用的 OAuth 客户端，生成 SDK，并浏览自动生成的 API 文档。如果 Ontology 缺少界面需要的东西，先在 Ontology Manager 中补上，而不是在前端里伪造。"
+      }
+    },
+    {
+      "title": {
+        "en": "Open the code in a VS Code workspace",
+        "zh": "在 VS Code workspace 中打开代码"
+      },
+      "body": {
+        "en": "On the application's **Code repository** page, shown here, Foundry hosts the source and runs CI. Choose Code Repositories to review pull requests and configure tags, or **Open in VS Code** for a workspace optimised for editing, a development server and a full terminal; Palantir recommends VS Code. The workspace opens with Node, npm, the generated OSDK and OAuth-configured Git ready. Local development is also supported.",
+        "zh": "在应用的 **Code repository** 页面（如图）上，Foundry 托管源代码并运行 CI。选择 Code Repositories 可以审查 pull request 和配置标签；选择 **Open in VS Code** 则会打开一个为编辑、开发服务器和完整终端优化的 workspace，Palantir 推荐使用 VS Code。workspace 打开时 Node、npm、生成的 OSDK 和已配置 OAuth 的 Git 都已就绪。也支持本地开发。"
+      },
+      "image": "foundry/vs-code/vscode-dev-console-code-repository.png"
+    },
+    {
+      "title": {
+        "en": "Load data with @osdk/react hooks",
+        "zh": "用 @osdk/react hook 加载数据"
+      },
+      "body": {
+        "en": "Wrap the app in the OSDK provider and fetch data declaratively. `useOsdkObjects(Todo, { where: { isComplete: false }, orderBy: { createdAt: \"desc\" } })` returns data, loading and error states, and other hooks cover object sets, links and aggregations. Because objects live in a shared, normalized cache, two components showing the same task stay consistent without extra code. Filter on the server through `where` instead of downloading everything and filtering in the browser.",
+        "zh": "用 OSDK provider 包裹应用，以声明式的方式获取数据。`useOsdkObjects(Todo, { where: { isComplete: false }, orderBy: { createdAt: \"desc\" } })` 会返回数据、加载状态和错误状态，其他 hook 则覆盖对象集、链接和聚合。由于对象存放在共享、规范化的缓存中，两个显示同一任务的组件无需额外代码就能保持一致。通过 `where` 在服务端筛选，而不是把所有数据下载到浏览器再筛选。"
+      }
+    },
+    {
+      "title": {
+        "en": "Assemble screens from components and your own design",
+        "zh": "用组件和自己的设计拼装界面"
+      },
+      "body": {
+        "en": "Use `@osdk/react-components` for common patterns: object tables, filters backed by aggregations, action forms and media viewers, themed with CSS custom properties to match your design system. Write your own components where the design is unique. The advanced to-do application shown here, available in VS Code workspaces, annotates where it uses advanced features such as Ontology interfaces, media sets, runtime-derived properties and platform SDKs: a good reference before inventing your own patterns.",
+        "zh": "常见模式使用 `@osdk/react-components`：对象表格、基于聚合的筛选器、Action 表单和媒体查看器，并用 CSS 自定义属性做主题，与你的设计系统保持一致。设计独特的地方就自己写组件。图中的高级待办应用（可在 VS Code workspace 中获取）标注了它在哪些地方用到了 Ontology interface、媒体集、运行时派生属性和平台 SDK 等高级功能；在自创模式之前，它是很好的参考。"
+      },
+      "image": "foundry/ontology-sdk-react-applications/advanced-to-do-application.png"
+    },
+    {
+      "title": {
+        "en": "Write back with Actions and call functions",
+        "zh": "用 Action 写回并调用 Function"
+      },
+      "body": {
+        "en": "Every change goes through an action type: `@osdk/react` applies and validates actions, supports optimistic updates so the UI feels instant, and refreshes affected cached objects afterwards. Show the Action's validation messages rather than duplicating rules in React. For calculations or LLM steps, call Ontology functions, including AIP Logic functions on AIP-enabled enrollments, as typed calls whose dependencies the library tracks.",
+        "zh": "每一次修改都通过 Action 类型完成：`@osdk/react` 负责应用和校验 Action，支持乐观更新让界面感觉即时响应，并在之后刷新受影响的缓存对象。直接展示 Action 的校验信息，而不是在 React 里重复一遍规则。需要计算或大模型步骤时，调用 Ontology Function（在启用 AIP 的环境中也包括 AIP Logic 函数），它们都是类型化调用，依赖关系由库来跟踪。"
+      }
+    },
+    {
+      "title": {
+        "en": "Host, release and monitor",
+        "zh": "托管、发布与监控"
+      },
+      "body": {
+        "en": "Enable web hosting in Developer Console, shown here, to serve the built app on a Foundry subdomain with no external web server; the CI set up for VS Code workspaces deploys the site each time you tag a release. Alternatively host it yourself or package it with Marketplace for other environments. Share the application with the right groups, use consumer mode for external users, and watch request volume, success rate and latency on the Metrics page.",
+        "zh": "在 Developer Console 中启用图中的 Web 托管，就能在 Foundry 子域名上提供构建好的应用，无需外部 Web 服务器；为 VS Code workspace 配置好的 CI 会在你每次打发布标签时部署网站。也可以自行托管，或用 Marketplace 打包部署到其他环境。把应用共享给合适的组，外部用户通过 consumer mode 访问，并在 Metrics 页面关注请求量、成功率和延迟。"
+      },
+      "image": "foundry/developer-console/hosting.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "developer-console",
+        "osdk-react"
+      ],
+      "label": {
+        "en": "Define, register, render",
+        "zh": "定义、登记、呈现"
+      },
+      "why": {
+        "en": "Ontology Manager defines the objects and actions, Developer Console scopes them into an app and SDK, and React renders the experience.",
+        "zh": "Ontology Manager 定义对象和 Action，Developer Console 把它们圈进应用和 SDK，React 负责呈现体验。"
+      }
+    },
+    {
+      "apps": [
+        "pilot",
+        "osdk-react"
+      ],
+      "label": {
+        "en": "Generate, then own the code",
+        "zh": "先生成，再接手代码"
+      },
+      "why": {
+        "en": "Pilot generates a working OSDK React app from a prompt; developers then extend it like any React codebase.",
+        "zh": "Pilot 根据提示词生成一个可运行的 OSDK React 应用；开发者随后像对待任何 React 代码库一样扩展它。"
+      }
+    },
+    {
+      "apps": [
+        "aip-logic",
+        "functions",
+        "osdk-react"
+      ],
+      "label": {
+        "en": "AI step behind a button",
+        "zh": "按钮背后的 AI 步骤"
+      },
+      "why": {
+        "en": "LLM logic built in AIP Logic is published as a function the React app calls with typed inputs and outputs.",
+        "zh": "在 AIP Logic 中构建的大模型逻辑发布为函数，React 应用以类型化的输入输出调用它。"
+      }
+    },
+    {
+      "apps": [
+        "osdk-react",
+        "custom-widgets",
+        "workshop"
+      ],
+      "label": {
+        "en": "React inside Workshop",
+        "zh": "把 React 放进 Workshop"
+      },
+      "why": {
+        "en": "The same OSDK-based React code can be packaged as a custom widget and embedded in a Workshop module.",
+        "zh": "同一套基于 OSDK 的 React 代码可以打包成 custom widget，嵌入 Workshop 模块。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A bespoke design, complex client behaviour, or a partner or public-facing product",
+        "zh": "定制设计、复杂的客户端交互，或面向合作伙伴、公众的产品"
+      },
+      "then": "osdk-react",
+      "why": {
+        "en": "Full React freedom on top of governed Ontology data and Actions.",
+        "zh": "在受治理的 Ontology 数据和 Action 之上获得 React 的全部自由。"
+      }
+    },
+    {
+      "if": {
+        "en": "Standard operational screens built and changed by non-developers",
+        "zh": "由非开发者构建和修改的标准运营界面"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "Workshop delivers the same workflow faster with no code to maintain.",
+        "zh": "Workshop 能更快交付同样的工作流，而且没有代码需要维护。"
+      }
+    },
+    {
+      "if": {
+        "en": "Only one special component is missing from a Workshop app",
+        "zh": "Workshop 应用里只缺一个特殊组件"
+      },
+      "then": "custom-widgets",
+      "why": {
+        "en": "Embed a custom widget instead of rebuilding the whole app in React.",
+        "zh": "嵌入一个 custom widget，而不是用 React 重建整个应用。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want the app, Ontology and deployment generated from a description",
+        "zh": "希望根据描述生成应用、Ontology 和部署"
+      },
+      "then": "pilot",
+      "why": {
+        "en": "Pilot produces an OSDK React app for you and walks it to production.",
+        "zh": "Pilot 为你生成 OSDK React 应用，并引导它走向生产。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "The Developer Console application is Restricted to the resources the UI uses, with the correct OAuth client type for a browser app.",
+      "zh": "Developer Console 应用限定为界面实际使用的资源（Restricted），并为浏览器应用选择了正确的 OAuth 客户端类型。"
+    },
+    {
+      "en": "Validation and permissions live in Actions and the Ontology; the UI only displays their messages.",
+      "zh": "校验和权限放在 Action 和 Ontology 中；界面只负责展示它们的提示。"
+    },
+    {
+      "en": "The SDK version is upgraded deliberately after Ontology changes, and CI builds and tests the app against it.",
+      "zh": "Ontology 变化后有计划地升级 SDK 版本，并由 CI 针对该版本构建和测试应用。"
+    },
+    {
+      "en": "Releases happen only by tagging a version so CI deploys a reviewed build to the hosted subdomain.",
+      "zh": "只通过打版本标签发布，由 CI 把经过审查的构建部署到托管子域名。"
+    },
+    {
+      "en": "Large lists filter and page on the server through hooks, never in the browser.",
+      "zh": "大列表通过 hook 在服务端筛选和分页，绝不在浏览器中处理。"
+    },
+    {
+      "en": "Access is shared with groups or through consumer mode, and Metrics are reviewed after each release.",
+      "zh": "访问权限按组共享或通过 consumer mode 授予，每次发布后都查看 Metrics。"
     }
   ]
 }

@@ -5,10 +5,14 @@
   "category": "devtools",
   "status": "ga",
   "level": 2,
-  "audience": ["developer", "data-engineer", "app-builder"],
+  "audience": [
+    "developer",
+    "data-engineer",
+    "app-builder"
+  ],
   "tagline": {
-    "en": "The VS Code editor running on Palantir infrastructure, auto-configured for Python transforms, functions, OSDK React apps, compute modules and Python libraries, with the Palantir extension preinstalled.",
-    "zh": "运行在 Palantir 基础设施上的 VS Code 编辑器，已为 Python transforms、functions、OSDK React 应用、compute modules 和 Python 库自动配置好环境，并预装 Palantir 扩展。"
+    "en": "Real VS Code in your browser, hosted on Palantir infrastructure and preconfigured for Python transforms, functions, OSDK React apps and compute modules, so developers write production code with zero laptop setup and no data leaving the platform.",
+    "zh": "浏览器里的真正 VS Code，托管在 Palantir 基础设施上，并已为 Python transform、Function、OSDK React 应用和 compute module 预先配置好，让开发者无需配置电脑、数据也不离开平台，就能编写生产代码。"
   },
   "analogy": {
     "en": "A VS Code workspace is like a serviced office: the desk, chair and monitor are set up exactly the way you like (VS Code with your keybindings), the network, printers and building access are already wired in (Foundry data, previews and builds), and you never haul files home. Compared with your home office (local VS Code with the extension), you trade some freedom, such as installing any public extension, for zero setup and strict data control.",
@@ -19,18 +23,42 @@
     "zh": "**VS Code workspaces** 把微软的 VS Code IDE 带进 Palantir 平台。它们是部署在 Palantir 基础设施上的开发环境，建立在 **Code Workspaces** 之上，目标是编写**可用于生产的代码**。在所有启用了 Code Workspaces 的组织（Organization）中默认可用。\n\n支持的工作流：\n\n- **Python transforms**：支持预览（包括无样本和代码定义的过滤）、带变量检查的调试、触发构建以及自动环境配置。\n- **Functions**：导入资源并生成 SDK、预览函数、创建并切换 **Code** 分支和 **Global** 分支、提交、发起变更提议、给版本打标签，并在终端中运行单元测试。\n- **OSDK React 应用**：从 **Developer Console** 的 Code repository 部分创建，带有预配置 OAuth 的 Git、每次发布时自动部署网站的 CI、Node/npm 环境配置以及支持热重载的开发服务器。\n- **Python compute modules** 和 **Python 库**：支持运行和调试。\n\n**Palantir extension for Visual Studio Code** 已预装。拉取请求评审和仓库管理仍以 Code Repositories 为主要工具。"
   },
   "how": {
-    "en": "Key concepts: **supported repository types**, the preinstalled **Palantir extension**, the **workspace lifecycle** (start, stop) and the **default editor** setting.\n\n1. **Open or create** a supported repository. In Code Repositories, select **Open in VS Code** (upper right); when creating a new repository, choosing VS Code drops you straight into a workspace. For React apps, create the workspace from Developer Console's Code repository section.\n2. **Wait briefly**: if the workspace was stopped, the read-only code viewer opens while the session starts in the background, so you can browse committed code meanwhile.\n3. **Code** with the familiar editor, TypeScript language server, custom keybindings and a remote-host shell terminal.\n4. **Preview and debug**: run transform previews on filtered samples, set breakpoints, preview functions, or run the React dev server with live reload.\n5. **Commit, build and release**: commit and propose changes, trigger builds, tag function versions; for React apps, CI deploys the site on each release.\n6. **Make it default** (optional): in a repository's **Settings**, choose *Open repositories in a VS Code workspace by default*.\n\nAI help comes through the **Continue** extension and Palantir's AI development tools, which can connect to Palantir MCP. Public extensions from the internet are not supported in workspaces. Compute is billed under Code Workspaces compute usage.",
-    "zh": "核心概念：**支持的仓库类型**、预装的 **Palantir 扩展**、**工作区生命周期**（启动、停止）以及**默认编辑器**设置。\n\n1. **打开或创建**受支持的仓库。在 Code Repositories 中点击右上角的 **Open in VS Code**；新建仓库时选择 VS Code 会直接进入工作区。对于 React 应用，从 Developer Console 的 Code repository 部分创建工作区。\n2. **稍等片刻**：如果工作区处于停止状态，只读代码查看器会先打开，同时会话在后台启动，你可以先浏览已提交的代码。\n3. 使用熟悉的编辑器**编写代码**，享有 TypeScript 语言服务器、自定义快捷键和远程主机 shell 终端。\n4. **预览与调试**：在过滤后的样本上运行 transform 预览、设置断点、预览函数，或运行支持热重载的 React 开发服务器。\n5. **提交、构建与发布**：提交并发起变更提议、触发构建、给函数版本打标签；对于 React 应用，每次发布时 CI 都会部署网站。\n6. **设为默认**（可选）：在仓库的 **Settings** 中选择 *Open repositories in a VS Code workspace by default*。\n\nAI 辅助通过 **Continue** 扩展和 Palantir 的 AI 开发工具提供，它们可以连接 Palantir MCP。工作区不支持安装来自互联网的公开扩展。计算资源按 Code Workspaces 计算用量计费。"
+    "en": "A VS Code workspace is a **Code Workspaces container running VS Code**, opened on a **supported repository** and set up by the preinstalled **Palantir extension**.\n\n- **The repository type drives the setup.** At startup the extension prepares the environment the repository needs: a Python environment for transforms, compute modules and libraries; generated SDKs for functions; Node, npm and OAuth-preconfigured Git for OSDK React apps. Some repository types always open in VS Code because they are optimised for it.\n- **Platform features live in the editor.** Transform preview (sampled, full-dataset with predicate pushdown, or code-defined filters), a debugger with variable inspection, build triggers, function preview, Code and Global branches, and a live-reload dev server for React all run against Foundry from inside VS Code.\n- **The workspace lifecycle is the Code Workspaces one.** Sessions start and stop; while a stopped workspace starts, the read-only code viewer opens so you can browse committed code. Compute is billed as Code Workspaces compute usage.\n- **Boundaries.** Public extensions from the internet are not supported, and Java transforms and SQL integration remain Code Repositories features. AI help comes from the Continue extension and the AI development tools, which can connect to Palantir MCP.\n\nCode Repositories stays the intended place for pull-request reviews and repository management; VS Code workspaces are where you write and test the code.",
+    "zh": "VS Code workspace 是一个**运行 VS Code 的 Code Workspaces 容器**，在一个**受支持的仓库**上打开，并由预装的 **Palantir 扩展**完成配置。\n\n- **仓库类型决定环境。** 启动时，扩展会为仓库准备所需环境：transform、compute module 和库需要的 Python 环境；Function 需要的生成 SDK；OSDK React 应用需要的 Node、npm 以及预配置好 OAuth 的 Git。有些仓库类型因专为 VS Code 优化，总会在 VS Code 中打开。\n- **平台功能就在编辑器里。** Transform 预览（抽样、基于谓词下推的全量数据，或代码定义的筛选）、可查看变量的调试器、构建触发、Function 预览、Code 分支和 Global 分支，以及 React 的热重载开发服务器，都在 VS Code 内部直接对接 Foundry 运行。\n- **生命周期沿用 Code Workspaces。** 会话会启动和停止；已停止的 workspace 在启动过程中会先打开只读的代码查看器，让你浏览已提交的代码。计算费用按 Code Workspaces 的计算用量计费。\n- **边界。** 不支持来自互联网的公共扩展；Java transform 和 SQL 集成仍是 Code Repositories 的功能。AI 帮助来自 Continue 扩展和 AI 开发工具，后者可以连接 Palantir MCP。\n\nCode Repositories 仍然是进行 pull request 审查和仓库管理的正式工具；VS Code workspace 则是编写和测试代码的地方。"
   },
   "features": [
-    { "en": "Full VS Code experience in the browser, hosted on Palantir infrastructure", "zh": "在浏览器中提供完整的 VS Code 体验，托管于 Palantir 基础设施" },
-    { "en": "Automatic environment setup for Python, Node/npm and supported repository types", "zh": "为 Python、Node/npm 和受支持的仓库类型自动配置环境" },
-    { "en": "Python transform preview, debugger with variable inspection, and build triggers", "zh": "Python transform 预览、带变量检查的调试器以及构建触发" },
-    { "en": "Functions: SDK generation, preview, Code and Global branches, tagging and unit tests", "zh": "Functions：SDK 生成、预览、Code 与 Global 分支、版本标签和单元测试" },
-    { "en": "OSDK React apps with live reload and CI that deploys on every release", "zh": "OSDK React 应用支持热重载，CI 在每次发布时自动部署" },
-    { "en": "Run and debug Python compute modules and Python libraries", "zh": "运行和调试 Python compute modules 及 Python 库" },
-    { "en": "Shell terminal on the remote host and keybinding customisation", "zh": "远程主机上的 shell 终端以及快捷键自定义" },
-    { "en": "AI assistance through the Continue extension", "zh": "通过 Continue 扩展提供 AI 辅助" }
+    {
+      "en": "Full VS Code experience in the browser, hosted on Palantir infrastructure",
+      "zh": "在浏览器中提供完整的 VS Code 体验，托管于 Palantir 基础设施"
+    },
+    {
+      "en": "Automatic environment setup for Python, Node/npm and supported repository types",
+      "zh": "为 Python、Node/npm 和受支持的仓库类型自动配置环境"
+    },
+    {
+      "en": "Python transform preview, debugger with variable inspection, and build triggers",
+      "zh": "Python transform 预览、带变量检查的调试器以及构建触发"
+    },
+    {
+      "en": "Functions: SDK generation, preview, Code and Global branches, tagging and unit tests",
+      "zh": "Functions：SDK 生成、预览、Code 与 Global 分支、版本标签和单元测试"
+    },
+    {
+      "en": "OSDK React apps with live reload and CI that deploys on every release",
+      "zh": "OSDK React 应用支持热重载，CI 在每次发布时自动部署"
+    },
+    {
+      "en": "Run and debug Python compute modules and Python libraries",
+      "zh": "运行和调试 Python compute modules 及 Python 库"
+    },
+    {
+      "en": "Shell terminal on the remote host and keybinding customisation",
+      "zh": "远程主机上的 shell 终端以及快捷键自定义"
+    },
+    {
+      "en": "AI assistance through the Continue extension",
+      "zh": "通过 Continue 扩展提供 AI 辅助"
+    }
   ],
   "useWhen": {
     "en": "Use VS Code workspaces when developers want a real IDE for production code (Python transforms, TypeScript functions, React apps, compute modules) without installing anything locally and without data leaving the platform.",
@@ -41,12 +69,48 @@
     "zh": "Java transforms 或 SQL 集成请使用 code-repositories，它支持这些功能而 VS Code workspaces 不支持；拉取请求评审也应在 code-repositories 中进行。如果你需要公开扩展或想在自己的电脑上工作，请使用本地 vs-code-extension（需要管理员批准）。对于 Python 或 R 的笔记本式探索，code-workspaces 的 JupyterLab 或 RStudio 版本可能更顺手。"
   },
   "related": [
-    { "id": "code-workspaces", "why": { "en": "The infrastructure VS Code workspaces are built on.", "zh": "VS Code workspaces 所依托的基础设施。" } },
-    { "id": "vs-code-extension", "why": { "en": "Preinstalled here; also usable in local VS Code.", "zh": "这里已预装；也可在本地 VS Code 中使用。" } },
-    { "id": "code-repositories", "why": { "en": "Palantir's own IDE for PR reviews, Java and SQL.", "zh": "Palantir 自研 IDE，用于 PR 评审、Java 和 SQL。" } },
-    { "id": "osdk-react", "why": { "en": "React apps developed here from Developer Console.", "zh": "从 Developer Console 进入并在这里开发的 React 应用。" } },
-    { "id": "functions", "why": { "en": "A supported workflow with preview and tagging.", "zh": "一种受支持的工作流，提供预览和版本标签。" } },
-    { "id": "palantir-mcp", "why": { "en": "Available through AI development tools in the workspace.", "zh": "可通过工作区中的 AI 开发工具使用。" } }
+    {
+      "id": "code-workspaces",
+      "why": {
+        "en": "The infrastructure VS Code workspaces are built on.",
+        "zh": "VS Code workspaces 所依托的基础设施。"
+      }
+    },
+    {
+      "id": "vs-code-extension",
+      "why": {
+        "en": "Preinstalled here; also usable in local VS Code.",
+        "zh": "这里已预装；也可在本地 VS Code 中使用。"
+      }
+    },
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "Palantir's own IDE for PR reviews, Java and SQL.",
+        "zh": "Palantir 自研 IDE，用于 PR 评审、Java 和 SQL。"
+      }
+    },
+    {
+      "id": "osdk-react",
+      "why": {
+        "en": "React apps developed here from Developer Console.",
+        "zh": "从 Developer Console 进入并在这里开发的 React 应用。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "A supported workflow with preview and tagging.",
+        "zh": "一种受支持的工作流，提供预览和版本标签。"
+      }
+    },
+    {
+      "id": "palantir-mcp",
+      "why": {
+        "en": "Available through AI development tools in the workspace.",
+        "zh": "可通过工作区中的 AI 开发工具使用。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -59,7 +123,10 @@
     }
   },
   "example": {
-    "title": { "en": "Atlas Retail's front-end team skips laptop setup", "zh": "Atlas Retail 前端团队省去笔记本配置" },
+    "title": {
+      "en": "Atlas Retail's front-end team skips laptop setup",
+      "zh": "Atlas Retail 前端团队省去笔记本配置"
+    },
     "story": {
       "en": "**Atlas Retail** hires three contract front-end developers to build a store-replenishment React app on the Ontology. Security will not allow customer data on contractor laptops. The lead creates the app in Developer Console and, in its Code repository section, launches a VS Code workspace.\n\nEach contractor opens it in a browser and finds Node, npm, OAuth-configured Git and the generated OSDK ready. They run the live-reload dev server, use the Continue extension for help, and tag a release; CI deploys the site automatically. When the engagement ends, access is revoked and nothing needs wiping from personal machines.",
       "zh": "**Atlas Retail** 聘请了三名外包前端开发者，基于 Ontology 构建一个门店补货 React 应用。安全部门不允许客户数据出现在外包人员的笔记本电脑上。负责人在 Developer Console 中创建应用，并在其 Code repository 部分启动了一个 VS Code workspace。\n\n每位外包开发者在浏览器中打开它，发现 Node、npm、已配置 OAuth 的 Git 以及生成的 OSDK 都已就绪。他们运行热重载开发服务器，借助 Continue 扩展获得帮助，并打标签发布；CI 自动部署网站。合作结束时，只需撤销访问权限，个人电脑上没有任何东西需要清除。"
@@ -70,70 +137,528 @@
     "zh": "AI 辅助来自 Continue 扩展，VS Code workspace 中的 AI 开发工具还可以让智能体访问 Palantir MCP，获得平台上下文和工具。"
   },
   "pitfalls": [
-    { "en": "Expecting Java transforms or SQL integration. Those are Code Repositories features, not VS Code workspace features.", "zh": "期望支持 Java transforms 或 SQL 集成。这些是 Code Repositories 的功能，而不是 VS Code workspaces 的功能。" },
-    { "en": "Trying to install arbitrary public extensions. Workspaces do not support public extensions; use local VS Code with the extension if your organization allows it.", "zh": "尝试安装任意公开扩展。工作区不支持公开扩展；如果组织允许，可使用安装了扩展的本地 VS Code。" },
-    { "en": "Treating VS Code as the place for pull-request reviews. Use Code Repositories for reviews and repository management.", "zh": "把 VS Code 当作拉取请求评审的地方。评审和仓库管理应使用 Code Repositories。" }
+    {
+      "en": "Expecting Java transforms or SQL integration. Those are Code Repositories features, not VS Code workspace features.",
+      "zh": "期望支持 Java transforms 或 SQL 集成。这些是 Code Repositories 的功能，而不是 VS Code workspaces 的功能。"
+    },
+    {
+      "en": "Trying to install arbitrary public extensions. Workspaces do not support public extensions; use local VS Code with the extension if your organization allows it.",
+      "zh": "尝试安装任意公开扩展。工作区不支持公开扩展；如果组织允许，可使用安装了扩展的本地 VS Code。"
+    },
+    {
+      "en": "Treating VS Code as the place for pull-request reviews. Use Code Repositories for reviews and repository management.",
+      "zh": "把 VS Code 当作拉取请求评审的地方。评审和仓库管理应使用 Code Repositories。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Entry points into a VS Code workspace", "zh": "进入 VS Code workspace 的入口" },
-    "caption": { "en": "Open from Code Repositories or Developer Console; build and deploy from inside the editor.", "zh": "从 Code Repositories 或 Developer Console 打开；在编辑器内构建和部署。" },
+    "title": {
+      "en": "Entry points into a VS Code workspace",
+      "zh": "进入 VS Code workspace 的入口"
+    },
+    "caption": {
+      "en": "Open from Code Repositories or Developer Console; build and deploy from inside the editor.",
+      "zh": "从 Code Repositories 或 Developer Console 打开；在编辑器内构建和部署。"
+    },
     "nodes": [
-      { "id": "cr", "label": { "en": "Code Repositories", "zh": "Code Repositories" }, "x": 140, "y": 180, "kind": "app", "app": "code-repositories" },
-      { "id": "dc", "label": { "en": "Developer Console", "zh": "Developer Console" }, "x": 140, "y": 420, "kind": "app", "app": "developer-console" },
-      { "id": "vs", "label": { "en": "VS Code workspace", "zh": "VS Code workspace" }, "x": 420, "y": 300, "kind": "app", "app": "vs-code-workspaces" },
-      { "id": "prev", "label": { "en": "Preview, debug, test", "zh": "预览、调试、测试" }, "x": 700, "y": 180, "kind": "app", "app": "vs-code-extension" },
-      { "id": "ship", "label": { "en": "Build or CI deploy", "zh": "构建或 CI 部署" }, "x": 700, "y": 420, "kind": "app" }
+      {
+        "id": "cr",
+        "label": {
+          "en": "Code Repositories",
+          "zh": "Code Repositories"
+        },
+        "x": 140,
+        "y": 180,
+        "kind": "app",
+        "app": "code-repositories"
+      },
+      {
+        "id": "dc",
+        "label": {
+          "en": "Developer Console",
+          "zh": "Developer Console"
+        },
+        "x": 140,
+        "y": 420,
+        "kind": "app",
+        "app": "developer-console"
+      },
+      {
+        "id": "vs",
+        "label": {
+          "en": "VS Code workspace",
+          "zh": "VS Code workspace"
+        },
+        "x": 420,
+        "y": 300,
+        "kind": "app",
+        "app": "vs-code-workspaces"
+      },
+      {
+        "id": "prev",
+        "label": {
+          "en": "Preview, debug, test",
+          "zh": "预览、调试、测试"
+        },
+        "x": 700,
+        "y": 180,
+        "kind": "app",
+        "app": "vs-code-extension"
+      },
+      {
+        "id": "ship",
+        "label": {
+          "en": "Build or CI deploy",
+          "zh": "构建或 CI 部署"
+        },
+        "x": 700,
+        "y": 420,
+        "kind": "app"
+      }
     ],
     "edges": [
-      { "from": "cr", "to": "vs", "label": { "en": "Open in VS Code", "zh": "Open in VS Code" } },
-      { "from": "dc", "to": "vs", "label": { "en": "create workspace", "zh": "创建工作区" } },
-      { "from": "vs", "to": "prev", "label": { "en": "Palantir extension", "zh": "Palantir 扩展" } },
-      { "from": "vs", "to": "ship", "label": { "en": "commit / tag", "zh": "提交 / 打标签" } }
+      {
+        "from": "cr",
+        "to": "vs",
+        "label": {
+          "en": "Open in VS Code",
+          "zh": "Open in VS Code"
+        }
+      },
+      {
+        "from": "dc",
+        "to": "vs",
+        "label": {
+          "en": "create workspace",
+          "zh": "创建工作区"
+        }
+      },
+      {
+        "from": "vs",
+        "to": "prev",
+        "label": {
+          "en": "Palantir extension",
+          "zh": "Palantir 扩展"
+        }
+      },
+      {
+        "from": "vs",
+        "to": "ship",
+        "label": {
+          "en": "commit / tag",
+          "zh": "提交 / 打标签"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["cr", "dc"], "text": { "en": "Launch from a supported repository or from a Developer Console app.", "zh": "从受支持的仓库或 Developer Console 应用启动。" } },
-      { "nodes": ["vs"], "text": { "en": "The environment is set up automatically on Palantir infrastructure.", "zh": "环境在 Palantir 基础设施上自动配置完成。" } },
-      { "nodes": ["prev"], "text": { "en": "Preview transforms or functions, debug, and run tests in the terminal.", "zh": "预览 transforms 或函数、调试，并在终端中运行测试。" } },
-      { "nodes": ["ship"], "text": { "en": "Commit, trigger builds, or let CI deploy the React site on release.", "zh": "提交代码、触发构建，或让 CI 在发布时部署 React 网站。" } }
+      {
+        "nodes": [
+          "cr",
+          "dc"
+        ],
+        "text": {
+          "en": "Launch from a supported repository or from a Developer Console app.",
+          "zh": "从受支持的仓库或 Developer Console 应用启动。"
+        }
+      },
+      {
+        "nodes": [
+          "vs"
+        ],
+        "text": {
+          "en": "The environment is set up automatically on Palantir infrastructure.",
+          "zh": "环境在 Palantir 基础设施上自动配置完成。"
+        }
+      },
+      {
+        "nodes": [
+          "prev"
+        ],
+        "text": {
+          "en": "Preview transforms or functions, debug, and run tests in the terminal.",
+          "zh": "预览 transforms 或函数、调试，并在终端中运行测试。"
+        }
+      },
+      {
+        "nodes": [
+          "ship"
+        ],
+        "text": {
+          "en": "Commit, trigger builds, or let CI deploy the React site on release.",
+          "zh": "提交代码、触发构建，或让 CI 在发布时部署 React 网站。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/vs-code/vscode-supported-repository.png", "caption": { "en": "The Open in VS Code button in a code repository.", "zh": "代码仓库中的 Open in VS Code 按钮。" } },
-    { "src": "foundry/vs-code/vscode-transforms-preview.png", "caption": { "en": "Previewing a Python transform inside a VS Code workspace.", "zh": "在 VS Code workspace 中预览 Python transform。" } },
-    { "src": "foundry/vs-code/vscode-dev-console-preview.png", "caption": { "en": "React OSDK application code opened from Developer Console.", "zh": "从 Developer Console 打开的 React OSDK 应用代码。" } }
+    {
+      "src": "foundry/vs-code/vscode-supported-repository.png",
+      "caption": {
+        "en": "The Open in VS Code button in the upper right of a supported code repository.",
+        "zh": "受支持的代码仓库右上角的 Open in VS Code 按钮。"
+      }
+    },
+    {
+      "src": "foundry/vs-code/launch-vs-code-workspace-1.png",
+      "caption": {
+        "en": "Creating a new VS Code workspace for a repository.",
+        "zh": "为仓库创建新的 VS Code workspace。"
+      }
+    },
+    {
+      "src": "foundry/vs-code/vscode-transforms-preview.png",
+      "caption": {
+        "en": "The Preview panel showing a Python transform run on real data inside a VS Code workspace.",
+        "zh": "VS Code workspace 中的 Preview 面板，显示 Python transform 在真实数据上的运行结果。"
+      }
+    },
+    {
+      "src": "foundry/vs-code/vscode-dev-console-preview.png",
+      "caption": {
+        "en": "React OSDK application code opened from Developer Console in a VS Code workspace.",
+        "zh": "从 Developer Console 打开、在 VS Code workspace 中编辑的 React OSDK 应用代码。"
+      }
+    },
+    {
+      "src": "foundry/vs-code/vscode-default-setting.png",
+      "caption": {
+        "en": "The repository setting that opens supported repositories in a VS Code workspace by default.",
+        "zh": "让受支持的仓库默认在 VS Code workspace 中打开的仓库设置。"
+      }
+    }
   ],
   "cards": [
-    { "id": "vs-code-workspaces-c1", "front": { "en": "Name two things Code Repositories supports that VS Code workspaces do not.", "zh": "说出 Code Repositories 支持而 VS Code workspaces 不支持的两项功能。" }, "back": { "en": "Java transforms and SQL integration (and it is the intended tool for PR reviews).", "zh": "Java transforms 和 SQL 集成（它也是 PR 评审的首选工具）。" } },
-    { "id": "vs-code-workspaces-c2", "front": { "en": "Where do you create a VS Code workspace for an OSDK React app?", "zh": "在哪里为 OSDK React 应用创建 VS Code workspace？" }, "back": { "en": "In the Code repository section of the app in Developer Console.", "zh": "在 Developer Console 中该应用的 Code repository 部分。" } }
+    {
+      "id": "vs-code-workspaces-c1",
+      "front": {
+        "en": "Name two things Code Repositories supports that VS Code workspaces do not.",
+        "zh": "说出 Code Repositories 支持而 VS Code workspaces 不支持的两项功能。"
+      },
+      "back": {
+        "en": "Java transforms and SQL integration (and it is the intended tool for PR reviews).",
+        "zh": "Java transforms 和 SQL 集成（它也是 PR 评审的首选工具）。"
+      }
+    },
+    {
+      "id": "vs-code-workspaces-c2",
+      "front": {
+        "en": "Where do you create a VS Code workspace for an OSDK React app?",
+        "zh": "在哪里为 OSDK React 应用创建 VS Code workspace？"
+      },
+      "back": {
+        "en": "In the Code repository section of the app in Developer Console.",
+        "zh": "在 Developer Console 中该应用的 Code repository 部分。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A developer needs to debug a Python transform with breakpoints, but company policy forbids downloading datasets to laptops. What is the best option?", "zh": "一位开发者需要用断点调试 Python transform，但公司政策禁止把数据集下载到笔记本电脑。最佳选择是什么？" },
+      "q": {
+        "en": "A developer needs to debug a Python transform with breakpoints, but company policy forbids downloading datasets to laptops. What is the best option?",
+        "zh": "一位开发者需要用断点调试 Python transform，但公司政策禁止把数据集下载到笔记本电脑。最佳选择是什么？"
+      },
       "options": [
-        { "en": "Install the Palantir extension in local VS Code", "zh": "在本地 VS Code 中安装 Palantir 扩展" },
-        { "en": "Use Contour to step through the logic", "zh": "用 Contour 逐步检查逻辑" },
-        { "en": "Export the dataset to CSV and debug locally", "zh": "把数据集导出为 CSV 并在本地调试" },
-        { "en": "Open the repository in a VS Code workspace", "zh": "在 VS Code workspace 中打开仓库" }
+        {
+          "en": "Install the Palantir extension in local VS Code",
+          "zh": "在本地 VS Code 中安装 Palantir 扩展"
+        },
+        {
+          "en": "Use Contour to step through the logic",
+          "zh": "用 Contour 逐步检查逻辑"
+        },
+        {
+          "en": "Export the dataset to CSV and debug locally",
+          "zh": "把数据集导出为 CSV 并在本地调试"
+        },
+        {
+          "en": "Open the repository in a VS Code workspace",
+          "zh": "在 VS Code workspace 中打开仓库"
+        }
       ],
       "answer": 3,
-      "why": { "en": "VS Code workspaces run on Palantir infrastructure, so preview and debugging happen without data leaving the platform. Local preview requires privileged download permissions, and exporting violates the policy.", "zh": "VS Code workspaces 运行在 Palantir 基础设施上，预览和调试时数据不会离开平台。本地预览需要具备下载数据的特权权限，而导出数据违反政策。" }
+      "why": {
+        "en": "VS Code workspaces run on Palantir infrastructure, so preview and debugging happen without data leaving the platform. Local preview requires privileged download permissions, and exporting violates the policy.",
+        "zh": "VS Code workspaces 运行在 Palantir 基础设施上，预览和调试时数据不会离开平台。本地预览需要具备下载数据的特权权限，而导出数据违反政策。"
+      }
     },
     {
-      "q": { "en": "Which workflow is NOT supported in a VS Code workspace according to the feature comparison?", "zh": "根据功能对比，以下哪个工作流在 VS Code workspace 中不受支持？" },
+      "q": {
+        "en": "Which workflow is NOT supported in a VS Code workspace according to the feature comparison?",
+        "zh": "根据功能对比，以下哪个工作流在 VS Code workspace 中不受支持？"
+      },
       "options": [
-        { "en": "Live reload for OSDK React applications", "zh": "OSDK React 应用的热重载" },
-        { "en": "Java transforms", "zh": "Java transforms" },
-        { "en": "Running and debugging Python compute modules", "zh": "运行和调试 Python compute modules" },
-        { "en": "TypeScript function preview", "zh": "TypeScript 函数预览" }
+        {
+          "en": "Live reload for OSDK React applications",
+          "zh": "OSDK React 应用的热重载"
+        },
+        {
+          "en": "Java transforms",
+          "zh": "Java transforms"
+        },
+        {
+          "en": "Running and debugging Python compute modules",
+          "zh": "运行和调试 Python compute modules"
+        },
+        {
+          "en": "TypeScript function preview",
+          "zh": "TypeScript 函数预览"
+        }
       ],
       "answer": 1,
-      "why": { "en": "The comparison lists Java transforms as supported only in Code Repositories. Live reload, Python compute modules and TypeScript function preview are all available in VS Code workspaces.", "zh": "对比表显示 Java transforms 只在 Code Repositories 中受支持。热重载、Python compute modules 和 TypeScript 函数预览在 VS Code workspaces 中都可用。" }
+      "why": {
+        "en": "The comparison lists Java transforms as supported only in Code Repositories. Live reload, Python compute modules and TypeScript function preview are all available in VS Code workspaces.",
+        "zh": "对比表显示 Java transforms 只在 Code Repositories 中受支持。热重载、Python compute modules 和 TypeScript 函数预览在 VS Code workspaces 中都可用。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/vs-code/overview/",
   "sources": [
-    { "title": "VS Code workspaces overview", "url": "https://www.palantir.com/docs/foundry/vs-code/overview/" },
-    { "title": "Code Workspaces overview", "url": "https://www.palantir.com/docs/foundry/code-workspaces/overview/" },
-    { "title": "Palantir MCP overview", "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/" }
+    {
+      "title": "VS Code workspaces overview",
+      "url": "https://www.palantir.com/docs/foundry/vs-code/overview/"
+    },
+    {
+      "title": "Code Workspaces overview",
+      "url": "https://www.palantir.com/docs/foundry/code-workspaces/overview/"
+    },
+    {
+      "title": "Palantir MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/"
+    },
+    {
+      "title": "Preview transforms in VS Code",
+      "url": "https://www.palantir.com/docs/foundry/palantir-extension-for-visual-studio-code/transforms-preview/"
+    }
+  ],
+  "layer": "devtools",
+  "hook": {
+    "en": "VS Code workspaces = your IDE beside the data",
+    "zh": "VS Code workspaces = 紧挨着数据的你的 IDE"
+  },
+  "remember": [
+    {
+      "en": "Real VS Code, preconfigured by the Palantir extension; nothing to install and no data on laptops.",
+      "zh": "真正的 VS Code，由 Palantir 扩展预先配置；无需安装，数据也不落到笔记本电脑上。"
+    },
+    {
+      "en": "Covers Python transforms, functions, OSDK React, compute modules and libraries, not Java transforms or SQL.",
+      "zh": "覆盖 Python transform、Function、OSDK React、compute module 和库，但不包括 Java transform 或 SQL。"
+    },
+    {
+      "en": "Write code here; review pull requests in Code Repositories. No public extensions.",
+      "zh": "在这里写代码；在 Code Repositories 里审查 pull request。不支持公共扩展。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A new developer joins and spends two days installing Python, Node, the right SDK versions and Git credentials, then discovers security will not allow the data on a laptop anyway. Others edit in the browser-based Code Repositories editor but miss their debugger, terminal and keybindings, so they test transforms by running full builds and waiting.",
+      "zh": "新开发者入职后，花两天时间安装 Python、Node、正确版本的 SDK 和 Git 凭证，最后才发现安全团队根本不允许数据放在笔记本电脑上。另一些人在基于浏览器的 Code Repositories 编辑器里写代码，却怀念调试器、终端和自己的快捷键，只能靠跑完整构建、干等结果来测试 transform。"
+    },
+    "after": {
+      "en": "The developer clicks **Open in VS Code** and gets a familiar editor in the browser within moments, with the Python or Node environment, generated SDKs and Git already configured. Transforms are previewed on real data and debugged with breakpoints before any build, React apps reload live, and the code never leaves Palantir infrastructure.",
+      "zh": "现在开发者点击 **Open in VS Code**，片刻之后浏览器里就出现熟悉的编辑器，Python 或 Node 环境、生成的 SDK 和 Git 都已配置完毕。transform 在构建之前就能在真实数据上预览、用断点调试，React 应用实时热重载，代码始终不离开 Palantir 的基础设施。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Open a supported repository in VS Code",
+        "zh": "在 VS Code 中打开受支持的仓库"
+      },
+      "body": {
+        "en": "In Code Repositories, supported repositories show an **Open in VS Code** button in the upper right, as shown here. Supported types are Python transforms, functions, OSDK React applications, Python compute modules and Python libraries. If the workspace was stopped, the read-only code viewer opens first while the session starts in the background, so you can already browse the committed code.",
+        "zh": "在 Code Repositories 中，受支持的仓库会在右上角显示 **Open in VS Code** 按钮，如图所示。受支持的类型包括 Python transform、Function、OSDK React 应用、Python compute module 和 Python 库。如果 workspace 处于停止状态，会先打开只读的代码查看器，会话在后台启动，你可以先浏览已提交的代码。"
+      },
+      "image": "foundry/vs-code/vscode-supported-repository.png"
+    },
+    {
+      "title": {
+        "en": "Or start a new repository in VS Code",
+        "zh": "或者直接用 VS Code 新建仓库"
+      },
+      "body": {
+        "en": "When creating a new repository, choosing VS Code drops you straight into a workspace, as in the dialog shown here. For a React app, start from the **Code repository** section of your Developer Console application instead, where you can choose a VS Code workspace as the code environment. Either way the Palantir extension prepares the environment at startup, so the first thing you see is working code, not an installer.",
+        "zh": "新建仓库时选择 VS Code，就会像图中的对话框那样直接进入 workspace。如果是 React 应用，则从 Developer Console 应用的 **Code repository** 部分开始，在那里可以选择 VS Code workspace 作为代码环境。无论哪种方式，Palantir 扩展都会在启动时准备好环境，所以你看到的第一样东西是能运行的代码，而不是安装程序。"
+      },
+      "image": "foundry/vs-code/launch-vs-code-workspace-1.png"
+    },
+    {
+      "title": {
+        "en": "Preview and debug Python transforms",
+        "zh": "预览并调试 Python transform"
+      },
+      "body": {
+        "en": "Open a transform and run a preview. The Preview panel shown here displays the output on real input data before you build anything. Choose the input strategy deliberately: a sample of rows for quick checks, the full dataset with predicate pushdown to test narrow filters and joins accurately, or code-defined filters for precise control. Set breakpoints and inspect variables in the debugger when the output surprises you.",
+        "zh": "打开一个 transform 并运行预览。图中的 Preview 面板会在你构建任何东西之前，展示它在真实输入数据上的输出。要有意识地选择输入策略：快速检查用行抽样；要准确测试窄筛选和关联，用带谓词下推的全量数据；需要精确控制时用代码定义的筛选。输出出乎意料时，在调试器中设置断点并查看变量。"
+      },
+      "image": "foundry/vs-code/vscode-transforms-preview.png",
+      "tip": {
+        "en": "Samples can make joins look empty; switch to full dataset before concluding a join is broken.",
+        "zh": "抽样可能让关联结果看起来是空的；在断定关联有问题之前，先切换到全量数据。"
+      }
+    },
+    {
+      "title": {
+        "en": "Develop functions with branches and tests",
+        "zh": "用分支和测试开发 Function"
+      },
+      "body": {
+        "en": "In a functions repository, import Foundry resources and generate SDKs from the editor, then preview a function and inspect its result before committing. Create or switch between **Code** branches and **Global** branches so function changes can travel with related Ontology changes. Run unit tests and other development commands in the integrated terminal, then commit, propose changes and tag a function version.",
+        "zh": "在 Function 仓库中，直接从编辑器导入 Foundry 资源并生成 SDK，然后在提交之前预览函数、检查结果。创建或切换 **Code** 分支和 **Global** 分支，让函数的修改可以和相关的 Ontology 修改一起推进。在集成终端里运行单元测试和其他开发命令，然后提交、发起变更提议并给函数打版本标签。"
+      }
+    },
+    {
+      "title": {
+        "en": "Build an OSDK React app with live reload",
+        "zh": "用热重载构建 OSDK React 应用"
+      },
+      "body": {
+        "en": "Open the React repository linked to your Developer Console application. As shown here, the code opens with the generated OSDK installed, Node and npm configured and Git authenticated through OAuth. Start the development server and every save reloads the app in the browser. Commit as usual; the CI setup deploys the website each time you tag a release.",
+        "zh": "打开与 Developer Console 应用关联的 React 仓库。如图所示，代码打开时生成的 OSDK 已经安装好，Node 和 npm 已经配置，Git 也已通过 OAuth 完成认证。启动开发服务器后，每次保存都会在浏览器中重新加载应用。照常提交即可；每次打发布标签时，CI 配置都会自动部署网站。"
+      },
+      "image": "foundry/vs-code/vscode-dev-console-preview.png"
+    },
+    {
+      "title": {
+        "en": "Commit, review and make VS Code the default",
+        "zh": "提交、审查，并把 VS Code 设为默认"
+      },
+      "body": {
+        "en": "Commit and propose changes from VS Code, then review the pull request in Code Repositories, which remains the tool for reviews and repository management. If your team prefers VS Code, open the repository's **Settings** tab, shown here, and select **Open repositories in a VS Code workspace by default**. Stop the workspace when you finish: compute is billed as Code Workspaces usage.",
+        "zh": "在 VS Code 中提交并发起变更提议，然后到 Code Repositories 审查 pull request，它仍然是审查和仓库管理的工具。如果团队更喜欢 VS Code，就打开图中仓库的 **Settings** 标签页，选择 **Open repositories in a VS Code workspace by default**。工作结束后停止 workspace：计算费用按 Code Workspaces 用量计费。"
+      },
+      "image": "foundry/vs-code/vscode-default-setting.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "developer-console",
+        "vs-code-workspaces",
+        "osdk-react"
+      ],
+      "label": {
+        "en": "Custom app, zero setup",
+        "zh": "零配置开发定制应用"
+      },
+      "why": {
+        "en": "Developer Console registers the app and links its repository, the VS Code workspace opens it fully configured, and the React app ships through CI.",
+        "zh": "Developer Console 登记应用并关联仓库，VS Code workspace 打开时一切已配置好，React 应用通过 CI 发布。"
+      }
+    },
+    {
+      "apps": [
+        "vs-code-workspaces",
+        "functions",
+        "workshop"
+      ],
+      "label": {
+        "en": "Logic for operational apps",
+        "zh": "为运营应用编写逻辑"
+      },
+      "why": {
+        "en": "Functions written and tested in VS Code power function-backed columns and buttons in Workshop.",
+        "zh": "在 VS Code 中编写和测试的 Function，为 Workshop 中的函数列和按钮提供能力。"
+      }
+    },
+    {
+      "apps": [
+        "vs-code-workspaces",
+        "code-repositories"
+      ],
+      "label": {
+        "en": "Write here, review there",
+        "zh": "这里写，那里审"
+      },
+      "why": {
+        "en": "Code is written and previewed in VS Code; pull requests are reviewed and merged in Code Repositories.",
+        "zh": "代码在 VS Code 中编写和预览；pull request 在 Code Repositories 中审查和合并。"
+      }
+    },
+    {
+      "apps": [
+        "palantir-mcp",
+        "vs-code-workspaces"
+      ],
+      "label": {
+        "en": "AI pair programming with context",
+        "zh": "带上下文的 AI 结对编程"
+      },
+      "why": {
+        "en": "The AI development tools in a workspace can connect to Palantir MCP, giving the assistant Foundry context and tools.",
+        "zh": "workspace 中的 AI 开发工具可以连接 Palantir MCP，为助手提供 Foundry 上下文和工具。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Production Python transforms, functions or React apps without local setup or data on laptops",
+        "zh": "无需本地配置、数据不落地的生产级 Python transform、Function 或 React 应用"
+      },
+      "then": "vs-code-workspaces",
+      "why": {
+        "en": "A preconfigured VS Code next to the data, with preview, debugging and builds built in.",
+        "zh": "一个紧挨数据、预先配置好的 VS Code，内置预览、调试和构建。"
+      }
+    },
+    {
+      "if": {
+        "en": "Java transforms, SQL integration, or reviewing and merging pull requests",
+        "zh": "Java transform、SQL 集成，或审查和合并 pull request"
+      },
+      "then": "code-repositories",
+      "why": {
+        "en": "Those features live only in Code Repositories.",
+        "zh": "这些功能只存在于 Code Repositories。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want your own machine, terminal and public extensions, and admins allow it",
+        "zh": "你想用自己的电脑、终端和公共扩展，且管理员允许"
+      },
+      "then": "vs-code-extension",
+      "why": {
+        "en": "The local extension brings preview, debug and build to your own VS Code.",
+        "zh": "本地扩展把预览、调试和构建带到你自己的 VS Code 中。"
+      }
+    },
+    {
+      "if": {
+        "en": "Notebook-style exploration in Python or R",
+        "zh": "用 Python 或 R 做 notebook 式探索"
+      },
+      "then": "code-workspaces",
+      "why": {
+        "en": "JupyterLab and RStudio workspaces suit exploration and statistics better.",
+        "zh": "JupyterLab 和 RStudio workspace 更适合探索和统计分析。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every change reaches master through a pull request reviewed in Code Repositories.",
+      "zh": "每一项修改都通过在 Code Repositories 中审查过的 pull request 合入 master。"
+    },
+    {
+      "en": "Transforms are previewed with an input strategy that really exercises filters and joins, and unit tests pass before a build.",
+      "zh": "用真正覆盖筛选和关联的输入策略预览 transform，并在构建前通过单元测试。"
+    },
+    {
+      "en": "Function versions are tagged, and Ontology-dependent changes travel together on a Global branch.",
+      "zh": "函数版本已打标签，依赖 Ontology 的修改在 Global 分支上一起推进。"
+    },
+    {
+      "en": "React apps are released only by tagging a version so CI performs the deployment.",
+      "zh": "React 应用只通过打版本标签发布，由 CI 完成部署。"
+    },
+    {
+      "en": "Code suggested by AI assistants is reviewed like a colleague's, and Palantir MCP access follows your organization's policy.",
+      "zh": "AI 助手建议的代码要像同事的代码一样审查，Palantir MCP 的使用遵循组织政策。"
+    },
+    {
+      "en": "Workspaces are stopped when idle and compute usage is tracked.",
+      "zh": "workspace 闲置时停止，并跟踪计算用量。"
+    }
   ]
 }

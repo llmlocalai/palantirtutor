@@ -5,10 +5,14 @@
   "category": "data",
   "status": "ga",
   "level": 1,
-  "audience": ["business", "analyst", "data-engineer"],
+  "audience": [
+    "business",
+    "analyst",
+    "data-engineer"
+  ],
   "tagline": {
-    "en": "The home page of every dataset: see a sample of the data, its columns and stats, build history, schema, files, health and how it compares with other versions.",
-    "zh": "每个 dataset 的主页：查看数据样本、列与统计、构建历史、结构、文件、健康状况，以及与其他版本的对比。"
+    "en": "The home page of every dataset: open it to check what the data looks like, who built it from what, why a build failed, and what changed between versions.",
+    "zh": "每个数据集的主页：用它查看数据长什么样、谁用什么构建了它、构建为何失败，以及版本之间改了什么。"
   },
   "analogy": {
     "en": "Dataset Preview is like the label and logbook attached to a shipping container. The label tells you what is inside, who packed it and when; you can open the door and look at a few boxes; the logbook lists every time it was refilled and whether that went well. The analogy stops working because here you can also filter the whole container's contents, rewind to an older load, or compare two containers side by side.",
@@ -19,32 +23,80 @@
     "zh": "**Dataset Preview** 是你在 Foundry 中点击任何 dataset 时打开的应用。它展示该 dataset 的各种细节：元数据、构建历史、健康状况等，对流式 dataset 还有额外视图。\n\n页面由几部分组成：\n- **页头**：名称、位置以及当前选中的 **分支**，并提供分享、移动、重命名等操作。\n- **信息面板**：**About**（创建者与最后更新者、大小、使用的输入 dataset 和工具、标签）、**Columns**（类型、描述、空值比例、分布和样本）以及 **Schedules**。\n- **标签页**：**Preview**、**History**、**Details**、**Health**、**Compare**，流式数据还有 **Stream** 和 **Metrics**。\n- **Actions** 菜单：跳转到 Contour 中的 **Analyze** 或 **Build** 等工具。\n\n所有人都会用到它：业务用户查看 dataset 包含什么，分析师核对数值是否合理，数据工程师阅读构建日志、修正结构并设置 health check。Data Connection 的同步结果、Pipeline Builder 和 transform 的输出，都是在这里以具体数据的形式呈现出来的。"
   },
   "how": {
-    "en": "A typical walk through a dataset:\n1. **Preview tab**: the table shows a limited sample (the row count is in the header). Sorting, filtering or charting a column applies to the **full dataset** and enlarges the sample. Click a cell to include or exclude that value, search column names, or report an issue on a column.\n2. **Columns panel**: scan null percentages and distributions to spot quality problems fast.\n3. **History tab**: see every job (build) with status and duration; open one for progress, spec, **build logs**, files and resulting schema. You can **create a branch** from a historical transaction that retention has not deleted.\n4. **Details tab**: full **Schema** (editable where applicable), **Files** (downloadable), **Job spec**, **Syncs**, **Custom metadata** and **Resource usage metrics**.\n5. **Health tab**: add or edit health checks and view their history.\n6. **Compare tab**: diff against another dataset, an older transaction, or another branch to preview what a merge will change.\n\nYou can also **upload** .csv, .tsv, .xls, .xlsm or .xlsx files by dragging them into a new dataset; for CSV and TSV Foundry infers the schema, and **Edit schema** offers parsing options such as dropping jagged rows or adding file path and row number columns. For streams, a **troubleshoot mode** walks through debugging an outage.",
-    "zh": "浏览一个 dataset 的典型步骤：\n1. **Preview 标签页**：表格显示有限的样本（行数显示在表头）。对某列排序、筛选或绘图会作用于 **整个 dataset**，并扩大样本量。点击单元格可包含或排除该值，可搜索列名，也可对某列报告问题。\n2. **Columns 面板**：浏览空值比例和分布，快速发现质量问题。\n3. **History 标签页**：查看每个作业（构建）的状态和耗时；打开某个作业可看到进度、规格、**构建日志**、文件和产生的结构。还可以基于尚未被保留策略删除的历史事务 **创建分支**。\n4. **Details 标签页**：完整的 **Schema**（适用时可编辑）、**Files**（可下载）、**Job spec**、**Syncs**、**Custom metadata** 和 **Resource usage metrics**。\n5. **Health 标签页**：添加或编辑 health check，并查看其历史。\n6. **Compare 标签页**：与另一个 dataset、一个更早的事务或另一个分支做对比，预览合并会带来什么变化。\n\n你还可以把 .csv、.tsv、.xls、.xlsm 或 .xlsx 文件拖入新建的 dataset 来 **上传**；对 CSV 和 TSV，Foundry 会推断结构，**Edit schema** 提供丢弃不规则行、添加文件路径和行号列等解析选项。对于流式数据，**troubleshoot mode（排障模式）** 会一步步引导你排查中断问题。"
+    "en": "**A dataset is a series of transactions.** Each build or upload adds a transaction, and the page shows one view of that history on one branch. That is why the header shows the branch, why History lists jobs, and why Compare can diff against an older transaction or another branch. Retention policies decide how far back you can go: you can only create a branch from a transaction that has not been deleted.\n\n**Sample versus full data.** The preview table loads a limited sample for speed. Column menu actions (sort, filter, chart) are pushed down to the full dataset and enlarge the sample, but depending on size you may still not see every row. The Columns panel stats give a quick quality read without scrolling.\n\n**Schema is metadata on top of files.** A dataset is made of files; the schema tells Foundry how to read them. For uploaded CSV and JSON files, **Edit schema** infers one and offers parsing options such as dropping jagged rows, changing encoding, or adding columns like file path and row number. Manual uploads support .csv, .tsv, .xls, .xlsm and .xlsx; a file with the same name and schema as an earlier upload can update the data, while a different name can append to it.\n\n**Streams have two faces.** A streaming dataset has a live view (recent rows, Stream and Metrics tabs) and an **Archive** view. History, Health, Compare and full sort or filter only work on the archive. Raw streams also get **How to push data** and **Manual testing** under Details.\n\n**A hub, not a workbench.** The Actions menu hands off to other tools: Analyze opens Contour, Build triggers a build.",
+    "zh": "**数据集是一串事务。** 每次构建或上传都会新增一个事务，页面展示的是某个分支上这段历史的一个视图。所以页头会显示分支，History 会列出作业，Compare 能与旧事务或其他分支对比。保留策略决定你能回溯多远：只能从尚未被删除的事务创建分支。\n\n**样本与全量。** 为了速度，预览表只加载有限样本。列菜单中的操作（排序、筛选、画图）会下推到整个数据集并扩大样本，但数据量大时你仍可能看不到所有行。Columns 面板的统计信息不用滚动就能快速判断质量。\n\n**结构是文件之上的元数据。** 数据集由文件组成；结构告诉 Foundry 如何读取它们。对于上传的 CSV 和 JSON 文件，**Edit schema** 会推断结构，并提供解析选项，例如丢弃不规则行、更改编码，或添加文件路径、行号等列。手动上传支持 .csv、.tsv、.xls、.xlsm 和 .xlsx；与之前上传同名同结构的文件可以更新数据，文件名不同则可以追加。\n\n**流有两副面孔。** 流式数据集有实时视图（最近的行、Stream 和 Metrics 标签页）和 **Archive** 视图。History、Health、Compare 以及完整的排序筛选只在归档视图中可用。原始流还会在 Details 下提供 **How to push data** 和 **Manual testing**。\n\n**是枢纽，不是工作台。** Actions 菜单把你交给其他工具：Analyze 打开 Contour，Build 触发构建。"
   },
   "features": [
-    { "en": "Preview table: sample rows, with sort, filter and charts applied to the full dataset", "zh": "预览表：显示样本行，排序、筛选和图表作用于整个 dataset" },
-    { "en": "Column stats: types, descriptions, null percentages, distributions and samples", "zh": "列统计：类型、描述、空值比例、分布和样本" },
-    { "en": "History of builds with logs, specs and schema; create branches from past transactions", "zh": "构建历史，含日志、规格和结构；可基于过去的事务创建分支" },
-    { "en": "Details: schema editing, file download, job spec, syncs, custom metadata, resource usage", "zh": "详情：编辑结构、下载文件、作业规格、同步、自定义元数据、资源用量" },
-    { "en": "Health tab to add checks and review historic results", "zh": "Health 标签页用于添加检查并查看历史结果" },
-    { "en": "Compare tab diffs datasets, transactions and branches before a merge", "zh": "Compare 标签页可在合并前对比 dataset、事务和分支" },
-    { "en": "Manual upload of CSV, TSV and Excel files with schema inference and parsing options", "zh": "手动上传 CSV、TSV 和 Excel 文件，支持结构推断和解析选项" },
-    { "en": "Streaming views: live sample, Stream and Metrics tabs, and a troubleshoot mode", "zh": "流式视图：实时样本、Stream 与 Metrics 标签页，以及排障模式" }
+    {
+      "en": "Preview table: sample rows, with sort, filter and charts applied to the full dataset",
+      "zh": "预览表：显示样本行，排序、筛选和图表作用于整个 dataset"
+    },
+    {
+      "en": "Column stats: types, descriptions, null percentages, distributions and samples",
+      "zh": "列统计：类型、描述、空值比例、分布和样本"
+    },
+    {
+      "en": "History of builds with logs, specs and schema; create branches from past transactions",
+      "zh": "构建历史，含日志、规格和结构；可基于过去的事务创建分支"
+    },
+    {
+      "en": "Details: schema editing, file download, job spec, syncs, custom metadata, resource usage",
+      "zh": "详情：编辑结构、下载文件、作业规格、同步、自定义元数据、资源用量"
+    },
+    {
+      "en": "Health tab to add checks and review historic results",
+      "zh": "Health 标签页用于添加检查并查看历史结果"
+    },
+    {
+      "en": "Compare tab diffs datasets, transactions and branches before a merge",
+      "zh": "Compare 标签页可在合并前对比 dataset、事务和分支"
+    },
+    {
+      "en": "Manual upload of CSV, TSV and Excel files with schema inference and parsing options",
+      "zh": "手动上传 CSV、TSV 和 Excel 文件，支持结构推断和解析选项"
+    },
+    {
+      "en": "Streaming views: live sample, Stream and Metrics tabs, and a troubleshoot mode",
+      "zh": "流式视图：实时样本、Stream 与 Metrics 标签页，以及排障模式"
+    }
   ],
   "useWhen": {
-    "en": "Open Dataset Preview to understand or verify any dataset: checking contents before using it, reading why a build failed, inspecting the schema, adding a health check, comparing a branch before merging, or uploading a quick spreadsheet.",
-    "zh": "想了解或核实任何 dataset 时就打开 Dataset Preview：使用前检查内容、查看构建失败的原因、检查结构、添加 health check、合并前对比分支，或者快速上传一个电子表格。"
+    "en": "Open it to understand or verify any dataset: checking contents and quality before using it, reading why a build failed, inspecting or fixing the schema, adding a health check, comparing a branch before merging, debugging a stream, or uploading a quick spreadsheet.",
+    "zh": "用它来理解或核验任何数据集：使用前检查内容和质量、查明构建失败原因、查看或修正结构、添加健康检查、合并前对比分支、排查流，或者上传一个临时表格。"
   },
   "notWhen": {
     "en": "It is a viewer, not an analysis or transformation tool. For real analysis with joins and dashboards use contour; for changing data repeatably use pipeline-builder or transforms; for seeing how many datasets connect use data-lineage. Recurring imports from source systems belong in data-connection, not manual uploads.",
     "zh": "它是查看器，而不是分析或转换工具。要做带关联和看板的真正分析，用 contour；要可重复地修改数据，用 pipeline-builder 或 transforms；要看多个 dataset 之间如何连接，用 data-lineage。来自源系统的周期性导入应放在 data-connection 中完成，而不是手动上传。"
   },
   "related": [
-    { "id": "data-health", "why": { "en": "Health checks for a dataset are created and viewed on its Health tab.", "zh": "Dataset 的 health check 在其 Health 标签页中创建和查看。" } },
-    { "id": "data-lineage", "why": { "en": "Zoom out from one dataset to its ancestors and descendants.", "zh": "从单个 dataset 放大到它的上游和下游。" } },
-    { "id": "contour", "why": { "en": "The Analyze action opens the dataset in Contour for deeper analysis.", "zh": "Analyze 操作会在 Contour 中打开 dataset，做更深入的分析。" } },
-    { "id": "pipeline-builder", "why": { "en": "Builds the outputs you then inspect here.", "zh": "构建你随后在这里检查的输出。" } }
+    {
+      "id": "data-health",
+      "why": {
+        "en": "Health checks for a dataset are created and viewed on its Health tab.",
+        "zh": "Dataset 的 health check 在其 Health 标签页中创建和查看。"
+      }
+    },
+    {
+      "id": "data-lineage",
+      "why": {
+        "en": "Zoom out from one dataset to its ancestors and descendants.",
+        "zh": "从单个 dataset 放大到它的上游和下游。"
+      }
+    },
+    {
+      "id": "contour",
+      "why": {
+        "en": "The Analyze action opens the dataset in Contour for deeper analysis.",
+        "zh": "Analyze 操作会在 Contour 中打开 dataset，做更深入的分析。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Builds the outputs you then inspect here.",
+        "zh": "构建你随后在这里检查的输出。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,53 +109,378 @@
     }
   },
   "example": {
-    "title": { "en": "A hospital analyst catches a broken feed in minutes", "zh": "一位医院分析师几分钟内发现数据源出错" },
+    "title": {
+      "en": "A hospital analyst catches a broken feed in minutes",
+      "zh": "一位医院分析师几分钟内发现数据源出错"
+    },
     "story": {
       "en": "An analyst at **Cedar Hills Health** notices that bed occupancy in a dashboard dropped to zero overnight. She opens the occupancy dataset in **Dataset Preview**. The **Columns** panel shows the ward ID column is suddenly 100 percent null. On the **History** tab, last night's build succeeded, but its resulting schema shows ward ID changed from string to integer. Using **Compare** against the previous transaction confirms every value was lost in the cast. She reports the issue on the column, the data engineer fixes the upstream transform, and together they add a **health check** for null ward IDs so the next break raises an alert instead of a confused phone call.",
       "zh": "**Cedar Hills Health** 的一位分析师发现，看板上的床位占用率一夜之间降到了零。她在 **Dataset Preview** 中打开占用率 dataset。**Columns** 面板显示病区 ID 列突然 100% 为空。在 **History** 标签页中，昨晚的构建是成功的，但产生的结构显示病区 ID 从字符串变成了整数。用 **Compare** 与上一个事务对比，确认所有值都在类型转换中丢失了。她在该列上报告了问题，数据工程师修复了上游 transform，两人还一起为病区 ID 为空的情况添加了 **health check**，这样下次出错时会触发告警，而不是换来一通困惑的电话。"
     }
   },
   "pitfalls": [
-    { "en": "Assuming the preview shows every row. Fix: it is a sample; filters and sorts run on the full data, but use Contour for complete analysis.", "zh": "以为预览显示了所有行。解决办法：它只是样本；筛选和排序作用于全量数据，但完整分析请用 Contour。" },
-    { "en": "Looking at the wrong branch. Fix: check the branch selector in the header before drawing conclusions.", "zh": "看错了分支。解决办法：下结论前先检查页头的分支选择器。" },
-    { "en": "Relying on manual uploads for recurring data. Fix: set up a Data Connection sync and schedule instead.", "zh": "周期性数据依赖手动上传。解决办法：改为设置 Data Connection 同步和调度。" }
+    {
+      "en": "Assuming the preview shows every row. Fix: it is a sample; filters and sorts run on the full data, but use Contour for complete analysis.",
+      "zh": "以为预览显示了所有行。解决办法：它只是样本；筛选和排序作用于全量数据，但完整分析请用 Contour。"
+    },
+    {
+      "en": "Looking at the wrong branch. Fix: check the branch selector in the header before drawing conclusions.",
+      "zh": "看错了分支。解决办法：下结论前先检查页头的分支选择器。"
+    },
+    {
+      "en": "Relying on manual uploads for recurring data. Fix: set up a Data Connection sync and schedule instead.",
+      "zh": "周期性数据依赖手动上传。解决办法：改为设置 Data Connection 同步和调度。"
+    }
   ],
   "images": [
-    { "src": "foundry/dataset-preview/dataset.png", "caption": { "en": "The Dataset Preview layout: header, information panel, tabs, preview table and actions.", "zh": "Dataset Preview 的布局：页头、信息面板、标签页、预览表和操作。" } },
-    { "src": "foundry/dataset-preview/dataset-app-history-page.png", "caption": { "en": "The History tab lists builds with status, duration and logs.", "zh": "History 标签页列出各次构建的状态、耗时和日志。" } },
-    { "src": "foundry/dataset-preview/dataset-preview.png", "caption": { "en": "Column filters in the preview table.", "zh": "预览表中的列筛选。" } }
+    {
+      "src": "foundry/dataset-preview/dataset.png",
+      "caption": {
+        "en": "The Dataset Preview layout: header, information panel, tabs, preview table and actions.",
+        "zh": "Dataset Preview 的布局：页头、信息面板、标签页、预览表和操作。"
+      }
+    },
+    {
+      "src": "foundry/dataset-preview/dataset-preview.png",
+      "caption": {
+        "en": "A column menu in the preview table: sort, filter and chart over the full dataset.",
+        "zh": "预览表中的列菜单：对整个数据集排序、筛选和画图。"
+      }
+    },
+    {
+      "src": "foundry/dataset-preview/dataset-app-history-page.png",
+      "caption": {
+        "en": "The History tab lists builds with status, duration and logs.",
+        "zh": "History 标签页列出各次构建的状态、耗时和日志。"
+      }
+    },
+    {
+      "src": "foundry/dataset-preview/dataset-data-health.png",
+      "caption": {
+        "en": "The Health tab: checks, monitoring rules and related schedules for this dataset.",
+        "zh": "Health 标签页：该数据集的检查、监控规则和相关计划。"
+      }
+    },
+    {
+      "src": "foundry/dataset-preview/metrics-trouble-shoot-alerts.png",
+      "caption": {
+        "en": "Troubleshoot mode on a streaming dataset walks through debugging an outage step by step.",
+        "zh": "流式数据集的排障模式，一步步引导排查中断。"
+      }
+    }
   ],
   "cards": [
-    { "id": "dataset-preview-c1", "front": { "en": "Does filtering in the preview table apply to the sample or the full dataset?", "zh": "预览表中的筛选作用于样本还是整个 dataset？" }, "back": { "en": "To the full dataset; the action also increases the preview sample size.", "zh": "作用于整个 dataset；该操作还会扩大预览样本量。" } },
-    { "id": "dataset-preview-c2", "front": { "en": "Three things the Compare tab can compare?", "zh": "Compare 标签页可以对比哪三类东西？" }, "back": { "en": "Two different datasets, a dataset and an older transaction, or a dataset and another branch.", "zh": "两个不同的 dataset、一个 dataset 与其更早的事务，或一个 dataset 与另一个分支。" } }
+    {
+      "id": "dataset-preview-c1",
+      "front": {
+        "en": "Does filtering in the preview table apply to the sample or the full dataset?",
+        "zh": "预览表中的筛选作用于样本还是整个 dataset？"
+      },
+      "back": {
+        "en": "To the full dataset; the action also increases the preview sample size.",
+        "zh": "作用于整个 dataset；该操作还会扩大预览样本量。"
+      }
+    },
+    {
+      "id": "dataset-preview-c2",
+      "front": {
+        "en": "Three things the Compare tab can compare?",
+        "zh": "Compare 标签页可以对比哪三类东西？"
+      },
+      "back": {
+        "en": "Two different datasets, a dataset and an older transaction, or a dataset and another branch.",
+        "zh": "两个不同的 dataset、一个 dataset 与其更早的事务，或一个 dataset 与另一个分支。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A build failed last night. Where do you find its logs most directly?", "zh": "昨晚的一次构建失败了。最直接在哪里查看它的日志？" },
+      "q": {
+        "en": "A build failed last night. Where do you find its logs most directly?",
+        "zh": "昨晚的一次构建失败了。最直接在哪里查看它的日志？"
+      },
       "options": [
-        { "en": "Linter's recommendation list", "zh": "Linter 的建议列表" },
-        { "en": "Data Connection's exploration view", "zh": "Data Connection 的 exploration 视图" },
-        { "en": "Preparation's changelog", "zh": "Preparation 的 changelog" },
-        { "en": "The History tab of the dataset in Dataset Preview", "zh": "Dataset Preview 中该 dataset 的 History 标签页" }
+        {
+          "en": "Linter's recommendation list",
+          "zh": "Linter 的建议列表"
+        },
+        {
+          "en": "Data Connection's exploration view",
+          "zh": "Data Connection 的 exploration 视图"
+        },
+        {
+          "en": "Preparation's changelog",
+          "zh": "Preparation 的 changelog"
+        },
+        {
+          "en": "The History tab of the dataset in Dataset Preview",
+          "zh": "Dataset Preview 中该 dataset 的 History 标签页"
+        }
       ],
       "answer": 3,
-      "why": { "en": "The History tab lists each job with progress, spec, build logs, files and resulting schema. The other tools serve recommendations, source exploration or cleaning steps.", "zh": "History 标签页列出每个作业的进度、规格、构建日志、文件和产生的结构。其他工具分别用于提供建议、探索数据源或记录清洗步骤。" }
+      "why": {
+        "en": "The History tab lists each job with progress, spec, build logs, files and resulting schema. The other tools serve recommendations, source exploration or cleaning steps.",
+        "zh": "History 标签页列出每个作业的进度、规格、构建日志、文件和产生的结构。其他工具分别用于提供建议、探索数据源或记录清洗步骤。"
+      }
     },
     {
-      "q": { "en": "Before merging a branch, you want to see how the output dataset will change. What do you use?", "zh": "合并分支前，你想看看输出 dataset 会发生哪些变化。用什么？" },
+      "q": {
+        "en": "Before merging a branch, you want to see how the output dataset will change. What do you use?",
+        "zh": "合并分支前，你想看看输出 dataset 会发生哪些变化。用什么？"
+      },
       "options": [
-        { "en": "The Compare tab, comparing the main version with the branch", "zh": "Compare 标签页，对比 main 版本与该分支" },
-        { "en": "A monitoring view in Data Health", "zh": "Data Health 中的 monitoring view" },
-        { "en": "The Columns panel of the main branch only", "zh": "仅查看 main 分支的 Columns 面板" },
-        { "en": "A Data Connection table export", "zh": "Data Connection 的表导出" }
+        {
+          "en": "The Compare tab, comparing the main version with the branch",
+          "zh": "Compare 标签页，对比 main 版本与该分支"
+        },
+        {
+          "en": "A monitoring view in Data Health",
+          "zh": "Data Health 中的 monitoring view"
+        },
+        {
+          "en": "The Columns panel of the main branch only",
+          "zh": "仅查看 main 分支的 Columns 面板"
+        },
+        {
+          "en": "A Data Connection table export",
+          "zh": "Data Connection 的表导出"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Compare can diff the original dataset against another branch to show how merging will affect it. Monitoring views watch resources over time, and exports send data out.", "zh": "Compare 可以把原 dataset 与另一个分支对比，显示合并会带来的影响。Monitoring view 用于持续监控资源，导出则是把数据发送出去。" }
+      "why": {
+        "en": "Compare can diff the original dataset against another branch to show how merging will affect it. Monitoring views watch resources over time, and exports send data out.",
+        "zh": "Compare 可以把原 dataset 与另一个分支对比，显示合并会带来的影响。Monitoring view 用于持续监控资源，导出则是把数据发送出去。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/dataset-preview/overview/",
   "sources": [
-    { "title": "Dataset Preview overview", "url": "https://www.palantir.com/docs/foundry/dataset-preview/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Dataset Preview overview",
+      "url": "https://www.palantir.com/docs/foundry/dataset-preview/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    }
+  ],
+  "layer": "transform",
+  "hook": {
+    "en": "Dataset Preview = every dataset's label and logbook",
+    "zh": "Dataset Preview = 每个数据集的标签与日志本"
+  },
+  "remember": [
+    {
+      "en": "The table shows a sample, but sorts and filters run on the full dataset.",
+      "zh": "表格显示的是样本，但排序和筛选作用于整个数据集。"
+    },
+    {
+      "en": "Always check the branch in the header before you trust what you see.",
+      "zh": "在相信你看到的内容之前，先检查页头的分支。"
+    },
+    {
+      "en": "History explains why it broke; Compare shows what changed; Health stops it happening silently again.",
+      "zh": "History 解释为什么坏了；Compare 显示改了什么；Health 防止它再次悄无声息地坏掉。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A number on a dashboard looks wrong. To find out why, an analyst asks a data engineer, who logs into a cluster, queries the table, greps the job logs, and diffs yesterday's extract against today's by hand. Nobody knows who last changed the table, which job wrote it, or whether the problem is in this version or a test copy. A two-minute question becomes a half-day investigation.",
+      "zh": "仪表板上的某个数字看起来不对。为了查原因，分析师去问数据工程师，后者登录集群、查询数据表、在作业日志里搜索，再手工比对昨天和今天的抽取结果。没人知道这张表最后是谁改的、由哪个作业写出，也不知道问题出在正式版本还是某个测试副本里。一个两分钟的问题变成了半天的排查。"
+    },
+    "after": {
+      "en": "Anyone with access clicks the dataset and lands on one page: a sample of the data, column null rates and distributions, who built it and from which inputs, every build with its logs, the schema, the health checks, and a Compare tab against an older version or another branch. The analyst usually finds the answer herself, and when she cannot, she reports an issue directly on the bad column.",
+      "zh": "任何有权限的人点开数据集，就进入同一个页面：数据样本、各列的空值率和分布、谁用哪些输入构建了它、每一次构建及其日志、结构、健康检查，以及可以和旧版本或其他分支对比的 Compare 标签页。分析师通常能自己找到答案；找不到时，她可以直接在出问题的列上报告 issue。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Read the page from top to bottom",
+        "zh": "从上到下读懂这个页面"
+      },
+      "body": {
+        "en": "Click any dataset and Dataset Preview opens. The layout shown here has five numbered areas: the **header** with name, location and the selected **branch**; the **information panel** with **About** (created and updated by, size, input datasets and tools, tags), **Columns** and **Schedules**; the **tabs**; the **preview table**; and the **actions**, with **Analyze** and **Build** surfaced next to the **All actions** menu. Start with About: it tells you who made this and from what.",
+        "zh": "点击任意数据集，就会打开 Dataset Preview。如图所示的布局有五个编号区域：显示名称、位置和所选**分支**的**页头**；包含 **About**（创建和更新者、大小、输入数据集和工具、标签）、**Columns** 和 **Schedules** 的**信息面板**；**标签页**；**预览表**；以及**操作区**，其中 **Analyze** 和 **Build** 放在 **All actions** 菜单旁边方便使用。先看 About：它告诉你这是谁做的、由什么做成。"
+      },
+      "image": "foundry/dataset-preview/dataset.png",
+      "tip": {
+        "en": "If the branch in the header is not master or main, you are looking at someone's work in progress.",
+        "zh": "如果页头的分支不是 master 或 main，你看到的就是别人还在开发中的版本。"
+      }
+    },
+    {
+      "title": {
+        "en": "Explore values in the preview table",
+        "zh": "在预览表中探索数值"
+      },
+      "body": {
+        "en": "The **Preview** tab shows a limited sample; the exact row count is in the table header. Open a column's menu, as shown here, to sort, filter or chart it: those actions run on the **full dataset** and enlarge the sample. Click a cell to include or exclude only that value, search column names, and report an issue on a column so the owner sees it. Meanwhile the **Columns** panel shows null percentages and distributions, the fastest way to spot a broken field.",
+        "zh": "**Preview** 标签页显示有限的样本，确切行数写在表头。如图所示，打开某列的菜单可以排序、筛选或画图：这些操作作用于**整个数据集**，并会扩大样本。点击单元格可以只保留或排除该值，还可以搜索列名，或在某列上报告 issue 让负责人看到。同时，**Columns** 面板显示空值比例和分布，这是发现字段出错的最快方法。"
+      },
+      "image": "foundry/dataset-preview/dataset-preview.png"
+    },
+    {
+      "title": {
+        "en": "Find out why a build failed or changed",
+        "zh": "查明构建为何失败或改变"
+      },
+      "body": {
+        "en": "Open the **History** tab, shown here. The left panel lists every job (build) with its status and duration; a **Summary** on the right aggregates statuses over time. Select a job to see its progress, specification, **build logs**, files and resulting schema. To investigate or recover an older state, pick a past transaction that retention has not deleted, use the ellipsis menu and **Create branch** from it.",
+        "zh": "打开如图所示的 **History** 标签页。左侧面板列出每一次作业（构建）及其状态和耗时；右侧的 **Summary** 汇总一段时间内的状态。选中某个作业，可以查看其进度、规格、**构建日志**、文件和产出的结构。若要调查或恢复某个旧状态，选择一个尚未被保留策略删除的历史事务，通过省略号菜单 **Create branch** 从它创建分支。"
+      },
+      "image": "foundry/dataset-preview/dataset-app-history-page.png"
+    },
+    {
+      "title": {
+        "en": "Check the technical details and compare versions",
+        "zh": "查看技术细节并对比版本"
+      },
+      "body": {
+        "en": "The **Details** tab holds the full **Schema** (editable where applicable), the **Files** that make up the dataset (downloadable), the **Job spec**, **Syncs**, **Custom metadata** and **Resource usage metrics** for disk and Spark. Then use **Compare** to diff this dataset against another dataset, an older transaction of itself, or another branch. That last one is the safe way to see exactly what merging a branch will change before you merge it.",
+        "zh": "**Details** 标签页包含完整的 **Schema**（适用时可编辑）、构成数据集的 **Files**（可下载）、**Job spec**、**Syncs**、**Custom metadata**，以及磁盘和 Spark 的 **Resource usage metrics**。然后用 **Compare** 把这个数据集与另一个数据集、它自己的旧事务或另一个分支进行对比。最后一种用法是合并前确认合并会带来哪些变化的稳妥办法。"
+      },
+      "tip": {
+        "en": "Add owner and purpose as custom metadata; it then shows in the information panel for every reader.",
+        "zh": "把负责人和用途写成自定义元数据，它会显示在信息面板中，所有读者都能看到。"
+      }
+    },
+    {
+      "title": {
+        "en": "Put a health check on what matters",
+        "zh": "给关键之处加上健康检查"
+      },
+      "body": {
+        "en": "Once you know which column or freshness matters, make the platform watch it. The **Health** tab shown here lists the health checks on this dataset, the monitoring rules grouped by monitoring view, and the schedule builds that affect it. Select a row to see its historical reports. A null-rate or freshness check on a key dataset turns the next silent break into an alert for the owner.",
+        "zh": "一旦知道哪一列或哪种新鲜度最重要，就让平台替你盯着。如图所示的 **Health** 标签页列出这个数据集上的健康检查、按监控视图分组的监控规则，以及影响它的计划构建。选中一行即可查看历史报告。在关键数据集上加一个空值率或新鲜度检查，下次悄无声息的故障就会变成发给负责人的告警。"
+      },
+      "image": "foundry/dataset-preview/dataset-data-health.png"
+    },
+    {
+      "title": {
+        "en": "Debug a stream with live data and metrics",
+        "zh": "用实时数据和指标排查流"
+      },
+      "body": {
+        "en": "Streaming datasets add a **Stream** tab for current and past streaming jobs and a **Metrics** tab with charts and recommended debugging metrics. The toggle at the top right enables the troubleshooting mode shown here: a step-by-step walkthrough of a stream outage where clicking a metric tag highlights the matching chart. The preview shows recent rows with **Live updates**; switch the view to **Archive** to sort, filter, compare and see History and Health.",
+        "zh": "流式数据集额外提供 **Stream** 标签页（当前和历史的流作业）以及 **Metrics** 标签页（图表和推荐的排障指标）。右上角的开关可以开启如图所示的排障模式：一步步引导你排查流中断，点击指标标签就会高亮对应的图表。预览在 **Live updates** 下显示最近的行；把视图切换到 **Archive** 才能排序、筛选、对比，并查看 History 和 Health。"
+      },
+      "image": "foundry/dataset-preview/metrics-trouble-shoot-alerts.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "data-connection",
+        "dataset-preview",
+        "pipeline-builder"
+      ],
+      "label": {
+        "en": "Inspect before you build",
+        "zh": "先检查，再构建"
+      },
+      "why": {
+        "en": "A sync lands raw data; Dataset Preview shows its real columns, nulls and schema; only then do you design the pipeline that cleans it.",
+        "zh": "同步落下原始数据；Dataset Preview 显示其真实的列、空值和结构；然后再设计清洗它的管道。"
+      }
+    },
+    {
+      "apps": [
+        "dataset-preview",
+        "data-lineage",
+        "data-health"
+      ],
+      "label": {
+        "en": "Debug and prevent a data incident",
+        "zh": "排查并预防数据事故"
+      },
+      "why": {
+        "en": "Find the bad column here, trace upstream in Data Lineage to the job that broke it, then add a health check so it alerts next time.",
+        "zh": "在这里找到出错的列，到 Data Lineage 中向上游追踪到弄坏它的作业，再加上健康检查，下次就会告警。"
+      }
+    },
+    {
+      "apps": [
+        "pipeline-builder",
+        "dataset-preview",
+        "contour"
+      ],
+      "label": {
+        "en": "From output to analysis",
+        "zh": "从产出到分析"
+      },
+      "why": {
+        "en": "A pipeline writes the dataset, you verify it here, and the Analyze action opens it in Contour for real analysis.",
+        "zh": "管道写出数据集，你在这里核验，再用 Analyze 操作在 Contour 中打开做真正的分析。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You want to see what one dataset contains, how it was built, or why a build failed",
+        "zh": "想知道某个数据集包含什么、如何构建，或构建为何失败"
+      },
+      "then": "dataset-preview",
+      "why": {
+        "en": "Sample, columns, history, logs, schema and health for one dataset on one page.",
+        "zh": "一个页面集中展示单个数据集的样本、列、历史、日志、结构和健康状况。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need joins, aggregations or a dashboard over the full data",
+        "zh": "需要对全量数据做关联、聚合或仪表板"
+      },
+      "then": "contour",
+      "why": {
+        "en": "Dataset Preview is a viewer; Contour is built for point-and-click analysis at scale.",
+        "zh": "Dataset Preview 是查看器；Contour 专为大规模点选式分析而设计。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to see how many datasets connect and what breaks downstream",
+        "zh": "需要查看许多数据集如何相连、下游会影响什么"
+      },
+      "then": "data-lineage",
+      "why": {
+        "en": "Preview focuses on one node; Data Lineage shows the whole graph.",
+        "zh": "Preview 只关注一个节点；Data Lineage 展示整张图。"
+      }
+    },
+    {
+      "if": {
+        "en": "The data must refresh regularly from a source system",
+        "zh": "数据需要定期从源系统刷新"
+      },
+      "then": "data-connection",
+      "why": {
+        "en": "Manual uploads are for one-off files; a scheduled sync keeps data fresh and governed.",
+        "zh": "手动上传只适合一次性文件；计划同步才能让数据保持新鲜且受治理。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Key datasets have health checks (freshness, nulls, schema) with an owner who receives the alerts.",
+      "zh": "关键数据集配有健康检查（新鲜度、空值、结构），并有接收告警的负责人。"
+    },
+    {
+      "en": "Every production dataset has a schedule visible in the Schedules section, not ad hoc manual builds.",
+      "zh": "每个生产数据集在 Schedules 中都有可见的计划，而不是临时手工构建。"
+    },
+    {
+      "en": "Column descriptions and custom metadata (owner, purpose) are filled in so readers do not have to guess.",
+      "zh": "列描述和自定义元数据（负责人、用途）已填写，读者无需猜测。"
+    },
+    {
+      "en": "Branch changes are reviewed with Compare before merging into the main branch.",
+      "zh": "分支改动在合并到主分支前用 Compare 做过审查。"
+    },
+    {
+      "en": "No production dataset depends on a manual upload; recurring data comes through a Data Connection sync.",
+      "zh": "没有生产数据集依赖手动上传；周期性数据都通过 Data Connection 同步进入。"
+    }
   ]
 }

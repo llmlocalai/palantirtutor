@@ -5,48 +5,115 @@
   "category": "platform",
   "status": "ga",
   "level": 1,
-  "audience": ["business", "analyst", "data-engineer", "app-builder", "developer", "data-scientist"],
+  "audience": [
+    "business",
+    "analyst",
+    "data-engineer",
+    "app-builder",
+    "developer",
+    "data-scientist"
+  ],
   "tagline": {
-    "en": "The operational layer and digital twin of your organization: real-world objects, links and properties, plus the actions, functions and security that let people and AI change them.",
-    "zh": "组织的运营层与数字孪生：由真实世界的对象、链接和属性组成，再加上让人和 AI 能够改变它们的 Action、Function 和安全机制。"
+    "en": "The shared model of your organization's nouns and verbs: objects, links, actions and logic that every app, analysis and AI agent reads from and writes to.",
+    "zh": "组织的“名词”和“动词”的共享模型：对象、链接、Action 与逻辑，所有应用、分析和 AI 智能体都从这里读取、向这里写入。"
   },
   "analogy": {
-    "en": "Spreadsheets describe the world in rows and columns; the Ontology describes it the way people talk: 'this aircraft, its next flight, the mechanic assigned'. It is like turning a phone book into a living map of who knows whom, where buttons on the map let you actually call, assign or reroute. The analogy stops at the buttons: unlike a map, every button has permissions, logic and an audit trail behind it.",
-    "zh": "电子表格用行和列来描述世界；Ontology 则用人们说话的方式来描述它：“这架飞机、它的下一个航班、被指派的机械师”。这就像把一本电话簿变成一张谁认识谁的活地图，地图上的按钮还能让你真的打电话、分派任务或改道。类比在按钮这里就不够用了：与普通地图不同，每个按钮背后都有权限、逻辑和审计记录。"
+    "en": "Spreadsheets describe the world in rows and columns; the Ontology describes it the way people talk: \"this aircraft, its next flight, the mechanic assigned\". Picture a city map where every building is a live object, the roads are links, and each building has a control panel of levers (actions) that actually change something, with a guard checking who may pull which lever. The analogy stops at the map: the Ontology is not a picture of the data but a typed, permissioned layer that apps, code and AI agents call directly.",
+    "zh": "电子表格用行和列描述世界；Ontology 则用人们说话的方式描述世界：“这架飞机、它的下一次航班、被指派的机械师”。想象一张城市地图：每栋建筑都是一个实时对象，道路就是链接，每栋建筑都有一块装着拉杆（Action）的控制面板，拉动后真的会改变事物，而且有门卫检查谁可以拉哪根拉杆。类比在“地图”这一点上失效：Ontology 不是数据的一张图片，而是一个有类型、有权限的层，应用、代码和 AI 智能体都直接调用它。"
   },
   "what": {
     "en": "The **Ontology** is an operational layer that sits on top of the digital assets integrated into the platform (datasets, virtual tables and models) and connects them to their real-world counterparts: plants, equipment, products, customer orders, financial transactions. Palantir calls it a **digital twin** of the organization, and stresses it is designed to represent *decisions*, not just data. The platform summary is explicit: the Ontology is not merely a semantic layer.\n\nIt has two halves:\n\n- **Semantic elements**: **object types** (an entity or event, like Aircraft), **properties** (its characteristics), **link types** (relationships, like Aircraft to Flight), plus **interfaces** (shared shapes for polymorphism) and shared properties.\n- **Kinetic elements**: **action types** (governed sets of edits users or agents can make, with side effects to external systems), **functions** (code-based business logic) and **dynamic security** (roles and object-level permissions).\n\nA handy mapping: dataset to object type, row to object, column to property, join to link type. Everything user-facing builds on it: Object Views, Object Explorer, Quiver, Workshop, AIP Logic and the OSDK.",
     "zh": "**Ontology** 是一个运营层，位于集成到平台中的数字资产（数据集、虚拟表和模型）之上，并把它们与真实世界中的对应物连接起来：工厂、设备、产品、客户订单、金融交易。Palantir 称之为组织的**数字孪生**，并强调它被设计用来表示*决策*，而不仅仅是数据。平台概要中说得很明确：Ontology 不仅仅是一个语义层。\n\n它由两部分组成：\n\n- **语义元素**：**对象类型**（某个实体或事件，如 Aircraft）、**属性**（它的特征）、**链接类型**（关系，如 Aircraft 与 Flight 之间），以及 **interface（接口，用于多态的共享结构）** 和共享属性。\n- **动态（kinetic）元素**：**Action 类型**（用户或智能体可以执行的受治理的修改集合，可带有写入外部系统的副作用）、**Function**（基于代码的业务逻辑）以及**动态安全**（角色和对象级权限）。\n\n一个便于记忆的对应关系：数据集对应对象类型，行对应对象，列对应属性，连接（join）对应链接类型。所有面向用户的功能都构建在它之上：Object Views、Object Explorer、Quiver、Workshop、AIP Logic 以及 OSDK。"
   },
   "how": {
-    "en": "Building and using the Ontology usually follows this path:\n\n1. **Prepare backing data**: produce clean datasets with a stable primary key using Pipeline Builder or transforms.\n2. **Define object types**: in Ontology Manager, create an object type (for example **Work Order**), choose its backing dataset, primary key and title, and configure properties with types and metadata.\n3. **Connect with link types**: define relationships such as Work Order to Aircraft, based on matching property values.\n4. **Add kinetics**: create action types (for example *Assign mechanic*) with parameters, validation rules, permissions and optional side effects such as webhooks; write Functions for complex logic or function-backed actions.\n5. **Secure it**: grant Ontology roles on types and apply object-level permissions so each user sees and edits only what they should.\n6. **Use it everywhere**: users find objects in Object Explorer, see a 360-degree page in Object Views, analyze in Quiver, act in Workshop; developers use the OSDK and APIs; AIP agents read objects and propose actions.\n7. **Learn from outcomes**: actions record decisions back into the Ontology, so future analyses and models can compare choices with results. Scenarios let you branch the Ontology to test 'what if' changes safely.",
-    "zh": "构建和使用 Ontology 通常遵循以下路径：\n\n1. **准备底层数据**：用 Pipeline Builder 或 transforms 生成带有稳定主键的干净数据集。\n2. **定义对象类型**：在 Ontology Manager 中创建对象类型（例如 **Work Order**），选择其底层数据集、主键和标题，并为属性配置类型和元数据。\n3. **用链接类型建立连接**：基于匹配的属性值定义关系，例如 Work Order 与 Aircraft 之间的关系。\n4. **加入动态能力**：创建 Action 类型（例如 *Assign mechanic*），配置参数、校验规则、权限以及 webhook 等可选副作用；为复杂逻辑或由函数支撑的 Action 编写 Function。\n5. **加以保护**：在类型上授予 Ontology 角色，并施加对象级权限，让每个用户只能看到和编辑自己应当接触的内容。\n6. **处处使用**：用户在 Object Explorer 中查找对象，在 Object Views 中查看 360 度页面，在 Quiver 中分析，在 Workshop 中执行操作；开发者使用 OSDK 和 API；AIP 智能体读取对象并提出 Action 建议。\n7. **从结果中学习**：Action 把决策记录回 Ontology，使后续的分析和模型可以将选择与结果进行比较。Scenario 让你为 Ontology 建立分支，安全地测试“假如……会怎样”的变更。"
+    "en": "**Under the hood, four ideas do the work.**\n\n- **Objects are indexed, not copied by hand.** Each object type maps to one or more backing datasources. The object backend indexes that data into object databases, and an Object Set Service answers searches, loads and aggregations. Edits made through actions flow back into this layer alongside the indexed data, so apps read one combined view.\n- **Object sets are the currency.** Apps, functions and agents rarely ask for single rows; they pass *object sets* (\"open work orders in Plant 7\") that carry links, permissions and property metadata with them.\n- **Store each fact once.** The structural guidance is blunt: do not copy a manager's name onto every employee. Pre-compute stable values in the pipeline; use **derived properties** for values that depend on links or change through actions (they are evaluated at query time, so above roughly 10k objects per query, denormalization may be a conscious, documented trade-off). Group multi-field values such as an address into **structs**.\n- **Shapes and relationships are first-class.** **Interfaces** describe a shape (for example *Inspectable*) that several object types implement, so one action or workflow serves them all. A link that carries its own data (role, start date) becomes an **object-backed link** through a linking object.\n\nOn top sits AI-friendliness: clear names (\"singular, concrete nouns a domain expert would recognize\") help humans and agents navigate, and **semantic search** attaches embeddings to objects so \"face mask\" finds \"face covering\".",
+    "zh": "**在底层，起作用的是四个核心思想。**\n\n- **对象是被索引的，而不是手工复制的。** 每个对象类型映射到一个或多个后备数据源。对象后端把这些数据索引进对象数据库，由 Object Set Service 响应搜索、加载和聚合请求。通过 Action 做出的编辑会回流到这一层，与索引的数据合并，因此应用读到的是同一个合并后的视图。\n- **对象集是通用货币。** 应用、Function 和智能体很少索要单行数据；它们传递的是*对象集*（“7 号工厂的未完成工单”），对象集自带链接、权限和属性元数据。\n- **每个事实只存一次。** 结构性指南说得很直接：不要把经理的名字复制到每个员工身上。稳定的值在管道中预先计算；依赖链接或会因 Action 而变化的值，使用**派生属性**（它们在查询时计算，因此当单次查询超过约 1 万个对象时，可以有意识地、有文档地选择反规范化作为取舍）。像地址这样的多字段值，用 **struct** 归为一组。\n- **结构与关系是一等公民。** **Interface** 描述一种形状（例如 *Inspectable*），由多个对象类型实现，于是一个 Action 或工作流就能服务所有这些类型。自身带有数据（角色、开始日期）的关系，通过一个中间对象成为**对象支撑的链接（object-backed link）**。\n\n在此之上是对 AI 的友好：清晰的命名（“领域专家能认出的单数、具体名词”）帮助人和智能体导航，而**语义搜索**为对象附上嵌入向量，让搜“face mask”也能找到“face covering”。"
   },
   "features": [
-    { "en": "Object types, properties and link types that model entities and events as people think of them", "zh": "对象类型、属性和链接类型，按人们的思维方式对实体和事件建模" },
-    { "en": "Action types: governed, permissioned edits with validation and side effects to external systems", "zh": "Action 类型：受治理、带权限的修改操作，支持校验和写入外部系统的副作用" },
-    { "en": "Functions: code-based logic that takes objects and object sets as inputs", "zh": "Function：以对象和对象集合为输入的基于代码的逻辑" },
-    { "en": "Interfaces for polymorphism across object types that share a common shape", "zh": "Interface：为具有共同结构的对象类型提供多态" },
-    { "en": "Ontology roles and object-level permissions for dynamic, granular security", "zh": "Ontology 角色与对象级权限，实现动态、细粒度的安全控制" },
-    { "en": "Extended primitives such as semantic search, media references and value types", "zh": "扩展原语，如语义搜索、媒体引用和值类型" },
-    { "en": "OSDK and APIs expose the Ontology as an 'operational bus' for custom apps and systems", "zh": "OSDK 和 API 把 Ontology 作为“运营总线”开放给自定义应用和系统" },
-    { "en": "Scenarios: branch the Ontology to simulate the impact of changes", "zh": "Scenario：为 Ontology 建立分支，模拟变更带来的影响" }
+    {
+      "en": "Object types, properties and link types that model entities and events as people think of them",
+      "zh": "对象类型、属性和链接类型，按人们的思维方式对实体和事件建模"
+    },
+    {
+      "en": "Action types: governed, permissioned edits with validation and side effects to external systems",
+      "zh": "Action 类型：受治理、带权限的修改操作，支持校验和写入外部系统的副作用"
+    },
+    {
+      "en": "Functions: code-based logic that takes objects and object sets as inputs",
+      "zh": "Function：以对象和对象集合为输入的基于代码的逻辑"
+    },
+    {
+      "en": "Interfaces for polymorphism across object types that share a common shape",
+      "zh": "Interface：为具有共同结构的对象类型提供多态"
+    },
+    {
+      "en": "Ontology roles and object-level permissions for dynamic, granular security",
+      "zh": "Ontology 角色与对象级权限，实现动态、细粒度的安全控制"
+    },
+    {
+      "en": "Extended primitives such as semantic search, media references and value types",
+      "zh": "扩展原语，如语义搜索、媒体引用和值类型"
+    },
+    {
+      "en": "OSDK and APIs expose the Ontology as an 'operational bus' for custom apps and systems",
+      "zh": "OSDK 和 API 把 Ontology 作为“运营总线”开放给自定义应用和系统"
+    },
+    {
+      "en": "Scenarios: branch the Ontology to simulate the impact of changes",
+      "zh": "Scenario：为 Ontology 建立分支，模拟变更带来的影响"
+    }
   ],
   "useWhen": {
-    "en": "Build Ontology objects whenever people (or AI) need to work with business things rather than tables: to search, view, link, decide and act. If more than one app, team or agent will use the same concept, model it once in the Ontology and reuse it.",
-    "zh": "只要人（或 AI）需要处理的是业务事物而不是表格，需要搜索、查看、关联、决策和行动，就应构建 Ontology 对象。如果同一个概念会被多个应用、团队或智能体使用，就在 Ontology 中建模一次并重复使用。"
+    "en": "Model something in the Ontology when people or AI need to work with business things rather than tables: search them, see their context, decide and act. It earns its keep fastest when more than one app, team or agent needs the same concept, or when a decision must be written back and audited.",
+    "zh": "当人或 AI 需要处理的是业务事物而不是表格时，就在 Ontology 中建模：搜索它们、查看上下文、做决策并采取行动。当多个应用、团队或智能体需要同一个概念，或者某个决策必须写回并接受审计时，它的回报来得最快。"
   },
   "notWhen": {
-    "en": "Not every intermediate table belongs in the Ontology: staging and raw datasets should stay in the data layer and be managed with pipeline-builder or transforms. For a one-off exploration of a dataset, contour on the dataset can be faster. The hands-on tool for editing the Ontology is ontology-manager; this entry is the concept.",
-    "zh": "并不是每一张中间表都应进入 Ontology：暂存数据和原始数据集应留在数据层，用 pipeline-builder 或 transforms 管理。若只是对某个数据集做一次性探索，直接在数据集上使用 contour 可能更快。动手编辑 Ontology 的工具是 ontology-manager；本条目讲的是概念。"
+    "en": "Not every table belongs in the Ontology: raw and staging datasets stay in the data layer, managed with pipeline-builder or transforms. For a one-off look at a single dataset, contour is faster. And this entry is the concept: to actually create or edit types, open ontology-manager.",
+    "zh": "并不是每张表都属于 Ontology：原始和暂存数据集留在数据层，用 pipeline-builder 或 transforms 管理。对单个数据集做一次性查看，用 contour 更快。另外，本条目讲的是概念；真正要创建或编辑类型，请打开 ontology-manager。"
   },
   "related": [
-    { "id": "ontology-manager", "why": { "en": "The app where you define object, link and action types.", "zh": "定义对象、链接和 Action 类型的应用。" } },
-    { "id": "action-types", "why": { "en": "The kinetic 'verbs' that change objects safely.", "zh": "安全地修改对象的动态“动词”。" } },
-    { "id": "functions", "why": { "en": "Code-based business logic that runs on objects.", "zh": "在对象上运行的基于代码的业务逻辑。" } },
-    { "id": "object-permissioning", "why": { "en": "How dynamic, object-level security is configured.", "zh": "如何配置动态的对象级安全。" } },
-    { "id": "workshop", "why": { "en": "The most common way users experience Ontology objects and actions.", "zh": "用户体验 Ontology 对象和 Action 最常见的方式。" } },
-    { "id": "ontology-sdk", "why": { "en": "Use the Ontology from your own code and apps.", "zh": "在你自己的代码和应用中使用 Ontology。" } }
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "The app where you define object, link and action types.",
+        "zh": "定义对象、链接和 Action 类型的应用。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "The kinetic 'verbs' that change objects safely.",
+        "zh": "安全地修改对象的动态“动词”。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "Code-based business logic that runs on objects.",
+        "zh": "在对象上运行的基于代码的业务逻辑。"
+      }
+    },
+    {
+      "id": "object-permissioning",
+      "why": {
+        "en": "How dynamic, object-level security is configured.",
+        "zh": "如何配置动态的对象级安全。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "The most common way users experience Ontology objects and actions.",
+        "zh": "用户体验 Ontology 对象和 Action 最常见的方式。"
+      }
+    },
+    {
+      "id": "ontology-sdk",
+      "why": {
+        "en": "Use the Ontology from your own code and apps.",
+        "zh": "在你自己的代码和应用中使用 Ontology。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -59,7 +126,10 @@
     }
   },
   "example": {
-    "title": { "en": "St. Brigid Hospital models patient flow", "zh": "St. Brigid Hospital 对患者流转建模" },
+    "title": {
+      "en": "St. Brigid Hospital models patient flow",
+      "zh": "St. Brigid Hospital 对患者流转建模"
+    },
     "story": {
       "en": "**St. Brigid Hospital** (fictional) had admissions in the EHR, beds in a facilities system and staffing in spreadsheets. Every morning a coordinator phoned five wards to find free beds.\n\nThe data team modeled **Patient**, **Bed**, **Ward** and **Discharge Plan** objects, linked Patient to Bed and Bed to Ward, and created an action type *Assign bed* with a rule that the bed must be clean and unoccupied. Object permissions ensure ward staff see only patients in their own unit.\n\nNow the bed board in Workshop, a capacity analysis in Quiver and an AIP agent that drafts discharge summaries all use the same objects. When a nurse assigns a bed, the action updates the Ontology and notifies the facilities system, and the hospital can later analyze which decisions shortened stays.",
       "zh": "**St. Brigid Hospital**（虚构）的入院信息在电子病历系统中，床位在设施管理系统中，排班则在电子表格中。每天早上，协调员都要给五个病区打电话寻找空床。\n\n数据团队建模了 **Patient**、**Bed**、**Ward** 和 **Discharge Plan** 对象，把 Patient 链接到 Bed、把 Bed 链接到 Ward，并创建了一个 *Assign bed* Action 类型，规定床位必须已清洁且无人占用。对象权限确保病区工作人员只能看到自己科室的患者。\n\n现在，Workshop 中的床位看板、Quiver 中的容量分析，以及一个起草出院小结的 AIP 智能体，都使用同一套对象。护士分配床位时，该 Action 会更新 Ontology 并通知设施管理系统，医院之后还能分析哪些决策缩短了住院时间。"
@@ -70,77 +140,640 @@
     "zh": "Ontology 让 AIP 有据可依且安全可控：大模型把带类型的对象和链接作为上下文读取，把 Function 当作工具调用，并提出 Action 建议，而 Action 的权限则把智能体能修改的内容限制在沙箱内。"
   },
   "pitfalls": [
-    { "en": "Mirroring source tables one-to-one as object types. Model the business concepts users talk about, not the source system's schema.", "zh": "把源系统的表一对一地照搬成对象类型。应对用户口中的业务概念建模，而不是照搬源系统的表结构。" },
-    { "en": "Thinking the Ontology is only a semantic layer for reading. Its kinetic half (actions, functions, security) is what turns insight into operations.", "zh": "以为 Ontology 只是一个用于读取的语义层。它的动态部分（Action、Function、安全）才是把洞察变成运营的关键。" },
-    { "en": "Choosing unstable primary keys. Objects need keys that never change, or links and edits break; fix keys in the pipeline before building on them.", "zh": "选用不稳定的主键。对象需要永不改变的主键，否则链接和修改都会出问题；应在管道中先把主键修好再往上构建。" },
-    { "en": "Letting every team create its own version of 'Customer'. Agree on shared object types and interfaces so apps and agents reuse one definition.", "zh": "让每个团队各自创建一个“Customer”。应就共享的对象类型和 interface 达成一致，让应用和智能体复用同一个定义。" }
+    {
+      "en": "Mirroring source tables one-to-one as object types. Model the business concepts users talk about, not the source system's schema.",
+      "zh": "把源系统的表一对一地照搬成对象类型。应对用户口中的业务概念建模，而不是照搬源系统的表结构。"
+    },
+    {
+      "en": "Copying the same value onto many object types (managerName on every Employee). It goes stale; store it once and use links or derived properties.",
+      "zh": "把同一个值复制到许多对象类型上（每个 Employee 都存一份 managerName）。它迟早会过期；只存一次，用链接或派生属性获取。"
+    },
+    {
+      "en": "Choosing unstable primary keys. Objects need keys that never change, or links and edits break; fix keys in the pipeline before building on them.",
+      "zh": "选用不稳定的主键。对象需要永不改变的主键，否则链接和修改都会出问题；应在管道中先把主键修好再往上构建。"
+    },
+    {
+      "en": "Thinking the Ontology is only a semantic layer for reading. Its kinetic half (actions, functions, security) is what turns insight into operations.",
+      "zh": "以为 Ontology 只是一个用于读取的语义层。它的动态部分（Action、Function、安全）才是把洞察变成运营的关键。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Semantic plus kinetic: the Ontology", "zh": "语义加动态：Ontology" },
-    "caption": { "en": "Datasets become objects; actions and functions let users and AI change them.", "zh": "数据集变成对象；Action 和 Function 让用户和 AI 能够改变它们。" },
+    "title": {
+      "en": "Semantic plus kinetic: the Ontology",
+      "zh": "语义加动态：Ontology"
+    },
+    "caption": {
+      "en": "Datasets become objects; actions and functions let users and AI change them.",
+      "zh": "数据集变成对象；Action 和 Function 让用户和 AI 能够改变它们。"
+    },
     "nodes": [
-      { "id": "ds", "label": { "en": "Datasets and models", "zh": "数据集与模型" }, "x": 140, "y": 300, "kind": "data", "app": "pipeline-builder", "note": { "en": "Backing data in the data layer.", "zh": "数据层中的底层数据。" } },
-      { "id": "obj", "label": { "en": "Objects and links", "zh": "对象与链接" }, "x": 380, "y": 200, "kind": "app", "app": "ontology-manager", "note": { "en": "Semantic half: nouns and relations.", "zh": "语义部分：名词与关系。" } },
-      { "id": "act", "label": { "en": "Actions and functions", "zh": "Action 与 Function" }, "x": 380, "y": 420, "kind": "app", "app": "action-types", "note": { "en": "Kinetic half: verbs and logic.", "zh": "动态部分：动词与逻辑。" } },
-      { "id": "sec", "label": { "en": "Roles and permissions", "zh": "角色与权限" }, "x": 620, "y": 100, "kind": "decision", "app": "object-permissioning", "note": { "en": "Who sees and changes what.", "zh": "谁能看到、谁能修改什么。" } },
-      { "id": "apps", "label": { "en": "Apps, OSDK, AIP agents", "zh": "应用、OSDK、AIP 智能体" }, "x": 620, "y": 320, "kind": "ai", "app": "workshop", "note": { "en": "Everything user-facing builds here.", "zh": "所有面向用户的功能都建在这里。" } },
-      { "id": "user", "label": { "en": "Decision makers", "zh": "决策者" }, "x": 860, "y": 320, "kind": "user", "note": { "en": "People and agents taking actions.", "zh": "执行 Action 的人和智能体。" } }
+      {
+        "id": "ds",
+        "label": {
+          "en": "Datasets and models",
+          "zh": "数据集与模型"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Backing data in the data layer.",
+          "zh": "数据层中的底层数据。"
+        }
+      },
+      {
+        "id": "obj",
+        "label": {
+          "en": "Objects and links",
+          "zh": "对象与链接"
+        },
+        "x": 380,
+        "y": 200,
+        "kind": "app",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Semantic half: nouns and relations.",
+          "zh": "语义部分：名词与关系。"
+        }
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Actions and functions",
+          "zh": "Action 与 Function"
+        },
+        "x": 380,
+        "y": 420,
+        "kind": "app",
+        "app": "action-types",
+        "note": {
+          "en": "Kinetic half: verbs and logic.",
+          "zh": "动态部分：动词与逻辑。"
+        }
+      },
+      {
+        "id": "sec",
+        "label": {
+          "en": "Roles and permissions",
+          "zh": "角色与权限"
+        },
+        "x": 620,
+        "y": 100,
+        "kind": "decision",
+        "app": "object-permissioning",
+        "note": {
+          "en": "Who sees and changes what.",
+          "zh": "谁能看到、谁能修改什么。"
+        }
+      },
+      {
+        "id": "apps",
+        "label": {
+          "en": "Apps, OSDK, AIP agents",
+          "zh": "应用、OSDK、AIP 智能体"
+        },
+        "x": 620,
+        "y": 320,
+        "kind": "ai",
+        "app": "workshop",
+        "note": {
+          "en": "Everything user-facing builds here.",
+          "zh": "所有面向用户的功能都建在这里。"
+        }
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Decision makers",
+          "zh": "决策者"
+        },
+        "x": 860,
+        "y": 320,
+        "kind": "user",
+        "note": {
+          "en": "People and agents taking actions.",
+          "zh": "执行 Action 的人和智能体。"
+        }
+      }
     ],
     "edges": [
-      { "from": "ds", "to": "obj", "label": { "en": "map rows to objects", "zh": "行映射为对象" } },
-      { "from": "obj", "to": "apps" },
-      { "from": "act", "to": "apps" },
-      { "from": "sec", "to": "apps", "label": { "en": "enforced", "zh": "强制执行" }, "dashed": true },
-      { "from": "apps", "to": "user" },
-      { "from": "user", "to": "act", "label": { "en": "apply action", "zh": "执行 Action" }, "dashed": true }
+      {
+        "from": "ds",
+        "to": "obj",
+        "label": {
+          "en": "map rows to objects",
+          "zh": "行映射为对象"
+        }
+      },
+      {
+        "from": "obj",
+        "to": "apps"
+      },
+      {
+        "from": "act",
+        "to": "apps"
+      },
+      {
+        "from": "sec",
+        "to": "apps",
+        "label": {
+          "en": "enforced",
+          "zh": "强制执行"
+        },
+        "dashed": true
+      },
+      {
+        "from": "apps",
+        "to": "user"
+      },
+      {
+        "from": "user",
+        "to": "act",
+        "label": {
+          "en": "apply action",
+          "zh": "执行 Action"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["ds", "obj"], "text": { "en": "Clean datasets are mapped to object types, properties and links.", "zh": "干净的数据集被映射为对象类型、属性和链接。" } },
-      { "nodes": ["act"], "text": { "en": "Action types and functions define how things may change.", "zh": "Action 类型和 Function 定义事物可以如何被改变。" } },
-      { "nodes": ["sec"], "text": { "en": "Roles and object permissions apply everywhere the Ontology is used.", "zh": "角色和对象权限在 Ontology 被使用的所有地方生效。" } },
-      { "nodes": ["apps", "user"], "text": { "en": "Apps, code and AI agents put objects in front of decision makers.", "zh": "应用、代码和 AI 智能体把对象呈现给决策者。" } },
-      { "nodes": ["user", "act"], "text": { "en": "Decisions are applied as actions, updating the digital twin.", "zh": "决策以 Action 的形式执行，更新数字孪生。" } }
+      {
+        "nodes": [
+          "ds",
+          "obj"
+        ],
+        "text": {
+          "en": "Clean datasets are mapped to object types, properties and links.",
+          "zh": "干净的数据集被映射为对象类型、属性和链接。"
+        }
+      },
+      {
+        "nodes": [
+          "act"
+        ],
+        "text": {
+          "en": "Action types and functions define how things may change.",
+          "zh": "Action 类型和 Function 定义事物可以如何被改变。"
+        }
+      },
+      {
+        "nodes": [
+          "sec"
+        ],
+        "text": {
+          "en": "Roles and object permissions apply everywhere the Ontology is used.",
+          "zh": "角色和对象权限在 Ontology 被使用的所有地方生效。"
+        }
+      },
+      {
+        "nodes": [
+          "apps",
+          "user"
+        ],
+        "text": {
+          "en": "Apps, code and AI agents put objects in front of decision makers.",
+          "zh": "应用、代码和 AI 智能体把对象呈现给决策者。"
+        }
+      },
+      {
+        "nodes": [
+          "user",
+          "act"
+        ],
+        "text": {
+          "en": "Decisions are applied as actions, updating the digital twin.",
+          "zh": "决策以 Action 的形式执行，更新数字孪生。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/ontology/airline-ontology.png", "caption": { "en": "An aviation Ontology: object types, properties and links between them.", "zh": "一个航空领域的 Ontology：对象类型、属性以及它们之间的链接。" } },
-    { "src": "foundry/architecture-center/overview-ontology-diagram.png", "caption": { "en": "The Ontology as a layer between data, logic and workflow services below and apps, automation and agents above.", "zh": "Ontology 作为中间层：下方是数据、逻辑和工作流服务，上方是应用、自动化和智能体。" } },
-    { "src": "foundry/ontology/aip-embeddings-visualization.png", "caption": { "en": "How embeddings power semantic search on Ontology objects: similar meanings land close together in vector space.", "zh": "嵌入向量如何支撑本体对象的语义搜索：含义相近的内容在向量空间中彼此靠近。" } }
+    {
+      "src": "foundry/architecture-center/overview-ontology-diagram.png",
+      "caption": {
+        "en": "The Ontology as the middle layer: data, logic and workflow services below; applications, automations and agents above.",
+        "zh": "Ontology 作为中间层：下方是数据、逻辑和工作流服务，上方是应用、自动化和智能体。"
+      }
+    },
+    {
+      "src": "foundry/object-backend/osv2-arch.png",
+      "caption": {
+        "en": "From datasets to objects: data is mapped to an object type, indexed into object databases and served to searches, functions and actions; user edits flow back.",
+        "zh": "从数据集到对象：数据被映射到对象类型，索引进对象数据库，再服务于搜索、Function 和 Action；用户编辑会回流。"
+      }
+    },
+    {
+      "src": "foundry/object-explorer/home_object_type_group_graph.png",
+      "caption": {
+        "en": "An aviation Ontology as a graph: object types such as Aircraft, Airline, Flight and Route, joined by link types.",
+        "zh": "以图形展示的航空 Ontology：Aircraft、Airline、Flight、Route 等对象类型通过链接类型相连。"
+      }
+    },
+    {
+      "src": "foundry/object-explorer/home_object_type_graph_link.png",
+      "caption": {
+        "en": "The link graph of an example aviation ontology: object types such as Airline, Airport, Flight and Route, joined by link types; the highlighted line between Airport and Route stands for two links.",
+        "zh": "示例航空本体的链接图：Airline、Airport、Flight、Route 等对象类型由链接类型相连；Airport 与 Route 之间高亮的连线代表两条链接。"
+      }
+    },
+    {
+      "src": "foundry/ontology/aip-embeddings-visualization.png",
+      "caption": {
+        "en": "How embeddings power semantic search on Ontology objects: similar meanings land close together in vector space.",
+        "zh": "嵌入向量如何支撑本体对象的语义搜索：含义相近的内容在向量空间中彼此靠近。"
+      }
+    }
   ],
   "cards": [
-    { "id": "ontology-c1", "front": { "en": "Dataset, row, column, join map to which Ontology concepts?", "zh": "数据集、行、列、连接分别对应哪些 Ontology 概念？" }, "back": { "en": "Object type, object, property, link type.", "zh": "对象类型、对象、属性、链接类型。" } },
-    { "id": "ontology-c2", "front": { "en": "Semantic vs kinetic elements of the Ontology?", "zh": "Ontology 的语义元素与动态元素分别是什么？" }, "back": { "en": "Semantic: objects, properties, links. Kinetic: actions, functions, dynamic security.", "zh": "语义元素：对象、属性、链接。动态元素：Action、Function、动态安全。" } },
-    { "id": "ontology-c3", "front": { "en": "What is an interface in the Ontology?", "zh": "Ontology 中的 interface 是什么？" }, "back": { "en": "A type describing a shared shape and capabilities, giving polymorphism across object types.", "zh": "一种描述共享结构和能力的类型，为不同对象类型提供多态。" } }
+    {
+      "id": "ontology-c1",
+      "front": {
+        "en": "Dataset, row, column, join map to which Ontology concepts?",
+        "zh": "数据集、行、列、连接分别对应哪些 Ontology 概念？"
+      },
+      "back": {
+        "en": "Object type, object, property, link type.",
+        "zh": "对象类型、对象、属性、链接类型。"
+      }
+    },
+    {
+      "id": "ontology-c2",
+      "front": {
+        "en": "Semantic vs kinetic elements of the Ontology?",
+        "zh": "Ontology 的语义元素与动态元素分别是什么？"
+      },
+      "back": {
+        "en": "Semantic: objects, properties, links. Kinetic: actions, functions, dynamic security.",
+        "zh": "语义元素：对象、属性、链接。动态元素：Action、Function、动态安全。"
+      }
+    },
+    {
+      "id": "ontology-c3",
+      "front": {
+        "en": "What is an interface in the Ontology?",
+        "zh": "Ontology 中的 interface 是什么？"
+      },
+      "back": {
+        "en": "A type describing a shared shape and capabilities, giving polymorphism across object types.",
+        "zh": "一种描述共享结构和能力的类型，为不同对象类型提供多态。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "Which of these is a kinetic element of the Ontology?", "zh": "下列哪一项属于 Ontology 的动态（kinetic）元素？" },
+      "q": {
+        "en": "Which of these is a kinetic element of the Ontology?",
+        "zh": "下列哪一项属于 Ontology 的动态（kinetic）元素？"
+      },
       "options": [
-        { "en": "A link type between Order and Customer", "zh": "Order 与 Customer 之间的链接类型" },
-        { "en": "A property called delivery date", "zh": "名为 delivery date 的属性" },
-        { "en": "An action type that reschedules a delivery", "zh": "重新安排交付时间的 Action 类型" },
-        { "en": "An object type called Warehouse", "zh": "名为 Warehouse 的对象类型" }
+        {
+          "en": "A link type between Order and Customer",
+          "zh": "Order 与 Customer 之间的链接类型"
+        },
+        {
+          "en": "A property called delivery date",
+          "zh": "名为 delivery date 的属性"
+        },
+        {
+          "en": "An action type that reschedules a delivery",
+          "zh": "重新安排交付时间的 Action 类型"
+        },
+        {
+          "en": "An object type called Warehouse",
+          "zh": "名为 Warehouse 的对象类型"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Kinetic elements are actions, functions and dynamic security: things that enable change. Objects, properties and links are semantic elements.", "zh": "动态元素是 Action、Function 和动态安全，即促成变化的东西。对象、属性和链接属于语义元素。" }
+      "why": {
+        "en": "Kinetic elements are actions, functions and dynamic security: things that enable change. Objects, properties and links are semantic elements.",
+        "zh": "动态元素是 Action、Function 和动态安全，即促成变化的东西。对象、属性和链接属于语义元素。"
+      }
     },
     {
-      "q": { "en": "A colleague says 'the Ontology is just our semantic layer, like a BI model'. What is the best correction?", "zh": "一位同事说“Ontology 就是我们的语义层，跟 BI 模型一样”。最好的纠正是什么？" },
+      "q": {
+        "en": "A colleague says 'the Ontology is just our semantic layer, like a BI model'. What is the best correction?",
+        "zh": "一位同事说“Ontology 就是我们的语义层，跟 BI 模型一样”。最好的纠正是什么？"
+      },
       "options": [
-        { "en": "It also includes actions, logic and security so people and AI can change operations", "zh": "它还包含 Action、逻辑和安全，让人和 AI 能改变业务运营" },
-        { "en": "It is only a data catalog of datasets", "zh": "它只是一个数据集目录" },
-        { "en": "It is a storage engine that replaces datasets", "zh": "它是一个取代数据集的存储引擎" },
-        { "en": "It is the Gotham version of Power BI", "zh": "它是 Gotham 版的 Power BI" }
+        {
+          "en": "It also includes actions, logic and security so people and AI can change operations",
+          "zh": "它还包含 Action、逻辑和安全，让人和 AI 能改变业务运营"
+        },
+        {
+          "en": "It is only a data catalog of datasets",
+          "zh": "它只是一个数据集目录"
+        },
+        {
+          "en": "It is a storage engine that replaces datasets",
+          "zh": "它是一个取代数据集的存储引擎"
+        },
+        {
+          "en": "It is the Gotham version of Power BI",
+          "zh": "它是 Gotham 版的 Power BI"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Palantir explicitly says the Ontology is not just a semantic layer; it integrates data, logic, action and security to represent decisions.", "zh": "Palantir 明确表示 Ontology 不只是语义层；它整合了数据、逻辑、行动和安全来表示决策。" }
+      "why": {
+        "en": "Palantir explicitly says the Ontology is not just a semantic layer; it integrates data, logic, action and security to represent decisions.",
+        "zh": "Palantir 明确表示 Ontology 不只是语义层；它整合了数据、逻辑、行动和安全来表示决策。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/ontology/overview/",
   "sources": [
-    { "title": "Ontology building overview", "url": "https://www.palantir.com/docs/foundry/ontology/overview/" },
-    { "title": "Ontology core concepts", "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/" },
-    { "title": "Platform overview", "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/" },
-    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+    {
+      "title": "Ontology building overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology/overview/"
+    },
+    {
+      "title": "Ontology core concepts",
+      "url": "https://www.palantir.com/docs/foundry/ontology/core-concepts/"
+    },
+    {
+      "title": "Ontology design: Structural guidance",
+      "url": "https://www.palantir.com/docs/foundry/ontology/ontology-structural-guidance/"
+    },
+    {
+      "title": "Semantic search",
+      "url": "https://www.palantir.com/docs/foundry/ontology/overview-semantic-search/"
+    },
+    {
+      "title": "Architecture Center overview",
+      "url": "https://www.palantir.com/docs/foundry/architecture-center/overview/"
+    },
+    {
+      "title": "Platform overview",
+      "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/"
+    },
+    {
+      "title": "Foundry platform summary for LLMs",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    }
+  ],
+  "layer": "ontology",
+  "hook": {
+    "en": "Ontology = the organization's map with working levers",
+    "zh": "Ontology = 带着可操作拉杆的组织地图"
+  },
+  "remember": [
+    {
+      "en": "Datasets become object types, rows become objects, columns become properties, joins become links.",
+      "zh": "数据集变成对象类型，行变成对象，列变成属性，连接（join）变成链接。"
+    },
+    {
+      "en": "Nouns (objects, links) plus verbs (actions, functions) plus security: never just a semantic layer.",
+      "zh": "名词（对象、链接）+ 动词（Action、Function）+ 安全：它从来不只是语义层。"
+    },
+    {
+      "en": "Model once, reuse everywhere: Workshop, Quiver, the OSDK and AIP agents all share it.",
+      "zh": "建模一次，处处复用：Workshop、Quiver、OSDK 和 AIP 智能体共享同一套 Ontology。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A manufacturer has plants in SAP, work orders in a maintenance system and suppliers in a CRM. Every dashboard, model and app re-joins the same tables in its own way, so \"open orders\" means three different numbers in three meetings. Insights end in an email: someone still logs into the source system to change anything, and nobody can say later which decision led to which outcome.",
+      "zh": "一家制造商的工厂数据在 SAP 中，工单在维护系统中，供应商在 CRM 中。每个仪表板、模型和应用都各自重新连接同一批表，于是“未完成订单”在三场会议上是三个不同的数字。洞察最终止步于一封邮件：仍然得有人登录源系统去改数据，事后也没人说得清哪个决策带来了哪个结果。"
+    },
+    "after": {
+      "en": "The team models **Plant**, **Work Order** and **Supplier** once, links them, and defines actions such as *Reassign work order* with rules and permissions. Now the Workshop app, the Quiver analysis and an AIP agent all read the same objects, so \"open orders\" is one number. Decisions are made through actions that write back with an audit trail, and outcomes become data the next analysis can learn from.",
+      "zh": "团队只需对 **Plant**、**Work Order** 和 **Supplier** 建模一次，把它们链接起来，再定义诸如 *Reassign work order* 这样带规则和权限的 Action。现在 Workshop 应用、Quiver 分析和 AIP 智能体读取的是同一批对象，“未完成订单”只有一个数字。决策通过 Action 做出并带审计记录写回，结果也变成数据，供下一次分析学习。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Start from the decision, not the data",
+        "zh": "从决策出发，而不是从数据出发"
+      },
+      "body": {
+        "en": "Before touching any tool, write down the decision you want to improve (\"which work order goes to which crew today?\"), the things people talk about while making it (Plant, Work Order, Crew) and what they need to change (assign, reschedule, close). The diagram here shows why this matters: the Ontology is the layer in the middle. Data, logic and workflow services feed it from below; applications, automations and agents use it from above. Whatever you model becomes the shared vocabulary for all of them.",
+        "zh": "在碰任何工具之前，先写下你想改进的决策（“今天哪张工单交给哪个班组？”）、人们做这个决策时谈论的事物（Plant、Work Order、Crew），以及他们需要做的修改（分配、改期、关闭）。图中说明了这一步为什么重要：Ontology 是中间那一层。数据、逻辑和工作流服务从下方为它供给；应用、自动化和智能体从上方使用它。你建模的内容会成为所有这些组件共享的词汇。"
+      },
+      "image": "foundry/architecture-center/overview-ontology-diagram.png",
+      "tip": {
+        "en": "Use the words the frontline uses. If operators say \"job\", do not name the object type \"MaintenanceRecord\".",
+        "zh": "使用一线人员的说法。如果操作员说“job”，就别把对象类型命名为“MaintenanceRecord”。"
+      }
+    },
+    {
+      "title": {
+        "en": "Land clean backing data with stable keys",
+        "zh": "准备好带稳定主键的干净后备数据"
+      },
+      "body": {
+        "en": "Bring source data in with Data Connection and shape it with Pipeline Builder or code transforms into one clean dataset per concept, each with a primary key that never changes. The architecture diagram shows what happens next: datasets in the dataset layer are mapped to an object type, pass through the Object Data Funnel, and are indexed into object databases. Searches, functions and actions then work against that object layer, and user edits flow back through the funnel.",
+        "zh": "用 Data Connection 接入源数据，再用 Pipeline Builder 或代码 transform 把它整理成“每个概念一个干净数据集”，每个数据集都有一个永不改变的主键。架构图展示了接下来发生的事：数据集层中的数据集被映射到对象类型，经过 Object Data Funnel，被索引进对象数据库。之后的搜索、Function 和 Action 都作用于这个对象层，用户的编辑也通过 funnel 回流。"
+      },
+      "image": "foundry/object-backend/osv2-arch.png",
+      "tip": {
+        "en": "Compute stable values like fullName in the pipeline; leave values that depend on links or actions to derived properties.",
+        "zh": "像 fullName 这样稳定的值在管道中计算；依赖链接或 Action 的值留给派生属性。"
+      }
+    },
+    {
+      "title": {
+        "en": "Model the nouns: object types and properties",
+        "zh": "为名词建模：对象类型与属性"
+      },
+      "body": {
+        "en": "In Ontology Manager, create an object type for each real-world entity or event, pick its backing dataset, primary key and title, and give properties clear types and descriptions. Group related fields such as an address into a struct, and use shared properties or interfaces where several types share a shape. The graph shown here is a finished aviation Ontology seen in Object Explorer: Aircraft, Airline, Airport, Flight, Route and delay events, each a type with links to its neighbours.",
+        "zh": "在 Ontology Manager 中，为每个真实世界的实体或事件创建一个对象类型，选定它的后备数据集、主键和标题，并为属性设置清晰的类型和描述。把地址这类相关字段归为一个 struct；多个类型结构相同时，使用共享属性或 interface。图中是在 Object Explorer 里看到的一个完成的航空 Ontology：Aircraft、Airline、Airport、Flight、Route 以及延误事件，每一个都是对象类型，并与相邻类型链接。"
+      },
+      "image": "foundry/object-explorer/home_object_type_group_graph.png"
+    },
+    {
+      "title": {
+        "en": "Connect them with links that mean something",
+        "zh": "用有意义的链接把它们连起来"
+      },
+      "body": {
+        "en": "Add link types for relationships a domain expert would ask about (\"which airline operates this route?\"), not for every shared foreign key. Most links are a simple foreign key: a property on one side points at the primary key of the other. The graph shown here is what you end up with: Airline, Airport, Flight, Route and Delay joined into one navigable web, where each badge counts the links between two types and the highlighted Airport-Route line bundles two of them. If a relationship carries its own facts, such as a role or start date, model it through a linking object instead.",
+        "zh": "为领域专家会问到的关系（“这条航线由哪家航空公司运营？”）添加链接类型，而不是为每个共享外键都建一个链接。大多数链接就是简单的外键：一侧的某个属性指向另一侧的主键。图中展示的就是最终结果：Airline、Airport、Flight、Route、Delay 连成一张可以顺着走的网，每个徽标表示两种类型之间的链接数量，高亮的 Airport–Route 连线包含了两条链接。如果关系本身带有事实（如角色或开始日期），就改用中间对象（linking object）来建模。"
+      },
+      "image": "foundry/object-explorer/home_object_type_graph_link.png",
+      "tip": {
+        "en": "Name links so they read naturally from both ends: department on Employee, employees on Department.",
+        "zh": "链接命名要从两端读起来都自然：Employee 上叫 department，Department 上叫 employees。"
+      }
+    },
+    {
+      "title": {
+        "en": "Add the verbs: action types and functions",
+        "zh": "加上动词：Action 类型与 Function"
+      },
+      "body": {
+        "en": "Now make the model operational. Create action types for each change people make (*Assign crew*, *Close work order*), with parameters, submission criteria, permissions and, where needed, side effects such as webhooks to the source system. Write Functions for logic that is too rich for a rule: a priority score, a function-backed action, a value computed from linked objects. From here on, nobody edits objects directly; every change is an action with an audit trail.",
+        "zh": "现在让模型运转起来。为人们会做的每一种修改创建 Action 类型（*Assign crew*、*Close work order*），配置参数、提交条件、权限，必要时加上副作用，例如调用源系统的 webhook。对规则表达不了的复杂逻辑编写 Function：优先级评分、基于函数的 Action、根据链接对象计算的值。从此以后，没人直接编辑对象；每一次修改都是一个带审计记录的 Action。"
+      },
+      "tip": {
+        "en": "Build shared actions against an interface (for example Schedule Inspection on Inspectable) instead of one copy per type.",
+        "zh": "针对 interface 构建共享 Action（例如在 Inspectable 上的 Schedule Inspection），而不是每个类型各复制一份。"
+      }
+    },
+    {
+      "title": {
+        "en": "Secure it: roles and object-level permissions",
+        "zh": "加上安全：角色与对象级权限"
+      },
+      "body": {
+        "en": "Grant Ontology roles on object, link and action types so the right teams can view, edit or manage them, and decide row-level access: which plant manager sees which work orders, which nurse sees which patients. Because security lives in the Ontology rather than in each app, the same rules apply in Workshop, in Quiver, in OSDK code and to AI agents acting on a user's behalf. Test with a restricted account before anyone else builds on top.",
+        "zh": "在对象类型、链接类型和 Action 类型上授予 Ontology 角色，让合适的团队可以查看、编辑或管理它们，并确定行级访问：哪位工厂经理能看到哪些工单，哪位护士能看到哪些患者。由于安全定义在 Ontology 中，而不是分散在每个应用里，同样的规则会在 Workshop、Quiver、OSDK 代码中生效，也同样约束代表用户行事的 AI 智能体。在其他人基于它构建之前，先用受限账号测试一遍。"
+      }
+    },
+    {
+      "title": {
+        "en": "Put it to work in apps, AI and code, then evolve it",
+        "zh": "在应用、AI 和代码中使用它，然后持续演进"
+      },
+      "body": {
+        "en": "Now everything builds on the same objects: Object Views for a 360-degree page, Workshop for operational apps, Quiver for analysis, the OSDK for custom React apps, AIP Logic and agents that read objects and propose actions. Add semantic search so users find objects by meaning: as the embedding plot shown here illustrates, texts with similar meaning land close together in vector space. As needs grow, add types, interfaces and actions on a branch, and release them together with the apps that depend on them.",
+        "zh": "现在一切都构建在同一批对象上：Object Views 提供 360 度对象页面，Workshop 构建运营应用，Quiver 做分析，OSDK 支撑自定义 React 应用，AIP Logic 和智能体读取对象并提出 Action。再加上语义搜索，让用户按含义查找对象：如图中的嵌入向量示意所示，含义相近的文本在向量空间中彼此靠近。随着需求增长，在分支上新增类型、interface 和 Action，并与依赖它们的应用一起发布。"
+      },
+      "image": "foundry/ontology/aip-embeddings-visualization.png",
+      "tip": {
+        "en": "Actions record decisions; keep them, because comparing decisions with outcomes is where the Ontology pays off over time.",
+        "zh": "Action 记录了决策；请保留它们，因为把决策与结果进行对比，正是 Ontology 长期回报所在。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "data-connection",
+        "pipeline-builder",
+        "ontology",
+        "workshop"
+      ],
+      "label": {
+        "en": "The canonical build path: source to operational app",
+        "zh": "标准构建路径：从数据源到运营应用"
+      },
+      "why": {
+        "en": "Data Connection brings source data in, Pipeline Builder cleans it into keyed datasets, the Ontology turns them into objects and actions, and Workshop puts them in front of users who decide and act.",
+        "zh": "Data Connection 接入源数据，Pipeline Builder 把它清洗成带主键的数据集，Ontology 把数据集变成对象和 Action，Workshop 把它们呈现给做决策、采取行动的用户。"
+      }
+    },
+    {
+      "apps": [
+        "ontology",
+        "action-types",
+        "functions",
+        "aip-logic",
+        "agent-studio"
+      ],
+      "label": {
+        "en": "Grounded AI on the Ontology",
+        "zh": "以 Ontology 为根基的 AI"
+      },
+      "why": {
+        "en": "Objects give LLMs typed context, actions and functions become their tools, AIP Logic chains them into steps, and agents built in Agent Studio propose changes that permissions keep in bounds.",
+        "zh": "对象为大模型提供有类型的上下文，Action 和 Function 成为它们的工具，AIP Logic 把它们串成步骤，而在 Agent Studio 中构建的智能体提出的修改则受权限约束。"
+      }
+    },
+    {
+      "apps": [
+        "ontology",
+        "object-permissioning",
+        "ontology-sdk",
+        "osdk-react"
+      ],
+      "label": {
+        "en": "Secure Ontology to custom software",
+        "zh": "从受保护的 Ontology 到自定义软件"
+      },
+      "why": {
+        "en": "Object-level permissions are set once in the Ontology, the OSDK generates typed code for its objects and actions, and a React app inherits the same security without reimplementing it.",
+        "zh": "对象级权限在 Ontology 中只设置一次，OSDK 为其中的对象和 Action 生成有类型的代码，React 应用无需重新实现就继承了同样的安全规则。"
+      }
+    },
+    {
+      "apps": [
+        "transforms",
+        "ontology",
+        "object-explorer",
+        "quiver"
+      ],
+      "label": {
+        "en": "Code-first data to object analytics",
+        "zh": "代码优先的数据到对象分析"
+      },
+      "why": {
+        "en": "Engineers build backing datasets in code, the Ontology exposes them as linked objects, analysts find them in Object Explorer and analyze them in Quiver without writing joins.",
+        "zh": "工程师用代码构建后备数据集，Ontology 把它们呈现为相互链接的对象，分析师在 Object Explorer 中找到它们，再在 Quiver 中分析，无需自己写连接。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "People, apps or agents need to work with business concepts and change them safely",
+        "zh": "人、应用或智能体需要处理业务概念，并安全地修改它们"
+      },
+      "then": "ontology",
+      "why": {
+        "en": "Model the concept once as objects and actions so every consumer shares one definition, one security model and one audit trail.",
+        "zh": "把概念作为对象和 Action 建模一次，让所有使用者共享同一个定义、同一套安全模型和同一条审计记录。"
+      }
+    },
+    {
+      "if": {
+        "en": "You are actually creating or editing object, link or action types",
+        "zh": "你实际要创建或编辑对象、链接或 Action 类型"
+      },
+      "then": "ontology-manager",
+      "why": {
+        "en": "The Ontology is the concept; Ontology Manager is the app where you build and maintain it.",
+        "zh": "Ontology 是概念；Ontology Manager 是构建和维护它的应用。"
+      }
+    },
+    {
+      "if": {
+        "en": "Raw, staging or intermediate tables that no user works with directly",
+        "zh": "没有用户直接使用的原始表、暂存表或中间表"
+      },
+      "then": "pipeline-builder",
+      "why": {
+        "en": "Keep them in the data layer as datasets; only the clean, business-level outputs become object types.",
+        "zh": "把它们作为数据集留在数据层；只有干净的业务级输出才变成对象类型。"
+      }
+    },
+    {
+      "if": {
+        "en": "A one-off exploration of a single dataset",
+        "zh": "对单个数据集做一次性探索"
+      },
+      "then": "contour",
+      "why": {
+        "en": "Contour analyzes datasets directly; model objects once the questions repeat or someone needs to act on the answer.",
+        "zh": "Contour 直接分析数据集；等问题反复出现或有人需要据此行动时，再去建模对象。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every object type has a stable primary key, a clear title, a description and an owner; names are singular nouns domain experts recognize.",
+      "zh": "每个对象类型都有稳定的主键、清晰的标题、说明和负责人；命名是领域专家能认出的单数名词。"
+    },
+    {
+      "en": "Each fact is stored once; derived properties replace copied values, and any denormalization is documented with its source of truth.",
+      "zh": "每个事实只存一次；用派生属性代替复制的值，任何反规范化都要记录其事实来源。"
+    },
+    {
+      "en": "All writes go through action types with submission criteria and permissions; no app or script edits objects directly.",
+      "zh": "所有写入都经过带提交条件和权限的 Action 类型；没有任何应用或脚本直接编辑对象。"
+    },
+    {
+      "en": "Ontology roles and object-level permissions are tested with a restricted account, including what AI agents can see and change.",
+      "zh": "Ontology 角色和对象级权限已用受限账号测试过，包括 AI 智能体能看到和修改的内容。"
+    },
+    {
+      "en": "Schema changes are made on a branch and released together with the pipelines and apps that depend on them.",
+      "zh": "结构变更在分支上进行，并与依赖它们的管道和应用一起发布。"
+    },
+    {
+      "en": "Shared concepts (Customer, Asset) have one agreed definition or interface instead of a copy per team.",
+      "zh": "共享概念（Customer、Asset）只有一个约定好的定义或 interface，而不是每个团队各有一份。"
+    }
   ]
 }

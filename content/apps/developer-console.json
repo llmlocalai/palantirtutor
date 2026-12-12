@@ -5,10 +5,14 @@
   "category": "devtools",
   "status": "ga",
   "level": 2,
-  "audience": ["developer", "app-builder", "admin"],
+  "audience": [
+    "developer",
+    "app-builder",
+    "admin"
+  ],
   "tagline": {
-    "en": "The control room for custom applications: create the OAuth client, pick the ontology resources, generate the SDK and docs, host the frontend, watch metrics, and optionally turn the app into an MCP server.",
-    "zh": "定制应用的控制室：创建 OAuth 客户端、选择本体资源、生成 SDK 和文档、托管前端、查看指标，还可以选择把应用变成一个 MCP 服务器。"
+    "en": "The registration desk for any code that talks to Foundry: one place to create the app's OAuth client, choose its ontology resources, generate its SDK and docs, host its frontend and watch its metrics.",
+    "zh": "所有与 Foundry 对话的代码都要先到这里登记：在一个地方创建应用的 OAuth 客户端、选择 Ontology 资源、生成 SDK 和文档、托管前端并查看指标。"
   },
   "analogy": {
     "en": "Developer Console is like the registration office at a big trade fair. You register your stall (the application), list exactly which halls you need access to (resources and restrictions), receive badges for your staff and machines (OAuth client and tokens), get a printed floor guide written for your stall (generated SDK docs), and can even rent a booth on site (web hosting). It does not build your stall for you: the code still lives in your repository.",
@@ -19,18 +23,42 @@
     "zh": "**Developer Console** 是构建和管理**定制应用**的地方：定制应用是用托管在平台内部或外部的逻辑来扩展 Foundry 的软件。一个定制应用包含：\n\n- 一个供人类用户和服务用户使用的**授权客户端**（OAuth）；\n- 根据你添加的资源生成的一个或多个 **SDK**；\n- 为你的应用量身定制、带代码片段的 **SDK 文档**；\n- 用户级和应用级的**权限**；\n- 关于使用情况和性能的**指标**；\n- 可选的 Foundry 子域名**网页托管**、关联的**代码仓库**、**Marketplace 分发**，以及 **MCP 服务器**（Ontology MCP）。\n\n它还管理旧版 **OAuth 客户端**，这类客户端只包含授权客户端；Palantir 建议改用不受限应用。Developer Console 是以界面为先的路线：你在这里组装应用，由 Foundry 生成并发布 SDK。更喜欢全部用代码定义的团队可以改用 SuperRepo（beta）。使用者是开发者以及审批其访问权限的管理员。"
   },
   "how": {
-    "en": "Key concepts: **application**, **OAuth client** (public or confidential), **application restrictions** (Restricted or Unrestricted), **scoped tokens**, and **SDK versions**.\n\n1. **Create a new application** from the landing page, which lists every app and OAuth client you can access.\n2. **Add resources** (object types, action types, functions and data resources) that the SDK should include. By default an app can hold up to 1,000 data resources and resource access restrictions.\n3. **Configure OAuth and restrictions**: choose the authentication flow and set the app to **Restricted** (tokens only reach approved resources) or **Unrestricted**. This setting lives on the OAuth page, not in the creation wizard.\n4. **Generate the SDK** and open **API documentation**, which shows install steps, code for loading objects and paging data, and reference pages for each type; switch languages from the dropdown.\n5. **Share and issue tokens**: share with users, groups and organizations, or create long-lived scoped tokens for programmatic use.\n6. **Host and build**: link a code repository or VS Code workspace and optionally host a React single-page app on Foundry.\n7. **Operate**: watch request volume, success rate and latency on **Metrics**, enable **MCP** to expose tools to AI agents, and package the app for **Marketplace** to deploy across environments.",
-    "zh": "核心概念：**应用**、**OAuth 客户端**（公共或机密）、**应用限制**（Restricted 或 Unrestricted）、**限定范围的令牌**以及 **SDK 版本**。\n\n1. 在首页**创建新应用**，首页会列出你有权访问的所有应用和 OAuth 客户端。\n2. **添加资源**（对象类型、Action 类型、Function 和数据资源），作为 SDK 的内容。默认情况下，每个应用最多可包含 1,000 个数据资源和资源访问限制。\n3. **配置 OAuth 与限制**：选择认证流程，并把应用设为 **Restricted**（令牌只能访问已批准的资源）或 **Unrestricted**。这个设置位于 OAuth 页面，而不在创建向导中。\n4. **生成 SDK** 并打开 **API documentation**，其中包含安装步骤、加载对象和分页获取数据的代码，以及每个类型的参考页面；可通过下拉菜单切换语言。\n5. **共享并签发令牌**：与用户、用户组和组织共享，或为程序化访问创建长期有效的限定范围令牌。\n6. **托管与构建**：关联代码仓库或 VS Code workspace，并可选择在 Foundry 上托管 React 单页应用。\n7. **运营**：在 **Metrics** 中查看请求量、成功率和延迟，启用 **MCP** 向 AI 智能体开放工具，并把应用打包到 **Marketplace** 以便跨环境部署。"
+    "en": "Everything in Developer Console hangs off one object: the **application**.\n\n- **Authorization client.** Each application owns an OAuth client. A *public* client suits browser apps that cannot keep a secret; a *confidential* client holds a secret and suits servers. The grant you enable decides whether code acts as a signed-in user (authorization code) or as the application's own service user (client credentials).\n- **Restrictions.** A **Restricted** application issues tokens that reach only the resources added to it; an **Unrestricted** one relies purely on the user's permissions. This is set on the *OAuth and restrictions* page, not in the creation wizard.\n- **SDK versions.** Adding object types, actions, functions or data resources defines the SDK's content. Foundry generates and publishes a versioned package plus API documentation for it; each version is a frozen snapshot, so code only sees an Ontology change after you publish and upgrade.\n- **Tokens and sharing.** Sharing controls who may use the application; long-lived scoped tokens serve scripts and services.\n- **Optional capabilities.** Web hosting serves a frontend-only app (such as a React SPA) on a Foundry subdomain; a linked code repository holds the source; Marketplace packages the app for other environments; the MCP page turns the app into an Ontology MCP server.\n\nBy default an application can hold up to 1,000 data resources and resource access restrictions. Legacy **OAuth clients** contain only the authorization client, which is why Palantir recommends applications instead. Teams that prefer to define the Ontology, functions and frontend together in code can use SuperRepo (beta) rather than assembling the app in this UI.",
+    "zh": "Developer Console 里的一切都挂在同一个对象上：**应用（application）**。\n\n- **授权客户端。** 每个应用都有一个 OAuth 客户端。*公共（public）*客户端适合无法保存密钥的浏览器应用；*机密（confidential）*客户端持有密钥，适合服务器端。启用哪种授权方式，决定了代码是以登录用户的身份运行（authorization code），还是以应用自己的服务用户身份运行（client credentials）。\n- **限制（Restrictions）。** **Restricted** 应用签发的令牌只能访问加入该应用的资源；**Unrestricted** 应用则完全依赖用户本人的权限。这个设置在 *OAuth and restrictions* 页面上，而不在创建向导里。\n- **SDK 版本。** 加入的对象类型、Action、Function 或数据资源决定了 SDK 的内容。Foundry 会为其生成并发布一个带版本号的包和 API 文档；每个版本都是冻结的快照，所以只有在你发布新版本并升级后，代码才能看到 Ontology 的变化。\n- **令牌与共享。** 共享设置决定谁可以使用这个应用；长期有效的范围令牌供脚本和服务使用。\n- **可选能力。** Web 托管可以把纯前端应用（例如 React 单页应用）放在 Foundry 子域名上；关联的代码仓库保存源代码；Marketplace 把应用打包部署到其他环境；MCP 页面把应用变成一个 Ontology MCP 服务器。\n\n默认情况下，一个应用最多可以包含 1,000 个数据资源和资源访问限制。旧式的 **OAuth client** 只包含授权客户端，因此 Palantir 建议改用应用。如果团队更希望在代码中一起定义 Ontology、Function 和前端，可以使用 SuperRepo（beta），而不是在这个界面里组装应用。"
   },
   "features": [
-    { "en": "One place for OAuth client, SDK, docs, permissions, metrics and optional hosting", "zh": "在一个地方管理 OAuth 客户端、SDK、文档、权限、指标和可选托管" },
-    { "en": "Restricted vs Unrestricted application settings that limit what tokens can reach", "zh": "Restricted 与 Unrestricted 应用设置，限制令牌可访问的范围" },
-    { "en": "Auto-generated API documentation per app, switchable between TypeScript, Python and more", "zh": "每个应用自动生成 API 文档，可在 TypeScript、Python 等语言间切换" },
-    { "en": "Long-lived scoped tokens and sharing with users, groups and organizations", "zh": "长期有效的限定范围令牌，以及与用户、用户组和组织的共享" },
-    { "en": "Host frontend-only apps such as React SPAs on a Foundry subdomain", "zh": "在 Foundry 子域名上托管纯前端应用（如 React 单页应用）" },
-    { "en": "Metrics for request volume, success rate and API latency", "zh": "请求量、成功率和 API 延迟指标" },
-    { "en": "Enable the app as an Ontology MCP server for external AI agents", "zh": "把应用启用为 Ontology MCP 服务器，供外部 AI 智能体使用" },
-    { "en": "Package the app for Marketplace to deploy across Foundry environments", "zh": "将应用打包到 Marketplace，跨 Foundry 环境部署" }
+    {
+      "en": "One place for OAuth client, SDK, docs, permissions, metrics and optional hosting",
+      "zh": "在一个地方管理 OAuth 客户端、SDK、文档、权限、指标和可选托管"
+    },
+    {
+      "en": "Restricted vs Unrestricted application settings that limit what tokens can reach",
+      "zh": "Restricted 与 Unrestricted 应用设置，限制令牌可访问的范围"
+    },
+    {
+      "en": "Auto-generated API documentation per app, switchable between TypeScript, Python and more",
+      "zh": "每个应用自动生成 API 文档，可在 TypeScript、Python 等语言间切换"
+    },
+    {
+      "en": "Long-lived scoped tokens and sharing with users, groups and organizations",
+      "zh": "长期有效的限定范围令牌，以及与用户、用户组和组织的共享"
+    },
+    {
+      "en": "Host frontend-only apps such as React SPAs on a Foundry subdomain",
+      "zh": "在 Foundry 子域名上托管纯前端应用（如 React 单页应用）"
+    },
+    {
+      "en": "Metrics for request volume, success rate and API latency",
+      "zh": "请求量、成功率和 API 延迟指标"
+    },
+    {
+      "en": "Enable the app as an Ontology MCP server for external AI agents",
+      "zh": "把应用启用为 Ontology MCP 服务器，供外部 AI 智能体使用"
+    },
+    {
+      "en": "Package the app for Marketplace to deploy across Foundry environments",
+      "zh": "将应用打包到 Marketplace，跨 Foundry 环境部署"
+    }
   ],
   "useWhen": {
     "en": "Open Developer Console whenever code outside Foundry's built-in apps needs governed access: building an OSDK app, giving a service account a token, hosting a React frontend, or exposing ontology tools to an AI agent.",
@@ -41,11 +69,41 @@
     "zh": "如果你希望把 Ontology、Function 和前端放在一个带 CI 的专业代码单体仓库中一起定义，请考虑 SuperRepo（beta），而不是在界面里组装。如果目标是无需代码的内部业务应用，请用 workshop。日常写代码在 code-repositories 或 vs-code-workspaces 中进行，而不是在 Developer Console 本身。"
   },
   "related": [
-    { "id": "ontology-sdk", "why": { "en": "The SDK that Developer Console generates and publishes.", "zh": "Developer Console 生成并发布的 SDK。" } },
-    { "id": "osdk-react", "why": { "en": "React apps built on the app's SDK and hosted from here.", "zh": "基于应用 SDK 构建、并从这里托管的 React 应用。" } },
-    { "id": "ontology-mcp", "why": { "en": "An optional MCP server configured on the application.", "zh": "在应用上配置的可选 MCP 服务器。" } },
-    { "id": "vs-code-workspaces", "why": { "en": "Can be created from the app's Code repository section.", "zh": "可以从应用的 Code repository 部分创建。" } },
-    { "id": "marketplace", "why": { "en": "Distributes the application to other environments.", "zh": "把应用分发到其他环境。" } }
+    {
+      "id": "ontology-sdk",
+      "why": {
+        "en": "The SDK that Developer Console generates and publishes.",
+        "zh": "Developer Console 生成并发布的 SDK。"
+      }
+    },
+    {
+      "id": "osdk-react",
+      "why": {
+        "en": "React apps built on the app's SDK and hosted from here.",
+        "zh": "基于应用 SDK 构建、并从这里托管的 React 应用。"
+      }
+    },
+    {
+      "id": "ontology-mcp",
+      "why": {
+        "en": "An optional MCP server configured on the application.",
+        "zh": "在应用上配置的可选 MCP 服务器。"
+      }
+    },
+    {
+      "id": "vs-code-workspaces",
+      "why": {
+        "en": "Can be created from the app's Code repository section.",
+        "zh": "可以从应用的 Code repository 部分创建。"
+      }
+    },
+    {
+      "id": "marketplace",
+      "why": {
+        "en": "Distributes the application to other environments.",
+        "zh": "把应用分发到其他环境。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -58,7 +116,10 @@
     }
   },
   "example": {
-    "title": { "en": "Riverside Health exposes clinic capacity", "zh": "Riverside Health 开放诊所容量数据" },
+    "title": {
+      "en": "Riverside Health exposes clinic capacity",
+      "zh": "Riverside Health 开放诊所容量数据"
+    },
     "story": {
       "en": "**Riverside Health**, a network of outpatient clinics, wants a lightweight web page where schedulers see bed and room capacity. A developer creates an application in Developer Console, adds the `Clinic` and `Room` object types and the `Reserve room` action, sets the app to **Restricted**, and shares it with the scheduling group.\n\nThe generated API documentation gives copy-ready snippets, so the first page loads data within hours. The team hosts the React build on a Foundry subdomain, so no external web server is needed. A month later, the Metrics tab shows a spike in failed requests after a property rename; the developer upgrades the SDK version and success rates recover.",
       "zh": "门诊连锁机构 **Riverside Health** 希望做一个轻量网页，让排班人员查看床位和诊室容量。一名开发者在 Developer Console 中创建应用，添加 `Clinic` 和 `Room` 对象类型以及 `Reserve room` Action，把应用设为 **Restricted**，并共享给排班组。\n\n自动生成的 API 文档提供了可直接复制的代码片段，第一个页面几个小时内就能加载数据。团队把 React 构建产物托管在 Foundry 子域名上，不需要外部 Web 服务器。一个月后，Metrics 标签页显示某次属性改名之后失败请求激增；开发者升级了 SDK 版本，成功率随即恢复。"
@@ -69,72 +130,550 @@
     "zh": "MCP 页面可以把应用变成 Ontology MCP 服务器，让外部 AI 智能体把它的对象类型、Action 类型和查询函数当作工具来发现和使用。Palantir MCP 也可以代表开发者更新 Developer Console 应用。"
   },
   "pitfalls": [
-    { "en": "Creating a legacy OAuth client for a new integration. Use an application instead (unrestricted if truly needed) so you also get SDKs, docs and metrics.", "zh": "为新集成创建旧版 OAuth 客户端。应改用应用（确有需要时设为 unrestricted），这样还能获得 SDK、文档和指标。" },
-    { "en": "Looking for the Restricted/Unrestricted switch in the creation wizard. It is on the OAuth and restrictions page after creation.", "zh": "在创建向导里寻找 Restricted/Unrestricted 开关。它位于创建之后的 OAuth and restrictions 页面。" },
-    { "en": "Handing out long-lived tokens casually. They are powerful; scope them tightly and rotate them like any secret.", "zh": "随意分发长期令牌。它们权限很大，应严格限定范围，并像其他密钥一样定期轮换。" }
+    {
+      "en": "Creating a legacy OAuth client for a new integration. Use an application instead (unrestricted if truly needed) so you also get SDKs, docs and metrics.",
+      "zh": "为新集成创建旧版 OAuth 客户端。应改用应用（确有需要时设为 unrestricted），这样还能获得 SDK、文档和指标。"
+    },
+    {
+      "en": "Looking for the Restricted/Unrestricted switch in the creation wizard. It is on the OAuth and restrictions page after creation.",
+      "zh": "在创建向导里寻找 Restricted/Unrestricted 开关。它位于创建之后的 OAuth and restrictions 页面。"
+    },
+    {
+      "en": "Handing out long-lived tokens casually. They are powerful; scope them tightly and rotate them like any secret.",
+      "zh": "随意分发长期令牌。它们权限很大，应严格限定范围，并像其他密钥一样定期轮换。"
+    }
   ],
   "diagram": {
-    "title": { "en": "What a custom application bundles", "zh": "一个定制应用包含什么" },
-    "caption": { "en": "Developer Console turns ontology resources into an authorised, documented, hostable application.", "zh": "Developer Console 把本体资源变成一个经过授权、带文档、可托管的应用。" },
+    "title": {
+      "en": "What a custom application bundles",
+      "zh": "一个定制应用包含什么"
+    },
+    "caption": {
+      "en": "Developer Console turns ontology resources into an authorised, documented, hostable application.",
+      "zh": "Developer Console 把本体资源变成一个经过授权、带文档、可托管的应用。"
+    },
     "nodes": [
-      { "id": "res", "label": { "en": "Ontology resources", "zh": "本体资源" }, "x": 140, "y": 300, "kind": "data", "app": "ontology" },
-      { "id": "dc", "label": { "en": "Developer Console app", "zh": "Developer Console 应用" }, "x": 400, "y": 300, "kind": "app", "app": "developer-console" },
-      { "id": "sdk", "label": { "en": "SDK + API docs", "zh": "SDK 与 API 文档" }, "x": 660, "y": 120, "kind": "app", "app": "ontology-sdk" },
-      { "id": "host", "label": { "en": "Hosted React frontend", "zh": "托管的 React 前端" }, "x": 660, "y": 240, "kind": "app", "app": "osdk-react" },
-      { "id": "mcp", "label": { "en": "Ontology MCP server", "zh": "Ontology MCP 服务器" }, "x": 660, "y": 360, "kind": "ai", "app": "ontology-mcp" },
-      { "id": "mkt", "label": { "en": "Marketplace package", "zh": "Marketplace 产品包" }, "x": 660, "y": 480, "kind": "app", "app": "marketplace" }
+      {
+        "id": "res",
+        "label": {
+          "en": "Ontology resources",
+          "zh": "本体资源"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "app": "ontology"
+      },
+      {
+        "id": "dc",
+        "label": {
+          "en": "Developer Console app",
+          "zh": "Developer Console 应用"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "app",
+        "app": "developer-console"
+      },
+      {
+        "id": "sdk",
+        "label": {
+          "en": "SDK + API docs",
+          "zh": "SDK 与 API 文档"
+        },
+        "x": 660,
+        "y": 120,
+        "kind": "app",
+        "app": "ontology-sdk"
+      },
+      {
+        "id": "host",
+        "label": {
+          "en": "Hosted React frontend",
+          "zh": "托管的 React 前端"
+        },
+        "x": 660,
+        "y": 240,
+        "kind": "app",
+        "app": "osdk-react"
+      },
+      {
+        "id": "mcp",
+        "label": {
+          "en": "Ontology MCP server",
+          "zh": "Ontology MCP 服务器"
+        },
+        "x": 660,
+        "y": 360,
+        "kind": "ai",
+        "app": "ontology-mcp"
+      },
+      {
+        "id": "mkt",
+        "label": {
+          "en": "Marketplace package",
+          "zh": "Marketplace 产品包"
+        },
+        "x": 660,
+        "y": 480,
+        "kind": "app",
+        "app": "marketplace"
+      }
     ],
     "edges": [
-      { "from": "res", "to": "dc", "label": { "en": "add + restrict", "zh": "添加并限制" } },
-      { "from": "dc", "to": "sdk", "label": { "en": "generate", "zh": "生成" } },
-      { "from": "dc", "to": "host", "label": { "en": "host", "zh": "托管" } },
-      { "from": "dc", "to": "mcp", "label": { "en": "enable", "zh": "启用" }, "dashed": true },
-      { "from": "dc", "to": "mkt", "label": { "en": "package", "zh": "打包" }, "dashed": true }
+      {
+        "from": "res",
+        "to": "dc",
+        "label": {
+          "en": "add + restrict",
+          "zh": "添加并限制"
+        }
+      },
+      {
+        "from": "dc",
+        "to": "sdk",
+        "label": {
+          "en": "generate",
+          "zh": "生成"
+        }
+      },
+      {
+        "from": "dc",
+        "to": "host",
+        "label": {
+          "en": "host",
+          "zh": "托管"
+        }
+      },
+      {
+        "from": "dc",
+        "to": "mcp",
+        "label": {
+          "en": "enable",
+          "zh": "启用"
+        },
+        "dashed": true
+      },
+      {
+        "from": "dc",
+        "to": "mkt",
+        "label": {
+          "en": "package",
+          "zh": "打包"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["res", "dc"], "text": { "en": "Create an application and add only the resources it needs, with restrictions.", "zh": "创建应用，只添加它需要的资源并设置限制。" } },
-      { "nodes": ["sdk"], "text": { "en": "Generate the SDK and tailored API documentation.", "zh": "生成 SDK 和量身定制的 API 文档。" } },
-      { "nodes": ["host"], "text": { "en": "Optionally host the frontend on a Foundry subdomain.", "zh": "可选择把前端托管在 Foundry 子域名上。" } },
-      { "nodes": ["mcp", "mkt"], "text": { "en": "Optionally expose MCP tools to AI agents or package the app for other environments.", "zh": "还可以向 AI 智能体开放 MCP 工具，或把应用打包到其他环境。" } }
+      {
+        "nodes": [
+          "res",
+          "dc"
+        ],
+        "text": {
+          "en": "Create an application and add only the resources it needs, with restrictions.",
+          "zh": "创建应用，只添加它需要的资源并设置限制。"
+        }
+      },
+      {
+        "nodes": [
+          "sdk"
+        ],
+        "text": {
+          "en": "Generate the SDK and tailored API documentation.",
+          "zh": "生成 SDK 和量身定制的 API 文档。"
+        }
+      },
+      {
+        "nodes": [
+          "host"
+        ],
+        "text": {
+          "en": "Optionally host the frontend on a Foundry subdomain.",
+          "zh": "可选择把前端托管在 Foundry 子域名上。"
+        }
+      },
+      {
+        "nodes": [
+          "mcp",
+          "mkt"
+        ],
+        "text": {
+          "en": "Optionally expose MCP tools to AI agents or package the app for other environments.",
+          "zh": "还可以向 AI 智能体开放 MCP 工具，或把应用打包到其他环境。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/developer-console/app-overview.png", "caption": { "en": "Application overview: resource counts, SDK versions and hosting status.", "zh": "应用概览：资源数量、SDK 版本和托管状态。" } },
-    { "src": "foundry/developer-console/app-ontology-documentation.png", "caption": { "en": "Auto-generated API documentation tailored to the app's SDK.", "zh": "针对应用 SDK 自动生成的 API 文档。" } },
-    { "src": "foundry/developer-console/metrics.png", "caption": { "en": "Metrics: request volume, success rate and latency.", "zh": "指标：请求量、成功率和延迟。" } }
+    {
+      "src": "foundry/developer-console/developer-console-landing.png",
+      "caption": {
+        "en": "The Developer Console home page, listing every application and OAuth client you can access.",
+        "zh": "Developer Console 首页，列出你有权访问的所有应用和 OAuth 客户端。"
+      }
+    },
+    {
+      "src": "foundry/developer-console/app-overview.png",
+      "caption": {
+        "en": "Application overview: resource counts, SDK versions, hosting status and sharing.",
+        "zh": "应用概览：资源数量、SDK 版本、托管状态和共享设置。"
+      }
+    },
+    {
+      "src": "foundry/developer-console/oauth-scopes-page.png",
+      "caption": {
+        "en": "The OAuth and restrictions page, where you choose the authentication flow and limit which resources tokens can reach.",
+        "zh": "OAuth and restrictions 页面：在这里选择认证流程，并限制令牌能访问的资源。"
+      }
+    },
+    {
+      "src": "foundry/developer-console/app-ontology-documentation.png",
+      "caption": {
+        "en": "Auto-generated API documentation tailored to the application's SDK, with a language switcher.",
+        "zh": "为该应用的 SDK 自动生成的 API 文档，可切换语言。"
+      }
+    },
+    {
+      "src": "foundry/developer-console/metrics.png",
+      "caption": {
+        "en": "Metrics: request volume, success rate and API latency for the application.",
+        "zh": "Metrics：应用的请求量、成功率和 API 延迟。"
+      }
+    }
   ],
   "cards": [
-    { "id": "developer-console-c1", "front": { "en": "Name four components of a Developer Console custom application.", "zh": "说出 Developer Console 定制应用的四个组成部分。" }, "back": { "en": "Any four of: authorization (OAuth) client, SDKs, SDK documentation, permissions, metrics, web hosting, code repository, Marketplace distribution, MCP server.", "zh": "以下任意四个：授权（OAuth）客户端、SDK、SDK 文档、权限、指标、网页托管、代码仓库、Marketplace 分发、MCP 服务器。" } },
-    { "id": "developer-console-c2", "front": { "en": "What does setting an application to Restricted do?", "zh": "把应用设为 Restricted 有什么作用？" }, "back": { "en": "Tokens issued for the app only grant access to the resources approved for that application.", "zh": "为该应用签发的令牌只能访问为这个应用批准的资源。" } }
+    {
+      "id": "developer-console-c1",
+      "front": {
+        "en": "Name four components of a Developer Console custom application.",
+        "zh": "说出 Developer Console 定制应用的四个组成部分。"
+      },
+      "back": {
+        "en": "Any four of: authorization (OAuth) client, SDKs, SDK documentation, permissions, metrics, web hosting, code repository, Marketplace distribution, MCP server.",
+        "zh": "以下任意四个：授权（OAuth）客户端、SDK、SDK 文档、权限、指标、网页托管、代码仓库、Marketplace 分发、MCP 服务器。"
+      }
+    },
+    {
+      "id": "developer-console-c2",
+      "front": {
+        "en": "What does setting an application to Restricted do?",
+        "zh": "把应用设为 Restricted 有什么作用？"
+      },
+      "back": {
+        "en": "Tokens issued for the app only grant access to the resources approved for that application.",
+        "zh": "为该应用签发的令牌只能访问为这个应用批准的资源。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A partner system needs a token that can only reach three object types. Where do you set this up?", "zh": "某合作方系统需要一个只能访问三个对象类型的令牌。应该在哪里设置？" },
+      "q": {
+        "en": "A partner system needs a token that can only reach three object types. Where do you set this up?",
+        "zh": "某合作方系统需要一个只能访问三个对象类型的令牌。应该在哪里设置？"
+      },
       "options": [
-        { "en": "In Developer Console: an application with those resources, set to Restricted, with a scoped token", "zh": "在 Developer Console：创建包含这些资源的应用，设为 Restricted，并签发限定范围的令牌" },
-        { "en": "In Ontology Manager, by marking the object types as public", "zh": "在 Ontology Manager 中把这些对象类型标记为公开" },
-        { "en": "In Data Connection, by creating an export to the partner", "zh": "在 Data Connection 中创建一个面向合作方的导出" },
-        { "en": "In Workshop, by sharing a module with the partner", "zh": "在 Workshop 中与合作方共享一个模块" }
+        {
+          "en": "In Developer Console: an application with those resources, set to Restricted, with a scoped token",
+          "zh": "在 Developer Console：创建包含这些资源的应用，设为 Restricted，并签发限定范围的令牌"
+        },
+        {
+          "en": "In Ontology Manager, by marking the object types as public",
+          "zh": "在 Ontology Manager 中把这些对象类型标记为公开"
+        },
+        {
+          "en": "In Data Connection, by creating an export to the partner",
+          "zh": "在 Data Connection 中创建一个面向合作方的导出"
+        },
+        {
+          "en": "In Workshop, by sharing a module with the partner",
+          "zh": "在 Workshop 中与合作方共享一个模块"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Developer Console applications combine an OAuth client with resource restrictions and scoped tokens. The other options either do not exist as described or move data out without app-level scoping.", "zh": "Developer Console 应用把 OAuth 客户端与资源限制和限定范围令牌结合在一起。其他选项要么并不存在，要么是在没有应用级范围控制的情况下把数据移出去。" }
+      "why": {
+        "en": "Developer Console applications combine an OAuth client with resource restrictions and scoped tokens. The other options either do not exist as described or move data out without app-level scoping.",
+        "zh": "Developer Console 应用把 OAuth 客户端与资源限制和限定范围令牌结合在一起。其他选项要么并不存在，要么是在没有应用级范围控制的情况下把数据移出去。"
+      }
     },
     {
-      "q": { "en": "A team wants its Ontology definitions, functions and React frontend versioned together in one code repository and deployed from its own CI. What should they consider instead of assembling the app in Developer Console?", "zh": "某团队希望把 Ontology 定义、Function 和 React 前端放在同一个代码仓库中统一版本管理，并从自己的 CI 部署。除了在 Developer Console 中组装应用，他们还应考虑什么？" },
+      "q": {
+        "en": "A team wants its Ontology definitions, functions and React frontend versioned together in one code repository and deployed from its own CI. What should they consider instead of assembling the app in Developer Console?",
+        "zh": "某团队希望把 Ontology 定义、Function 和 React 前端放在同一个代码仓库中统一版本管理，并从自己的 CI 部署。除了在 Developer Console 中组装应用，他们还应考虑什么？"
+      },
       "options": [
-        { "en": "Slate", "zh": "Slate" },
-        { "en": "Code Workbook", "zh": "Code Workbook" },
-        { "en": "SuperRepo", "zh": "SuperRepo" },
-        { "en": "Quiver", "zh": "Quiver" }
+        {
+          "en": "Slate",
+          "zh": "Slate"
+        },
+        {
+          "en": "Code Workbook",
+          "zh": "Code Workbook"
+        },
+        {
+          "en": "SuperRepo",
+          "zh": "SuperRepo"
+        },
+        {
+          "en": "Quiver",
+          "zh": "Quiver"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Developer Console is the UI-first path; SuperRepo (beta) is the pro-code monorepo that holds Ontology definitions, functions and frontend, generates the SDK locally, and ships as a Marketplace product from your CI. Slate and Code Workbook are legacy tools; Quiver is for analysis.", "zh": "Developer Console 是界面优先的路径；SuperRepo（beta）是专业代码单体仓库，容纳 Ontology 定义、Function 和前端，在本地生成 SDK，并从你的 CI 作为 Marketplace 产品发布。Slate 和 Code Workbook 是旧版工具；Quiver 用于分析。" }
+      "why": {
+        "en": "Developer Console is the UI-first path; SuperRepo (beta) is the pro-code monorepo that holds Ontology definitions, functions and frontend, generates the SDK locally, and ships as a Marketplace product from your CI. Slate and Code Workbook are legacy tools; Quiver is for analysis.",
+        "zh": "Developer Console 是界面优先的路径；SuperRepo（beta）是专业代码单体仓库，容纳 Ontology 定义、Function 和前端，在本地生成 SDK，并从你的 CI 作为 Marketplace 产品发布。Slate 和 Code Workbook 是旧版工具；Quiver 用于分析。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/developer-console/overview/",
   "sources": [
-    { "title": "Developer Console overview", "url": "https://www.palantir.com/docs/foundry/developer-console/overview/" },
-    { "title": "Developer toolchain overview", "url": "https://www.palantir.com/docs/foundry/dev-toolchain/overview/" },
-    { "title": "SuperRepo overview", "url": "https://www.palantir.com/docs/foundry/superrepo/overview/" }
+    {
+      "title": "Developer Console overview",
+      "url": "https://www.palantir.com/docs/foundry/developer-console/overview/"
+    },
+    {
+      "title": "Developer toolchain overview",
+      "url": "https://www.palantir.com/docs/foundry/dev-toolchain/overview/"
+    },
+    {
+      "title": "SuperRepo overview",
+      "url": "https://www.palantir.com/docs/foundry/superrepo/overview/"
+    },
+    {
+      "title": "Ontology MCP getting started",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/getting-started/"
+    }
+  ],
+  "layer": "devtools",
+  "hook": {
+    "en": "Developer Console = the registration desk for your code",
+    "zh": "Developer Console = 代码进入 Foundry 的登记处"
+  },
+  "remember": [
+    {
+      "en": "One application bundles the OAuth client, SDK, docs, permissions, metrics and optional hosting.",
+      "zh": "一个应用打包了 OAuth 客户端、SDK、文档、权限、指标以及可选的托管。"
+    },
+    {
+      "en": "Restricted means tokens reach only the resources you added; set it after creation, on OAuth and restrictions.",
+      "zh": "Restricted 表示令牌只能访问你加入的资源；它在创建后、在 OAuth and restrictions 页面设置。"
+    },
+    {
+      "en": "It configures the app; the code itself lives in a repository or VS Code workspace.",
+      "zh": "它负责配置应用；代码本身放在代码仓库或 VS Code workspace 里。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Every team that wants programmatic access to Foundry files a request. An administrator creates an OAuth client by hand, emails a secret, and nobody remembers later which scripts use it or what it can reach. Developers read generic API docs and guess at object API names. When a frontend needs hosting, someone negotiates a web server, DNS and certificates with IT.",
+      "zh": "每个想以编程方式访问 Foundry 的团队都要提申请。管理员手工创建一个 OAuth 客户端，用邮件发出密钥，之后没人记得哪些脚本在用它、它能访问什么。开发者只能读通用的 API 文档，猜测对象的 API 名称。前端需要托管时，还得找 IT 协调 Web 服务器、DNS 和证书。"
+    },
+    "after": {
+      "en": "The developer creates an application in a few minutes, adds exactly the object types and actions it needs, and sets it to Restricted. Foundry generates the SDK and documentation written for that app, with copy-ready snippets. Sharing, tokens, hosting on a Foundry subdomain and usage metrics sit on neighbouring pages of the same app, so an auditor can see in one place who uses what.",
+      "zh": "开发者几分钟就能创建一个应用，只加入它需要的对象类型和 Action，并设为 Restricted。Foundry 为这个应用生成 SDK 和专属文档，附带可直接复制的代码片段。共享、令牌、Foundry 子域名托管和使用指标都在同一个应用的相邻页面上，审计人员在一个地方就能看清谁在用什么。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Create an application from the landing page",
+        "zh": "从首页创建应用"
+      },
+      "body": {
+        "en": "Open Developer Console. The landing page shown here lists every application and legacy OAuth client you can access, so first check whether a suitable app already exists. If not, create a new application, give it a clear name and an owner, and pick the client type: public for a browser app that cannot keep a secret, confidential for a server-side service. Avoid creating a standalone OAuth client for new work; an application gives you the same client plus SDKs, docs and metrics.",
+        "zh": "打开 Developer Console。图中的首页列出了你有权访问的所有应用和旧式 OAuth 客户端，先看看是否已有合适的应用。如果没有，就新建一个应用，起一个清晰的名字并指定负责人，再选择客户端类型：无法保存密钥的浏览器应用选 public，服务器端服务选 confidential。新工作不要再创建独立的 OAuth 客户端；应用能提供同样的客户端，外加 SDK、文档和指标。"
+      },
+      "image": "foundry/developer-console/developer-console-landing.png"
+    },
+    {
+      "title": {
+        "en": "Add the resources the SDK should contain",
+        "zh": "添加 SDK 应包含的资源"
+      },
+      "body": {
+        "en": "Add the object types, action types, functions and data resources the code will use. The application overview shown here summarises the result: resource counts, generated SDK versions, hosting status and sharing. Treat the resource list as a contract: anything not on it is invisible to a restricted app's tokens and absent from the generated SDK. By default an application can hold up to 1,000 data resources and restrictions.",
+        "zh": "加入代码会用到的对象类型、Action 类型、Function 和数据资源。图中的应用概览汇总了结果：资源数量、已生成的 SDK 版本、托管状态和共享情况。把资源清单当作一份契约：不在清单上的东西，受限应用的令牌看不到，生成的 SDK 里也不会有。默认情况下，一个应用最多可以包含 1,000 个数据资源和限制。"
+      },
+      "image": "foundry/developer-console/app-overview.png"
+    },
+    {
+      "title": {
+        "en": "Set OAuth and restrictions",
+        "zh": "配置 OAuth 与限制"
+      },
+      "body": {
+        "en": "On the OAuth and restrictions page shown here, choose the authentication flow and decide between Restricted and Unrestricted. Restricted tokens can reach only the resources you added, which is the right default; Unrestricted relies on the user's permissions alone and needs a good reason. This switch is not in the creation wizard, so newcomers often miss it. Enable the authorization code grant when code acts for a signed-in user, client credentials for service-to-service work.",
+        "zh": "在图中的 OAuth and restrictions 页面上选择认证流程，并在 Restricted 和 Unrestricted 之间做决定。Restricted 令牌只能访问你加入的资源，这是正确的默认选项；Unrestricted 只依赖用户自身权限，需要充分理由。这个开关不在创建向导里，新手常常漏掉。代码代表登录用户行事时启用 authorization code 授权，服务之间调用时启用 client credentials。"
+      },
+      "image": "foundry/developer-console/oauth-scopes-page.png"
+    },
+    {
+      "title": {
+        "en": "Generate the SDK and read its documentation",
+        "zh": "生成 SDK 并阅读其文档"
+      },
+      "body": {
+        "en": "Generate an SDK version, then open API documentation in the left panel. As shown here, the docs are written for this app: install steps for its package, code for loading single objects and fetching pages, and a reference page for every object type, action type and function. Switch languages with the dropdown. Hand this page to developers instead of the generic API reference; it answers most first-day questions.",
+        "zh": "生成一个 SDK 版本，然后在左侧面板打开 API documentation。如图所示，这份文档是为这个应用专门生成的：包括它的安装步骤、加载单个对象和分页获取数据的代码，以及每个对象类型、Action 类型和 Function 的参考页面。用下拉菜单切换语言。把这一页交给开发者，而不是通用 API 参考，它能回答第一天的大部分问题。"
+      },
+      "image": "foundry/developer-console/app-ontology-documentation.png"
+    },
+    {
+      "title": {
+        "en": "Share, issue tokens and host the frontend",
+        "zh": "共享、签发令牌并托管前端"
+      },
+      "body": {
+        "en": "Share the application with the users, groups or organizations who need it. For scripts and services, generate a long-lived scoped token and store it like any secret. Link a code repository and open it in a VS Code workspace to write the code. If the app is a frontend-only build such as a React single-page app, enable web hosting to serve it on a Foundry subdomain, with no external web server to run.",
+        "zh": "把应用共享给需要它的用户、组或组织。对于脚本和服务，生成长期有效的范围令牌，并像对待任何密钥一样保管。关联一个代码仓库，并在 VS Code workspace 中打开它来编写代码。如果应用是 React 单页应用这类纯前端构建，启用 Web 托管即可在 Foundry 子域名上提供服务，无需运维外部 Web 服务器。"
+      },
+      "tip": {
+        "en": "Share with groups rather than individuals so access follows team membership.",
+        "zh": "按组共享而不是按个人共享，这样访问权限会随团队成员变化自动调整。"
+      }
+    },
+    {
+      "title": {
+        "en": "Operate: metrics, MCP and Marketplace",
+        "zh": "运维：指标、MCP 与 Marketplace"
+      },
+      "body": {
+        "en": "Once real traffic arrives, the Metrics page shown here tracks request volume, success rate and API latency. A jump in failures right after an Ontology change usually means the code needs a newer SDK version. From the same application you can enable MCP to expose its object types, actions and query functions to external AI agents, and package it for Marketplace so the identical setup can be installed in other Foundry environments.",
+        "zh": "真实流量进来后，图中的 Metrics 页面会跟踪请求量、成功率和 API 延迟。Ontology 一变更失败率就上升，通常意味着代码需要升级到更新的 SDK 版本。在同一个应用中，你还可以启用 MCP，把它的对象类型、Action 和查询函数暴露给外部 AI 智能体；也可以用 Marketplace 打包，把完全相同的配置安装到其他 Foundry 环境。"
+      },
+      "image": "foundry/developer-console/metrics.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "developer-console",
+        "ontology-sdk",
+        "osdk-react"
+      ],
+      "label": {
+        "en": "Register, generate, build",
+        "zh": "登记、生成、构建"
+      },
+      "why": {
+        "en": "Developer Console registers the app and its resources, the OSDK turns them into a typed package, and a React app uses it.",
+        "zh": "Developer Console 登记应用及其资源，OSDK 把它们变成类型化的包，React 应用再使用这个包。"
+      }
+    },
+    {
+      "apps": [
+        "developer-console",
+        "vs-code-workspaces"
+      ],
+      "label": {
+        "en": "Configure here, code there",
+        "zh": "在这里配置，在那里写代码"
+      },
+      "why": {
+        "en": "The application's linked code repository opens in a VS Code workspace with Git, Node and the SDK ready.",
+        "zh": "应用关联的代码仓库可在 VS Code workspace 中打开，Git、Node 和 SDK 都已就绪。"
+      }
+    },
+    {
+      "apps": [
+        "developer-console",
+        "ontology-mcp"
+      ],
+      "label": {
+        "en": "From application to AI tools",
+        "zh": "从应用到 AI 工具"
+      },
+      "why": {
+        "en": "Enabling MCP on an application exposes its resources as tools for external agents, under the same restrictions.",
+        "zh": "在应用上启用 MCP，就会在相同的限制下把它的资源暴露为外部智能体可用的工具。"
+      }
+    },
+    {
+      "apps": [
+        "developer-console",
+        "marketplace"
+      ],
+      "label": {
+        "en": "Ship to other environments",
+        "zh": "发布到其他环境"
+      },
+      "why": {
+        "en": "Marketplace packages the application so it can be installed consistently across Foundry environments.",
+        "zh": "Marketplace 把应用打包，使其可以在多个 Foundry 环境中一致地安装。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Custom code needs governed access, an SDK, a token or a hosted frontend",
+        "zh": "自定义代码需要受治理的访问、SDK、令牌或托管前端"
+      },
+      "then": "developer-console",
+      "why": {
+        "en": "It is the single place where those pieces are created and audited together.",
+        "zh": "它是集中创建并统一审计这些组件的唯一地方。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want the app, its Ontology and its Developer Console setup generated from a prompt",
+        "zh": "你希望根据提示词生成应用、Ontology 以及 Developer Console 配置"
+      },
+      "then": "pilot",
+      "why": {
+        "en": "Pilot creates and configures the Developer Console application for you during guided deployment.",
+        "zh": "Pilot 会在引导式部署过程中为你创建并配置 Developer Console 应用。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to write and debug the application code itself",
+        "zh": "你需要编写和调试应用代码本身"
+      },
+      "then": "vs-code-workspaces",
+      "why": {
+        "en": "Developer Console configures; the editing, preview and release happen in the workspace.",
+        "zh": "Developer Console 负责配置；编辑、预览和发布在 workspace 中完成。"
+      }
+    },
+    {
+      "if": {
+        "en": "Users need an operational screen and nobody wants to maintain code",
+        "zh": "用户需要一个运营界面，且没人想维护代码"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "Workshop needs no application registration, SDK or hosting at all.",
+        "zh": "Workshop 完全不需要注册应用、生成 SDK 或托管。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "The application is Restricted and lists only the resources the code really uses; any Unrestricted app has a documented reason.",
+      "zh": "应用设为 Restricted，只列出代码真正使用的资源；任何 Unrestricted 应用都有书面理由。"
+    },
+    {
+      "en": "Confidential client secrets and long-lived tokens are stored in a secret manager, owned by a named person and rotated.",
+      "zh": "机密客户端密钥和长期令牌存放在密钥管理器中，有明确负责人并定期轮换。"
+    },
+    {
+      "en": "Access is shared with groups, not individuals, and reviewed when teams change.",
+      "zh": "访问权限按组共享而非按个人共享，并在团队变动时复核。"
+    },
+    {
+      "en": "SDK versions are upgraded deliberately after Ontology changes, with the code rebuilt and tested against the new version.",
+      "zh": "Ontology 变化后有计划地升级 SDK 版本，并针对新版本重新构建和测试代码。"
+    },
+    {
+      "en": "Metrics are checked after each release, and failure-rate spikes trigger investigation.",
+      "zh": "每次发布后检查指标，失败率突增时立即排查。"
+    },
+    {
+      "en": "The app is promoted to other environments through Marketplace, not rebuilt by hand.",
+      "zh": "应用通过 Marketplace 推广到其他环境，而不是手工重建。"
+    }
   ]
 }

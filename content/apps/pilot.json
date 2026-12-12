@@ -5,10 +5,14 @@
   "category": "apps",
   "status": "ga",
   "level": 2,
-  "audience": ["app-builder", "developer", "business"],
+  "audience": [
+    "app-builder",
+    "developer",
+    "business"
+  ],
   "tagline": {
-    "en": "An AI-powered builder that turns a natural-language description into a real OSDK React application or Workshop custom widget, including Ontology entities, code, seed data and a guided path to production.",
-    "zh": "一个 AI 驱动的构建器：把自然语言描述变成真正的 OSDK React 应用或 Workshop custom widget，包括 Ontology 实体、代码、种子数据，以及通往生产环境的引导式路径。"
+    "en": "Describe an app in plain language and Pilot's AI agents build a real OSDK React application or Workshop custom widget, with proposed Ontology entities, code and seed data, then walk you through review and release.",
+    "zh": "用自然语言描述一个应用，Pilot 的 AI 智能体就会构建出真正的 OSDK React 应用或 Workshop custom widget，连同建议的 Ontology 实体、代码和种子数据，然后引导你完成审查与发布。"
   },
   "analogy": {
     "en": "Pilot is like hiring a design-and-build firm you can simply talk to. You say 'I need a small clinic with a waiting room and three exam rooms'; their architects check which existing rooms you can reuse and draw any new ones (Ontology), the builders put up the walls (React code), stagers furnish it so you can walk through (seed data), and a project manager walks you through inspection and handover (CI checks and deployment). Where the analogy stops: the building is real code you own and should review, and nothing goes live without passing the inspection steps and your approval.",
@@ -19,17 +23,38 @@
     "zh": "**Pilot** 是 Foundry 中一个 AI 驱动的应用构建器，能根据自然语言提示词生成前端。你描述想要什么，Pilot 就会生成 **Ontology 实体**、**前端代码**和**种子数据**。它可以构建两类前端，都基于 **OSDK 和 React**：\n- **应用（Applications）**：独立的生产级应用，通过 Developer Console 部署并托管在子域名上。\n- **Custom widget**：沙箱化的 widget，发布到 Widget Registry，并嵌入 Workshop 应用中。\n\n由专门的 AI 智能体负责整个生命周期：\n- **Ontology 生成**：搜索可复用的现有实体，并在获得许可时创建对象类型、Action 类型、链接类型和属性。\n- **前端生成**：用 OSDK hook 实现 React 应用，并在 Pilot 工作区中提供实时预览。\n- **种子数据生成**：在隔离容器中生成样例数据；在启用的情况下，一个独立的生产数据查看器可以分析真实数据，但其分析结果在共享给构建智能体之前需要经过审查。\n- **引导式部署**：带你完成 Ontology 推送、Developer Console 配置、CI 检查和发布。\n\n根据环境配置，你可以选择 Claude、GPT 或 Gemini 系列模型，并把现有 Ontology 实体、文档或图片作为上下文附上。Pilot 构建在 OSDK React 和 custom widget 之上：它是加速器，而不是替代品。"
   },
   "how": {
-    "en": "Pilot follows an end-to-end path from prompt to production:\n\n1. **Prompt-driven build.** Describe the application. Pilot creates an isolated container and generates the Ontology, design, code and seed data. Attach existing entities, documents or images to steer it.\n2. **Iterate in the workspace.** Review the live preview, ask for changes, and work on code branches with changes and proposals.\n3. **Ontology alignment.** Generated or reused object types and actions are promoted to the main Ontology through **Global Branching** and proposals, so changes are reviewed rather than silently applied.\n4. **Developer Console configuration.** Pilot creates a Developer Console application tied to your project, requests a subdomain and sets application restrictions to the required Ontology entities.\n5. **CI and deployment.** Pilot generates deployment files and CI configuration; checks must pass before you can tag and release a version.\n6. **Hosted production app.** The app is served at the registered subdomain; users authorise through OAuth and work with real data.\n\nFor a **custom widget**, the build is the same, but deployment publishes a versioned widget set to the Widget Registry, which you then embed in a Workshop module.\n\n**Prerequisites:** Pilot enabled on your enrollment; existing Ontology entities or a project with Ontology write permissions; permission to create repositories (typically the Editor role); plus Ontology, application and domain permissions to deploy.",
-    "zh": "Pilot 遵循从提示词到生产环境的端到端路径：\n\n1. **提示词驱动构建。** 描述你想要的应用。Pilot 会创建一个隔离容器，并生成 Ontology、设计、代码和种子数据。你可以附上现有实体、文档或图片来引导它。\n2. **在工作区中迭代。** 查看实时预览、提出修改要求，并在代码分支上通过变更和提案（proposal）协作。\n3. **Ontology 对齐。** 生成或复用的对象类型和 Action 通过 **Global Branching** 和提案推送到主 Ontology，因此变更会经过审查，而不是被悄悄应用。\n4. **Developer Console 配置。** Pilot 创建一个与你的项目关联的 Developer Console 应用，申请子域名，并把应用限制设置为所需的 Ontology 实体。\n5. **CI 与部署。** Pilot 生成部署文件和 CI 配置；检查必须通过，才能打标签并发布版本。\n6. **托管的生产应用。** 应用在注册的子域名上提供服务；用户通过 OAuth 授权后即可使用真实数据。\n\n对于 **custom widget**，构建过程相同，但部署时会把带版本号的 widget set 发布到 Widget Registry，然后再嵌入 Workshop 模块。\n\n**前提条件：** 你的环境已启用 Pilot；已有 Ontology 实体，或拥有具备 Ontology 写权限的项目；有创建代码仓库的权限（通常由 Editor 角色授予）；部署时还需要相应的 Ontology、应用和域名权限。"
+    "en": "Pilot is a team of specialised AI agents working in an **isolated container**, with you as the reviewer.\n\n- **Two outputs, one technology.** An **OSDK application** is a standalone React app deployed through Developer Console at its own subdomain; a **custom widget set** is a sandboxed widget published to the Widget Registry and embedded in Workshop. Both are React on the OSDK, which is why Pilot accelerates OSDK React and custom widgets rather than replacing them.\n- **Agents with jobs.** An ontology agent searches for existing entities to reuse and, only if you allow it, proposes new object, action and link types; a frontend agent writes the React code with OSDK hooks; a seed data agent creates sample data in the container; subagents such as a designer appear as separate threads in the chat. Where enabled, a separate production-data viewer can analyse real data, and its analysis must be reviewed before building agents see it.\n- **Permissions you set up front.** *Modify Ontology permissions* decides whether Pilot may create new object and action types and whether it may change existing ones.\n- **Three kinds of data.** The preview can run on notional seed data, on production data on a deployment branch, or on production data on Main, where actions change real objects. Always check the data indicator before clicking.\n- **A gated path to production.** Proposed entities are *Proposed by Pilot* until they are implemented on a Global Branching branch and merged through a reviewed proposal. Pilot then creates a Developer Console application, requests a subdomain (which an administrator may need to approve), generates deployment files and CI, and you tag a release only after checks pass.\n\nModel families (Claude, GPT or Gemini) depend on your enrollment. Prerequisites: Pilot enabled, a project where you can create repositories, and Ontology write permissions to create entities.",
+    "zh": "Pilot 是一支在**隔离容器**中工作的专业 AI 智能体团队，而你是审查者。\n\n- **两种产出，同一种技术。** **OSDK 应用**是通过 Developer Console 部署、拥有独立子域名的 React 应用；**custom widget set** 是发布到 Widget Registry、嵌入 Workshop 的沙箱化 widget。两者都是基于 OSDK 的 React，所以 Pilot 是在加速 OSDK React 和 custom widget，而不是取代它们。\n- **各司其职的智能体。** Ontology 智能体会先搜索可复用的现有实体，只有在你允许时才提议新的对象类型、Action 类型和链接类型；前端智能体用 OSDK hook 编写 React 代码；种子数据智能体在容器中生成示例数据；设计师等子智能体会在聊天中以独立线程出现。在启用的环境中，一个单独的生产数据查看器可以分析真实数据，其分析结果必须经过审阅，才能提供给构建智能体。\n- **事先设定的权限。** *Modify Ontology permissions* 决定 Pilot 能否创建新的对象类型和 Action 类型，以及能否修改已有实体。\n- **三种数据。** 预览可以运行在模拟的种子数据上、部署分支上的生产数据上，或 Main 上的生产数据上，而在 Main 上执行 Action 会修改真实对象。点击之前务必先看数据指示器。\n- **有关卡的上线路径。** 提议的实体在 Global Branching 分支上实现、并通过审查后的 proposal 合并之前，一直标记为 *Proposed by Pilot*。随后 Pilot 会创建 Developer Console 应用、申请子域名（可能需要管理员批准）、生成部署文件和 CI，只有检查通过后你才能打标签发布。\n\n可用的模型系列（Claude、GPT 或 Gemini）取决于你的环境配置。前提条件：已启用 Pilot、拥有一个可以创建仓库的项目，以及创建实体所需的 Ontology 写入权限。"
   },
   "features": [
-    { "en": "Generates Ontology entities, React frontend code and seed data from one prompt", "zh": "一个提示词即可生成 Ontology 实体、React 前端代码和种子数据" },
-    { "en": "Reuses existing Ontology entities before creating new ones", "zh": "在新建之前优先复用现有 Ontology 实体" },
-    { "en": "Live preview of the generated app inside the Pilot workspace", "zh": "在 Pilot 工作区中实时预览生成的应用" },
-    { "en": "Builds standalone apps or sandboxed custom widgets for Workshop", "zh": "可构建独立应用，也可构建用于 Workshop 的沙箱化 custom widget" },
-    { "en": "Guided deployment: Global Branching proposals, Developer Console setup, CI checks, release", "zh": "引导式部署：Global Branching 提案、Developer Console 配置、CI 检查、发布" },
-    { "en": "Choice of Claude, GPT or Gemini model families, per enrollment configuration", "zh": "可根据环境配置选择 Claude、GPT 或 Gemini 系列模型" },
-    { "en": "Context attachments: Ontology entities, documents and images", "zh": "上下文附件：Ontology 实体、文档和图片" }
+    {
+      "en": "Generates Ontology entities, React frontend code and seed data from one prompt",
+      "zh": "一个提示词即可生成 Ontology 实体、React 前端代码和种子数据"
+    },
+    {
+      "en": "Reuses existing Ontology entities before creating new ones",
+      "zh": "在新建之前优先复用现有 Ontology 实体"
+    },
+    {
+      "en": "Live preview of the generated app inside the Pilot workspace",
+      "zh": "在 Pilot 工作区中实时预览生成的应用"
+    },
+    {
+      "en": "Builds standalone apps or sandboxed custom widgets for Workshop",
+      "zh": "可构建独立应用，也可构建用于 Workshop 的沙箱化 custom widget"
+    },
+    {
+      "en": "Guided deployment: Global Branching proposals, Developer Console setup, CI checks, release",
+      "zh": "引导式部署：Global Branching 提案、Developer Console 配置、CI 检查、发布"
+    },
+    {
+      "en": "Choice of Claude, GPT or Gemini model families, per enrollment configuration",
+      "zh": "可根据环境配置选择 Claude、GPT 或 Gemini 系列模型"
+    },
+    {
+      "en": "Context attachments: Ontology entities, documents and images",
+      "zh": "上下文附件：Ontology 实体、文档和图片"
+    }
   ],
   "useWhen": {
     "en": "Use Pilot when you need a custom OSDK React app or custom widget and want to get from idea to a working, deployable prototype quickly, especially for builders who are not full-time frontend engineers, or for engineers who want scaffolding, Ontology setup and deployment plumbing done for them.",
@@ -40,11 +65,41 @@
     "zh": "如果原生 widget 已能覆盖工作流，Workshop（workshop）维护更简单，而且完全不需要代码。如果你需要精确控制一个现有代码库，请直接在 VS Code 中使用 OSDK React（osdk-react）。对于没有界面的后端自动化，请使用 Automate（automate）或 AIP Logic（aip-logic）。此外，Pilot 需要在你的环境中启用，并且你要具备必要的 Ontology 和代码仓库权限。"
   },
   "related": [
-    { "id": "osdk-react", "why": { "en": "Pilot's application output is an OSDK React app.", "zh": "Pilot 产出的应用就是 OSDK React 应用。" } },
-    { "id": "custom-widgets", "why": { "en": "Pilot can also build and publish custom widgets for Workshop.", "zh": "Pilot 也能构建并发布用于 Workshop 的 custom widget。" } },
-    { "id": "developer-console", "why": { "en": "Pilot configures the Developer Console application, subdomain and restrictions.", "zh": "Pilot 会配置 Developer Console 应用、子域名和访问限制。" } },
-    { "id": "global-branching", "why": { "en": "Generated Ontology changes are promoted through Global Branching and proposals.", "zh": "生成的 Ontology 变更通过 Global Branching 和提案推送。" } },
-    { "id": "workshop", "why": { "en": "The no-code alternative, and the host for Pilot-built widgets.", "zh": "无代码替代方案，也是 Pilot 所建 widget 的宿主。" } }
+    {
+      "id": "osdk-react",
+      "why": {
+        "en": "Pilot's application output is an OSDK React app.",
+        "zh": "Pilot 产出的应用就是 OSDK React 应用。"
+      }
+    },
+    {
+      "id": "custom-widgets",
+      "why": {
+        "en": "Pilot can also build and publish custom widgets for Workshop.",
+        "zh": "Pilot 也能构建并发布用于 Workshop 的 custom widget。"
+      }
+    },
+    {
+      "id": "developer-console",
+      "why": {
+        "en": "Pilot configures the Developer Console application, subdomain and restrictions.",
+        "zh": "Pilot 会配置 Developer Console 应用、子域名和访问限制。"
+      }
+    },
+    {
+      "id": "global-branching",
+      "why": {
+        "en": "Generated Ontology changes are promoted through Global Branching and proposals.",
+        "zh": "生成的 Ontology 变更通过 Global Branching 和提案推送。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "The no-code alternative, and the host for Pilot-built widgets.",
+        "zh": "无代码替代方案，也是 Pilot 所建 widget 的宿主。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,7 +112,10 @@
     }
   },
   "example": {
-    "title": { "en": "A volunteer-shift app for Greenfield Food Bank", "zh": "Greenfield Food Bank 的志愿者排班应用" },
+    "title": {
+      "en": "A volunteer-shift app for Greenfield Food Bank",
+      "zh": "Greenfield Food Bank 的志愿者排班应用"
+    },
     "story": {
       "en": "Greenfield Food Bank's operations lead, Amara, typed into Pilot: 'An app where coordinators post warehouse shifts, volunteers sign up, and coordinators see which shifts are understaffed for the week.' Pilot found an existing `Volunteer` object type to reuse, proposed new `Shift` and `Signup` object types with a **Sign up for shift** action, generated a React app with a weekly calendar view, and filled it with sample shifts so Amara could click through the preview. After two rounds of edits ('colour understaffed shifts red'), she followed the deployment panel: the Ontology proposal was reviewed and merged, CI passed, and the app went live on its own subdomain.",
       "zh": "Greenfield Food Bank 的运营负责人 Amara 在 Pilot 中输入：「一个应用，协调员发布仓库班次，志愿者报名，协调员能看到本周哪些班次人手不足。」Pilot 找到了一个可以复用的现有 `Volunteer` 对象类型，提议新建 `Shift` 和 `Signup` 对象类型以及一个 **Sign up for shift（报名班次）** Action，生成了带周历视图的 React 应用，并填充了样例班次，让 Amara 可以在预览中逐一点击体验。经过两轮修改（「把人手不足的班次标成红色」）后，她按照部署面板操作：Ontology 提案经审查后合并，CI 检查通过，应用在自己的子域名上正式上线。"
@@ -68,76 +126,601 @@
     "zh": "Pilot 本身就是一种 AIP 体验：专门的 AI 智能体根据环境配置使用 Claude、GPT 或 Gemini 系列模型，生成 Ontology、前端和种子数据。对真实生产数据的访问被刻意隔离：生产数据查看器的分析结果必须经过审查，才能交给构建智能体。"
   },
   "pitfalls": [
-    { "en": "Treating generated code as finished. Review the code, the Ontology proposal and permissions before release, just as you would a colleague's pull request.", "zh": "把生成的代码当作成品。发布前要像审查同事的 pull request 一样，审查代码、Ontology 提案和权限。" },
-    { "en": "Letting Pilot create duplicate object types. Attach existing Ontology entities as context so it reuses them.", "zh": "让 Pilot 创建了重复的对象类型。把现有 Ontology 实体作为上下文附上，让它复用。" },
-    { "en": "Expecting seed data to reflect reality. Seed data is synthetic; validate against real data before users depend on the app.", "zh": "以为种子数据能反映真实情况。种子数据是合成的；在用户依赖该应用之前，要用真实数据验证。" }
+    {
+      "en": "Treating generated code as finished. Review the code, the Ontology proposal and permissions before release, just as you would a colleague's pull request.",
+      "zh": "把生成的代码当作成品。发布前要像审查同事的 pull request 一样，审查代码、Ontology 提案和权限。"
+    },
+    {
+      "en": "Letting Pilot create duplicate object types. Attach existing Ontology entities as context so it reuses them.",
+      "zh": "让 Pilot 创建了重复的对象类型。把现有 Ontology 实体作为上下文附上，让它复用。"
+    },
+    {
+      "en": "Expecting seed data to reflect reality. Seed data is synthetic; validate against real data before users depend on the app.",
+      "zh": "以为种子数据能反映真实情况。种子数据是合成的；在用户依赖该应用之前，要用真实数据验证。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Pilot: prompt to production", "zh": "Pilot：从提示词到生产" },
-    "caption": { "en": "AI agents build in an isolated container; promotion, configuration and CI gate the release.", "zh": "AI 智能体在隔离容器中构建；推送、配置和 CI 共同把关发布。" },
+    "title": {
+      "en": "Pilot: prompt to production",
+      "zh": "Pilot：从提示词到生产"
+    },
+    "caption": {
+      "en": "AI agents build in an isolated container; promotion, configuration and CI gate the release.",
+      "zh": "AI 智能体在隔离容器中构建；推送、配置和 CI 共同把关发布。"
+    },
     "nodes": [
-      { "id": "prompt", "label": { "en": "Builder's prompt", "zh": "构建者的提示词" }, "x": 120, "y": 300, "kind": "user", "note": { "en": "Plus attached entities, docs, images.", "zh": "附带实体、文档、图片。" } },
-      { "id": "agents", "label": { "en": "Pilot AI agents", "zh": "Pilot AI 智能体" }, "x": 340, "y": 300, "kind": "ai", "app": "pilot", "note": { "en": "Ontology, code, seed data, preview.", "zh": "Ontology、代码、种子数据、预览。" } },
-      { "id": "branch", "label": { "en": "Global Branching proposal", "zh": "Global Branching 提案" }, "x": 560, "y": 140, "kind": "decision", "app": "global-branching", "note": { "en": "Review and merge Ontology changes.", "zh": "审查并合并 Ontology 变更。" } },
-      { "id": "dc", "label": { "en": "Developer Console and CI", "zh": "Developer Console 与 CI" }, "x": 560, "y": 300, "kind": "app", "app": "developer-console", "note": { "en": "Subdomain, restrictions, checks.", "zh": "子域名、访问限制、检查。" } },
-      { "id": "app", "label": { "en": "Hosted application", "zh": "托管的应用" }, "x": 780, "y": 220, "kind": "app", "app": "osdk-react", "note": { "en": "Users sign in via OAuth.", "zh": "用户通过 OAuth 登录。" } },
-      { "id": "widget", "label": { "en": "Widget in Workshop", "zh": "Workshop 中的 widget" }, "x": 780, "y": 400, "kind": "app", "app": "custom-widgets", "note": { "en": "Published to Widget Registry.", "zh": "发布到 Widget Registry。" } }
+      {
+        "id": "prompt",
+        "label": {
+          "en": "Builder's prompt",
+          "zh": "构建者的提示词"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "user",
+        "note": {
+          "en": "Plus attached entities, docs, images.",
+          "zh": "附带实体、文档、图片。"
+        }
+      },
+      {
+        "id": "agents",
+        "label": {
+          "en": "Pilot AI agents",
+          "zh": "Pilot AI 智能体"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "ai",
+        "app": "pilot",
+        "note": {
+          "en": "Ontology, code, seed data, preview.",
+          "zh": "Ontology、代码、种子数据、预览。"
+        }
+      },
+      {
+        "id": "branch",
+        "label": {
+          "en": "Global Branching proposal",
+          "zh": "Global Branching 提案"
+        },
+        "x": 560,
+        "y": 140,
+        "kind": "decision",
+        "app": "global-branching",
+        "note": {
+          "en": "Review and merge Ontology changes.",
+          "zh": "审查并合并 Ontology 变更。"
+        }
+      },
+      {
+        "id": "dc",
+        "label": {
+          "en": "Developer Console and CI",
+          "zh": "Developer Console 与 CI"
+        },
+        "x": 560,
+        "y": 300,
+        "kind": "app",
+        "app": "developer-console",
+        "note": {
+          "en": "Subdomain, restrictions, checks.",
+          "zh": "子域名、访问限制、检查。"
+        }
+      },
+      {
+        "id": "app",
+        "label": {
+          "en": "Hosted application",
+          "zh": "托管的应用"
+        },
+        "x": 780,
+        "y": 220,
+        "kind": "app",
+        "app": "osdk-react",
+        "note": {
+          "en": "Users sign in via OAuth.",
+          "zh": "用户通过 OAuth 登录。"
+        }
+      },
+      {
+        "id": "widget",
+        "label": {
+          "en": "Widget in Workshop",
+          "zh": "Workshop 中的 widget"
+        },
+        "x": 780,
+        "y": 400,
+        "kind": "app",
+        "app": "custom-widgets",
+        "note": {
+          "en": "Published to Widget Registry.",
+          "zh": "发布到 Widget Registry。"
+        }
+      }
     ],
     "edges": [
-      { "from": "prompt", "to": "agents", "label": { "en": "describe", "zh": "描述" } },
-      { "from": "agents", "to": "branch", "label": { "en": "Ontology changes", "zh": "Ontology 变更" } },
-      { "from": "agents", "to": "dc", "label": { "en": "code and config", "zh": "代码与配置" } },
-      { "from": "branch", "to": "dc", "label": { "en": "merged", "zh": "已合并" }, "dashed": true },
-      { "from": "dc", "to": "app", "label": { "en": "release", "zh": "发布" } },
-      { "from": "dc", "to": "widget", "label": { "en": "or publish", "zh": "或发布" }, "dashed": true }
+      {
+        "from": "prompt",
+        "to": "agents",
+        "label": {
+          "en": "describe",
+          "zh": "描述"
+        }
+      },
+      {
+        "from": "agents",
+        "to": "branch",
+        "label": {
+          "en": "Ontology changes",
+          "zh": "Ontology 变更"
+        }
+      },
+      {
+        "from": "agents",
+        "to": "dc",
+        "label": {
+          "en": "code and config",
+          "zh": "代码与配置"
+        }
+      },
+      {
+        "from": "branch",
+        "to": "dc",
+        "label": {
+          "en": "merged",
+          "zh": "已合并"
+        },
+        "dashed": true
+      },
+      {
+        "from": "dc",
+        "to": "app",
+        "label": {
+          "en": "release",
+          "zh": "发布"
+        }
+      },
+      {
+        "from": "dc",
+        "to": "widget",
+        "label": {
+          "en": "or publish",
+          "zh": "或发布"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["prompt", "agents"], "text": { "en": "Describe the app; agents generate Ontology, code and seed data with a live preview.", "zh": "描述应用；智能体生成 Ontology、代码和种子数据，并提供实时预览。" } },
-      { "nodes": ["branch"], "text": { "en": "Ontology changes are promoted through a reviewed Global Branching proposal.", "zh": "Ontology 变更通过经审查的 Global Branching 提案推送。" } },
-      { "nodes": ["dc"], "text": { "en": "Pilot configures Developer Console and CI; checks must pass before release.", "zh": "Pilot 配置 Developer Console 和 CI；检查通过后才能发布。" } },
-      { "nodes": ["app", "widget"], "text": { "en": "Result: a hosted app on a subdomain, or a widget set embedded in Workshop.", "zh": "结果：托管在子域名上的应用，或嵌入 Workshop 的 widget set。" } }
+      {
+        "nodes": [
+          "prompt",
+          "agents"
+        ],
+        "text": {
+          "en": "Describe the app; agents generate Ontology, code and seed data with a live preview.",
+          "zh": "描述应用；智能体生成 Ontology、代码和种子数据，并提供实时预览。"
+        }
+      },
+      {
+        "nodes": [
+          "branch"
+        ],
+        "text": {
+          "en": "Ontology changes are promoted through a reviewed Global Branching proposal.",
+          "zh": "Ontology 变更通过经审查的 Global Branching 提案推送。"
+        }
+      },
+      {
+        "nodes": [
+          "dc"
+        ],
+        "text": {
+          "en": "Pilot configures Developer Console and CI; checks must pass before release.",
+          "zh": "Pilot 配置 Developer Console 和 CI；检查通过后才能发布。"
+        }
+      },
+      {
+        "nodes": [
+          "app",
+          "widget"
+        ],
+        "text": {
+          "en": "Result: a hosted app on a subdomain, or a widget set embedded in Workshop.",
+          "zh": "结果：托管在子域名上的应用，或嵌入 Workshop 的 widget set。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/pilot/pilot-workspace-layout.png", "caption": { "en": "The Pilot workspace with a generated application in the Preview tab.", "zh": "Pilot 工作区，Preview 标签页中显示了一个生成的应用。" } },
-    { "src": "foundry/pilot/pilot-welcome-screen.png", "caption": { "en": "The Pilot welcome screen, where you describe the application you want in a prompt to start building.", "zh": "Pilot 欢迎页：在提示框中描述想要的应用，即可开始构建。" } },
-    { "src": "foundry/pilot/pilot-ontology-graph-full.png", "caption": { "en": "The Ontology graph Pilot proposes, showing the new object types and links behind the generated app.", "zh": "Pilot 提议的本体图，展示生成应用背后新增的对象类型和链接。" } },
-    { "src": "foundry/pilot/pilot-todo-preview.png", "caption": { "en": "The Preview tab with a generated application running, so you can try it before deploying.", "zh": "Preview 标签页中运行着生成的应用，可在部署前先试用。" } },
-    { "src": "foundry/pilot/pilot-tutorial-workshop-layout.png", "caption": { "en": "A Pilot-built custom widget placed in the Workshop editor, extending existing apps.", "zh": "把 Pilot 构建的自定义组件放入 Workshop 编辑器，以扩展现有应用。" } }
+    {
+      "src": "foundry/pilot/pilot-welcome-screen.png",
+      "caption": {
+        "en": "The Pilot welcome screen: prompt, application type, theme, save location, Ontology and permissions.",
+        "zh": "Pilot 欢迎页：提示词、应用类型、主题、保存位置、Ontology 和权限。"
+      }
+    },
+    {
+      "src": "foundry/pilot/pilot-workspace-layout.png",
+      "caption": {
+        "en": "The Pilot workspace: the chat panel on the left and the generated application in the Preview tab.",
+        "zh": "Pilot 工作区：左侧是聊天面板，Preview 标签页中是生成的应用。"
+      }
+    },
+    {
+      "src": "foundry/pilot/pilot-ontology-graph-full.png",
+      "caption": {
+        "en": "The Ontology tab graph showing the proposed task object type and its three actions.",
+        "zh": "Ontology 标签页中的图，显示提议的任务对象类型及其三个 Action。"
+      }
+    },
+    {
+      "src": "foundry/pilot/pilot-tutorial-ci-checks.png",
+      "caption": {
+        "en": "The deployment checklist with successful CI and the Tag and release button, while domain approval is still pending.",
+        "zh": "部署清单：CI 已成功，Tag and release 按钮可用，域名审批仍在等待中。"
+      }
+    },
+    {
+      "src": "foundry/pilot/pilot-tutorial-workshop-layout.png",
+      "caption": {
+        "en": "A Pilot-built checklist widget placed in the Workshop editor.",
+        "zh": "放置在 Workshop 编辑器中、由 Pilot 构建的清单 widget。"
+      }
+    }
   ],
   "cards": [
-    { "id": "pilot-c1", "front": { "en": "What three things does Pilot generate from a prompt?", "zh": "Pilot 根据提示词会生成哪三样东西？" }, "back": { "en": "Ontology entities, frontend (React/OSDK) code and seed data.", "zh": "Ontology 实体、前端（React/OSDK）代码和种子数据。" } },
-    { "id": "pilot-c2", "front": { "en": "What are Pilot's two output types and where does each go?", "zh": "Pilot 的两种产出类型分别去往哪里？" }, "back": { "en": "Applications, hosted at a subdomain via Developer Console; custom widgets, published to the Widget Registry and embedded in Workshop.", "zh": "应用：通过 Developer Console 托管在子域名上；custom widget：发布到 Widget Registry 并嵌入 Workshop。" } },
-    { "id": "pilot-c3", "front": { "en": "How do Pilot's Ontology changes reach the main Ontology?", "zh": "Pilot 的 Ontology 变更如何进入主 Ontology？" }, "back": { "en": "Through Global Branching and proposals, which are reviewed before merging.", "zh": "通过 Global Branching 和提案，在合并前经过审查。" } }
+    {
+      "id": "pilot-c1",
+      "front": {
+        "en": "What three things does Pilot generate from a prompt?",
+        "zh": "Pilot 根据提示词会生成哪三样东西？"
+      },
+      "back": {
+        "en": "Ontology entities, frontend (React/OSDK) code and seed data.",
+        "zh": "Ontology 实体、前端（React/OSDK）代码和种子数据。"
+      }
+    },
+    {
+      "id": "pilot-c2",
+      "front": {
+        "en": "What are Pilot's two output types and where does each go?",
+        "zh": "Pilot 的两种产出类型分别去往哪里？"
+      },
+      "back": {
+        "en": "Applications, hosted at a subdomain via Developer Console; custom widgets, published to the Widget Registry and embedded in Workshop.",
+        "zh": "应用：通过 Developer Console 托管在子域名上；custom widget：发布到 Widget Registry 并嵌入 Workshop。"
+      }
+    },
+    {
+      "id": "pilot-c3",
+      "front": {
+        "en": "How do Pilot's Ontology changes reach the main Ontology?",
+        "zh": "Pilot 的 Ontology 变更如何进入主 Ontology？"
+      },
+      "back": {
+        "en": "Through Global Branching and proposals, which are reviewed before merging.",
+        "zh": "通过 Global Branching 和提案，在合并前经过审查。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "Which statement about Pilot is accurate?", "zh": "关于 Pilot，哪种说法是准确的？" },
+      "q": {
+        "en": "Which statement about Pilot is accurate?",
+        "zh": "关于 Pilot，哪种说法是准确的？"
+      },
       "options": [
-        { "en": "Pilot generates Workshop modules from prompts and replaces Workshop's editor", "zh": "Pilot 根据提示词生成 Workshop 模块，并取代 Workshop 编辑器" },
-        { "en": "Pilot is a chatbot that answers questions about Foundry documentation", "zh": "Pilot 是一个回答 Foundry 文档问题的聊天机器人" },
-        { "en": "Pilot writes Ontology changes directly to main without review", "zh": "Pilot 不经审查直接把 Ontology 变更写入 main" },
-        { "en": "Pilot builds OSDK React apps or custom widgets and guides them through CI and deployment", "zh": "Pilot 构建 OSDK React 应用或 custom widget，并引导完成 CI 和部署" }
+        {
+          "en": "Pilot generates Workshop modules from prompts and replaces Workshop's editor",
+          "zh": "Pilot 根据提示词生成 Workshop 模块，并取代 Workshop 编辑器"
+        },
+        {
+          "en": "Pilot is a chatbot that answers questions about Foundry documentation",
+          "zh": "Pilot 是一个回答 Foundry 文档问题的聊天机器人"
+        },
+        {
+          "en": "Pilot writes Ontology changes directly to main without review",
+          "zh": "Pilot 不经审查直接把 Ontology 变更写入 main"
+        },
+        {
+          "en": "Pilot builds OSDK React apps or custom widgets and guides them through CI and deployment",
+          "zh": "Pilot 构建 OSDK React 应用或 custom widget，并引导完成 CI 和部署"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Pilot outputs OSDK React applications or custom widgets and walks you through promotion, Developer Console, CI and release. It does not generate Workshop modules, AIP Assist is the documentation helper, and Ontology changes go through Global Branching proposals.", "zh": "Pilot 产出 OSDK React 应用或 custom widget，并带你完成推送、Developer Console 配置、CI 和发布。它不生成 Workshop 模块；回答文档问题的是 AIP Assist；Ontology 变更要通过 Global Branching 提案。" }
+      "why": {
+        "en": "Pilot outputs OSDK React applications or custom widgets and walks you through promotion, Developer Console, CI and release. It does not generate Workshop modules, AIP Assist is the documentation helper, and Ontology changes go through Global Branching proposals.",
+        "zh": "Pilot 产出 OSDK React 应用或 custom widget，并带你完成推送、Developer Console 配置、CI 和发布。它不生成 Workshop 模块；回答文档问题的是 AIP Assist；Ontology 变更要通过 Global Branching 提案。"
+      }
     },
     {
-      "q": { "en": "A builder wants Pilot to use real production data to shape the app. What does the documentation describe?", "zh": "某构建者希望 Pilot 用真实生产数据来塑造应用。文档是怎样描述的？" },
+      "q": {
+        "en": "A builder wants Pilot to use real production data to shape the app. What does the documentation describe?",
+        "zh": "某构建者希望 Pilot 用真实生产数据来塑造应用。文档是怎样描述的？"
+      },
       "options": [
-        { "en": "Where enabled, a separate production-data viewer analyses real data, and its analysis must be reviewed before sharing with building agents", "zh": "在启用的情况下，由一个独立的生产数据查看器分析真实数据，其分析结果在共享给构建智能体前必须经过审查" },
-        { "en": "Building agents read all production datasets by default", "zh": "构建智能体默认读取所有生产数据集" },
-        { "en": "Pilot can only ever use seed data and never touches real data", "zh": "Pilot 只能使用种子数据，永远不会接触真实数据" },
-        { "en": "Real data must first be copied into a Fusion spreadsheet", "zh": "必须先把真实数据复制到 Fusion 电子表格中" }
+        {
+          "en": "Where enabled, a separate production-data viewer analyses real data, and its analysis must be reviewed before sharing with building agents",
+          "zh": "在启用的情况下，由一个独立的生产数据查看器分析真实数据，其分析结果在共享给构建智能体前必须经过审查"
+        },
+        {
+          "en": "Building agents read all production datasets by default",
+          "zh": "构建智能体默认读取所有生产数据集"
+        },
+        {
+          "en": "Pilot can only ever use seed data and never touches real data",
+          "zh": "Pilot 只能使用种子数据，永远不会接触真实数据"
+        },
+        {
+          "en": "Real data must first be copied into a Fusion spreadsheet",
+          "zh": "必须先把真实数据复制到 Fusion 电子表格中"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Seed data is generated in an isolated container; production data analysis is a separate, optional viewer whose output requires review. Deployed apps do use real data once users sign in.", "zh": "种子数据在隔离容器中生成；生产数据分析是一个独立、可选的查看器，其输出需要审查。应用部署后，用户登录即可使用真实数据。" }
+      "why": {
+        "en": "Seed data is generated in an isolated container; production data analysis is a separate, optional viewer whose output requires review. Deployed apps do use real data once users sign in.",
+        "zh": "种子数据在隔离容器中生成；生产数据分析是一个独立、可选的查看器，其输出需要审查。应用部署后，用户登录即可使用真实数据。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/pilot/overview/",
   "sources": [
-    { "title": "Pilot overview", "url": "https://www.palantir.com/docs/foundry/pilot/overview/" },
-    { "title": "Use case development (application building)", "url": "https://www.palantir.com/docs/foundry/app-building/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Pilot overview",
+      "url": "https://www.palantir.com/docs/foundry/pilot/overview/"
+    },
+    {
+      "title": "Pilot: getting started",
+      "url": "https://www.palantir.com/docs/foundry/pilot/getting-started/"
+    },
+    {
+      "title": "The Pilot workspace",
+      "url": "https://www.palantir.com/docs/foundry/pilot/workspace-overview/"
+    },
+    {
+      "title": "Pilot tutorial: build a to-do application",
+      "url": "https://www.palantir.com/docs/foundry/pilot/tutorial-todo-application/"
+    },
+    {
+      "title": "Use case development (application building)",
+      "url": "https://www.palantir.com/docs/foundry/app-building/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    }
+  ],
+  "layer": "apps",
+  "hook": {
+    "en": "Pilot = describe the app, get real code",
+    "zh": "Pilot = 说出想要的应用，拿到真正的代码"
+  },
+  "remember": [
+    {
+      "en": "One prompt yields proposed Ontology entities, React code and seed data in a live preview.",
+      "zh": "一个提示词就能产出建议的 Ontology 实体、React 代码和种子数据，并实时预览。"
+    },
+    {
+      "en": "Nothing reaches production without a branch, a reviewed proposal, passing CI and your release.",
+      "zh": "没有分支、审查过的 proposal、通过的 CI 和你的发布操作，任何东西都到不了生产环境。"
+    },
+    {
+      "en": "It is real code you own: review it, and fix action permissions before sharing.",
+      "zh": "这是归你所有的真实代码：要审查它，并在共享前调整好 Action 权限。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "An operations lead needs a small app: coordinators post warehouse shifts, volunteers sign up, and understaffed shifts stand out. Workshop cannot draw the weekly calendar she pictures, and a custom React app means waiting months for an engineering team to model the data, write the code, set up OAuth, CI and hosting, and fill a demo with fake data.",
+      "zh": "一位运营负责人需要一个小应用：协调员发布仓库排班，志愿者报名，人手不足的班次要一目了然。Workshop 画不出她设想的周历视图，而定制 React 应用意味着要等工程团队花几个月去建模数据、写代码、配置 OAuth、CI 和托管，再往演示里填假数据。"
+    },
+    "after": {
+      "en": "She types the description into Pilot. Agents reuse the existing `Volunteer` object type, propose `Shift` and `Signup` with a **Sign up for shift** action, generate a React calendar and fill it with sample shifts. After a few follow-up prompts she opens the deployment checklist: the Ontology proposal is reviewed and merged, CI passes, and the app goes live on its own subdomain.",
+      "zh": "她把描述输入 Pilot。智能体复用了现有的 `Volunteer` 对象类型，提议新增 `Shift` 和 `Signup` 以及一个 **Sign up for shift** Action，生成 React 日历并填入示例班次。几轮追加提示之后，她打开部署清单：Ontology proposal 经过审查并合并，CI 通过，应用在自己的子域名上线。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Describe the app on the welcome screen",
+        "zh": "在欢迎页描述应用"
+      },
+      "body": {
+        "en": "Open Pilot from the application menu. On the welcome screen shown here, choose the type (OSDK application or custom widget set), a theme (Blueprint components for a Foundry look, or custom components), the save location and the Ontology. Write a prompt that names the objects, actions and screens you need, and use **Add context** to attach existing object types, documents or images. Then open **Modify Ontology permissions** and decide whether Pilot may create new types and whether it may change existing ones.",
+        "zh": "从应用菜单打开 Pilot。在图中的欢迎页上，选择类型（OSDK 应用或 custom widget set）、主题（Foundry 风格的 Blueprint 组件，或自定义组件）、保存位置和 Ontology。写一个提示词，说清楚需要的对象、Action 和界面，并用 **Add context** 附上现有对象类型、文档或图片。然后打开 **Modify Ontology permissions**，决定 Pilot 能否创建新类型、能否修改已有类型。"
+      },
+      "image": "foundry/pilot/pilot-welcome-screen.png",
+      "tip": {
+        "en": "Attach existing entities as context so Pilot reuses them instead of creating near-duplicates.",
+        "zh": "把现有实体作为上下文附上，让 Pilot 复用它们，而不是创建近似重复的类型。"
+      }
+    },
+    {
+      "title": {
+        "en": "Watch the build and iterate in the workspace",
+        "zh": "在工作区观察构建并迭代"
+      },
+      "body": {
+        "en": "Pilot provisions an isolated container and opens the workspace shown here. The chat panel on the left shows every agent's reasoning, file edits and commands, with separate threads for subagents such as the designer. The center has **Preview**, **Ontology**, **Code** and **Changes** tabs; the preview has a device selector for desktop, tablet and mobile. Refine with follow-up prompts such as \"colour understaffed shifts red\", and check **Pilot diagnostics** for container logs if something breaks.",
+        "zh": "Pilot 会准备一个隔离容器，并打开图中的工作区。左侧聊天面板显示每个智能体的推理、文件修改和命令，设计师等子智能体有各自独立的线程。中间是 **Preview**、**Ontology**、**Code** 和 **Changes** 标签页；预览中有设备选择器，可切换桌面、平板和手机。用“把人手不足的班次标成红色”之类的追加提示继续打磨；出问题时，到 **Pilot diagnostics** 查看容器日志。"
+      },
+      "image": "foundry/pilot/pilot-workspace-layout.png"
+    },
+    {
+      "title": {
+        "en": "Inspect the proposed data model and test on seed data",
+        "zh": "检查建议的数据模型并用种子数据测试"
+      },
+      "body": {
+        "en": "Open the **Ontology** tab. The graph shown here displays the object types and actions the app needs, each marked **Proposed by Pilot** until it is implemented in Foundry. Confirm the names, properties and actions match your intent, and that existing entities were reused where they should be. Then switch to **Preview** with **Notional data** selected and click through every control: add, complete, filter, reload, delete. Describe any failure in the chat and test again.",
+        "zh": "打开 **Ontology** 标签页。图中显示了应用需要的对象类型和 Action，在 Foundry 中实现之前，它们都标记为 **Proposed by Pilot**。确认名称、属性和 Action 符合你的意图，并确认该复用的现有实体确实被复用了。然后切换到 **Preview**，选中 **Notional data**，逐个点击每个控件：添加、完成、筛选、重新加载、删除。如有失败，在聊天中描述后再测一次。"
+      },
+      "image": "foundry/pilot/pilot-ontology-graph-full.png"
+    },
+    {
+      "title": {
+        "en": "Implement the Ontology on a branch and merge the proposal",
+        "zh": "在分支上实现 Ontology 并合并 proposal"
+      },
+      "body": {
+        "en": "Select **Deploy** to open the deployment checklist. Under **Implement Ontology entities**, create a deployment branch (Global Branching must be enabled), wait for implementation and indexing, and test again with **Production data on branch**. Select **View branch**, create a proposal, check on **Changes** that only the intended types are created, review checks and approvals, and merge. Back in Pilot, switch to Main and confirm all entities are up to date.",
+        "zh": "选择 **Deploy** 打开部署清单。在 **Implement Ontology entities** 下创建一个部署分支（必须已启用 Global Branching），等待实现和索引完成，再用 **Production data on branch** 测试一遍。选择 **View branch**，创建 proposal，在 **Changes** 中确认只创建了预期的类型，审阅检查项和审批，然后合并。回到 Pilot，切换到 Main，确认所有实体都已是最新。"
+      },
+      "tip": {
+        "en": "Generated actions by default let only the user who created them with Pilot submit them; set the intended access in Ontology Manager before sharing.",
+        "zh": "默认情况下，生成的 Action 只允许通过 Pilot 创建它的用户提交；共享之前要在 Ontology Manager 中设置预期的访问权限。"
+      }
+    },
+    {
+      "title": {
+        "en": "Configure the application and pass CI",
+        "zh": "配置应用并通过 CI"
+      },
+      "body": {
+        "en": "Open **Configure application and subdomain**: name the Developer Console application, pick the organization and an available subdomain. If the card says **Domain pending approval**, an enrollment administrator must approve it. Next, under **Pass all CI checks**, generate the deployment files and wait for **SUCCEEDED** on the commit you plan to release. The checklist shown here has passing CI and the **Tag and release** button ready while the domain still awaits approval. If a check fails, ask Pilot to fix the reported problem.",
+        "zh": "打开 **Configure application and subdomain**：为 Developer Console 应用命名，选择组织和一个可用的子域名。如果卡片显示 **Domain pending approval**，需要环境管理员批准。接着在 **Pass all CI checks** 下生成部署文件，等待你打算发布的那个提交显示 **SUCCEEDED**。图中的清单显示 CI 已通过、**Tag and release** 按钮已就绪，而域名仍在等待审批。如果某项检查失败，就让 Pilot 修复报告的问题。"
+      },
+      "image": "foundry/pilot/pilot-tutorial-ci-checks.png"
+    },
+    {
+      "title": {
+        "en": "Tag, release and verify with real users",
+        "zh": "打标签、发布并与真实用户一起验证"
+      },
+      "body": {
+        "en": "Select **Tag and release**, review the branch or commit and the version, and confirm. The app is then served at its subdomain, where users authorise through OAuth and work with real data under their own permissions. Open it as a user without builder rights, repeat the key actions on production data, and check that submission criteria behave as intended. From here the app is ordinary OSDK React code that you maintain and extend.",
+        "zh": "选择 **Tag and release**，核对分支或提交以及版本号，然后确认。应用随后在其子域名上提供服务，用户通过 OAuth 授权，在自己的权限范围内使用真实数据。以没有构建者权限的用户身份打开它，在生产数据上重复关键操作，检查提交条件是否按预期生效。从此以后，这个应用就是由你维护和扩展的普通 OSDK React 代码。"
+      }
+    },
+    {
+      "title": {
+        "en": "Or ship it as a widget inside Workshop",
+        "zh": "或者作为 widget 放进 Workshop"
+      },
+      "body": {
+        "en": "If the experience belongs inside an existing Workshop app, choose **Custom widget set** on the welcome screen instead. The build is the same, but the preview renders in the Workshop widget sandbox, and deployment publishes a versioned widget set to the Widget Registry. In Workshop, pick it from the widget list, select the published version, and size it in the layout, as in the editor shown here.",
+        "zh": "如果这个体验应该放在现有的 Workshop 应用里，就在欢迎页改选 **Custom widget set**。构建过程相同，但预览会在 Workshop widget 沙箱中渲染，部署时则把带版本的 widget set 发布到 Widget Registry。在 Workshop 中从 widget 列表选中它，选择已发布的版本，再像图中的编辑器那样在布局中调整大小。"
+      },
+      "image": "foundry/pilot/pilot-tutorial-workshop-layout.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "pilot",
+        "global-branching",
+        "developer-console"
+      ],
+      "label": {
+        "en": "Prompt to production",
+        "zh": "从提示词到生产"
+      },
+      "why": {
+        "en": "Pilot proposes the Ontology, Global Branching reviews and merges it, and Developer Console registers and hosts the app.",
+        "zh": "Pilot 提议 Ontology，Global Branching 审查并合并它，Developer Console 登记并托管应用。"
+      }
+    },
+    {
+      "apps": [
+        "pilot",
+        "custom-widgets",
+        "workshop"
+      ],
+      "label": {
+        "en": "A generated widget in a no-code app",
+        "zh": "无代码应用中的生成式 widget"
+      },
+      "why": {
+        "en": "Pilot builds a custom widget set, publishes it to the Widget Registry, and a Workshop module embeds it.",
+        "zh": "Pilot 构建 custom widget set 并发布到 Widget Registry，再由 Workshop 模块嵌入。"
+      }
+    },
+    {
+      "apps": [
+        "pilot",
+        "osdk-react"
+      ],
+      "label": {
+        "en": "Generate, then own",
+        "zh": "先生成，再接手"
+      },
+      "why": {
+        "en": "The result is an OSDK React codebase that developers review, maintain and extend like any other.",
+        "zh": "产出的是一个 OSDK React 代码库，开发者可以像对待其他代码一样审查、维护和扩展。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You need a custom app or widget fast, starting from a description",
+        "zh": "需要从一段描述出发，快速得到定制应用或 widget"
+      },
+      "then": "pilot",
+      "why": {
+        "en": "Agents generate the Ontology, code and seed data and guide the release.",
+        "zh": "智能体生成 Ontology、代码和种子数据，并引导发布。"
+      }
+    },
+    {
+      "if": {
+        "en": "Native widgets already cover the workflow",
+        "zh": "原生 widget 已能覆盖该工作流"
+      },
+      "then": "workshop",
+      "why": {
+        "en": "Workshop needs no code at all, so there is nothing to maintain.",
+        "zh": "Workshop 完全不需要代码，因此没有东西需要维护。"
+      }
+    },
+    {
+      "if": {
+        "en": "Precise control over an existing React codebase",
+        "zh": "需要精确控制已有的 React 代码库"
+      },
+      "then": "osdk-react",
+      "why": {
+        "en": "Work directly in the code with VS Code and the OSDK.",
+        "zh": "直接用 VS Code 和 OSDK 在代码里工作。"
+      }
+    },
+    {
+      "if": {
+        "en": "Background automation with no user interface",
+        "zh": "没有用户界面的后台自动化"
+      },
+      "then": "automate",
+      "why": {
+        "en": "Automate runs actions and logic on conditions or schedules; no app is needed.",
+        "zh": "Automate 按条件或计划运行 Action 和逻辑，不需要应用。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Ontology entities reach Main only through a deployment branch and a reviewed, merged proposal that changes nothing unrelated.",
+      "zh": "Ontology 实体只能通过部署分支和一个经过审查、已合并、且不改动无关内容的 proposal 进入 Main。"
+    },
+    {
+      "en": "Submission criteria of generated actions are reconfigured in Ontology Manager, since by default only the creator can submit them.",
+      "zh": "生成的 Action 的提交条件已在 Ontology Manager 中重新配置，因为默认只有创建者能提交。"
+    },
+    {
+      "en": "Testing on production data on Main is done deliberately, because actions there change real objects.",
+      "zh": "在 Main 的生产数据上测试时要格外谨慎，因为在那里执行 Action 会修改真实对象。"
+    },
+    {
+      "en": "Generated code and the Changes diff are reviewed, and CI has passed on the exact commit being released.",
+      "zh": "生成的代码和 Changes 差异已经过审查，CI 已在要发布的那个提交上通过。"
+    },
+    {
+      "en": "The subdomain is approved and the Developer Console application is restricted to the required entities.",
+      "zh": "子域名已获批准，Developer Console 应用只限定于所需实体。"
+    },
+    {
+      "en": "The released app is verified with real users and real data, not only seed data.",
+      "zh": "已发布的应用经过真实用户和真实数据的验证，而不仅仅是种子数据。"
+    }
   ]
 }

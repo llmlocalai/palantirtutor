@@ -12,7 +12,7 @@ export interface Flashcard { id: string; front: Bi; back: Bi }
 export interface Check { q: Bi; options: Bi[]; answer: number; why: Bi }
 export interface PodLine { speaker: 'A' | 'B'; en: string; zh: string }
 export interface Comparison { title: Bi; columns: Bi[]; rows: { cells: Bi[] }[] }
-export interface Section { id: string; heading: Bi; body: Bi }
+export interface Section { id: string; heading: Bi; body: Bi; image?: string; caption?: Bi }
 
 export type Status = 'ga' | 'beta' | 'legacy';
 export type Audience = 'business' | 'analyst' | 'data-engineer' | 'data-scientist' | 'app-builder' | 'developer' | 'admin';
@@ -26,9 +26,17 @@ export interface App {
   example: { title: Bi; story: Bi };
   aip?: Bi; pitfalls: Bi[]; diagram?: Diagram; images?: Shot[];
   cards: Flashcard[]; checks: Check[]; docs: string; sources: Source[];
+  // Chapter v2 fields (see docs/CONTENT-SPEC.md 1b). Optional in the type so half-migrated content still renders.
+  layer?: Layer; hook?: Bi; remember?: Bi[];
+  problem?: { before: Bi; after: Bi };
+  walkthrough?: { title: Bi; body: Bi; image?: string; tip?: Bi }[];
+  pairs?: { apps: string[]; label: Bi; why: Bi }[];
+  decide?: { if: Bi; then: string; why: Bi }[];
+  production?: Bi[];
 }
+export type Layer = 'foundation' | 'connect' | 'transform' | 'ontology' | 'logic' | 'apps' | 'analytics' | 'models' | 'ai' | 'devtools' | 'govern' | 'ship';
 // Light descriptor for lists, search and the app map.
-export interface AppMeta { id: string; name: string; zh: string; category: string; status: Status; level: number; audience: Audience[]; tagline: Bi; analogy: Bi; related: string[]; written: boolean }
+export interface AppMeta { id: string; name: string; zh: string; category: string; status: Status; level: number; audience: Audience[]; tagline: Bi; analogy: Bi; related: string[]; written: boolean; hook?: Bi; layer?: Layer }
 export interface Category { id: string; en: string; zh: string; color: string }
 
 export interface Lesson {

@@ -1,0 +1,1811 @@
+{
+  "id": "b04",
+  "order": 4,
+  "title": {
+    "en": "Where logic lives: Actions, Functions, Rules, Automate and AIP Logic",
+    "zh": "逻辑放在哪里：动作、函数、规则、Automate 与 AIP Logic"
+  },
+  "summary": {
+    "en": "A builder's decision guide for placing every piece of business logic in the right home: pipelines and functions describe, actions change, Foundry Rules lets experts tune, Automate triggers and AIP Logic judges, with testing and observability for each.",
+    "zh": "一份构建者的决策指南，帮你把每一段业务逻辑放到正确的归宿：管道和函数负责描述，动作负责修改，Foundry Rules 让专家调整，Automate 负责触发，AIP Logic 负责判断，并为每一类配上测试与可观测性。"
+  },
+  "minutes": 35,
+  "objectives": [
+    {
+      "en": "Place any piece of business logic in a pipeline, function, action, rule, automation or AIP Logic function, and justify the choice.",
+      "zh": "把任意一段业务逻辑放进管道、函数、动作、规则、自动化或 AIP Logic 函数中，并说明理由。"
+    },
+    {
+      "en": "Design action types around single business verbs with constrained parameters, submission criteria, failure messages and side effects.",
+      "zh": "围绕单一业务动词设计动作类型，配好受约束的参数、提交条件、失败提示和副作用。"
+    },
+    {
+      "en": "Use read and edit functions correctly, including function-backed actions and their caveats.",
+      "zh": "正确使用读取函数和编辑函数，包括函数驱动的动作及其注意事项。"
+    },
+    {
+      "en": "Configure automations and AIP Logic so that every write goes through a governed action, with human review where it matters.",
+      "zh": "配置自动化和 AIP Logic，让每一次写入都经过受治理的动作，并在关键处保留人工审核。"
+    },
+    {
+      "en": "Choose the right test and observability tool for each home of logic before going live.",
+      "zh": "在上线前为每一类逻辑选择合适的测试和可观测性工具。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-six-homes",
+      "heading": {
+        "en": "Six homes for logic, and the questions that pick one",
+        "zh": "逻辑的六个归宿，以及帮你做选择的几个问题"
+      },
+      "body": {
+        "en": "Every Palantir build eventually reaches the same fork in the road. A planner at **Harbor Line Rail**, our fictional freight railway, says: \"If a wheel bearing runs hot three readings in a row, open a work order, assign the nearest crew and tell the depot.\" That one sentence holds at least four pieces of logic: a calculation (is it hot?), a rule (three in a row), a decision (open a work order) and a side effect (tell the depot). Where each piece lives decides whether the product is fast, auditable and maintainable, or a tangle nobody dares to touch.\n\nThe platform gives you six homes:\n\n- **Pipelines** (Pipeline Builder or Python transforms) compute facts in batch, for every row, with lineage.\n- **Functions** compute answers on demand, in TypeScript or Python, close to the user.\n- **Action types** are the governed way to change the Ontology and to reach external systems.\n- **Foundry Rules** lets experts manage conditions over datasets, objects and time series without code.\n- **Automate** watches for conditions and fires effects without a human click.\n- **AIP Logic** wraps an LLM in a no-code function built from blocks.\n\n**Question 1: does this logic change the world, or only describe it?** Logic that describes (a score, a flag, a forecast) belongs in a pipeline or a function. Logic that changes anything, whether a property, a link or an external system, must end in an action, because actions are where permissions, validation, transactions and the audit trail live. Palantir's platform overview calls actions the \"verbs\" of the enterprise and the atomic unit of its kinetics. Take that literally.\n\n**Question 2: when does it need to be true?** If the answer is \"by tomorrow morning, for every row\", precompute it in a pipeline: no runtime cost and full lineage. If it is \"the moment a user opens the screen, for the objects they are looking at\", write a function. If it is \"whenever a condition becomes true, even at 3 a.m.\", it is an automation.\n\n**Question 3: who will change it next?** If the people who tune the logic are reliability engineers or compliance analysts, give them Foundry Rules rather than a code repository. If the logic is judgment over messy text, such as reading a technician's free-text note, that is where an LLM in AIP Logic earns its place.\n\n**Practice advice:** write each piece of logic on a sticky note, ask the three questions and place the note before you build anything. The decision table in this chapter's comparisons is the cheat sheet; the rest of the chapter explains the \"why\" behind every row.",
+        "zh": "每一个 Palantir 项目迟早都会走到同一个岔路口。我们虚构的货运铁路公司 **Harbor Line Rail** 的一位计划员说：\"如果某个轮对轴承连续三次读数过热，就开一张工单，指派最近的班组，并通知车辆段。\"这一句话里至少藏着四段逻辑：一个计算（是否过热？）、一条规则（连续三次）、一个决策（开工单）和一个副作用（通知车辆段）。每一段逻辑放在哪里，决定了这个产品是快速、可审计、可维护，还是一团没人敢碰的乱麻。\n\n平台为你提供了六个归宿：\n\n- **管道**（Pipeline Builder 或 Python transforms）以批处理方式为每一行计算事实，并保留血缘。\n- **函数**用 TypeScript 或 Python 按需计算答案，离用户最近。\n- **动作类型**是修改 Ontology、触达外部系统的受治理通道。\n- **Foundry Rules** 让专家无需写代码，就能管理作用于数据集、对象和时间序列的条件。\n- **Automate** 监视条件，在无人点击的情况下触发效果。\n- **AIP Logic** 把 LLM 包装成一个由块搭建的无代码函数。\n\n**问题一：这段逻辑是在改变世界，还是只是在描述世界？** 描述性的逻辑（评分、标记、预测）属于管道或函数。任何会改变东西的逻辑，无论改的是属性、链接还是外部系统，最后都必须落到一个动作上，因为权限、校验、事务和审计轨迹都在动作里。Palantir 的平台概览把动作称为企业的\"动词\"，是其动态能力（kinetics）的原子单位。请按字面意思理解这句话。\n\n**问题二：它需要在什么时候成立？** 如果答案是\"明天早上之前，对每一行都成立\"，就在管道里预先计算：没有运行时成本，血缘完整。如果是\"用户打开界面的那一刻，对他正在看的对象成立\"，就写一个函数。如果是\"条件一旦成立就要处理，哪怕是凌晨三点\"，那就是一个自动化。\n\n**问题三：下一次由谁来修改它？** 如果调整这段逻辑的人是可靠性工程师或合规分析师，就给他们 Foundry Rules，而不是代码仓库。如果这段逻辑是对杂乱文本的判断，比如读懂技术员手写的自由文本备注，那正是 AIP Logic 中的 LLM 发挥价值的地方。\n\n**实践建议：** 在动手构建之前，把每一段逻辑写在一张便利贴上，问完这三个问题，再把便利贴放到对应的位置。本章\"对比\"部分的决策表就是速查表；本章其余内容解释表中每一行背后的\"为什么\"。"
+      }
+    },
+    {
+      "id": "s-action-design",
+      "heading": {
+        "en": "Designing actions: one verb, one transaction",
+        "zh": "设计动作：一个动词，一个事务"
+      },
+      "image": "foundry/action-types/actions_submission_criteria.png",
+      "caption": {
+        "en": "The \"Change Ticket Priority\" action type on its Security & Submission Criteria tab: two conditions that must all match (current user is admin, ticket status is Open) and the failure message \"You can only change open Tickets\".",
+        "zh": "\"Change Ticket Priority\"动作类型的 Security & Submission Criteria 标签页：两个必须全部满足的条件（当前用户是 admin、工单状态为 Open），以及失败提示\"You can only change open Tickets\"。"
+      },
+      "body": {
+        "en": "An **action type** is the schema definition of a set of edits to objects, property values and links that a user can make at once, plus the side effects that run on submission. When someone applies an action, its edits are committed as **a single transaction** and show up in every application. Either all of it lands, or none of it does.\n\n**Rule 1: one business verb, one action type.** Name actions the way the shop floor talks: \"Open work order\", \"Assign crew\", \"Close work order\", \"Defer inspection\". Resist the generic \"Edit work order\" with twenty optional fields. A generic action makes permissions impossible to express (who may change the due date but not the priority?), makes the action log unreadable and hands an AI agent a blunt instrument instead of a precise tool.\n\n**Rule 2: parameters are the contract.** Parameters are the inputs of an action type and the interface between its rules and the applications that call it, such as Workshop, Object Views and Slate. Constrain them: multiple-choice lists instead of free text, defaults taken from the selected object, hidden parameters for values the app passes in. The docs' getting-started guide switches a parameter from **User input** to **Multiple choice** so a priority can only be P0, P1 or P2, and parameters can also be constrained with value types to reuse validation rules across the platform.\n\n**Rule 3: submission criteria encode the business rules, with a human-readable reason.** In the screenshot below, the docs' \"Change Ticket Priority\" action is open on the **Security & Submission Criteria** tab. The panel says \"Match All conditions below\": the current user is admin, and the ticket's status is Open. On the right, the **Failure message** field reads \"You can only change open Tickets\". That text is what a user sees when the action is blocked, so write it like a helpful colleague, not like a stack trace.\n\nFor Harbor Line, \"Close work order\" might require that the work order is In Progress, that the user belongs to the maintenance supervisors group and that a completion note is present. Each condition gets its own failure message, so a blocked user knows exactly what to fix.\n\n**Rule 4: keep the edit small and the intent obvious.** One action can modify, create or delete objects and links together. On Object Storage v2, up to 10,000 objects can be edited in a single action by default. Treat that as a safety margin, not a design target: if an action routinely touches thousands of objects, ask whether it is really a pipeline in disguise.\n\n**Practice advice:** before configuring anything, write the action's one-line contract: \"A supervisor closes an in-progress work order with a completion note; the asset's last-maintained date updates; the depot is notified.\" If you cannot write that sentence, you are not ready to build the action.",
+        "zh": "**动作类型**是一组编辑的模式定义：用户可以一次性对对象、属性值和链接做出的修改，再加上提交时运行的副作用。当有人应用一个动作时，它的所有编辑作为**一个事务**提交，并在每一个应用中体现出来。要么全部生效，要么一个都不生效。\n\n**规则一：一个业务动词，对应一个动作类型。** 用车间里的说法给动作命名：\"开工单\"\"指派班组\"\"关闭工单\"\"推迟检查\"。不要做一个带二十个可选字段的通用\"编辑工单\"。通用动作让权限无从表达（谁可以改截止日期但不能改优先级？），让动作日志难以阅读，还会把一把钝器而不是一件精确的工具交给 AI 智能体。\n\n**规则二：参数就是契约。** 参数是动作类型的输入，是其规则与调用它的应用（例如 Workshop、Object Views 和 Slate）之间的接口。要给参数加约束：用多选列表代替自由文本，从选中的对象取默认值，用隐藏参数接收应用传入的值。官方入门指南把一个参数从 **User input** 改成 **Multiple choice**，于是优先级只能是 P0、P1 或 P2；参数还可以用值类型（value type）加约束，在整个平台复用校验规则。\n\n**规则三：提交条件承载业务规则，并给出人能读懂的理由。** 下方截图中，官方文档里的\"Change Ticket Priority\"动作停在 **Security & Submission Criteria** 标签页。面板上写着\"Match All conditions below\"：当前用户是 admin，且工单状态为 Open。右侧的 **Failure message** 字段写着\"You can only change open Tickets\"。这段文字就是动作被拦下时用户看到的内容，所以要像一位乐于助人的同事那样写，而不是像一段报错堆栈。\n\n对 Harbor Line 来说，\"关闭工单\"可能要求：工单处于进行中、用户属于维修主管用户组、并且填写了完工说明。每个条件都配一条自己的失败提示，这样被拦下的用户就确切知道该补什么。\n\n**规则四：编辑要小，意图要一目了然。** 一个动作可以同时修改、创建或删除对象和链接。在 Object Storage v2 上，默认单个动作最多可以编辑 10,000 个对象。把它当作安全余量，而不是设计目标：如果某个动作经常要改动成千上万个对象，就该问问它是不是一条伪装成动作的管道。\n\n**实践建议：** 在配置任何东西之前，先写出这个动作的一句话契约：\"主管为一张进行中的工单填写完工说明并关闭它；资产的最近维修日期随之更新；车辆段收到通知。\"如果你写不出这句话，就说明还没准备好构建这个动作。"
+      }
+    },
+    {
+      "id": "s-side-effects",
+      "heading": {
+        "en": "Side effects, webhooks and write-back",
+        "zh": "副作用、Webhook 与回写"
+      },
+      "body": {
+        "en": "A decision that stays inside the platform is only half a decision. Actions are also how decisions reach people and other systems, and this is where builders most often cut corners.\n\n**Side effects** run when an action is submitted. The tutor's action types page groups them as notifications (tell the old and new manager), **webhooks** that call an external system, and triggering a schedule build. The docs' own example is an \"Assign Employee\" action that changes a role, links the employee to a new manager and notifies both managers.\n\n**Write-back has two layers.** First, inside the Ontology: edits are stored on top of the backing data, and the latest state of each object, with user edits incorporated, is available downstream (the docs describe it being captured in the object type's writeback dataset). Second, to the system of record: a webhook side effect can push the decision to the ERP or ticketing system, so that system and the Ontology agree.\n\n**Three design rules for write-back:**\n\n1. **Decide which system is the master for each field.** If the ERP owns work-order status, the action should call the ERP and the pipeline should bring the confirmed status back. If the Ontology owns crew assignment, the ERP receives a copy. Two masters for one field is a guaranteed reconciliation incident.\n2. **Make the external call part of the decision, not an afterthought.** A webhook configured on the action runs with the action, under its permissions, and is visible in its configuration. A nightly export script that \"syncs decisions\" is invisible, late and unaudited.\n3. **Plan for the external system to say no.** Practice advice: show the user a clear failure when the downstream system rejects a change, and keep the external payload as small as the decision needs.\n\n**Why capture decisions at all?** Palantir's platform overview makes the point directly: capturing decision outcomes in the Ontology lets you pair a decision with observations of its results in future data, which creates feedback loops for the next decision. Months later Harbor Line can ask, \"Of the inspections we deferred, how many assets failed within 30 days?\" only because each deferral was an action with who, when and why attached.\n\n**Permissions belong on the action.** The docs describe action permissions as deciding which user or agent, under what conditions, can execute the action, laying the foundation for secure, auditable and transparent control. Put the rule there once, rather than hiding buttons in each app and hoping nobody finds another way in. The same action then behaves identically whether it is called from a Workshop button, Object Explorer, the OSDK, Automate or an AI agent.",
+        "zh": "只停留在平台内部的决策只是半个决策。动作也是决策触达人和其他系统的方式，而这里恰恰是构建者最常偷工减料的地方。\n\n**副作用**在动作提交时运行。本教程的动作类型页面把它们归为几类：通知（告诉原经理和新经理）、调用外部系统的 **Webhook**，以及触发调度构建。官方文档自己的例子是一个\"Assign Employee\"动作：修改员工的角色，把员工链接到新经理，并通知两位经理。\n\n**回写分两层。** 第一层在 Ontology 内部：编辑叠加存储在支撑数据之上，每个对象融合了用户编辑后的最新状态可以供下游使用（文档说明它会被记录在对象类型的 writeback 数据集中）。第二层是回到记录系统：一个 Webhook 副作用可以把决策推送到 ERP 或工单系统，让那个系统和 Ontology 保持一致。\n\n**回写的三条设计规则：**\n\n1. **为每个字段确定由哪个系统做主。** 如果工单状态由 ERP 做主，动作就应调用 ERP，再由管道把确认后的状态带回来。如果班组指派由 Ontology 做主，ERP 收到的只是副本。一个字段两个主人，必然引发对账事故。\n2. **让外部调用成为决策的一部分，而不是事后补丁。** 配置在动作上的 Webhook 随动作一起运行，受动作权限约束，并且在动作配置里一目了然。而一个夜间运行、负责\"同步决策\"的导出脚本是看不见的、滞后的、无人审计的。\n3. **预先考虑外部系统说\"不\"的情况。** 实践建议：当下游系统拒绝某项修改时，给用户一个清晰的失败提示；外部负载只携带决策真正需要的内容。\n\n**为什么要记录决策？** Palantir 的平台概览说得很直接：把决策结果记录在 Ontology 中，就可以把一个决策和未来数据中观察到的结果配对，从而为下一次决策形成反馈回路。几个月后，Harbor Line 之所以能问\"我们推迟检查的那些资产，有多少在 30 天内出了故障？\"，正是因为每一次推迟都是一个附带了谁、何时、为什么的动作。\n\n**权限应该放在动作上。** 文档说明，动作的权限决定了哪个用户或智能体、在什么条件下可以执行该动作，为安全、可审计、透明的控制打下基础。把规则在那里定义一次，而不是在每个应用里藏按钮、指望没人能找到别的入口。这样，无论从 Workshop 按钮、Object Explorer、OSDK、Automate 还是 AI 智能体调用，同一个动作的行为都完全一致。"
+      }
+    },
+    {
+      "id": "s-functions",
+      "heading": {
+        "en": "Functions: read, compute and propose edits",
+        "zh": "函数：读取、计算与提议编辑"
+      },
+      "image": "foundry/functions/results-pane-edits.png",
+      "caption": {
+        "en": "The functions helper Output pane after a test run: \"Ran in 673ms. Loaded 182 objects during execution.\" followed by a list of proposed Ontology edits, each a modified aircraft-object with its primary key and the property wifi: false.",
+        "zh": "函数助手在一次测试运行后的 Output 面板：\"Ran in 673ms. Loaded 182 objects during execution.\"，下面是一串提议的 Ontology 编辑，每一条都是一个被修改的 aircraft-object，列出主键和属性 wifi: false。"
+      },
+      "body": {
+        "en": "**Functions** are code-based logic, written in TypeScript (v1 and v2) or Python, that runs server-side in an isolated environment and is natively integrated with the Ontology: functions take objects and object sets as input, read properties, traverse links and can propose edits. Think of three shapes:\n\n- **Read functions** return a value, a table or an object set: \"the five assets on this line with the highest risk score\", a function-backed column in a Workshop table, an aggregation behind a chart.\n- **Edit functions** return Ontology edits that create, update or delete objects and links. They power **function-backed actions** when declarative rules are not enough, for example \"reassign every open work order from a crew that called in sick, balancing by distance\".\n- **External-call functions** enrich objects by querying another system live.\n\n**The most important fact about edit functions:** running one does not change anything. The docs are explicit: when you run an Ontology edit function in the functions helper, the edits are not applied; the only way to update objects with a function is to configure an action that uses it. In the screenshot below, the helper's Output pane reports \"Ran in 673ms. Loaded 182 objects during execution.\" and lists the proposed result: each entry is an \"Ontology edit\" for a \"Modified object\" with its primary key, the object type aircraft-object and the property wifi: false. Nothing has been written yet. That is a feature: you can try an edit function on real inputs as often as you like, safely.\n\n**Two caveats worth memorising:**\n\n1. **Searches inside a function see the old world.** Edits propagate to the object set APIs only after the function finishes, so a search, filter or aggregation that depends on a value you just edited returns pre-edit results. Fetching a specific object you already edited, for example by primary key, does return the edited values. Write your code accordingly.\n2. **Automate does not apply edits returned by functions used as effects.** If an automation needs to change objects, point it at a function-backed action instead.\n\n**Testing functions.** TypeScript v1 edit functions support unit tests with stub objects inside the repository; the functions helper previews results on real data; published versions appear in Ontology Manager with their version history, which applications use each version, and an Observability tab for usage and errors.\n\n**Practice advice:** treat every function like a small public API. Give it a narrow signature, version it deliberately, test the edge cases your supervisors will actually hit (an asset with no sensor, a crew with no shift, an empty object set) and upgrade consumers on purpose rather than by accident.",
+        "zh": "**函数**是基于代码的逻辑，用 TypeScript（v1 和 v2）或 Python 编写，在隔离环境中于服务端运行，并与 Ontology 原生集成：函数可以把对象和对象集作为输入，读取属性、遍历链接，还可以提议编辑。可以把函数分成三种形态：\n\n- **读取函数**返回一个值、一张表或一个对象集：\"这条线路上风险评分最高的五个资产\"、Workshop 表格里的函数驱动列、图表背后的聚合。\n- **编辑函数**返回创建、更新或删除对象和链接的 Ontology 编辑。当声明式规则不够用时，它们为**函数驱动的动作**提供动力，例如\"把请病假的班组手上所有未完成工单按距离均衡地重新分配\"。\n- **外部调用函数**实时查询其他系统来丰富对象。\n\n**关于编辑函数，最重要的一点是：** 运行它不会改变任何东西。文档写得很明确：在函数助手中运行 Ontology 编辑函数时，编辑并不会被应用；用函数更新对象的唯一方式，是配置一个使用该函数的动作。下方截图中，函数助手的 Output 面板显示\"Ran in 673ms. Loaded 182 objects during execution.\"，并列出提议的结果：每一条都是一个\"Ontology edit\"，类型为\"Modified object\"，附有主键、对象类型 aircraft-object 和属性 wifi: false。此时什么都还没有写入。这是一项特性：你可以在真实输入上反复试运行编辑函数，完全安全。\n\n**两条值得牢记的注意事项：**\n\n1. **函数内部的搜索看到的是旧世界。** 编辑只有在函数执行结束后才会传播到对象集 API，因此依赖于你刚编辑过的值的搜索、过滤或聚合，返回的是编辑前的结果。而直接获取一个你已经编辑过的特定对象（例如按主键获取），返回的则是编辑后的值。写代码时要据此处理。\n2. **Automate 不会应用作为效果使用的函数所返回的编辑。** 如果自动化需要修改对象，请让它调用一个函数驱动的动作。\n\n**测试函数。** TypeScript v1 编辑函数支持在仓库内使用桩对象（stub objects）编写单元测试；函数助手可以在真实数据上预览结果；发布后的版本会出现在 Ontology Manager 中，附带版本历史、哪些应用在使用哪个版本，以及显示使用情况和错误的 Observability 标签页。\n\n**实践建议：** 把每个函数都当作一个小型的公共 API。签名要窄，版本要有意识地管理，测试主管们真正会遇到的边界情况（没有传感器的资产、没有排班的班组、空的对象集），并且有计划地升级调用方，而不是让它们意外地被升级。"
+      }
+    },
+    {
+      "id": "s-rules-automate",
+      "heading": {
+        "en": "Foundry Rules and Automate: thresholds and triggers",
+        "zh": "Foundry Rules 与 Automate：阈值与触发器"
+      },
+      "image": "foundry/automate/automate-overview-page.png",
+      "caption": {
+        "en": "The Automate Overview tab: cards for automations Owned by you (\"Executed on your behalf\"), For you and Paused, a Recently viewed list, a \"Failures in last 4 weeks\" table, a branch selector on Main and the New automation button.",
+        "zh": "Automate 的 Overview 标签页：Owned by you（\"Executed on your behalf\"）、For you 和 Paused 三张自动化卡片，Recently viewed 列表，\"Failures in last 4 weeks\"表格，停在 Main 的分支选择器，以及 New automation 按钮。"
+      },
+      "body": {
+        "en": "Two kinds of logic sit awkwardly in code: thresholds that domain experts want to adjust every few weeks, and reactions that must happen without anyone clicking a button. Palantir gives each its own home.\n\n**Foundry Rules** (previously known as Taurus) lets users manage complex business logic through a point-and-click, low-code interface. A **rule** is a set of **conditions** that together pick out particular rows; conditions range from simple filters to aggregations, joins and other operators, and rules apply to datasets, objects and time series. The docs list anti-money laundering, equipment monitoring and cohorting as typical uses. At Harbor Line, a reliability engineer can author \"bearing temperature above 85 degrees on three consecutive readings, on a wagon older than ten years\" and change 85 to 82 next month without filing a ticket. **Practice advice:** if the person who knows the right number is not a developer, the number does not belong in code.\n\n**Automate** is the single entry point for business automation: you define **conditions**, checked continuously or on a schedule, and **effects** that execute when they are met. Conditions can be time-based (\"every Monday at 9 AM\"), object data conditions (\"a new Alert object with priority high is added\"), a combination of both, or dataset conditions (\"a dataset is updated\"). Effects can submit actions, trigger AIP Logic functions, execute functions, and send platform and email notifications.\n\nIn the screenshot below, the Automate **Overview** tab shows \"Create and manage automations\", with cards for automations **Owned by you** (\"Executed on your behalf\"), **For you** (\"You receive notifications\") and **Paused** (\"Automation is not evaluated\"), a **Recently viewed** list, a **Failures in last 4 weeks** table, a branch selector set to **Main** and the **New automation** button. Notice \"executed on your behalf\": an automation acts with an identity, which is why ownership is a design decision, not paperwork.\n\n**A mental template: when X, do Y, as identity Z, with a safety net.** The docs ask you to document each automation's purpose, data scope, execution identity and potential impact; to decide whether consequential changes should be staged for human review; and to include a recovery path when automatic execution could affect people or operations.\n\n**Two boundaries to respect.** First, Automate is designed for business automation; health monitoring for data connections and pipeline builds belongs to health checks. Second, Automate integrates with Global Branching, so you can create, test and modify automations on a branch before merging to main. **Practice advice:** never let the first real test of an automation be in production, with real crews receiving real notifications at 3 a.m.",
+        "zh": "有两类逻辑放在代码里会很别扭：领域专家每隔几周就想调整一次的阈值，以及必须在无人点击按钮的情况下发生的响应。Palantir 为它们各自准备了归宿。\n\n**Foundry Rules**（原名 Taurus）让用户通过点选式、低代码界面管理复杂的业务逻辑。一条**规则**是一组**条件**，这些条件合在一起挑出特定的数据行；条件可以是简单的过滤，也可以是聚合、关联（join）等运算，规则可以作用于数据集、对象和时间序列。文档列举的典型用途包括反洗钱、设备监控和客群划分。在 Harbor Line，一位可靠性工程师可以写出\"车龄超过十年的货车上，轴承温度连续三次读数高于 85 度\"这样的规则，下个月再把 85 改成 82，无需提交任何工单。**实践建议：** 如果知道正确数值的人不是开发者，那这个数值就不该写在代码里。\n\n**Automate** 是业务自动化的统一入口：你定义**条件**（持续检查或按计划检查），以及条件满足时执行的**效果**。条件可以是基于时间的（\"每周一上午 9 点\"）、基于对象数据的（\"新增了一个优先级为 high 的 Alert 对象\"）、两者的组合，或者数据集条件（\"某个数据集更新了\"）。效果可以是提交动作、触发 AIP Logic 函数、执行函数，以及发送平台通知和电子邮件通知。\n\n下方截图中，Automate 的 **Overview** 标签页显示\"Create and manage automations\"，有三张自动化卡片：**Owned by you**（\"Executed on your behalf\"）、**For you**（\"You receive notifications\"）和 **Paused**（\"Automation is not evaluated\"），还有 **Recently viewed** 列表、**Failures in last 4 weeks** 表格、设为 **Main** 的分支选择器以及 **New automation** 按钮。请注意\"executed on your behalf\"（代表你执行）：自动化是以某个身份行事的，所以归属是一个设计决策，而不是走流程。\n\n**一个思维模板：当 X 发生时，以身份 Z 执行 Y，并且留有安全网。** 文档要求你为每个自动化记录其目的、数据范围、执行身份和潜在影响；决定重大修改是否应当暂存供人工审核；并在自动执行可能影响人员或运营时准备好恢复路径。\n\n**两条需要遵守的边界。** 第一，Automate 是为业务自动化设计的；数据连接和管道构建的健康监控属于健康检查。第二，Automate 与全局分支集成，你可以先在分支上创建、测试和修改自动化，再合并到 main。**实践建议：** 永远不要让一个自动化的第一次真实测试发生在生产环境里，让真实的班组在凌晨三点收到真实的通知。"
+      }
+    },
+    {
+      "id": "s-aip-logic",
+      "heading": {
+        "en": "AIP Logic: an LLM as a governed function",
+        "zh": "AIP Logic：作为受治理函数的 LLM"
+      },
+      "image": "foundry/logic/apply-actions-example-flight.png",
+      "caption": {
+        "en": "A Use LLM block in AIP Logic: system instructions, one Apply actions tool (\"[Test]Change flight arrival time\" on Flight), a task prompt with the variable Flight.Scheduled Arrival Time, and a typed String output named \"modified arrival time\".",
+        "zh": "AIP Logic 中的一个 Use LLM 块：系统指令、一个 Apply actions 工具（作用于 Flight 的\"[Test]Change flight arrival time\"）、带有变量 Flight.Scheduled Arrival Time 的任务提示词，以及一个名为\"modified arrival time\"的 String 类型输出。"
+      },
+      "body": {
+        "en": "Some logic is judgment, not arithmetic. A technician writes: \"noise from axle box, smells burnt, ran it back to depot slowly\". Is that a bearing failure, and how urgent is it? No threshold captures that. This is where **AIP Logic** earns its place: a no-code environment for building, testing and releasing **functions powered by LLMs** that use the Ontology.\n\n**Treat the LLM as a function, not as an oracle.** A Logic function takes inputs such as objects or strings and returns a value, an object or edits to the Ontology. It is composed of **blocks** that can read or write the Ontology, calculate, aggregate, call functions, loop, evaluate conditions or interact with an LLM. Because it is a function, it slots into the same places as any other function: Workshop modules, actions and Automate.\n\n**Grant tools deliberately.** In the screenshot below, a **Use LLM** block has system **Instructions** (\"Make changes to the flight as described\"), exactly one entry under **Tools**, of type **Apply actions** (a test action \"Change flight arrival time\" on the Flight object type), a **Task prompt** that inserts the variable Flight.Scheduled Arrival Time, and a typed **Output** named \"modified arrival time\" of type Primitive String. Read that configuration as a contract: the model can do one thing, through an existing action, and must hand back a typed result.\n\n**Actions are the only write path.** The docs state that to edit the Ontology, Logic functions must be published and called from an action, and that Logic functions can be automated so that edits are applied automatically or **staged for human review**. The platform overview adds that in most patterns AI agents create proposals rather than making changes directly. **Practice advice:** at Harbor Line, the Logic function proposes a failure mode and an urgency; a supervisor accepts it with one click; and the accept button calls the same \"Open work order\" action that humans use. One verb, two kinds of caller, one audit trail.\n\n**Know the security boundary.** Logic runs on the platform's security model. Row and column controls filter what the model can read on a user's behalf, but the docs label this \"read-time enforcement only\": those controls do not extend to the model's output. Logic functions run in **user-scoped** or **project-scoped** execution mode, which also affects who can view execution logs. Choose the mode on purpose.\n\n**Measure before you trust.** After publishing, attach **AIP Evals**: test cases with expected outcomes, comparisons between models, variance across repeated runs and experiments that balance quality against cost. During development the **Debugger** shows the chain of thought and the tool calls for each preview run, which is where most prompt bugs reveal themselves.",
+        "zh": "有些逻辑是判断，而不是算术。一位技术员写道：\"轴箱有异响，有焦糊味，已低速开回车辆段。\"这是轴承故障吗？有多紧急？没有哪个阈值能捕捉到这些。这正是 **AIP Logic** 发挥价值的地方：一个用于构建、测试和发布**由 LLM 驱动、并利用 Ontology 的函数**的无代码环境。\n\n**把 LLM 当作一个函数，而不是神谕。** 一个 Logic 函数接收对象或字符串等输入，返回一个值、一个对象或对 Ontology 的编辑。它由一个个**块**组成，这些块可以读写 Ontology、计算、聚合、调用函数、循环、判断条件或与 LLM 交互。因为它是函数，所以能放进任何其他函数能放的地方：Workshop 模块、动作和 Automate。\n\n**有意识地授予工具。** 下方截图中，一个 **Use LLM** 块包含系统 **Instructions**（\"Make changes to the flight as described\"）；**Tools** 下恰好只有一项，类型是 **Apply actions**（作用于 Flight 对象类型的测试动作\"Change flight arrival time\"）；一个插入了变量 Flight.Scheduled Arrival Time 的 **Task prompt**；以及一个名为\"modified arrival time\"、类型为 Primitive String 的强类型 **Output**。请把这份配置当作一份契约来读：模型只能做一件事，必须通过一个既有的动作去做，并且必须交回一个有类型的结果。\n\n**动作是唯一的写入通道。** 文档指出，Logic 函数要想编辑 Ontology，必须先发布，再从一个动作中调用；Logic 函数还可以被自动化，让编辑自动应用或**暂存供人工审核**。平台概览补充说，在大多数模式中，AI 智能体创建的是提议，而不是直接修改。**实践建议：** 在 Harbor Line，Logic 函数提议一个故障模式和紧急程度；主管一键接受；而\"接受\"按钮调用的，正是人工使用的那个\"开工单\"动作。一个动词，两类调用者，一条审计轨迹。\n\n**了解安全边界。** Logic 运行在平台的安全模型之上。行级和列级控制会过滤模型代表用户能读取的内容，但文档把这一点标注为\"仅在读取时执行\"：这些控制并不延伸到模型的输出。Logic 函数以**用户范围（user-scoped）**或**项目范围（project-scoped）**执行模式运行，执行模式还会影响谁能查看执行日志。请有意识地选择模式。\n\n**先度量，再信任。** 发布之后，挂上 **AIP Evals**：带预期结果的测试用例、不同模型之间的比较、多次运行之间的差异，以及在质量与成本之间寻找平衡的实验。开发过程中，**Debugger** 会展示每次预览运行的思维链和工具调用，大多数提示词缺陷都是在这里暴露出来的。"
+      }
+    },
+    {
+      "id": "s-test-observe",
+      "heading": {
+        "en": "Testing and observing logic in production",
+        "zh": "在生产环境中测试与观测逻辑"
+      },
+      "body": {
+        "en": "Logic that is not tested is a rumour; logic that is not observed is a liability. Each home for logic has its own instruments, and a production-ready build uses all of them.\n\n| Home | Test before release | Observe after release |\n|---|---|---|\n| Pipeline | Pipeline Builder unit tests; data expectations in Python transforms | Health checks, Data Lineage |\n| Function | Unit tests with stub objects (TypeScript v1); functions helper preview | Observability tab and version usage in Ontology Manager |\n| Action type | Apply on a branch with test objects; make every submission criterion fail once | Action log, Observability tab metrics, monitoring rules |\n| Foundry Rules | Run rules against known historical cases | Alert volumes and expert review of matches |\n| Automate | Build and test on a branch | Failures in the last 4 weeks on the Overview tab |\n| AIP Logic | Debugger preview runs; AIP Evals suites | Logic metrics: success and failure counts, duration |\n\n**Write the negative tests first.** For every action, the most valuable test is the one that should fail: a closed work order cannot be closed again; a technician cannot approve their own deferral. Submission criteria exist to say no, so prove that they do, and read each failure message aloud as the user would see it.\n\n**Branch everything that can be branched.** Global Branching lets you change a pipeline, the object type it backs and related resources on one branch, test the workflow end to end and merge after review; actions can run on a branch without writing edits back to main. AIP Logic supports branching for isolated development, and Automate integrates with Global Branching. The cost of a branch is minutes. The cost of a broken production action is the operators' trust.\n\n**Give every piece of logic an owner and a place to look.** **Practice advice:** keep one register of your actions, functions, rules, automations and Logic functions, with an owner, the decision each one supports and where its metrics live. Review it weekly for the first month after go-live. The first failure an operator reports should never be the first failure you knew about.\n\n**Version on purpose.** Functions are published as versions, and Ontology Manager shows which applications use each version, so you can upgrade consumers deliberately. Treat a change to a Logic prompt like a code change: branch, evaluate, then merge.\n\n**Close the loop with the data.** Because every decision is an action, decisions can be analysed like any other data. Which submission criteria block users most often? Which Logic proposals do supervisors reject, and why? Those numbers tell you where the logic, not the users, is wrong, and they are the backlog for your next iteration.",
+        "zh": "没有经过测试的逻辑只是传闻；没有被观测的逻辑是一种负债。每个逻辑归宿都有自己的工具，一个达到生产就绪的构建会把它们全部用上。\n\n| 归宿 | 发布前测试 | 发布后观测 |\n|---|---|---|\n| 管道 | Pipeline Builder 单元测试；Python transforms 中的数据期望 | 健康检查、Data Lineage |\n| 函数 | 使用桩对象的单元测试（TypeScript v1）；函数助手预览 | Ontology Manager 中的 Observability 标签页与版本使用情况 |\n| 动作类型 | 在分支上用测试对象应用动作；让每一个提交条件都失败一次 | 动作日志、Observability 标签页指标、监控规则 |\n| Foundry Rules | 用已知的历史案例运行规则 | 告警量，以及专家对命中结果的复核 |\n| Automate | 在分支上构建和测试 | Overview 标签页上\"最近 4 周的失败\" |\n| AIP Logic | Debugger 预览运行；AIP Evals 测试集 | Logic 指标：成功与失败次数、执行时长 |\n\n**先写反向测试。** 对每个动作来说，最有价值的测试是那个本应失败的测试：已关闭的工单不能再次关闭；技术员不能批准自己提交的推迟申请。提交条件的存在就是为了说\"不\"，所以要证明它确实会说\"不\"，并且把每一条失败提示按用户看到的样子大声读一遍。\n\n**凡是能建分支的都建分支。** 全局分支让你在同一个分支上修改一条管道、它所支撑的对象类型以及相关资源，端到端测试整个工作流，评审通过后再合并；动作可以在分支上运行，而不会把编辑写回 main。AIP Logic 支持用分支进行隔离开发，Automate 也与全局分支集成。建一个分支只需几分钟，而一个出故障的生产动作，代价是一线操作人员的信任。\n\n**给每一段逻辑指定负责人，并指明去哪里看它。** **实践建议：** 维护一份统一的登记表，列出你的动作、函数、规则、自动化和 Logic 函数，写明负责人、各自支撑的决策以及指标所在的位置。上线后的第一个月每周复查一次。一线人员报告的第一个故障，绝不应该是你知道的第一个故障。\n\n**有意识地管理版本。** 函数以版本形式发布，Ontology Manager 会显示哪些应用在使用哪个版本，因此你可以有计划地升级调用方。把对 Logic 提示词的修改当作代码修改对待：建分支、做评估，再合并。\n\n**用数据闭合回路。** 因为每个决策都是一个动作，所以决策本身可以像其他数据一样被分析。哪些提交条件最常拦住用户？主管最常驳回哪些 Logic 提议，原因是什么？这些数字会告诉你，错的是逻辑而不是用户，它们就是你下一轮迭代的待办清单。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "If logic changes data or an external system, it ends in an action; if it only describes, it lives in a pipeline or a function.",
+      "zh": "如果逻辑会修改数据或外部系统，它就必须落到动作上；如果只是描述，就放在管道或函数里。"
+    },
+    {
+      "en": "One business verb per action type, with constrained parameters, submission criteria and a clear failure message for each.",
+      "zh": "每个动作类型对应一个业务动词，配上受约束的参数、提交条件，以及每个条件各自清晰的失败提示。"
+    },
+    {
+      "en": "An action commits all its edits as one transaction and carries side effects such as notifications and webhooks.",
+      "zh": "动作把所有编辑作为一个事务提交，并携带通知、Webhook 等副作用。"
+    },
+    {
+      "en": "Edit functions only propose edits; a function-backed action applies them, and Automate needs a function-backed action to change objects.",
+      "zh": "编辑函数只提议编辑；由函数驱动的动作来应用它们，Automate 要修改对象也需要函数驱动的动作。"
+    },
+    {
+      "en": "Thresholds that experts tune belong in Foundry Rules, not in code.",
+      "zh": "由专家调整的阈值属于 Foundry Rules，而不是代码。"
+    },
+    {
+      "en": "Every automation needs a documented purpose, scope, execution identity, impact and recovery path.",
+      "zh": "每个自动化都需要记录目的、范围、执行身份、影响和恢复路径。"
+    },
+    {
+      "en": "AIP Logic is an LLM wrapped as a function: grant tools deliberately, write only through actions, stage consequential edits and evaluate with AIP Evals.",
+      "zh": "AIP Logic 是被包装成函数的 LLM：有意识地授予工具，只通过动作写入，对重大编辑进行暂存，并用 AIP Evals 评估。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Trap: \"We will just let the app write to the dataset.\" Writes that bypass actions bypass permissions, criteria, transactions and the audit trail. Route every change through an action type.",
+      "zh": "误区：\"让应用直接写数据集就好。\"绕过动作的写入也绕过了权限、提交条件、事务和审计轨迹。每一次修改都应经过动作类型。"
+    },
+    {
+      "en": "Trap: \"The function ran, so the objects are updated.\" Running an edit function in the helper applies nothing; only a submitted function-backed action does.",
+      "zh": "误区：\"函数跑过了，所以对象已经更新了。\"在助手中运行编辑函数什么都不会应用；只有提交函数驱动的动作才会。"
+    },
+    {
+      "en": "Trap: \"Use Automate to alert us when the nightly build fails.\" Automate is for business automation; pipeline and connection health belong to health checks.",
+      "zh": "误区：\"用 Automate 在夜间构建失败时提醒我们。\"Automate 用于业务自动化；管道和连接的健康属于健康检查。"
+    },
+    {
+      "en": "Trap: \"The LLM respects permissions, so its output is safe.\" Row and column controls are read-time enforcement only; they do not govern what the model outputs. Keep a human in the loop for consequential edits.",
+      "zh": "误区：\"LLM 遵守权限，所以它的输出是安全的。\"行级和列级控制只在读取时执行，并不约束模型的输出。对重大编辑要保留人在回路。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "The decision table: where should this logic live?",
+        "zh": "决策表：这段逻辑应该放在哪里？"
+      },
+      "columns": [
+        {
+          "en": "Home",
+          "zh": "归宿"
+        },
+        {
+          "en": "Use it for",
+          "zh": "适用于"
+        },
+        {
+          "en": "Avoid it for",
+          "zh": "不适用于"
+        },
+        {
+          "en": "Typical owner",
+          "zh": "典型负责人"
+        },
+        {
+          "en": "Harbor Line example",
+          "zh": "Harbor Line 示例"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Pipeline (Pipeline Builder, transforms)",
+              "zh": "管道（Pipeline Builder、transforms）"
+            },
+            {
+              "en": "Facts computed for every row from stable inputs, on a schedule",
+              "zh": "基于稳定输入、按计划为每一行计算的事实"
+            },
+            {
+              "en": "Anything that must react to a user decision within seconds",
+              "zh": "必须在几秒内响应用户决策的任何逻辑"
+            },
+            {
+              "en": "Data engineers",
+              "zh": "数据工程师"
+            },
+            {
+              "en": "Daily wagon age and mileage per asset",
+              "zh": "每个资产每日的车龄与里程"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Function (TypeScript, Python)",
+              "zh": "函数（TypeScript、Python）"
+            },
+            {
+              "en": "On-demand answers and complex multi-object edits via function-backed actions",
+              "zh": "按需计算的答案，以及通过函数驱动的动作完成的复杂多对象编辑"
+            },
+            {
+              "en": "Heavy batch work over millions of rows",
+              "zh": "对数百万行的大规模批处理"
+            },
+            {
+              "en": "Developers",
+              "zh": "开发者"
+            },
+            {
+              "en": "Rank the nearest available crews for one work order",
+              "zh": "为一张工单给最近的可用班组排序"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Action type",
+              "zh": "动作类型"
+            },
+            {
+              "en": "Every change to the Ontology or an external system, with criteria and side effects",
+              "zh": "对 Ontology 或外部系统的每一次修改，附带提交条件和副作用"
+            },
+            {
+              "en": "Calculations that only describe the world",
+              "zh": "只描述世界的计算"
+            },
+            {
+              "en": "Ontology builders",
+              "zh": "本体构建者"
+            },
+            {
+              "en": "Open, assign, close or defer a work order",
+              "zh": "开立、指派、关闭或推迟工单"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Foundry Rules",
+              "zh": "Foundry Rules"
+            },
+            {
+              "en": "Thresholds and alert conditions that experts tune themselves",
+              "zh": "由专家自行调整的阈值与告警条件"
+            },
+            {
+              "en": "One-off logic nobody will ever retune",
+              "zh": "没人会再调整的一次性逻辑"
+            },
+            {
+              "en": "Reliability engineers, analysts",
+              "zh": "可靠性工程师、分析师"
+            },
+            {
+              "en": "Bearing hot on three consecutive readings",
+              "zh": "轴承连续三次读数过热"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Automate",
+              "zh": "Automate"
+            },
+            {
+              "en": "When a condition or time is met, submit an action, run a function or notify",
+              "zh": "当条件或时间满足时，提交动作、运行函数或发送通知"
+            },
+            {
+              "en": "Pipeline and connection health (use health checks)",
+              "zh": "管道和连接的健康监控（请用健康检查）"
+            },
+            {
+              "en": "Workflow owner",
+              "zh": "工作流负责人"
+            },
+            {
+              "en": "New critical alert triggers triage and notifies the depot",
+              "zh": "新的严重告警触发分诊并通知车辆段"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "AIP Logic",
+              "zh": "AIP Logic"
+            },
+            {
+              "en": "Judgment over unstructured text, proposing typed outputs or edits through actions",
+              "zh": "对非结构化文本的判断，产出有类型的结果或通过动作提议编辑"
+            },
+            {
+              "en": "Deterministic arithmetic a formula can do",
+              "zh": "用公式就能完成的确定性算术"
+            },
+            {
+              "en": "Use-case developers",
+              "zh": "用例开发者"
+            },
+            {
+              "en": "Classify a technician note into failure mode and urgency",
+              "zh": "把技术员备注归类为故障模式与紧急程度"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Action rules or function-backed action?",
+        "zh": "用动作规则，还是函数驱动的动作？"
+      },
+      "columns": [
+        {
+          "en": "Aspect",
+          "zh": "方面"
+        },
+        {
+          "en": "Action rules (declarative)",
+          "zh": "动作规则（声明式）"
+        },
+        {
+          "en": "Function-backed action",
+          "zh": "函数驱动的动作"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Best for",
+              "zh": "最适合"
+            },
+            {
+              "en": "Set a few properties, create one object, add a link",
+              "zh": "设置几个属性、创建一个对象、添加一条链接"
+            },
+            {
+              "en": "Edits that depend on logic, lookups or many objects",
+              "zh": "依赖逻辑、查找或涉及大量对象的编辑"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Built in",
+              "zh": "在哪里构建"
+            },
+            {
+              "en": "Ontology Manager, point and click",
+              "zh": "Ontology Manager，点选配置"
+            },
+            {
+              "en": "A functions repository in TypeScript or Python, then wired to the action",
+              "zh": "在 TypeScript 或 Python 函数仓库中编写，再接到动作上"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Testing",
+              "zh": "测试"
+            },
+            {
+              "en": "Apply on a branch with test objects",
+              "zh": "在分支上用测试对象应用"
+            },
+            {
+              "en": "Unit tests, functions helper preview, then apply on a branch",
+              "zh": "单元测试、函数助手预览，然后在分支上应用"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Still gets",
+              "zh": "同样具备"
+            },
+            {
+              "en": "Parameters, submission criteria, side effects, one transaction",
+              "zh": "参数、提交条件、副作用、单一事务"
+            },
+            {
+              "en": "Parameters, submission criteria, side effects, one transaction",
+              "zh": "参数、提交条件、副作用、单一事务"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Where logic lives around the action",
+      "zh": "围绕动作分布的逻辑"
+    },
+    "caption": {
+      "en": "Pipelines, rules, functions and LLMs describe and propose; actions are the single governed write path to the Ontology and external systems.",
+      "zh": "管道、规则、函数和 LLM 负责描述和提议；动作是通往 Ontology 和外部系统的唯一受治理写入通道。"
+    },
+    "nodes": [
+      {
+        "id": "pipe",
+        "label": {
+          "en": "Pipeline: precompute facts",
+          "zh": "管道：预先计算事实"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "data",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Every row, on a schedule.",
+          "zh": "每一行，按计划。"
+        }
+      },
+      {
+        "id": "rules",
+        "label": {
+          "en": "Foundry Rules: flag matches",
+          "zh": "Foundry Rules：标记命中"
+        },
+        "x": 380,
+        "y": 120,
+        "kind": "app",
+        "app": "foundry-rules",
+        "note": {
+          "en": "Experts tune thresholds.",
+          "zh": "专家调整阈值。"
+        }
+      },
+      {
+        "id": "fn",
+        "label": {
+          "en": "Function: compute on demand",
+          "zh": "函数：按需计算"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "app",
+        "app": "functions"
+      },
+      {
+        "id": "llm",
+        "label": {
+          "en": "AIP Logic: judge free text",
+          "zh": "AIP Logic：判断自由文本"
+        },
+        "x": 380,
+        "y": 480,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "Proposes, never writes directly.",
+          "zh": "只提议，不直接写入。"
+        }
+      },
+      {
+        "id": "auto",
+        "label": {
+          "en": "Automate: when X, do Y",
+          "zh": "Automate：当 X 时执行 Y"
+        },
+        "x": 640,
+        "y": 120,
+        "kind": "app",
+        "app": "automate"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Action: the only write path",
+          "zh": "动作：唯一的写入通道"
+        },
+        "x": 640,
+        "y": 300,
+        "kind": "decision",
+        "app": "action-types",
+        "note": {
+          "en": "Criteria, one transaction.",
+          "zh": "提交条件，单一事务。"
+        }
+      },
+      {
+        "id": "app",
+        "label": {
+          "en": "Workshop: a person decides",
+          "zh": "Workshop：由人来决定"
+        },
+        "x": 640,
+        "y": 480,
+        "kind": "user",
+        "app": "workshop"
+      },
+      {
+        "id": "out",
+        "label": {
+          "en": "Ontology + systems of record",
+          "zh": "Ontology 与记录系统"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "external",
+        "note": {
+          "en": "Edits, webhooks, notifications.",
+          "zh": "编辑、Webhook、通知。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "pipe",
+        "to": "rules",
+        "label": {
+          "en": "input",
+          "zh": "输入"
+        },
+        "dashed": false
+      },
+      {
+        "from": "pipe",
+        "to": "fn",
+        "label": {
+          "en": "objects",
+          "zh": "对象"
+        },
+        "dashed": false
+      },
+      {
+        "from": "rules",
+        "to": "auto",
+        "label": {
+          "en": "alerts",
+          "zh": "告警"
+        },
+        "dashed": true
+      },
+      {
+        "from": "auto",
+        "to": "act",
+        "label": {
+          "en": "submits",
+          "zh": "提交"
+        },
+        "dashed": false
+      },
+      {
+        "from": "fn",
+        "to": "act",
+        "label": {
+          "en": "function-backed",
+          "zh": "函数驱动"
+        },
+        "dashed": false
+      },
+      {
+        "from": "llm",
+        "to": "app",
+        "label": {
+          "en": "proposal",
+          "zh": "提议"
+        },
+        "dashed": true
+      },
+      {
+        "from": "app",
+        "to": "act",
+        "label": {
+          "en": "submits",
+          "zh": "提交"
+        },
+        "dashed": false
+      },
+      {
+        "from": "act",
+        "to": "out",
+        "label": {
+          "en": "edits + side effects",
+          "zh": "编辑与副作用"
+        },
+        "dashed": false
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "pipe"
+        ],
+        "text": {
+          "en": "Pipelines turn source data into stable facts on a schedule, with lineage and zero runtime cost.",
+          "zh": "管道按计划把源数据加工成稳定的事实，带有血缘，且没有运行时成本。"
+        }
+      },
+      {
+        "nodes": [
+          "rules",
+          "fn"
+        ],
+        "text": {
+          "en": "Foundry Rules flags rows that match expert-tuned conditions; functions compute answers on demand for the objects a user is looking at.",
+          "zh": "Foundry Rules 标记符合专家所调条件的数据行；函数为用户正在查看的对象按需计算答案。"
+        }
+      },
+      {
+        "nodes": [
+          "llm",
+          "app"
+        ],
+        "text": {
+          "en": "AIP Logic reads unstructured text and proposes a typed answer; a person reviews it in a Workshop app.",
+          "zh": "AIP Logic 读取非结构化文本并提议一个有类型的答案；由人在 Workshop 应用中审核。"
+        }
+      },
+      {
+        "nodes": [
+          "auto",
+          "act"
+        ],
+        "text": {
+          "en": "Automate and people both submit the same action type; complex edits are computed by a function-backed action.",
+          "zh": "Automate 和人提交的是同一个动作类型；复杂编辑由函数驱动的动作计算。"
+        }
+      },
+      {
+        "nodes": [
+          "act",
+          "out"
+        ],
+        "text": {
+          "en": "The action checks its submission criteria, commits all edits as one transaction and runs side effects such as webhooks and notifications.",
+          "zh": "动作检查提交条件，把所有编辑作为一个事务提交，并运行 Webhook、通知等副作用。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Choosing a home for one piece of logic",
+        "zh": "为一段逻辑选择归宿"
+      },
+      "caption": {
+        "en": "Ask whether it changes data, when it must be true and who will tune it.",
+        "zh": "问三个问题：它是否修改数据、何时必须成立、由谁来调整。"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "label": {
+            "en": "A piece of business logic",
+            "zh": "一段业务逻辑"
+          },
+          "x": 140,
+          "y": 120,
+          "kind": "user"
+        },
+        {
+          "id": "q1",
+          "label": {
+            "en": "Does it change data?",
+            "zh": "它会修改数据吗？"
+          },
+          "x": 380,
+          "y": 120,
+          "kind": "decision"
+        },
+        {
+          "id": "q4",
+          "label": {
+            "en": "Plain field or link edits?",
+            "zh": "只是简单的字段或链接编辑？"
+          },
+          "x": 640,
+          "y": 120,
+          "kind": "decision"
+        },
+        {
+          "id": "ar",
+          "label": {
+            "en": "Action type with rules",
+            "zh": "带规则的动作类型"
+          },
+          "x": 880,
+          "y": 120,
+          "kind": "app",
+          "app": "action-types"
+        },
+        {
+          "id": "fba",
+          "label": {
+            "en": "Function-backed action",
+            "zh": "函数驱动的动作"
+          },
+          "x": 880,
+          "y": 300,
+          "kind": "app",
+          "app": "functions"
+        },
+        {
+          "id": "auto",
+          "label": {
+            "en": "Add Automate if no human",
+            "zh": "无人参与时加 Automate"
+          },
+          "x": 640,
+          "y": 300,
+          "kind": "app",
+          "app": "automate"
+        },
+        {
+          "id": "q2",
+          "label": {
+            "en": "Stable, every row, batch?",
+            "zh": "稳定、每行、批处理？"
+          },
+          "x": 380,
+          "y": 300,
+          "kind": "decision"
+        },
+        {
+          "id": "pipe",
+          "label": {
+            "en": "Pipeline transform",
+            "zh": "管道转换"
+          },
+          "x": 140,
+          "y": 300,
+          "kind": "data",
+          "app": "pipeline-builder"
+        },
+        {
+          "id": "q3",
+          "label": {
+            "en": "Experts tune thresholds?",
+            "zh": "由专家调整阈值？"
+          },
+          "x": 380,
+          "y": 480,
+          "kind": "decision"
+        },
+        {
+          "id": "rules",
+          "label": {
+            "en": "Foundry Rules",
+            "zh": "Foundry Rules"
+          },
+          "x": 140,
+          "y": 480,
+          "kind": "app",
+          "app": "foundry-rules"
+        },
+        {
+          "id": "fnr",
+          "label": {
+            "en": "Function or AIP Logic",
+            "zh": "函数或 AIP Logic"
+          },
+          "x": 640,
+          "y": 480,
+          "kind": "ai",
+          "app": "aip-logic",
+          "note": {
+            "en": "Free text: AIP Logic.",
+            "zh": "自由文本：AIP Logic。"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "start",
+          "to": "q1",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "q1",
+          "to": "q4",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q4",
+          "to": "ar",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q4",
+          "to": "fba",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        },
+        {
+          "from": "ar",
+          "to": "auto",
+          "label": {
+            "en": "trigger",
+            "zh": "触发"
+          },
+          "dashed": true
+        },
+        {
+          "from": "fba",
+          "to": "auto",
+          "label": {
+            "en": "trigger",
+            "zh": "触发"
+          },
+          "dashed": true
+        },
+        {
+          "from": "q1",
+          "to": "q2",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q2",
+          "to": "pipe",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q2",
+          "to": "q3",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q3",
+          "to": "rules",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          },
+          "dashed": false
+        },
+        {
+          "from": "q3",
+          "to": "fnr",
+          "label": {
+            "en": "no",
+            "zh": "否"
+          },
+          "dashed": false
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "start",
+            "q1"
+          ],
+          "text": {
+            "en": "Start with the most important question: does this logic change anything?",
+            "zh": "从最重要的问题开始：这段逻辑会改变任何东西吗？"
+          }
+        },
+        {
+          "nodes": [
+            "q4",
+            "ar",
+            "fba"
+          ],
+          "text": {
+            "en": "If it changes data, it ends in an action: declarative rules for simple edits, a function-backed action for logic-heavy ones.",
+            "zh": "如果它修改数据，就必须落到动作上：简单编辑用声明式规则，逻辑复杂的用函数驱动的动作。"
+          }
+        },
+        {
+          "nodes": [
+            "auto"
+          ],
+          "text": {
+            "en": "If no person should have to click, wrap the action in an automation with a documented identity and safety net.",
+            "zh": "如果不需要人点击，就用一个自动化包住该动作，并记录其执行身份和安全网。"
+          }
+        },
+        {
+          "nodes": [
+            "q2",
+            "pipe"
+          ],
+          "text": {
+            "en": "Descriptive facts that are stable and needed for every row belong in a pipeline.",
+            "zh": "稳定且每一行都需要的描述性事实属于管道。"
+          }
+        },
+        {
+          "nodes": [
+            "q3",
+            "rules",
+            "fnr"
+          ],
+          "text": {
+            "en": "Expert-tuned thresholds go to Foundry Rules; on-demand answers go to a function, and judgment over free text to AIP Logic.",
+            "zh": "由专家调整的阈值交给 Foundry Rules；按需答案交给函数，对自由文本的判断交给 AIP Logic。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Lifecycle of a function-backed action",
+        "zh": "函数驱动动作的生命周期"
+      },
+      "caption": {
+        "en": "From code to a governed button, with tests and observability on both ends.",
+        "zh": "从代码到受治理的按钮，两端都有测试与可观测性。"
+      },
+      "nodes": [
+        {
+          "id": "code",
+          "label": {
+            "en": "Write edit function",
+            "zh": "编写编辑函数"
+          },
+          "x": 140,
+          "y": 120,
+          "kind": "app",
+          "app": "code-repositories"
+        },
+        {
+          "id": "test",
+          "label": {
+            "en": "Unit test with stubs",
+            "zh": "用桩对象做单元测试"
+          },
+          "x": 380,
+          "y": 120,
+          "kind": "app",
+          "app": "functions"
+        },
+        {
+          "id": "prev",
+          "label": {
+            "en": "Preview in functions helper",
+            "zh": "在函数助手中预览"
+          },
+          "x": 620,
+          "y": 120,
+          "kind": "app",
+          "app": "functions",
+          "note": {
+            "en": "Edits are not applied.",
+            "zh": "编辑不会被应用。"
+          }
+        },
+        {
+          "id": "pub",
+          "label": {
+            "en": "Publish a version",
+            "zh": "发布一个版本"
+          },
+          "x": 860,
+          "y": 120,
+          "kind": "app",
+          "app": "functions"
+        },
+        {
+          "id": "wire",
+          "label": {
+            "en": "Back an action type",
+            "zh": "支撑一个动作类型"
+          },
+          "x": 860,
+          "y": 320,
+          "kind": "decision",
+          "app": "action-types",
+          "note": {
+            "en": "Add criteria + side effects.",
+            "zh": "添加提交条件与副作用。"
+          }
+        },
+        {
+          "id": "branch",
+          "label": {
+            "en": "Test on a branch",
+            "zh": "在分支上测试"
+          },
+          "x": 620,
+          "y": 320,
+          "kind": "app",
+          "app": "global-branching"
+        },
+        {
+          "id": "ship",
+          "label": {
+            "en": "Expose in Workshop",
+            "zh": "在 Workshop 中开放"
+          },
+          "x": 380,
+          "y": 320,
+          "kind": "user",
+          "app": "workshop"
+        },
+        {
+          "id": "obs",
+          "label": {
+            "en": "Watch observability",
+            "zh": "关注可观测性"
+          },
+          "x": 140,
+          "y": 320,
+          "kind": "data",
+          "app": "ontology-manager"
+        }
+      ],
+      "edges": [
+        {
+          "from": "code",
+          "to": "test",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "test",
+          "to": "prev",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "prev",
+          "to": "pub",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "pub",
+          "to": "wire",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "wire",
+          "to": "branch",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "branch",
+          "to": "ship",
+          "label": {
+            "en": "merge",
+            "zh": "合并"
+          },
+          "dashed": false
+        },
+        {
+          "from": "ship",
+          "to": "obs",
+          "label": {
+            "en": "",
+            "zh": ""
+          },
+          "dashed": false
+        },
+        {
+          "from": "obs",
+          "to": "code",
+          "label": {
+            "en": "next version",
+            "zh": "下一版本"
+          },
+          "dashed": true
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "code",
+            "test"
+          ],
+          "text": {
+            "en": "Write the edit function in a repository and cover its edge cases with unit tests.",
+            "zh": "在仓库中编写编辑函数，并用单元测试覆盖边界情况。"
+          }
+        },
+        {
+          "nodes": [
+            "prev",
+            "pub"
+          ],
+          "text": {
+            "en": "Preview it on real objects in the functions helper, where edits are shown but not applied, then publish a version.",
+            "zh": "在函数助手中用真实对象预览（编辑只显示、不应用），然后发布一个版本。"
+          }
+        },
+        {
+          "nodes": [
+            "wire"
+          ],
+          "text": {
+            "en": "Back an action type with the function and add parameters, submission criteria and side effects.",
+            "zh": "用该函数支撑一个动作类型，并添加参数、提交条件和副作用。"
+          }
+        },
+        {
+          "nodes": [
+            "branch",
+            "ship"
+          ],
+          "text": {
+            "en": "Test the whole flow on a branch, merge after review and put the action on a Workshop button.",
+            "zh": "在分支上测试整个流程，评审后合并，再把动作放到 Workshop 按钮上。"
+          }
+        },
+        {
+          "nodes": [
+            "obs"
+          ],
+          "text": {
+            "en": "Watch usage and errors in Ontology Manager and feed what you learn into the next version.",
+            "zh": "在 Ontology Manager 中关注使用情况和错误，把学到的东西带进下一个版本。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Harbor Line Rail turns \"hot bearing\" into a governed workflow",
+      "zh": "Harbor Line Rail 把\"轴承过热\"变成受治理的工作流"
+    },
+    "context": {
+      "en": "Harbor Line Rail is a fictional freight railway with 6,000 wagons. Asset, Sensor, Work Order and Crew object types already exist, backed by clean datasets. Today, hot-bearing alarms arrive by email and supervisors retype them into the ERP. The team must decide where each piece of the new logic lives.",
+      "zh": "Harbor Line Rail 是一家虚构的货运铁路公司，拥有 6,000 辆货车。Asset、Sensor、Work Order 和 Crew 对象类型已经存在，并由干净的数据集支撑。目前，轴承过热告警通过电子邮件到达，主管们要把它们重新录入 ERP。团队必须决定新逻辑的每一部分放在哪里。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Facts in the pipeline.** A Python transform computes each wagon's age, mileage and latest bearing temperatures every night. Nothing here changes data a person decided, so it stays a pipeline with health checks.",
+        "zh": "**事实放在管道里。** 一个 Python transform 每晚计算每辆货车的车龄、里程和最新的轴承温度。这里没有任何内容涉及人做出的决策，所以它保持为一条带健康检查的管道。"
+      },
+      {
+        "en": "**Thresholds in Foundry Rules.** Reliability engineers author \"above 85 degrees on three consecutive readings, wagon older than ten years\" and tune it themselves; matches become Alert objects.",
+        "zh": "**阈值放在 Foundry Rules 里。** 可靠性工程师编写\"连续三次读数高于 85 度、车龄超过十年\"的规则并自行调整；命中结果成为 Alert 对象。"
+      },
+      {
+        "en": "**Judgment in AIP Logic.** A Logic function reads the alert and the latest technician note and returns a typed failure mode, urgency and reasoning. It has one tool: query past work orders for the same wagon.",
+        "zh": "**判断放在 AIP Logic 里。** 一个 Logic 函数读取告警和最新的技术员备注，返回有类型的故障模式、紧急程度和推理依据。它只有一个工具：查询同一辆货车过去的工单。"
+      },
+      {
+        "en": "**One action, two callers.** \"Open work order\" is a function-backed action: it creates the Work Order, links it to the Asset and Alert, picks the nearest crew and calls the ERP webhook. Submission criteria block a second open work order on the same asset with a clear message.",
+        "zh": "**一个动作，两类调用者。** \"开工单\"是一个函数驱动的动作：它创建 Work Order，把它链接到 Asset 和 Alert，挑选最近的班组，并调用 ERP 的 Webhook。提交条件会阻止同一资产上再开第二张未完成工单，并给出清晰的提示。"
+      },
+      {
+        "en": "**Automation with a safety net.** Automate watches for new critical alerts, runs the Logic function and stages its proposal for human review; supervisors accept in a Workshop inbox, which submits the same action.",
+        "zh": "**带安全网的自动化。** Automate 监视新出现的严重告警，运行 Logic 函数，并把其提议暂存供人工审核；主管在 Workshop 收件箱中接受，提交的仍是同一个动作。"
+      },
+      {
+        "en": "**Tested and observed.** Everything is built on one branch: function unit tests, a negative test for each submission criterion, an AIP Evals suite of 60 past alerts. After merge the team reviews action metrics and rejected proposals weekly.",
+        "zh": "**有测试，可观测。** 一切都在同一个分支上构建：函数单元测试、针对每个提交条件的反向测试、由 60 条历史告警组成的 AIP Evals 测试集。合并后，团队每周复查动作指标和被驳回的提议。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b04-c1",
+      "front": {
+        "en": "What is the single most useful question for placing a piece of logic?",
+        "zh": "为一段逻辑选择归宿时，最有用的一个问题是什么？"
+      },
+      "back": {
+        "en": "Does it change the world or only describe it? Anything that changes data or external systems must end in an action.",
+        "zh": "它是在改变世界，还是只是在描述世界？凡是修改数据或外部系统的逻辑，都必须落到一个动作上。"
+      }
+    },
+    {
+      "id": "b04-c2",
+      "front": {
+        "en": "How are an action's edits committed?",
+        "zh": "动作的编辑是如何提交的？"
+      },
+      "back": {
+        "en": "As a single transaction: all edits land or none do, and they are reflected in every application.",
+        "zh": "作为一个事务提交：要么全部生效，要么都不生效，并在每个应用中体现。"
+      }
+    },
+    {
+      "id": "b04-c3",
+      "front": {
+        "en": "What does a failure message on a submission criterion do?",
+        "zh": "提交条件上的失败提示有什么作用？"
+      },
+      "back": {
+        "en": "It is shown to the user when that criterion blocks the action, explaining what to fix.",
+        "zh": "当该条件拦下动作时显示给用户，说明需要修正什么。"
+      }
+    },
+    {
+      "id": "b04-c4",
+      "front": {
+        "en": "Does running an edit function in the functions helper change objects?",
+        "zh": "在函数助手中运行编辑函数会修改对象吗？"
+      },
+      "back": {
+        "en": "No. Edits are only applied when the function backs an action that someone submits.",
+        "zh": "不会。只有当该函数支撑的动作被提交时，编辑才会被应用。"
+      }
+    },
+    {
+      "id": "b04-c5",
+      "front": {
+        "en": "Why might a search inside an edit function return stale results?",
+        "zh": "为什么编辑函数内部的搜索可能返回过时的结果？"
+      },
+      "back": {
+        "en": "Edits propagate to object set APIs only after the function finishes; fetching an edited object by key does show the edit.",
+        "zh": "编辑要等函数执行结束后才传播到对象集 API；按主键获取已编辑的对象则能看到编辑。"
+      }
+    },
+    {
+      "id": "b04-c6",
+      "front": {
+        "en": "An automation must change objects. What should its effect be?",
+        "zh": "某个自动化需要修改对象，它的效果应该是什么？"
+      },
+      "back": {
+        "en": "A function-backed action. Automate does not apply edits returned by functions used directly as effects.",
+        "zh": "一个函数驱动的动作。Automate 不会应用直接作为效果使用的函数所返回的编辑。"
+      }
+    },
+    {
+      "id": "b04-c7",
+      "front": {
+        "en": "When is Foundry Rules the right home?",
+        "zh": "什么时候应该选择 Foundry Rules？"
+      },
+      "back": {
+        "en": "When domain experts need to author and tune conditions over datasets, objects or time series without code, such as alert thresholds.",
+        "zh": "当领域专家需要不写代码就能编写和调整作用于数据集、对象或时间序列的条件时，例如告警阈值。"
+      }
+    },
+    {
+      "id": "b04-c8",
+      "front": {
+        "en": "What must you document for every automation?",
+        "zh": "每个自动化都必须记录哪些内容？"
+      },
+      "back": {
+        "en": "Purpose, data scope, execution identity and potential impact, plus whether to stage changes for review and a recovery path.",
+        "zh": "目的、数据范围、执行身份和潜在影响，以及是否暂存修改供审核、恢复路径是什么。"
+      }
+    },
+    {
+      "id": "b04-c9",
+      "front": {
+        "en": "How can an AIP Logic function edit the Ontology?",
+        "zh": "AIP Logic 函数如何编辑 Ontology？"
+      },
+      "back": {
+        "en": "It must be published and called from an action; with Automate, edits can be applied automatically or staged for human review.",
+        "zh": "它必须先发布，再从动作中调用；配合 Automate，编辑可以自动应用，或暂存供人工审核。"
+      }
+    },
+    {
+      "id": "b04-c10",
+      "front": {
+        "en": "What does \"read-time enforcement only\" mean for AIP Logic?",
+        "zh": "对 AIP Logic 来说，\"仅在读取时执行\"是什么意思？"
+      },
+      "back": {
+        "en": "Row and column controls limit what the model can read for a user, but they do not extend to the model's output.",
+        "zh": "行级和列级控制限制模型代表用户能读取的内容，但不延伸到模型的输出。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "Reliability engineers want to change a bearing-temperature alert threshold every few weeks without asking developers. Where should the threshold live?",
+        "zh": "可靠性工程师希望每隔几周就调整一次轴承温度告警阈值，而不必找开发者。阈值应该放在哪里？"
+      },
+      "options": [
+        {
+          "en": "A TypeScript function",
+          "zh": "一个 TypeScript 函数"
+        },
+        {
+          "en": "A submission criterion on \"Open work order\"",
+          "zh": "\"开工单\"上的一个提交条件"
+        },
+        {
+          "en": "Foundry Rules",
+          "zh": "Foundry Rules"
+        },
+        {
+          "en": "A Python transform constant",
+          "zh": "一个 Python transform 里的常量"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Foundry Rules gives experts a low-code interface to author and tune conditions over datasets, objects and time series, such as equipment monitoring.",
+        "zh": "Foundry Rules 为专家提供低代码界面，用来编写和调整作用于数据集、对象和时间序列的条件，例如设备监控。"
+      }
+    },
+    {
+      "q": {
+        "en": "A developer runs an Ontology edit function in the functions helper and sees a list of proposed edits. What happened to the objects?",
+        "zh": "一位开发者在函数助手中运行了一个 Ontology 编辑函数，看到一串提议的编辑。对象发生了什么？"
+      },
+      "options": [
+        {
+          "en": "Nothing; edits apply only when the function backs an action that is submitted",
+          "zh": "什么都没发生；只有当该函数支撑的动作被提交时编辑才会应用"
+        },
+        {
+          "en": "They were updated on main",
+          "zh": "它们在 main 上被更新了"
+        },
+        {
+          "en": "They were updated on a temporary branch",
+          "zh": "它们在一个临时分支上被更新了"
+        },
+        {
+          "en": "They were staged for human review in Automate",
+          "zh": "它们在 Automate 中被暂存供人工审核"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "The docs state that running edit functions in the helper does not apply edits; only a function-backed action updates objects.",
+        "zh": "文档指出，在助手中运行编辑函数不会应用编辑；只有函数驱动的动作才会更新对象。"
+      }
+    },
+    {
+      "q": {
+        "en": "An automation should reassign open work orders when a crew calls in sick. Which effect is correct?",
+        "zh": "当某个班组请病假时，一个自动化需要重新分配其未完成的工单。哪种效果是正确的？"
+      },
+      "options": [
+        {
+          "en": "Execute the edit function directly as the effect",
+          "zh": "直接把编辑函数作为效果执行"
+        },
+        {
+          "en": "Send an email notification only",
+          "zh": "只发送一封电子邮件通知"
+        },
+        {
+          "en": "Rebuild the work-order dataset",
+          "zh": "重新构建工单数据集"
+        },
+        {
+          "en": "Submit a function-backed action",
+          "zh": "提交一个函数驱动的动作"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Automate does not apply Ontology edits returned by functions used as effects; a function-backed action applies them with criteria and an audit trail.",
+        "zh": "Automate 不会应用作为效果使用的函数所返回的 Ontology 编辑；函数驱动的动作会在提交条件和审计轨迹的保障下应用它们。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which design best lets an AIP Logic function help open work orders safely?",
+        "zh": "哪种设计能让 AIP Logic 函数最安全地协助开立工单？"
+      },
+      "options": [
+        {
+          "en": "Give the LLM write access to the work-order backing dataset",
+          "zh": "让 LLM 对工单的支撑数据集拥有写权限"
+        },
+        {
+          "en": "Give it one Apply actions tool for the existing \"Open work order\" action and stage proposals for review",
+          "zh": "只给它一个调用现有\"开工单\"动作的 Apply actions 工具，并把提议暂存供审核"
+        },
+        {
+          "en": "Let it edit objects in a Workshop variable",
+          "zh": "让它在 Workshop 变量中编辑对象"
+        },
+        {
+          "en": "Have it write a CSV that a pipeline imports nightly",
+          "zh": "让它写一个 CSV，由管道每晚导入"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Logic functions edit the Ontology through actions; granting one specific action and staging edits keeps AI on the same governed path as humans.",
+        "zh": "Logic 函数通过动作编辑 Ontology；只授予一个特定动作并暂存编辑，能让 AI 与人走同一条受治理的通道。"
+      }
+    },
+    {
+      "q": {
+        "en": "A team plans one \"Edit work order\" action with twenty optional fields. What is the main problem?",
+        "zh": "一个团队计划做一个带二十个可选字段的\"编辑工单\"动作。主要问题是什么？"
+      },
+      "options": [
+        {
+          "en": "Actions cannot have more than ten parameters",
+          "zh": "动作的参数不能超过十个"
+        },
+        {
+          "en": "It cannot be used in Workshop",
+          "zh": "它无法在 Workshop 中使用"
+        },
+        {
+          "en": "Permissions, criteria and the audit trail can no longer express distinct business verbs",
+          "zh": "权限、提交条件和审计轨迹无法再表达不同的业务动词"
+        },
+        {
+          "en": "It will run as several transactions",
+          "zh": "它会作为多个事务运行"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "One verb per action type keeps permissions precise, failure messages meaningful and the action log readable; the other options are not real limits.",
+        "zh": "每个动作类型对应一个动词，才能让权限精确、失败提示有意义、动作日志可读；其他选项并不是真实存在的限制。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Action type",
+        "zh": "动作类型"
+      },
+      "def": {
+        "en": "Governed set of edits and side effects committed as one transaction",
+        "zh": "作为一个事务提交的、受治理的一组编辑和副作用"
+      }
+    },
+    {
+      "term": {
+        "en": "Submission criteria",
+        "zh": "提交条件"
+      },
+      "def": {
+        "en": "Conditions on user and parameters that must hold before an action runs",
+        "zh": "动作运行前必须满足的、关于用户和参数的条件"
+      }
+    },
+    {
+      "term": {
+        "en": "Function-backed action",
+        "zh": "函数驱动的动作"
+      },
+      "def": {
+        "en": "Action whose edits are computed by an edit function",
+        "zh": "其编辑由编辑函数计算的动作"
+      }
+    },
+    {
+      "term": {
+        "en": "Foundry Rules",
+        "zh": "Foundry Rules"
+      },
+      "def": {
+        "en": "Low-code conditions experts tune over datasets, objects and time series",
+        "zh": "专家在数据集、对象和时间序列上调整的低代码条件"
+      }
+    },
+    {
+      "term": {
+        "en": "Automate",
+        "zh": "Automate"
+      },
+      "def": {
+        "en": "Conditions plus effects that run without a human click",
+        "zh": "无需人工点击即可运行的条件与效果"
+      }
+    },
+    {
+      "term": {
+        "en": "AIP Logic",
+        "zh": "AIP Logic"
+      },
+      "def": {
+        "en": "No-code, block-based function powered by an LLM",
+        "zh": "由 LLM 驱动、基于块的无代码函数"
+      }
+    },
+    {
+      "term": {
+        "en": "Webhook side effect",
+        "zh": "Webhook 副作用"
+      },
+      "def": {
+        "en": "Call to an external system made when an action is submitted",
+        "zh": "动作提交时对外部系统发起的调用"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Today I want to settle an argument on my team. Where should business logic actually live in Palantir?",
+      "zh": "今天我想解决我们团队的一场争论。在 Palantir 里，业务逻辑到底应该放在哪里？"
+    },
+    {
+      "speaker": "B",
+      "en": "Good, because there are six possible homes and people pick the wrong one all the time. Pipelines, functions, actions, Foundry Rules, Automate and AIP Logic.",
+      "zh": "很好，因为可选的归宿有六个，大家经常选错。管道、函数、动作、Foundry Rules、Automate 和 AIP Logic。"
+    },
+    {
+      "speaker": "A",
+      "en": "Six is a lot. Is there a shortcut?",
+      "zh": "六个太多了。有捷径吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "One question does most of the work. Does this logic change the world, or only describe it?",
+      "zh": "一个问题就能解决大部分情况。这段逻辑是在改变世界，还是只是在描述世界？"
+    },
+    {
+      "speaker": "A",
+      "en": "And if it changes the world?",
+      "zh": "如果是改变世界呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Then it ends in an action. Always. That is where permissions, validation, the transaction and the audit trail live.",
+      "zh": "那它最后一定要落到一个动作上。永远如此。权限、校验、事务和审计轨迹都在动作里。"
+    },
+    {
+      "speaker": "A",
+      "en": "Even if an AI agent is the one making the change?",
+      "zh": "即使做出修改的是 AI 智能体也一样？"
+    },
+    {
+      "speaker": "B",
+      "en": "Especially then. The agent should call the same action a person would. One verb, two kinds of caller, one audit trail.",
+      "zh": "那就更要如此。智能体应该调用和人一样的动作。一个动词，两类调用者，一条审计轨迹。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay. What makes a good action?",
+      "zh": "好。什么样的动作才算好动作？"
+    },
+    {
+      "speaker": "B",
+      "en": "One business verb per action type. Open work order, assign crew, close work order. Not one giant edit work order with twenty optional fields.",
+      "zh": "一个动作类型对应一个业务动词。开工单、指派班组、关闭工单。而不是一个带二十个可选字段的巨型编辑工单。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why is the giant one so bad? It sounds efficient.",
+      "zh": "为什么巨型动作那么糟糕？听起来挺高效的。"
+    },
+    {
+      "speaker": "B",
+      "en": "Because you cannot say who may change the due date but not the priority, and the log just says somebody edited something.",
+      "zh": "因为你没法表达谁可以改截止日期但不能改优先级，日志里也只会写着有人改了点什么。"
+    },
+    {
+      "speaker": "A",
+      "en": "Then there are submission criteria.",
+      "zh": "然后还有提交条件。"
+    },
+    {
+      "speaker": "B",
+      "en": "Right. In the docs example, a ticket priority can only change if the ticket is open, and the failure message says you can only change open tickets. Write those messages like a helpful colleague.",
+      "zh": "对。在文档的例子里，只有工单处于打开状态时才能修改优先级，失败提示写着只能修改打开的工单。要像一位乐于助人的同事那样写这些提示。"
+    },
+    {
+      "speaker": "A",
+      "en": "Where do functions come in?",
+      "zh": "那函数在哪里登场？"
+    },
+    {
+      "speaker": "B",
+      "en": "When the answer must be computed on demand, or when an edit needs real logic. An edit function returns proposed edits, and a function-backed action applies them.",
+      "zh": "当答案需要按需计算，或者某个编辑需要真正的逻辑时。编辑函数返回提议的编辑，再由函数驱动的动作去应用它们。"
+    },
+    {
+      "speaker": "A",
+      "en": "So if I run the function by itself, nothing happens?",
+      "zh": "所以如果我单独运行这个函数，什么都不会发生？"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. In the functions helper you see the list of edits, but nothing is written. That is what makes testing safe.",
+      "zh": "没错。在函数助手里你能看到一串编辑，但什么都没写入。这正是测试安全的原因。"
+    },
+    {
+      "speaker": "A",
+      "en": "Any gotchas?",
+      "zh": "有什么坑吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Two. A search inside the function does not see the edits you just made. And Automate does not apply edits from a function used directly as an effect, so point the automation at a function-backed action.",
+      "zh": "两个。函数内部的搜索看不到你刚做的编辑。还有，Automate 不会应用直接作为效果使用的函数返回的编辑，所以要让自动化调用函数驱动的动作。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about thresholds? Our engineers change them constantly.",
+      "zh": "那阈值呢？我们的工程师总在改。"
+    },
+    {
+      "speaker": "B",
+      "en": "That is Foundry Rules. If the person who knows the right number is not a developer, the number does not belong in code.",
+      "zh": "那就交给 Foundry Rules。如果知道正确数值的人不是开发者，这个数值就不该写在代码里。"
+    },
+    {
+      "speaker": "A",
+      "en": "And Automate is for when nobody clicks?",
+      "zh": "而 Automate 是用于没人点击的情况？"
+    },
+    {
+      "speaker": "B",
+      "en": "Yes. My template is: when X, do Y, as identity Z, with a safety net. The docs ask you to write down purpose, scope, identity and impact.",
+      "zh": "是的。我的模板是：当 X 发生时，以身份 Z 执行 Y，并且留有安全网。文档要求你写下目的、范围、身份和影响。"
+    },
+    {
+      "speaker": "A",
+      "en": "Should I use Automate to watch my pipelines too?",
+      "zh": "我也该用 Automate 来监控管道吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No, that is what health checks are for. Automate is for business automation.",
+      "zh": "不，那是健康检查的事。Automate 用于业务自动化。"
+    },
+    {
+      "speaker": "A",
+      "en": "Finally, the LLM part. When does AIP Logic make sense?",
+      "zh": "最后是 LLM 部分。什么时候用 AIP Logic 合适？"
+    },
+    {
+      "speaker": "B",
+      "en": "When the logic is judgment over messy text. Like reading a technician note that says the axle box smells burnt.",
+      "zh": "当逻辑是对杂乱文本的判断时。比如读懂一条写着轴箱有焦糊味的技术员备注。"
+    },
+    {
+      "speaker": "A",
+      "en": "And how do I stop it doing something crazy?",
+      "zh": "那怎么防止它做出离谱的事？"
+    },
+    {
+      "speaker": "B",
+      "en": "Give it tools deliberately, ideally one specific action. To edit the Ontology a Logic function must be called from an action, and you can stage its edits for human review.",
+      "zh": "有意识地授予工具，最好只给一个特定的动作。Logic 函数要编辑 Ontology 必须从动作中调用，而且你可以把它的编辑暂存供人工审核。"
+    },
+    {
+      "speaker": "A",
+      "en": "And I test it how?",
+      "zh": "那怎么测试它？"
+    },
+    {
+      "speaker": "B",
+      "en": "With AIP Evals. A suite of real past cases with expected answers, run before every prompt change, just like unit tests.",
+      "zh": "用 AIP Evals。一套带预期答案的真实历史案例，每次修改提示词之前都运行一遍，就像单元测试一样。"
+    },
+    {
+      "speaker": "A",
+      "en": "So the summary is: describe in pipelines and functions, change through actions, tune in Rules, trigger with Automate, judge with Logic.",
+      "zh": "所以总结一下：在管道和函数里描述，通过动作修改，在 Rules 里调整，用 Automate 触发，用 Logic 判断。"
+    },
+    {
+      "speaker": "B",
+      "en": "And test and observe every one of them. That is the whole chapter in one breath.",
+      "zh": "再加上对每一个都做测试和观测。这一口气就把整章说完了。"
+    }
+  ],
+  "apps": [
+    "action-types",
+    "functions",
+    "foundry-rules",
+    "automate",
+    "aip-logic",
+    "pipeline-builder",
+    "transforms",
+    "code-repositories",
+    "workshop",
+    "ontology-manager",
+    "global-branching",
+    "aip-evals"
+  ],
+  "sources": [
+    {
+      "title": "Action types overview",
+      "url": "https://www.palantir.com/docs/foundry/action-types/overview/"
+    },
+    {
+      "title": "Action types: getting started",
+      "url": "https://www.palantir.com/docs/foundry/action-types/getting-started/"
+    },
+    {
+      "title": "Action type parameters",
+      "url": "https://www.palantir.com/docs/foundry/action-types/parameter-overview/"
+    },
+    {
+      "title": "Functions overview",
+      "url": "https://www.palantir.com/docs/foundry/functions/overview/"
+    },
+    {
+      "title": "Ontology edits (functions)",
+      "url": "https://www.palantir.com/docs/foundry/functions/edits-overview/"
+    },
+    {
+      "title": "Foundry Rules overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-rules/overview/"
+    },
+    {
+      "title": "Automate overview",
+      "url": "https://www.palantir.com/docs/foundry/automate/overview/"
+    },
+    {
+      "title": "AIP Logic overview",
+      "url": "https://www.palantir.com/docs/foundry/logic/overview/"
+    },
+    {
+      "title": "AIP Logic core concepts",
+      "url": "https://www.palantir.com/docs/foundry/logic/core-concepts/"
+    },
+    {
+      "title": "Platform overview",
+      "url": "https://www.palantir.com/docs/foundry/platform-overview/overview/"
+    },
+    {
+      "title": "Ontology architecture (Object Storage v2)",
+      "url": "https://www.palantir.com/docs/foundry/object-backend/overview/"
+    },
+    {
+      "title": "Global Branching overview",
+      "url": "https://www.palantir.com/docs/foundry/global-branching/overview/"
+    }
+  ]
+}

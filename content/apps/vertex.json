@@ -5,10 +5,14 @@
   "category": "ontology",
   "status": "ga",
   "level": 2,
-  "audience": ["analyst", "business", "data-scientist"],
+  "audience": [
+    "analyst",
+    "business",
+    "data-scientist"
+  ],
   "tagline": {
-    "en": "A graph view of your digital twin that shows how things connect and what affects what, so you can monitor risks, simulate changes and optimize outcomes.",
-    "zh": "数字孪生的图视图：展示事物如何相连、什么影响什么，帮助你监控风险、模拟变化并优化结果。"
+    "en": "A live graph of how the things in your Ontology connect and influence each other: open it to see knock-on effects across a network and to ask 'what if' before you act.",
+    "zh": "一张实时图谱，展示 Ontology 中各种事物如何相互连接、相互影响：当你想看清整个网络中的连锁反应，并在行动前先问一句「如果……会怎样」时，就打开它。"
   },
   "analogy": {
     "en": "Vertex is like the map of a city's water network in the utility's control room. Every pipe, pump and reservoir is drawn with its connections, gauges show live pressure, alarms light up when something drifts, and engineers can ask 'what if we shut this valve?' before touching anything. The analogy stops working because Vertex works for any network in the Ontology, from supply chains and factories to finance flows, and the model behind each connection can be a real statistical or machine learning model.",
@@ -19,32 +23,87 @@
     "zh": "**Vertex** 让你在组织的数字孪生中可视化并量化 **因果关系**。你可以浏览组织已整理并发布的现有图，也可以构建新的 **system graph（系统图）**。\n\n它的目的是基于当前、预测或拟议的条件为决策提供依据，并提供一套用于 **监控、模拟和优化** 的工具。文档列出了四个目标：\n\n- **提升透明度**：跨越职能孤岛，浏览整个网络的实时视图。\n- **聚焦重点**：集中告警最重要的风险和机会，以及它们如何影响目标。\n- **模拟未来**：结合分析与运营，找出最有影响力的改变。\n- **学习与优化**：提升数据清晰度和模型准确度，朝全局最优努力。\n\n系统图以 Ontology 对象为节点、以它们的链接为边，因此始终反映实时数据。Vertex 的用户是需要从网络角度思考问题的分析师、计划人员和数据科学家，例如工厂向配送中心供货、机器向生产线供料，而不是一次只看一个对象。"
   },
   "how": {
-    "en": "1. **Start from an object**: pick an object, such as a plant, and expand along its links to pull in suppliers, lines and distribution centers. Saved search-arounds and templates make repeatable graphs.\n2. **Lay out the system graph**: arrange nodes, merge links and choose display options; overlay properties and **time series** on nodes so you can see live values over time.\n3. **Add monitoring**: configure **thresholds** and **events** so the graph highlights risks and opportunities, for example a line running below target.\n4. **Simulate with scenarios**: change an input (a machine goes down, demand rises 10%) and see the effect propagate through the graph using the models attached to it; models can be chained.\n5. **Compare and decide**: compare scenarios against the current state to find the most impactful change.\n6. **Save and share**: save the graph, share it, or embed it in a **Workshop** app so operators can use it inside their workflow.",
-    "zh": "1. **从一个对象开始**：选择一个对象，例如某家工厂，沿着它的链接展开，把供应商、产线和配送中心拉进来。保存的 search-around 和模板可以生成可重复使用的图。\n2. **布置系统图**：排列节点、合并链接、选择显示选项；在节点上叠加属性和 **时间序列**，以便查看随时间变化的实时数值。\n3. **添加监控**：配置 **阈值（threshold）** 和 **事件（event）**，让图突出显示风险和机会，例如某条产线低于目标产量。\n4. **用场景（scenario）进行模拟**：改变某个输入（一台机器停机、需求上升 10%），利用图上关联的模型观察影响如何在图中传播；模型可以串联使用。\n5. **比较与决策**：把各个场景与当前状态比较，找出最有影响力的改变。\n6. **保存与共享**：保存图、共享它，或把它嵌入 **Workshop** 应用，让一线人员在工作流中使用。"
+    "en": "Under the hood, a Vertex **system graph** is drawn from the Ontology: nodes are objects, edges are links, so the picture is always the live digital twin rather than a hand-drawn diagram.\n\nFour mechanisms turn the picture into a decision tool:\n- **Search Arounds.** Graphs grow by following links from objects of interest; multi-step Search Arounds and filters trace paths, and Functions can generate more advanced Search Arounds.\n- **Time.** Vertex understands two kinds of temporal data: **time series** (measured values over time, configured as time series properties) and **events** (object types with designated start and end properties; an empty end is treated as open-ended). A time selection controls which moment the graph shows, and thresholds highlight values that drift out of range.\n- **Scenarios.** A scenario is configured against the graph and evaluates **Actions** and modeled inputs, so you can compare potential operating conditions. New model integrations use function-backed Actions (for example Functions on models published as Actions). The legacy model selection, run and chaining workflows are in the sunset phase.\n- **Media layers.** Images such as schematics or floor plans can carry object annotations, so a room on a ship plan is a clickable object.\n\nA point-and-click diagramming mode for production diagrams is in beta and may not be enabled on every enrollment.",
+    "zh": "从内部机制看，Vertex 的**系统图（system graph）**是从 Ontology 绘制出来的：节点是对象，边是链接，所以画面始终是实时的数字孪生，而不是手绘示意图。\n\n有四种机制把这张图变成决策工具：\n- **Search Around。** 图从感兴趣的对象出发，沿链接不断扩展；多步 Search Around 和筛选可以追踪路径，Function 还能生成更高级的 Search Around。\n- **时间。** Vertex 理解两类时间数据：**时间序列**（随时间测量的数值，配置为时间序列属性）和**事件**（在对象类型上指定开始和结束属性；结束值为空时视为尚未结束）。时间选择决定图上显示哪个时刻，阈值（threshold）则会高亮超出范围的数值。\n- **情景（Scenario）。** 情景针对系统图配置，会评估 **Action** 和建模输入，让你比较不同的潜在运行条件。新的模型集成采用基于函数的 Action（例如把 Functions on models 发布为 Action）。旧版的模型选择、运行和串联工作流已处于 sunset（逐步退役）阶段。\n- **媒体图层（Media layer）。** 原理图、平面图等图片可以承载对象标注，于是船舶图纸上的一个舱室就是一个可点击的对象。\n\n用于绘制生产流程图的点选式图表（diagramming）模式目前处于 beta 阶段，并非每个环境都已启用。"
   },
   "features": [
-    { "en": "System graphs of objects and links that reflect live Ontology data.", "zh": "由对象和链接构成、反映实时 Ontology 数据的系统图。" },
-    { "en": "Explore curated, published graphs or build new ones from any object.", "zh": "浏览已整理发布的图，或从任意对象出发构建新图。" },
-    { "en": "Time series and property overlays on nodes, with a timeline.", "zh": "在节点上叠加时间序列和属性，并提供时间轴。" },
-    { "en": "Thresholds and events for central alerting on risks and opportunities.", "zh": "通过阈值和事件集中告警风险和机会。" },
-    { "en": "Scenarios to simulate proposed changes, including chained models.", "zh": "用场景模拟拟议的改变，支持模型串联。" },
-    { "en": "Templates and saved search-arounds for repeatable graphs.", "zh": "使用模板和保存的 search-around 生成可重复的图。" },
-    { "en": "Embed graphs in Workshop applications.", "zh": "可将图嵌入 Workshop 应用。" }
+    {
+      "en": "System graphs of objects and links that reflect live Ontology data.",
+      "zh": "由对象和链接构成、反映实时 Ontology 数据的系统图。"
+    },
+    {
+      "en": "Explore curated, published graphs or build new ones from any object.",
+      "zh": "浏览已整理发布的图，或从任意对象出发构建新图。"
+    },
+    {
+      "en": "Time series and property overlays on nodes, with a timeline.",
+      "zh": "在节点上叠加时间序列和属性，并提供时间轴。"
+    },
+    {
+      "en": "Thresholds and events for central alerting on risks and opportunities.",
+      "zh": "通过阈值和事件集中告警风险和机会。"
+    },
+    {
+      "en": "Scenarios that evaluate Actions and modeled inputs to compare what-if conditions.",
+      "zh": "情景（Scenario）评估 Action 和建模输入，用于比较不同的「如果」条件。"
+    },
+    {
+      "en": "Multi-step Search Arounds, including ones generated by Functions, to trace paths.",
+      "zh": "多步 Search Around（包括由 Function 生成的）用于追踪路径。"
+    },
+    {
+      "en": "Embed graphs in Workshop modules and Notepad documents.",
+      "zh": "可将图嵌入 Workshop 模块和 Notepad 文档。"
+    },
+    {
+      "en": "Media layers that place object annotations on schematics and floor plans.",
+      "zh": "媒体图层，可在原理图和平面图上放置对象标注。"
+    }
   ],
   "useWhen": {
     "en": "Use Vertex when the question is about a network and its knock-on effects: which customers are hit if this plant stops, where the bottleneck is in a supply chain, or which change would most improve a target.",
     "zh": "当问题涉及一个网络及其连锁效应时使用 Vertex：如果这家工厂停产，哪些客户会受影响；供应链的瓶颈在哪里；哪项改变最能改善某个目标。"
   },
   "notWhen": {
-    "en": "For simple searching and filtering of objects use object-explorer. For charts and time-series analysis without a network view use quiver. For maps and geography use map. For process flows of states over time (claims moving from filed to approved) use machinery. Building the underlying models belongs in model-studio or code workspaces.",
-    "zh": "若只是简单地搜索和筛选对象，请用 object-explorer。若需要图表和时间序列分析而不需要网络视图，请用 quiver。地图和地理分析请用 map。若是随时间变化的状态流程（例如理赔从提交到批准），请用 machinery。底层模型的构建应在 model-studio 或代码工作区中完成。"
+    "en": "For simple searching and filtering of objects use object-explorer. For charts and time-series analysis without a network view use quiver. For maps and geography use map. For cases moving through states over time (claims going from filed to approved) use machinery. The models and functions that scenarios evaluate are built elsewhere, in functions, model-studio or code-repositories.",
+    "zh": "如果只是搜索和筛选对象，用 object-explorer。不需要网络视图、只做图表和时间序列分析，用 quiver。地图和地理问题用 map。案件随时间在不同状态间流转（例如理赔从提交到批准），用 machinery。情景所评估的模型和函数在别处构建，例如 functions、model-studio 或 code-repositories。"
   },
   "related": [
-    { "id": "ontology", "why": { "en": "System graphs are built from Ontology objects and links.", "zh": "系统图由 Ontology 对象和链接构建而成。" } },
-    { "id": "quiver", "why": { "en": "Time-series and chart analysis when you do not need a graph.", "zh": "不需要图视图时，用于时间序列和图表分析。" } },
-    { "id": "machinery", "why": { "en": "Models processes as states over time rather than networks.", "zh": "以随时间变化的状态而非网络来建模流程。" } },
-    { "id": "workshop", "why": { "en": "Vertex graphs can be embedded in Workshop apps.", "zh": "Vertex 图可以嵌入 Workshop 应用。" } },
-    { "id": "model-studio", "why": { "en": "Where models used in simulations can be built.", "zh": "可以在这里构建仿真中使用的模型。" } }
+    {
+      "id": "ontology",
+      "why": {
+        "en": "System graphs are built from Ontology objects and links.",
+        "zh": "系统图由 Ontology 对象和链接构建而成。"
+      }
+    },
+    {
+      "id": "quiver",
+      "why": {
+        "en": "Time-series and chart analysis when you do not need a graph.",
+        "zh": "不需要图视图时，用于时间序列和图表分析。"
+      }
+    },
+    {
+      "id": "machinery",
+      "why": {
+        "en": "Models processes as states over time rather than networks.",
+        "zh": "以随时间变化的状态而非网络来建模流程。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Vertex graphs can be embedded in Workshop apps.",
+        "zh": "Vertex 图可以嵌入 Workshop 应用。"
+      }
+    },
+    {
+      "id": "model-studio",
+      "why": {
+        "en": "Where models used in simulations can be built.",
+        "zh": "可以在这里构建仿真中使用的模型。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,77 +116,547 @@
     }
   },
   "example": {
-    "title": { "en": "What if a bottling line goes down?", "zh": "如果一条灌装线停机会怎样？" },
+    "title": {
+      "en": "What if a bottling line goes down?",
+      "zh": "如果一条灌装线停了会怎样？"
+    },
     "story": {
-      "en": "**Summit Beverages** runs three bottling plants that feed eight distribution centers. Its supply planners built a Vertex system graph from the `Plant`, `Production Line` and `Distribution Center` objects, overlaying daily output time series on each line. Thresholds turn a line red when output drops below plan. One Monday, Line 4 in the north plant flagged red. A planner created a scenario setting Line 4's output to zero for five days; the attached models propagated the shortfall and showed two distribution centers running out of stock by Thursday. A second scenario shifted volume to the south plant and kept both stocked. The team embedded the graph in their Workshop planning app for daily use.",
-      "zh": "**Summit Beverages** 有三家灌装厂，为八个配送中心供货。供应计划人员用 `Plant（工厂）`、`Production Line（产线）` 和 `Distribution Center（配送中心）` 对象构建了一张 Vertex 系统图，并在每条产线上叠加了每日产量时间序列。当产量低于计划时，阈值会让产线变红。某个周一，北厂的 4 号线变红了。一位计划员创建了一个场景，把 4 号线未来五天的产量设为零；图上关联的模型把缺口传播出去，显示两个配送中心将在周四断货。第二个场景把产量转移到南厂，两个配送中心都保住了库存。团队随后把这张图嵌入他们的 Workshop 计划应用，供日常使用。"
+      "en": "**Summit Beverages** runs three bottling plants that feed eight distribution centers. Its planners built a Vertex system graph from the `Plant`, `Production Line` and `Distribution Center` objects, with daily output time series on each line and thresholds that turn a line red when output drops below plan. One Monday, Line 4 in the north plant flagged red. A planner opened a scenario and ran a function-backed Action that sets Line 4's output to zero for five days; the attached demand-and-supply function showed two distribution centers running out of stock by Thursday. A second scenario shifted volume to the south plant and kept both stocked. The team compared the two, chose the shift, and embedded the graph in their Workshop planning module for daily use.",
+      "zh": "**Summit Beverages** 有三家灌装厂，为八个配送中心供货。计划团队用 `Plant`、`Production Line` 和 `Distribution Center` 对象搭建了一张 Vertex 系统图，每条产线挂着每日产量的时间序列，并设置了阈值：产量低于计划时产线就变红。某个周一，北厂的 4 号线变红了。一位计划员打开一个情景，运行一个基于函数的 Action，把 4 号线未来五天的产量设为零；挂接的供需函数显示，有两个配送中心会在周四前断货。第二个情景把产量转移到南厂，两个中心都保持有货。团队比较两个情景后选择了转产方案，并把这张图嵌入他们的 Workshop 计划模块中日常使用。"
     }
   },
   "pitfalls": [
-    { "en": "Expecting simulations without models. Scenarios propagate effects through the models attached to the graph; without good models, results are only as good as guesses.", "zh": "以为没有模型也能做仿真。场景是通过图上关联的模型来传播影响的；没有好的模型，结果不过是猜测。" },
-    { "en": "Pulling every linked object into one graph. Huge graphs hide the signal; scope the graph to the system you are reasoning about.", "zh": "把所有关联对象都拉进同一张图。巨大的图会淹没关键信号；应把图的范围限定在你正在分析的系统上。" },
-    { "en": "Using Vertex for one-object lookups. For a single object's details, an Object View is faster and clearer.", "zh": "用 Vertex 查看单个对象。单个对象的详情用 Object View 更快、更清楚。" }
+    {
+      "en": "Expecting simulations without logic behind them. A scenario only evaluates the Actions and models you attach; without good functions or models, results are guesses with nice arrows.",
+      "zh": "以为没有背后的逻辑也能模拟。情景只会评估你挂接的 Action 和模型；没有可靠的函数或模型，结果只是画了漂亮箭头的猜测。"
+    },
+    {
+      "en": "Pulling every linked object into one graph. Huge graphs hide the signal; scope the graph to the system you are reasoning about.",
+      "zh": "把所有关联对象都拉进同一张图。巨大的图会淹没信号；把图的范围限定在你正在推理的那个系统上。"
+    },
+    {
+      "en": "Building new simulations on the legacy model chaining workflow. It is in sunset; use function-backed Actions in scenarios instead.",
+      "zh": "在旧版模型串联工作流上搭建新的模拟。它已进入 sunset 阶段；请改用情景中的基于函数的 Action。"
+    },
+    {
+      "en": "Using Vertex for one-object lookups. For a single object's details, an Object View is faster and clearer.",
+      "zh": "用 Vertex 查单个对象。要看一个对象的详情，Object View 更快也更清晰。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Monitor, simulate, decide", "zh": "监控、模拟、决策" },
-    "caption": { "en": "Vertex turns Ontology links into a system graph you can monitor and test changes on.", "zh": "Vertex 把 Ontology 链接变成一张可以监控、可以测试改变的系统图。" },
+    "title": {
+      "en": "Monitor, simulate, decide",
+      "zh": "监控、模拟、决策"
+    },
+    "caption": {
+      "en": "Vertex turns Ontology links into a system graph you can monitor and test changes on.",
+      "zh": "Vertex 把 Ontology 链接变成一张可以监控、可以测试改变的系统图。"
+    },
     "nodes": [
-      { "id": "onto", "label": { "en": "Objects and links", "zh": "对象与链接" }, "x": 120, "y": 300, "kind": "data", "app": "ontology" },
-      { "id": "graph", "label": { "en": "Vertex system graph", "zh": "Vertex 系统图" }, "x": 340, "y": 300, "kind": "app", "app": "vertex", "note": { "en": "Live values and time series.", "zh": "实时数值和时间序列。" } },
-      { "id": "alert", "label": { "en": "Thresholds and events", "zh": "阈值与事件" }, "x": 560, "y": 180, "kind": "decision", "note": { "en": "Highlight risks.", "zh": "突出显示风险。" } },
-      { "id": "scen", "label": { "en": "Scenario simulation", "zh": "场景模拟" }, "x": 560, "y": 420, "kind": "ai", "app": "model-studio", "note": { "en": "Models propagate effects.", "zh": "模型传播影响。" } },
-      { "id": "dec", "label": { "en": "Planner decision", "zh": "计划员决策" }, "x": 800, "y": 300, "kind": "user", "app": "workshop" }
+      {
+        "id": "onto",
+        "label": {
+          "en": "Objects and links",
+          "zh": "对象与链接"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data",
+        "app": "ontology"
+      },
+      {
+        "id": "graph",
+        "label": {
+          "en": "Vertex system graph",
+          "zh": "Vertex 系统图"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "app",
+        "app": "vertex",
+        "note": {
+          "en": "Live values and time series.",
+          "zh": "实时数值和时间序列。"
+        }
+      },
+      {
+        "id": "alert",
+        "label": {
+          "en": "Thresholds and events",
+          "zh": "阈值与事件"
+        },
+        "x": 560,
+        "y": 180,
+        "kind": "decision",
+        "note": {
+          "en": "Highlight risks.",
+          "zh": "突出显示风险。"
+        }
+      },
+      {
+        "id": "scen",
+        "label": {
+          "en": "Scenario simulation",
+          "zh": "场景模拟"
+        },
+        "x": 560,
+        "y": 420,
+        "kind": "ai",
+        "app": "model-studio",
+        "note": {
+          "en": "Models propagate effects.",
+          "zh": "模型传播影响。"
+        }
+      },
+      {
+        "id": "dec",
+        "label": {
+          "en": "Planner decision",
+          "zh": "计划员决策"
+        },
+        "x": 800,
+        "y": 300,
+        "kind": "user",
+        "app": "workshop"
+      }
     ],
     "edges": [
-      { "from": "onto", "to": "graph", "label": { "en": "nodes, edges", "zh": "节点、边" } },
-      { "from": "graph", "to": "alert", "label": { "en": "monitor", "zh": "监控" } },
-      { "from": "graph", "to": "scen", "label": { "en": "what if", "zh": "假设" } },
-      { "from": "alert", "to": "dec" },
-      { "from": "scen", "to": "dec", "label": { "en": "compare", "zh": "比较" } }
+      {
+        "from": "onto",
+        "to": "graph",
+        "label": {
+          "en": "nodes, edges",
+          "zh": "节点、边"
+        }
+      },
+      {
+        "from": "graph",
+        "to": "alert",
+        "label": {
+          "en": "monitor",
+          "zh": "监控"
+        }
+      },
+      {
+        "from": "graph",
+        "to": "scen",
+        "label": {
+          "en": "what if",
+          "zh": "假设"
+        }
+      },
+      {
+        "from": "alert",
+        "to": "dec"
+      },
+      {
+        "from": "scen",
+        "to": "dec",
+        "label": {
+          "en": "compare",
+          "zh": "比较"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["onto", "graph"], "text": { "en": "Objects and links become a live system graph.", "zh": "对象和链接构成一张实时系统图。" } },
-      { "nodes": ["alert"], "text": { "en": "Thresholds and events flag what needs attention.", "zh": "阈值和事件标出需要关注的地方。" } },
-      { "nodes": ["scen"], "text": { "en": "Scenarios test proposed changes before acting.", "zh": "在行动之前，用场景测试拟议的改变。" } },
-      { "nodes": ["dec"], "text": { "en": "Planners pick the most impactful change.", "zh": "计划员选出影响最大的改变。" } }
+      {
+        "nodes": [
+          "onto",
+          "graph"
+        ],
+        "text": {
+          "en": "Objects and links become a live system graph.",
+          "zh": "对象和链接构成一张实时系统图。"
+        }
+      },
+      {
+        "nodes": [
+          "alert"
+        ],
+        "text": {
+          "en": "Thresholds and events flag what needs attention.",
+          "zh": "阈值和事件标出需要关注的地方。"
+        }
+      },
+      {
+        "nodes": [
+          "scen"
+        ],
+        "text": {
+          "en": "Scenarios test proposed changes before acting.",
+          "zh": "在行动之前，用场景测试拟议的改变。"
+        }
+      },
+      {
+        "nodes": [
+          "dec"
+        ],
+        "text": {
+          "en": "Planners pick the most impactful change.",
+          "zh": "计划员选出影响最大的改变。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/vertex/vertex_overview-system_graph.jpg", "caption": { "en": "A Vertex system graph (notional data).", "zh": "一张 Vertex 系统图（示意数据）。" } },
-    { "src": "foundry/vertex/vertex_use_cases-production_diagram.jpg", "caption": { "en": "A production diagram in Vertex, modeling how stages of a manufacturing process connect and affect each other.", "zh": "Vertex 中的生产流程图，建模制造过程各环节如何相互连接和影响。" } },
-    { "src": "foundry/vertex/media-layers-end-result.png", "caption": { "en": "A ship schematic with colored room annotations, showing how Vertex overlays object data on media layers.", "zh": "带彩色舱室标注的船舶示意图，展示 Vertex 如何在媒体图层上叠加对象数据。" } }
+    {
+      "src": "foundry/vertex/vertex_overview-system_graph.jpg",
+      "caption": {
+        "en": "A Vertex system graph from warehouse to ingredients, recipes, products and customers, with demand and forecast series below (notional data).",
+        "zh": "一张 Vertex 系统图：从仓库到原料、配方、产品和客户，下方是需求与预测曲线（示意数据）。"
+      }
+    },
+    {
+      "src": "foundry/vertex/vertex_use_cases-production_diagram.jpg",
+      "caption": {
+        "en": "A production diagram drawn with Vertex diagramming (beta), connecting the stages of a manufacturing process (notional data).",
+        "zh": "用 Vertex 图表功能（beta）绘制的生产流程图，连接制造过程的各个阶段（示意数据）。"
+      }
+    },
+    {
+      "src": "foundry/vertex/media-layers-end-result.png",
+      "caption": {
+        "en": "A media layer: room objects annotated on a ship schematic, with the selected room's properties (notional data).",
+        "zh": "媒体图层：在船舶图纸上标注的舱室对象，以及选中舱室的属性（示意数据）。"
+      }
+    }
   ],
   "cards": [
-    { "id": "vertex-c1", "front": { "en": "What does Vertex help you quantify?", "zh": "Vertex 帮助你量化什么？" }, "back": { "en": "Cause and effect across the digital twin of your organization.", "zh": "组织数字孪生中的因果关系。" } },
-    { "id": "vertex-c2", "front": { "en": "Vertex's three verbs for decision-making?", "zh": "Vertex 支持决策的三个动词是什么？" }, "back": { "en": "Monitor, simulate and optimize.", "zh": "监控、模拟和优化。" } }
+    {
+      "id": "vertex-c1",
+      "front": {
+        "en": "What does Vertex help you quantify?",
+        "zh": "Vertex 帮助你量化什么？"
+      },
+      "back": {
+        "en": "Cause and effect across the digital twin of your organization.",
+        "zh": "组织数字孪生中的因果关系。"
+      }
+    },
+    {
+      "id": "vertex-c2",
+      "front": {
+        "en": "Vertex's three verbs for decision-making?",
+        "zh": "Vertex 支持决策的三个动词是什么？"
+      },
+      "back": {
+        "en": "Monitor, simulate and optimize.",
+        "zh": "监控、模拟和优化。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A utility wants to see which substations and customers would lose power if one transformer fails, and test rerouting options first. Which app fits best?", "zh": "某公用事业公司想知道一台变压器故障后哪些变电站和客户会断电，并先测试改道方案。哪个应用最合适？" },
+      "q": {
+        "en": "A utility wants to see which substations and customers would lose power if one transformer fails, and test rerouting options first. Which app fits best?",
+        "zh": "某公用事业公司想知道一台变压器故障后哪些变电站和客户会断电，并先测试改道方案。哪个应用最合适？"
+      },
       "options": [
-        { "en": "Object Explorer, filtering transformers by status", "zh": "Object Explorer，按状态筛选变压器" },
-        { "en": "Foundry Rules, writing an alert rule on transformers", "zh": "Foundry Rules，为变压器编写告警规则" },
-        { "en": "Machinery, mining the transformer maintenance process", "zh": "Machinery，挖掘变压器维护流程" },
-        { "en": "Vertex, using a system graph and scenarios", "zh": "Vertex，使用系统图和场景" }
+        {
+          "en": "Object Explorer, filtering transformers by status",
+          "zh": "Object Explorer，按状态筛选变压器"
+        },
+        {
+          "en": "Foundry Rules, writing an alert rule on transformers",
+          "zh": "Foundry Rules，为变压器编写告警规则"
+        },
+        {
+          "en": "Machinery, mining the transformer maintenance process",
+          "zh": "Machinery，挖掘变压器维护流程"
+        },
+        {
+          "en": "Vertex, using a system graph and scenarios",
+          "zh": "Vertex，使用系统图和场景"
+        }
       ],
       "answer": 3,
-      "why": { "en": "Knock-on effects through a network plus what-if testing is exactly Vertex's job. Object Explorer filters objects, Foundry Rules flags rows matching conditions, and Machinery models process states over time.", "zh": "在网络中追踪连锁影响并做假设测试，正是 Vertex 的用途。Object Explorer 用于筛选对象，Foundry Rules 标记满足条件的数据行，Machinery 建模随时间变化的流程状态。" }
+      "why": {
+        "en": "Knock-on effects through a network plus what-if testing is exactly Vertex's job. Object Explorer filters objects, Foundry Rules flags rows matching conditions, and Machinery models process states over time.",
+        "zh": "在网络中追踪连锁影响并做假设测试，正是 Vertex 的用途。Object Explorer 用于筛选对象，Foundry Rules 标记满足条件的数据行，Machinery 建模随时间变化的流程状态。"
+      }
     },
     {
-      "q": { "en": "What are the nodes and edges of a Vertex system graph?", "zh": "Vertex 系统图的节点和边分别是什么？" },
+      "q": {
+        "en": "What are the nodes and edges of a Vertex system graph?",
+        "zh": "Vertex 系统图的节点和边分别是什么？"
+      },
       "options": [
-        { "en": "Ontology objects and the links between them", "zh": "Ontology 对象以及它们之间的链接" },
-        { "en": "Datasets and the transforms between them", "zh": "数据集以及它们之间的转换" },
-        { "en": "Workshop widgets and their variables", "zh": "Workshop 组件及其变量" },
-        { "en": "Users and the groups they belong to", "zh": "用户以及他们所属的组" }
+        {
+          "en": "Ontology objects and the links between them",
+          "zh": "Ontology 对象以及它们之间的链接"
+        },
+        {
+          "en": "Datasets and the transforms between them",
+          "zh": "数据集以及它们之间的转换"
+        },
+        {
+          "en": "Workshop widgets and their variables",
+          "zh": "Workshop 组件及其变量"
+        },
+        {
+          "en": "Users and the groups they belong to",
+          "zh": "用户以及他们所属的组"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Vertex works on the digital twin, so graphs are built from objects and links. Datasets and transforms are what Data Lineage shows.", "zh": "Vertex 作用于数字孪生，因此图是由对象和链接构建的。数据集和转换是 Data Lineage 展示的内容。" }
+      "why": {
+        "en": "Vertex works on the digital twin, so graphs are built from objects and links. Datasets and transforms are what Data Lineage shows.",
+        "zh": "Vertex 作用于数字孪生，因此图是由对象和链接构建的。数据集和转换是 Data Lineage 展示的内容。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/vertex/overview/",
   "sources": [
-    { "title": "Vertex overview", "url": "https://www.palantir.com/docs/foundry/vertex/overview/" },
-    { "title": "Application reference", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" }
+    {
+      "title": "Vertex overview",
+      "url": "https://www.palantir.com/docs/foundry/vertex/overview/"
+    },
+    {
+      "title": "Application reference",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Vertex example use cases",
+      "url": "https://www.palantir.com/docs/foundry/vertex/example-use-cases/"
+    },
+    {
+      "title": "Vertex scenarios",
+      "url": "https://www.palantir.com/docs/foundry/vertex/scenarios-overview/"
+    },
+    {
+      "title": "Vertex events and time series",
+      "url": "https://www.palantir.com/docs/foundry/vertex/events-overview/"
+    }
+  ],
+  "layer": "analytics",
+  "hook": {
+    "en": "Vertex = the control-room network map with a 'what if' button",
+    "zh": "Vertex = 带「如果……」按钮的控制室网络图"
+  },
+  "remember": [
+    {
+      "en": "Nodes are objects and edges are links, so the graph is always the live digital twin.",
+      "zh": "节点是对象，边是链接，所以这张图始终是实时的数字孪生。"
+    },
+    {
+      "en": "Time series, events and thresholds show what is changing and where the risk is now.",
+      "zh": "时间序列、事件和阈值告诉你什么在变化、此刻风险在哪里。"
+    },
+    {
+      "en": "Scenarios evaluate Actions and modeled inputs to compare 'what if' options before acting.",
+      "zh": "情景会评估 Action 和建模输入，在行动前比较各种「如果」方案。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A plant manager sees one line's output drop, but the effect lives in other teams' spreadsheets: logistics has the distribution centers, sales has the customer orders, finance has the margins. Working out who is hurt takes a meeting and three emails, and comparing two fixes means someone building a one-off model that is out of date by Friday.",
+      "zh": "厂长看到某条产线产量下降，但影响散落在其他团队的电子表格里：物流管配送中心，销售管客户订单，财务管利润。要弄清谁会受影响得开一次会、发三封邮件；要比较两个补救方案，还得有人临时搭一个模型，到周五就过时了。"
+    },
+    "after": {
+      "en": "The same manager opens a Vertex graph that already links lines, products, warehouses and customers from the Ontology. The red line and its downstream nodes are visible at a glance, with demand and forecast series under each node. Two scenarios, 'do nothing' and 'shift volume', run side by side, and the team picks the better one in one sitting.",
+      "zh": "同一位厂长打开一张 Vertex 图，图中早已从 Ontology 连接好产线、产品、仓库和客户。变红的产线及其下游节点一眼可见，每个节点下面还有需求和预测曲线。「什么都不做」和「转移产量」两个情景并排运行，团队一次会议就选出更好的方案。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Make sure the network exists in the Ontology",
+        "zh": "确认网络已存在于 Ontology 中"
+      },
+      "body": {
+        "en": "Vertex draws what the Ontology already knows. Before opening it, check that the parts of your system are object types (warehouses, ingredients, recipes, products, customers) and that the relationships between them are link types. Measured values should be time series properties, and anything with a start and end, such as an outage or a maintenance job, should be configured as an event. Missing links mean missing edges, so fix them in Ontology Manager first.",
+        "zh": "Vertex 画的是 Ontology 已经知道的东西。打开它之前，先确认系统的各个组成部分都是对象类型（仓库、原料、配方、产品、客户），它们之间的关系都是链接类型。测量值应当是时间序列属性；凡是有开始和结束的事情，比如停机或一次维修，都应配置成事件。缺少链接就意味着缺少边，所以先在 Ontology Manager 中补齐。"
+      },
+      "tip": {
+        "en": "Start from one decision you want to support and model only the objects that decision touches.",
+        "zh": "从一个你想支持的决策出发，只为这个决策涉及的对象建模。"
+      }
+    },
+    {
+      "title": {
+        "en": "Grow the system graph from an object",
+        "zh": "从一个对象长出系统图"
+      },
+      "body": {
+        "en": "Start with an object of interest and expand along its links with Search Arounds. The graph shown here began at Warehouse 1 and grew to the malt, hops and corn it stores, the recipes that use them, the beers they make and the customers who buy them. Edge labels carry values such as quantities, and the left rail holds panels for info, histograms, search, selection and layers. Arrange and prune until the picture shows one system, not the whole Ontology.",
+        "zh": "从一个感兴趣的对象开始，用 Search Around 沿链接扩展。图中这张系统图从 Warehouse 1 出发，扩展到它存放的麦芽、啤酒花和玉米，使用这些原料的配方、酿出的啤酒，以及购买啤酒的客户。边上的标签带有数量等数值，左侧栏是信息、直方图、搜索、选择和图层等面板。不断整理和裁剪，直到画面只呈现一个系统，而不是整个 Ontology。"
+      },
+      "image": "foundry/vertex/vertex_overview-system_graph.jpg"
+    },
+    {
+      "title": {
+        "en": "Overlay time series, events and thresholds",
+        "zh": "叠加时间序列、事件和阈值"
+      },
+      "body": {
+        "en": "Now add the time dimension. Select a node and open its related time series: in the Series panel at the bottom of the graph above, Belgian Ale's actual demand is plotted against its demand forecast, with an option to open the series in Quiver. Add related events, such as outages or maintenance jobs, set the time selection to the moment you care about, and configure thresholds so nodes that drift out of range stand out without anyone hunting for them.",
+        "zh": "接下来加入时间维度。选中一个节点，打开它的相关时间序列：在上图底部的 Series 面板中，Belgian Ale 的实际需求和需求预测被画在一起，还可以一键在 Quiver 中打开。再加入停机、维修等相关事件，把时间选择设到你关心的时刻，并配置阈值，让偏离范围的节点自动突出显示，不用人去逐个查找。"
+      },
+      "tip": {
+        "en": "Thresholds are your alerting layer: agree on them with the people who own the targets.",
+        "zh": "阈值就是你的告警层：要和对目标负责的人一起商定。"
+      }
+    },
+    {
+      "title": {
+        "en": "Ask 'what if' with scenarios",
+        "zh": "用情景提出「如果……」"
+      },
+      "body": {
+        "en": "Create a scenario on the graph and add the Actions you want to evaluate, for example a function-backed Action that sets a line's output to zero or raises demand by ten percent. The scenario evaluates those Actions and the modeled inputs and shows the effect across the connected nodes. Build a second scenario with a different response and compare the two against the current state. Use function-backed Actions for new work; the older model chaining workflow is in sunset.",
+        "zh": "在系统图上创建一个情景，加入你想评估的 Action，例如一个把某产线产量设为零、或把需求提高百分之十的基于函数的 Action。情景会评估这些 Action 和建模输入，并展示对相连节点的影响。再用另一种应对方式建第二个情景，把两者与当前状态进行比较。新工作请使用基于函数的 Action；旧版模型串联工作流已进入 sunset 阶段。"
+      }
+    },
+    {
+      "title": {
+        "en": "Diagram a process (beta)",
+        "zh": "绘制流程图（beta）"
+      },
+      "body": {
+        "en": "Where enabled by an administrator, diagramming lets you lay out a production diagram by pointing and clicking, as in the example shown here: stages of material processing connected by predefined relationships between modeled objects, styled by properties, metrics or measures. It suits material flow, equipment tuning, production and supply chain views that people want to read like an engineering drawing. The feature is in beta, so check it is available before you promise it.",
+        "zh": "如果管理员已启用，你可以用点选的方式绘制生产流程图（diagram），如图中示例：物料加工的各个阶段通过建模对象之间预定义的关系相连，并按属性、指标或度量设置样式。它适合物料流转、设备调优、生产和供应链等希望像工程图一样阅读的视图。该功能处于 beta 阶段，承诺之前先确认可用。"
+      },
+      "image": "foundry/vertex/vertex_use_cases-production_diagram.jpg"
+    },
+    {
+      "title": {
+        "en": "Put objects on images with media layers",
+        "zh": "用媒体图层把对象放到图片上"
+      },
+      "body": {
+        "en": "Some systems are best understood on a picture. Media layers connect images, such as schematics or floor plans, with objects. In the ship schematic shown here, each colored area is a room object: select it to read its properties, run a Search Around to its equipment, and style annotations by fill and outline color. Configured Actions can create annotations and save changes when you move or resize them.",
+        "zh": "有些系统放在一张图片上最容易理解。媒体图层把原理图、平面图等图片与对象连接起来。如图所示的船舶图纸中，每个彩色区域都是一个舱室对象：选中它即可查看属性，用 Search Around 找到其中的设备，并通过填充色和轮廓色为标注设置样式。配置好的 Action 可以创建标注，并在你移动或缩放标注时保存修改。"
+      },
+      "image": "foundry/vertex/media-layers-end-result.png"
+    },
+    {
+      "title": {
+        "en": "Save, share and embed",
+        "zh": "保存、共享和嵌入"
+      },
+      "body": {
+        "en": "Save the graph and share it with colleagues so investigators and planners review the same picture. For daily operations, embed the Vertex graph where people already work: Workshop modules and Notepad documents can both embed Vertex graphs. A planner then sees the network next to the queue and the buttons that act on it, instead of switching tools.",
+        "zh": "保存这张图并共享给同事，让调查人员和计划人员看到同一幅画面。对于日常运营，把 Vertex 图嵌入到人们已经在用的地方：Workshop 模块和 Notepad 文档都可以嵌入 Vertex 图。这样计划员在同一界面里就能看到网络、待办队列和可执行的按钮，无需切换工具。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "vertex",
+        "workshop"
+      ],
+      "label": {
+        "en": "Digital twin to daily decision",
+        "zh": "从数字孪生到日常决策"
+      },
+      "why": {
+        "en": "Ontology Manager defines the objects and links, Vertex draws them as a live network, Workshop embeds the graph next to the actions planners take.",
+        "zh": "Ontology Manager 定义对象和链接，Vertex 把它们画成实时网络，Workshop 把这张图嵌在计划员要执行的操作旁边。"
+      }
+    },
+    {
+      "apps": [
+        "model-studio",
+        "functions",
+        "action-types",
+        "vertex"
+      ],
+      "label": {
+        "en": "Models behind the 'what if'",
+        "zh": "「如果……」背后的模型"
+      },
+      "why": {
+        "en": "A model is wrapped in a Function, published as a function-backed Action, and evaluated by a Vertex scenario.",
+        "zh": "模型被包装成 Function，发布为基于函数的 Action，再由 Vertex 情景来评估。"
+      }
+    },
+    {
+      "apps": [
+        "vertex",
+        "quiver"
+      ],
+      "label": {
+        "en": "Spot it in the graph, dig in the chart",
+        "zh": "在图上发现，在图表里深挖"
+      },
+      "why": {
+        "en": "A node's time series opens in Quiver for detailed analysis once the graph has shown where to look.",
+        "zh": "图谱指出该看哪里之后，节点的时间序列可以在 Quiver 中打开做详细分析。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "The question is about a network and its knock-on effects",
+        "zh": "问题关于一个网络及其连锁影响"
+      },
+      "then": "vertex",
+      "why": {
+        "en": "Vertex shows the connected system, live values and scenario outcomes in one picture.",
+        "zh": "Vertex 在一幅画面里展示相连的系统、实时数值和情景结果。"
+      }
+    },
+    {
+      "if": {
+        "en": "Cases flowing through states, such as claims or orders",
+        "zh": "案件在各状态之间流转，例如理赔或订单"
+      },
+      "then": "machinery",
+      "why": {
+        "en": "Machinery models states and transitions over time and finds bottlenecks in a process.",
+        "zh": "Machinery 对状态和随时间的流转建模，找出流程中的瓶颈。"
+      }
+    },
+    {
+      "if": {
+        "en": "Location, distance or movement matters",
+        "zh": "位置、距离或移动轨迹很重要"
+      },
+      "then": "map",
+      "why": {
+        "en": "Map is geospatial: search by shape, replay tracks, layer imagery.",
+        "zh": "Map 是地理空间工具：按形状搜索、回放轨迹、叠加影像。"
+      }
+    },
+    {
+      "if": {
+        "en": "Deep time series analysis of a few known objects",
+        "zh": "对少量已知对象做深入的时间序列分析"
+      },
+      "then": "quiver",
+      "why": {
+        "en": "Quiver has richer charting and calculations; no network view needed.",
+        "zh": "Quiver 的图表和计算能力更强，而且不需要网络视图。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every node and edge type in the graph is backed by a maintained object type and link type, not a one-off dataset.",
+      "zh": "图中每一种节点和边都由持续维护的对象类型和链接类型支撑，而不是一次性的数据集。"
+    },
+    {
+      "en": "Time series properties and event properties are configured and refreshed on a known schedule.",
+      "zh": "时间序列属性和事件属性已配置好，并按已知的计划刷新。"
+    },
+    {
+      "en": "Thresholds are agreed with the owners of each target and reviewed when targets change.",
+      "zh": "阈值已与各项目标的负责人商定，并在目标变化时复核。"
+    },
+    {
+      "en": "Scenarios use function-backed Actions whose functions are tested and versioned; no new work on the sunset model chaining workflow.",
+      "zh": "情景使用基于函数的 Action，其函数经过测试并有版本管理；不在已 sunset 的模型串联工作流上做新开发。"
+    },
+    {
+      "en": "Graphs are scoped to one system and saved in a project whose viewers are allowed to see every object type shown.",
+      "zh": "每张图只覆盖一个系统，并保存在项目中，确保其查看者有权看到图中出现的每种对象类型。"
+    },
+    {
+      "en": "The graph used daily is embedded in the team's Workshop module rather than passed around as a link.",
+      "zh": "日常使用的图已嵌入团队的 Workshop 模块，而不是以链接形式四处传递。"
+    }
   ]
 }

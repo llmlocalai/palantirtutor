@@ -6,7 +6,8 @@ import type { App, AppMeta, Category, CompareData, Lesson, LessonMeta, Term, Use
 const dir = (...p: string[]) => path.join(process.cwd(), 'content', ...p);
 const cache = new Map<string, unknown>();
 function readJson<T>(file: string, fallback: T): T {
-  if (cache.has(file)) return cache.get(file) as T;
+  // Cache only in production builds; in dev, re-read so content edits show without a restart.
+  if (process.env.NODE_ENV === 'production' && cache.has(file)) return cache.get(file) as T;
   let v = fallback;
   try { v = JSON.parse(fs.readFileSync(file, 'utf8')) as T; } catch { /* missing or invalid file: fall back */ }
   cache.set(file, v);
@@ -29,7 +30,7 @@ export function appMetas(): AppMeta[] {
   return appIndex().apps.map(([id, name, category]) => {
     const a = app(id);
     if (!a) return { id, name, zh: name, category, status: 'ga', level: 2, audience: [], tagline: { en: '', zh: '' }, analogy: { en: '', zh: '' }, related: [], written: false };
-    return { id, name: a.name || name, zh: a.zh || name, category, status: a.status, level: a.level, audience: a.audience ?? [], tagline: a.tagline, analogy: a.analogy, related: (a.related ?? []).map((r) => r.id), written: true };
+    return { id, name: a.name || name, zh: a.zh || name, category, status: a.status, level: a.level, audience: a.audience ?? [], tagline: a.tagline, analogy: a.analogy, related: (a.related ?? []).map((r) => r.id), written: true, hook: a.hook, layer: a.layer };
   });
 }
 export const apps = (): App[] => appIndex().apps.map(([id]) => app(id)).filter((a): a is App => !!a);
@@ -37,16 +38,19 @@ export function appNames(): Record<string, string> {
   return Object.fromEntries(appIndex().apps.map(([id, name]) => [id, app(id)?.name || name]));
 }
 
-// ---- Palantir 101 lessons ----------------------------------------------------
-export function lesson(id: string): Lesson | null {
-  const f = dir('lessons', `${id}.json`);
+// ---- Lessons: Palantir 101 (content/lessons) and the Builder's Playbook (content/playbook) ----
+export type Track = 'lessons' | 'playbook';
+export function lesson(id: string, track: Track = 'lessons'): Lesson | null {
+  const f = dir(track, `${id}.json`);
   return fs.existsSync(f) ? readJson<Lesson | null>(f, null) : null;
 }
-export function lessons(): Lesson[] {
-  return listJson(dir('lessons')).map((f) => lesson(f.replace(/\.json$/, ''))).filter((l): l is Lesson => !!l).sort((a, b) => a.order - b.order);
+export function lessons(track: Track = 'lessons'): Lesson[] {
+  const d = dir(track);
+  if (!fs.existsSync(d)) return [];
+  return listJson(d).map((f) => lesson(f.replace(/\.json$/, ''), track)).filter((l): l is Lesson => !!l).sort((a, b) => a.order - b.order);
 }
-export function lessonMetas(): LessonMeta[] {
-  return lessons().map((l) => ({ id: l.id, order: l.order, title: l.title, summary: l.summary, minutes: l.minutes, sections: l.sections.length, cards: l.flashcards.length, podcast: l.podcast.length, apps: l.apps }));
+export function lessonMetas(track: Track = 'lessons'): LessonMeta[] {
+  return lessons(track).map((l) => ({ id: l.id, order: l.order, title: l.title, summary: l.summary, minutes: l.minutes, sections: l.sections.length, cards: l.flashcards.length, podcast: l.podcast.length, apps: l.apps }));
 }
 
 // ---- Comparisons, use cases, glossary ---------------------------------------

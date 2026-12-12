@@ -5,10 +5,13 @@
   "category": "aip",
   "status": "ga",
   "level": 1,
-  "audience": ["business", "analyst"],
+  "audience": [
+    "business",
+    "analyst"
+  ],
   "tagline": {
-    "en": "A zero-setup chat workspace for everyday LLM tasks: drop in PDFs or pick an AIP Chatbot, ask questions, and get answers with citations back to the source.",
-    "zh": "一个零配置的聊天工作区，用于日常 LLM 任务：拖入 PDF 或选择一个 AIP Chatbot，提出问题，就能得到带有原文引用的回答。"
+    "en": "The zero-setup chat workspace of AIP: drop in PDFs or pick a colleague's AIP Chatbot, ask in plain language, and get answers that cite the exact page.",
+    "zh": "AIP 中零配置的对话工作区：拖入 PDF 或选择同事构建的 AIP Chatbot，用自然语言提问，得到能引用到具体页码的答案。"
   },
   "analogy": {
     "en": "AIP Threads is like a reading room with an expert librarian. You bring a stack of documents to the table, or call over a specialist librarian your organization has trained (an AIP Chatbot), and ask: 'What does the warranty say about water damage?' The librarian answers and points to the exact page. It is a place for questions and quick analysis, not an assembly line: if you find yourself asking the same thing every day, build a proper workflow instead.",
@@ -19,16 +22,34 @@
     "zh": "AIP Threads 是一个**通用生产力工具**，让人们借助 LLM 完成各种任务和**临时分析**。只要环境中启用了 AIP 和 **AIP 自定义工作流**（AIP custom workflows），它就**无需额外配置或技术专长**。\n\n开始一个对话有三种方式：**拖放文档**（例如 PDF）、**选择你有权访问的已上传文档**，或**选择一个 AIP Chatbot**（以前叫 AIP Agent），它由你或你所在组织在 AIP Chatbot Studio 中构建。回答可以包含指向原始文档的**引用**，方便你核对来源。\n\nPalantir 列举的文档任务包括：依据设备手册回答技术问题，总结供应商合同、任务简报和情报报告，解读政策和监管文本，整理资助申请要求，检索公共记录，以及在人力资源政策 PDF 中查找信息（例如育儿假规定）。它也能处理**跨语言**分析。\n\nThreads 面向希望立刻得到答案的业务用户和分析师。它使用第三方 LLM，符合 Palantir 的安全标准；用户在上传内容时应遵守所在组织的相关政策。"
   },
   "how": {
-    "en": "Working in AIP Threads is deliberately simple:\n\n1. **Open AIP Threads** (an administrator must have enabled AIP and AIP custom workflows).\n2. **Choose your context:** drag PDFs into the interface, select documents already uploaded that you can access, or pick an AIP Chatbot.\n3. **Ask in plain language**, for example 'Summarize the termination clauses in these three supplier contracts and compare notice periods'.\n4. **Check citations** in the answer that point back to the original document passages.\n5. **Iterate** with follow-up questions; switch languages if needed, since cross-language analysis is supported.\n6. **Know when to graduate.** Palantir positions Threads as the ad-hoc tier. When a question becomes a repeated, complex workflow, move it into a reusable chatbot in AIP Chatbot Studio, an AIP Logic function, or an agent, so it can be tested with AIP Evals, embedded in Workshop and automated.\n\nUnder the hood, Threads is the easiest front door to the same AIP building blocks: chatbots built by your colleagues appear here without any extra work.",
-    "zh": "在 AIP Threads 中工作被刻意设计得很简单：\n\n1. **打开 AIP Threads**（需要管理员已启用 AIP 和 AIP 自定义工作流）。\n2. **选择上下文**：把 PDF 拖进界面，选择你有权访问的已上传文档，或选择一个 AIP Chatbot。\n3. **用日常语言提问**，例如“总结这三份供应商合同中的终止条款，并比较通知期”。\n4. **核对引用**：回答中的引用会指回原始文档的相关段落。\n5. **迭代追问**：继续提出后续问题；如有需要可切换语言，因为它支持跨语言分析。\n6. **知道何时“升级”**：Palantir 把 Threads 定位为临时分析这一层。当一个问题变成重复、复杂的工作流时，就应把它迁移到 AIP Chatbot Studio 中的可复用聊天助手、AIP Logic 函数或智能体中，这样才能用 AIP Evals 测试、嵌入 Workshop 并实现自动化。\n\n从本质上看，Threads 是通往同一套 AIP 构建模块最简单的入口：同事构建的聊天助手无需额外工作就能在这里使用。"
+    "en": "**A thread is a model plus a small, explicit context.** By default that context is only the documents you added; the LLM sees nothing else. You can change the model (from those enabled on your enrollment), edit the system prompt and set the temperature from 0 (focused, the default) to 1 (more random).\n\n**Two ways to read a document.** **Full document text** sends the whole extracted text: best for short documents or when the model must see everything, but it can hit the context window. **Relevant document chunks** (beta) sends only the passages most semantically similar to your question; by default chunks are 4,096 characters with a 512-character overlap, embedded with an ada-002 text embedding model where available. Use it for long manuals and large document sets.\n\n**Citations are a contract.** The model is instructed to cite the original document with each answer, pointing to the page number, and clicking a citation scrolls the preview to that page. Users are expected to verify.\n\n**Documents are platform resources.** Threads supports native (non-scanned) PDFs. Uploads go into a media set in a location you choose, so they inherit platform permissions. The document set of a thread is fixed: to change it, start a new thread or use \"Start new thread with current configuration\".\n\n**Chatbot mode reuses other people's work.** Any published AIP Chatbot you can access appears in a dropdown, can be pinned as a default, and a good thread configuration can be upgraded into a chatbot. Threads requires AIP and AIP custom workflows to be enabled and uses third-party LLMs consistent with Palantir's security standards.",
+    "zh": "**一个 thread 就是「模型 + 一份小而明确的上下文」。** 默认情况下，上下文只有你添加的文档，大模型看不到其他任何东西。你可以更换模型（从你的环境中已启用的模型里选择）、修改系统提示词，并把 temperature 设在 0（聚焦，默认值）到 1（更随机）之间。\n\n**阅读文档有两种方式。** **Full document text（全文模式）**发送提取出的全部文本：适合短文档或必须让模型看到全部内容的情况，但可能撞上上下文窗口上限。**Relevant document chunks（相关片段模式，beta）**只发送与问题语义最相近的段落；默认每个片段 4,096 个字符、重叠 512 个字符，在可用时使用 ada-002 文本嵌入模型。长篇手册和大量文档适合用它。\n\n**引用是一种约定。** 模型被要求在每个答案中引用原始文档并指向页码，点击引用即可把预览滚动到那一页。用户应当自行核实。\n\n**文档是平台资源。** Threads 支持原生（非扫描）PDF。上传的文件会进入你选择位置的一个 media set，因此继承平台权限。一个 thread 的文档集合是固定的：要更换文档，就新建 thread，或使用「Start new thread with current configuration」。\n\n**聊天助手模式复用他人的成果。** 你有权访问的已发布 AIP Chatbot 都会出现在下拉菜单中，可以设为默认；一个好用的 thread 配置也可以升级为聊天助手。Threads 需要启用 AIP 和 AIP custom workflows，并按照 Palantir 的安全标准使用第三方大模型。"
   },
   "features": [
-    { "en": "No configuration needed once AIP and AIP custom workflows are enabled", "zh": "启用 AIP 和 AIP 自定义工作流后无需任何配置" },
-    { "en": "Drag and drop PDFs or reuse documents you already have access to", "zh": "可拖放 PDF，或复用你已有权访问的文档" },
-    { "en": "Chat with AIP Chatbots built in AIP Chatbot Studio", "zh": "可与在 AIP Chatbot Studio 中构建的 AIP Chatbot 对话" },
-    { "en": "Citations back to the original document passages", "zh": "提供指回原始文档段落的引用" },
-    { "en": "Cross-language questions, summaries and comparisons across documents", "zh": "支持跨语言提问，以及跨文档的总结和比较" },
-    { "en": "Uses third-party LLMs consistent with Palantir security standards", "zh": "使用符合 Palantir 安全标准的第三方 LLM" }
+    {
+      "en": "No configuration needed once AIP and AIP custom workflows are enabled",
+      "zh": "启用 AIP 和 AIP 自定义工作流后无需任何配置"
+    },
+    {
+      "en": "Drag and drop PDFs or reuse documents you already have access to",
+      "zh": "可拖放 PDF，或复用你已有权访问的文档"
+    },
+    {
+      "en": "Chat with AIP Chatbots built in AIP Chatbot Studio",
+      "zh": "可与在 AIP Chatbot Studio 中构建的 AIP Chatbot 对话"
+    },
+    {
+      "en": "Citations back to the original document passages",
+      "zh": "提供指回原始文档段落的引用"
+    },
+    {
+      "en": "Cross-language questions, summaries and comparisons across documents",
+      "zh": "支持跨语言提问，以及跨文档的总结和比较"
+    },
+    {
+      "en": "Uses third-party LLMs consistent with Palantir security standards",
+      "zh": "使用符合 Palantir 安全标准的第三方 LLM"
+    }
   ],
   "useWhen": {
     "en": "Use AIP Threads for quick, iterative questions over documents: reading a manual, comparing contracts, summarizing a report, or checking a policy, and for using a chatbot your organization already built, without asking anyone to set anything up.",
@@ -39,11 +60,41 @@
     "zh": "对于重复或复杂的工作流，请在 AIP Chatbot Studio（agent-studio）中构建可复用的助手，或在 AIP Logic（aip-logic）中构建逐项处理的函数。对于结构化 Ontology 数据的问题，例如计数、筛选和图表，AIP Analyst（aip-analyst）正是为此设计的。若要从大量文档中提取结构化字段写入数据集，请看 Document Intelligence（document-intelligence）或 Pipeline Builder 的 LLM 功能（pipeline-builder）。若需要平台使用方面的帮助，请用 AIP Assist（aip-assist）。"
   },
   "related": [
-    { "id": "agent-studio", "why": { "en": "Chatbots built there can be used in Threads without extra setup.", "zh": "在那里构建的聊天助手无需额外配置即可在 Threads 中使用。" } },
-    { "id": "aip-analyst", "why": { "en": "The ad-hoc tool for structured Ontology data rather than documents.", "zh": "针对结构化 Ontology 数据（而非文档）的临时分析工具。" } },
-    { "id": "aip-logic", "why": { "en": "Where a repeated document task becomes a testable function.", "zh": "重复的文档任务在这里变成可测试的函数。" } },
-    { "id": "document-intelligence", "why": { "en": "For extracting structured data from documents at scale.", "zh": "用于大规模地从文档中提取结构化数据。" } },
-    { "id": "aip-assist", "why": { "en": "Help with the platform itself, rather than with your documents.", "zh": "针对平台本身的帮助，而不是针对你的文档。" } }
+    {
+      "id": "agent-studio",
+      "why": {
+        "en": "Chatbots built there can be used in Threads without extra setup.",
+        "zh": "在那里构建的聊天助手无需额外配置即可在 Threads 中使用。"
+      }
+    },
+    {
+      "id": "aip-analyst",
+      "why": {
+        "en": "The ad-hoc tool for structured Ontology data rather than documents.",
+        "zh": "针对结构化 Ontology 数据（而非文档）的临时分析工具。"
+      }
+    },
+    {
+      "id": "aip-logic",
+      "why": {
+        "en": "Where a repeated document task becomes a testable function.",
+        "zh": "重复的文档任务在这里变成可测试的函数。"
+      }
+    },
+    {
+      "id": "document-intelligence",
+      "why": {
+        "en": "For extracting structured data from documents at scale.",
+        "zh": "用于大规模地从文档中提取结构化数据。"
+      }
+    },
+    {
+      "id": "aip-assist",
+      "why": {
+        "en": "Help with the platform itself, rather than with your documents.",
+        "zh": "针对平台本身的帮助，而不是针对你的文档。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,7 +107,10 @@
     }
   },
   "example": {
-    "title": { "en": "Contract review at Pinecrest County Procurement", "zh": "Pinecrest 县采购办公室的合同审阅" },
+    "title": {
+      "en": "Contract review at Pinecrest County Procurement",
+      "zh": "Pinecrest 县采购办公室的合同审阅"
+    },
     "story": {
       "en": "Pinecrest County's procurement office must renew 14 IT service contracts before the fiscal year ends. Elena, a procurement officer with no technical background, drags the contracts into AIP Threads and asks which ones auto-renew and what notice each requires. The answer lists the contracts with citations to the exact clauses, so she can verify each one in seconds.\n\nOne contract is in French; she asks for a summary in English and gets it. She then selects the 'County Purchasing Policy' chatbot her team built in AIP Chatbot Studio and asks whether a sole-source renewal above a threshold needs board approval. Because the same review now happens every quarter, the team plans to turn it into an AIP Logic workflow.",
       "zh": "Pinecrest 县的采购办公室必须在财年结束前续签 14 份 IT 服务合同。没有技术背景的采购专员 Elena 把这些合同拖进 AIP Threads，询问哪些合同会自动续约、各自需要多长的通知期。回答列出了相关合同，并引用了具体条款，她几秒钟就能逐一核实。\n\n其中一份合同是法语的；她请求用英语总结，很快就得到了。随后她选择了团队在 AIP Chatbot Studio 中构建的“县采购政策”聊天助手，询问超过某个金额的单一来源续约是否需要董事会批准。由于这种审阅如今每个季度都要做一次，团队计划把它做成一个 AIP Logic 工作流。"
@@ -67,71 +121,514 @@
     "zh": "Threads 是 AIP 中门槛最低的入口：它是从临时使用，到特定任务聊天助手、智能体应用，再到自动化这一阶梯的第一级。"
   },
   "pitfalls": [
-    { "en": "Running a daily operational process by hand in Threads. Repeated work belongs in a chatbot, Logic function or agent that can be tested and automated.", "zh": "在 Threads 中手工运行日常运营流程。重复性工作应放进可测试、可自动化的聊天助手、Logic 函数或智能体中。" },
-    { "en": "Not checking citations. LLM summaries can be wrong; use the citations to verify important answers against the source text.", "zh": "不核对引用。LLM 总结可能出错；对重要回答，要借助引用对照原文核实。" },
-    { "en": "Uploading documents your policies do not allow. Threads respects platform security, but users must still follow organizational rules on what they upload.", "zh": "上传政策不允许的文档。Threads 遵循平台安全机制，但用户仍须遵守组织关于上传内容的规定。" },
-    { "en": "Expecting Threads to be available everywhere. It requires AIP and AIP custom workflows to be enabled.", "zh": "以为 Threads 在哪里都能用。它需要启用 AIP 和 AIP 自定义工作流。" }
+    {
+      "en": "Running a daily operational process by hand in Threads. Repeated work belongs in a chatbot, Logic function or agent that can be tested and automated.",
+      "zh": "在 Threads 中手工运行日常运营流程。重复性工作应放进可测试、可自动化的聊天助手、Logic 函数或智能体中。"
+    },
+    {
+      "en": "Not checking citations. LLM summaries can be wrong; use the citations to verify important answers against the source text.",
+      "zh": "不核对引用。LLM 总结可能出错；对重要回答，要借助引用对照原文核实。"
+    },
+    {
+      "en": "Uploading documents your policies do not allow. Threads respects platform security, but users must still follow organizational rules on what they upload.",
+      "zh": "上传政策不允许的文档。Threads 遵循平台安全机制，但用户仍须遵守组织关于上传内容的规定。"
+    },
+    {
+      "en": "Expecting Threads to be available everywhere. It requires AIP and AIP custom workflows to be enabled.",
+      "zh": "以为 Threads 在哪里都能用。它需要启用 AIP 和 AIP 自定义工作流。"
+    }
   ],
   "diagram": {
-    "title": { "en": "From a quick question to a workflow", "zh": "从快速提问到工作流" },
-    "caption": { "en": "Threads is the ad-hoc tier; repeated tasks graduate to chatbots and Logic.", "zh": "Threads 是临时分析层；重复的任务会“升级”为聊天助手和 Logic。" },
+    "title": {
+      "en": "From a quick question to a workflow",
+      "zh": "从快速提问到工作流"
+    },
+    "caption": {
+      "en": "Threads is the ad-hoc tier; repeated tasks graduate to chatbots and Logic.",
+      "zh": "Threads 是临时分析层；重复的任务会“升级”为聊天助手和 Logic。"
+    },
     "nodes": [
-      { "id": "docs", "label": { "en": "PDFs and uploaded documents", "zh": "PDF 与已上传文档" }, "x": 150, "y": 160, "kind": "data" },
-      { "id": "bot", "label": { "en": "Organization's AIP Chatbot", "zh": "组织的 AIP Chatbot" }, "x": 150, "y": 440, "kind": "ai", "app": "agent-studio" },
-      { "id": "threads", "label": { "en": "AIP Threads", "zh": "AIP Threads" }, "x": 430, "y": 300, "kind": "ai", "app": "aip-threads" },
-      { "id": "user", "label": { "en": "Business user", "zh": "业务用户" }, "x": 700, "y": 160, "kind": "user" },
-      { "id": "logic", "label": { "en": "Repeated task: AIP Logic", "zh": "重复任务：AIP Logic" }, "x": 700, "y": 440, "kind": "app", "app": "aip-logic" }
+      {
+        "id": "docs",
+        "label": {
+          "en": "PDFs and uploaded documents",
+          "zh": "PDF 与已上传文档"
+        },
+        "x": 150,
+        "y": 160,
+        "kind": "data"
+      },
+      {
+        "id": "bot",
+        "label": {
+          "en": "Organization's AIP Chatbot",
+          "zh": "组织的 AIP Chatbot"
+        },
+        "x": 150,
+        "y": 440,
+        "kind": "ai",
+        "app": "agent-studio"
+      },
+      {
+        "id": "threads",
+        "label": {
+          "en": "AIP Threads",
+          "zh": "AIP Threads"
+        },
+        "x": 430,
+        "y": 300,
+        "kind": "ai",
+        "app": "aip-threads"
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Business user",
+          "zh": "业务用户"
+        },
+        "x": 700,
+        "y": 160,
+        "kind": "user"
+      },
+      {
+        "id": "logic",
+        "label": {
+          "en": "Repeated task: AIP Logic",
+          "zh": "重复任务：AIP Logic"
+        },
+        "x": 700,
+        "y": 440,
+        "kind": "app",
+        "app": "aip-logic"
+      }
     ],
     "edges": [
-      { "from": "docs", "to": "threads", "label": { "en": "context", "zh": "上下文" } },
-      { "from": "bot", "to": "threads", "label": { "en": "select", "zh": "选择" } },
-      { "from": "threads", "to": "user", "label": { "en": "answer + citations", "zh": "回答 + 引用" } },
-      { "from": "threads", "to": "logic", "label": { "en": "graduate", "zh": "升级" }, "dashed": true }
+      {
+        "from": "docs",
+        "to": "threads",
+        "label": {
+          "en": "context",
+          "zh": "上下文"
+        }
+      },
+      {
+        "from": "bot",
+        "to": "threads",
+        "label": {
+          "en": "select",
+          "zh": "选择"
+        }
+      },
+      {
+        "from": "threads",
+        "to": "user",
+        "label": {
+          "en": "answer + citations",
+          "zh": "回答 + 引用"
+        }
+      },
+      {
+        "from": "threads",
+        "to": "logic",
+        "label": {
+          "en": "graduate",
+          "zh": "升级"
+        },
+        "dashed": true
+      }
     ],
     "steps": [
-      { "nodes": ["docs", "bot"], "text": { "en": "Bring documents or choose a chatbot your organization built.", "zh": "带上文档，或选择组织构建的聊天助手。" } },
-      { "nodes": ["threads"], "text": { "en": "Ask in plain language; no configuration is needed.", "zh": "用日常语言提问；无需任何配置。" } },
-      { "nodes": ["user"], "text": { "en": "Get answers with citations and verify them against the source.", "zh": "得到带引用的回答，并对照原文核实。" } },
-      { "nodes": ["logic"], "text": { "en": "When the task repeats, move it into a testable, automatable workflow.", "zh": "当任务不断重复时，把它迁移到可测试、可自动化的工作流中。" } }
+      {
+        "nodes": [
+          "docs",
+          "bot"
+        ],
+        "text": {
+          "en": "Bring documents or choose a chatbot your organization built.",
+          "zh": "带上文档，或选择组织构建的聊天助手。"
+        }
+      },
+      {
+        "nodes": [
+          "threads"
+        ],
+        "text": {
+          "en": "Ask in plain language; no configuration is needed.",
+          "zh": "用日常语言提问；无需任何配置。"
+        }
+      },
+      {
+        "nodes": [
+          "user"
+        ],
+        "text": {
+          "en": "Get answers with citations and verify them against the source.",
+          "zh": "得到带引用的回答，并对照原文核实。"
+        }
+      },
+      {
+        "nodes": [
+          "logic"
+        ],
+        "text": {
+          "en": "When the task repeats, move it into a testable, automatable workflow.",
+          "zh": "当任务不断重复时，把它迁移到可测试、可自动化的工作流中。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/threads/threads-in-use.png", "caption": { "en": "AIP Threads answering a technical question with a citation.", "zh": "AIP Threads 回答技术问题并给出引用。" } },
-    { "src": "foundry/threads/threads-ui.png", "caption": { "en": "The AIP Threads interface, with thread navigation on the left and the conversation with the model on the right.", "zh": "AIP Threads 界面：左侧为对话列表，右侧为与模型的对话内容。" } },
-    { "src": "foundry/threads/citation.png", "caption": { "en": "A question about uploaded documents answered with citations, so you can verify every claim against the source.", "zh": "针对上传文档的问题附带引用回答，便于逐条对照原文核实。" } },
-    { "src": "foundry/threads/upload-dialog.png", "caption": { "en": "The upload dialog for adding PDFs to a thread, choosing the save location, media set and Ontology.", "zh": "向对话上传 PDF 的对话框，可选择保存位置、媒体集和本体。" } }
+    {
+      "src": "foundry/threads/threads-ui.png",
+      "caption": {
+        "en": "The AIP Threads interface: thread navigation on the left (1) and the conversation with its context and configuration on the right (2).",
+        "zh": "AIP Threads 界面：左侧是 thread 导航（1），右侧是带有上下文和配置的对话区（2）。"
+      }
+    },
+    {
+      "src": "foundry/threads/upload-dialog.png",
+      "caption": {
+        "en": "The upload dialog: choose a save location, media set name and Ontology, then drop in the PDFs.",
+        "zh": "上传对话框：选择保存位置、media set 名称和 Ontology，然后拖入 PDF。"
+      }
+    },
+    {
+      "src": "foundry/threads/document-modes.png",
+      "caption": {
+        "en": "The two document modes: full document text, or only the most relevant chunks (beta).",
+        "zh": "两种文档模式：全文模式，或只取最相关片段的模式（beta）。"
+      }
+    },
+    {
+      "src": "foundry/threads/citation.png",
+      "caption": {
+        "en": "An answer about uploaded documents with citations pointing back to the source pages.",
+        "zh": "关于已上传文档的回答，带有指回原始页面的引用。"
+      }
+    },
+    {
+      "src": "foundry/threads/upgrade-to-chatbot.png",
+      "caption": {
+        "en": "The model configuration menu with the option to upgrade the current thread setup into an AIP Chatbot.",
+        "zh": "模型配置菜单，其中有把当前 thread 配置升级为 AIP Chatbot 的选项。"
+      }
+    }
   ],
   "cards": [
-    { "id": "aip-threads-c1", "front": { "en": "What must be enabled for AIP Threads?", "zh": "使用 AIP Threads 需要启用什么？" }, "back": { "en": "AIP and AIP custom workflows on the enrollment; no other setup is needed.", "zh": "环境中的 AIP 和 AIP 自定义工作流；无需其他配置。" } },
-    { "id": "aip-threads-c2", "front": { "en": "Three ways to give AIP Threads context?", "zh": "为 AIP Threads 提供上下文的三种方式？" }, "back": { "en": "Drag and drop documents, pick previously uploaded documents, or select an AIP Chatbot.", "zh": "拖放文档、选择已上传的文档，或选择一个 AIP Chatbot。" } }
+    {
+      "id": "aip-threads-c1",
+      "front": {
+        "en": "What must be enabled for AIP Threads?",
+        "zh": "使用 AIP Threads 需要启用什么？"
+      },
+      "back": {
+        "en": "AIP and AIP custom workflows on the enrollment; no other setup is needed.",
+        "zh": "环境中的 AIP 和 AIP 自定义工作流；无需其他配置。"
+      }
+    },
+    {
+      "id": "aip-threads-c2",
+      "front": {
+        "en": "Three ways to give AIP Threads context?",
+        "zh": "为 AIP Threads 提供上下文的三种方式？"
+      },
+      "back": {
+        "en": "Drag and drop documents, pick previously uploaded documents, or select an AIP Chatbot.",
+        "zh": "拖放文档、选择已上传的文档，或选择一个 AIP Chatbot。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "Every morning an analyst pastes the overnight incident PDFs into AIP Threads and asks for the same priority summary. What should the team do?", "zh": "一位分析师每天早上都把夜间的事故 PDF 贴进 AIP Threads，并要求生成同样的优先级摘要。团队应该怎么做？" },
+      "q": {
+        "en": "Every morning an analyst pastes the overnight incident PDFs into AIP Threads and asks for the same priority summary. What should the team do?",
+        "zh": "一位分析师每天早上都把夜间的事故 PDF 贴进 AIP Threads，并要求生成同样的优先级摘要。团队应该怎么做？"
+      },
       "options": [
-        { "en": "Move the task into an AIP Logic function or chatbot that can be evaluated and automated", "zh": "把任务迁移到可评估、可自动化的 AIP Logic 函数或聊天助手中" },
-        { "en": "Keep using Threads but upload larger batches", "zh": "继续用 Threads，但一次上传更多文件" },
-        { "en": "Register the PDFs as an AIP Assist content source", "zh": "把这些 PDF 注册为 AIP Assist 的内容源" },
-        { "en": "Use Agent Manager to schedule the thread", "zh": "用 Agent Manager 调度这个对话" }
+        {
+          "en": "Move the task into an AIP Logic function or chatbot that can be evaluated and automated",
+          "zh": "把任务迁移到可评估、可自动化的 AIP Logic 函数或聊天助手中"
+        },
+        {
+          "en": "Keep using Threads but upload larger batches",
+          "zh": "继续用 Threads，但一次上传更多文件"
+        },
+        {
+          "en": "Register the PDFs as an AIP Assist content source",
+          "zh": "把这些 PDF 注册为 AIP Assist 的内容源"
+        },
+        {
+          "en": "Use Agent Manager to schedule the thread",
+          "zh": "用 Agent Manager 调度这个对话"
+        }
       ],
       "answer": 0,
-      "why": { "en": "Palantir recommends other AIP functionality for repetitive and complex workflows. A Logic function or chatbot can be tested with AIP Evals and run by Automate.", "zh": "对于重复和复杂的工作流，Palantir 推荐使用其他 AIP 功能。Logic 函数或聊天助手可以用 AIP Evals 测试，并由 Automate 运行。" }
+      "why": {
+        "en": "Palantir recommends other AIP functionality for repetitive and complex workflows. A Logic function or chatbot can be tested with AIP Evals and run by Automate.",
+        "zh": "对于重复和复杂的工作流，Palantir 推荐使用其他 AIP 功能。Logic 函数或聊天助手可以用 AIP Evals 测试，并由 Automate 运行。"
+      }
     },
     {
-      "q": { "en": "Which question is the best fit for AIP Threads?", "zh": "下列哪个问题最适合用 AIP Threads？" },
+      "q": {
+        "en": "Which question is the best fit for AIP Threads?",
+        "zh": "下列哪个问题最适合用 AIP Threads？"
+      },
       "options": [
-        { "en": "How many open orders per region did we have last week, as a chart?", "zh": "上周各区域有多少未完成订单？请用图表展示。" },
-        { "en": "How do I add a filter widget in Workshop?", "zh": "如何在 Workshop 中添加筛选组件？" },
-        { "en": "What does this equipment manual say about the maximum operating temperature?", "zh": "这本设备手册对最高工作温度是怎么规定的？" },
-        { "en": "Build a new object type for suppliers", "zh": "为供应商创建一个新的对象类型" }
+        {
+          "en": "How many open orders per region did we have last week, as a chart?",
+          "zh": "上周各区域有多少未完成订单？请用图表展示。"
+        },
+        {
+          "en": "How do I add a filter widget in Workshop?",
+          "zh": "如何在 Workshop 中添加筛选组件？"
+        },
+        {
+          "en": "What does this equipment manual say about the maximum operating temperature?",
+          "zh": "这本设备手册对最高工作温度是怎么规定的？"
+        },
+        {
+          "en": "Build a new object type for suppliers",
+          "zh": "为供应商创建一个新的对象类型"
+        }
       ],
       "answer": 2,
-      "why": { "en": "Threads excels at quick questions over documents with citations. Structured Ontology charts suit AIP Analyst, platform how-to suits AIP Assist, and building Ontology types suits AI FDE or Ontology Manager.", "zh": "Threads 擅长针对文档的快速提问并给出引用。结构化 Ontology 图表适合 AIP Analyst，平台操作问题适合 AIP Assist，创建 Ontology 类型适合 AI FDE 或 Ontology Manager。" }
+      "why": {
+        "en": "Threads excels at quick questions over documents with citations. Structured Ontology charts suit AIP Analyst, platform how-to suits AIP Assist, and building Ontology types suits AI FDE or Ontology Manager.",
+        "zh": "Threads 擅长针对文档的快速提问并给出引用。结构化 Ontology 图表适合 AIP Analyst，平台操作问题适合 AIP Assist，创建 Ontology 类型适合 AI FDE 或 Ontology Manager。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/threads/overview/",
   "sources": [
-    { "title": "AIP Threads overview", "url": "https://www.palantir.com/docs/foundry/threads/overview/" },
-    { "title": "AIP features", "url": "https://www.palantir.com/docs/foundry/aip/aip-features/" }
+    {
+      "title": "AIP Threads overview",
+      "url": "https://www.palantir.com/docs/foundry/threads/overview/"
+    },
+    {
+      "title": "AIP features",
+      "url": "https://www.palantir.com/docs/foundry/aip/aip-features/"
+    },
+    {
+      "title": "AIP Threads getting started",
+      "url": "https://www.palantir.com/docs/foundry/threads/getting-started/"
+    }
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "AIP Threads = a reading room with a librarian",
+    "zh": "AIP Threads = 有图书管理员的阅览室"
+  },
+  "remember": [
+    {
+      "en": "Zero setup: drop in native PDFs or pick a published chatbot, and ask in plain language.",
+      "zh": "零配置：拖入原生 PDF 或选择一个已发布的聊天助手，直接用自然语言提问。"
+    },
+    {
+      "en": "Always open the citation; it jumps to the page the answer came from.",
+      "zh": "一定要点开引用，它会跳到答案出处的那一页。"
+    },
+    {
+      "en": "Asking the same thing every week? Upgrade the thread to an AIP Chatbot or build a workflow.",
+      "zh": "每周都在问同样的问题？把 thread 升级为 AIP Chatbot，或者构建一个工作流。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A procurement officer must check 14 supplier contracts for auto-renewal terms before year end. She either reads 400 pages herself or pastes clauses into a public chatbot, which her security team has banned. One contract is in French. Answers from the public tool come with no page references, so she has to find every clause again anyway.",
+      "zh": "一位采购专员必须在年底前检查 14 份供应商合同的自动续约条款。她要么自己读完 400 页，要么把条款粘贴到公共聊天机器人里，而安全团队早已禁止这样做。其中一份合同是法语的。公共工具给出的答案没有页码，她还是得把每一条重新找一遍。"
+    },
+    "after": {
+      "en": "She opens AIP Threads, uploads the contracts into a project media set, and asks which ones auto-renew and what notice each needs. The answer lists every contract with citations that open the exact page. She asks for an English summary of the French one, then switches to her team's purchasing-policy chatbot for the approval rule. Nobody had to build anything.",
+      "zh": "她打开 AIP Threads，把合同上传到项目的 media set，然后询问哪些合同会自动续约、各自需要提前多久通知。答案列出了每份合同，引用一点就能打开对应页面。她请它用英文总结那份法语合同，再切换到团队的采购政策聊天助手查询审批规则。整个过程没有人需要构建任何东西。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Open Threads and start a thread",
+        "zh": "打开 Threads 并新建一个 thread"
+      },
+      "body": {
+        "en": "Open AIP Threads from the workspace navigation bar or with Ctrl+J / Cmd+J. The interface shown here has two parts: thread navigation on the left (1), where you create, reopen or delete threads, and the thread itself on the right (2), with its documents, configuration and conversation. Start a new thread for each distinct question set, because the documents in a thread's context stay fixed.",
+        "zh": "从工作区导航栏或用 Ctrl+J / Cmd+J 打开 AIP Threads。图中的界面分两部分：左侧是 thread 导航（1），可以新建、重新打开或删除 thread；右侧是 thread 本身（2），包括文档、配置和对话。每组不同的问题都应新建一个 thread，因为 thread 上下文中的文档是固定的。"
+      },
+      "image": "foundry/threads/threads-ui.png"
+    },
+    {
+      "title": {
+        "en": "Upload the PDFs into a proper location",
+        "zh": "把 PDF 上传到合适的位置"
+      },
+      "body": {
+        "en": "Select **Upload** in the Documents card. In the dialog shown here, choose the save location, the media set name and the Ontology, then drag and drop the files. Threads supports native, non-scanned PDFs. Because documents land in a media set inside a project, they follow that project's permissions; pick a project your intended readers can access, and do not upload anything your organization's policy forbids.",
+        "zh": "在 Documents 卡片中点击 **Upload**。在图中的对话框里选择保存位置、media set 名称和 Ontology，然后把文件拖进来。Threads 支持原生、非扫描的 PDF。由于文档会进入项目中的 media set，它们遵循该项目的权限；请选择目标读者能访问的项目，也不要上传组织政策禁止上传的内容。"
+      },
+      "image": "foundry/threads/upload-dialog.png"
+    },
+    {
+      "title": {
+        "en": "Select documents and pick a document mode",
+        "zh": "选择文档并选定文档模式"
+      },
+      "body": {
+        "en": "Use **Select documents** to add uploaded or recently used documents to the thread's context. Then choose a mode, as shown here: **Full document text** for a short contract or memo the model must read end to end, or **Relevant document chunks** (beta) for long manuals and many files, where only the passages most relevant to your question are sent. Full text on large documents may exceed the context window.",
+        "zh": "用 **Select documents** 把已上传或最近使用的文档加入 thread 的上下文。然后如图所示选择模式：短合同或备忘录需要模型从头读到尾时，用 **Full document text**；长篇手册或大量文件时，用 **Relevant document chunks**（beta），只发送与问题最相关的段落。对大文档使用全文模式可能超出上下文窗口。"
+      },
+      "image": "foundry/threads/document-modes.png"
+    },
+    {
+      "title": {
+        "en": "Ask focused questions and verify the citations",
+        "zh": "提出聚焦的问题并核实引用"
+      },
+      "body": {
+        "en": "Ask one clear question at a time: \"Which of these contracts auto-renew, and what notice period does each require?\" As shown here, the answer comes with citations; select one and the document preview scrolls to the cited page. Verify anything you will act on. Ask follow-ups, request a comparison table, or ask for a summary in another language; cross-language analysis is supported.",
+        "zh": "一次只问一个清晰的问题：「这些合同中哪些会自动续约？每份需要提前多久通知？」如图所示，答案附带引用；点击引用，文档预览就会滚动到被引用的页面。凡是你要据此行动的内容都要核实。你可以继续追问、要求生成对比表，或要求用另一种语言总结；Threads 支持跨语言分析。"
+      },
+      "image": "foundry/threads/citation.png",
+      "tip": {
+        "en": "A precise question with the expected format (\"as a table with contract, clause, notice days\") beats a vague one every time.",
+        "zh": "给出期望格式的精确问题（「用表格列出合同、条款、通知天数」）永远胜过含糊的问题。"
+      }
+    },
+    {
+      "title": {
+        "en": "Adjust the model or switch to a chatbot",
+        "zh": "调整模型或切换到聊天助手"
+      },
+      "body": {
+        "en": "From the model dropdown you can change the LLM, edit the system prompt and set the temperature (0 is the focused default). To use expertise someone already packaged, pick an **AIP Chatbot** from the Thread configuration dropdown instead of documents, for example your team's purchasing-policy chatbot. Set the chatbots you use most as defaults so new threads start with them.",
+        "zh": "在模型下拉菜单中，你可以更换大模型、修改系统提示词并设置 temperature（默认值 0 表示聚焦）。如果想用别人已经封装好的专业能力，就在 Thread configuration 下拉菜单中选择一个 **AIP Chatbot** 代替文档，例如团队的采购政策聊天助手。把最常用的聊天助手设为默认，新 thread 就会自动带上它们。"
+      }
+    },
+    {
+      "title": {
+        "en": "Export the record or graduate the setup",
+        "zh": "导出记录，或让这套配置「毕业」"
+      },
+      "body": {
+        "en": "Use **Export** to download the conversation as JSON or PDF when you need a record. If you find yourself rebuilding the same documents, prompt and model every week, select **Upgrade to an AIP Chatbot** from the model configuration menu shown here. It opens AIP Chatbot Studio to finish the configuration; once published, the chatbot is available in Threads and can be embedded in Workshop.",
+        "zh": "需要留存记录时，用 **Export** 把对话下载为 JSON 或 PDF。如果你发现自己每周都在重新搭建同样的文档、提示词和模型，就在图中的模型配置菜单里选择 **Upgrade to an AIP Chatbot**。它会打开 AIP Chatbot Studio 让你完成配置；发布之后，这个聊天助手就能在 Threads 中使用，也能嵌入 Workshop。"
+      },
+      "image": "foundry/threads/upgrade-to-chatbot.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "aip-threads",
+        "agent-studio",
+        "workshop"
+      ],
+      "label": {
+        "en": "From a good thread to a product",
+        "zh": "从一个好用的 thread 到一个产品"
+      },
+      "why": {
+        "en": "A thread configuration that proves useful is upgraded to a chatbot, which is then embedded in the Workshop app where the work happens.",
+        "zh": "被证明有用的 thread 配置升级为聊天助手，再嵌入到实际工作所在的 Workshop 应用中。"
+      }
+    },
+    {
+      "apps": [
+        "agent-studio",
+        "aip-threads"
+      ],
+      "label": {
+        "en": "Use colleagues' chatbots",
+        "zh": "使用同事的聊天助手"
+      },
+      "why": {
+        "en": "Chatbots published in Chatbot Studio appear in the Threads dropdown with no extra work, so specialists build once and everyone asks.",
+        "zh": "在 Chatbot Studio 中发布的聊天助手无需额外操作就会出现在 Threads 的下拉菜单中：专家构建一次，所有人都能提问。"
+      }
+    },
+    {
+      "apps": [
+        "aip-threads",
+        "aip-logic",
+        "automate"
+      ],
+      "label": {
+        "en": "Graduate repeated work",
+        "zh": "让重复性工作「毕业」"
+      },
+      "why": {
+        "en": "A question asked of every new document becomes a Logic function, and Automate runs it whenever a document arrives.",
+        "zh": "对每份新文档都要问的问题被做成 Logic 函数，每当文档到达时由 Automate 运行它。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A quick, one-off question over a handful of PDFs, with no setup",
+        "zh": "针对几份 PDF 的一次性快速问题，不想做任何配置"
+      },
+      "then": "aip-threads",
+      "why": {
+        "en": "Upload, ask, check the citation; nothing to build or publish.",
+        "zh": "上传、提问、核对引用；无需构建或发布任何东西。"
+      }
+    },
+    {
+      "if": {
+        "en": "The same documents and instructions used by many people, inside an app",
+        "zh": "许多人在应用内使用同一批文档和指令"
+      },
+      "then": "agent-studio",
+      "why": {
+        "en": "A published chatbot is versioned, shareable, testable and embeddable in Workshop.",
+        "zh": "已发布的聊天助手有版本、可分享、可测试，并可嵌入 Workshop。"
+      }
+    },
+    {
+      "if": {
+        "en": "Questions about structured Ontology data: counts, filters, trends, charts",
+        "zh": "关于结构化 Ontology 数据的问题：计数、筛选、趋势、图表"
+      },
+      "then": "aip-analyst",
+      "why": {
+        "en": "AIP Analyst searches object types and aggregates data; Threads reads documents.",
+        "zh": "AIP Analyst 搜索对象类型并聚合数据；Threads 读的是文档。"
+      }
+    },
+    {
+      "if": {
+        "en": "Extracting the same fields from thousands of documents into a dataset",
+        "zh": "从数千份文档中提取相同字段并写入数据集"
+      },
+      "then": "document-intelligence",
+      "why": {
+        "en": "Bulk, repeatable extraction belongs in a document pipeline, not in a chat.",
+        "zh": "批量、可重复的提取应放在文档处理管道中，而不是在对话里。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "AIP and AIP custom workflows are enabled, and users know the organization's rules on what may be uploaded.",
+      "zh": "已启用 AIP 和 AIP custom workflows，用户了解组织关于可上传内容的规定。"
+    },
+    {
+      "en": "Uploads go to a named project media set whose permissions and markings match the documents' sensitivity.",
+      "zh": "上传文件进入一个命名明确的项目 media set，其权限和 marking 与文档的敏感程度匹配。"
+    },
+    {
+      "en": "Users verify citations before acting on an answer, especially for legal, safety or financial decisions.",
+      "zh": "用户在依据答案行动前核实引用，尤其是涉及法律、安全或财务的决策。"
+    },
+    {
+      "en": "Long documents use relevant-chunks mode so threads stay within the context window.",
+      "zh": "长文档使用相关片段模式，让 thread 保持在上下文窗口之内。"
+    },
+    {
+      "en": "Recurring thread setups are upgraded to published chatbots and pinned as defaults for the team.",
+      "zh": "反复使用的 thread 配置被升级为已发布的聊天助手，并为团队设为默认。"
+    },
+    {
+      "en": "Conversations that support a decision are exported as PDF or JSON and stored with the case.",
+      "zh": "支撑决策的对话以 PDF 或 JSON 导出，并与案例一起保存。"
+    }
   ]
 }

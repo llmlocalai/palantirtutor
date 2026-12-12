@@ -5,10 +5,14 @@
   "category": "devtools",
   "status": "ga",
   "level": 2,
-  "audience": ["developer", "app-builder", "admin"],
+  "audience": [
+    "developer",
+    "app-builder",
+    "admin"
+  ],
   "tagline": {
-    "en": "Turn a Developer Console application into an MCP server so external AI agents (Claude, Copilot Studio, Gemini Enterprise, or your own) can read objects, run query functions and execute approved actions on production ontology data.",
-    "zh": "把 Developer Console 应用变成 MCP 服务器，让外部 AI 智能体（Claude、Copilot Studio、Gemini Enterprise 或你自己的智能体）读取对象、运行查询函数，并对生产本体数据执行经过批准的 Action。"
+    "en": "Switch a Developer Console application into an MCP server so external AI agents (Claude, Copilot Studio, Gemini Enterprise or your own) can query objects, call functions and run approved actions on live ontology data, within each user's permissions.",
+    "zh": "把一个 Developer Console 应用切换成 MCP 服务器，让外部 AI 智能体（Claude、Copilot Studio、Gemini Enterprise 或你自己的）在每个用户的权限范围内查询对象、调用函数，并对实时 Ontology 数据执行已批准的 Action。"
   },
   "analogy": {
     "en": "Ontology MCP is like a bank teller window for robots. Outside agents walk up, show their ID (OAuth), and can see a menu of allowed services: look up an account (read objects), ask a calculated question (query functions), or fill in an approved form (actions). They never get into the vault and they cannot invent new forms. The analogy stops working because the teller does not judge whether the robot's request is wise; anything the permissions and restrictions allow will be executed.",
@@ -19,17 +23,38 @@
     "zh": "**Ontology MCP（OMCP）**是一个 Model Context Protocol 服务器，让**外部智能体读写** Ontology 中的数据。在 Developer Console 应用上启用它之后，应用就成为 MCP 服务器，AI 智能体以 MCP 客户端的身份连接。智能体会把应用的**对象类型、Action 类型和查询函数**当作 MCP 工具来发现和使用。\n\n智能体能做什么受到双重约束：**已认证用户的权限**，以及应用的**限制**（范围）。写入只能通过你开放的预定义 **Action** 进行，因此保留了校验和审计记录。认证采用 **OAuth 2.0**：基于用户的访问使用授权码模式（authorization code grant），服务对服务的工作流使用客户端凭据模式（client credentials grant）。\n\nOMCP 可与 Claude.ai、Microsoft Copilot Studio、Gemini Enterprise 等桌面智能体集成，也可与 Anthropic SDK、Google ADK、Microsoft Agent Framework、OpenAI SDK 等无界面（headless）框架集成。**MCP Hub** 列出整个环境中配置的所有 Ontology MCP 服务器。\n\nOMCP 面向本体**使用者**。构建本体结构的开发者应使用 Palantir MCP。"
   },
   "how": {
-    "en": "Key concepts: **MCP server** (your application), **MCP client** (the agent), **tools** (object types, action types, query functions), **application restrictions**, and **OAuth grants**.\n\n1. **Check policy first**: enabling OMCP with LLMs hosted outside Palantir AIP makes environment data available to an external MCP client. Confirm this complies with your organization's data governance rules.\n2. **Create or open an application** in Developer Console and add only the object types, action types and query functions agents should use.\n3. **Restrict it**: set application restrictions and permissions so sensitive resources stay out of reach.\n4. **Enable MCP** on the application's MCP page. Its resources are now exposed as MCP tools.\n5. **Choose authentication**: authorization code grant when the agent acts as a signed-in user, client credentials grant for headless service workflows.\n6. **Connect an agent**: register the server in Claude.ai, Copilot Studio, Gemini Enterprise, or a framework such as the Anthropic SDK or Google ADK.\n7. **Operate**: the agent lists tools, reads objects, runs query functions and executes actions; you track the server in MCP Hub and monitor the application in Developer Console.",
-    "zh": "核心概念：**MCP 服务器**（你的应用）、**MCP 客户端**（智能体）、**工具**（对象类型、Action 类型、查询函数）、**应用限制**以及 **OAuth 授权模式**。\n\n1. **先确认政策**：在使用 Palantir AIP 之外托管的 LLM 时启用 OMCP，意味着环境中的数据会提供给外部 MCP 客户端。请确认这符合组织的数据治理规定。\n2. 在 Developer Console 中**创建或打开应用**，只添加智能体应当使用的对象类型、Action 类型和查询函数。\n3. **加以限制**：设置应用限制和权限，让敏感资源无法被访问。\n4. 在应用的 MCP 页面**启用 MCP**。此后它的资源会作为 MCP 工具开放。\n5. **选择认证方式**：智能体代表已登录用户操作时用授权码模式，无界面的服务工作流用客户端凭据模式。\n6. **连接智能体**：在 Claude.ai、Copilot Studio、Gemini Enterprise 中注册该服务器，或在 Anthropic SDK、Google ADK 等框架中配置。\n7. **运营**：智能体列出工具、读取对象、运行查询函数并执行 Action；你可以在 MCP Hub 中跟踪服务器，并在 Developer Console 中监控应用。"
+    "en": "Ontology MCP is not a separate product to install: it is a **mode of a Developer Console application**. Turn it on and the application becomes an MCP server; agents connect to it as MCP clients.\n\n- **Tools come from the application's resources.** Every object type in the application is reachable through a **SQL tool**, so agents read data by querying the exposed object types. Each **action type** becomes its own tool for writing, and individual **query functions** can be exposed as tools for bespoke read or compute logic. Because AIP Logic or chatbot logic can be saved as a function, other agents can be exposed as tools too.\n- **Two gates on every request.** A call runs with the signed-in user's (or service user's) Foundry permissions *and* the application's restrictions. A **Restricted** app reaches only the resources and operations you configured; an **Unrestricted** app creates a *user-scoped* server where users reach whatever their permissions allow. **Marking restrictions** can additionally keep, for example, PII-marked data away from MCP clients even when the user could see it in Foundry.\n- **Identity through OAuth 2.0.** The server reuses the application's OAuth client. The **authorization code** grant makes the agent act on behalf of each consenting user; the **client credentials** grant serves non-interactive, service-to-service workflows. Copilot Studio needs both on one confidential client.\n- **Writes are actions, so they are audited.** Agents cannot invent edits; every write executes a predefined action with its validation and history, which also makes OMCP a trustworthy memory layer for headless agents.\n\nAll servers on an enrollment are listed in **MCP Hub**. If the model behind an agent is hosted outside Palantir AIP, enabling OMCP makes environment data available to it, so the docs ask you to confirm this complies with your organization's policies.",
+    "zh": "Ontology MCP 并不是一个需要单独安装的产品，而是 **Developer Console 应用的一种模式**。打开它，应用就变成 MCP 服务器，智能体作为 MCP 客户端连接进来。\n\n- **工具来自应用的资源。** 应用中的每个对象类型都可以通过一个 **SQL 工具**访问，智能体通过查询这些对象类型来读取数据。每个 **Action 类型**都会成为一个独立的写入工具，单个**查询函数**也可以作为工具暴露出来，提供定制的读取或计算逻辑。由于 AIP Logic 或聊天机器人的逻辑可以保存为函数，其他智能体也能作为工具暴露。\n- **每个请求都要过两道关。** 调用既受登录用户（或服务用户）的 Foundry 权限约束，*也*受应用限制的约束。**Restricted** 应用只能访问你配置好的资源和操作；**Unrestricted** 应用会创建一个*用户范围（user-scoped）*的服务器，用户可以访问自己权限允许的任何内容。**Marking 限制**还能进一步把例如带 PII marking 的数据挡在 MCP 客户端之外，即使用户在 Foundry 中本来可以看到它。\n- **通过 OAuth 2.0 识别身份。** 服务器复用应用的 OAuth 客户端。**Authorization code** 授权让智能体代表每个已同意的用户行事；**client credentials** 授权用于非交互的服务间工作流。Copilot Studio 需要在同一个机密客户端上同时启用这两种授权。\n- **写入就是 Action，因此可审计。** 智能体无法凭空编造修改；每次写入都执行一个预定义的 Action，带有校验和历史记录，这也让 OMCP 成为无人值守智能体可信赖的记忆层。\n\n一个环境中的所有服务器都列在 **MCP Hub** 中。如果智能体背后的模型托管在 Palantir AIP 之外，启用 OMCP 就意味着环境中的数据会提供给它，因此文档要求你确认这符合组织的政策。"
   },
   "features": [
-    { "en": "Exposes an application's object types, action types and query functions as MCP tools", "zh": "把应用的对象类型、Action 类型和查询函数作为 MCP 工具开放" },
-    { "en": "Controlled writes to ontology data only through predefined actions", "zh": "只能通过预定义的 Action 对本体数据进行受控写入" },
-    { "en": "Access bounded by user permissions and application restrictions", "zh": "访问受用户权限和应用限制双重约束" },
-    { "en": "OAuth 2.0 with authorization code and client credentials grants", "zh": "OAuth 2.0，支持授权码模式和客户端凭据模式" },
-    { "en": "Works with Claude.ai, Microsoft Copilot Studio and Gemini Enterprise", "zh": "可与 Claude.ai、Microsoft Copilot Studio 和 Gemini Enterprise 配合使用" },
-    { "en": "Works with headless frameworks: Anthropic SDK, Google ADK, Microsoft Agent Framework, OpenAI SDK", "zh": "可与无界面框架配合：Anthropic SDK、Google ADK、Microsoft Agent Framework、OpenAI SDK" },
-    { "en": "MCP Hub to discover and manage all OMCP servers in an enrollment", "zh": "MCP Hub 用于发现和管理环境中的所有 OMCP 服务器" }
+    {
+      "en": "Exposes an application's object types, action types and query functions as MCP tools",
+      "zh": "把应用的对象类型、Action 类型和查询函数作为 MCP 工具开放"
+    },
+    {
+      "en": "Controlled writes to ontology data only through predefined actions",
+      "zh": "只能通过预定义的 Action 对本体数据进行受控写入"
+    },
+    {
+      "en": "Access bounded by user permissions and application restrictions",
+      "zh": "访问受用户权限和应用限制双重约束"
+    },
+    {
+      "en": "OAuth 2.0 with authorization code and client credentials grants",
+      "zh": "OAuth 2.0，支持授权码模式和客户端凭据模式"
+    },
+    {
+      "en": "Works with Claude.ai, Microsoft Copilot Studio and Gemini Enterprise",
+      "zh": "可与 Claude.ai、Microsoft Copilot Studio 和 Gemini Enterprise 配合使用"
+    },
+    {
+      "en": "Works with headless frameworks: Anthropic SDK, Google ADK, Microsoft Agent Framework, OpenAI SDK",
+      "zh": "可与无界面框架配合：Anthropic SDK、Google ADK、Microsoft Agent Framework、OpenAI SDK"
+    },
+    {
+      "en": "MCP Hub to discover and manage all OMCP servers in an enrollment",
+      "zh": "MCP Hub 用于发现和管理环境中的所有 OMCP 服务器"
+    }
   ],
   "useWhen": {
     "en": "Use Ontology MCP when an AI agent that lives outside Foundry (a corporate Copilot, a Gemini Enterprise assistant, a custom agent built with an SDK) must answer questions from live ontology data or carry out approved operational actions.",
@@ -40,11 +65,41 @@
     "zh": "如果开发者需要 AI 编程助手来构建或修改本体类型、transforms 或应用，请使用 palantir-mcp。如果智能体可以运行在 Foundry 内部，agent-studio 和 aip-logic 能让模型留在 AIP 的治理范围内。如果组织政策禁止把数据发送给外部托管的 LLM，就不要为它们启用 OMCP。对于不涉及 LLM 的常规软件集成，ontology-sdk 更简单。"
   },
   "related": [
-    { "id": "developer-console", "why": { "en": "Where OMCP is enabled on an application.", "zh": "在这里为应用启用 OMCP。" } },
-    { "id": "palantir-mcp", "why": { "en": "The builder-side MCP server; changes structure, not data.", "zh": "面向构建者的 MCP 服务器；修改结构而非数据。" } },
-    { "id": "action-types", "why": { "en": "The only path by which agents write data.", "zh": "智能体写入数据的唯一途径。" } },
-    { "id": "functions", "why": { "en": "Query functions become MCP tools.", "zh": "查询函数会成为 MCP 工具。" } },
-    { "id": "agent-studio", "why": { "en": "The in-platform alternative for building agents.", "zh": "在平台内构建智能体的替代方案。" } }
+    {
+      "id": "developer-console",
+      "why": {
+        "en": "Where OMCP is enabled on an application.",
+        "zh": "在这里为应用启用 OMCP。"
+      }
+    },
+    {
+      "id": "palantir-mcp",
+      "why": {
+        "en": "The builder-side MCP server; changes structure, not data.",
+        "zh": "面向构建者的 MCP 服务器；修改结构而非数据。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "The only path by which agents write data.",
+        "zh": "智能体写入数据的唯一途径。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "Query functions become MCP tools.",
+        "zh": "查询函数会成为 MCP 工具。"
+      }
+    },
+    {
+      "id": "agent-studio",
+      "why": {
+        "en": "The in-platform alternative for building agents.",
+        "zh": "在平台内构建智能体的替代方案。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -57,7 +112,10 @@
     }
   },
   "example": {
-    "title": { "en": "Harborline Ports lets Copilot reschedule berths", "zh": "Harborline Ports 让 Copilot 重新安排泊位" },
+    "title": {
+      "en": "Harborline Ports lets Copilot reschedule berths",
+      "zh": "Harborline Ports 让 Copilot 重新安排泊位"
+    },
     "story": {
       "en": "**Harborline Ports** runs container terminals, and its staff live in Microsoft Teams. Operations wants the corporate Copilot to answer \"Which vessels are late for berth 4?\" and to request a new berth slot. A developer creates a Developer Console application with `Vessel`, `Berth` and `Berth slot` object types, a query function that computes delays, and one action, `Request berth change`. The app is restricted to those resources and enabled as an Ontology MCP server.\n\nCopilot Studio connects with the authorization code grant, so each planner sees only what their own permissions allow. When a planner asks Copilot to move a ship, the action runs with its usual validation, and the change appears in the terminal's Workshop app with a full audit trail.",
       "zh": "**Harborline Ports** 经营集装箱码头，员工整天都在 Microsoft Teams 里工作。运营部门希望企业 Copilot 能回答“哪些船舶在 4 号泊位迟到了？”，并能申请新的泊位时段。一名开发者创建了 Developer Console 应用，包含 `Vessel`、`Berth` 和 `Berth slot` 对象类型、一个计算延误的查询函数，以及一个 Action `Request berth change`。应用被限制在这些资源范围内，并启用为 Ontology MCP 服务器。\n\nCopilot Studio 通过授权码模式连接，因此每位计划员只能看到自己权限范围内的内容。当计划员让 Copilot 挪动一艘船时，Action 会照常执行校验，变更会出现在码头的 Workshop 应用中，并带有完整的审计记录。"
@@ -68,73 +126,541 @@
     "zh": "OMCP 把外部 LLM 智能体连接到 Ontology。如果这些模型托管在 Palantir AIP 之外，数据就会离开环境到达它们那里，因此文档要求你审查治理政策，并通过限制和权限来控制暴露范围。"
   },
   "pitfalls": [
-    { "en": "Exposing every object type \"just in case\". Add only the resources the agent needs and set the application to restricted.", "zh": "“以防万一”把所有对象类型都开放出去。只添加智能体需要的资源，并把应用设为受限。" },
-    { "en": "Using the client credentials grant for an assistant that serves many people, so everyone acts with one service identity. Use the authorization code grant when user-level permissions matter.", "zh": "为服务众多用户的助手使用客户端凭据模式，导致所有人都以同一个服务身份操作。当用户级权限很重要时，应使用授权码模式。" },
-    { "en": "Confusing OMCP with Palantir MCP and expecting it to edit ontology types. OMCP consumes; Palantir MCP builds.", "zh": "把 OMCP 与 Palantir MCP 混为一谈，期望它修改本体类型。OMCP 负责使用，Palantir MCP 负责构建。" }
+    {
+      "en": "Exposing every object type \"just in case\". Add only the resources the agent needs and set the application to restricted.",
+      "zh": "“以防万一”把所有对象类型都开放出去。只添加智能体需要的资源，并把应用设为受限。"
+    },
+    {
+      "en": "Using the client credentials grant for an assistant that serves many people, so everyone acts with one service identity. Use the authorization code grant when user-level permissions matter.",
+      "zh": "为服务众多用户的助手使用客户端凭据模式，导致所有人都以同一个服务身份操作。当用户级权限很重要时，应使用授权码模式。"
+    },
+    {
+      "en": "Confusing OMCP with Palantir MCP and expecting it to edit ontology types. OMCP consumes; Palantir MCP builds.",
+      "zh": "把 OMCP 与 Palantir MCP 混为一谈，期望它修改本体类型。OMCP 负责使用，Palantir MCP 负责构建。"
+    }
   ],
   "diagram": {
-    "title": { "en": "How an external agent reaches the Ontology", "zh": "外部智能体如何访问 Ontology" },
-    "caption": { "en": "The Developer Console app acts as an MCP server; actions are the only write path.", "zh": "Developer Console 应用充当 MCP 服务器；Action 是唯一的写入途径。" },
+    "title": {
+      "en": "How an external agent reaches the Ontology",
+      "zh": "外部智能体如何访问 Ontology"
+    },
+    "caption": {
+      "en": "The Developer Console app acts as an MCP server; actions are the only write path.",
+      "zh": "Developer Console 应用充当 MCP 服务器；Action 是唯一的写入途径。"
+    },
     "nodes": [
-      { "id": "user", "label": { "en": "Business user", "zh": "业务用户" }, "x": 120, "y": 300, "kind": "user" },
-      { "id": "agent", "label": { "en": "External agent (Copilot, Claude)", "zh": "外部智能体（Copilot、Claude）" }, "x": 340, "y": 300, "kind": "ai" },
-      { "id": "omcp", "label": { "en": "Ontology MCP server", "zh": "Ontology MCP 服务器" }, "x": 580, "y": 300, "kind": "app", "app": "ontology-mcp" },
-      { "id": "read", "label": { "en": "Objects & query functions", "zh": "对象与查询函数" }, "x": 820, "y": 180, "kind": "data", "app": "functions" },
-      { "id": "act", "label": { "en": "Approved actions", "zh": "经批准的 Action" }, "x": 820, "y": 420, "kind": "app", "app": "action-types" }
+      {
+        "id": "user",
+        "label": {
+          "en": "Business user",
+          "zh": "业务用户"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "agent",
+        "label": {
+          "en": "External agent (Copilot, Claude)",
+          "zh": "外部智能体（Copilot、Claude）"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "ai"
+      },
+      {
+        "id": "omcp",
+        "label": {
+          "en": "Ontology MCP server",
+          "zh": "Ontology MCP 服务器"
+        },
+        "x": 580,
+        "y": 300,
+        "kind": "app",
+        "app": "ontology-mcp"
+      },
+      {
+        "id": "read",
+        "label": {
+          "en": "Objects & query functions",
+          "zh": "对象与查询函数"
+        },
+        "x": 820,
+        "y": 180,
+        "kind": "data",
+        "app": "functions"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Approved actions",
+          "zh": "经批准的 Action"
+        },
+        "x": 820,
+        "y": 420,
+        "kind": "app",
+        "app": "action-types"
+      }
     ],
     "edges": [
-      { "from": "user", "to": "agent", "label": { "en": "ask", "zh": "提问" } },
-      { "from": "agent", "to": "omcp", "label": { "en": "OAuth + tool calls", "zh": "OAuth + 工具调用" } },
-      { "from": "omcp", "to": "read", "label": { "en": "read", "zh": "读取" } },
-      { "from": "omcp", "to": "act", "label": { "en": "execute", "zh": "执行" } }
+      {
+        "from": "user",
+        "to": "agent",
+        "label": {
+          "en": "ask",
+          "zh": "提问"
+        }
+      },
+      {
+        "from": "agent",
+        "to": "omcp",
+        "label": {
+          "en": "OAuth + tool calls",
+          "zh": "OAuth + 工具调用"
+        }
+      },
+      {
+        "from": "omcp",
+        "to": "read",
+        "label": {
+          "en": "read",
+          "zh": "读取"
+        }
+      },
+      {
+        "from": "omcp",
+        "to": "act",
+        "label": {
+          "en": "execute",
+          "zh": "执行"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["user", "agent"], "text": { "en": "A user asks an external AI agent a business question or request.", "zh": "用户向外部 AI 智能体提出业务问题或请求。" } },
-      { "nodes": ["omcp"], "text": { "en": "The agent authenticates with OAuth and lists the tools the application exposes.", "zh": "智能体通过 OAuth 认证，并列出应用开放的工具。" } },
-      { "nodes": ["read"], "text": { "en": "It reads objects or runs query functions within the user's permissions.", "zh": "它在用户权限范围内读取对象或运行查询函数。" } },
-      { "nodes": ["act"], "text": { "en": "Writes happen only through predefined actions, with validation and audit.", "zh": "写入只能通过预定义的 Action 进行，并带有校验和审计。" } }
+      {
+        "nodes": [
+          "user",
+          "agent"
+        ],
+        "text": {
+          "en": "A user asks an external AI agent a business question or request.",
+          "zh": "用户向外部 AI 智能体提出业务问题或请求。"
+        }
+      },
+      {
+        "nodes": [
+          "omcp"
+        ],
+        "text": {
+          "en": "The agent authenticates with OAuth and lists the tools the application exposes.",
+          "zh": "智能体通过 OAuth 认证，并列出应用开放的工具。"
+        }
+      },
+      {
+        "nodes": [
+          "read"
+        ],
+        "text": {
+          "en": "It reads objects or runs query functions within the user's permissions.",
+          "zh": "它在用户权限范围内读取对象或运行查询函数。"
+        }
+      },
+      {
+        "nodes": [
+          "act"
+        ],
+        "text": {
+          "en": "Writes happen only through predefined actions, with validation and audit.",
+          "zh": "写入只能通过预定义的 Action 进行，并带有校验和审计。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/ontology-mcp/mcp-enabled.png", "caption": { "en": "The Ontology MCP toggle in Developer Console application settings, which exposes an app’s Ontology to agents.", "zh": "Developer Console 应用设置中的 Ontology MCP 开关，用于把应用的本体开放给智能体。" } },
-    { "src": "foundry/ontology-mcp/mcp-in-mcp-hub.png", "caption": { "en": "The Ontology MCP tab in MCP Hub, listing the MCP servers available to connect.", "zh": "MCP Hub 中的 Ontology MCP 标签页，列出可连接的 MCP 服务器。" } },
-    { "src": "foundry/ontology-mcp/mcp-agent-tool-description.png", "caption": { "en": "The agent tool description field in Ontology Manager, which tells external agents when to use an action or function.", "zh": "Ontology Manager 中的智能体工具描述字段，告诉外部智能体何时使用某个 Action 或函数。" } },
-    { "src": "foundry/ontology-mcp/mcp-adaptive-card-in-teams.png", "caption": { "en": "An Adaptive Card in Microsoft Teams, showing Ontology data surfaced to users through an external agent.", "zh": "Microsoft Teams 中的 Adaptive Card，展示通过外部智能体呈现给用户的本体数据。" } }
+    {
+      "src": "foundry/ontology-mcp/mcp-sample-architecture.png",
+      "caption": {
+        "en": "Sample architecture: external agent apps and pro-code agents reach the Ontology through Ontology MCP, while builders use Palantir MCP.",
+        "zh": "示例架构：外部智能体应用和代码型智能体通过 Ontology MCP 访问 Ontology，构建者则使用 Palantir MCP。"
+      }
+    },
+    {
+      "src": "foundry/ontology-mcp/mcp-agent-tool-description.png",
+      "caption": {
+        "en": "The Agent tool description field in Ontology Manager, which tells agents when and how to use an action.",
+        "zh": "Ontology Manager 中的 Agent tool description 字段，告诉智能体何时以及如何使用某个 Action。"
+      }
+    },
+    {
+      "src": "foundry/ontology-mcp/mcp-enabled.png",
+      "caption": {
+        "en": "The MCP page of a Developer Console application, with the toggle that turns it into an MCP server.",
+        "zh": "Developer Console 应用的 MCP 页面，其中的开关可把应用变成 MCP 服务器。"
+      }
+    },
+    {
+      "src": "foundry/ontology-mcp/mcp-in-mcp-hub.png",
+      "caption": {
+        "en": "The Ontology MCP tab in MCP Hub, listing every Ontology MCP server on the enrollment.",
+        "zh": "MCP Hub 中的 Ontology MCP 标签页，列出环境中的所有 Ontology MCP 服务器。"
+      }
+    },
+    {
+      "src": "foundry/ontology-mcp/mcp-adaptive-card-in-teams.png",
+      "caption": {
+        "en": "An Adaptive Card in Microsoft Teams showing ontology data returned by an Ontology MCP tool.",
+        "zh": "Microsoft Teams 中的 Adaptive Card，展示由 Ontology MCP 工具返回的 Ontology 数据。"
+      }
+    }
   ],
   "cards": [
-    { "id": "ontology-mcp-c1", "front": { "en": "What does Ontology MCP expose as tools?", "zh": "Ontology MCP 把什么作为工具开放？" }, "back": { "en": "The application's object types, action types and query functions.", "zh": "应用的对象类型、Action 类型和查询函数。" } },
-    { "id": "ontology-mcp-c2", "front": { "en": "Which OAuth grants does OMCP support, and when is each used?", "zh": "OMCP 支持哪些 OAuth 授权模式，分别在何时使用？" }, "back": { "en": "Authorization code grant for user-based access; client credentials grant for service-to-service workflows.", "zh": "授权码模式用于基于用户的访问；客户端凭据模式用于服务对服务的工作流。" } },
-    { "id": "ontology-mcp-c3", "front": { "en": "What is MCP Hub?", "zh": "MCP Hub 是什么？" }, "back": { "en": "A central place to discover and manage all Ontology MCP servers configured across an enrollment.", "zh": "一个集中发现和管理整个环境中所有 Ontology MCP 服务器的地方。" } }
+    {
+      "id": "ontology-mcp-c1",
+      "front": {
+        "en": "What does Ontology MCP expose as tools?",
+        "zh": "Ontology MCP 把什么作为工具开放？"
+      },
+      "back": {
+        "en": "The application's object types, action types and query functions.",
+        "zh": "应用的对象类型、Action 类型和查询函数。"
+      }
+    },
+    {
+      "id": "ontology-mcp-c2",
+      "front": {
+        "en": "Which OAuth grants does OMCP support, and when is each used?",
+        "zh": "OMCP 支持哪些 OAuth 授权模式，分别在何时使用？"
+      },
+      "back": {
+        "en": "Authorization code grant for user-based access; client credentials grant for service-to-service workflows.",
+        "zh": "授权码模式用于基于用户的访问；客户端凭据模式用于服务对服务的工作流。"
+      }
+    },
+    {
+      "id": "ontology-mcp-c3",
+      "front": {
+        "en": "What is MCP Hub?",
+        "zh": "MCP Hub 是什么？"
+      },
+      "back": {
+        "en": "A central place to discover and manage all Ontology MCP servers configured across an enrollment.",
+        "zh": "一个集中发现和管理整个环境中所有 Ontology MCP 服务器的地方。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A company wants its Gemini Enterprise assistant to look up open maintenance orders and approve them through the existing approval rule. What should it use?", "zh": "某公司希望其 Gemini Enterprise 助手查询未完成的维修工单，并按现有审批规则批准它们。应该使用什么？" },
+      "q": {
+        "en": "A company wants its Gemini Enterprise assistant to look up open maintenance orders and approve them through the existing approval rule. What should it use?",
+        "zh": "某公司希望其 Gemini Enterprise 助手查询未完成的维修工单，并按现有审批规则批准它们。应该使用什么？"
+      },
       "options": [
-        { "en": "Palantir MCP installed in the assistant", "zh": "在助手中安装 Palantir MCP" },
-        { "en": "A nightly dataset export to the assistant", "zh": "每晚把数据集导出给助手" },
-        { "en": "A Workshop module embedded in Gemini", "zh": "嵌入 Gemini 的 Workshop 模块" },
-        { "en": "Ontology MCP on a restricted Developer Console app exposing the object type and the approval action", "zh": "在受限的 Developer Console 应用上启用 Ontology MCP，开放该对象类型和审批 Action" }
+        {
+          "en": "Palantir MCP installed in the assistant",
+          "zh": "在助手中安装 Palantir MCP"
+        },
+        {
+          "en": "A nightly dataset export to the assistant",
+          "zh": "每晚把数据集导出给助手"
+        },
+        {
+          "en": "A Workshop module embedded in Gemini",
+          "zh": "嵌入 Gemini 的 Workshop 模块"
+        },
+        {
+          "en": "Ontology MCP on a restricted Developer Console app exposing the object type and the approval action",
+          "zh": "在受限的 Developer Console 应用上启用 Ontology MCP，开放该对象类型和审批 Action"
+        }
       ],
       "answer": 3,
-      "why": { "en": "OMCP is built for external consumer agents: they read objects and execute predefined actions within permissions. Palantir MCP changes structure and cannot write data, exports lose freshness and governance, and Workshop is not an MCP tool source.", "zh": "OMCP 专为外部使用者智能体设计：它们在权限范围内读取对象并执行预定义 Action。Palantir MCP 修改结构且不能写入数据，导出会丧失时效和治理，Workshop 也不是 MCP 工具来源。" }
+      "why": {
+        "en": "OMCP is built for external consumer agents: they read objects and execute predefined actions within permissions. Palantir MCP changes structure and cannot write data, exports lose freshness and governance, and Workshop is not an MCP tool source.",
+        "zh": "OMCP 专为外部使用者智能体设计：它们在权限范围内读取对象并执行预定义 Action。Palantir MCP 修改结构且不能写入数据，导出会丧失时效和治理，Workshop 也不是 MCP 工具来源。"
+      }
     },
     {
-      "q": { "en": "Before enabling OMCP for an LLM hosted outside Palantir AIP, what do the docs ask you to do?", "zh": "在为托管于 Palantir AIP 之外的 LLM 启用 OMCP 之前，文档要求你做什么？" },
+      "q": {
+        "en": "Before enabling OMCP for an LLM hosted outside Palantir AIP, what do the docs ask you to do?",
+        "zh": "在为托管于 Palantir AIP 之外的 LLM 启用 OMCP 之前，文档要求你做什么？"
+      },
       "options": [
-        { "en": "Convert all object types to datasets", "zh": "把所有对象类型转换为数据集" },
-        { "en": "Review data governance and compliance policies and limit exposure with restrictions and permissions", "zh": "审查数据治理与合规政策，并用限制和权限控制暴露范围" },
-        { "en": "Install the Palantir extension for VS Code", "zh": "安装 Palantir 的 VS Code 扩展" },
-        { "en": "Publish the application on Marketplace", "zh": "在 Marketplace 上发布应用" }
+        {
+          "en": "Convert all object types to datasets",
+          "zh": "把所有对象类型转换为数据集"
+        },
+        {
+          "en": "Review data governance and compliance policies and limit exposure with restrictions and permissions",
+          "zh": "审查数据治理与合规政策，并用限制和权限控制暴露范围"
+        },
+        {
+          "en": "Install the Palantir extension for VS Code",
+          "zh": "安装 Palantir 的 VS Code 扩展"
+        },
+        {
+          "en": "Publish the application on Marketplace",
+          "zh": "在 Marketplace 上发布应用"
+        }
       ],
       "answer": 1,
-      "why": { "en": "The LLM disclaimer warns that data becomes available to an external MCP client, so you must check policy and use application restrictions and permissions. The other steps are unrelated.", "zh": "LLM 免责声明提醒，数据会提供给外部 MCP 客户端，因此你必须核对政策，并使用应用限制和权限。其他步骤与此无关。" }
+      "why": {
+        "en": "The LLM disclaimer warns that data becomes available to an external MCP client, so you must check policy and use application restrictions and permissions. The other steps are unrelated.",
+        "zh": "LLM 免责声明提醒，数据会提供给外部 MCP 客户端，因此你必须核对政策，并使用应用限制和权限。其他步骤与此无关。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/",
   "sources": [
-    { "title": "Ontology MCP overview", "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/" },
-    { "title": "Developer Console overview", "url": "https://www.palantir.com/docs/foundry/developer-console/overview/" },
-    { "title": "Palantir MCP overview", "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/" },
-    { "title": "Foundry platform summary for LLMs", "url": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/" }
+    {
+      "title": "Ontology MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/"
+    },
+    {
+      "title": "Ontology MCP sample architecture",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/sample-architecture/"
+    },
+    {
+      "title": "Ontology MCP getting started",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/getting-started/"
+    },
+    {
+      "title": "Ontology MCP authentication and authorization",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/authentication-and-authorization/"
+    },
+    {
+      "title": "MCP tools and agent configuration",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/mcp-tools-and-agent-configuration/"
+    },
+    {
+      "title": "Ontology MCP example workflows",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/example-mcp-workflows/"
+    },
+    {
+      "title": "Developer Console overview",
+      "url": "https://www.palantir.com/docs/foundry/developer-console/overview/"
+    },
+    {
+      "title": "Palantir MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/"
+    }
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "Ontology MCP = a governed service window for agents",
+    "zh": "Ontology MCP = 面向智能体的受控服务窗口"
+  },
+  "remember": [
+    {
+      "en": "It turns a Developer Console app into an MCP server: objects via SQL, each action and query function a tool.",
+      "zh": "它把 Developer Console 应用变成 MCP 服务器：对象通过 SQL 读取，每个 Action 和查询函数都是一个工具。"
+    },
+    {
+      "en": "Agents get the overlap of the user's permissions and the app's restrictions; writes happen only through actions.",
+      "zh": "智能体获得的是用户权限与应用限制的交集；写入只能通过 Action 进行。"
+    },
+    {
+      "en": "For consumers, not builders: changing ontology types is Palantir MCP's job.",
+      "zh": "它为使用者服务，而不是构建者：修改 Ontology 类型是 Palantir MCP 的工作。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Planners spend their day in Microsoft Teams and the corporate Copilot, but the truth about vessels, berths and delays lives in Foundry. To answer \"Which ships are late for berth 4?\" they switch tools and copy numbers into chat. A team that tries to connect Copilot directly must build and secure a custom API, re-implement permissions and hope nobody's agent writes bad data.",
+      "zh": "计划员整天待在 Microsoft Teams 和公司的 Copilot 里，但关于船舶、泊位和延误的真实数据都在 Foundry 中。要回答“哪些船赶不上 4 号泊位？”，他们得切换工具，再把数字复制到聊天里。想把 Copilot 直接接进来的团队，必须自己构建并保护一套定制 API，重新实现权限控制，还得祈祷没有哪个智能体写入错误数据。"
+    },
+    "after": {
+      "en": "A developer enables MCP on a restricted Developer Console application holding `Vessel`, `Berth`, a delay query function and one `Request berth change` action. Copilot connects with the authorization code grant, so each planner sees only what their own permissions allow. Requests to move a ship run the real action with its validation, and the change appears in the terminal's Workshop app with a full audit trail.",
+      "zh": "现在，开发者在一个受限的 Developer Console 应用上启用 MCP，应用里只有 `Vessel`、`Berth`、一个计算延误的查询函数和一个 `Request berth change` Action。Copilot 通过 authorization code 授权连接，所以每个计划员只能看到自己权限范围内的内容。移船请求会执行真正的 Action 及其校验，修改随即出现在码头的 Workshop 应用中，并留有完整的审计记录。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Check policy and design the tool surface",
+        "zh": "核对政策，设计工具面"
+      },
+      "body": {
+        "en": "Start with governance: if the agent's model is hosted outside Palantir AIP, enabling OMCP makes your data available to it, so confirm this complies with your organization's policies. Then design what the agent may touch. The sample architecture shown here separates the paths: no-code agent apps (Copilot Studio, Claude, Gemini Enterprise) and pro-code agents consume data through Ontology MCP, while builders use Palantir MCP. List the object types to read, the actions to allow and any query functions.",
+        "zh": "从治理开始：如果智能体背后的模型托管在 Palantir AIP 之外，启用 OMCP 就会把你的数据提供给它，所以要先确认这符合组织政策。然后设计智能体可以触及的范围。图中的示例架构把几条路径分开：无代码的智能体应用（Copilot Studio、Claude、Gemini Enterprise）和代码型智能体通过 Ontology MCP 使用数据，而构建者使用 Palantir MCP。列出要读取的对象类型、允许的 Action，以及需要的查询函数。"
+      },
+      "image": "foundry/ontology-mcp/mcp-sample-architecture.png"
+    },
+    {
+      "title": {
+        "en": "Build a restricted Developer Console application",
+        "zh": "构建一个受限的 Developer Console 应用"
+      },
+      "body": {
+        "en": "Create or open a Developer Console application and add only the resources on your list. Applications are restricted by default; keep it that way so agents reach only the resources and operations you configured. On **OAuth & restrictions > Restrictions & access**, consider **Marking restrictions** too: omit a marking such as PII and MCP clients cannot see that data even when the signed-in user can see it in Foundry.",
+        "zh": "创建或打开一个 Developer Console 应用，只加入清单上的资源。应用默认是受限的；保持这样，智能体就只能访问你配置的资源和操作。在 **OAuth & restrictions > Restrictions & access** 中，也考虑设置 **Marking restrictions**：不选某个 marking（例如 PII），MCP 客户端就看不到这类数据，即使登录用户在 Foundry 里可以看到。"
+      },
+      "tip": {
+        "en": "An Unrestricted application creates a user-scoped server: convenient for power users, but every resource their permissions allow becomes reachable.",
+        "zh": "Unrestricted 应用会创建用户范围的服务器：对高级用户很方便，但他们权限内的所有资源都会变得可访问。"
+      }
+    },
+    {
+      "title": {
+        "en": "Write tool descriptions agents can follow",
+        "zh": "编写智能体看得懂的工具描述"
+      },
+      "body": {
+        "en": "An agent chooses tools by reading their descriptions, so write them for the agent. In Ontology Manager, fill in the **Agent tool description** field shown here for each exposed action: when to use it, what each parameter means and what to check first. A vague description produces wrong calls; a precise one (\"search for an existing task before creating a new one\") prevents duplicates and misuse.",
+        "zh": "智能体是通过阅读描述来选择工具的，所以描述要写给智能体看。在 Ontology Manager 中，为每个暴露的 Action 填写图中的 **Agent tool description** 字段：什么时候用它、每个参数代表什么、调用前先检查什么。描述含糊就会导致错误调用；描述精确（“创建新任务前先搜索是否已存在”）则能防止重复和误用。"
+      },
+      "image": "foundry/ontology-mcp/mcp-agent-tool-description.png"
+    },
+    {
+      "title": {
+        "en": "Enable MCP and choose the grant types",
+        "zh": "启用 MCP 并选择授权方式"
+      },
+      "body": {
+        "en": "Open the application's **MCP** page and switch on the toggle in the top right, as shown here. The page then lists connection details for the agent frameworks it knows; most other MCP clients are configured similarly. On **OAuth & restrictions**, enable the authorization code grant when the agent acts for individual users, the client credentials grant for headless service workflows, or both (Copilot Studio needs both on one confidential client).",
+        "zh": "打开应用的 **MCP** 页面，如图所示打开右上角的开关。页面随后会列出它所支持的智能体框架的连接信息；其他大多数 MCP 客户端的配置方式也类似。在 **OAuth & restrictions** 中，智能体代表个人用户行事时启用 authorization code 授权，无人值守的服务工作流启用 client credentials 授权，也可以两者都启用（Copilot Studio 需要在同一个机密客户端上同时启用两者）。"
+      },
+      "image": "foundry/ontology-mcp/mcp-enabled.png"
+    },
+    {
+      "title": {
+        "en": "Register the server and connect the agent",
+        "zh": "登记服务器并连接智能体"
+      },
+      "body": {
+        "en": "Open **MCP Hub** and the **Ontology MCP** tab, shown here, to see every server on the enrollment and its configuration. For a user-scoped server, select **Create Ontology MCP**, name it, pick the application and choose a project location your users can access. Then add the server URL to your client: Claude, Copilot Studio, Gemini Enterprise, or a framework such as the Anthropic SDK, Google ADK, Microsoft Agent Framework or OpenAI SDK.",
+        "zh": "打开 **MCP Hub** 的 **Ontology MCP** 标签页（如图），可以看到环境中的所有服务器及其配置。如果要创建用户范围的服务器，选择 **Create Ontology MCP**，为其命名、选择应用，并选一个用户能访问的项目位置。然后把服务器 URL 添加到你的客户端：Claude、Copilot Studio、Gemini Enterprise，或 Anthropic SDK、Google ADK、Microsoft Agent Framework、OpenAI SDK 等框架。"
+      },
+      "image": "foundry/ontology-mcp/mcp-in-mcp-hub.png"
+    },
+    {
+      "title": {
+        "en": "Shape the answers and test the workflow",
+        "zh": "打磨回答并测试工作流"
+      },
+      "body": {
+        "en": "Make results usable where people work. In Teams or Copilot, Adaptive Cards can render tool output as a formatted card, as shown here, and `Action.OpenUrlDialog` can open a dialog for follow-up. With Claude, a skill such as `get-or-create-task` can encode business rules, for example searching before creating. Test as real users with different permissions, confirm each action's validation holds, and check that edits appear in your Workshop apps.",
+        "zh": "让结果在人们工作的地方就能用。在 Teams 或 Copilot 中，Adaptive Card 可以把工具输出渲染成格式化的卡片（如图），`Action.OpenUrlDialog` 还能打开对话框进行后续操作。在 Claude 中，可以用 `get-or-create-task` 这样的 skill 编码业务规则，例如先搜索再创建。以权限各不相同的真实用户身份测试，确认每个 Action 的校验都生效，并检查修改是否出现在你的 Workshop 应用中。"
+      },
+      "image": "foundry/ontology-mcp/mcp-adaptive-card-in-teams.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "action-types",
+        "developer-console",
+        "ontology-mcp"
+      ],
+      "label": {
+        "en": "From model to agent tool",
+        "zh": "从模型到智能体工具"
+      },
+      "why": {
+        "en": "Ontology Manager defines objects and agent tool descriptions, action types define allowed writes, Developer Console scopes them, and OMCP exposes them as tools.",
+        "zh": "Ontology Manager 定义对象和智能体工具描述，Action 类型定义允许的写入，Developer Console 圈定范围，OMCP 把它们暴露为工具。"
+      }
+    },
+    {
+      "apps": [
+        "aip-logic",
+        "functions",
+        "ontology-mcp"
+      ],
+      "label": {
+        "en": "Agents as tools",
+        "zh": "把智能体当作工具"
+      },
+      "why": {
+        "en": "Agentic logic built in AIP Logic is saved as a function and exposed through MCP, so outside agents can call it like any tool.",
+        "zh": "在 AIP Logic 中构建的智能体逻辑保存为函数，再通过 MCP 暴露，外部智能体就能像调用普通工具一样调用它。"
+      }
+    },
+    {
+      "apps": [
+        "ontology-mcp",
+        "workshop"
+      ],
+      "label": {
+        "en": "Humans and agents on the same data",
+        "zh": "人与智能体共享同一份数据"
+      },
+      "why": {
+        "en": "An agent writes through an action and the result is immediately visible to people in Workshop, with the same audit trail.",
+        "zh": "智能体通过 Action 写入，结果立即在 Workshop 中对人可见，并留有同样的审计记录。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "An external AI agent must answer from live ontology data or carry out approved actions",
+        "zh": "外部 AI 智能体需要基于实时 Ontology 数据回答问题或执行已批准的操作"
+      },
+      "then": "ontology-mcp",
+      "why": {
+        "en": "Standard MCP tools with user permissions, restrictions and audited actions.",
+        "zh": "标准的 MCP 工具，带用户权限、应用限制和可审计的 Action。"
+      }
+    },
+    {
+      "if": {
+        "en": "A developer wants a coding agent that builds types, transforms and apps",
+        "zh": "开发者想要一个能构建类型、transform 和应用的编码智能体"
+      },
+      "then": "palantir-mcp",
+      "why": {
+        "en": "Palantir MCP is for builders and changes structure, not data.",
+        "zh": "Palantir MCP 面向构建者，修改的是结构而不是数据。"
+      }
+    },
+    {
+      "if": {
+        "en": "The agent can live inside Foundry for business users",
+        "zh": "智能体可以部署在 Foundry 内部，服务业务用户"
+      },
+      "then": "agent-studio",
+      "why": {
+        "en": "In-platform agents keep the model and data inside AIP governance.",
+        "zh": "平台内的智能体让模型和数据都处于 AIP 治理之下。"
+      }
+    },
+    {
+      "if": {
+        "en": "A conventional software integration with no LLM involved",
+        "zh": "不涉及大模型的常规软件集成"
+      },
+      "then": "ontology-sdk",
+      "why": {
+        "en": "Typed SDK calls are simpler and more predictable than an MCP layer.",
+        "zh": "类型化的 SDK 调用比 MCP 层更简单、更可预测。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Use of external LLMs with OMCP has documented approval under your data governance policy.",
+      "zh": "在 OMCP 中使用外部大模型已按数据治理政策获得书面批准。"
+    },
+    {
+      "en": "The application is Restricted to the minimum resources, and marking restrictions exclude sensitive markings such as PII.",
+      "zh": "应用限定为最少资源（Restricted），并通过 marking 限制排除 PII 等敏感 marking。"
+    },
+    {
+      "en": "Multi-user assistants use the authorization code grant; client credentials are reserved for headless workflows with a tightly scoped service user.",
+      "zh": "多用户助手使用 authorization code 授权；client credentials 仅用于服务用户权限严格受限的无人值守工作流。"
+    },
+    {
+      "en": "Every exposed action has an agent tool description and submission criteria, and risky actions are left out.",
+      "zh": "每个暴露的 Action 都有智能体工具描述和提交条件，高风险 Action 不予暴露。"
+    },
+    {
+      "en": "Agent workflows are tested with users of different permissions, including duplicate and error cases.",
+      "zh": "用不同权限的用户测试过智能体工作流，包括重复和出错的情况。"
+    },
+    {
+      "en": "Each server in MCP Hub has an owner, and the application's metrics are monitored.",
+      "zh": "MCP Hub 中的每个服务器都有负责人，并持续监控应用指标。"
+    }
   ]
 }

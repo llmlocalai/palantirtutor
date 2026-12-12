@@ -5,10 +5,13 @@
   "category": "devtools",
   "status": "ga",
   "level": 3,
-  "audience": ["developer", "data-engineer"],
+  "audience": [
+    "developer",
+    "data-engineer"
+  ],
   "tagline": {
-    "en": "A VS Code extension that brings Code Repositories features (preview, debug, build) for Python transforms into VS Code, either inside a VS Code workspace or on your own machine.",
-    "zh": "一个 VS Code 扩展，把 Code Repositories 针对 Python transforms 的功能（预览、调试、构建）带进 VS Code，可在 VS Code workspace 中使用，也可在你自己的电脑上使用。"
+    "en": "A VS Code extension that brings Code Repositories powers (preview on real data, debugging, tests and builds) for Python transforms into VS Code, preinstalled in VS Code workspaces and, with admin approval, available on your own machine.",
+    "zh": "一个 VS Code 扩展，把 Code Repositories 针对 Python transform 的能力（真实数据预览、调试、测试和构建）带进 VS Code：在 VS Code workspace 中预装，经管理员批准后也可在你自己的电脑上使用。"
   },
   "analogy": {
     "en": "The extension is like a universal adapter plug for your own laptop charger. With it, the tool you already own (VS Code with your settings and extensions) can plug into Foundry's sockets: preview a transform, set breakpoints, start a build. In a VS Code workspace the adapter is already in the wall. The analogy stops working on security: plugging in at home means data can flow to your laptop, which is why administrators must approve local use.",
@@ -19,17 +22,38 @@
     "zh": "**Palantir extension for Visual Studio Code** 把你在 **Code Repositories** 中熟悉的许多功能集成进 VS Code。它目前的功能侧重于 **Python transforms**：在数据样本上预览 transform、带变量检查的调试、触发构建、运行单元测试，以及资源路径导航。在 VS Code workspaces 中，它还支撑 functions 和 OSDK 工作流。\n\n有两种使用方式：\n\n- 在 Palantir 基础设施上的 **VS Code workspace 中**，默认已安装。\n- 在你自己安装的 VS Code 中**本地使用**。这是官方认可的 Python transforms 本地开发方式。\n\n该扩展**尚未上架 Visual Studio Code Marketplace**；你需要从 Palantir 平台下载 VSIX 文件。本地使用必须由平台管理员在 Control Panel 中开启，而本地预览还需要对预览输入拥有 `downloader` 权限，因为这类权限允许用户下载整个数据集。典型用户是希望在构建 Foundry 管道时保留自己的编辑器设置、终端和公开扩展的数据工程师和开发者。"
   },
   "how": {
-    "en": "Key concepts: **VSIX file**, **Control Panel enablement**, **downloader permissions** (`s3-proxy:datasets-read` and `api:datasets-read`), and **cloned Palantir repositories**.\n\nFor local use:\n\n1. **Get approval**: a platform administrator enables local extension use and grants user access in Control Panel. For preview, you also need downloader permissions on the input datasets.\n2. **Download**: in Code Repositories, select the settings icon next to the **VS Code** button, choose **Local VS Code**, then select the updated button and follow the pop-up to download the extension (only needed once).\n3. **Install**: drag the VSIX file onto VS Code's Extensions sidebar, or run `Extensions: Install from VSIX...`.\n4. **Open a repository**: click the Palantir logo in the sidebar and open an already-cloned repository, or choose **Clone a repository** and paste the repository's Git remote URL.\n5. **Develop**: preview transforms (with sample filtering), debug, run unit tests, and trigger builds from the editor.\n6. **Commit and push** through Git as usual; Foundry runs checks and builds.\n\nIn a VS Code workspace you skip steps 1 to 4: the extension is already there and configures the Python environment at startup.",
-    "zh": "核心概念：**VSIX 文件**、**Control Panel 开启**、**downloader 权限**（`s3-proxy:datasets-read` 和 `api:datasets-read`）以及**克隆的 Palantir 仓库**。\n\n本地使用步骤：\n\n1. **获得批准**：平台管理员在 Control Panel 中开启本地扩展使用并授予用户访问权限。若要预览，你还需要对输入数据集拥有 downloader 权限。\n2. **下载**：在 Code Repositories 中点击 **VS Code** 按钮旁的设置图标，选择 **Local VS Code**，然后点击更新后的按钮，按弹窗提示下载扩展（只需下载一次）。\n3. **安装**：把 VSIX 文件拖到 VS Code 的 Extensions 侧边栏，或运行 `Extensions: Install from VSIX...` 命令。\n4. **打开仓库**：点击侧边栏的 Palantir 图标，打开已克隆的仓库，或选择 **Clone a repository** 并粘贴仓库的 Git 远程 URL。\n5. **开发**：预览 transforms（支持样本过滤）、调试、运行单元测试，并从编辑器触发构建。\n6. 照常通过 Git **提交并推送**；Foundry 会运行检查和构建。\n\n在 VS Code workspace 中可以跳过第 1 到第 4 步：扩展已经预装，并会在启动时配置好 Python 环境。"
+    "en": "The extension is a bridge: your editor stays where it is, and the extension talks to Foundry on your behalf.\n\n- **Two homes, one extension.** In a VS Code workspace it is preinstalled and sets up the Python environment at startup. Locally it is a **VSIX file** downloaded from the Palantir platform (it is not in the Visual Studio Code Marketplace) and is the endorsed way to develop Python transforms on your own machine.\n- **Why local use is gated.** Previewing locally means input data is loaded onto your computer. That requires an administrator to enable local use in Control Panel and `downloader` permissions on the preview inputs (`s3-proxy:datasets-read` and `api:datasets-read`), which allow downloading entire datasets.\n- **Preview is a real run on controlled input.** The extension executes your transform against real inputs using one of three strategies: **Sampled** (1,000 rows per input by default), **Full dataset** (relying on predicate pushdown in engines such as Spark or Polars), or **code-defined filters**. Incremental transforms are resolved with the same logic as production builds, and the panel tags each run as *Ran incrementally* or *Ran as a snapshot*.\n- **Active Preview** re-runs the transform on every save, with caching of project context and in-memory datasets; auto-save is switched off while it runs.\n- **Build is the hand-off.** A build runs on the Palantir platform on full data, and only after your local branch is pushed and in sync with the remote.\n\nIts features focus on Python transforms; it also supports OSDK React apps, Python compute modules and Python libraries in local VS Code, while Java transforms, SQL integration and TypeScript function preview stay in Code Repositories.",
+    "zh": "这个扩展是一座桥：编辑器留在原处，扩展代表你与 Foundry 通信。\n\n- **一个扩展，两个家。** 在 VS Code workspace 中它是预装的，并会在启动时配置好 Python 环境。在本地，它是一个从 Palantir 平台下载的 **VSIX 文件**（Visual Studio Code Marketplace 里没有），也是官方认可的在自己电脑上开发 Python transform 的方式。\n- **为什么本地使用需要审批。** 在本地预览意味着输入数据会加载到你的电脑上。因此需要管理员在 Control Panel 中启用本地使用，并在预览输入上授予 `downloader` 权限（`s3-proxy:datasets-read` 和 `api:datasets-read`），这些权限允许下载整个数据集。\n- **预览是在受控输入上的真实运行。** 扩展会用以下三种策略之一，在真实输入上执行你的 transform：**Sampled**（默认每个输入 1,000 行）、**Full dataset**（依靠 Spark 或 Polars 等引擎的谓词下推），或**代码定义的筛选**。增量 transform 的解析逻辑与生产构建相同，面板会把每次运行标记为 *Ran incrementally* 或 *Ran as a snapshot*。\n- **Active Preview** 会在每次保存时重新运行 transform，并缓存项目上下文和内存中的数据集；运行期间会关闭自动保存。\n- **构建是交接点。** 构建在 Palantir 平台上基于全量数据运行，而且只有在本地分支推送并与远程同步之后才会执行。\n\n它的功能以 Python transform 为主；在本地 VS Code 中也支持 OSDK React 应用、Python compute module 和 Python 库，而 Java transform、SQL 集成和 TypeScript 函数预览仍留在 Code Repositories 中。"
   },
   "features": [
-    { "en": "Python transform preview, including sample filtering", "zh": "Python transform 预览，包括样本过滤" },
-    { "en": "Debugger support with variable inspection", "zh": "支持调试器和变量检查" },
-    { "en": "Trigger builds and run unit tests from the editor", "zh": "从编辑器触发构建并运行单元测试" },
-    { "en": "Works in VS Code workspaces (preinstalled) or in local VS Code", "zh": "可在 VS Code workspaces（已预装）或本地 VS Code 中使用" },
-    { "en": "Locally: your own terminal, keybindings and public extensions if your organization allows", "zh": "本地使用时：可用自己的终端、快捷键，并在组织允许时使用公开扩展" },
-    { "en": "Clone Palantir repositories from the sidebar via their Git remote URL", "zh": "通过 Git 远程 URL 从侧边栏克隆 Palantir 仓库" },
-    { "en": "Supports OSDK React apps, Python compute modules and libraries in local VS Code", "zh": "在本地 VS Code 中支持 OSDK React 应用、Python compute modules 和库" }
+    {
+      "en": "Python transform preview, including sample filtering",
+      "zh": "Python transform 预览，包括样本过滤"
+    },
+    {
+      "en": "Debugger support with variable inspection",
+      "zh": "支持调试器和变量检查"
+    },
+    {
+      "en": "Trigger builds and run unit tests from the editor",
+      "zh": "从编辑器触发构建并运行单元测试"
+    },
+    {
+      "en": "Works in VS Code workspaces (preinstalled) or in local VS Code",
+      "zh": "可在 VS Code workspaces（已预装）或本地 VS Code 中使用"
+    },
+    {
+      "en": "Locally: your own terminal, keybindings and public extensions if your organization allows",
+      "zh": "本地使用时：可用自己的终端、快捷键，并在组织允许时使用公开扩展"
+    },
+    {
+      "en": "Clone Palantir repositories from the sidebar via their Git remote URL",
+      "zh": "通过 Git 远程 URL 从侧边栏克隆 Palantir 仓库"
+    },
+    {
+      "en": "Supports OSDK React apps, Python compute modules and libraries in local VS Code",
+      "zh": "在本地 VS Code 中支持 OSDK React 应用、Python compute modules 和库"
+    }
   ],
   "useWhen": {
     "en": "Use the extension locally when you are a Python transforms developer who wants your own VS Code setup and your administrator has approved local use and the needed permissions. It is the endorsed path for local Python transforms development.",
@@ -40,10 +64,34 @@
     "zh": "如果你无法获得 downloader 权限，或数据绝不能落到笔记本电脑上，请使用 vs-code-workspaces，它在严格数据管控下提供同样的 VS Code 体验。Java transforms、SQL 集成或 TypeScript 函数预览请使用 code-repositories。笔记本式工作请使用 code-workspaces。"
   },
   "related": [
-    { "id": "vs-code-workspaces", "why": { "en": "The hosted alternative with the extension preinstalled.", "zh": "预装此扩展的托管替代方案。" } },
-    { "id": "code-repositories", "why": { "en": "The repositories you clone and the features the extension mirrors.", "zh": "你克隆的仓库，以及扩展所复刻的功能来源。" } },
-    { "id": "transforms", "why": { "en": "Python transforms are the extension's main focus.", "zh": "Python transforms 是该扩展的主要关注点。" } },
-    { "id": "control-panel", "why": { "en": "Where administrators enable local extension use.", "zh": "管理员在这里开启本地扩展使用。" } }
+    {
+      "id": "vs-code-workspaces",
+      "why": {
+        "en": "The hosted alternative with the extension preinstalled.",
+        "zh": "预装此扩展的托管替代方案。"
+      }
+    },
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "The repositories you clone and the features the extension mirrors.",
+        "zh": "你克隆的仓库，以及扩展所复刻的功能来源。"
+      }
+    },
+    {
+      "id": "transforms",
+      "why": {
+        "en": "Python transforms are the extension's main focus.",
+        "zh": "Python transforms 是该扩展的主要关注点。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Where administrators enable local extension use.",
+        "zh": "管理员在这里开启本地扩展使用。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,78 +104,524 @@
     }
   },
   "example": {
-    "title": { "en": "Cobalt Mining's data engineer keeps her setup", "zh": "Cobalt Mining 的数据工程师保留自己的开发环境" },
+    "title": {
+      "en": "Cobalt Mining's data engineer keeps her setup",
+      "zh": "Cobalt Mining 的数据工程师保留自己的开发环境"
+    },
     "story": {
       "en": "**Cobalt Mining** builds ore-grade pipelines as Python transforms. Senior engineer Lena has years of VS Code customisations: Vim keybindings, a linter, a theme she swears by. Her administrator enables local extension use in Control Panel and grants downloader permissions on the non-sensitive drill-sample datasets she works with.\n\nLena downloads the VSIX from Code Repositories, installs it, clones the repository from the Palantir sidebar, and previews her transform on a filtered sample. A breakpoint reveals a unit conversion bug in minutes. For the payroll pipeline, where nobody may download data, she switches to a VS Code workspace with the same editor experience.",
       "zh": "**Cobalt Mining** 用 Python transforms 构建矿石品位数据管道。资深工程师 Lena 多年来积累了大量 VS Code 个性化设置：Vim 快捷键、一个代码检查工具，还有一个她极力推荐的主题。管理员在 Control Panel 中开启了本地扩展使用，并为她处理的非敏感钻探样本数据集授予了 downloader 权限。\n\nLena 从 Code Repositories 下载 VSIX，安装后从 Palantir 侧边栏克隆仓库，在过滤后的样本上预览 transform。一个断点几分钟内就揭示了单位换算错误。而对于任何人都不允许下载数据的薪资管道，她改用 VS Code workspace，编辑体验完全一样。"
     }
   },
   "pitfalls": [
-    { "en": "Searching the public VS Code Marketplace for the extension. It is only downloadable from the Palantir platform as a VSIX file.", "zh": "在公开的 VS Code Marketplace 上搜索这个扩展。它只能作为 VSIX 文件从 Palantir 平台下载。" },
-    { "en": "Granting downloader permissions broadly so local preview works. These allow downloading entire datasets; grant them with care or use VS Code workspaces instead.", "zh": "为了让本地预览能用而大范围授予 downloader 权限。这些权限允许下载整个数据集；应谨慎授予，或改用 VS Code workspaces。" },
-    { "en": "Expecting full feature parity with Code Repositories. The extension is focused on Python transforms; Java, SQL and TypeScript function preview are not supported locally.", "zh": "期望与 Code Repositories 功能完全一致。该扩展侧重 Python transforms；本地不支持 Java、SQL 和 TypeScript 函数预览。" }
+    {
+      "en": "Searching the public VS Code Marketplace for the extension. It is only downloadable from the Palantir platform as a VSIX file.",
+      "zh": "在公开的 VS Code Marketplace 上搜索这个扩展。它只能作为 VSIX 文件从 Palantir 平台下载。"
+    },
+    {
+      "en": "Granting downloader permissions broadly so local preview works. These allow downloading entire datasets; grant them with care or use VS Code workspaces instead.",
+      "zh": "为了让本地预览能用而大范围授予 downloader 权限。这些权限允许下载整个数据集；应谨慎授予，或改用 VS Code workspaces。"
+    },
+    {
+      "en": "Expecting full feature parity with Code Repositories. The extension is focused on Python transforms; Java, SQL and TypeScript function preview are not supported locally.",
+      "zh": "期望与 Code Repositories 功能完全一致。该扩展侧重 Python transforms；本地不支持 Java、SQL 和 TypeScript 函数预览。"
+    }
   ],
   "diagram": {
-    "title": { "en": "Two ways to use the Palantir extension", "zh": "使用 Palantir 扩展的两种方式" },
-    "caption": { "en": "Locally after admin approval, or preinstalled in a hosted VS Code workspace.", "zh": "经管理员批准后在本地使用，或在托管的 VS Code workspace 中直接使用（已预装）。" },
+    "title": {
+      "en": "Two ways to use the Palantir extension",
+      "zh": "使用 Palantir 扩展的两种方式"
+    },
+    "caption": {
+      "en": "Locally after admin approval, or preinstalled in a hosted VS Code workspace.",
+      "zh": "经管理员批准后在本地使用，或在托管的 VS Code workspace 中直接使用（已预装）。"
+    },
     "nodes": [
-      { "id": "admin", "label": { "en": "Admin enables in Control Panel", "zh": "管理员在 Control Panel 中开启" }, "x": 140, "y": 140, "kind": "decision", "app": "control-panel" },
-      { "id": "local", "label": { "en": "Local VS Code + VSIX", "zh": "本地 VS Code + VSIX" }, "x": 420, "y": 140, "kind": "external", "app": "vs-code-extension" },
-      { "id": "ws", "label": { "en": "VS Code workspace", "zh": "VS Code workspace" }, "x": 420, "y": 420, "kind": "app", "app": "vs-code-workspaces" },
-      { "id": "repo", "label": { "en": "Palantir code repository", "zh": "Palantir 代码仓库" }, "x": 700, "y": 280, "kind": "app", "app": "code-repositories" },
-      { "id": "build", "label": { "en": "Preview, debug, build", "zh": "预览、调试、构建" }, "x": 700, "y": 460, "kind": "app", "app": "transforms" }
+      {
+        "id": "admin",
+        "label": {
+          "en": "Admin enables in Control Panel",
+          "zh": "管理员在 Control Panel 中开启"
+        },
+        "x": 140,
+        "y": 140,
+        "kind": "decision",
+        "app": "control-panel"
+      },
+      {
+        "id": "local",
+        "label": {
+          "en": "Local VS Code + VSIX",
+          "zh": "本地 VS Code + VSIX"
+        },
+        "x": 420,
+        "y": 140,
+        "kind": "external",
+        "app": "vs-code-extension"
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "VS Code workspace",
+          "zh": "VS Code workspace"
+        },
+        "x": 420,
+        "y": 420,
+        "kind": "app",
+        "app": "vs-code-workspaces"
+      },
+      {
+        "id": "repo",
+        "label": {
+          "en": "Palantir code repository",
+          "zh": "Palantir 代码仓库"
+        },
+        "x": 700,
+        "y": 280,
+        "kind": "app",
+        "app": "code-repositories"
+      },
+      {
+        "id": "build",
+        "label": {
+          "en": "Preview, debug, build",
+          "zh": "预览、调试、构建"
+        },
+        "x": 700,
+        "y": 460,
+        "kind": "app",
+        "app": "transforms"
+      }
     ],
     "edges": [
-      { "from": "admin", "to": "local", "label": { "en": "approve", "zh": "批准" } },
-      { "from": "local", "to": "repo", "label": { "en": "clone / push", "zh": "克隆 / 推送" } },
-      { "from": "ws", "to": "repo", "label": { "en": "preinstalled", "zh": "已预装" } },
-      { "from": "repo", "to": "build", "label": { "en": "run", "zh": "运行" } }
+      {
+        "from": "admin",
+        "to": "local",
+        "label": {
+          "en": "approve",
+          "zh": "批准"
+        }
+      },
+      {
+        "from": "local",
+        "to": "repo",
+        "label": {
+          "en": "clone / push",
+          "zh": "克隆 / 推送"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "repo",
+        "label": {
+          "en": "preinstalled",
+          "zh": "已预装"
+        }
+      },
+      {
+        "from": "repo",
+        "to": "build",
+        "label": {
+          "en": "run",
+          "zh": "运行"
+        }
+      }
     ],
     "steps": [
-      { "nodes": ["admin"], "text": { "en": "For local use, an administrator enables the extension and grants permissions.", "zh": "本地使用时，管理员需开启扩展并授予权限。" } },
-      { "nodes": ["local", "repo"], "text": { "en": "Install the VSIX, then clone a Palantir repository from the sidebar.", "zh": "安装 VSIX，然后从侧边栏克隆 Palantir 仓库。" } },
-      { "nodes": ["ws"], "text": { "en": "Alternatively, open a VS Code workspace where the extension is already installed.", "zh": "或者打开已预装扩展的 VS Code workspace。" } },
-      { "nodes": ["build"], "text": { "en": "Preview, debug and build Python transforms from the editor.", "zh": "在编辑器中预览、调试和构建 Python transforms。" } }
+      {
+        "nodes": [
+          "admin"
+        ],
+        "text": {
+          "en": "For local use, an administrator enables the extension and grants permissions.",
+          "zh": "本地使用时，管理员需开启扩展并授予权限。"
+        }
+      },
+      {
+        "nodes": [
+          "local",
+          "repo"
+        ],
+        "text": {
+          "en": "Install the VSIX, then clone a Palantir repository from the sidebar.",
+          "zh": "安装 VSIX，然后从侧边栏克隆 Palantir 仓库。"
+        }
+      },
+      {
+        "nodes": [
+          "ws"
+        ],
+        "text": {
+          "en": "Alternatively, open a VS Code workspace where the extension is already installed.",
+          "zh": "或者打开已预装扩展的 VS Code workspace。"
+        }
+      },
+      {
+        "nodes": [
+          "build"
+        ],
+        "text": {
+          "en": "Preview, debug and build Python transforms from the editor.",
+          "zh": "在编辑器中预览、调试和构建 Python transforms。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/palantir-extension-for-visual-studio-code/vscode_locally.png", "caption": { "en": "Switching the Open in VS Code button to Local VS Code.", "zh": "把 Open in VS Code 按钮切换为 Local VS Code。" } },
-    { "src": "foundry/palantir-extension-for-visual-studio-code/work_locally_dialog.png", "caption": { "en": "The dialog to download the extension.", "zh": "下载扩展的对话框。" } },
-    { "src": "foundry/palantir-extension-for-visual-studio-code/transform-preview-button.png", "caption": { "en": "The Preview option above a Python transform, letting you test it on real data from inside VS Code.", "zh": "Python transform 上方的 Preview 选项，可在 VS Code 中直接用真实数据测试。" } },
-    { "src": "foundry/palantir-extension-for-visual-studio-code/vscode-transforms-preview.png", "caption": { "en": "The Preview section showing transform output, so you can check results before building.", "zh": "Preview 区域显示 transform 的输出，便于在构建前检查结果。" } },
-    { "src": "foundry/palantir-extension-for-visual-studio-code/build-panel.png", "caption": { "en": "The Build panel in VS Code, used to run builds on Foundry and follow their progress.", "zh": "VS Code 中的 Build 面板，用于在 Foundry 上运行构建并跟踪进度。" } }
+    {
+      "src": "foundry/palantir-extension-for-visual-studio-code/vscode_locally.png",
+      "caption": {
+        "en": "Switching the VS Code button to Local VS Code from its settings icon.",
+        "zh": "通过设置图标把 VS Code 按钮切换为 Local VS Code。"
+      }
+    },
+    {
+      "src": "foundry/palantir-extension-for-visual-studio-code/work_locally_dialog.png",
+      "caption": {
+        "en": "The dialog that offers the extension download.",
+        "zh": "提供扩展下载的对话框。"
+      }
+    },
+    {
+      "src": "foundry/palantir-extension-for-visual-studio-code/transform-preview-button.png",
+      "caption": {
+        "en": "The Preview CodeLens above a Python transform, which runs it on real input data.",
+        "zh": "Python transform 上方的 Preview CodeLens，可在真实输入数据上运行它。"
+      }
+    },
+    {
+      "src": "foundry/palantir-extension-for-visual-studio-code/active_preview_toggle.png",
+      "caption": {
+        "en": "The Active Preview toggle, which re-runs the preview on every save.",
+        "zh": "Active Preview 开关：每次保存都会重新运行预览。"
+      }
+    },
+    {
+      "src": "foundry/palantir-extension-for-visual-studio-code/build-panel.png",
+      "caption": {
+        "en": "The Builds panel in VS Code, showing build status, logs and output datasets.",
+        "zh": "VS Code 中的 Builds 面板，显示构建状态、日志和输出数据集。"
+      }
+    }
   ],
   "cards": [
-    { "id": "vs-code-extension-c1", "front": { "en": "Where do you get the Palantir extension for VS Code?", "zh": "从哪里获取 Palantir 的 VS Code 扩展？" }, "back": { "en": "Only from the Palantir platform, as a VSIX file (not the VS Code Marketplace).", "zh": "只能从 Palantir 平台以 VSIX 文件形式获取（不在 VS Code Marketplace 上）。" } },
-    { "id": "vs-code-extension-c2", "front": { "en": "What two conditions does local preview require?", "zh": "本地预览需要满足哪两个条件？" }, "back": { "en": "Admin enablement in Control Panel, and downloader permissions on the preview inputs.", "zh": "管理员在 Control Panel 中开启，以及对预览输入拥有 downloader 权限。" } }
+    {
+      "id": "vs-code-extension-c1",
+      "front": {
+        "en": "Where do you get the Palantir extension for VS Code?",
+        "zh": "从哪里获取 Palantir 的 VS Code 扩展？"
+      },
+      "back": {
+        "en": "Only from the Palantir platform, as a VSIX file (not the VS Code Marketplace).",
+        "zh": "只能从 Palantir 平台以 VSIX 文件形式获取（不在 VS Code Marketplace 上）。"
+      }
+    },
+    {
+      "id": "vs-code-extension-c2",
+      "front": {
+        "en": "What two conditions does local preview require?",
+        "zh": "本地预览需要满足哪两个条件？"
+      },
+      "back": {
+        "en": "Admin enablement in Control Panel, and downloader permissions on the preview inputs.",
+        "zh": "管理员在 Control Panel 中开启，以及对预览输入拥有 downloader 权限。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "A developer installed the extension locally but preview fails with a permission error. What is the most likely cause?", "zh": "一位开发者在本地安装了扩展，但预览时出现权限错误。最可能的原因是什么？" },
+      "q": {
+        "en": "A developer installed the extension locally but preview fails with a permission error. What is the most likely cause?",
+        "zh": "一位开发者在本地安装了扩展，但预览时出现权限错误。最可能的原因是什么？"
+      },
       "options": [
-        { "en": "The extension must be installed from the VS Code Marketplace", "zh": "扩展必须从 VS Code Marketplace 安装" },
-        { "en": "They lack downloader permissions on the preview input datasets", "zh": "他们对预览输入数据集缺少 downloader 权限" },
-        { "en": "Python transforms cannot be previewed outside Pipeline Builder", "zh": "Python transforms 不能在 Pipeline Builder 之外预览" },
-        { "en": "The repository must first be converted to a Code Workbook", "zh": "仓库必须先转换为 Code Workbook" }
+        {
+          "en": "The extension must be installed from the VS Code Marketplace",
+          "zh": "扩展必须从 VS Code Marketplace 安装"
+        },
+        {
+          "en": "They lack downloader permissions on the preview input datasets",
+          "zh": "他们对预览输入数据集缺少 downloader 权限"
+        },
+        {
+          "en": "Python transforms cannot be previewed outside Pipeline Builder",
+          "zh": "Python transforms 不能在 Pipeline Builder 之外预览"
+        },
+        {
+          "en": "The repository must first be converted to a Code Workbook",
+          "zh": "仓库必须先转换为 Code Workbook"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Local preview needs Control Panel enablement plus downloader permissions on inputs, because it can download whole datasets. The extension is not on the Marketplace, preview is supported, and Code Workbook is unrelated.", "zh": "本地预览需要 Control Panel 开启，并对输入拥有 downloader 权限，因为它可以下载整个数据集。扩展并不在 Marketplace 上，预览是支持的，Code Workbook 与此无关。" }
+      "why": {
+        "en": "Local preview needs Control Panel enablement plus downloader permissions on inputs, because it can download whole datasets. The extension is not on the Marketplace, preview is supported, and Code Workbook is unrelated.",
+        "zh": "本地预览需要 Control Panel 开启，并对输入拥有 downloader 权限，因为它可以下载整个数据集。扩展并不在 Marketplace 上，预览是支持的，Code Workbook 与此无关。"
+      }
     },
     {
-      "q": { "en": "What is the extension's main focus today?", "zh": "这个扩展目前的主要关注点是什么？" },
+      "q": {
+        "en": "What is the extension's main focus today?",
+        "zh": "这个扩展目前的主要关注点是什么？"
+      },
       "options": [
-        { "en": "Building Workshop modules", "zh": "构建 Workshop 模块" },
-        { "en": "Editing ontology object types", "zh": "编辑本体对象类型" },
-        { "en": "Configuring Marketplace products", "zh": "配置 Marketplace 产品" },
-        { "en": "Python transforms: preview, debug and build", "zh": "Python transforms：预览、调试和构建" }
+        {
+          "en": "Building Workshop modules",
+          "zh": "构建 Workshop 模块"
+        },
+        {
+          "en": "Editing ontology object types",
+          "zh": "编辑本体对象类型"
+        },
+        {
+          "en": "Configuring Marketplace products",
+          "zh": "配置 Marketplace 产品"
+        },
+        {
+          "en": "Python transforms: preview, debug and build",
+          "zh": "Python transforms：预览、调试和构建"
+        }
       ],
       "answer": 3,
-      "why": { "en": "The docs state its features are currently focused on Python transforms. Workshop, Ontology Manager and DevOps are separate tools.", "zh": "文档指出其功能目前侧重于 Python transforms。Workshop、Ontology Manager 和 DevOps 是各自独立的工具。" }
+      "why": {
+        "en": "The docs state its features are currently focused on Python transforms. Workshop, Ontology Manager and DevOps are separate tools.",
+        "zh": "文档指出其功能目前侧重于 Python transforms。Workshop、Ontology Manager 和 DevOps 是各自独立的工具。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/palantir-extension-for-visual-studio-code/overview/",
   "sources": [
-    { "title": "Palantir extension for Visual Studio Code overview", "url": "https://www.palantir.com/docs/foundry/palantir-extension-for-visual-studio-code/overview/" },
-    { "title": "VS Code workspaces overview", "url": "https://www.palantir.com/docs/foundry/vs-code/overview/" }
+    {
+      "title": "Palantir extension for Visual Studio Code",
+      "url": "https://www.palantir.com/docs/foundry/palantir-extension-for-visual-studio-code/overview/"
+    },
+    {
+      "title": "Preview transforms",
+      "url": "https://www.palantir.com/docs/foundry/palantir-extension-for-visual-studio-code/transforms-preview/"
+    },
+    {
+      "title": "Active Preview",
+      "url": "https://www.palantir.com/docs/foundry/palantir-extension-for-visual-studio-code/active-preview/"
+    },
+    {
+      "title": "Build transforms",
+      "url": "https://www.palantir.com/docs/foundry/palantir-extension-for-visual-studio-code/transforms-build/"
+    },
+    {
+      "title": "VS Code workspaces",
+      "url": "https://www.palantir.com/docs/foundry/vs-code/overview/"
+    }
+  ],
+  "layer": "devtools",
+  "hook": {
+    "en": "Palantir extension = Foundry's plug for your VS Code",
+    "zh": "Palantir 扩展 = 把你的 VS Code 插进 Foundry 的插头"
+  },
+  "remember": [
+    {
+      "en": "Preinstalled in VS Code workspaces; locally it is a VSIX from the platform, not the Marketplace.",
+      "zh": "在 VS Code workspace 中预装；本地使用的是从平台下载的 VSIX，而不是 Marketplace。"
+    },
+    {
+      "en": "Local use needs admin enablement plus downloader permissions, which allow downloading whole datasets.",
+      "zh": "本地使用需要管理员启用并授予 downloader 权限，这些权限允许下载整个数据集。"
+    },
+    {
+      "en": "Built for Python transforms: preview on real data, debug, test, then build on Foundry.",
+      "zh": "为 Python transform 而生：在真实数据上预览、调试、测试，然后在 Foundry 上构建。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A data engineer writes Python transforms in a browser editor she does not love. To see whether a join works, she commits, starts a build and waits several minutes for the full dataset to run, then digs through logs to find a unit-conversion bug. Her own VS Code, with its keybindings, linter and terminal, sits unused because it cannot reach Foundry data.",
+      "zh": "一位数据工程师在一个她并不喜欢的浏览器编辑器里写 Python transform。想知道一个关联是否正确，她得提交代码、启动构建、等全量数据跑上几分钟，再翻日志找出一个单位换算错误。她自己的 VS Code，连同快捷键、代码检查和终端，都闲置着，因为它连不上 Foundry 的数据。"
+    },
+    "after": {
+      "en": "With the extension, a **Preview** link appears above each transform. One click runs it on a sample or a filtered slice of the real inputs in seconds, and a breakpoint shows the bad value directly. Active Preview re-runs on every save. When the logic is right she pushes and builds on Foundry from the same editor, either locally (if approved) or in a VS Code workspace.",
+      "zh": "装上扩展后，每个 transform 上方都会出现一个 **Preview** 链接。点一下，几秒钟就能在真实输入的样本或筛选切片上运行它，断点会直接显示出错的值。Active Preview 会在每次保存时重新运行。逻辑正确后，她在同一个编辑器里推送代码并在 Foundry 上构建，可以在本地（若已获批准），也可以在 VS Code workspace 中。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Choose local or workspace, and get approval",
+        "zh": "选择本地还是 workspace，并获得批准"
+      },
+      "body": {
+        "en": "First decide where you will work. In a VS Code workspace the extension is already installed: skip to previewing. For your own machine, a platform administrator must enable local extension use and grant you access in Control Panel, and you need `downloader` permissions (`s3-proxy:datasets-read` and `api:datasets-read`) on every preview input. Those permissions let users download entire datasets, so expect them only for data your organization allows on laptops.",
+        "zh": "先决定在哪里工作。在 VS Code workspace 中扩展已经装好：直接跳到预览步骤。如果要在自己的电脑上使用，需要平台管理员在 Control Panel 中启用本地扩展并给你授权，同时你需要在每个预览输入上拥有 `downloader` 权限（`s3-proxy:datasets-read` 和 `api:datasets-read`）。这些权限允许用户下载整个数据集，所以只有组织允许放在笔记本电脑上的数据才会给你。"
+      }
+    },
+    {
+      "title": {
+        "en": "Switch the button to Local VS Code",
+        "zh": "把按钮切换为 Local VS Code"
+      },
+      "body": {
+        "en": "Open a repository, then select the settings icon next to the **VS Code** button in the upper right, as shown here, and choose **Local VS Code**. This changes the button's default: instead of launching a hosted workspace, it now starts the local flow. Downloading the extension is needed only if you have never installed it before.",
+        "zh": "打开一个仓库，然后如图所示点击右上角 **VS Code** 按钮旁边的设置图标，选择 **Local VS Code**。这会改变按钮的默认行为：它不再启动托管的 workspace，而是开始本地流程。只有从未安装过扩展时，才需要下载它。"
+      },
+      "image": "foundry/palantir-extension-for-visual-studio-code/vscode_locally.png"
+    },
+    {
+      "title": {
+        "en": "Download, install and clone",
+        "zh": "下载、安装并克隆"
+      },
+      "body": {
+        "en": "Select the updated **Local VS Code** button and follow the dialog shown here to download the extension; it is not in the Visual Studio Code Marketplace, only on the Palantir platform. Install the VSIX by dragging it onto the Extensions sidebar or running `Extensions: Install from VSIX...`. A Palantir logo appears in the sidebar: open a repository you already cloned, or choose **Clone a repository** and paste its Git remote URL.",
+        "zh": "点击更新后的 **Local VS Code** 按钮，按照图中的对话框下载扩展；它不在 Visual Studio Code Marketplace 上，只能从 Palantir 平台获取。把 VSIX 文件拖到 Extensions 侧边栏，或运行 `Extensions: Install from VSIX...` 进行安装。侧边栏会出现 Palantir 图标：打开已经克隆的仓库，或选择 **Clone a repository** 并粘贴它的 Git 远程地址。"
+      },
+      "image": "foundry/palantir-extension-for-visual-studio-code/work_locally_dialog.png"
+    },
+    {
+      "title": {
+        "en": "Preview a transform on real data",
+        "zh": "在真实数据上预览 transform"
+      },
+      "body": {
+        "en": "Open a transform file and select **Preview** in the CodeLens above it, as shown here (the Command Palette, side panel and Preview panel work too). Then choose the input strategy: **Sampled** loads 1,000 rows per input by default, **Full dataset** pushes your filters down so narrow filters and joins give accurate results, and **code-defined filters** let you specify exactly which rows load. For incremental transforms, check whether the run is tagged *Ran incrementally* or *Ran as a snapshot*.",
+        "zh": "打开一个 transform 文件，如图所示点击其上方 CodeLens 中的 **Preview**（命令面板、侧边面板和 Preview 面板也都可以）。然后选择输入策略：**Sampled** 默认每个输入加载 1,000 行；**Full dataset** 会把你的筛选条件下推，使窄筛选和关联得到准确结果；**代码定义的筛选**让你精确指定加载哪些行。对于增量 transform，留意运行结果被标记为 *Ran incrementally* 还是 *Ran as a snapshot*。"
+      },
+      "image": "foundry/palantir-extension-for-visual-studio-code/transform-preview-button.png",
+      "tip": {
+        "en": "A transform that calls path() on an input downloads all of that input's files; row limits and filters do not apply.",
+        "zh": "如果 transform 对某个输入调用 path()，预览会下载该输入的全部文件，行数限制和筛选都不生效。"
+      }
+    },
+    {
+      "title": {
+        "en": "Iterate with Active Preview and the debugger",
+        "zh": "用 Active Preview 和调试器迭代"
+      },
+      "body": {
+        "en": "Turn on the Active Preview toggle shown here and every save re-runs the transform, with caching that makes repeat runs faster. Auto-save is paused so previews run only when you save. Do not rename or move the transform while it runs, and remember each save also repeats any external API calls. When output looks wrong, stop Active Preview and run the debugger to inspect variables at a breakpoint; then run the unit tests.",
+        "zh": "打开图中的 Active Preview 开关后，每次保存都会重新运行 transform，缓存会让重复运行更快。此时自动保存会暂停，只有手动保存才会触发预览。运行期间不要重命名或移动 transform，并且要记住每次保存也会重复所有外部 API 调用。输出不对时，先停止 Active Preview，再用调试器在断点处查看变量；然后运行单元测试。"
+      },
+      "image": "foundry/palantir-extension-for-visual-studio-code/active_preview_toggle.png"
+    },
+    {
+      "title": {
+        "en": "Push and build on Foundry",
+        "zh": "推送并在 Foundry 上构建"
+      },
+      "body": {
+        "en": "Preview is for development; a build is for real. Push all local changes so your branch matches the remote, then start a build with **Palantir: Build on Foundry** in the Command Palette, the side panel or the Build panel. The build runs checks and executes on the full dataset on the platform. The Builds panel shown here reports status, opens logs and links to the output datasets. Pull-request review then happens in Code Repositories.",
+        "zh": "预览用于开发，构建才是正式运行。推送所有本地修改，让分支与远程一致，然后通过命令面板中的 **Palantir: Build on Foundry**、侧边面板或 Build 面板启动构建。构建会运行检查，并在平台上基于全量数据执行。图中的 Builds 面板会报告状态、打开日志并链接到输出数据集。随后在 Code Repositories 中进行 pull request 审查。"
+      },
+      "image": "foundry/palantir-extension-for-visual-studio-code/build-panel.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "control-panel",
+        "vs-code-extension",
+        "transforms"
+      ],
+      "label": {
+        "en": "Approved local development",
+        "zh": "获批的本地开发"
+      },
+      "why": {
+        "en": "Administrators enable local use in Control Panel, developers preview and debug locally, and the transform is built on Foundry.",
+        "zh": "管理员在 Control Panel 中启用本地使用，开发者在本地预览和调试，transform 在 Foundry 上构建。"
+      }
+    },
+    {
+      "apps": [
+        "vs-code-extension",
+        "code-repositories"
+      ],
+      "label": {
+        "en": "Edit locally, review centrally",
+        "zh": "本地编辑，集中审查"
+      },
+      "why": {
+        "en": "Changes pushed from local VS Code are checked, reviewed and merged in Code Repositories.",
+        "zh": "从本地 VS Code 推送的修改在 Code Repositories 中经过检查、审查和合并。"
+      }
+    },
+    {
+      "apps": [
+        "vs-code-extension",
+        "vs-code-workspaces"
+      ],
+      "label": {
+        "en": "Same extension, right place for the data",
+        "zh": "同一个扩展，按数据选地方"
+      },
+      "why": {
+        "en": "Use it locally for data allowed on laptops and inside a VS Code workspace for everything else.",
+        "zh": "允许放到笔记本电脑上的数据在本地用它，其他数据在 VS Code workspace 中用它。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You want your own VS Code setup for Python transforms and admins have approved local use",
+        "zh": "你想用自己的 VS Code 开发 Python transform，且管理员已批准本地使用"
+      },
+      "then": "vs-code-extension",
+      "why": {
+        "en": "Endorsed local path with preview, debugging, tests and builds.",
+        "zh": "官方认可的本地开发方式，具备预览、调试、测试和构建。"
+      }
+    },
+    {
+      "if": {
+        "en": "Data must never reach a laptop, or downloader permissions cannot be granted",
+        "zh": "数据绝不能落到笔记本电脑上，或无法授予 downloader 权限"
+      },
+      "then": "vs-code-workspaces",
+      "why": {
+        "en": "The same extension runs on Palantir infrastructure, so no data is downloaded locally.",
+        "zh": "同一个扩展运行在 Palantir 基础设施上，数据不会下载到本地。"
+      }
+    },
+    {
+      "if": {
+        "en": "Java transforms, SQL integration or TypeScript function preview",
+        "zh": "Java transform、SQL 集成或 TypeScript 函数预览"
+      },
+      "then": "code-repositories",
+      "why": {
+        "en": "Those features are not available in the local extension.",
+        "zh": "本地扩展不提供这些功能。"
+      }
+    },
+    {
+      "if": {
+        "en": "Notebook exploration rather than pipeline code",
+        "zh": "notebook 式探索而不是管道代码"
+      },
+      "then": "code-workspaces",
+      "why": {
+        "en": "JupyterLab and RStudio workspaces are built for exploration.",
+        "zh": "JupyterLab 和 RStudio workspace 专为探索而设计。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Local use is enabled only for named users or groups, and downloader permissions are limited to inputs approved for laptops.",
+      "zh": "本地使用只对指定用户或组启用，downloader 权限仅限于获准放到笔记本电脑上的输入。"
+    },
+    {
+      "en": "Developer machines meet company device policy, since previews load real data locally.",
+      "zh": "开发者的电脑符合公司设备政策，因为预览会把真实数据加载到本地。"
+    },
+    {
+      "en": "Previews use samples or code-defined filters so only the data needed is loaded.",
+      "zh": "预览使用抽样或代码定义的筛选，只加载需要的数据。"
+    },
+    {
+      "en": "Unit tests pass before pushing, and every change is reviewed in Code Repositories before merge.",
+      "zh": "推送前单元测试通过，每项修改合并前都在 Code Repositories 中审查过。"
+    },
+    {
+      "en": "Production outputs come only from builds on Foundry, never from local preview results.",
+      "zh": "生产输出只来自 Foundry 上的构建，绝不来自本地预览结果。"
+    }
   ]
 }

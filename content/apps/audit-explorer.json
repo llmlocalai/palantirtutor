@@ -5,45 +5,95 @@
   "category": "security",
   "status": "beta",
   "level": 3,
-  "audience": ["admin"],
+  "audience": [
+    "admin"
+  ],
   "tagline": {
-    "en": "A governance app for searching and reviewing the platform's audit.3 audit logs by user, event, resource and time, where every search is itself audited.",
-    "zh": "一款治理应用，可按用户、事件、资源和时间搜索和审查平台的 audit.3 审计日志，而且每一次搜索本身也会被审计。"
+    "en": "The search room for Foundry's audit.3 logs: filter by user, event, resource and time to answer \"who did what, when, from where\", while your own searches are logged too.",
+    "zh": "Foundry audit.3 审计日志的检索室：按用户、事件、资源和时间筛选，回答「谁在何时、从哪里做了什么」，而你自己的每次搜索也会被记录。"
   },
   "analogy": {
-    "en": "Audit logs are the building's security camera recordings, and Audit Explorer is the review room where authorized staff search the footage: who entered which room, when, and what they did there. A good review room also records who watched which tape, so the watchers are accountable too. The analogy stops at completeness: unlike cameras with blind spots, the platform's audit logging is designed to record activity across the platform as a core security control.",
-    "zh": "审计日志就像大楼的监控录像，而 Audit Explorer 就是授权人员检索录像的审查室：谁进了哪个房间、什么时候进的、在里面做了什么。一间好的审查室还会记录谁看了哪段录像，让“看录像的人”也同样受到问责。这个比喻在“完整性”上并不贴切：监控摄像头会有盲区，而平台的审计日志被设计为一项核心安全控制，用于记录整个平台上的活动。"
+    "en": "Audit logs are a building's camera footage, and Audit Explorer is the review room where authorized staff search it: who entered which room, when, and what they did there. A good review room also logs who watched which tape, so the watchers stay accountable. The analogy stops at timing: the footage in this room arrives through an export, so the last few minutes may not be on tape yet, and an empty screen for a recent period does not prove that nothing happened.",
+    "zh": "审计日志就像大楼的监控录像，Audit Explorer 则是授权人员查看录像的审片室：谁进了哪个房间、什么时候、在里面做了什么。好的审片室还会记录谁看了哪盘录像，让看录像的人同样要负责。这个类比在「时效」上失效：这间审片室的录像是通过导出送来的，最近几分钟可能还没到；某个近期时段一片空白，并不能证明什么都没发生。"
   },
   "what": {
-    "en": "Robust **security audit logging** is one of the core enterprise security features Palantir includes in its standard offering (alongside encryption, SSO, MFA and authorization controls), intended for **detecting and investigating potential abuse**. Palantir explicitly rejects gating or upselling audit logging.\n\n**Audit Explorer** (marked Beta in the application reference) is a **data governance application for searching and reviewing `audit.3` audit logs** in Foundry. With it you can:\n- **Filter** audit logs by **user, event, resource and time**\n- Review activity in **charts**, **log details** and **user sessions**\n- Support **security investigations**, **compliance reviews** and **oversight of how data is used**\n\nA distinctive design choice: Audit Explorer **records every search as an audit log**, so reviewers remain accountable for how they use audit data.\n\nAudit logs are also available programmatically: Foundry's REST APIs for platform administration include audit logs, which organizations can feed into their own security monitoring. Other governance records complement audit logs: completed **Approvals** requests act as a record of past decisions, and **Checkpoints** records capture the justifications users gave.\n\nUsers are security operations, insider-risk, compliance and internal audit teams, plus platform administrators.",
-    "zh": "完善的**安全审计日志**是 Palantir 在标准产品中提供的核心企业安全功能之一（与加密、SSO、MFA 和授权控制并列），用于**检测和调查潜在的滥用行为**。Palantir 明确反对对审计日志设限或额外收费。\n\n**Audit Explorer**（在应用参考中标注为 Beta）是一款**用于在 Foundry 中搜索和审查 `audit.3` 审计日志的数据治理应用**。借助它，你可以：\n- 按**用户、事件、资源和时间**进行**筛选**\n- 通过**图表**、**日志详情**和**用户会话**查看活动\n- 支持**安全调查**、**合规审查**以及**对数据使用情况的监督**\n\n一个独特的设计是：Audit Explorer **会把每一次搜索都记录为审计日志**，让审查人员对自己如何使用审计数据同样负有责任。\n\n审计日志也可以通过程序访问：Foundry 面向平台管理的 REST API 中包含审计日志，组织可以将其接入自己的安全监控体系。其他治理记录可以补充审计日志：已完成的 **Approvals** 请求是历史决策的记录，**Checkpoints** 记录则保存了用户所填写的理由。\n\n使用者包括安全运营、内部风险、合规和内部审计团队，以及平台管理员。"
+    "en": "**Audit Explorer** (Beta, and may not be available on every enrollment) is a data governance application for **searching and reviewing `audit.3` audit logs**. It reads from an **audit table**: an Iceberg table that an `audit.3` audit export writes to. Setting up that export needs permission to create audit exports for the organization, which the **Organization administrator** role grants by default.\n\nWhat you work with:\n- **Search tabs** with a sidebar of filters: time, user, event type, category, resource, Ontology resource and free text.\n- **Charts**: Log frequency over time and the 10 most frequent Event types.\n- The **Logs** table, with right-click actions to include, exclude or pivot to a new search.\n- **Log details** (who, what, when, from where) and **Sessions** that follow one user's activity, including Checkpoints justifications.\n\nIt runs with **your own permissions**, grants no extra access, and **records every search as an audit log**. Users are security operations, insider-risk, compliance and internal audit teams. Organizations with a SIEM usually also pull `audit.3` logs through the public audit API.",
+    "zh": "**Audit Explorer**（Beta，并非所有 enrollment 都可用）是一个数据治理应用，用于**检索和审阅 `audit.3` 审计日志**。它从一张**审计表（audit table）**读取数据：这是一张由 `audit.3` 审计导出写入的 Iceberg 表。建立该导出需要「为组织创建审计导出」的权限，**Organization administrator** 角色默认具有此权限。\n\n你会用到：\n- 带有筛选侧边栏的**搜索标签页（search tab）**：时间、用户、事件类型、类别、资源、Ontology 资源以及自由文本。\n- **图表**：随时间变化的 Log frequency，以及出现最多的 10 种 Event types。\n- **Logs** 表：右键即可「只包含」「排除」或「转到新搜索」。\n- **日志详情**（谁、做了什么、何时、从哪里）以及追踪单个用户活动的 **Sessions**，其中包括 Checkpoints 填写的理由。\n\n它以**你自己的权限**运行，不会额外授予任何访问权限，并且**把每次搜索本身记录为审计日志**。使用者是安全运营、内部风险、合规和内部审计团队。拥有 SIEM 的组织通常还会通过公开的审计 API 拉取 `audit.3` 日志。"
   },
   "how": {
-    "en": "1. **Start from a question**: for example, who accessed the vendor-payments Project last quarter, or what did a departing employee do in their final week.\n2. **Open Audit Explorer** (access is typically limited to governance and security roles).\n3. **Filter** by user, event type, resource and time window to narrow millions of events to the relevant ones.\n4. **Explore**: use charts to spot spikes or unusual patterns, open **log details** for individual events, and review **user sessions** to see a sequence of activity in context.\n5. **Corroborate**: cross-check with Approvals (who approved the access), Checkpoints (what justification was given) and Data Lineage (where data flowed).\n6. **Act and document**: escalate findings through your organization's process and record conclusions.\n7. **Stay accountable**: remember your own searches are logged; reviews of the reviewers are possible.\n\nFor continuous monitoring rather than ad hoc investigation, organizations can export audit logs through the platform administration APIs into a SIEM.",
-    "zh": "1. **从一个问题出发**：例如，上个季度谁访问过供应商付款 Project？某位即将离职的员工在最后一周做了什么？\n2. **打开 Audit Explorer**（访问权限通常仅限治理和安全角色）。\n3. 按用户、事件类型、资源和时间窗口**筛选**，把数以百万计的事件缩小到相关的那部分。\n4. **探索**：用图表发现峰值或异常模式，打开单个事件的**日志详情**，并查看**用户会话**，在上下文中了解一连串的活动。\n5. **交叉印证**：与 Approvals（谁批准了访问）、Checkpoints（填写了什么理由）和 Data Lineage（数据流向了哪里）相互核对。\n6. **行动并记录**：按照组织流程上报发现，并记录结论。\n7. **保持问责**：记住你自己的搜索也会被记录；对审查人员本身的审查同样可以进行。\n\n如果需要持续监控而不是临时调查，组织可以通过平台管理 API 把审计日志导出到 SIEM 中。"
+    "en": "**Where the data comes from.** Foundry produces `audit.3` logs for platform activity. They reach you two ways: external SIEMs pull them through the `list-log-files` and `get-log-file-content` API endpoints (typically within about 15 minutes), or an **audit export** configured in Control Panel writes them into Foundry. Audit Explorer only opens tables with the `audit.3` schema, and for Audit Explorer the export must target an **Iceberg table**.\n\n**What a search really is.** Each search is a query over that table, billed as Foundry compute. Filter value suggestions are scoped by time range only, so **All time** on a large table reads whole columns, hides the Log frequency bars and leaves the result count partial. Any sort other than newest-first reads every matching row. Queries are cancelled after 5 minutes.\n\n**How to read the numbers.** Counts and charts include duplicate rows created during delivery; deduplicate on `logEntryId` for exact figures. Screens show your browser's local time without a zone label, while chart bars start on UTC boundaries and **Copy timestamp** copies UTC.\n\n**Accountability.** Opening a table, switching tabs, applying filters, changing the time range or selecting Refresh each writes an `AUDIT_EXPLORER.QUERY_SUBMIT` log (category `dataSearch`) recording the table, filters and time range, but not the results you viewed. Platform administrators can restrict who can open the app through application access in Control Panel.",
+    "zh": "**数据从哪里来。** Foundry 为平台上的各种活动生成 `audit.3` 日志。日志有两条去路：外部 SIEM 通过 `list-log-files` 和 `get-log-file-content` 两个 API 端点拉取（通常在约 15 分钟内可用）；或者在 Control Panel 中配置一个**审计导出（audit export）**，把日志写进 Foundry。Audit Explorer 只能打开 `audit.3` 结构的表，而且供它使用的导出必须写入 **Iceberg 表**。\n\n**一次搜索到底是什么。** 每次搜索都是对这张表的一次查询，按 Foundry 计算量计费。筛选值建议只按时间范围限定，所以在大表上选 **All time** 会读取整列数据，Log frequency 图不显示柱子，结果计数也不完整。除「最新在前」之外的任何排序都会读取所有匹配行。查询超过 5 分钟会被取消。\n\n**如何解读数字。** 计数和图表包含日志投递过程中产生的重复行；要得到精确数字，请按 `logEntryId` 去重。界面显示的是浏览器本地时间且不标时区，而图表的柱子以 UTC 边界起算，**Copy timestamp** 复制的也是 UTC 时间。\n\n**问责。** 打开表、切换标签页、应用筛选、修改时间范围或点击 Refresh，都会写入一条 `AUDIT_EXPLORER.QUERY_SUBMIT` 日志（类别为 `dataSearch`），记录所查的表、筛选条件和时间范围，但不记录你看过哪些结果。平台管理员可以在 Control Panel 中通过应用访问设置，限制谁能打开这个应用。"
   },
   "features": [
-    { "en": "Search audit.3 audit logs in a dedicated governance app", "zh": "在专门的治理应用中搜索 audit.3 审计日志" },
-    { "en": "Filter by user, event, resource and time", "zh": "按用户、事件、资源和时间筛选" },
-    { "en": "Charts, log details and user session views", "zh": "图表、日志详情和用户会话视图" },
-    { "en": "Every search in Audit Explorer is itself recorded as an audit log", "zh": "在 Audit Explorer 中的每次搜索本身都会被记录为审计日志" },
-    { "en": "Audit logging included as a core security feature, not an upsell", "zh": "审计日志作为核心安全功能提供，而非额外付费项" },
-    { "en": "Audit logs also available through platform administration APIs", "zh": "审计日志也可通过平台管理 API 获取" }
+    {
+      "en": "Search audit.3 audit logs in a dedicated governance app",
+      "zh": "在专门的治理应用中搜索 audit.3 审计日志"
+    },
+    {
+      "en": "Filter by user, event, resource and time",
+      "zh": "按用户、事件、资源和时间筛选"
+    },
+    {
+      "en": "Charts, log details and user session views",
+      "zh": "图表、日志详情和用户会话视图"
+    },
+    {
+      "en": "Every search in Audit Explorer is itself recorded as an audit log",
+      "zh": "在 Audit Explorer 中的每次搜索本身都会被记录为审计日志"
+    },
+    {
+      "en": "Audit logging included as a core security feature, not an upsell",
+      "zh": "审计日志作为核心安全功能提供，而非额外付费项"
+    },
+    {
+      "en": "Audit logs also available through platform administration APIs",
+      "zh": "审计日志也可通过平台管理 API 获取"
+    }
   ],
   "useWhen": {
-    "en": "Use Audit Explorer for security investigations, insider-risk reviews, compliance evidence (who accessed what and when), and oversight of how sensitive data is used.",
-    "zh": "在开展安全调查、内部风险审查、收集合规证据（谁在何时访问了什么）以及监督敏感数据的使用情况时，使用 Audit Explorer。"
+    "en": "Use Audit Explorer when a defined oversight or compliance question needs an answer from audit logs: a security investigation, an insider-risk review, evidence of who accessed a sensitive resource and when, or a check on how a particular user or service behaved, and you want to do it in Foundry without building a pipeline.",
+    "zh": "当一个明确的监督或合规问题需要从审计日志中找到答案时，使用 Audit Explorer：安全调查、内部风险审查、证明谁在何时访问过某个敏感资源，或核查某个用户或服务的行为，并且你希望直接在 Foundry 里完成，而不必搭建数据管道。"
   },
   "notWhen": {
-    "en": "To prevent access in the first place, use **markings**, roles and **object-permissioning**. To capture why someone did something at the moment they did it, use **checkpoints**. To see how datasets derive from each other, use **data-lineage**. To review pending access decisions, use **approvals**. For pipeline failures or build errors, use **data-health** and build logs, not audit logs.",
-    "zh": "若要从源头上阻止访问，请使用 **markings**、角色和 **object-permissioning**。若要在操作发生时记录其原因，请用 **checkpoints**。若要查看数据集之间的派生关系，请用 **data-lineage**。若要审查待处理的访问决定，请用 **approvals**。管道失败或构建错误请用 **data-health** 和构建日志，而不是审计日志。"
+    "en": "To **prevent** access in the first place, use Markings, roles and organizations (markings) and Object permissioning (object-permissioning); logs only detect. To capture **why** someone acted at the moment they acted, configure Checkpoints (checkpoints). For pending access decisions, use Approvals (approvals). For continuous, real-time alerting across many systems, feed `audit.3` logs into your SIEM through the audit API. For pipeline failures, use Data Health (data-health) and build logs, not audit logs.",
+    "zh": "如果要从源头**阻止**访问，请用 Markings、角色和组织（markings）以及对象权限（object-permissioning）；日志只负责发现。如果要在用户操作的当下记录其**原因**，请配置 Checkpoints（checkpoints）。待处理的访问申请请用 Approvals（approvals）。如果需要跨多个系统的持续、实时告警，请通过审计 API 把 `audit.3` 日志送入你的 SIEM。管道故障请用 Data Health（data-health）和构建日志，而不是审计日志。"
   },
   "related": [
-    { "id": "checkpoints", "why": { "en": "Justification records complement audit events with the 'why'.", "zh": "理由记录为审计事件补充了“为什么”。" } },
-    { "id": "approvals", "why": { "en": "Completed requests show who approved access.", "zh": "已完成的请求显示了谁批准了访问。" } },
-    { "id": "markings", "why": { "en": "Investigations often focus on access to marked, sensitive data.", "zh": "调查往往聚焦于对带 Marking 的敏感数据的访问。" } },
-    { "id": "control-panel", "why": { "en": "Platform administration, including who can review audit data, is managed there.", "zh": "平台管理（包括谁可以审查审计数据）在其中进行。" } },
-    { "id": "data-lineage", "why": { "en": "Shows where data flowed after it was accessed.", "zh": "显示数据被访问之后流向了哪里。" } }
+    {
+      "id": "checkpoints",
+      "why": {
+        "en": "Justification records complement audit events with the 'why'.",
+        "zh": "理由记录为审计事件补充了“为什么”。"
+      }
+    },
+    {
+      "id": "approvals",
+      "why": {
+        "en": "Completed requests show who approved access.",
+        "zh": "已完成的请求显示了谁批准了访问。"
+      }
+    },
+    {
+      "id": "markings",
+      "why": {
+        "en": "Investigations often focus on access to marked, sensitive data.",
+        "zh": "调查往往聚焦于对带 Marking 的敏感数据的访问。"
+      }
+    },
+    {
+      "id": "control-panel",
+      "why": {
+        "en": "Platform administration, including who can review audit data, is managed there.",
+        "zh": "平台管理（包括谁可以审查审计数据）在其中进行。"
+      }
+    },
+    {
+      "id": "data-lineage",
+      "why": {
+        "en": "Shows where data flowed after it was accessed.",
+        "zh": "显示数据被访问之后流向了哪里。"
+      }
+    }
   ],
   "equivalents": {
     "databricks": {
@@ -56,81 +106,551 @@
     }
   },
   "example": {
-    "title": { "en": "The Westland Comptroller's Office checks who viewed vendor payments", "zh": "Westland 审计长办公室核查谁查看过供应商付款" },
+    "title": {
+      "en": "The Westland Comptroller's Office checks who viewed vendor bank details",
+      "zh": "Westland 审计长办公室核查谁查看过供应商银行信息"
+    },
     "story": {
-      "en": "The **Office of the Comptroller of the State of Westland** (a fictional public finance agency) runs its vendor-payment reconciliation in Foundry. During the annual financial statement audit, the external auditors ask for evidence that only authorized staff accessed bank-account details for vendors in the last fiscal year.\n\nInternal audit lead Grace opens **Audit Explorer**, filters to the Vendor Payments Project and the marked bank-details dataset over the fiscal year, and charts access by user. All users belong to the approved payments group, except one contractor whose access spiked in March. Reviewing the contractor's **user session**, she sees a single export. Approvals shows the access was granted for a migration project, and Checkpoints shows the justification cited the migration ticket. Grace documents the trail for the auditors; her own searches are logged too.",
-      "zh": "**Westland 州审计长办公室**（一家虚构的公共财政机构）在 Foundry 中进行供应商付款对账。在年度财务报表审计期间，外部审计师要求提供证据，证明上一财年只有经授权的员工访问过供应商的银行账户信息。\n\n内部审计负责人 Grace 打开 **Audit Explorer**，按 Vendor Payments Project 和带 Marking 的银行信息数据集、以整个财年为时间范围进行筛选，并按用户绘制访问图表。所有用户都属于已获批准的付款组，只有一名外包人员在三月份访问量激增。查看这名外包人员的**用户会话**后，她发现只有一次导出。Approvals 显示该访问是为一个迁移项目授予的，Checkpoints 显示其所填理由引用了迁移工单。Grace 为审计师整理了这条完整的线索；而她自己的搜索也同样被记录了下来。"
+      "en": "The **Office of the Comptroller of the State of Westland** (a fictional public finance agency) reconciles vendor payments in Foundry. External auditors ask for evidence that only authorized staff opened vendor bank-account data last fiscal year.\n\nInternal audit lead Grace opens **Audit Explorer** on the organization's audit table, sets the time range to the fiscal year and adds a Resources filter for the bank-details dataset. The **Log frequency** chart shows a flat line except one spike in March. She right-clicks the March bar to zoom in, then pivots on the **User** value to a new search: a contractor previewed and exported the data on two days. The contractor's **session** shows a Checkpoints justification citing a migration ticket, and Approvals confirms the access grant. Grace deduplicates the counts, writes up the trail, and notes that her own searches are on record too.",
+      "zh": "**Westland 州审计长办公室**（一个虚构的公共财政机构）在 Foundry 中对账供应商付款。外部审计要求提供证据，证明上个财年只有授权人员打开过供应商银行账户数据。\n\n内部审计负责人 Grace 在组织的审计表上打开 **Audit Explorer**，把时间范围设为整个财年，并为银行信息数据集添加 Resources 筛选。**Log frequency** 图几乎是一条平线，只有 3 月出现一个尖峰。她右键点击 3 月的柱子放大时间范围，再在 **User** 值上「转到新搜索」：一名外包人员在两天内预览并导出了这些数据。该外包人员的 **session** 中有一条引用迁移工单的 Checkpoints 理由，Approvals 也确认了这次授权。Grace 对计数去重，写下完整的追溯记录，并注明她自己的搜索同样留有记录。"
     }
   },
   "pitfalls": [
-    { "en": "Relying on audit logs instead of access controls. Fix: logs detect and investigate; Markings and roles prevent.", "zh": "依赖审计日志而不是访问控制。解决办法：日志用于检测和调查；Marking 和角色用于预防。" },
-    { "en": "Giving broad access to audit data. Fix: restrict Audit Explorer to governance roles; audit data is itself sensitive, which is why searches are logged.", "zh": "大范围开放审计数据的访问权限。解决办法：把 Audit Explorer 限定给治理角色；审计数据本身就很敏感，这也正是搜索会被记录的原因。" },
-    { "en": "Reading events in isolation. Fix: combine audit events with Approvals, Checkpoints and lineage to understand the full story.", "zh": "孤立地看单个事件。解决办法：把审计事件与 Approvals、Checkpoints 和血缘结合起来，了解完整的来龙去脉。" }
+    {
+      "en": "Reading an empty result for the last hour as \"nothing happened\". Fix: logs reach the audit table with a delay; check data freshness before concluding.",
+      "zh": "把最近一小时的空结果解读为「什么都没发生」。解决：日志进入审计表有延迟，下结论前先检查数据新鲜度。"
+    },
+    {
+      "en": "Searching All time on a large table, then sorting by user. Fix: use the shortest time range that answers the question and keep the default newest-first sort.",
+      "zh": "在大表上搜索 All time，再按用户排序。解决：使用能回答问题的最短时间范围，保持默认的「最新在前」排序。"
+    },
+    {
+      "en": "Quoting raw counts as exact numbers. Fix: counts include duplicate delivery rows; deduplicate on logEntryId before reporting.",
+      "zh": "把原始计数当作精确数字引用。解决：计数包含投递时产生的重复行，报告前按 logEntryId 去重。"
+    },
+    {
+      "en": "Giving broad access to audit data or searching out of curiosity. Fix: restrict the app to governance groups and keep each search proportionate; every search is logged.",
+      "zh": "大范围开放审计数据，或出于好奇随意搜索。解决：只让治理相关的组打开这个应用，每次搜索都与问题相称；所有搜索都会被记录。"
+    }
   ],
   "diagram": {
-    "title": { "en": "An audit investigation", "zh": "一次审计调查" },
-    "caption": { "en": "Audit events plus approvals and justifications tell the full story.", "zh": "审计事件加上审批记录和理由，才能还原完整经过。" },
+    "title": {
+      "en": "An audit investigation",
+      "zh": "一次审计调查"
+    },
+    "caption": {
+      "en": "Audit events plus approvals and justifications tell the full story.",
+      "zh": "审计事件加上审批记录和理由，才能还原完整经过。"
+    },
     "nodes": [
-      { "id": "act", "label": { "en": "User activity", "zh": "用户活动" }, "x": 140, "y": 300, "kind": "user" },
-      { "id": "log", "label": { "en": "audit.3 audit logs", "zh": "audit.3 审计日志" }, "x": 400, "y": 300, "kind": "data" },
-      { "id": "ae", "label": { "en": "Audit Explorer search", "zh": "Audit Explorer 搜索" }, "x": 660, "y": 300, "kind": "app", "app": "audit-explorer" },
-      { "id": "ap", "label": { "en": "Approvals history", "zh": "Approvals 历史" }, "x": 660, "y": 120, "kind": "app", "app": "approvals" },
-      { "id": "cp", "label": { "en": "Checkpoint records", "zh": "检查点记录" }, "x": 660, "y": 480, "kind": "app", "app": "checkpoints" },
-      { "id": "rev", "label": { "en": "Auditor findings", "zh": "审计结论" }, "x": 880, "y": 300, "kind": "decision" }
+      {
+        "id": "act",
+        "label": {
+          "en": "User activity",
+          "zh": "用户活动"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "log",
+        "label": {
+          "en": "audit.3 audit logs",
+          "zh": "audit.3 审计日志"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "data"
+      },
+      {
+        "id": "ae",
+        "label": {
+          "en": "Audit Explorer search",
+          "zh": "Audit Explorer 搜索"
+        },
+        "x": 660,
+        "y": 300,
+        "kind": "app",
+        "app": "audit-explorer"
+      },
+      {
+        "id": "ap",
+        "label": {
+          "en": "Approvals history",
+          "zh": "Approvals 历史"
+        },
+        "x": 660,
+        "y": 120,
+        "kind": "app",
+        "app": "approvals"
+      },
+      {
+        "id": "cp",
+        "label": {
+          "en": "Checkpoint records",
+          "zh": "检查点记录"
+        },
+        "x": 660,
+        "y": 480,
+        "kind": "app",
+        "app": "checkpoints"
+      },
+      {
+        "id": "rev",
+        "label": {
+          "en": "Auditor findings",
+          "zh": "审计结论"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "decision"
+      }
     ],
     "edges": [
-      { "from": "act", "to": "log", "label": { "en": "recorded", "zh": "被记录" } },
-      { "from": "log", "to": "ae", "label": { "en": "filter", "zh": "筛选" } },
-      { "from": "ap", "to": "rev", "dashed": true },
-      { "from": "cp", "to": "rev", "dashed": true },
-      { "from": "ae", "to": "rev" }
+      {
+        "from": "act",
+        "to": "log",
+        "label": {
+          "en": "recorded",
+          "zh": "被记录"
+        }
+      },
+      {
+        "from": "log",
+        "to": "ae",
+        "label": {
+          "en": "filter",
+          "zh": "筛选"
+        }
+      },
+      {
+        "from": "ap",
+        "to": "rev",
+        "dashed": true
+      },
+      {
+        "from": "cp",
+        "to": "rev",
+        "dashed": true
+      },
+      {
+        "from": "ae",
+        "to": "rev"
+      }
     ],
     "steps": [
-      { "nodes": ["act", "log"], "text": { "en": "Platform activity is recorded in audit logs.", "zh": "平台活动被记录在审计日志中。" } },
-      { "nodes": ["ae"], "text": { "en": "Reviewers filter by user, event, resource and time.", "zh": "审查人员按用户、事件、资源和时间筛选。" } },
-      { "nodes": ["ap", "cp"], "text": { "en": "Approvals and Checkpoints explain who allowed it and why.", "zh": "Approvals 和 Checkpoints 说明是谁允许的、为什么。" } },
-      { "nodes": ["rev"], "text": { "en": "Findings are documented; the reviewers' own searches are logged too.", "zh": "结论被记录在案；审查人员自己的搜索也会被记录。" } }
+      {
+        "nodes": [
+          "act",
+          "log"
+        ],
+        "text": {
+          "en": "Platform activity is recorded in audit logs.",
+          "zh": "平台活动被记录在审计日志中。"
+        }
+      },
+      {
+        "nodes": [
+          "ae"
+        ],
+        "text": {
+          "en": "Reviewers filter by user, event, resource and time.",
+          "zh": "审查人员按用户、事件、资源和时间筛选。"
+        }
+      },
+      {
+        "nodes": [
+          "ap",
+          "cp"
+        ],
+        "text": {
+          "en": "Approvals and Checkpoints explain who allowed it and why.",
+          "zh": "Approvals 和 Checkpoints 说明是谁允许的、为什么。"
+        }
+      },
+      {
+        "nodes": [
+          "rev"
+        ],
+        "text": {
+          "en": "Findings are documented; the reviewers' own searches are logged too.",
+          "zh": "结论被记录在案；审查人员自己的搜索也会被记录。"
+        }
+      }
     ]
   },
   "images": [
-    { "src": "foundry/security/audit-explorer-explore-view.png", "caption": { "en": "An Audit Explorer search tab: filters in the sidebar, a log frequency chart and the matching audit logs.", "zh": "Audit Explorer 搜索标签页：侧边栏为筛选条件，另有日志频率图和匹配的审计日志。" } },
-    { "src": "foundry/security/audit-explorer-event-types.png", "caption": { "en": "The Event types chart breaks results down by event name, and a right-click narrows the search further.", "zh": "Event types 图按事件名称拆分结果，右键即可进一步缩小搜索范围。" } },
-    { "src": "foundry/security/audit-explorer-cell-actions.png", "caption": { "en": "Right-clicking a value in the Logs table to include, exclude or pivot to a new search.", "zh": "在日志表中右键某个值，可包含、排除或转到新的搜索。" } },
-    { "src": "foundry/security/audit3-export-control-panel.png", "caption": { "en": "Exporting audit logs into a Foundry dataset from Control Panel for long-term analysis and alerting.", "zh": "在 Control Panel 中将审计日志导出到 Foundry 数据集，用于长期分析和告警。" } }
+    {
+      "src": "foundry/security/audit3-export-control-panel.png",
+      "caption": {
+        "en": "Control Panel's audit log tooling, where an organization administrator creates the audit.3 export that Audit Explorer reads.",
+        "zh": "Control Panel 中的审计日志工具：组织管理员在这里创建供 Audit Explorer 读取的 audit.3 导出。"
+      }
+    },
+    {
+      "src": "foundry/security/audit-explorer-explore-view.png",
+      "caption": {
+        "en": "A search tab: filters in the sidebar, the Log frequency chart and the matching logs (notional data).",
+        "zh": "一个搜索标签页：侧边栏中的筛选条件、Log frequency 图和匹配的日志（示意数据）。"
+      }
+    },
+    {
+      "src": "foundry/security/audit-explorer-event-types.png",
+      "caption": {
+        "en": "The Event types chart shows the 10 most frequent event names; right-click one to narrow the search.",
+        "zh": "Event types 图显示出现最多的 10 种事件名称；右键点击其中一个即可缩小搜索范围。"
+      }
+    },
+    {
+      "src": "foundry/security/audit-explorer-cell-actions.png",
+      "caption": {
+        "en": "Right-clicking a value in the Logs table: Include only, Exclude, Pivot to new search or Copy text.",
+        "zh": "在 Logs 表中右键点击某个值：Include only、Exclude、Pivot to new search 或 Copy text。"
+      }
+    },
+    {
+      "src": "foundry/security/audit-explorer-log-detail-search-summary.png",
+      "caption": {
+        "en": "The log Audit Explorer writes for a search, recording the time range and query filters the reviewer used.",
+        "zh": "Audit Explorer 为一次搜索写下的日志，记录了审阅者使用的时间范围和查询筛选条件。"
+      }
+    }
   ],
   "cards": [
-    { "id": "audit-explorer-c1", "front": { "en": "What can you filter audit logs by in Audit Explorer?", "zh": "在 Audit Explorer 中可以按哪些维度筛选审计日志？" }, "back": { "en": "User, event, resource and time.", "zh": "用户、事件、资源和时间。" } },
-    { "id": "audit-explorer-c2", "front": { "en": "How does Audit Explorer keep reviewers accountable?", "zh": "Audit Explorer 如何让审查人员也受到问责？" }, "back": { "en": "It records every search as an audit log.", "zh": "它会把每一次搜索都记录为审计日志。" } }
+    {
+      "id": "audit-explorer-c1",
+      "front": {
+        "en": "What can you filter audit logs by in Audit Explorer?",
+        "zh": "在 Audit Explorer 中可以按哪些维度筛选审计日志？"
+      },
+      "back": {
+        "en": "User, event, resource and time.",
+        "zh": "用户、事件、资源和时间。"
+      }
+    },
+    {
+      "id": "audit-explorer-c2",
+      "front": {
+        "en": "How does Audit Explorer keep reviewers accountable?",
+        "zh": "Audit Explorer 如何让审查人员也受到问责？"
+      },
+      "back": {
+        "en": "It records every search as an audit log.",
+        "zh": "它会把每一次搜索都记录为审计日志。"
+      }
+    }
   ],
   "checks": [
     {
-      "q": { "en": "An internal auditor needs to show which users accessed a sensitive dataset last year and what they did in each session. Which tool fits best?", "zh": "一位内部审计员需要说明去年有哪些用户访问过某个敏感数据集，以及他们在每次会话中做了什么。哪个工具最合适？" },
+      "q": {
+        "en": "An internal auditor needs to show which users accessed a sensitive dataset last year and what they did in each session. Which tool fits best?",
+        "zh": "一位内部审计员需要说明去年有哪些用户访问过某个敏感数据集，以及他们在每次会话中做了什么。哪个工具最合适？"
+      },
       "options": [
-        { "en": "Data Lineage", "zh": "Data Lineage" },
-        { "en": "Audit Explorer", "zh": "Audit Explorer" },
-        { "en": "Sensitive Data Scanner", "zh": "Sensitive Data Scanner" },
-        { "en": "Contour", "zh": "Contour" }
+        {
+          "en": "Data Lineage",
+          "zh": "Data Lineage"
+        },
+        {
+          "en": "Audit Explorer",
+          "zh": "Audit Explorer"
+        },
+        {
+          "en": "Sensitive Data Scanner",
+          "zh": "Sensitive Data Scanner"
+        },
+        {
+          "en": "Contour",
+          "zh": "Contour"
+        }
       ],
       "answer": 1,
-      "why": { "en": "Audit Explorer searches audit logs by user, event, resource and time, with user session views. Lineage shows data derivation; SDS scans data contents.", "zh": "Audit Explorer 可按用户、事件、资源和时间搜索审计日志，并提供用户会话视图。Lineage 显示数据派生关系；SDS 扫描的是数据内容。" }
+      "why": {
+        "en": "Audit Explorer searches audit logs by user, event, resource and time, with user session views. Lineage shows data derivation; SDS scans data contents.",
+        "zh": "Audit Explorer 可按用户、事件、资源和时间搜索审计日志，并提供用户会话视图。Lineage 显示数据派生关系；SDS 扫描的是数据内容。"
+      }
     },
     {
-      "q": { "en": "Why does Audit Explorer record every search a reviewer runs?", "zh": "为什么 Audit Explorer 要记录审查人员执行的每一次搜索？" },
+      "q": {
+        "en": "Why does Audit Explorer record every search a reviewer runs?",
+        "zh": "为什么 Audit Explorer 要记录审查人员执行的每一次搜索？"
+      },
       "options": [
-        { "en": "To bill the reviewer's Project for compute", "zh": "为了把计算费用计入审查人员所在的 Project" },
-        { "en": "To train AIP models on investigation patterns", "zh": "为了用调查模式训练 AIP 模型" },
-        { "en": "So reviewers remain accountable for how they use audit data", "zh": "让审查人员对自己如何使用审计数据负有责任" },
-        { "en": "Because searches are required before Data Lifetime deletes logs", "zh": "因为 Data Lifetime 删除日志之前必须先搜索" }
+        {
+          "en": "To bill the reviewer's Project for compute",
+          "zh": "为了把计算费用计入审查人员所在的 Project"
+        },
+        {
+          "en": "To train AIP models on investigation patterns",
+          "zh": "为了用调查模式训练 AIP 模型"
+        },
+        {
+          "en": "So reviewers remain accountable for how they use audit data",
+          "zh": "让审查人员对自己如何使用审计数据负有责任"
+        },
+        {
+          "en": "Because searches are required before Data Lifetime deletes logs",
+          "zh": "因为 Data Lifetime 删除日志之前必须先搜索"
+        }
       ],
       "answer": 2,
-      "why": { "en": "The application reference states that every search is recorded as an audit log so reviewers remain accountable for how they use audit data.", "zh": "应用参考中说明：每一次搜索都会被记录为审计日志，让审查人员对自己如何使用审计数据负有责任。" }
+      "why": {
+        "en": "The application reference states that every search is recorded as an audit log so reviewers remain accountable for how they use audit data.",
+        "zh": "应用参考中说明：每一次搜索都会被记录为审计日志，让审查人员对自己如何使用审计数据负有责任。"
+      }
     }
   ],
   "docs": "https://www.palantir.com/docs/foundry/security/audit-explorer-overview/",
   "sources": [
-    { "title": "Application reference (Audit Explorer)", "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/" },
-    { "title": "Security and governance overview", "url": "https://www.palantir.com/docs/foundry/security/overview/" },
-    { "title": "Audit logs overview", "url": "https://www.palantir.com/docs/foundry/security/audit-logs-overview/" },
-    { "title": "Developer toolchain overview", "url": "https://www.palantir.com/docs/foundry/dev-toolchain/overview/" }
+    {
+      "title": "Application reference (Audit Explorer)",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/application-reference/"
+    },
+    {
+      "title": "Security and governance overview",
+      "url": "https://www.palantir.com/docs/foundry/security/overview/"
+    },
+    {
+      "title": "Audit logs overview",
+      "url": "https://www.palantir.com/docs/foundry/security/audit-logs-overview/"
+    },
+    {
+      "title": "Developer toolchain overview",
+      "url": "https://www.palantir.com/docs/foundry/dev-toolchain/overview/"
+    },
+    {
+      "title": "Audit Explorer overview",
+      "url": "https://www.palantir.com/docs/foundry/security/audit-explorer-overview/"
+    },
+    {
+      "title": "Review audit log results",
+      "url": "https://www.palantir.com/docs/foundry/security/audit-explorer-review-results/"
+    }
+  ],
+  "layer": "govern",
+  "hook": {
+    "en": "Audit Explorer = a CCTV room that films itself",
+    "zh": "Audit Explorer = 自己也被监控的审片室"
+  },
+  "remember": [
+    {
+      "en": "It reads an audit.3 export in an Iceberg table, with your own permissions, nothing more.",
+      "zh": "它读取写入 Iceberg 表的 audit.3 导出，只用你自己的权限，不多一分。"
+    },
+    {
+      "en": "Start from a narrow question and a short time range; searches cost compute.",
+      "zh": "从一个窄问题和一个短时间范围开始；每次搜索都消耗计算资源。"
+    },
+    {
+      "en": "Every search you run is itself an audit log, so search only with a purpose.",
+      "zh": "你运行的每次搜索本身也是一条审计日志，所以只为明确目的而搜索。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "An auditor asks who opened the payroll dataset in March. Security files a ticket with the platform team, who export a month of raw logs to a dataset, write a pipeline to filter them, and email back a CSV with user IDs nobody can read. It takes two weeks, the auditor asks a follow-up question, and the whole cycle starts again. Nobody records who looked at the logs themselves.",
+      "zh": "审计方问：3 月份谁打开过薪资数据集？安全团队向平台团队提工单，平台团队把一个月的原始日志导出成数据集，写管道筛选，再用邮件发回一份满是看不懂的用户 ID 的 CSV。前后两周，审计方又追问一个问题，整个流程从头再来。至于谁查看过这些日志本身，没有任何记录。"
+    },
+    "after": {
+      "en": "The reviewer opens Audit Explorer, sets March and a Resources filter on the payroll dataset, and sees a chart of access with readable user names in under a minute. A right-click pivots to everything one user did that day; the session view shows the justification they gave. Follow-up questions take seconds, and the reviewer's own searches are logged for whoever audits the auditors.",
+      "zh": "审阅者打开 Audit Explorer，设定 3 月并对薪资数据集添加 Resources 筛选，不到一分钟就看到一张访问图表，用户名清晰可读。右键一次，就能转到某个用户当天的全部操作；session 视图还显示了他当时填写的理由。追问只需几秒钟，而审阅者自己的搜索也被记录下来，供审计「审计者」的人查看。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Create the audit table once",
+        "zh": "一次性建好审计表"
+      },
+      "body": {
+        "en": "Audit Explorer needs something to read. An organization administrator opens **Control Panel**, goes to the audit log tooling shown here and creates an `audit.3` export for the organization, choosing an **Iceberg table** as the target because Audit Explorer requires one. Decide where the table lives and who can read it: its own permissions and markings still apply, and Audit Explorer never bypasses them.",
+        "zh": "Audit Explorer 得先有东西可读。组织管理员打开 **Control Panel**，进入图中的审计日志工具，为组织创建一个 `audit.3` 导出，并选择 **Iceberg 表**作为目标，因为 Audit Explorer 只能读取 Iceberg 表。想清楚这张表放在哪里、谁能读取：表自身的权限和标记依然生效，Audit Explorer 从不绕过它们。"
+      },
+      "image": "foundry/security/audit3-export-control-panel.png",
+      "tip": {
+        "en": "Restrict who can open Audit Explorer itself through application access in Control Panel.",
+        "zh": "通过 Control Panel 中的应用访问设置，限制谁能打开 Audit Explorer 本身。"
+      }
+    },
+    {
+      "title": {
+        "en": "Frame a narrow question and build the search",
+        "zh": "提出一个窄问题，搭好搜索"
+      },
+      "body": {
+        "en": "Open Audit Explorer from the Applications portal under **Security & governance** and acknowledge the usage guidance. Write the question down first: \"who previewed or exported dataset X between 1 and 31 March?\" Then build it in the sidebar shown here: a time range, a **Resources** filter, a **User** filter if you have one, and event types picked from the curated list. The results area fills with the Log frequency chart and the matching logs.",
+        "zh": "从应用门户的 **Security & governance** 分类下打开 Audit Explorer，并确认使用须知。先把问题写下来：「3 月 1 日到 31 日之间，谁预览或导出过数据集 X？」然后在图中的侧边栏里搭建：一个时间范围、一个 **Resources** 筛选、已知用户时再加 **User** 筛选，以及从推荐列表中挑选的事件类型。右侧结果区随即出现 Log frequency 图和匹配的日志。"
+      },
+      "image": "foundry/security/audit-explorer-explore-view.png",
+      "tip": {
+        "en": "Avoid All time on large tables: it reads whole columns and hides the frequency bars.",
+        "zh": "在大表上避免使用 All time：它会读取整列，并让频率柱状图消失。"
+      }
+    },
+    {
+      "title": {
+        "en": "Read the charts for shape, then narrow",
+        "zh": "先从图表看形态，再缩小范围"
+      },
+      "body": {
+        "en": "Look at the shape before the rows. **Log frequency** shows when matching events happened; right-click a bar and choose **Zoom into this time range** to focus on a spike. **Event types**, shown here, lists the 10 most frequent event names as a stacked bar; right-click a segment to include only that event or exclude it. Remember the percentages are shares of those 10 names, not of all logs.",
+        "zh": "先看形态，再看明细。**Log frequency** 显示匹配事件发生的时间；右键点击某根柱子并选择 **Zoom into this time range**，即可聚焦于一个尖峰。图中的 **Event types** 用堆叠柱显示出现最多的 10 种事件名称；右键点击某一段，可以只包含或排除该事件。记住，百分比是这 10 种名称内部的占比，而不是占全部日志的比例。"
+      },
+      "image": "foundry/security/audit-explorer-event-types.png"
+    },
+    {
+      "title": {
+        "en": "Drill into the Logs table with right-clicks",
+        "zh": "在 Logs 表中用右键层层深入"
+      },
+      "body": {
+        "en": "The **Logs** table lists matches newest first, with Time, Service, Event type, Categories, User and Preview columns. As shown here, right-clicking a value offers **Include only**, **Exclude**, **Pivot to new search** (a new tab with just that filter and the current time range) and **Copy text**. Right-click a **Time** value to zoom to ±10 seconds up to ±1 hour around one event. Add columns through **Configure columns** when you need request or result fields.",
+        "zh": "**Logs** 表按最新在前列出匹配结果，包含 Time、Service、Event type、Categories、User 和 Preview 列。如图所示，右键点击某个值会出现 **Include only**、**Exclude**、**Pivot to new search**（新开一个只带该筛选和当前时间范围的标签页）以及 **Copy text**。右键点击 **Time** 值，可以把时间范围缩放到某个事件前后 ±10 秒到 ±1 小时。需要请求或结果字段时，用 **Configure columns** 添加列。"
+      },
+      "image": "foundry/security/audit-explorer-cell-actions.png"
+    },
+    {
+      "title": {
+        "en": "Follow the person: log details and sessions",
+        "zh": "顺藤摸瓜：日志详情与会话"
+      },
+      "body": {
+        "en": "Select a row to open **log details**: who did what, when and from where, with readable summaries for events such as Ontology actions and function executions. Then switch to a **session explorer** tab to see that user's activity as a sequence, including any **Checkpoints** justifications they entered. A single export means little on its own; the same export preceded by a justification citing a ticket tells a complete story.",
+        "zh": "选中一行即可打开**日志详情**：谁、做了什么、何时、从哪里，Ontology action 和函数执行等事件还有易读的摘要。然后切换到 **session explorer** 标签页，按顺序查看该用户的活动，包括他填写的 **Checkpoints** 理由。单独一次导出说明不了什么；但同一次导出之前有一条引用工单的理由，故事就完整了。"
+      },
+      "tip": {
+        "en": "Check names in raw mode too: what you see depends on your own permissions.",
+        "zh": "也用原始值模式核对名称：你看到的内容取决于你自己的权限。"
+      }
+    },
+    {
+      "title": {
+        "en": "Write it up, knowing you are on the record",
+        "zh": "整理结论，并清楚自己也在记录之中"
+      },
+      "body": {
+        "en": "Before reporting, deduplicate counts on `logEntryId` and convert times carefully (screens show local time, copied timestamps are UTC). Then close the app: an open search tab keeps polling the table. Every search you ran is already logged, as shown here: the table, your filters and the time range, under event `AUDIT_EXPLORER.QUERY_SUBMIT`. Whoever reviews the reviewers can find exactly what you looked for.",
+        "zh": "提交报告前，按 `logEntryId` 对计数去重，并仔细换算时间（界面显示本地时间，复制出来的时间戳是 UTC）。然后关闭应用：打开着的搜索标签页会持续轮询数据表。如图所示，你运行过的每次搜索都已被记录在 `AUDIT_EXPLORER.QUERY_SUBMIT` 事件下：所查的表、你的筛选条件和时间范围。负责审查审阅者的人，可以准确看到你查找过什么。"
+      },
+      "image": "foundry/security/audit-explorer-log-detail-search-summary.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "control-panel",
+        "audit-explorer"
+      ],
+      "label": {
+        "en": "Export, then explore",
+        "zh": "先导出，再探查"
+      },
+      "why": {
+        "en": "An organization administrator creates the audit.3 Iceberg export in Control Panel; Audit Explorer searches it.",
+        "zh": "组织管理员在 Control Panel 中创建 audit.3 的 Iceberg 导出，Audit Explorer 在其上检索。"
+      }
+    },
+    {
+      "apps": [
+        "approvals",
+        "checkpoints",
+        "audit-explorer"
+      ],
+      "label": {
+        "en": "The full evidence trail",
+        "zh": "完整的证据链"
+      },
+      "why": {
+        "en": "Approvals records who granted access, Checkpoints records why someone acted, Audit Explorer shows what they actually did.",
+        "zh": "Approvals 记录谁批准了访问，Checkpoints 记录某人为何操作，Audit Explorer 显示他实际做了什么。"
+      }
+    },
+    {
+      "apps": [
+        "markings",
+        "audit-explorer"
+      ],
+      "label": {
+        "en": "Prevent, then detect",
+        "zh": "先预防，再发现"
+      },
+      "why": {
+        "en": "Markings and roles stop unauthorized access; audit logs reveal how authorized access was used.",
+        "zh": "Markings 和角色阻止未授权的访问；审计日志揭示已授权的访问是如何被使用的。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Answer a specific question about past activity inside Foundry, without building a pipeline",
+        "zh": "在 Foundry 内回答一个关于过往活动的具体问题，而不搭建管道"
+      },
+      "then": "audit-explorer",
+      "why": {
+        "en": "Filters, charts, pivots and sessions over the audit.3 table, with searches logged.",
+        "zh": "在 audit.3 表上提供筛选、图表、转查和会话，且搜索会被记录。"
+      }
+    },
+    {
+      "if": {
+        "en": "Stop people from seeing sensitive data in the first place",
+        "zh": "从源头阻止人们看到敏感数据"
+      },
+      "then": "markings",
+      "why": {
+        "en": "Access control prevents; audit logs only tell you afterwards.",
+        "zh": "访问控制负责预防；审计日志只能事后告诉你。"
+      }
+    },
+    {
+      "if": {
+        "en": "Require users to state a reason before a sensitive action",
+        "zh": "要求用户在敏感操作前说明理由"
+      },
+      "then": "checkpoints",
+      "why": {
+        "en": "Checkpoints captures the justification at the moment of action, which Audit Explorer later displays in sessions.",
+        "zh": "Checkpoints 在操作当下记录理由，Audit Explorer 随后会在会话中显示它。"
+      }
+    },
+    {
+      "if": {
+        "en": "Long-term analysis or custom detections over months of logs",
+        "zh": "对数月日志做长期分析或自定义检测"
+      },
+      "then": "code-repositories",
+      "why": {
+        "en": "The docs point to Code Repositories (or a SIEM via the audit API) for analysis at full audit-log scale.",
+        "zh": "文档建议在审计日志的完整规模上用 Code Repositories（或通过审计 API 接入 SIEM）做分析。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "An audit.3 export to an Iceberg table exists for each organization you need to review, with an owner and a checked freshness.",
+      "zh": "每个需要审查的组织都有写入 Iceberg 表的 audit.3 导出，指定了负责人，并检查过数据新鲜度。"
+    },
+    {
+      "en": "Application access limits Audit Explorer to named governance groups, and the audit table carries appropriate permissions and markings.",
+      "zh": "应用访问设置把 Audit Explorer 限定给指定的治理小组，审计表本身也配置了恰当的权限和标记。"
+    },
+    {
+      "en": "A written purpose and proportionality rule for searches exists, and reviewers have acknowledged the usage guidance.",
+      "zh": "有书面的搜索目的与相称性规则，审阅者已确认使用须知。"
+    },
+    {
+      "en": "Searches by reviewers (AUDIT_EXPLORER.QUERY_SUBMIT) are periodically reviewed by someone else.",
+      "zh": "审阅者的搜索记录（AUDIT_EXPLORER.QUERY_SUBMIT）会由其他人定期复查。"
+    },
+    {
+      "en": "Reported figures are deduplicated on logEntryId and stated in UTC.",
+      "zh": "对外报告的数字已按 logEntryId 去重，并以 UTC 标注时间。"
+    },
+    {
+      "en": "Continuous alerting runs in a SIEM fed by the audit API; Audit Explorer is used for investigation, not as the only monitor.",
+      "zh": "持续告警由通过审计 API 供数的 SIEM 负责；Audit Explorer 用于调查，而不是唯一的监控手段。"
+    }
   ]
 }

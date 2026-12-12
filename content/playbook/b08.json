@@ -1,0 +1,1709 @@
+{
+  "id": "b08",
+  "order": 8,
+  "title": {
+    "en": "Capstone: build a real product end to end",
+    "zh": "综合项目：端到端构建一个真实产品"
+  },
+  "summary": {
+    "en": "Follow Harbor Line Rail from a scoping brief to a production maintenance work-order triage product in six weeks: data spine, Ontology and Actions, Workshop inbox, an evaluated AIP Logic step, hardening and release, then reuse the build as a one-page template for your own use case.",
+    "zh": "跟随 Harbor Line Rail，用六周时间从一份定界简报走到一个投入生产的维修工单分诊产品：数据主干、Ontology 与动作、Workshop 收件箱、经过评估的 AIP Logic 步骤、加固与发布，最后把这次构建复用为你自己用例的一页纸模板。"
+  },
+  "minutes": 45,
+  "objectives": [
+    {
+      "en": "Turn a business request into a decision brief, baseline metrics and a six-week plan.",
+      "zh": "把业务需求转化为决策简报、基线指标和六周计划。"
+    },
+    {
+      "en": "Sequence the build as thin end-to-end slices with a user-verifiable exit criterion each week.",
+      "zh": "把构建安排成一连串端到端的薄切片，每周都有用户可验证的退出标准。"
+    },
+    {
+      "en": "Connect data spine, Ontology, Actions, Workshop, AIP Logic and Automate into one product.",
+      "zh": "把数据主干、Ontology、动作、Workshop、AIP Logic 和 Automate 连接成一个产品。"
+    },
+    {
+      "en": "Harden, release, measure and scale a product, and decide when to raise AI autonomy.",
+      "zh": "对产品进行加固、发布、度量和扩展，并判断何时提高 AI 的自主级别。"
+    },
+    {
+      "en": "Apply the ten-block template to your own use case.",
+      "zh": "把十个模块的模板应用到你自己的用例上。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-week0-scope",
+      "heading": {
+        "en": "Week 0: the product, the decision and the plan",
+        "zh": "第 0 周：产品、决策与计划"
+      },
+      "body": {
+        "en": "This capstone pulls the whole book into one build. Our running example, **Harbor Line Rail**, is a fictional regional railway whose assets include locomotives, railcars, signals and switches. Every morning, depot supervisors must decide which open work orders get a crew today, which wait, and which need escalation, and they must finish by 06:00 so crews can be briefed. Today they do it from an ERP export, a shared spreadsheet and phone calls. The product we will build is a **maintenance work-order triage** application, taken from scoping to production in six weeks.\n\n**The decision brief** (the five lines from chapter 5):\n\n1. **Who:** the depot supervisor, one per depot, eight depots.\n2. **What:** for each open work order, assign a crew today, defer with a reason, or escalate to engineering; about 60 decisions per depot per morning.\n3. **What they must see:** the work order, the asset and its recent defects and inspections, the sensor trend if there is one, crew availability and skills, and parts on hand.\n4. **What they do:** three Action types: **Assign Crew**, **Defer Work Order** and **Escalate**. Each writes back to the Ontology and, for assignments, to the ERP.\n5. **What happens next:** crews see their list at briefing, the ERP is updated through a webhook side effect, and deferred items return to the queue on their new date.\n\n**Baseline and targets.** Before building anything, the product owner records the baseline: triage takes about 90 minutes per depot, about 15 percent of safety-critical defects are first seen after their due date, and nobody can say afterwards why something was deferred. Targets: triage under 30 minutes, no safety-critical work order past due without an explicit decision, and every deferral with a recorded reason.\n\n**The team.** One product owner from maintenance, two builders who span data and apps, an ERP analyst for one week, and two beta supervisors with protected time every morning. That is the small first team the p12 lesson describes.\n\n**The plan.** One week per layer, each ending in something a supervisor can touch:\n\n- **Week 1:** data spine for work orders, assets, crews and sensors.\n- **Week 2:** Ontology and Action types; first rules tested on a branch.\n- **Week 3:** the Workshop triage inbox in beta use.\n- **Week 4:** the AIP piece, in suggest mode, with an eval suite.\n- **Week 5:** hardening: permissions, monitoring, tests, runbook, UAT.\n- **Week 6:** release to the first depot, then roll-out.\n\n**Practice advice:** treat the weeks as a sequence of **thin end-to-end slices**, not waterfall phases. A crude inbox on three object types exists by the end of week 2, because supervisors' feedback on something real is worth more than another week of design. Each later week deepens a layer that already works.",
+        "zh": "这个综合项目把整本书串成一次完整的构建。我们贯穿全书的例子 **Harbor Line Rail** 是一家虚构的区域铁路公司，资产包括机车、车辆、信号机和道岔。每天早上，车辆段主管必须决定哪些未完成工单今天分配班组、哪些等待、哪些需要上报，并且必须在 06:00 前完成，好让班组参加班前会。目前他们依靠一份 ERP 导出、一个共享电子表格和一通通电话来做这件事。我们要构建的产品是一个**维修工单分诊**应用，用六周时间从定界走到生产。\n\n**决策简报**（第 5 章的五行）：\n\n1. **谁：** 车辆段主管，每个车辆段一名，共八个车辆段。\n2. **什么：** 对每张未完成工单，今天分配班组、填写原因后推迟，或上报给工程部门；每个车辆段每天早上约 60 个决策。\n3. **必须看到什么：** 工单本身、资产及其最近的缺陷和巡检、可能有的传感器趋势、班组的可用情况与技能，以及现有备件。\n4. **要做什么：** 三个动作类型：**Assign Crew（分配班组）**、**Defer Work Order（推迟工单）**和 **Escalate（上报）**。每一个都写回 Ontology；分配班组还会写回 ERP。\n5. **接下来发生什么：** 班组在班前会上看到自己的任务清单，ERP 通过 webhook 副作用得到更新，被推迟的事项在新日期重新回到队列。\n\n**基线与目标。** 在构建任何东西之前，产品负责人先记录基线：每个车辆段的分诊大约需要 90 分钟，约 15% 的安全关键缺陷是在过了截止日期之后才第一次被看到，而且事后没人说得清某项工作为什么被推迟。目标：分诊少于 30 分钟；没有任何安全关键工单在没有明确决策的情况下逾期；每一次推迟都有记录在案的原因。\n\n**团队。** 一名来自维修部门的产品负责人、两名横跨数据和应用的构建者、一名投入一周的 ERP 分析师，以及两名每天早上有专门时间的测试主管。这正是 p12 课程描述的那种小型初始团队。\n\n**计划。** 每层一周，每周结束时都有主管能真正上手的东西：\n\n- **第 1 周：** 工单、资产、班组和传感器的数据主干。\n- **第 2 周：** Ontology 和动作类型；在分支上测试第一批规则。\n- **第 3 周：** Workshop 分诊收件箱投入测试使用。\n- **第 4 周：** AIP 部分，以建议模式运行，并配有评估套件。\n- **第 5 周：** 加固：权限、监控、测试、运行手册、UAT。\n- **第 6 周：** 先在第一个车辆段发布，再逐步推广。\n\n**实践建议：**把这几周看作一连串**端到端的薄切片**，而不是瀑布式阶段。到第 2 周末，就已经有一个基于三个对象类型的粗糙收件箱，因为主管对真实东西的反馈，比再多一周的设计更有价值。之后的每一周，都是在一个已经能用的层上继续加深。"
+      }
+    },
+    {
+      "id": "s-week1-data",
+      "heading": {
+        "en": "Week 1: the data spine",
+        "zh": "第 1 周：数据主干"
+      },
+      "body": {
+        "en": "The triage decision is only as good as the data under it. Week 1 builds a spine that the rest of the product can trust, following chapter 2.\n\n**Sources (Data Connection).** Four sources, each a sync into its own datasource Project:\n\n- The **ERP**: work orders, assets, parts on hand.\n- The **maintenance system**: defects and inspections, including inspection reports as PDFs.\n- The **sensor message queue**: bearing temperatures and axle vibration.\n- The **crew rostering tool**: crews, shifts and skills.\n\n**Project structure.** Following the structure in the p12 lesson, raw syncs land in datasource Projects, cleaning happens in a transform Project, and the canonical one-row-per-object datasets that back object types live in an **Ontology Project** for the maintenance domain. The workflow Project for the triage app will import from there. Each Project has a small owning team and its own permissions, which matters in week 5.\n\n**Transforms.** The team uses **Pipeline Builder** for most cleaning, joining and typing, because the supervisors' ERP analyst can read and review it. One piece goes to a **Python transform in Code Repositories**: deterministic inspection keys and a nightly asset summary (age, mileage, latest bearing readings), because it needs code-level tests and is reused elsewhere. This is the Pipeline Builder versus Code Repositories decision from chapter 2, made per piece rather than per project.\n\n**Trust from day one.**\n\n1. **Written expectations.** For each source: what is delivered, when it builds, how often it updates, whether weekends count, when it is critically stale. The ERP must be fresh by 05:00, or the 06:00 triage is built on yesterday.\n2. **Data expectations** in the Python transform: unique work order numbers, non-null asset IDs, valid priority codes. A violation fails the build rather than quietly feeding bad rows to the Ontology.\n3. **Health checks** on every Ontology-backing dataset: build status, freshness, row counts and schema.\n4. **Incremental** processing for the sensor data, which grows every minute; the work order snapshot is small enough to rebuild nightly.\n\n**Exit criterion for week 1:** a supervisor can open the work order dataset in Dataset Preview, find this morning's orders with correct assets and priorities, and the team can show the lineage from ERP to canonical dataset.\n\n**Practice advice:** resist modelling the data you might need one day. The decision brief names what supervisors must see; anything else, such as fuel consumption or timetable data, waits for a use case that needs it. A small spine that is fresh, tested and owned beats a large one that nobody trusts. Write the expectations in the Project's documentation now; week 5 turns them into monitoring with almost no extra thinking.",
+        "zh": "分诊决策的质量取决于它底下的数据。第 1 周按照第 2 章的做法，构建一条产品其余部分都可以信赖的数据主干。\n\n**数据源（Data Connection）。** 四个数据源，每个同步到各自的数据源项目中：\n\n- **ERP**：工单、资产、现有备件。\n- **维修系统**：缺陷和巡检记录，包括 PDF 格式的巡检报告。\n- **传感器消息队列**：轴承温度和车轴振动。\n- **班组排班工具**：班组、班次和技能。\n\n**项目结构。** 按照 p12 课程中的结构，原始同步数据落在数据源项目中，清洗在转换项目中进行，支撑对象类型的“每个对象一行”的规范数据集则放在维修领域的 **Ontology 项目**中。分诊应用的工作流项目将从那里导入数据。每个项目都有一个小型负责团队和各自的权限，这在第 5 周会很重要。\n\n**转换。** 团队用 **Pipeline Builder** 完成大部分清洗、连接和类型转换，因为主管那边的 ERP 分析师能看懂并审阅它。有一部分交给 **Code Repositories 中的 Python 转换**：确定性的巡检键，以及每晚生成的资产摘要（车龄、里程、最近的轴承读数），因为它需要代码级的测试，而且会在别处复用。这就是第 2 章中 Pipeline Builder 与 Code Repositories 的取舍，按每一块来决定，而不是按整个项目来决定。\n\n**从第一天起建立信任。**\n\n1. **书面期望。** 对每个数据源写明：交付什么、何时构建、多久更新、周末是否算在内、何时算严重过期。ERP 必须在 05:00 前更新完毕，否则 06:00 的分诊就建立在昨天的数据上。\n2. Python 转换中的**数据期望**：工单号唯一、资产 ID 非空、优先级代码有效。违反时让构建失败，而不是悄悄把坏数据送进 Ontology。\n3. 对每个支撑 Ontology 的数据集设置**健康检查**：构建状态、新鲜度、行数和结构。\n4. 对每分钟都在增长的传感器数据采用**增量**处理；工单快照足够小，每晚重建即可。\n\n**第 1 周的退出标准：** 主管能在 Dataset Preview 中打开工单数据集，找到今天早上的工单，资产和优先级都正确；团队能展示从 ERP 到规范数据集的血缘。\n\n**实践建议：**不要去建模“也许有一天会用到”的数据。决策简报已经写明主管必须看到什么；其他东西，比如油耗或时刻表数据，等到有用例需要时再说。一条新鲜、经过测试、有负责人的小主干，胜过一条没人信任的大主干。现在就把期望写进项目文档；到第 5 周，几乎不用额外思考就能把它们变成监控。"
+      }
+    },
+    {
+      "id": "s-week2-ontology",
+      "heading": {
+        "en": "Week 2: the Ontology and the verbs",
+        "zh": "第 2 周：Ontology 与动词"
+      },
+      "image": "foundry/action-types/actions_submission_criteria.png",
+      "caption": {
+        "en": "Submission criteria on an Action type: rules on the user or the object that must hold before the Action can be submitted.",
+        "zh": "动作类型上的提交条件：在动作可以提交之前，关于用户或对象必须满足的规则。"
+      },
+      "body": {
+        "en": "Week 2 turns the spine into the nouns and verbs supervisors use, following chapters 3 and 4.\n\n**Object types (the nouns).** The team runs the \"would a user point at it\" test with the beta supervisors and arrives at a small vocabulary:\n\n- **Work Order** (key: the ERP's immutable work order number), the centre of the decision.\n- **Asset**, with Locomotive, Railcar and Signal implementing a **Maintainable** interface so one app and one set of Actions serve all three.\n- **Defect** and **Inspection**, linked to Asset; Inspection gets the deterministic key built in week 1.\n- **Crew** and **Depot**; crew assignment is an **Assignment** object with role, planned start and hours, not a bare link.\n- Axle vibration is a **time series property** on Asset, not an object type.\n\nDisplay names and descriptions are written in the supervisors' language. Contractors' row-level access and crew medical restrictions are noted now and implemented in week 5.\n\n**Action types (the verbs).**\n\n- **Assign Crew** creates an Assignment and sets the work order status. Its side effect calls the ERP through a **webhook**.\n- **Defer Work Order** sets a new planned date and requires a reason from a fixed list plus a comment.\n- **Escalate** sets the status and notifies the engineering group.\n\n**Submission criteria carry the rules.** In the screenshot below you can see where they are configured: conditions on the user or the object that must hold before an Action can be submitted. Harbor Line Rail's rules: only supervisors of the work order's depot may assign or defer; a safety-critical work order cannot be deferred beyond its due date without the Escalate Action instead; a crew cannot be assigned beyond its shift capacity. Each rule has a clear failure message.\n\n**Functions where rules need computation.** Two TypeScript Functions with unit tests: **crewCapacityRemaining**, used by the Assign Crew submission criteria, and **triagePriority**, a score from due date, safety criticality and asset history, used to sort the inbox. Making Assign Crew **function-backed** lets it create the Assignment, update the Work Order and pick sensible defaults in one transaction.\n\n**Tested on a branch.** Everything is built on one global branch. The team applies each Action as an allowed supervisor, a supervisor from another depot and a viewer, with valid and invalid parameters, and writes a negative test for every submission criterion. The proposal is reviewed by the Ontology owner and the pipeline owner, then merged.\n\n**Exit criterion for week 2:** a supervisor can assign, defer and escalate a real work order from a bare Object View and see the change everywhere, and every rule rejects what it should with a readable message.\n\n**Practice advice:** decide the verbs with the users before the screen exists. When supervisors argued about whether \"defer\" and \"reschedule\" were different decisions, the answer shaped one Action type, not two, and saved a week of confusion later.",
+        "zh": "第 2 周按照第 3 章和第 4 章，把数据主干变成主管们使用的名词和动词。\n\n**对象类型（名词）。** 团队和测试主管一起做“用户会不会指着它”测试，得出一套精简的词汇：\n\n- **Work Order（工单）**（键：ERP 中不可变的工单号），决策的中心。\n- **Asset（资产）**，Locomotive（机车）、Railcar（车辆）和 Signal（信号机）实现 **Maintainable** 接口，这样一个应用和一套动作就能服务三者。\n- **Defect（缺陷）**和 **Inspection（巡检）**，关联到 Asset；Inspection 使用第 1 周构建的确定性键。\n- **Crew（班组）**和 **Depot（车辆段）**；班组分配是一个带角色、计划开始时间和工时的 **Assignment（分配）**对象，而不是一条单纯的链接。\n- 车轴振动是 Asset 上的一个**时间序列属性**，而不是一个对象类型。\n\n显示名称和描述用主管们的语言来写。承包商的行级访问和班组成员的医疗限制现在先记下来，在第 5 周实现。\n\n**动作类型（动词）。**\n\n- **Assign Crew** 创建一个 Assignment 并设置工单状态。它的副作用通过 **webhook** 调用 ERP。\n- **Defer Work Order** 设置新的计划日期，并要求从固定列表中选择原因、再写一段备注。\n- **Escalate** 设置状态并通知工程组。\n\n**提交条件承载规则。** 在下面的截图中，你可以看到它们的配置位置：在动作可以提交之前，关于用户或对象必须满足的条件。Harbor Line Rail 的规则是：只有工单所属车辆段的主管才能分配或推迟；安全关键工单不能推迟到截止日期之后，这种情况必须改用 Escalate 动作；分配给班组的工作不能超出其班次容量。每条规则都有清晰的失败提示。\n\n**需要计算的规则交给函数。** 两个带单元测试的 TypeScript 函数：**crewCapacityRemaining**，供 Assign Crew 的提交条件使用；**triagePriority**，根据截止日期、安全关键程度和资产历史计算得分，用于对收件箱排序。把 Assign Crew 做成**函数驱动的动作**，可以在一个事务中创建 Assignment、更新 Work Order 并选好合理的默认值。\n\n**在分支上测试。** 所有内容都在一个全局分支上构建。团队分别以有权限的主管、其他车辆段的主管和只读用户的身份，用有效和无效参数应用每个动作，并为每条提交条件写一个反向测试。提案由 Ontology 负责人和管道负责人审阅后合并。\n\n**第 2 周的退出标准：** 主管能在一个最基础的 Object View 上对真实工单执行分配、推迟和上报，并在所有地方看到变化；每条规则都能拒绝该拒绝的操作，并给出易读的提示。\n\n**实践建议：**在界面出现之前，就和用户一起确定动词。当主管们争论“推迟”和“改期”是不是两个不同的决策时，得出的答案塑造了一个动作类型而不是两个，也省下了后来一周的混乱。"
+      }
+    },
+    {
+      "id": "s-week3-app",
+      "heading": {
+        "en": "Week 3: the triage inbox",
+        "zh": "第 3 周：分诊收件箱"
+      },
+      "image": "foundry/workshop/getting-started-workshop_getting_started_step_6.png",
+      "caption": {
+        "en": "A finished Workshop inbox from Palantir's getting-started guide: the same pattern Harbor Line Rail uses for morning triage.",
+        "zh": "Palantir 入门指南中一个完成的 Workshop 收件箱：Harbor Line Rail 早间分诊使用的正是同一种模式。"
+      },
+      "body": {
+        "en": "With nouns and verbs in place, the application almost designs itself. Week 3 follows chapter 5.\n\n**Pattern: inbox.** In the screenshot below you can see a finished Workshop inbox from Palantir's getting-started material: a list of items to triage, the selected item's details and buttons to resolve it. Harbor Line Rail's version has:\n\n- A **Filter List** for depot, asset class and priority, defaulting to the supervisor's own depot.\n- An **Object Table** of open work orders bound to the object set \"open work orders in my depot due within seven days\", sorted by **triagePriority**, with due date, asset, defect summary and status.\n- An embedded **Object View panel** for the selected work order's Asset: status, last three defects, last inspection, open work, and the vibration trend.\n- A **Button Group** with Assign Crew, Defer Work Order and Escalate, each running the Action on the selected work order. After success an event refreshes the table, so the decided item leaves the queue.\n- **State saving**, so each supervisor keeps their preferred filters.\n\n**Wiring kept clean.** Variables are named like code (selectedWorkOrder, openOrdersInDepot). No business logic lives in chained variables: the priority is a Function, the rules are submission criteria. The page loads the queue and panel first; history and charts sit in tabs.\n\n**The detail page, built once.** The Asset Object View is configured once in Workshop, with a full view that embeds a **Quiver** dashboard of bearing temperatures and vibration. The same view opens from the inbox, the depot map and search.\n\n**Front door.** A **Carbon** workspace, \"Depot morning triage\", contains the inbox, a depot map and a weekly review. It is promoted in the Applications Portal. Access itself is still governed by Projects and Ontology permissions, not by the workspace.\n\n**Beta use, daily.** From Wednesday of week 3, the two beta supervisors use the inbox for real triage, with the spreadsheet as a fallback. A builder sits with them at 05:30 for three mornings. Changes made that week: the panel drops two fields nobody used and adds \"parts on hand\"; Defer gets a default reason list; the table shows a red marker for safety-critical items within two days of their due date.\n\n**Exit criterion for week 3:** both beta supervisors complete a morning's triage in the app without opening the spreadsheet, and every decision is captured as an Action.\n\n**Practice advice:** measure from the first real morning. The team logs how long triage takes and how many decisions are captured. Week 3 numbers (about 45 minutes, 100 percent of decisions captured) are the first proof that the product is working, before any AI is involved.",
+        "zh": "名词和动词就位之后，应用几乎会自己设计出来。第 3 周按照第 5 章进行。\n\n**模式：收件箱。** 在下面的截图中，你可以看到 Palantir 入门资料中一个完成的 Workshop 收件箱：一份待分诊事项列表、所选事项的详情，以及用来处理它的按钮。Harbor Line Rail 的版本包括：\n\n- 一个 **Filter List**，按车辆段、资产类别和优先级筛选，默认显示主管自己的车辆段。\n- 一个 **Object Table**，绑定对象集“我所在车辆段 7 天内到期的未完成工单”，按 **triagePriority** 排序，显示截止日期、资产、缺陷摘要和状态。\n- 嵌入的所选工单资产的 **Object View 面板**：状态、最近三次缺陷、最近一次巡检、未完成工作，以及振动趋势。\n- 一个 **Button Group**，包含 Assign Crew、Defer Work Order 和 Escalate，每个按钮都对所选工单运行相应动作。成功后由事件刷新表格，已决定的事项随即离开队列。\n- **状态保存**，让每位主管保留自己偏好的筛选条件。\n\n**保持连线干净。** 变量像代码一样命名（selectedWorkOrder、openOrdersInDepot）。串联变量里不放任何业务逻辑：优先级是一个函数，规则是提交条件。页面先加载队列和面板；历史和图表放在标签页里。\n\n**详情页只构建一次。** Asset 的 Object View 在 Workshop 中只配置一次，其完整视图嵌入了一个展示轴承温度和振动的 **Quiver** 仪表板。同一个视图可以从收件箱、车辆段地图和搜索中打开。\n\n**正门。** 一个名为“车辆段早间分诊”的 **Carbon** 工作空间包含收件箱、车辆段地图和每周复盘，并在 Applications Portal 中推广。访问本身仍然由项目和 Ontology 权限控制，而不是由工作空间控制。\n\n**每天的测试使用。** 从第 3 周的周三开始，两名测试主管用收件箱进行真实分诊，电子表格作为后备。一名构建者连续三个早上 05:30 坐在他们旁边。那一周做出的修改：面板删掉了两个没人用的字段，加上了“现有备件”；Defer 有了默认原因列表；表格对距截止日期不到两天的安全关键事项显示红色标记。\n\n**第 3 周的退出标准：** 两名测试主管都能在不打开电子表格的情况下，在应用中完成一个早上的分诊，并且每个决策都以动作的形式被记录下来。\n\n**实践建议：**从第一个真实的早上就开始度量。团队记录分诊花了多长时间、记录了多少决策。第 3 周的数字（大约 45 分钟，100% 的决策被记录）是产品有效的第一个证据，而这时还没有用到任何 AI。"
+      }
+    },
+    {
+      "id": "s-week4-ai",
+      "heading": {
+        "en": "Week 4: the AIP piece, in suggest mode",
+        "zh": "第 4 周：AIP 部分，以建议模式运行"
+      },
+      "image": "foundry/logic/apply-actions-example-flight.png",
+      "caption": {
+        "en": "A Use LLM block allowed to apply an Ontology Action, so AI edits go through the same governed verb as human edits.",
+        "zh": "一个被允许应用 Ontology 动作的 Use LLM 块，让 AI 的编辑与人的编辑走同一个受治理的动词。"
+      },
+      "body": {
+        "en": "Week 3 showed where supervisors still spend time: reading free-text defect descriptions and technician notes to judge how urgent a job really is. That is exactly the kind of reading-heavy judgement chapter 6 says an LLM can help with.\n\n**The AI job.** For each new work order, propose a **failure mode**, an **urgency** (today, this week, can wait) and a one-sentence **reasoning**, based on the defect description, the latest technician note and past work orders on the same asset. Output is a typed struct, with **needs_review** as a valid answer.\n\n**The builder: AIP Logic.** One work order in, one structured proposal out, so the team builds an AIP Logic function rather than a chatbot or agent. The Use LLM block gets exactly one tool, **Query objects** on Work Order, limited to past orders for the same asset and to the properties failure mode, resolution and closed date. The outputs are written to properties on the Work Order through an Action, \"Record AI triage suggestion\", so even AI edits are governed and audited. In the screenshot below you can see the general mechanism: a Use LLM block allowed to apply an Ontology Action, so the function makes controlled edits rather than writing data directly.\n\n**Evals before anyone relies on it.** The beta supervisors and a reliability engineer label 80 past work orders, including ambiguous ones where the right answer is needs_review. The **AIP Evals** suite uses exact match on failure mode and urgency, runs each case five times to see variance, and compares two models. The smaller model matches the larger on this task, so it is chosen for latency and cost. Overrides seen in the first week of use are added as test cases.\n\n**Suggest mode only.** **Automate** runs the Logic function at 04:30 on work orders created since the last run and on a new-object condition during the day. In the inbox the suggestion appears as two columns and a reasoning line in the panel. Supervisors still click Assign Crew, Defer or Escalate themselves. Nothing is automated, and no decision is staged yet.\n\n**Observability and guardrails.** The team watches the function's failure counts, P95 duration and token usage in Workflow Lineage, sets log permissions because prompts contain technician notes, and confirms the chosen model is stable rather than experimental. The suggestion properties derived from crew notes inherit the same protections as the notes.\n\n**Exit criterion for week 4:** the eval suite passes on repeated runs, suggestions appear by 05:00 every day, and supervisors find them useful enough to sort by.\n\n**Practice advice:** the AI piece should not change the product's shape. The inbox, the Actions and the rules were already working in week 3; AI adds a column and a sentence. If your AI step requires redesigning the app, it probably arrived too early or is doing the wrong job.",
+        "zh": "第 3 周揭示了主管们仍在花时间的地方：阅读自由文本形式的缺陷描述和技术员备注，判断一项工作到底有多紧急。这正是第 6 章所说的、LLM 能帮上忙的那种重阅读的判断工作。\n\n**AI 的任务。** 对每张新工单，根据缺陷描述、最近的技术员备注和同一资产的历史工单，提出一个**故障模式**、一个**紧急程度**（今天、本周、可以等）和一句话**理由**。输出是有类型的结构体，**needs_review** 也是合法答案。\n\n**构建工具：AIP Logic。** 一张工单进，一个结构化提议出，所以团队构建的是 AIP Logic 函数，而不是聊天机器人或智能体。Use LLM 块只获得一个工具：针对 Work Order 的 **Query objects**，只限同一资产的历史工单，只限故障模式、处理结果和关闭日期这几个属性。输出通过一个名为“记录 AI 分诊建议”的动作写入 Work Order 的属性，因此即使是 AI 的编辑也受治理、可审计。在下面的截图中，你可以看到这一通用机制：一个被允许应用 Ontology 动作的 Use LLM 块，让函数进行受控的编辑，而不是直接写数据。\n\n**在任何人依赖它之前先评估。** 测试主管和一名可靠性工程师标注了 80 张历史工单，其中包括正确答案应为 needs_review 的模糊工单。**AIP Evals** 套件对故障模式和紧急程度使用精确匹配，每个用例运行五次以观察波动，并比较两个模型。在这个任务上，小模型与大模型表现相当，于是出于延迟和成本考虑选择了小模型。第一周使用中出现的推翻案例被加为测试用例。\n\n**只用建议模式。** **Automate** 在 04:30 对上次运行以来新建的工单运行 Logic 函数，白天则通过新对象条件触发。在收件箱中，建议显示为两列，面板中再加一行理由。主管们仍然亲自点击 Assign Crew、Defer 或 Escalate。没有任何东西被自动化，也还没有暂存任何决策。\n\n**可观测性与护栏。** 团队在 Workflow Lineage 中关注该函数的失败次数、P95 时长和 token 用量；因为提示词包含技术员备注，所以配置了日志权限；并确认所选模型是稳定版而非实验版。由班组备注派生出的建议属性，与备注本身受到同样的保护。\n\n**第 4 周的退出标准：** 评估套件在多次重复运行中通过，建议每天 05:00 前出现，主管们觉得它有用到愿意按它排序。\n\n**实践建议：**AI 部分不应该改变产品的形状。收件箱、动作和规则在第 3 周就已经能用了；AI 只是加了一列和一句话。如果你的 AI 步骤需要重新设计应用，那它很可能来得太早，或者做错了事。"
+      }
+    },
+    {
+      "id": "s-week5-harden",
+      "heading": {
+        "en": "Week 5: hardening for production",
+        "zh": "第 5 周：为生产而加固"
+      },
+      "body": {
+        "en": "Week 5 walks the go-live checklist from chapter 7 and closes every gap. The team did a first walk in week 1, so nothing here is a surprise; this week is about finishing.\n\n**Permissions and Markings.**\n\n- Crew members' medical restrictions are a column-restricted property visible only to HR; the source dataset in the rostering Project carries a Marking, so anything derived from it inherits the protection.\n- Contractors see only work orders for their assigned depot through a row-level policy on the backing data.\n- Assign Crew and Defer Work Order are restricted to supervisors of the work order's depot by permissions and submission criteria, already tested in week 2.\n- Roles are held by groups synced from the identity provider, and each Project has a named permissions owner.\n- The team previews the app as a supervisor, a contractor, a crew lead and an auditor and records what each can see and do.\n\n**Monitoring.** A **monitoring view** scoped to the maintenance Projects and the triage Workshop module covers the Ontology-backing datasets, the object types, the three Action types, the Logic function and the automation. High severity is reserved for two situations: the ERP data is not fresh by 05:00, or Assign Crew fails for more than a handful of submissions. Those alerts go to the on-call builder and the operations group, with a runbook link. Workflow Lineage coloured by monitoring status shows no unmonitored critical nodes.\n\n**Tests, completed.** Data expectations and health checks from week 1, Function unit tests and negative submission-criteria tests from week 2, the AIP Evals suite from week 4. One new test is added for a bug found in UAT: Defer accepted a date in the past.\n\n**UAT.** Two supervisors from other depots run three mornings of triage on a branch rehearsal with real data, including an empty queue, a crew at capacity and a work order whose asset moved depot overnight. Their feedback produces two small fixes and no redesign.\n\n**Documentation and ownership.** Every object type, key property and Action type has a description and an owner. A short user guide and the runbook are published as in-platform custom documentation, so AIP Assist can answer \"how do I defer a work order?\" from Harbor Line Rail's own guide. The product owner signs off training for the first depot.\n\n**Release decision for a single environment.** Harbor Line Rail runs this product in one environment, so the team releases with Global Branching proposals alone. If it later installs the product for a sister railway, the inputs are already obvious: the ERP datasets, the depot list and the notification groups would become **Foundry DevOps** product inputs.\n\n**Exit criterion for week 5:** every line of the go-live checklist is ticked or marked \"not applicable, because...\", and the product owner agrees.\n\n**Practice advice:** hardening week is where teams are tempted to add features. Do not. Any new idea goes on the list for after go-live; this week only reduces risk.",
+        "zh": "第 5 周逐项检查第 7 章的上线检查清单，补上每一个差距。团队在第 1 周就已经过了一遍，所以这里没有意外；这一周的任务是收尾。\n\n**权限与标记。**\n\n- 班组成员的医疗限制是一个只有 HR 可见的列受限属性；排班项目中的源数据集带有一个标记（Marking），因此由它派生的一切都会继承这项保护。\n- 承包商通过支撑数据上的行级策略，只能看到自己被指派的车辆段的工单。\n- Assign Crew 和 Defer Work Order 通过权限和提交条件，限定为只有工单所属车辆段的主管才能使用，这一点在第 2 周已测试过。\n- 角色由从身份提供商同步过来的用户组持有，每个项目都有一名明确的权限负责人。\n- 团队分别以主管、承包商、班组长和审计员的身份预览应用，并记录每种身份能看到什么、能做什么。\n\n**监控。** 一个以维修相关项目和分诊 Workshop 模块为范围的**监控视图**，覆盖支撑 Ontology 的数据集、对象类型、三个动作类型、Logic 函数和自动化。高严重级别只留给两种情况：ERP 数据在 05:00 前没有更新，或者 Assign Crew 的提交失败超过少数几次。这些告警连同运行手册链接一起发给值班构建者和运营组。按监控状态着色的 Workflow Lineage 显示没有未受监控的关键节点。\n\n**补齐测试。** 第 1 周的数据期望和健康检查，第 2 周的函数单元测试和提交条件反向测试，第 4 周的 AIP Evals 套件。针对 UAT 中发现的一个缺陷新增了一个测试：Defer 曾接受过去的日期。\n\n**UAT。** 来自其他车辆段的两名主管，在分支上用真实数据演练了三个早上的分诊，包括空队列、班组满负荷，以及一张资产在夜间调到其他车辆段的工单。他们的反馈带来了两个小修复，没有任何重新设计。\n\n**文档与归属。** 每个对象类型、关键属性和动作类型都有描述和负责人。一份简短的用户指南和运行手册作为平台内自定义文档发布，这样 AIP Assist 就能根据 Harbor Line Rail 自己的指南回答“我该如何推迟一张工单？”。产品负责人签字确认第一个车辆段的培训已完成。\n\n**单一环境下的发布决策。** Harbor Line Rail 在一个环境中运行这个产品，所以团队只用 Global Branching 提案来发布。如果以后要为一家兄弟铁路公司安装这个产品，输入已经很明确了：ERP 数据集、车辆段列表和通知用户组将成为 **Foundry DevOps** 产品的输入。\n\n**第 5 周的退出标准：** 上线检查清单的每一行都已打勾，或标注了“不适用，因为……”，并且产品负责人同意。\n\n**实践建议：**加固周是团队最想加功能的时候。不要加。任何新想法都放进上线后的清单；这一周只做降低风险的事。"
+      }
+    },
+    {
+      "id": "s-week6-release",
+      "heading": {
+        "en": "Week 6 and beyond: release, measure, climb",
+        "zh": "第 6 周及以后：发布、度量、攀升"
+      },
+      "image": "foundry/marketplace/tutorial-final-app.png",
+      "caption": {
+        "en": "An installed alert-inbox application from Palantir's Marketplace tutorial: what a packaged triage product looks like once it lands in a new space.",
+        "zh": "Palantir Marketplace 教程中一个已安装的告警收件箱应用：打包好的分诊产品在新空间中落地后的样子。"
+      },
+      "body": {
+        "en": "**Release to one depot.** On Monday of week 6 the final proposal merges into main and the first depot switches over. The spreadsheet stays read-only for one week as a safety net, then is retired. Builders are on hand at 05:30 for the first three mornings. A depot per week follows, each with a 30-minute training session and a named local champion.\n\n**Measure against the baseline.** After two weeks at the first depot, the product owner reviews the numbers agreed in week 0:\n\n- Triage time: from about 90 minutes to about 25.\n- Safety-critical work orders past due without an explicit decision: from about 15 percent to none, because the submission criteria force an Escalate.\n- Deferrals with a recorded reason: from unknown to every one.\n- AI suggestions: accepted about 80 percent of the time; most overrides concern one failure mode, which becomes a prompt fix and eight new eval cases.\n\nThese numbers are what justify the next investment, which is why they were agreed before the first line was built.\n\n**Climb the autonomy ladder, slowly.** After six weeks in suggest mode, one slice has an override rate near zero: low-urgency cosmetic defects on railcars with no safety impact. For that slice only, the team switches the Logic function to propose a Defer Work Order to the next scheduled maintenance window, **staged for supervisor approval** in Automate, with one-click acceptance in the inbox. Everything safety-related stays in suggest mode. Full automation is not on the roadmap until months of evidence say otherwise.\n\n**Scale out as a product.** When a sister railway asks for the same capability, the team packages it with **Foundry DevOps**: the Ontology, Actions, Functions, Logic function, automation and Workshop module become a product, and the ERP datasets, depot list and notification groups become inputs. In the screenshot below you can see what such a packaged inbox looks like after installation from Marketplace in another space. A test channel gets the version first; production installations follow after UAT.\n\n**Keep it alive.** A monthly operations review covers alerts, Upgrade Assistant items, eval reruns after any model change, and the backlog of improvement ideas collected during hardening. When the provider of the chosen model announces a sunset, the eval suite makes the migration a one-day task.\n\n**Compound.** The Asset, Work Order and Crew objects, the Asset Object View and the Assign Crew Action now exist and are trusted. The next use cases, such as parts planning or inspection scheduling, start from them rather than from raw data. That is the real payoff of building ontology-first: the second product is much cheaper than the first.\n\n**Practice advice:** celebrate the retired spreadsheet, not the launch. Adoption is proven when the old way is gone and nobody asks for it back.",
+        "zh": "**向一个车辆段发布。** 第 6 周的周一，最终提案合并进 main，第一个车辆段完成切换。电子表格作为安全网保留一周只读，然后退役。前三个早上，构建者 05:30 在现场待命。之后每周推广一个车辆段，每个车辆段有 30 分钟培训，并指定一名本地推广负责人。\n\n**对照基线进行度量。** 在第一个车辆段运行两周后，产品负责人复查第 0 周约定的数字：\n\n- 分诊时间：从约 90 分钟降到约 25 分钟。\n- 没有明确决策就逾期的安全关键工单：从约 15% 降到零，因为提交条件强制要求走 Escalate。\n- 有记录原因的推迟：从无从得知变为每一次都有。\n- AI 建议：约 80% 被接受；大部分推翻集中在一种故障模式上，由此带来一次提示词修正和八个新的评估用例。\n\n这些数字正是下一笔投入的理由，这也是为什么要在写下第一行之前就把它们约定好。\n\n**缓慢地沿自主阶梯攀升。** 以建议模式运行六周后，有一部分情况的推翻率接近零：车辆上不影响安全的低紧急度外观缺陷。只针对这一部分，团队把 Logic 函数改为提议把工单推迟到下一个计划维护窗口，在 Automate 中**暂存等待主管批准**，主管在收件箱中一键接受。所有与安全相关的情况仍保持建议模式。在积累数月的证据之前，完全自动化不在路线图上。\n\n**作为产品向外扩展。** 当一家兄弟铁路公司要求同样的能力时，团队用 **Foundry DevOps** 打包：Ontology、动作、函数、Logic 函数、自动化和 Workshop 模块组成一个产品，ERP 数据集、车辆段列表和通知用户组成为输入。在下面的截图中，你可以看到这样一个打包好的收件箱从 Marketplace 安装到另一个空间后的样子。测试渠道先拿到版本；UAT 通过后再安装到生产环境。\n\n**让它持续健康。** 每月一次的运营评审涵盖告警、Upgrade Assistant 事项、每次更换模型后的评估重跑，以及加固期间收集的改进想法。当所选模型的提供商宣布下线时，评估套件让迁移变成一天就能完成的任务。\n\n**形成复利。** Asset、Work Order 和 Crew 对象、Asset 的 Object View 以及 Assign Crew 动作现在都已存在，并且值得信任。接下来的用例，比如备件计划或巡检排程，都从它们出发，而不是从原始数据出发。这才是以 Ontology 为先进行构建的真正回报：第二个产品比第一个便宜得多。\n\n**实践建议：**值得庆祝的是电子表格退役，而不是上线本身。当旧方式消失、并且没人要求把它找回来时，采用才算得到了证明。"
+      }
+    },
+    {
+      "id": "s-template",
+      "heading": {
+        "en": "Your turn: a reusable build template",
+        "zh": "轮到你了：一个可复用的构建模板"
+      },
+      "body": {
+        "en": "Here is the Harbor Line Rail build distilled into a template you can copy for your own use case. Fill in each block on one page before week 1, and revisit it at the end of every week.\n\n**1. Decision brief.** Who decides; what decision and how often; what they must see; what they do (each verb becomes an Action type); what happens next (side effects, notifications, systems updated).\n\n**2. Outcome metrics.** Baseline today, target, and when you will review: one outcome metric (backlog, downtime, spoilage, cash), one process metric (time to decide, share of decisions captured), one adoption metric (weekly active users in the target group).\n\n**3. Nouns.** Three to six object types users would point at, each with a stable primary key, a title, the links between them, and any interface for shapes that repeat. Note sensitive properties now.\n\n**4. Verbs and rules.** For each Action type: parameters, submission criteria with failure messages, side effects such as webhooks, and whether it is function-backed. List which Functions compute values the rules need.\n\n**5. Where logic lives.** A short table: facts computed in the pipeline; thresholds experts tune in Foundry Rules; decisions people make through Actions; calculations in Functions; schedules and reactions in Automate; reading-heavy judgement in AIP Logic. One row per piece of logic.\n\n**6. Data spine.** Sources and how they connect, the Project structure (datasource, transform, Ontology, workflow), written expectations per source, data expectations for rules that must never break, health checks on every Ontology-backing dataset.\n\n**7. Application.** Pattern (inbox, common operating picture, detail page, wizard), the widgets that show what users must see, the Actions on the buttons, the Object View to configure once, and the Carbon workspace for the audience.\n\n**8. AI piece (optional, never first).** The reading-heavy judgement it helps with; builder choice (AIP Logic, chatbot, agent); tools granted; typed output including \"needs review\"; eval suite size and labellers; starting autonomy level (suggest); the evidence that would justify staging.\n\n**9. Production.** Branching and release approach; test layers; monitoring view scope and high-severity conditions; permissions, Markings and personas to test; owners, runbook and custom docs; packaging inputs if more than one environment.\n\n**10. Week plan.** Week 0 scoping; then one thin slice per week through data, Ontology and Actions, app, AI, hardening and release, each with an exit criterion a real user can verify.\n\n**How to use it (practice advice).** Keep the template to one page per use case; if a block needs more, you have probably scoped too much. And reuse aggressively: your second template will reference nouns, verbs and Object Views from the first, which is how a set of use cases becomes a platform for the whole organization.\n\n**The book in one line.** Start from one decision, model the nouns and verbs people use, put each piece of logic where it belongs, build the screen around the decision, let AI earn its authority with evidence, and make it correct, safe, observable, changeable and owned before you call it done.",
+        "zh": "下面是把 Harbor Line Rail 的构建过程提炼成的一个模板，你可以复制给自己的用例使用。在第 1 周之前，用一页纸填好每个模块，并在每周结束时重新审视。\n\n**1. 决策简报。** 谁来决策；什么决策、多频繁；必须看到什么；要做什么（每个动词都变成一个动作类型）；接下来发生什么（副作用、通知、被更新的系统）。\n\n**2. 成果指标。** 今天的基线、目标，以及何时复查：一个成果指标（积压、停机、损耗、现金）、一个过程指标（决策用时、被记录决策的比例）、一个采用指标（目标群体的周活跃用户）。\n\n**3. 名词。** 三到六个用户会指着说的对象类型，每个都有稳定的主键、标题、彼此之间的链接，以及为重复出现的形状设计的接口。现在就标出敏感属性。\n\n**4. 动词与规则。** 对每个动作类型：参数、带失败提示的提交条件、webhook 等副作用，以及是否由函数驱动。列出规则需要的值由哪些函数计算。\n\n**5. 逻辑放在哪里。** 一张简短的表：在管道中计算的事实；专家在 Foundry Rules 中调整的阈值；人通过动作做出的决策；放在函数中的计算；放在 Automate 中的定时任务和响应；放在 AIP Logic 中的重阅读判断。每一块逻辑一行。\n\n**6. 数据主干。** 数据源及其连接方式、项目结构（数据源、转换、Ontology、工作流）、每个数据源的书面期望、针对绝不能被打破的规则的数据期望、每个支撑 Ontology 的数据集上的健康检查。\n\n**7. 应用。** 模式（收件箱、通用作战态势图、详情页、向导）、展示用户必须看到的内容的组件、按钮上的动作、只配置一次的 Object View，以及面向目标用户的 Carbon 工作空间。\n\n**8. AI 部分（可选，永远不是第一步）。** 它帮助的是哪种重阅读的判断；构建工具的选择（AIP Logic、聊天机器人、智能体）；授予的工具；包含“需要审阅”的有类型输出；评估套件的规模和标注者；起始的自主级别（建议）；能证明可以进入暂存的证据。\n\n**9. 生产。** 分支与发布方式；测试层次；监控视图的范围和高严重级别的条件；要测试的权限、标记和用户画像；负责人、运行手册和自定义文档；如果有多个环境，还有打包输入。\n\n**10. 周计划。** 第 0 周定界；之后每周一个薄切片，依次经过数据、Ontology 与动作、应用、AI、加固和发布，每周都有一个真实用户可以验证的退出标准。\n\n**如何使用（实践建议）。** 每个用例的模板控制在一页纸内；如果某个模块需要更多篇幅，你很可能定界过大了。并且要大胆复用：你的第二个模板会引用第一个模板中的名词、动词和 Object View，一组用例正是这样变成整个组织的平台的。\n\n**一句话概括这本书。** 从一个决策出发，为人们使用的名词和动词建模，把每一块逻辑放在它该在的地方，围绕决策构建界面，让 AI 用证据赢得授权，并在宣布完成之前，让它做到正确、安全、可观测、可变更、有归属。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Write the decision brief and baseline metrics before building anything.",
+      "zh": "在构建任何东西之前，先写决策简报和基线指标。"
+    },
+    {
+      "en": "Build one thin end-to-end slice per week, each with an exit criterion a real user can verify.",
+      "zh": "每周构建一个端到端的薄切片，每个都有真实用户可以验证的退出标准。"
+    },
+    {
+      "en": "Keep the data spine small, fresh, tested and owned; model only what the decision needs.",
+      "zh": "让数据主干保持小、新鲜、经过测试且有负责人；只为决策需要的东西建模。"
+    },
+    {
+      "en": "Decide the verbs with users and put the rules in submission criteria and Functions.",
+      "zh": "和用户一起确定动词，把规则放在提交条件和函数中。"
+    },
+    {
+      "en": "The app should work and be measured before any AI is added.",
+      "zh": "在加入任何 AI 之前，应用就应该能用，并且已经被度量过。"
+    },
+    {
+      "en": "Add AI in suggest mode with an eval suite, and raise autonomy only for slices with evidence.",
+      "zh": "以建议模式加入 AI 并配上评估套件，只对有证据支撑的部分提高自主级别。"
+    },
+    {
+      "en": "Hardening week reduces risk only; new ideas wait until after go-live.",
+      "zh": "加固周只做降低风险的事；新想法等到上线之后。"
+    },
+    {
+      "en": "Reuse nouns, verbs and Object Views so the second product costs far less than the first.",
+      "zh": "复用名词、动词和 Object View，让第二个产品的成本远低于第一个。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Building in waterfall phases so users see nothing until week 5. Fix: a crude end-to-end inbox by week 2, deepened every week.",
+      "zh": "按瀑布式阶段构建，用户直到第 5 周才看到东西。解决：第 2 周就有一个粗糙的端到端收件箱，之后每周加深。"
+    },
+    {
+      "en": "Starting with the AI piece. Fix: make the decision work and measurable first; AI adds a column, not a new product.",
+      "zh": "从 AI 部分开始。解决：先让决策能用、可度量；AI 只是加一列，而不是一个新产品。"
+    },
+    {
+      "en": "Skipping the baseline. Fix: record today's numbers in week 0 so success can be shown.",
+      "zh": "跳过基线。解决：在第 0 周记录当前数字，这样才能证明成功。"
+    },
+    {
+      "en": "Adding features during hardening week. Fix: park them on a post-launch list.",
+      "zh": "在加固周加功能。解决：把它们放到上线后的清单中。"
+    },
+    {
+      "en": "Declaring success at launch. Fix: success is the old spreadsheet retired and the outcome metrics moved.",
+      "zh": "上线就宣布成功。解决：成功的标志是旧电子表格退役、成果指标发生变化。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "The six-week plan at a glance",
+        "zh": "六周计划一览"
+      },
+      "columns": [
+        {
+          "en": "Week",
+          "zh": "周"
+        },
+        {
+          "en": "Goal",
+          "zh": "目标"
+        },
+        {
+          "en": "Main apps",
+          "zh": "主要应用"
+        },
+        {
+          "en": "Exit criterion",
+          "zh": "退出标准"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "0",
+              "zh": "0"
+            },
+            {
+              "en": "Decision brief, baseline, team",
+              "zh": "决策简报、基线、团队"
+            },
+            {
+              "en": "Notepad or custom docs",
+              "zh": "Notepad 或自定义文档"
+            },
+            {
+              "en": "Product owner signs the brief and targets",
+              "zh": "产品负责人签署简报和目标"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "1",
+              "zh": "1"
+            },
+            {
+              "en": "Trusted data spine",
+              "zh": "可信的数据主干"
+            },
+            {
+              "en": "Data Connection, Pipeline Builder, Code Repositories, Data Health",
+              "zh": "Data Connection、Pipeline Builder、Code Repositories、Data Health"
+            },
+            {
+              "en": "Today's work orders correct, lineage shown",
+              "zh": "今天的工单正确，血缘可展示"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "2",
+              "zh": "2"
+            },
+            {
+              "en": "Nouns, verbs and rules",
+              "zh": "名词、动词与规则"
+            },
+            {
+              "en": "Ontology Manager, Action types, Functions, Global Branching",
+              "zh": "Ontology Manager、动作类型、函数、Global Branching"
+            },
+            {
+              "en": "Assign, defer, escalate work; rules reject correctly",
+              "zh": "分配、推迟、上报可用；规则正确拒绝"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "3",
+              "zh": "3"
+            },
+            {
+              "en": "Triage inbox in beta use",
+              "zh": "分诊收件箱投入测试使用"
+            },
+            {
+              "en": "Workshop, Object Views, Quiver, Carbon",
+              "zh": "Workshop、Object Views、Quiver、Carbon"
+            },
+            {
+              "en": "A morning's triage without the spreadsheet",
+              "zh": "不用电子表格完成一个早上的分诊"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "4",
+              "zh": "4"
+            },
+            {
+              "en": "AI suggestions",
+              "zh": "AI 建议"
+            },
+            {
+              "en": "AIP Logic, AIP Evals, Automate, observability",
+              "zh": "AIP Logic、AIP Evals、Automate、可观测性"
+            },
+            {
+              "en": "Evals pass; suggestions ready by 05:00",
+              "zh": "评估通过；建议在 05:00 前就绪"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "5",
+              "zh": "5"
+            },
+            {
+              "en": "Hardening",
+              "zh": "加固"
+            },
+            {
+              "en": "Markings, object permissioning, monitoring views, custom docs",
+              "zh": "标记、对象权限、监控视图、自定义文档"
+            },
+            {
+              "en": "Go-live checklist complete",
+              "zh": "上线检查清单完成"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "6+",
+              "zh": "6+"
+            },
+            {
+              "en": "Release, measure, scale",
+              "zh": "发布、度量、扩展"
+            },
+            {
+              "en": "Global Branching, Automate, Foundry DevOps, Marketplace",
+              "zh": "Global Branching、Automate、Foundry DevOps、Marketplace"
+            },
+            {
+              "en": "Spreadsheet retired; metrics reviewed",
+              "zh": "电子表格退役；指标已复查"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Where each piece of Harbor Line Rail's logic lives",
+        "zh": "Harbor Line Rail 的每一块逻辑放在哪里"
+      },
+      "columns": [
+        {
+          "en": "Piece of logic",
+          "zh": "逻辑"
+        },
+        {
+          "en": "Where it lives",
+          "zh": "放在哪里"
+        },
+        {
+          "en": "Why there",
+          "zh": "为什么放在那里"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Asset age, mileage, latest readings",
+              "zh": "资产车龄、里程、最近读数"
+            },
+            {
+              "en": "Python transform",
+              "zh": "Python 转换"
+            },
+            {
+              "en": "Facts used by many consumers, recomputed nightly",
+              "zh": "被许多使用方使用的事实，每晚重算"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Who may assign or defer",
+              "zh": "谁可以分配或推迟"
+            },
+            {
+              "en": "Action permissions and submission criteria",
+              "zh": "动作权限和提交条件"
+            },
+            {
+              "en": "Enforced in every app, API and AI caller",
+              "zh": "在每个应用、API 和 AI 调用方中强制执行"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Crew capacity and triage priority",
+              "zh": "班组容量和分诊优先级"
+            },
+            {
+              "en": "TypeScript Functions",
+              "zh": "TypeScript 函数"
+            },
+            {
+              "en": "Exact, unit-tested, reused by rules and the inbox",
+              "zh": "精确、经过单元测试，被规则和收件箱复用"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Failure mode and urgency from notes",
+              "zh": "根据备注判断故障模式和紧急程度"
+            },
+            {
+              "en": "AIP Logic",
+              "zh": "AIP Logic"
+            },
+            {
+              "en": "Reading-heavy judgement with a typed output",
+              "zh": "有类型输出的重阅读判断"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Run suggestions every morning",
+              "zh": "每天早上运行建议"
+            },
+            {
+              "en": "Automate",
+              "zh": "Automate"
+            },
+            {
+              "en": "Time and object conditions, staged writes later",
+              "zh": "时间与对象条件，之后可用暂存写入"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Harbor Line Rail's work-order triage product",
+      "zh": "Harbor Line Rail 的工单分诊产品"
+    },
+    "caption": {
+      "en": "Sources feed a tested spine and the Ontology; AIP Logic adds suggestions; supervisors decide in Workshop through Actions that write back to the Ontology and the ERP.",
+      "zh": "数据源为经过测试的数据主干和 Ontology 供数；AIP Logic 加上建议；主管在 Workshop 中通过动作做决策，动作写回 Ontology 和 ERP。"
+    },
+    "nodes": [
+      {
+        "id": "erp",
+        "label": {
+          "en": "ERP, maintenance, sensors, roster",
+          "zh": "ERP、维修系统、传感器、排班"
+        },
+        "x": 120,
+        "y": 120,
+        "kind": "external"
+      },
+      {
+        "id": "dc",
+        "label": {
+          "en": "Data Connection syncs",
+          "zh": "Data Connection 同步"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "app",
+        "app": "data-connection"
+      },
+      {
+        "id": "pb",
+        "label": {
+          "en": "Pipeline Builder + transforms",
+          "zh": "Pipeline Builder + 转换"
+        },
+        "x": 120,
+        "y": 480,
+        "kind": "app",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "ont",
+        "label": {
+          "en": "Work Order, Asset, Crew",
+          "zh": "Work Order、Asset、Crew"
+        },
+        "x": 380,
+        "y": 480,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "logic",
+        "label": {
+          "en": "AIP Logic suggestion",
+          "zh": "AIP Logic 建议"
+        },
+        "x": 380,
+        "y": 260,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "Run by Automate at 04:30",
+          "zh": "由 Automate 在 04:30 运行"
+        }
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop triage inbox",
+          "zh": "Workshop 分诊收件箱"
+        },
+        "x": 640,
+        "y": 380,
+        "kind": "app",
+        "app": "workshop"
+      },
+      {
+        "id": "sup",
+        "label": {
+          "en": "Depot supervisor",
+          "zh": "车辆段主管"
+        },
+        "x": 640,
+        "y": 160,
+        "kind": "user"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Assign, Defer, Escalate",
+          "zh": "分配、推迟、上报"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "decision",
+        "app": "action-types",
+        "note": {
+          "en": "Webhook updates the ERP",
+          "zh": "Webhook 更新 ERP"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "erp",
+        "to": "dc",
+        "label": {
+          "en": "sync",
+          "zh": "同步"
+        }
+      },
+      {
+        "from": "dc",
+        "to": "pb",
+        "label": {
+          "en": "raw data",
+          "zh": "原始数据"
+        }
+      },
+      {
+        "from": "pb",
+        "to": "ont",
+        "label": {
+          "en": "backing datasets",
+          "zh": "支撑数据集"
+        }
+      },
+      {
+        "from": "ont",
+        "to": "logic",
+        "label": {
+          "en": "query tool",
+          "zh": "查询工具"
+        }
+      },
+      {
+        "from": "logic",
+        "to": "ont",
+        "label": {
+          "en": "suggestion via Action",
+          "zh": "通过动作写入建议"
+        },
+        "dashed": true
+      },
+      {
+        "from": "ont",
+        "to": "ws",
+        "label": {
+          "en": "object sets",
+          "zh": "对象集"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "sup",
+        "label": {
+          "en": "queue and context",
+          "zh": "队列与上下文"
+        }
+      },
+      {
+        "from": "sup",
+        "to": "act",
+        "label": {
+          "en": "decides",
+          "zh": "决策"
+        }
+      },
+      {
+        "from": "act",
+        "to": "ont",
+        "label": {
+          "en": "writes back",
+          "zh": "写回"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "erp",
+          "dc",
+          "pb"
+        ],
+        "text": {
+          "en": "Week 1: four sources sync in and become tested, canonical datasets.",
+          "zh": "第 1 周：四个数据源同步进来，变成经过测试的规范数据集。"
+        }
+      },
+      {
+        "nodes": [
+          "ont"
+        ],
+        "text": {
+          "en": "Week 2: the datasets back Work Order, Asset, Crew and related object types.",
+          "zh": "第 2 周：数据集支撑 Work Order、Asset、Crew 及相关对象类型。"
+        }
+      },
+      {
+        "nodes": [
+          "ws",
+          "sup"
+        ],
+        "text": {
+          "en": "Week 3: supervisors triage in a Workshop inbox with an Asset Object View.",
+          "zh": "第 3 周：主管在带有 Asset Object View 的 Workshop 收件箱中分诊。"
+        }
+      },
+      {
+        "nodes": [
+          "logic"
+        ],
+        "text": {
+          "en": "Week 4: an evaluated AIP Logic function adds failure mode and urgency suggestions.",
+          "zh": "第 4 周：一个经过评估的 AIP Logic 函数加上故障模式和紧急程度建议。"
+        }
+      },
+      {
+        "nodes": [
+          "act"
+        ],
+        "text": {
+          "en": "Every decision is an Action with submission criteria, written back to the Ontology and the ERP.",
+          "zh": "每个决策都是带提交条件的动作，写回 Ontology 和 ERP。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Six weeks as thin slices",
+        "zh": "六周的薄切片"
+      },
+      "caption": {
+        "en": "Each week deepens one layer of a product that already works end to end.",
+        "zh": "每一周都在加深一个已经端到端可用的产品中的某一层。"
+      },
+      "nodes": [
+        {
+          "id": "w0",
+          "label": {
+            "en": "Week 0: decision brief",
+            "zh": "第 0 周：决策简报"
+          },
+          "x": 120,
+          "y": 120,
+          "kind": "user"
+        },
+        {
+          "id": "w1",
+          "label": {
+            "en": "Week 1: data spine",
+            "zh": "第 1 周：数据主干"
+          },
+          "x": 380,
+          "y": 120,
+          "kind": "app",
+          "app": "pipeline-builder"
+        },
+        {
+          "id": "w2",
+          "label": {
+            "en": "Week 2: Ontology and Actions",
+            "zh": "第 2 周：Ontology 与动作"
+          },
+          "x": 640,
+          "y": 120,
+          "kind": "app",
+          "app": "action-types"
+        },
+        {
+          "id": "w3",
+          "label": {
+            "en": "Week 3: triage inbox",
+            "zh": "第 3 周：分诊收件箱"
+          },
+          "x": 880,
+          "y": 300,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "w4",
+          "label": {
+            "en": "Week 4: AI in suggest mode",
+            "zh": "第 4 周：建议模式下的 AI"
+          },
+          "x": 640,
+          "y": 480,
+          "kind": "ai",
+          "app": "aip-logic"
+        },
+        {
+          "id": "w5",
+          "label": {
+            "en": "Week 5: hardening",
+            "zh": "第 5 周：加固"
+          },
+          "x": 380,
+          "y": 480,
+          "kind": "app",
+          "app": "monitoring-views"
+        },
+        {
+          "id": "w6",
+          "label": {
+            "en": "Week 6: release and measure",
+            "zh": "第 6 周：发布与度量"
+          },
+          "x": 120,
+          "y": 480,
+          "kind": "decision",
+          "app": "global-branching"
+        }
+      ],
+      "edges": [
+        {
+          "from": "w0",
+          "to": "w1",
+          "label": {
+            "en": "scope",
+            "zh": "定界"
+          }
+        },
+        {
+          "from": "w1",
+          "to": "w2",
+          "label": {
+            "en": "trusted data",
+            "zh": "可信数据"
+          }
+        },
+        {
+          "from": "w2",
+          "to": "w3",
+          "label": {
+            "en": "nouns and verbs",
+            "zh": "名词与动词"
+          }
+        },
+        {
+          "from": "w3",
+          "to": "w4",
+          "label": {
+            "en": "reading bottleneck",
+            "zh": "阅读瓶颈"
+          }
+        },
+        {
+          "from": "w4",
+          "to": "w5",
+          "label": {
+            "en": "evaluated",
+            "zh": "已评估"
+          }
+        },
+        {
+          "from": "w5",
+          "to": "w6",
+          "label": {
+            "en": "checklist done",
+            "zh": "清单完成"
+          }
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "w0",
+            "w1"
+          ],
+          "text": {
+            "en": "Scope one decision, then build only the data it needs, tested and owned.",
+            "zh": "定界一个决策，然后只构建它需要的数据，经过测试并有负责人。"
+          }
+        },
+        {
+          "nodes": [
+            "w2",
+            "w3"
+          ],
+          "text": {
+            "en": "Model nouns and verbs with users, then put an inbox in their hands.",
+            "zh": "和用户一起为名词和动词建模，然后把收件箱交到他们手上。"
+          }
+        },
+        {
+          "nodes": [
+            "w4"
+          ],
+          "text": {
+            "en": "Add AI where users still spend time reading, in suggest mode with evals.",
+            "zh": "在用户仍要花时间阅读的地方加入 AI，以建议模式运行并配上评估。"
+          }
+        },
+        {
+          "nodes": [
+            "w5",
+            "w6"
+          ],
+          "text": {
+            "en": "Harden against the checklist, release depot by depot, and measure against the baseline.",
+            "zh": "按检查清单加固，逐个车辆段发布，并对照基线度量。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "The reusable build template",
+        "zh": "可复用的构建模板"
+      },
+      "caption": {
+        "en": "Fill the blocks in order on one page; reuse nouns and verbs from earlier products.",
+        "zh": "按顺序在一页纸上填写各模块；复用之前产品中的名词和动词。"
+      },
+      "nodes": [
+        {
+          "id": "dec",
+          "label": {
+            "en": "Decision brief + metrics",
+            "zh": "决策简报 + 指标"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "user"
+        },
+        {
+          "id": "nouns",
+          "label": {
+            "en": "Nouns: object types",
+            "zh": "名词：对象类型"
+          },
+          "x": 360,
+          "y": 120,
+          "kind": "data",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "verbs",
+          "label": {
+            "en": "Verbs: Action types + rules",
+            "zh": "动词：动作类型 + 规则"
+          },
+          "x": 360,
+          "y": 300,
+          "kind": "decision",
+          "app": "action-types"
+        },
+        {
+          "id": "data",
+          "label": {
+            "en": "Data spine",
+            "zh": "数据主干"
+          },
+          "x": 360,
+          "y": 480,
+          "kind": "app",
+          "app": "data-connection"
+        },
+        {
+          "id": "app",
+          "label": {
+            "en": "App pattern",
+            "zh": "应用模式"
+          },
+          "x": 620,
+          "y": 300,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "ai",
+          "label": {
+            "en": "Optional AI piece",
+            "zh": "可选的 AI 部分"
+          },
+          "x": 620,
+          "y": 120,
+          "kind": "ai",
+          "app": "aip-logic"
+        },
+        {
+          "id": "prod",
+          "label": {
+            "en": "Production + week plan",
+            "zh": "生产 + 周计划"
+          },
+          "x": 880,
+          "y": 300,
+          "kind": "app",
+          "app": "monitoring-views"
+        }
+      ],
+      "edges": [
+        {
+          "from": "dec",
+          "to": "nouns",
+          "label": {
+            "en": "what they see",
+            "zh": "看到什么"
+          }
+        },
+        {
+          "from": "dec",
+          "to": "verbs",
+          "label": {
+            "en": "what they do",
+            "zh": "做什么"
+          }
+        },
+        {
+          "from": "dec",
+          "to": "data",
+          "label": {
+            "en": "what is needed",
+            "zh": "需要什么"
+          }
+        },
+        {
+          "from": "verbs",
+          "to": "app",
+          "label": {
+            "en": "buttons",
+            "zh": "按钮"
+          }
+        },
+        {
+          "from": "nouns",
+          "to": "app",
+          "label": {
+            "en": "widgets",
+            "zh": "组件"
+          }
+        },
+        {
+          "from": "ai",
+          "to": "app",
+          "label": {
+            "en": "suggestions",
+            "zh": "建议"
+          },
+          "dashed": true
+        },
+        {
+          "from": "app",
+          "to": "prod",
+          "label": {
+            "en": "harden and ship",
+            "zh": "加固与发布"
+          }
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "dec"
+          ],
+          "text": {
+            "en": "Start with the decision brief and the baseline metrics.",
+            "zh": "从决策简报和基线指标开始。"
+          }
+        },
+        {
+          "nodes": [
+            "nouns",
+            "verbs",
+            "data"
+          ],
+          "text": {
+            "en": "Derive the nouns, verbs with rules, and the data spine from the brief.",
+            "zh": "从简报推导出名词、带规则的动词，以及数据主干。"
+          }
+        },
+        {
+          "nodes": [
+            "app",
+            "ai"
+          ],
+          "text": {
+            "en": "Choose the app pattern; add AI only where reading slows the decision.",
+            "zh": "选择应用模式；只在阅读拖慢决策的地方加入 AI。"
+          }
+        },
+        {
+          "nodes": [
+            "prod"
+          ],
+          "text": {
+            "en": "Plan production readiness and the weekly slices from the start.",
+            "zh": "从一开始就规划生产就绪和每周的切片。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Apply the template: Harbor Line Rail's next use case",
+      "zh": "应用模板：Harbor Line Rail 的下一个用例"
+    },
+    "context": {
+      "en": "Three months after go-live, Harbor Line Rail's head of maintenance asks for help with parts: crews often arrive at a job and find the part is not in the depot. The same team uses the ten-block template to scope a parts-readiness product in one afternoon, reusing what the triage product already built.",
+      "zh": "上线三个月后，Harbor Line Rail 的维修主管希望在备件方面得到帮助：班组经常到了现场才发现车辆段里没有所需的备件。同一个团队用十个模块的模板，在一个下午内就完成了备件就绪产品的定界，并复用了分诊产品已经构建好的东西。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Decision brief.** The depot stores clerk decides, the afternoon before, whether each work order planned for tomorrow has its parts, and if not whether to transfer from another depot, expedite an order, or ask the supervisor to re-plan. About 40 decisions per depot per day.",
+        "zh": "**决策简报。** 车辆段库管员在前一天下午决定：明天计划执行的每张工单是否备件齐全；如果不齐，是从其他车辆段调拨、加急订购，还是请主管重新安排。每个车辆段每天约 40 个决策。"
+      },
+      {
+        "en": "**Metrics.** Baseline: about one job in eight is delayed by a missing part. Target: under one in fifty within two months. Process metric: share of planned jobs checked the day before.",
+        "zh": "**指标。** 基线：大约每八项工作就有一项因缺件而延误。目标：两个月内降到每五十项不到一项。过程指标：前一天完成检查的计划工作所占比例。"
+      },
+      {
+        "en": "**Nouns and verbs, mostly reused.** Work Order, Asset, Depot and Crew already exist. New: Part and Stock Position, linked to Depot, and a Part Requirement linking Work Order to Part. New Action types: Request Transfer, Expedite Order, Flag for Re-plan; Request Transfer has submission criteria on stock levels at the sending depot.",
+        "zh": "**名词和动词，大部分复用。** Work Order、Asset、Depot 和 Crew 已经存在。新增：Part（备件）和 Stock Position（库存状态），关联到 Depot；以及把 Work Order 与 Part 关联起来的 Part Requirement（备件需求）。新增动作类型：Request Transfer（申请调拨）、Expedite Order（加急订购）、Flag for Re-plan（标记重新安排）；Request Transfer 的提交条件会检查调出车辆段的库存水平。"
+      },
+      {
+        "en": "**Logic placement.** Stock positions are computed in the pipeline from the ERP; the shortfall per work order is a Function; the daily check runs in Automate at 14:00. AI is deliberately left out of the first version: the decision is mostly arithmetic, not reading.",
+        "zh": "**逻辑放置。** 库存状态在管道中根据 ERP 计算；每张工单的缺口由一个函数计算；每日检查由 Automate 在 14:00 运行。第一版有意不加入 AI：这个决策主要是算术，而不是阅读。"
+      },
+      {
+        "en": "**App.** An inbox of tomorrow's work orders with a shortfall, reusing the Asset Object View and adding a Part Object View; added to the existing Carbon workspace as a new module for stores clerks, with its own permissions.",
+        "zh": "**应用。** 一个列出明天有缺口工单的收件箱，复用 Asset 的 Object View，并新增一个 Part 的 Object View；作为面向库管员的新模块加入现有的 Carbon 工作空间，并设置自己的权限。"
+      },
+      {
+        "en": "**Plan.** Because the data spine, Ontology core and production machinery exist, the plan is four weeks instead of six, and the go-live checklist starts from the triage product's completed version. That is the compounding effect of building ontology-first.",
+        "zh": "**计划。** 由于数据主干、Ontology 核心和生产机制都已存在，计划只需四周而不是六周，上线检查清单也从分诊产品已完成的版本起步。这就是以 Ontology 为先进行构建所带来的复利效应。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b08-c1",
+      "front": {
+        "en": "What are Harbor Line Rail's three triage Action types?",
+        "zh": "Harbor Line Rail 分诊的三个动作类型是什么？"
+      },
+      "back": {
+        "en": "Assign Crew, Defer Work Order and Escalate.",
+        "zh": "Assign Crew（分配班组）、Defer Work Order（推迟工单）和 Escalate（上报）。"
+      }
+    },
+    {
+      "id": "b08-c2",
+      "front": {
+        "en": "Why record a baseline in week 0?",
+        "zh": "为什么要在第 0 周记录基线？"
+      },
+      "back": {
+        "en": "So success can be shown against today's numbers and justify the next investment.",
+        "zh": "这样才能对照今天的数字证明成功，并为下一笔投入提供依据。"
+      }
+    },
+    {
+      "id": "b08-c3",
+      "front": {
+        "en": "What is a thin end-to-end slice?",
+        "zh": "什么是端到端的薄切片？"
+      },
+      "back": {
+        "en": "A minimal version that runs from data to a decision a real user can make, then deepened week by week.",
+        "zh": "一个从数据一直到真实用户可以做出决策的最小版本，然后一周一周地加深。"
+      }
+    },
+    {
+      "id": "b08-c4",
+      "front": {
+        "en": "Which week-1 tool fails the build when work order numbers are duplicated?",
+        "zh": "第 1 周中，哪个工具会在工单号重复时让构建失败？"
+      },
+      "back": {
+        "en": "A data expectation in the Python transform.",
+        "zh": "Python 转换中的数据期望。"
+      }
+    },
+    {
+      "id": "b08-c5",
+      "front": {
+        "en": "Where does the rule \"safety-critical work cannot be deferred past its due date\" live?",
+        "zh": "“安全关键工作不能推迟到截止日期之后”这条规则放在哪里？"
+      },
+      "back": {
+        "en": "In the submission criteria of Defer Work Order, which point users to Escalate instead.",
+        "zh": "放在 Defer Work Order 的提交条件中，并引导用户改用 Escalate。"
+      }
+    },
+    {
+      "id": "b08-c6",
+      "front": {
+        "en": "What was the exit criterion for week 3?",
+        "zh": "第 3 周的退出标准是什么？"
+      },
+      "back": {
+        "en": "Beta supervisors complete a morning's triage in the app without the spreadsheet, with every decision captured as an Action.",
+        "zh": "测试主管不用电子表格就能在应用中完成一个早上的分诊，并且每个决策都以动作的形式被记录。"
+      }
+    },
+    {
+      "id": "b08-c7",
+      "front": {
+        "en": "Why AIP Logic rather than a chatbot for the week-4 AI piece?",
+        "zh": "为什么第 4 周的 AI 部分用 AIP Logic 而不是聊天机器人？"
+      },
+      "back": {
+        "en": "One work order in, one structured suggestion out: a testable function that Automate can run every morning.",
+        "zh": "一张工单进，一个结构化建议出：一个可测试、Automate 每天早上都能运行的函数。"
+      }
+    },
+    {
+      "id": "b08-c8",
+      "front": {
+        "en": "What justified moving one slice from suggest to stage?",
+        "zh": "是什么证明可以把某一部分从建议模式转为暂存？"
+      },
+      "back": {
+        "en": "Six weeks of near-zero overrides on low-urgency cosmetic railcar defects with no safety impact.",
+        "zh": "在不影响安全的低紧急度车辆外观缺陷上，连续六周推翻率接近零。"
+      }
+    },
+    {
+      "id": "b08-c9",
+      "front": {
+        "en": "What would become DevOps inputs when packaging for a sister railway?",
+        "zh": "为兄弟铁路公司打包时，哪些东西会成为 DevOps 输入？"
+      },
+      "back": {
+        "en": "The ERP datasets, the depot list and the notification groups.",
+        "zh": "ERP 数据集、车辆段列表和通知用户组。"
+      }
+    },
+    {
+      "id": "b08-c10",
+      "front": {
+        "en": "Name the ten blocks of the build template.",
+        "zh": "说出构建模板的十个模块。"
+      },
+      "back": {
+        "en": "Decision brief, metrics, nouns, verbs and rules, logic placement, data spine, application, AI piece, production, week plan.",
+        "zh": "决策简报、指标、名词、动词与规则、逻辑放置、数据主干、应用、AI 部分、生产、周计划。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "By the end of week 2, what should Harbor Line Rail's supervisors be able to do?",
+        "zh": "到第 2 周末，Harbor Line Rail 的主管应该能做到什么？"
+      },
+      "options": [
+        {
+          "en": "Use AI suggestions to sort the queue",
+          "zh": "用 AI 建议对队列排序"
+        },
+        {
+          "en": "Assign, defer and escalate real work orders, with rules rejecting invalid attempts",
+          "zh": "对真实工单执行分配、推迟和上报，规则能拒绝无效操作"
+        },
+        {
+          "en": "Open a Carbon workspace on their phones",
+          "zh": "在手机上打开 Carbon 工作空间"
+        },
+        {
+          "en": "Install the product from Marketplace",
+          "zh": "从 Marketplace 安装产品"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Week 2 delivers the nouns and verbs with tested submission criteria; the inbox, AI and packaging come later.",
+        "zh": "第 2 周交付的是名词、动词和经过测试的提交条件；收件箱、AI 和打包都在之后。"
+      }
+    },
+    {
+      "q": {
+        "en": "Week 3 shows supervisors spend most time reading technician notes. What is the right week-4 move?",
+        "zh": "第 3 周显示主管把大部分时间花在阅读技术员备注上。第 4 周正确的做法是什么？"
+      },
+      "options": [
+        {
+          "en": "Redesign the app around a chatbot",
+          "zh": "围绕聊天机器人重新设计应用"
+        },
+        {
+          "en": "Automate all deferrals with an LLM",
+          "zh": "用 LLM 把所有推迟都自动化"
+        },
+        {
+          "en": "Add an evaluated AIP Logic suggestion in suggest mode",
+          "zh": "以建议模式加入一个经过评估的 AIP Logic 建议"
+        },
+        {
+          "en": "Move the notes into a Contour analysis",
+          "zh": "把备注移到 Contour 分析中"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "The AI targets the reading bottleneck, starts in suggest mode with an eval suite, and does not change the product's shape.",
+        "zh": "AI 针对的是阅读瓶颈，从建议模式起步并配有评估套件，而且不改变产品的形状。"
+      }
+    },
+    {
+      "q": {
+        "en": "During hardening week a stakeholder asks for a new parts panel. What should happen?",
+        "zh": "在加固周，一位利益相关方要求加一个新的备件面板。应该怎么办？"
+      },
+      "options": [
+        {
+          "en": "Park it on the post-launch list",
+          "zh": "把它放到上线后的清单中"
+        },
+        {
+          "en": "Build it on main quickly",
+          "zh": "在 main 上快速构建"
+        },
+        {
+          "en": "Delay go-live by two weeks to include it",
+          "zh": "推迟上线两周以加入它"
+        },
+        {
+          "en": "Ask Pilot to generate it and ship it unreviewed",
+          "zh": "让 Pilot 生成并在未经审阅的情况下发布"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Hardening week only reduces risk; new features wait so the release stays predictable.",
+        "zh": "加固周只做降低风险的事；新功能要等待，以保证发布可预期。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which evidence best shows the triage product succeeded?",
+        "zh": "哪项证据最能说明分诊产品成功了？"
+      },
+      "options": [
+        {
+          "en": "The launch happened on schedule",
+          "zh": "按计划上线"
+        },
+        {
+          "en": "The Workshop module has twelve charts",
+          "zh": "Workshop 模块有十二张图表"
+        },
+        {
+          "en": "The AI model is the largest available",
+          "zh": "AI 模型是能用的最大模型"
+        },
+        {
+          "en": "Triage time and past-due safety items fell against baseline and the spreadsheet was retired",
+          "zh": "分诊时间和逾期安全事项相对基线下降，并且电子表格已退役"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Outcome metrics against the week-0 baseline, plus the old way gone, prove adoption and value.",
+        "zh": "相对第 0 周基线的成果指标，再加上旧方式的消失，才能证明采用和价值。"
+      }
+    },
+    {
+      "q": {
+        "en": "Why can the next use case (parts readiness) be planned in four weeks instead of six?",
+        "zh": "为什么下一个用例（备件就绪）可以计划为四周而不是六周？"
+      },
+      "options": [
+        {
+          "en": "Parts data is simpler than work order data",
+          "zh": "备件数据比工单数据简单"
+        },
+        {
+          "en": "It reuses the data spine, core objects, Object Views and production machinery",
+          "zh": "它复用了数据主干、核心对象、Object View 和生产机制"
+        },
+        {
+          "en": "It skips testing",
+          "zh": "它跳过了测试"
+        },
+        {
+          "en": "It uses AI to write the pipelines",
+          "zh": "它用 AI 来写管道"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Ontology-first building compounds: the second product starts from trusted nouns, verbs and operations rather than raw data.",
+        "zh": "以 Ontology 为先的构建会产生复利：第二个产品从可信的名词、动词和运营机制出发，而不是从原始数据出发。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Decision brief",
+        "zh": "决策简报"
+      },
+      "def": {
+        "en": "Who, decision, what to see, what to do, what happens next",
+        "zh": "谁、决策、看什么、做什么、接下来怎样"
+      }
+    },
+    {
+      "term": {
+        "en": "Baseline",
+        "zh": "基线"
+      },
+      "def": {
+        "en": "Today's numbers recorded before building",
+        "zh": "构建之前记录的当前数字"
+      }
+    },
+    {
+      "term": {
+        "en": "Exit criterion",
+        "zh": "退出标准"
+      },
+      "def": {
+        "en": "What a real user can verify at the end of a week",
+        "zh": "一周结束时真实用户可以验证的东西"
+      }
+    },
+    {
+      "term": {
+        "en": "Thin slice",
+        "zh": "薄切片"
+      },
+      "def": {
+        "en": "Minimal end-to-end version deepened each week",
+        "zh": "每周加深的最小端到端版本"
+      }
+    },
+    {
+      "term": {
+        "en": "Suggest mode",
+        "zh": "建议模式"
+      },
+      "def": {
+        "en": "AI proposes, the supervisor clicks the Action",
+        "zh": "AI 提议，主管点击动作"
+      }
+    },
+    {
+      "term": {
+        "en": "Hardening week",
+        "zh": "加固周"
+      },
+      "def": {
+        "en": "Only risk reduction against the go-live checklist",
+        "zh": "只按上线检查清单降低风险"
+      }
+    },
+    {
+      "term": {
+        "en": "Product input",
+        "zh": "产品输入"
+      },
+      "def": {
+        "en": "Environment-specific dataset or group supplied per installation",
+        "zh": "每个安装各自提供的与环境相关的数据集或用户组"
+      }
+    },
+    {
+      "term": {
+        "en": "Compounding",
+        "zh": "复利"
+      },
+      "def": {
+        "en": "Next use case reuses objects, Actions and views",
+        "zh": "下一个用例复用对象、动作和视图"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "This is the capstone. We actually build something from start to finish?",
+      "zh": "这是综合项目。我们真的要从头到尾构建一个东西？"
+    },
+    {
+      "speaker": "B",
+      "en": "Yes. Harbor Line Rail's morning work-order triage, from a blank page to production in six weeks.",
+      "zh": "对。Harbor Line Rail 的早间工单分诊，用六周从一张白纸走到生产。"
+    },
+    {
+      "speaker": "A",
+      "en": "Where does day one start? With the ERP connection?",
+      "zh": "第一天从哪里开始？从连接 ERP 开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "With the decision. Depot supervisors, about sixty work orders each morning: assign a crew, defer, or escalate, by six o'clock.",
+      "zh": "从决策开始。车辆段主管，每天早上大约六十张工单：分配班组、推迟或上报，六点之前完成。"
+    },
+    {
+      "speaker": "A",
+      "en": "And before building you write down today's numbers?",
+      "zh": "在构建之前，你先把今天的数字写下来？"
+    },
+    {
+      "speaker": "B",
+      "en": "Ninety minutes of triage, fifteen percent of safety-critical defects first seen after their due date, and no record of why things were deferred.",
+      "zh": "分诊要九十分钟，百分之十五的安全关键缺陷在过了截止日期后才第一次被看到，而且没有任何关于推迟原因的记录。"
+    },
+    {
+      "speaker": "A",
+      "en": "Then week one is data.",
+      "zh": "然后第一周是数据。"
+    },
+    {
+      "speaker": "B",
+      "en": "Four sources, a project per layer, Pipeline Builder for most of it, and a Python transform with data expectations so duplicate work orders fail the build.",
+      "zh": "四个数据源，每一层一个项目，大部分用 Pipeline Builder，再加一个带数据期望的 Python 转换，让重复的工单号直接导致构建失败。"
+    },
+    {
+      "speaker": "A",
+      "en": "Do you model everything while you are at it?",
+      "zh": "既然在做，要不要把所有东西都建模？"
+    },
+    {
+      "speaker": "B",
+      "en": "No. Only what the decision needs. Fuel data can wait for a use case that wants it.",
+      "zh": "不要。只建决策需要的。油耗数据可以等到有用例需要时再说。"
+    },
+    {
+      "speaker": "A",
+      "en": "Week two: the Ontology.",
+      "zh": "第二周：Ontology。"
+    },
+    {
+      "speaker": "B",
+      "en": "Work Order, Asset, Defect, Inspection, Crew, Depot, and an Assignment object. Then the verbs: Assign Crew, Defer Work Order, Escalate.",
+      "zh": "Work Order、Asset、Defect、Inspection、Crew、Depot，再加一个 Assignment 对象。然后是动词：Assign Crew、Defer Work Order、Escalate。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the rules?",
+      "zh": "规则呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Submission criteria. Only the depot's own supervisor can assign. Safety-critical work cannot be deferred past its due date, you must escalate instead.",
+      "zh": "提交条件。只有本车辆段的主管能分配。安全关键工作不能推迟到截止日期之后，必须改为上报。"
+    },
+    {
+      "speaker": "A",
+      "en": "When do supervisors see a screen?",
+      "zh": "主管什么时候能看到界面？"
+    },
+    {
+      "speaker": "B",
+      "en": "A crude one at the end of week two, a real inbox in week three. Filters, a queue sorted by a priority function, the asset panel, and three buttons.",
+      "zh": "第二周末有一个粗糙的，第三周有一个真正的收件箱。筛选器、按优先级函数排序的队列、资产面板，以及三个按钮。"
+    },
+    {
+      "speaker": "A",
+      "en": "And they use it for real?",
+      "zh": "他们真的用它工作？"
+    },
+    {
+      "speaker": "B",
+      "en": "From Wednesday, with a builder sitting next to them at half past five. Triage drops to forty-five minutes before any AI exists.",
+      "zh": "从周三开始，一名构建者五点半坐在他们旁边。在还没有任何 AI 的时候，分诊就降到了四十五分钟。"
+    },
+    {
+      "speaker": "A",
+      "en": "So where does AI come in?",
+      "zh": "那 AI 什么时候加入？"
+    },
+    {
+      "speaker": "B",
+      "en": "Week four, exactly where they still spend time: reading technician notes. AIP Logic suggests a failure mode and an urgency.",
+      "zh": "第四周，正好加在他们仍然要花时间的地方：阅读技术员备注。AIP Logic 给出故障模式和紧急程度的建议。"
+    },
+    {
+      "speaker": "A",
+      "en": "Does it make the decision?",
+      "zh": "它会替人做决定吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Not yet. Suggest mode. Eighty labelled past work orders in an eval suite, five runs each, and the smaller model wins on cost.",
+      "zh": "还不会。用建议模式。评估套件里有八十张标注过的历史工单，每张运行五次，最后小模型以成本取胜。"
+    },
+    {
+      "speaker": "A",
+      "en": "Week five sounds boring.",
+      "zh": "第五周听起来很无聊。"
+    },
+    {
+      "speaker": "B",
+      "en": "It is meant to be. Permissions, Markings on crew medical data, monitoring views, a runbook, user acceptance testing. No new features.",
+      "zh": "本来就应该无聊。权限、班组医疗数据上的标记、监控视图、运行手册、用户验收测试。不加新功能。"
+    },
+    {
+      "speaker": "A",
+      "en": "And launch?",
+      "zh": "那上线呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "One depot first, the spreadsheet read-only for a week, then a depot per week. After two weeks triage is about twenty-five minutes.",
+      "zh": "先上一个车辆段，电子表格只读保留一周，然后每周一个车辆段。两周后，分诊大约二十五分钟。"
+    },
+    {
+      "speaker": "A",
+      "en": "Does the AI ever get more authority?",
+      "zh": "AI 会获得更多权限吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "For one slice: cosmetic, low-urgency railcar defects. After six weeks of near-zero overrides, it stages deferrals for one-click approval. Safety work stays human.",
+      "zh": "只对一部分：低紧急度的车辆外观缺陷。在连续六周推翻率接近零之后，它会暂存推迟建议，供人一键批准。安全相关工作仍由人决定。"
+    },
+    {
+      "speaker": "A",
+      "en": "And how do I do this for my own problem?",
+      "zh": "那我怎么把这套用到自己的问题上？"
+    },
+    {
+      "speaker": "B",
+      "en": "Use the ten-block template: decision, metrics, nouns, verbs, logic placement, data, app, AI, production, week plan. One page.",
+      "zh": "用十个模块的模板：决策、指标、名词、动词、逻辑放置、数据、应用、AI、生产、周计划。一页纸。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the second product is cheaper?",
+      "zh": "第二个产品会更便宜？"
+    },
+    {
+      "speaker": "B",
+      "en": "Much. The parts product reuses work orders, assets, depots and the whole production setup. Four weeks instead of six. That is the payoff of building ontology-first.",
+      "zh": "便宜得多。备件产品复用了工单、资产、车辆段以及整套生产机制。四周而不是六周。这就是以 Ontology 为先构建的回报。"
+    }
+  ],
+  "apps": [
+    "data-connection",
+    "pipeline-builder",
+    "code-repositories",
+    "transforms",
+    "data-health",
+    "ontology-manager",
+    "action-types",
+    "functions",
+    "global-branching",
+    "workshop",
+    "object-views",
+    "quiver",
+    "carbon",
+    "aip-logic",
+    "aip-evals",
+    "automate",
+    "aip-observability",
+    "markings",
+    "object-permissioning",
+    "monitoring-views",
+    "custom-docs",
+    "foundry-devops",
+    "marketplace"
+  ],
+  "sources": [
+    {
+      "title": "Data Connection overview",
+      "url": "https://www.palantir.com/docs/foundry/data-connection/overview/"
+    },
+    {
+      "title": "Pipeline Builder overview",
+      "url": "https://www.palantir.com/docs/foundry/pipeline-builder/overview/"
+    },
+    {
+      "title": "Health checks overview",
+      "url": "https://www.palantir.com/docs/foundry/health-checks/overview/"
+    },
+    {
+      "title": "Ontology Manager overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-manager/overview/"
+    },
+    {
+      "title": "Action types overview",
+      "url": "https://www.palantir.com/docs/foundry/action-types/overview/"
+    },
+    {
+      "title": "Functions overview",
+      "url": "https://www.palantir.com/docs/foundry/functions/overview/"
+    },
+    {
+      "title": "Workshop overview",
+      "url": "https://www.palantir.com/docs/foundry/workshop/overview/"
+    },
+    {
+      "title": "Workshop getting started",
+      "url": "https://www.palantir.com/docs/foundry/workshop/getting-started/"
+    },
+    {
+      "title": "Object Views overview",
+      "url": "https://www.palantir.com/docs/foundry/object-views/overview/"
+    },
+    {
+      "title": "Carbon overview",
+      "url": "https://www.palantir.com/docs/foundry/carbon/overview/"
+    },
+    {
+      "title": "AIP Logic overview",
+      "url": "https://www.palantir.com/docs/foundry/logic/overview/"
+    },
+    {
+      "title": "AIP Evals overview",
+      "url": "https://www.palantir.com/docs/foundry/aip-evals/overview/"
+    },
+    {
+      "title": "Automate overview",
+      "url": "https://www.palantir.com/docs/foundry/automate/overview/"
+    },
+    {
+      "title": "Monitoring views overview",
+      "url": "https://www.palantir.com/docs/foundry/monitoring-views/overview/"
+    },
+    {
+      "title": "Global Branching overview",
+      "url": "https://www.palantir.com/docs/foundry/global-branching/overview/"
+    },
+    {
+      "title": "Foundry DevOps overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-devops/overview/"
+    },
+    {
+      "title": "Marketplace overview",
+      "url": "https://www.palantir.com/docs/foundry/marketplace/overview/"
+    }
+  ]
+}
