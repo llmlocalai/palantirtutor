@@ -77,3 +77,31 @@ export interface SolutionNeed { id: string; group: Bi; need: Bi; pick: string; f
 export interface FieldCard { id: string; title: Bi; kind: 'table' | 'steps' | 'list'; intro: Bi; head?: [Bi, Bi]; rows: { a: Bi; b: Bi }[] }
 // Where an app sits in the real Foundry launcher, and its icon.
 export interface LauncherRef { section: string; sectionName: Bi; icon: string; name: string }
+
+// ---- Quest path (content/quest.json) and decision games (content/incidents.json) ----
+export interface OfficialLink { title: string; kind: 'path' | 'speedrun' | 'course' | 'deepdive' | 'cert' | 'doc' | 'package'; url: string; foundry: boolean; note?: Bi }
+export interface Lab {
+  id: string; title: Bi; brief: Bi; minutes: number; apps: string[];
+  steps: Bi[]; accept: Bi[]; evidence: Bi; field?: string[]; hint?: Bi;
+}
+export interface Act {
+  id: string; n: number; name: Bi; zone: Bi; story: Bi; goal: Bi; week: string;
+  main: string[]; layers: string[]; launcher: string[]; field: string[];
+  boss: string | null; capstone?: string[]; labs: Lab[]; official: OfficialLink[];
+  skills: Bi[];
+}
+export interface Cert { id: string; name: string; level: Bi; format: Bi; acts: string[]; focus: Bi[]; prep: Bi[]; url: string }
+export interface QuestData { intro: Bi; acts: Act[]; certs: Cert[] }
+
+export interface GameRule { id: string; statement: Bi; misconception: Bi; source: string }
+export interface Incident {
+  id: string; act: string; title: Bi; page: Bi; budget: number;
+  evidence: { id: string; label: Bi; cost: number; reveal: Bi }[];
+  options: { id: string; t: Bi; ok: boolean; rule: string; why: Bi }[];
+  takeaway: Bi; apps: string[];
+}
+export interface IncidentData { rules: GameRule[]; incidents: Incident[] }
+
+export interface QuestUnit { id: string; track: 'lessons' | 'playbook'; title: Bi; minutes: number; sections: number; checks: number; match: boolean; podcast: boolean }
+export interface QuestApp { id: string; name: string; icon?: string; checks: number; tagline: Bi }
+export interface QuestIndex { units: Record<string, QuestUnit>; apps: Record<string, QuestApp[]>; games: Record<string, string[]> }

@@ -37,7 +37,7 @@ export default function HomeClient({ lessons, apps, cats, cards, useCases }: { l
   const lv = levelOf(h ? s.xp : 0);
   const read = h ? lessons.filter((l) => (s.lessons[l.id]?.read.length ?? 0) >= l.sections && l.sections > 0).length : 0;
   const seen = h ? apps.filter((a) => s.seenApps[a.id]).length : 0;
-  const due = h ? s.dueIds(cards).filter((id) => s.srs[id]).length : 0;
+  const due = h ? s.dueIds(cards).filter((id) => (s.srs[id]?.reps ?? 0) > 0).length : 0;
   const visited = h ? Object.entries(s.lessons).filter(([k]) => /^p\d+$/.test(k)).sort((a, b) => (b[1].visitedAt ?? 0) - (a[1].visitedAt ?? 0))[0]?.[0] : undefined;
   const next = lessons.find((l) => l.id === visited) ?? lessons.find((l) => !(h && s.lessons[l.id]?.read.length)) ?? lessons[0];
   const color = (c: string) => cats.find((x) => x.id === c)?.color ?? 'var(--brand)';
@@ -69,8 +69,20 @@ export default function HomeClient({ lessons, apps, cats, cards, useCases }: { l
         </div>
       </section>
 
+      <section className="card pad-lg quest-cta">
+        <div style={{ flex: 1, minWidth: 260 }}>
+          <div className="eyebrow">🗺️ <T v={{ en: 'Start here: the SME quest', zh: '从这里开始：专家之路' }} /></div>
+          <h2 style={{ margin: '6px 0' }}><T v={{ en: 'From newcomer to hands-on Foundry SME in nine acts', zh: '九个篇章，从新手到动手型 Foundry 专家' }} /></h2>
+          <p className="small muted" style={{ margin: 0 }}><T v={{ en: 'Each act gathers its lessons and playbook chapters (main quests), its apps (side quests), hands-on labs in your own Foundry, and an on-call boss. Mastery comes from first-try checks and labs, and the planner always names your next step. Everything below is still here as the library.', zh: '每个篇章汇集对应的课程与手册章节（主线任务）、应用（支线任务）、在你自己的 Foundry 中完成的动手实验，以及值班 Boss 关。掌握度来自首次作答和实验，规划器会一直告诉你下一步。下面的全部内容仍作为资料库保留。' }} /></p>
+        </div>
+        <div className="col" style={{ gap: 8 }}>
+          <Link href="/quest/" className="btn primary">▶ <T v={{ en: 'Open the quest map', zh: '打开任务地图' }} /></Link>
+          <Link href="/review/" className="btn">🎯 <T v={{ en: 'Practice and review', zh: '练习与复习' }} /></Link>
+        </div>
+      </section>
+
       <section className="card pad-lg">
-        <div className="eyebrow">🗺️ <T v={{ en: 'Learning path', zh: '学习路径' }} /></div>
+        <div className="eyebrow">🗺️ <T v={{ en: 'The library, in reading order', zh: '资料库（按阅读顺序）' }} /></div>
         <div className="grid g5" style={{ marginTop: 12 }}>
           {STEPS.map((st) => (
             <Link key={st.href} href={st.href} className="tile" style={{ alignItems: 'flex-start', textAlign: 'left' }}>

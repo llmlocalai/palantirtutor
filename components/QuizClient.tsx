@@ -25,6 +25,7 @@ export default function QuizClient({ items, cats }: { items: Item[]; cats: Categ
       <div className="row tiny">
         <button className={`chip ${cat === 'all' ? 'on' : ''}`} onClick={() => { setCat('all'); setI(0); setPick(null); }}><T v={{ en: 'Everything', zh: '全部' }} /></button>
         <button className={`chip ${cat === '101' ? 'on' : ''}`} onClick={() => { setCat('101'); setI(0); setPick(null); }}>Palantir 101</button>
+        <button className={`chip ${cat === 'playbook' ? 'on' : ''}`} onClick={() => { setCat('playbook'); setI(0); setPick(null); }}><T v={{ en: "Builder's Playbook", zh: '构建者手册' }} /></button>
         {cats.map((c) => <button key={c.id} className={`chip ${cat === c.id ? 'on' : ''}`} onClick={() => { setCat(c.id); setI(0); setPick(null); }}><T v={c} /></button>)}
         <span className="muted">· {score.ok}/{score.n} ✓</span>
       </div>

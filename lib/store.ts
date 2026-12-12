@@ -12,6 +12,8 @@ export type Theme = 'dark' | 'light' | 'system';
 // Progress for one lesson (key "p01") or app page (key "app:workshop").
 export interface LessonProg { read: string[]; checks: Record<string, boolean>; match?: number; podcast?: boolean; visitedAt?: number }
 export interface DayLog { date: string; cards: number; sections: number; checks: number; seconds: number }
+export interface LabProg { done: number[]; evidence: string; at?: number }
+export interface GameProg { best: number; plays: number; solved: boolean }
 export interface Toast { id: number; text: string; kind: 'xp' | 'level' | 'info' }
 
 interface State {
@@ -19,6 +21,10 @@ interface State {
   xp: number; streak: number; best: number; lastDay: string;
   day: DayLog; history: Record<string, Omit<DayLog, 'date'>>;
   lessons: Record<string, LessonProg>; srs: Record<string, FCard>; seenApps: Record<string, number>;
+  // First-attempt results per check ("p04#c2") and the review queue of missed checks.
+  first: Record<string, boolean>; misses: Record<string, number>;
+  labs: Record<string, LabProg>; games: Record<string, GameProg>; ticks: Record<string, number[]>;
+  xpCaps: Record<string, number>;
   toasts: Toast[];
 
   set: (p: Partial<State>) => void;
@@ -29,6 +35,11 @@ interface State {
   setCheck: (key: string, check: string, ok: boolean) => void;
   setLesson: (key: string, patch: Partial<LessonProg>) => void;
   seeApp: (id: string) => void;
+  clearMiss: (id: string) => void;
+  setLab: (id: string, patch: Partial<LabProg>) => void;
+  finishGame: (id: string, score: number, solved: boolean) => void;
+  setTicks: (key: string, ticks: number[]) => void;
+  cappedXp: (bucket: string, n: number, cap: number, why?: string) => void;
   ensureCards: (ids: string[]) => void;
   reviewCard: (id: string, grade: Grade) => void;
   dueIds: (ids: string[]) => string[];
@@ -63,7 +74,10 @@ let toastSeq = 1;
 const initial = () => ({
   lang: 'en' as Lang, theme: 'dark' as Theme, sfx: true, speed: 1,
   xp: 0, streak: 0, best: 0, lastDay: '',
-  day: emptyDay(''), history: {}, lessons: {}, srs: {}, seenApps: {}, toasts: [] as Toast[],
+  day: emptyDay(''), history: {}, lessons: {}, srs: {}, seenApps: {},
+  first: {} as Record<string, boolean>, misses: {} as Record<string, number>,
+  labs: {} as Record<string, LabProg>, games: {} as Record<string, GameProg>, ticks: {} as Record<string, number[]>,
+  xpCaps: {} as Record<string, number>, toasts: [] as Toast[],
 });
 
 export const useGame = create<State>()(
@@ -108,7 +122,13 @@ export const useGame = create<State>()(
         setCheck: (key, check, ok) => {
           const p = get().lessons[key] ?? emptyLesson();
           const first = !(check in p.checks);
-          set({ lessons: { ...get().lessons, [key]: { ...p, checks: { ...p.checks, [check]: ok || !!p.checks[check] } } } });
+          const id = `${key}#${check}`;
+          const misses = { ...get().misses };
+          if (ok) delete misses[id]; else misses[id] = Date.now();
+          set({
+            lessons: { ...get().lessons, [key]: { ...p, checks: { ...p.checks, [check]: ok || !!p.checks[check] } } },
+            first: first ? { ...get().first, [id]: ok } : get().first, misses,
+          });
           track('check', key, { check, ok });
           get().bump('checks');
           if (first && ok) get().addXp(8, 'Knowledge check · 知识检查');
@@ -121,6 +141,27 @@ export const useGame = create<State>()(
           if (get().seenApps[id]) return;
           set({ seenApps: { ...get().seenApps, [id]: Date.now() } });
           get().addXp(5, 'New app explored · 新应用');
+        },
+
+        clearMiss: (id) => { const misses = { ...get().misses }; delete misses[id]; set({ misses }); },
+        setLab: (id, patch) => {
+          const p = get().labs[id] ?? { done: [], evidence: '' };
+          set({ labs: { ...get().labs, [id]: { ...p, ...patch } } });
+        },
+        finishGame: (id, score, solved) => {
+          const g = get().games[id] ?? { best: 0, plays: 0, solved: false };
+          const firstSolve = solved && !g.solved;
+          set({ games: { ...get().games, [id]: { best: Math.max(g.best, score), plays: g.plays + 1, solved: g.solved || solved } } });
+          track('game', id, { score, solved });
+          if (firstSolve) get().addXp(25, 'Incident resolved · 事件解决');
+        },
+        setTicks: (key, ticks) => set({ ticks: { ...get().ticks, [key]: ticks } }),
+        cappedXp: (bucket, n, cap, why) => {
+          const k = `${today()}:${bucket}`; const used = get().xpCaps[k] ?? 0;
+          const give = Math.max(0, Math.min(n, cap - used));
+          const caps = Object.fromEntries(Object.entries(get().xpCaps).filter(([d]) => d.startsWith(today())));
+          set({ xpCaps: { ...caps, [k]: used + give } });
+          if (give > 0) get().addXp(give, why);
         },
 
         ensureCards: (ids) => {
@@ -146,7 +187,12 @@ export const useGame = create<State>()(
     },
     {
       name: 'palantir-tutor',
-      version: 1,
+      version: 2,
+      migrate: (old, v) => {
+        const o = (old ?? {}) as Record<string, unknown>;
+        if (v < 2) return { ...o, first: {}, misses: {}, labs: {}, games: {}, ticks: {}, xpCaps: {} } as unknown as State;
+        return o as unknown as State;
+      },
       partialize: (s) => { const { toasts, ...rest } = s; void toasts; return rest as unknown as State; },
     },
   ),

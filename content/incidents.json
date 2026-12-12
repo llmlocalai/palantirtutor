@@ -1,0 +1,3834 @@
+{
+  "rules": [
+    {
+      "id": "inc-snapshot",
+      "statement": {
+        "en": "An incremental transform only appends new data when its inputs changed by appending (or are declared snapshot inputs) and its semantic_version is unchanged. An input fully rewritten by a SNAPSHOT transaction makes the next build run non-incrementally and replace the output.",
+        "zh": "增量 transform 只有在输入以追加方式变化（或已声明为 snapshot 输入）且 semantic_version 未改变时，才会只追加新数据。如果某个输入被 SNAPSHOT 事务整体重写，下一次构建就会以非增量方式运行，并替换整个输出。"
+      },
+      "misconception": {
+        "en": "Adding @incremental guarantees every build is incremental; a slow full recompute just means the job needs more memory or a clean reset.",
+        "zh": "加上 @incremental 就能保证每次构建都是增量的；全量重算变慢只说明作业需要更多内存，或者需要“干净地重置一次”。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/transforms-python/create-historical-dataset/"
+    },
+    {
+      "id": "branch-isolation",
+      "statement": {
+        "en": "Every build runs on one branch and only changes datasets on that branch. Dataset branches are independent pointers that are never merged, so a transaction committed on a feature branch is invisible to master and to any schedule that watches master.",
+        "zh": "每次构建都运行在一个分支上，只修改该分支上的 dataset。dataset 分支是彼此独立的指针，不会合并，所以提交在功能分支上的事务对 master 以及监视 master 的调度都不可见。"
+      },
+      "misconception": {
+        "en": "Once an upstream dataset has been rebuilt, every downstream schedule sees the update, whatever branch it was built on.",
+        "zh": "只要上游 dataset 重新构建过，不管是在哪个分支上构建的，所有下游调度都会看到这次更新。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/data-integration/branching/"
+    },
+    {
+      "id": "schedule-diagnosis",
+      "statement": {
+        "en": "Diagnose a schedule from its Run History first: Succeeded only means a build started, Ignored means nothing was stale, and no run at all means checking the pause state, the trigger configuration and whether the trigger event actually happened.",
+        "zh": "排查调度时先看 Run History：Succeeded 只表示构建已经启动，Ignored 表示没有过期的内容，完全没有运行则要检查是否暂停、触发器配置，以及触发事件是否真的发生过。"
+      },
+      "misconception": {
+        "en": "A schedule that has not run is broken, so resume it, add retries or replace its trigger.",
+        "zh": "调度没有运行就说明它坏了，所以应该恢复它、加重试，或者换一个触发器。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/building-pipelines/schedule-troubleshooting/"
+    },
+    {
+      "id": "staleness-force",
+      "statement": {
+        "en": "A build only recomputes outputs whose inputs or logic changed since the last build; a force build recomputes everything regardless. Forcing a build when the inputs themselves are old or empty reproduces the same answer at a higher cost.",
+        "zh": "构建只会重算那些输入或逻辑自上次构建以来发生变化的输出；强制构建则不管是否过期，全部重算。如果输入本身就是旧的或空的，强制构建只会以更高的成本得到同样的结果。"
+      },
+      "misconception": {
+        "en": "Force build is the universal fix for data that looks old or wrong.",
+        "zh": "数据看起来过旧或不对时，强制构建是万能的修复办法。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/data-integration/builds/"
+    },
+    {
+      "id": "job-compare",
+      "statement": {
+        "en": "When a job that used to succeed starts failing, compare it with the last successful run (Job Comparison: input changes and code changes) before retrying or changing resources. The cause is usually a change in inputs, code or environment, and the fix targets that change.",
+        "zh": "一个原本成功的作业开始失败时，先用 Job Comparison 把它与上一次成功运行对比（输入变化和代码变化），再决定是否重试或调整资源。原因通常是输入、代码或环境发生了变化，修复也应针对这个变化。"
+      },
+      "misconception": {
+        "en": "A failure with no code change must be a transient platform problem, so retry it or roll back the code or library version.",
+        "zh": "代码没改却失败，一定是平台的临时故障，所以重试，或者回滚代码或库版本就行。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/optimizing-pipelines/debug-job/"
+    },
+    {
+      "id": "health-freshness",
+      "statement": {
+        "en": "Time since last updated counts any committed transaction, even an empty one, and job status only says a build succeeded. To catch late data inside a green build, use data or sync freshness on a timestamp column that reflects when rows arrived in the source.",
+        "zh": "Time since last updated 会把任何已提交的事务都算作更新，即使是空事务；job status 只说明构建成功。要发现“构建是绿的、数据却晚了”的情况，应在能反映数据进入源系统时间的时间戳列上使用 data freshness 或 sync freshness 检查。"
+      },
+      "misconception": {
+        "en": "A green build and a recent transaction prove that the data is fresh.",
+        "zh": "构建是绿的、最近又有事务提交，就证明数据是新的。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/health-checks/check-types/"
+    },
+    {
+      "id": "pk-unique",
+      "statement": {
+        "en": "A primary key uniquely identifies each object, so every row in the backing datasource must have a different value, and the value should stay stable because links and user edits are keyed to it. Fix duplicates upstream at the right grain instead of inventing a new key.",
+        "zh": "主键唯一标识每个对象，因此支撑数据源中的每一行都必须有不同的值；同时这个值应保持稳定，因为链接和用户修改都以它为键。重复问题要在上游按正确的粒度修复，而不是另造一个新键。"
+      },
+      "misconception": {
+        "en": "If keys collide, generate a row number or random ID as the primary key and the problem goes away.",
+        "zh": "主键冲突时，生成一个行号或随机 ID 当主键，问题就解决了。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/object-link-types/property-metadata/"
+    },
+    {
+      "id": "link-keys",
+      "statement": {
+        "en": "A one-to-many or many-to-one link matches a foreign key property on one object type to the primary key of the other. The values must match exactly, so if one side changes its key format the link quietly returns nothing.",
+        "zh": "一对多或多对一链接是用一个对象类型上的外键属性去匹配另一个对象类型的主键。两边的值必须完全一致，所以只要一侧的键格式变了，链接就会悄无声息地返回空结果。"
+      },
+      "misconception": {
+        "en": "An empty Search Around means the link type itself is broken and must be recreated.",
+        "zh": "Search Around 返回空，说明链接类型本身坏了，需要重新创建。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/getting-started/foundry-platform-summary-llm/"
+    },
+    {
+      "id": "mdo-null",
+      "statement": {
+        "en": "In a multi-datasource object type, properties mapped from a datasource the user cannot view appear as null, while the object and its schema stay visible. Properties also show null for everyone when a primary key is missing from that datasource.",
+        "zh": "在多数据源对象类型中，如果用户无权查看某个数据源，从该数据源映射的属性会显示为 null，但对象本身和 schema 仍然可见。如果某个主键在该数据源中不存在，所有人看到的相应属性也都会是 null。"
+      },
+      "misconception": {
+        "en": "If a user can open an object, they can see all of its properties; blanks mean the data is missing or the index is broken.",
+        "zh": "用户能打开对象，就能看到它的全部属性；出现空白说明数据缺失或索引坏了。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/object-permissioning/multi-datasource-objects/"
+    },
+    {
+      "id": "property-policy-null",
+      "statement": {
+        "en": "With object and property security policies, a user must pass the object policy and each property policy that covers a property to read its value. A user who passes the object policy but fails a property policy, for example one requiring a marking, sees null for those properties.",
+        "zh": "配置了对象和属性安全策略后，用户必须同时通过对象策略和覆盖该属性的属性策略，才能读取属性值。通过了对象策略、但没有通过属性策略（例如要求某个 marking）的用户，会在这些属性上看到 null。"
+      },
+      "misconception": {
+        "en": "A higher project role such as Editor or Owner unlocks every property of an object type.",
+        "zh": "更高的项目角色（例如 Editor 或 Owner）会解锁对象类型的全部属性。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/object-permissioning/object-security-policies/"
+    },
+    {
+      "id": "markings-mandatory",
+      "statement": {
+        "en": "Markings are mandatory, all-or-nothing controls that propagate along the file hierarchy and data dependencies to everything derived from marked data. No role compensates for a missing marking, and removing one needs the Expand Access permission and is a sensitive action.",
+        "zh": "Marking 是强制性的、全有或全无的控制，会沿文件层级和数据依赖传播到所有派生数据。任何角色都无法弥补缺失的 marking；移除 marking 需要 Expand Access 权限，属于敏感操作。"
+      },
+      "misconception": {
+        "en": "Copying the data to another project, or granting a higher role, gets around a marking.",
+        "zh": "把数据复制到另一个项目，或者授予更高的角色，就能绕过 marking。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/security/markings/"
+    },
+    {
+      "id": "check-access",
+      "statement": {
+        "en": "Check access shows whether a user meets a resource's access requirements (organizations, markings and a role) and its additional data requirements, such as the object types, link types and datasources a Workshop module uses, or markings inherited through lineage.",
+        "zh": "Check access 会显示用户是否满足资源的访问要求（organization、marking 和角色），以及附加数据要求，例如 Workshop 模块用到的对象类型、链接类型和数据源，或沿血缘继承的 marking。"
+      },
+      "misconception": {
+        "en": "Access problems are fixed by granting more roles on whatever the user is looking at.",
+        "zh": "访问问题只要在用户正在看的资源上多授予一些角色就能解决。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/security/checking-permissions/"
+    },
+    {
+      "id": "criteria-operators",
+      "statement": {
+        "en": "An action can only be submitted when all of its submission criteria pass, wherever it is called from, and this is independent of who may edit the action type. A user belongs to many groups, so a group condition needs includes, not is; verify criteria with a test run.",
+        "zh": "无论从哪里调用，只有全部提交条件都通过，Action 才能提交，这与谁有权编辑 Action 类型无关。一个用户属于多个组，所以组条件要用 includes 而不是 is；修改后用 test run 验证。"
+      },
+      "misconception": {
+        "en": "If users are rejected by an action, give them edit permission on the action type, or enforce the rule by hiding buttons in the app.",
+        "zh": "用户被 Action 拒绝时，给他们 Action 类型的编辑权限就行；或者干脆在应用里隐藏按钮来执行这条规则。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/action-types/submission-criteria/"
+    },
+    {
+      "id": "no-not-conditions",
+      "statement": {
+        "en": "Do not write NOT conditions on group, marking or organization membership in submission criteria or granular policies. Scoped tokens may lack the attribute being checked, so the NOT condition passes and grants more access than intended; write positive conditions instead.",
+        "zh": "不要在提交条件或细粒度策略中对组、marking 或 organization 成员身份使用 NOT 条件。scoped token 可能不携带被检查的属性，于是 NOT 条件通过，授予了超出预期的权限；应改写成正向条件。"
+      },
+      "misconception": {
+        "en": "Explicitly blocking a known group with NOT is as safe as explicitly allowing a known group.",
+        "zh": "用 NOT 明确排除一个已知的组，和明确允许一个已知的组一样安全。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/action-types/submission-criteria/"
+    },
+    {
+      "id": "logic-writeback",
+      "statement": {
+        "en": "Edits produced by an AIP Logic function, even from an Apply action block, are only written to the Ontology when the function is executed from an action. Running the function directly returns proposed edits but changes no objects.",
+        "zh": "AIP Logic 函数产生的修改（即使来自 Apply action 块），只有在通过 Action 执行该函数时才会写入 Ontology。直接运行函数只会返回拟议的修改，不会改变任何对象。"
+      },
+      "misconception": {
+        "en": "A Logic function that contains an Apply action block writes its edits every time it runs.",
+        "zh": "只要 Logic 函数里有 Apply action 块，它每次运行都会写入修改。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/logic/blocks/"
+    },
+    {
+      "id": "edits-in-ontology",
+      "statement": {
+        "en": "The Ontology combines datasource rows with user edits made through actions, and those edits live in the Ontology. An analysis built directly on the backing dataset does not see them unless it reads objects or an up-to-date materialization.",
+        "zh": "Ontology 把数据源中的行与通过 Action 进行的用户修改合并在一起，这些修改保存在 Ontology 中。直接基于支撑 dataset 做的分析看不到它们，除非改为读取对象或最新的物化（materialization）数据集。"
+      },
+      "misconception": {
+        "en": "The backing dataset is the single source of truth, so differences are fixed by editing or rebuilding it.",
+        "zh": "支撑 dataset 是唯一的事实来源，出现差异就去修改或重建它。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/object-edits/overview/"
+    },
+    {
+      "id": "workshop-variables",
+      "statement": {
+        "en": "Workshop widgets share data only through variables: filter outputs and other variables shape an object set variable, and a table displays that variable. An empty widget is usually explained by the variables feeding it, including hard-coded default values.",
+        "zh": "Workshop 组件之间只通过变量共享数据：筛选输出和其他变量决定对象集变量的内容，表格再展示这个变量。组件为空，通常要从给它供数的变量里找原因，包括写死的默认值。"
+      },
+      "misconception": {
+        "en": "An empty Workshop table means the pipeline, the index or the user's permissions are broken.",
+        "zh": "Workshop 表格为空，说明管道、索引或用户权限出了问题。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/workshop/overview/"
+    },
+    {
+      "id": "ts-permissions",
+      "statement": {
+        "en": "To view a time series property, a user needs the object and every backing time series sync, and each sync inherits all markings of its input dataset. Severing inherited markings in the Capabilities tab is an advanced change that makes object permissions the only gate.",
+        "zh": "要查看时间序列属性，用户需要能访问对象以及该属性的每一个支撑时间序列 sync，而每个 sync 都会继承其输入 dataset 的全部 marking。在 Capabilities 标签页中切断继承的 marking 属于高级变更，之后只剩对象权限这一道关卡。"
+      },
+      "misconception": {
+        "en": "If a user can see the object, they can see all of its time series.",
+        "zh": "能看到对象，就能看到它的全部时间序列。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/time-series/time-series-permissions/"
+    },
+    {
+      "id": "retrieval-properties",
+      "statement": {
+        "en": "Ontology retrieval context runs with every user message and passes only the properties selected in its configuration to the LLM. If the property that holds the current fact is not selected, the model answers from whatever it was given, and cites it.",
+        "zh": "Ontology 检索上下文会在每条用户消息时运行，并且只把配置中选中的属性传给 LLM。如果保存最新事实的属性没有被选中，模型就会基于收到的内容作答，并且照样引用它。"
+      },
+      "misconception": {
+        "en": "A wrong answer with a citation means the model is hallucinating, so switch models or add stricter instructions.",
+        "zh": "带引用的错误答案说明模型在幻觉，应该换模型或者加更严格的指令。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/chatbot-studio/retrieval-context/"
+    },
+    {
+      "id": "evals-iterations",
+      "statement": {
+        "en": "Rerun the evaluation suite after every prompt, tool or model change, with at least three iterations per case for LLM-backed functions, and compare against the last accepted run with the diff view before releasing.",
+        "zh": "每次修改提示词、工具或模型后都要重跑评估套件；对基于 LLM 的函数，每个用例至少运行三次，并在发布前用 diff 视图与上一次被接受的运行做对比。"
+      },
+      "misconception": {
+        "en": "A lower pass rate after a better-sounding prompt is LLM noise, so release anyway or loosen the evaluator.",
+        "zh": "换了一个听起来更好的提示词后通过率下降，只是 LLM 的随机波动，照样发布或者放宽评估器就行。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/aip-evals/run-suite/"
+    },
+    {
+      "id": "llm-marking-allowlist",
+      "statement": {
+        "en": "When an allowed-markings policy is set, AIP rejects an LLM request if the session token carries any mandatory marking outside the allowlist, even when the data in the request has none. A scoped session that limits the markings in the session passes the check.",
+        "zh": "设置了允许 marking 的策略后，只要会话 token 携带任何不在允许清单中的强制 marking，AIP 就会拒绝 LLM 请求，即使请求里的数据本身没有这个 marking。把会话限定在部分 marking 的 scoped session 可以通过这项检查。"
+      },
+      "misconception": {
+        "en": "Requests are judged by the markings on the data being sent, so unmarked data always gets through.",
+        "zh": "请求是根据所发送数据上的 marking 判断的，所以没有 marking 的数据总能通过。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/aip/control-llm-data-access-with-markings/"
+    },
+    {
+      "id": "ai-fde-identity",
+      "statement": {
+        "en": "AI FDE has no service account: it acts with your own session and can never exceed your permissions. Mutating tools need your approval, more strictly on protected branches, and its changes should arrive on a branch as a proposal or pull request that a person reviews.",
+        "zh": "AI FDE 没有服务账号：它使用你自己的会话行事，永远不会超出你的权限。修改类工具需要你的批准，在受保护分支上更严格；它的改动应以分支上的提案或 pull request 形式提交，由人来审查。"
+      },
+      "misconception": {
+        "en": "AI FDE fails on permissions because it needs its own privileged service account, or broader auto-approval.",
+        "zh": "AI FDE 遇到权限错误，是因为它需要一个自己的高权限服务账号，或者更宽松的自动批准。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/ai-fde/security-and-governance/"
+    },
+    {
+      "id": "model-brownout",
+      "statement": {
+        "en": "When a model is deprecated, Upgrade Assistant lists the affected resources and, after the migration due date, a brownout schedule of deliberate temporary outages runs until the model stops serving. The fix is migrating to a replacement and re-evaluating.",
+        "zh": "模型被弃用后，Upgrade Assistant 会列出受影响的资源；迁移截止日期过后，会按计划进行 brownout，故意制造临时中断，直到模型停止服务。修复办法是迁移到替代模型并重新评估。"
+      },
+      "misconception": {
+        "en": "Intermittent model errors are capacity or rate-limit problems that retries will absorb.",
+        "zh": "模型间歇性报错是容量或限流问题，靠重试就能消化掉。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/model-catalog/model-deprecation/"
+    },
+    {
+      "id": "model-experimental",
+      "statement": {
+        "en": "Experimental models may change APIs, capacity or behaviour and are meant for exploration and testing; Stable models are endorsed by the provider and Palantir. Production workflows should run on a Stable model chosen with an evaluation suite.",
+        "zh": "Experimental 模型可能改变 API、容量或行为，适合探索和测试；Stable 模型则得到模型提供方和 Palantir 的认可。生产工作流应运行在用评估套件选定的 Stable 模型上。"
+      },
+      "misconception": {
+        "en": "If nobody changed or republished the function, its outputs cannot change.",
+        "zh": "只要没人修改或重新发布函数，它的输出就不会变。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/model-catalog/overview/"
+    },
+    {
+      "id": "training-markings",
+      "statement": {
+        "en": "Model Studio training jobs run as standard transforms, so lineage is respected and any markings on input datasets are applied to the output model. Adding a marked input changes who can use the model and its predictions.",
+        "zh": "Model Studio 的训练作业以标准 transform 的方式运行，因此遵循数据血缘，输入 dataset 上的任何 marking 都会施加到输出模型上。加入一个带 marking 的输入，就会改变谁能使用这个模型及其预测结果。"
+      },
+      "misconception": {
+        "en": "Access to a model is just a project role, so sharing the model's project fixes any access error.",
+        "zh": "模型的访问权限只取决于项目角色，所以共享模型所在的项目就能解决任何访问错误。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/model-studio/core-concepts/"
+    },
+    {
+      "id": "branch-lifecycle",
+      "statement": {
+        "en": "A global branch with no activity becomes Inactive (35 days by default): its Ontology entities are de-indexed, builds fail immediately and schedules pause after repeated failures. Reactivating it means reindexing, re-publishing job specs by building from the repository, and unpausing schedules by hand.",
+        "zh": "长时间没有活动的全局分支会变为 Inactive（默认 35 天）：分支上的 Ontology 实体被取消索引，构建会立即失败，调度在多次失败后自动暂停。重新激活后需要重新索引、从代码仓库构建以重新发布 job spec，并手动恢复调度。"
+      },
+      "misconception": {
+        "en": "Unpausing the schedule or force-building from Data Lineage brings a dormant branch back.",
+        "zh": "恢复调度，或者在 Data Lineage 里强制构建，就能让沉睡的分支恢复工作。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/global-branching/core-concepts/"
+    },
+    {
+      "id": "branch-create-delete",
+      "statement": {
+        "en": "Edits on a global branch are isolated from main, but creating or deleting non-Ontology resources on a branch affects main. Only Ontology entities can be created or deleted on a branch without touching main.",
+        "zh": "在全局分支上的编辑与 main 隔离，但在分支上创建或删除非 Ontology 资源会影响 main。只有 Ontology 实体可以在分支上创建或删除而不影响 main。"
+      },
+      "misconception": {
+        "en": "Nothing done on a branch reaches main until the proposal is merged.",
+        "zh": "在提案合并之前，分支上做的任何事都不会影响 main。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/global-branching/core-concepts/"
+    },
+    {
+      "id": "project-constraints",
+      "statement": {
+        "en": "Project constraints allow or prohibit specific markings in a project. A dataset that violates its project's constraints cannot be built until the violation is resolved, which often happens right after an upstream marking change.",
+        "zh": "项目约束（project constraints）规定一个项目中允许或禁止哪些 marking。违反所在项目约束的 dataset 在违规解决之前无法构建，这往往发生在上游 marking 刚刚变化之后。"
+      },
+      "misconception": {
+        "en": "A build that fails before any job runs is a scheduler glitch, so rerun it, force it or move the output elsewhere.",
+        "zh": "在任何作业运行之前就失败的构建是调度故障，重跑、强制构建或者把输出挪到别处就行。"
+      },
+      "source": "https://www.palantir.com/docs/foundry/security/project-constraints/"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "a1-incremental-recompute",
+      "act": "a1",
+      "title": {
+        "en": "Incremental job suddenly recomputes everything",
+        "zh": "增量作业突然全量重算"
+      },
+      "page": {
+        "en": "PAGE 02:55. orders_enriched, an incremental Python transform, ran for 2h41m instead of the usual 4 minutes. Its output dropped from 48.2M rows to 310k, and the Daily Revenue Workshop module now shows only yesterday's orders. The nightly schedule reported Succeeded. Finance needs correct revenue figures by 08:00.",
+        "zh": "告警 02:55。增量 Python transform orders_enriched 运行了 2 小时 41 分钟，平时只要 4 分钟。输出从 4820 万行降到 31 万行，Daily Revenue 这个 Workshop 模块现在只显示昨天的订单。夜间调度显示 Succeeded。财务需要在 08:00 前拿到正确的收入数字。"
+      },
+      "budget": 25,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Incremental report of the job (Spark details)",
+            "zh": "作业的增量报告（Spark details）"
+          },
+          "cost": 8,
+          "reveal": {
+            "en": "The job read the whole input and wrote in replace mode: it did not run incrementally. The input range shows a SNAPSHOT transaction on raw_orders at 02:10.",
+            "zh": "作业读取了整个输入，并以 replace 模式写出：它没有以增量方式运行。输入范围显示 raw_orders 在 02:10 有一个 SNAPSHOT 事务。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Job Comparison: code changes",
+            "zh": "Job Comparison：代码变化"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "No commits since last week. semantic_version is still 3.",
+            "zh": "上周以来没有任何提交。semantic_version 仍然是 3。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Driver log",
+            "zh": "Driver 日志"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Many spill-to-disk warnings and two executor restarts while reading 48M rows of history at once.",
+            "zh": "一次性读取 4800 万行历史数据时，出现大量溢写磁盘警告，executor 重启了两次。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "raw_orders sync configuration history",
+            "zh": "raw_orders 同步配置历史"
+          },
+          "cost": 8,
+          "reveal": {
+            "en": "Yesterday the source team switched the sync from APPEND to SNAPSHOT, so each run now re-imports only the last day of orders.",
+            "zh": "昨天源系统团队把同步从 APPEND 改成了 SNAPSHOT，现在每次运行只重新导入最近一天的订单。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Data Health checks on orders_enriched",
+            "zh": "orders_enriched 上的 Data Health 检查"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Time since last updated: passing. No row count check is configured.",
+            "zh": "Time since last updated：通过。没有配置行数检查。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Move the job to a larger memory profile and rerun it so it finishes before 08:00",
+            "zh": "把作业换到更大的内存配置并重跑，让它在 08:00 前跑完"
+          },
+          "ok": false,
+          "rule": "inc-snapshot",
+          "why": {
+            "en": "The memory pressure is a symptom. The job ran non-incrementally because its input was rewritten by a SNAPSHOT transaction, so a bigger profile only replaces the output with one day of data faster.",
+            "zh": "内存压力只是表象。作业之所以以非增量方式运行，是因为输入被 SNAPSHOT 事务整体重写了；更大的配置只会更快地用一天的数据替换掉输出。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Bump semantic_version and rebuild to reset the incremental state cleanly",
+            "zh": "提高 semantic_version 并重建，干净地重置增量状态"
+          },
+          "ok": false,
+          "rule": "inc-snapshot",
+          "why": {
+            "en": "Changing semantic_version itself forces a non-incremental run that replaces the output. With an input that now holds only one day, the history is still lost.",
+            "zh": "修改 semantic_version 本身就会强制一次非增量运行并替换输出。输入现在只含一天的数据，历史照样会丢失。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Ask the source owner to switch raw_orders back to APPEND and re-import the missing history, then run one planned full rebuild",
+            "zh": "请源数据负责人把 raw_orders 改回 APPEND 并重新导入缺失的历史，然后安排一次有计划的全量重建"
+          },
+          "ok": true,
+          "rule": "inc-snapshot",
+          "why": {
+            "en": "Correct. Incremental computation depends on inputs that change by appending. Restoring APPEND fixes the cause, and one deliberate rebuild restores the history the replace wiped out.",
+            "zh": "正确。增量计算依赖于以追加方式变化的输入。恢复 APPEND 解决了根因，再做一次有计划的重建，补回被 replace 覆盖掉的历史。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Force build the schedule so every dataset recomputes from scratch",
+            "zh": "对调度做强制构建，让所有 dataset 从头重算"
+          },
+          "ok": false,
+          "rule": "staleness-force",
+          "why": {
+            "en": "A force build recomputes from the current input view, which now contains a single day. You would pay for a full recompute and get the same truncated output.",
+            "zh": "强制构建会基于输入当前的视图重算，而它现在只有一天的数据。你要为全量重算买单，得到的仍是被截断的输出。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "When an incremental job suddenly slows down and shrinks, check whether it really ran incrementally and which transaction types landed on its inputs before touching resources.",
+        "zh": "增量作业突然变慢、输出变少时，先确认它是否真的以增量方式运行、输入上落了什么类型的事务，再考虑调整资源。"
+      },
+      "apps": [
+        "transforms",
+        "builds",
+        "data-connection"
+      ]
+    },
+    {
+      "id": "a1-schedule-branch",
+      "act": "a1",
+      "title": {
+        "en": "Schedule silent after an upstream fix",
+        "zh": "上游修复之后调度不再触发"
+      },
+      "page": {
+        "en": "TICKET. daily_kpis on master has not updated since Monday. Its schedule builds it whenever clean_sales updates. The clean_sales owner says: \"I rebuilt clean_sales twice yesterday with my currency fix, so your schedule should have fired.\" Regional managers are reading Monday's KPIs in their Thursday review.",
+        "zh": "工单。master 上的 daily_kpis 自周一以来就没有更新过。它的调度在 clean_sales 更新时构建它。clean_sales 的负责人说：“我昨天带着货币修复把 clean_sales 重建了两次，你的调度应该触发才对。”区域经理们正在周四的例会上看周一的 KPI。"
+      },
+      "budget": 22,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Schedule Run History and pause state",
+            "zh": "调度 Run History 与暂停状态"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Not paused. No runs since Monday 06:10, and no failed or ignored runs: the trigger never fired.",
+            "zh": "没有暂停。自周一 06:10 以来没有任何运行，也没有失败或被忽略的运行：触发器根本没有触发。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "clean_sales history on master",
+            "zh": "master 上 clean_sales 的历史"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Last committed transaction on master: Monday 05:58.",
+            "zh": "master 上最后一个已提交事务：周一 05:58。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "clean_sales branches",
+            "zh": "clean_sales 的分支"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Two transactions were committed yesterday on branch fix-currency, built from the owner's repository branch. Its pull request is still open.",
+            "zh": "昨天在 fix-currency 分支上提交了两个事务，来自负责人仓库中的同名分支。对应的 pull request 仍未合并。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Schedule Versions tab",
+            "zh": "调度的 Versions 标签页"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "No edits in 30 days. Trigger: when clean_sales updates, on master.",
+            "zh": "30 天内没有修改。触发器：clean_sales 在 master 上更新时。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Monday's daily_kpis job in Spark details",
+            "zh": "周一 daily_kpis 作业的 Spark details"
+          },
+          "cost": 7,
+          "reveal": {
+            "en": "Normal duration and memory use.",
+            "zh": "耗时和内存使用都正常。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Get the currency fix reviewed and merged, then build clean_sales on master so the trigger fires",
+            "zh": "让货币修复通过审查并合并，然后在 master 上构建 clean_sales，从而触发调度"
+          },
+          "ok": true,
+          "rule": "branch-isolation",
+          "why": {
+            "en": "Correct. Builds only change the branch they run on, and dataset branches never merge. Once clean_sales updates on master, the existing trigger fires as designed.",
+            "zh": "正确。构建只修改它所在的分支，dataset 分支不会合并。clean_sales 在 master 上更新后，现有触发器就会按设计触发。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Resume the schedule and add a retry policy so missed runs are caught up",
+            "zh": "恢复调度并加上重试策略，补上错过的运行"
+          },
+          "ok": false,
+          "rule": "schedule-diagnosis",
+          "why": {
+            "en": "The schedule is not paused and no run failed, so there is nothing to resume or retry. Run History shows the trigger event never happened on master.",
+            "zh": "调度没有暂停，也没有失败的运行，所以无从恢复或重试。Run History 显示触发事件在 master 上从未发生。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Force build daily_kpis on master right now",
+            "zh": "立即在 master 上强制构建 daily_kpis"
+          },
+          "ok": false,
+          "rule": "staleness-force",
+          "why": {
+            "en": "The master branch of clean_sales still holds Monday's data, so a force build recomputes the same Monday KPIs.",
+            "zh": "clean_sales 的 master 分支上仍是周一的数据，强制构建只会重新算出同样的周一 KPI。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Replace the event trigger with a daily 06:00 time trigger so it no longer depends on upstream events",
+            "zh": "把事件触发器换成每天 06:00 的时间触发器，不再依赖上游事件"
+          },
+          "ok": false,
+          "rule": "branch-isolation",
+          "why": {
+            "en": "A time trigger would start builds, but master input has not changed, so they would be ignored or reproduce Monday's numbers. The fix lives on a branch master cannot see.",
+            "zh": "时间触发器能启动构建，但 master 上的输入没有变化，构建要么被忽略，要么算出周一的数字。修复还停留在 master 看不到的分支上。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Before blaming a schedule, check which branch the upstream update landed on: transactions on a feature branch never satisfy a trigger that watches master.",
+        "zh": "怪罪调度之前，先看上游的更新落在哪个分支上：功能分支上的事务永远不会满足监视 master 的触发器。"
+      },
+      "apps": [
+        "build-schedules",
+        "code-repositories",
+        "data-lineage"
+      ]
+    },
+    {
+      "id": "a1-column-rename",
+      "act": "a1",
+      "title": {
+        "en": "Build breaks with no code change",
+        "zh": "代码没改，构建却失败了"
+      },
+      "page": {
+        "en": "PAGE 03:20. The build of shipments_clean failed with AnalysisException: cannot resolve column carrier_cd. The schedule retried three times and failed each time. The repository owner says nobody has committed since last Thursday. Three Ontology object types depend on this dataset, and the morning dispatch app will be stale.",
+        "zh": "告警 03:20。shipments_clean 构建失败，报 AnalysisException：无法解析列 carrier_cd。调度重试了三次，每次都失败。仓库负责人说上周四以来没人提交过代码。有三个 Ontology 对象类型依赖这个 dataset，早上的调度应用会显示过期数据。"
+      },
+      "budget": 24,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Job Comparison: code changes",
+            "zh": "Job Comparison：代码变化"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "No code differences from the last successful run.",
+            "zh": "与上一次成功运行相比没有任何代码差异。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Job Comparison: input changes",
+            "zh": "Job Comparison：输入变化"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "raw_shipments schema changed: column carrier_cd removed, column carrier_code (string) added. Row count is normal.",
+            "zh": "raw_shipments 的 schema 变了：删除了 carrier_cd 列，新增了 carrier_code（string）列。行数正常。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Rerun as a debug job with the previous module version",
+            "zh": "以上一个模块版本作为 debug job 重跑"
+          },
+          "cost": 8,
+          "reveal": {
+            "en": "Fails with the same AnalysisException.",
+            "zh": "同样以 AnalysisException 失败。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Driver log",
+            "zh": "Driver 日志"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Some garbage collection warnings before the failure; no out-of-memory errors.",
+            "zh": "失败前有一些垃圾回收警告；没有内存溢出错误。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "raw_shipments sync notes",
+            "zh": "raw_shipments 同步说明"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "The source team upgraded their ERP extract on Sunday. Release notes mention \"renamed carrier fields\".",
+            "zh": "源系统团队周日升级了 ERP 抽取程序，发布说明里写着“重命名了承运商字段”。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Rerun the job as a debug job on the previous module version until a stable one is found",
+            "zh": "以之前的模块版本作为 debug job 重跑，直到找到稳定的版本"
+          },
+          "ok": false,
+          "rule": "job-compare",
+          "why": {
+            "en": "Rerunning on an older module version tests for environment or library changes. Job Comparison shows the input schema moved, which no module version can fix.",
+            "zh": "用旧模块版本重跑是为了排查环境或库的变化。Job Comparison 显示变的是输入 schema，换哪个模块版本都修不好。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Raise the schedule's retry count to five",
+            "zh": "把调度的重试次数提高到五次"
+          },
+          "ok": false,
+          "rule": "job-compare",
+          "why": {
+            "en": "A missing column fails the same way every time; retries only delay the alert. The comparison already shows what changed.",
+            "zh": "缺列错误每次都会以同样方式失败，重试只会推迟告警。对比结果已经说明了是什么变了。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Revert the repository to last week's commit and rebuild",
+            "zh": "把仓库回滚到上周的提交再重建"
+          },
+          "ok": false,
+          "rule": "job-compare",
+          "why": {
+            "en": "There was no code change to undo. The old code still asks for carrier_cd, which no longer exists.",
+            "zh": "根本没有代码变化可以撤销。旧代码照样在找已经不存在的 carrier_cd。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Change the transform to read carrier_code on a branch, test the build, merge, and agree a schema expectation with the source owner",
+            "zh": "在分支上把 transform 改为读取 carrier_code，测试构建后合并，并与源数据负责人约定 schema 预期"
+          },
+          "ok": true,
+          "rule": "job-compare",
+          "why": {
+            "en": "Correct. Job Comparison isolates the change to the input schema, so the fix targets that change and the expectation makes the next rename fail loudly.",
+            "zh": "正确。Job Comparison 把变化锁定在输入 schema 上，所以修复就针对这个变化；加上预期后，下一次改名会明确地报错。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Job Comparison tells you whether code or inputs changed; when only the input schema moved, fix the logic on a branch and agree a contract upstream.",
+        "zh": "Job Comparison 能告诉你变的是代码还是输入；如果只是输入 schema 变了，就在分支上修改逻辑，并与上游约定数据契约。"
+      },
+      "apps": [
+        "builds",
+        "transforms",
+        "data-connection"
+      ]
+    },
+    {
+      "id": "a1-green-but-stale",
+      "act": "a1",
+      "title": {
+        "en": "Green pipeline, yesterday's data",
+        "zh": "管道全绿，数据却是昨天的"
+      },
+      "page": {
+        "en": "TICKET 09:40. The Inventory Positions dashboard shows stock levels from yesterday morning. Every build since 06:00 is green, and Data Health shows all checks passing for the inventory pipeline. Store managers are placing replenishment orders from these numbers right now and want to know whether to stop.",
+        "zh": "工单 09:40。Inventory Positions 仪表板显示的是昨天早上的库存。06:00 以来的每次构建都是绿的，Data Health 显示库存管道的所有检查都通过了。门店经理们此刻正根据这些数字下补货单，想知道要不要先停下来。"
+      },
+      "budget": 24,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Data Health checks on inventory_raw",
+            "zh": "inventory_raw 上的 Data Health 检查"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Only \"Time since last updated\" (threshold 6 hours) and a job status check. Both passing.",
+            "zh": "只有 “Time since last updated”（阈值 6 小时）和一个 job status 检查，两个都通过。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "inventory_raw history",
+            "zh": "inventory_raw 的历史"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "The 06:00 sync committed a transaction with 0 files. The last transaction with data was yesterday at 06:00.",
+            "zh": "06:00 的同步提交了一个包含 0 个文件的事务。最后一个有数据的事务是昨天 06:00。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Latest snapshot_time in inventory_raw",
+            "zh": "inventory_raw 中最新的 snapshot_time"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "The newest row timestamp is 26 hours old.",
+            "zh": "最新一行的时间戳是 26 小时前。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Vendor SFTP folder (via the source owner)",
+            "zh": "供应商 SFTP 目录（经源数据负责人确认）"
+          },
+          "cost": 7,
+          "reveal": {
+            "en": "Today's file landed at 07:35, after the 06:00 sync had run.",
+            "zh": "今天的文件在 07:35 才到，06:00 的同步那时已经跑完了。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Downstream transform code history",
+            "zh": "下游 transform 的代码历史"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "No changes in two weeks.",
+            "zh": "两周内没有改动。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Build durations in Builds",
+            "zh": "Builds 中的构建耗时"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "All jobs finished within their normal duration.",
+            "zh": "所有作业都在正常耗时内完成。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Force build the whole inventory pipeline",
+            "zh": "对整条库存管道做强制构建"
+          },
+          "ok": false,
+          "rule": "staleness-force",
+          "why": {
+            "en": "The input holds no new rows, so a force build recomputes yesterday's stock at full cost.",
+            "zh": "输入里没有新数据，强制构建只会花全量的成本重算出昨天的库存。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Run the sync again now that the file has landed, and add a sync freshness check on snapshot_time with a threshold that matches the delivery promise",
+            "zh": "文件已经到了，现在重新运行同步，并在 snapshot_time 上加一个 sync freshness 检查，阈值与交付承诺一致"
+          },
+          "ok": true,
+          "rule": "health-freshness",
+          "why": {
+            "en": "Correct. The empty 06:00 transaction kept every check green. Re-syncing loads today's file, and a freshness check on the data's own timestamp catches the next late delivery.",
+            "zh": "正确。06:00 的空事务让所有检查都保持绿色。重新同步会载入今天的文件，而基于数据自身时间戳的新鲜度检查能抓住下一次迟到的交付。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Lower the \"Time since last updated\" threshold to 2 hours",
+            "zh": "把 “Time since last updated” 的阈值降到 2 小时"
+          },
+          "ok": false,
+          "rule": "health-freshness",
+          "why": {
+            "en": "That check counts any committed transaction, including the empty one at 06:00, so it would still pass.",
+            "zh": "这个检查会把任何已提交事务都算作更新，包括 06:00 的空事务，所以它照样会通过。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Add job status checks on every downstream dataset",
+            "zh": "给每个下游 dataset 都加上 job status 检查"
+          },
+          "ok": false,
+          "rule": "health-freshness",
+          "why": {
+            "en": "Every job succeeded. Job status cannot see that the content is a day old.",
+            "zh": "每个作业都成功了。job status 看不出内容已经过期一天。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "A green build and a recent transaction do not prove fresh data; measure freshness on the data's own timestamp.",
+        "zh": "构建是绿的、最近有事务，并不能证明数据是新的；要用数据自身的时间戳来衡量新鲜度。"
+      },
+      "apps": [
+        "data-health",
+        "data-connection",
+        "dataset-preview"
+      ]
+    },
+    {
+      "id": "a2-duplicate-keys",
+      "act": "a2",
+      "title": {
+        "en": "Work Orders stopped updating",
+        "zh": "Work Order 对象停止更新"
+      },
+      "page": {
+        "en": "PAGE 07:05. Work Order objects stopped updating after last night's pipeline release; indexing of the object type failed with an error about duplicate primary key values. The Maintenance Inbox in Workshop still shows yesterday's statuses, and technicians are closing jobs that were already reassigned. The pipeline owner is on leave.",
+        "zh": "告警 07:05。昨晚管道发布后，Work Order 对象停止更新；该对象类型的索引失败，报错提到主键值重复。Workshop 里的 Maintenance Inbox 仍显示昨天的状态，技术员正在关闭已经被重新分派的工单。管道负责人正在休假。"
+      },
+      "budget": 24,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Key profile of the backing dataset",
+            "zh": "支撑 dataset 的键分布"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "120,450 rows but 118,902 distinct work_order_id values; 1,548 IDs appear two to four times.",
+            "zh": "共 120,450 行，但 work_order_id 只有 118,902 个不同值；有 1,548 个 ID 出现了 2 到 4 次。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Last night's pipeline change",
+            "zh": "昨晚的管道改动"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Added a join to work_order_status_history to bring in last_status_change. That table has one row per status change.",
+            "zh": "新增了与 work_order_status_history 的关联，用来带出 last_status_change。那张表每次状态变化就有一行。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Object type configuration",
+            "zh": "对象类型配置"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Primary key: work_order_id (String). Unchanged for three months.",
+            "zh": "主键：work_order_id（String）。三个月来没有变化。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Workshop module history",
+            "zh": "Workshop 模块历史"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Last edited two weeks ago.",
+            "zh": "最近一次编辑是两周前。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Sample of duplicated rows",
+            "zh": "重复行样本"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Duplicated work orders are identical except for last_status_change.",
+            "zh": "重复的工单除了 last_status_change 之外完全相同。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "User edits on Work Orders",
+            "zh": "Work Order 上的用户修改"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "About 9,000 objects carry user edits (reassignments, notes) keyed by work_order_id.",
+            "zh": "约 9,000 个对象带有以 work_order_id 为键的用户修改（重新分派、备注）。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Generate a UUID per row in the pipeline and make it the new primary key",
+            "zh": "在管道中为每一行生成 UUID，作为新的主键"
+          },
+          "ok": false,
+          "rule": "pk-unique",
+          "why": {
+            "en": "The key would be unique but not stable: it changes on every build, so the 9,000 edits keyed to work_order_id and every link would be orphaned.",
+            "zh": "这样的键虽然唯一但不稳定：每次构建都会变化，以 work_order_id 为键的 9,000 条修改和所有链接都会失去归属。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Fix the join to keep only the latest status change per work order, rebuild, and add a uniqueness expectation on work_order_id",
+            "zh": "修改关联，每个工单只保留最新一次状态变化，重建，并在 work_order_id 上加唯一性预期"
+          },
+          "ok": true,
+          "rule": "pk-unique",
+          "why": {
+            "en": "Correct. The stable business key stays, the grain is fixed where the fan-out happened, and the expectation stops the next duplicate before it reaches the Ontology.",
+            "zh": "正确。稳定的业务键保持不变，在产生行扩散的地方修正了粒度，预期则会在下一次出现重复时提前拦截，不让它进入 Ontology。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Concatenate work_order_id with last_status_change to form a unique key",
+            "zh": "把 work_order_id 和 last_status_change 拼接成唯一键"
+          },
+          "ok": false,
+          "rule": "pk-unique",
+          "why": {
+            "en": "The key would change every time a status changes, recreating objects and losing edits. Time values are also discouraged as keys.",
+            "zh": "每次状态变化键都会变，对象会被重建，修改随之丢失。时间值本身也不建议用作主键。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Filter out the duplicates in the Workshop object table",
+            "zh": "在 Workshop 的对象表格里把重复项筛掉"
+          },
+          "ok": false,
+          "rule": "pk-unique",
+          "why": {
+            "en": "Indexing fails before any app sees the data, so nothing in Workshop can help. The grain is wrong in the pipeline.",
+            "zh": "索引在任何应用看到数据之前就失败了，Workshop 里做什么都没用。粒度错误出在管道里。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Primary keys must be unique and stable; when a join fans out rows, fix the grain in the pipeline instead of inventing a new key.",
+        "zh": "主键必须唯一且稳定；当关联导致行数扩散时，应在管道中修正粒度，而不是另造一个新键。"
+      },
+      "apps": [
+        "ontology-manager",
+        "pipeline-builder",
+        "data-health"
+      ]
+    },
+    {
+      "id": "a2-mdo-nulls",
+      "act": "a2",
+      "title": {
+        "en": "Blank inspection fields for field engineers",
+        "zh": "现场工程师看到的检查字段是空的"
+      },
+      "page": {
+        "en": "TICKET. Field engineers in Region North open Asset objects and see last_inspection_date and inspector_notes as blank. Their supervisor, looking at the same assets, sees values. Nobody changed the Ontology this week, though the data team reorganized some projects on Monday. Regulatory audits of these assets start tomorrow morning.",
+        "zh": "工单。北区的现场工程师打开 Asset 对象时，last_inspection_date 和 inspector_notes 是空的。他们的主管查看同样的资产却能看到值。本周没人改过 Ontology，不过数据团队周一调整过一些项目。针对这些资产的监管审计明天上午开始。"
+      },
+      "budget": 25,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Asset object type datasources",
+            "zh": "Asset 对象类型的数据源"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Asset is a multi-datasource object type: asset_master provides core properties; inspections_clean provides last_inspection_date and inspector_notes.",
+            "zh": "Asset 是多数据源对象类型：asset_master 提供核心属性；inspections_clean 提供 last_inspection_date 和 inspector_notes。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Asset security tab",
+            "zh": "Asset 的安全标签页"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "No object or property security policies; access follows the backing datasources.",
+            "zh": "没有对象或属性安全策略；访问权限沿用支撑数据源。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Check access for one field engineer on inspections_clean",
+            "zh": "对一名现场工程师在 inspections_clean 上运行 Check access"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Organization and markings satisfied. No role on Inspections [Datasource], the project inspections_clean was moved into on Monday.",
+            "zh": "organization 和 marking 都满足。在 Inspections [Datasource] 项目上没有任何角色，inspections_clean 周一被移到了这个项目里。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "inspections_clean rows for the same assets",
+            "zh": "同一批资产在 inspections_clean 中的行"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Rows exist with matching asset_id values and populated fields.",
+            "zh": "存在 asset_id 匹配的行，字段也都有值。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Object type indexing status",
+            "zh": "对象类型索引状态"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Healthy; last indexed 20 minutes ago.",
+            "zh": "健康；20 分钟前刚完成索引。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Workshop Property List configuration",
+            "zh": "Workshop Property List 配置"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Both properties are listed and visible.",
+            "zh": "两个属性都在列表中并设为可见。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Reindex the Asset object type",
+            "zh": "重新索引 Asset 对象类型"
+          },
+          "ok": false,
+          "rule": "mdo-null",
+          "why": {
+            "en": "The index is healthy and the rows exist. Nulls that differ by user come from datasource permissions, not from indexing.",
+            "zh": "索引是健康的，数据行也在。因人而异的 null 来自数据源权限，而不是索引。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Fix asset_id formats in inspections_clean so the keys match asset_master",
+            "zh": "修正 inspections_clean 中 asset_id 的格式，让键与 asset_master 对上"
+          },
+          "ok": false,
+          "rule": "mdo-null",
+          "why": {
+            "en": "A key mismatch would blank the fields for everyone, including the supervisor. The keys already match.",
+            "zh": "如果是键不匹配，所有人包括主管都会看到空值。而键其实已经匹配。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Give the engineers the Editor role on the Asset object type",
+            "zh": "给工程师授予 Asset 对象类型的 Editor 角色"
+          },
+          "ok": false,
+          "rule": "check-access",
+          "why": {
+            "en": "Check access showed the missing requirement is a role on the datasource project. A role on the object type does not satisfy it.",
+            "zh": "Check access 显示缺少的是数据源所在项目的角色。对象类型上的角色无法满足这一要求。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "With the data owner's agreement, grant the field-engineer group the Viewer role on the Inspections [Datasource] project",
+            "zh": "经数据负责人同意后，为现场工程师组授予 Inspections [Datasource] 项目的 Viewer 角色"
+          },
+          "ok": true,
+          "rule": "mdo-null",
+          "why": {
+            "en": "Correct. In a multi-datasource object, properties from a datasource the user cannot view show as null. The Monday move removed the engineers' access to that datasource.",
+            "zh": "正确。在多数据源对象中，来自用户无权查看的数据源的属性会显示为 null。周一的项目调整让工程师失去了对该数据源的访问。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Blank properties for some users but not others point to datasource permissions in a multi-datasource object; Check access shows exactly which requirement is missing.",
+        "zh": "同一属性有人看得到、有人看到空值，在多数据源对象中通常指向数据源权限；Check access 会准确告诉你缺的是哪一项。"
+      },
+      "apps": [
+        "object-permissioning",
+        "ontology-manager",
+        "projects-resources"
+      ]
+    },
+    {
+      "id": "a2-link-format",
+      "act": "a2",
+      "title": {
+        "en": "Search Around returns nothing",
+        "zh": "Search Around 返回空结果"
+      },
+      "page": {
+        "en": "TICKET. Since Tuesday the Customer 360 view shows \"No linked orders\" for every customer, and a Search Around from Customer to Order returns zero objects. Order objects still exist and the Orders app lists today's orders. Nobody edited the link type. Account managers cannot see order history before tomorrow's renewal calls.",
+        "zh": "工单。从周二起，Customer 360 视图对每个客户都显示“没有关联订单”，从 Customer 到 Order 的 Search Around 返回零个对象。Order 对象仍然存在，Orders 应用也能列出今天的订单。没人改过链接类型。客户经理在明天的续约电话前看不到订单历史。"
+      },
+      "budget": 22,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Link type configuration",
+            "zh": "链接类型配置"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Customer (primary key customer_id) one-to-many Order, matched on Order.customer_id. Last edited eight months ago.",
+            "zh": "Customer（主键 customer_id）一对多 Order，通过 Order.customer_id 匹配。最近一次修改是八个月前。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Sample keys on both sides",
+            "zh": "两侧的键值样本"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Customer.customer_id = \"104233\". Order.customer_id = \"C-104233\" on every order built since Tuesday.",
+            "zh": "Customer.customer_id = \"104233\"。周二以来构建的每个订单上 Order.customer_id = \"C-104233\"。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Orders pipeline change on Tuesday",
+            "zh": "周二对订单管道的改动"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Switched the source to the new CRM extract; customer_id now comes from crm_account_ref.",
+            "zh": "数据源切换到新的 CRM 抽取；customer_id 现在取自 crm_account_ref。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Indexing of both object types",
+            "zh": "两个对象类型的索引情况"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Both healthy.",
+            "zh": "都正常。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Check access for an account manager",
+            "zh": "对一名客户经理运行 Check access"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Meets all requirements on both object types and the link type.",
+            "zh": "在两个对象类型和链接类型上都满足全部要求。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Normalize customer_id in the Orders pipeline to the Customer key format, rebuild, and add a check that every order key matches a customer",
+            "zh": "在订单管道中把 customer_id 规范为 Customer 的键格式，重建，并加一个检查确保每个订单键都能匹配到客户"
+          },
+          "ok": true,
+          "rule": "link-keys",
+          "why": {
+            "en": "Correct. Links match foreign key to primary key by exact value. Fixing the format where it changed restores every link without touching the Customer keys.",
+            "zh": "正确。链接按精确值把外键与主键匹配。在格式发生变化的地方修正它，就能恢复所有链接，又不用动 Customer 的键。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Delete and recreate the link type",
+            "zh": "删除并重建链接类型"
+          },
+          "ok": false,
+          "rule": "link-keys",
+          "why": {
+            "en": "The link definition is fine. A new link on the same keys would match nothing for the same reason: the values differ.",
+            "zh": "链接定义没有问题。基于同样的键重建链接，仍会因为值不一致而一个也匹配不上。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Grant account managers access to the Order datasource",
+            "zh": "给客户经理授予 Order 数据源的访问权限"
+          },
+          "ok": false,
+          "rule": "check-access",
+          "why": {
+            "en": "Check access already shows they meet every requirement. Permissions are not why the traversal is empty.",
+            "zh": "Check access 已经显示他们满足所有要求。遍历结果为空并不是权限造成的。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Change the Customer primary key to \"C-\" plus the ID so it matches new orders",
+            "zh": "把 Customer 的主键改成 “C-” 加 ID，以匹配新订单"
+          },
+          "ok": false,
+          "rule": "pk-unique",
+          "why": {
+            "en": "Changing an existing primary key orphans user edits and breaks other links keyed to it. Fix the incoming data instead.",
+            "zh": "修改已有主键会让用户修改失去归属，也会破坏其他以它为键的链接。应该修正进入的数据。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Links join on exact key values; when a source switch changes the key format, normalize it in the pipeline that feeds the object type.",
+        "zh": "链接按精确的键值匹配；数据源切换改变了键格式时，要在给对象类型供数的管道里把它规范回来。"
+      },
+      "apps": [
+        "ontology-manager",
+        "object-explorer",
+        "pipeline-builder"
+      ]
+    },
+    {
+      "id": "a3-criteria-operator",
+      "act": "a3",
+      "title": {
+        "en": "Every controller is rejected",
+        "zh": "所有调度员都被拒绝"
+      },
+      "page": {
+        "en": "PAGE 10:15. Since a change this morning to the \"Reassign Aircraft\" action, every flight controller gets the failure message \"Only flight controllers can reassign aircraft\" when submitting from the Ops Workshop module. Two delayed flights need new aircraft within the hour. The builder says the new rule \"just checks the controller group\".",
+        "zh": "告警 10:15。今天上午修改了 “Reassign Aircraft” 这个 Action 之后，每位调度员在 Ops Workshop 模块里提交时都收到失败提示：“只有调度员可以重新分配飞机”。两个延误航班需要在一小时内换飞机。构建者说新规则“只是检查一下调度员组”。"
+      },
+      "budget": 22,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Submission criteria (this morning's version)",
+            "zh": "提交条件（今天上午的版本）"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Condition 1: Current user > Group IDs \"is\" Flight Controllers. Condition 2: Aircraft > operating status \"is\" Active.",
+            "zh": "条件 1：Current user > Group IDs “is” Flight Controllers。条件 2：Aircraft > operating status “is” Active。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Groups of a rejected controller",
+            "zh": "一名被拒调度员所属的组"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Member of seven groups, including Flight Controllers.",
+            "zh": "属于七个组，其中包括 Flight Controllers。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Aircraft chosen in the failed attempts",
+            "zh": "失败尝试中选择的飞机"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Operating status is Active for all of them.",
+            "zh": "全部处于 Active 运行状态。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Permissions on the action type",
+            "zh": "Action 类型上的权限"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Controllers cannot edit the action type; only the builder group can.",
+            "zh": "调度员不能编辑这个 Action 类型，只有构建者组可以。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Test run in Ontology Manager with a controller's values",
+            "zh": "在 Ontology Manager 中用调度员的参数做 test run"
+          },
+          "cost": 7,
+          "reveal": {
+            "en": "Condition 1 fails; condition 2 passes.",
+            "zh": "条件 1 未通过；条件 2 通过。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Grant controllers edit permission on the action type",
+            "zh": "给调度员授予 Action 类型的编辑权限"
+          },
+          "ok": false,
+          "rule": "criteria-operators",
+          "why": {
+            "en": "Submission criteria are evaluated independently of who may edit the action type. Edit rights would not change the failing condition.",
+            "zh": "提交条件的判断与谁能编辑 Action 类型无关。给编辑权限不会改变那个失败的条件。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Rewrite the rule as \"user's groups do not include Ground Crew\"",
+            "zh": "把规则改写为“用户的组不包含 Ground Crew”"
+          },
+          "ok": false,
+          "rule": "no-not-conditions",
+          "why": {
+            "en": "NOT conditions on group membership are a misconfiguration: scoped tokens may lack the attribute and pass. It would also let in everyone who is not ground crew.",
+            "zh": "对组成员身份用 NOT 条件属于错误配置：scoped token 可能不带这个属性，于是直接通过。它还会放行所有不是地勤的人。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Change the group condition to \"includes\" Flight Controllers and confirm it with a test run",
+            "zh": "把组条件改为 “includes” Flight Controllers，并用 test run 确认"
+          },
+          "ok": true,
+          "rule": "criteria-operators",
+          "why": {
+            "en": "Correct. A user's group IDs are a list, so \"is\" compares seven groups to one and fails. \"includes\" checks for overlap, which is what the rule means.",
+            "zh": "正确。用户的 Group IDs 是一个列表，用 “is” 是拿七个组去和一个组比较，必然失败。“includes” 检查是否有交集，这才是规则的本意。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Remove the group condition and show the button only to controllers in Workshop",
+            "zh": "删除组条件，只在 Workshop 里对调度员显示按钮"
+          },
+          "ok": false,
+          "rule": "criteria-operators",
+          "why": {
+            "en": "Hiding a button is not enforcement. The action can still be called from other apps, APIs or agents; criteria are what hold everywhere.",
+            "zh": "隐藏按钮不是强制控制。这个 Action 仍可从其他应用、API 或智能体调用；只有提交条件才能处处生效。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "When an action rejects the very people it is meant for, read the condition operator: group membership is a list and needs \"includes\".",
+        "zh": "当一个 Action 拒绝了它本该服务的人时，先看条件的运算符：组成员身份是一个列表，要用 “includes”。"
+      },
+      "apps": [
+        "action-types",
+        "workshop",
+        "ontology-manager"
+      ]
+    },
+    {
+      "id": "a3-not-condition",
+      "act": "a3",
+      "title": {
+        "en": "The vendor portal approved invoices",
+        "zh": "供应商门户批准了发票"
+      },
+      "page": {
+        "en": "SECURITY TICKET. Audit shows 14 \"Approve Invoice\" submissions overnight from the vendor self-service portal, an OSDK app that should only let vendors upload invoices. Approval is meant for Finance only. The action's submission criteria were reviewed last quarter and \"block vendors explicitly\". Finance has frozen all payments until this is understood.",
+        "zh": "安全工单。审计显示，昨晚供应商自助门户提交了 14 次 “Approve Invoice”。这个门户是一个 OSDK 应用，本应只允许供应商上传发票，审批只属于财务。该 Action 的提交条件上个季度审查过，“明确屏蔽了供应商”。在查清之前，财务已冻结所有付款。"
+      },
+      "budget": 25,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Submission criteria",
+            "zh": "提交条件"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "A single condition: Current user > Group IDs \"does not include\" External Vendors. No positive group check.",
+            "zh": "只有一个条件：Current user > Group IDs “does not include” External Vendors。没有任何正向的组检查。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Audit log of the 14 submissions",
+            "zh": "这 14 次提交的审计日志"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Submitted through the portal's OSDK client using a scoped token.",
+            "zh": "通过门户的 OSDK 客户端、使用 scoped token 提交。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Groups of the vendor users",
+            "zh": "供应商用户所属的组"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "All of them are members of External Vendors.",
+            "zh": "他们全部都是 External Vendors 组的成员。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Invoice amounts",
+            "zh": "发票金额"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "All under 5,000, within the normal range.",
+            "zh": "全部低于 5,000，在正常范围内。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Portal source code",
+            "zh": "门户源代码"
+          },
+          "cost": 9,
+          "reveal": {
+            "en": "The upload page calls only \"Submit Invoice\", but the generated client exposes every action the token can reach.",
+            "zh": "上传页面只调用 “Submit Invoice”，但生成的客户端暴露了该 token 能触达的所有 Action。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Remove \"Approve Invoice\" from the portal's generated client",
+            "zh": "从门户生成的客户端中移除 “Approve Invoice”"
+          },
+          "ok": false,
+          "rule": "no-not-conditions",
+          "why": {
+            "en": "That closes one path, but any other scoped-token caller would still pass a NOT condition. The criteria are the control that has to be right.",
+            "zh": "这只堵住了一条路径，任何其他使用 scoped token 的调用方照样能通过 NOT 条件。真正要改对的是提交条件这道控制。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Re-add the vendor users to External Vendors and rotate the portal token",
+            "zh": "把供应商用户重新加入 External Vendors，并轮换门户 token"
+          },
+          "ok": false,
+          "rule": "no-not-conditions",
+          "why": {
+            "en": "They are already members. The scoped token simply did not carry the group attribute, so \"does not include\" passed.",
+            "zh": "他们本来就是成员。问题在于 scoped token 没有携带组属性，所以 “does not include” 直接通过了。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Hide the Approve button everywhere except Finance's Workshop module",
+            "zh": "除了财务的 Workshop 模块之外，到处隐藏 Approve 按钮"
+          },
+          "ok": false,
+          "rule": "criteria-operators",
+          "why": {
+            "en": "The portal never used a button. Only submission criteria are enforced wherever the action is called.",
+            "zh": "门户根本没用按钮。只有提交条件会在 Action 的每个调用点生效。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Replace the condition with a positive one, user's groups include Finance Approvers, and verify with a test run",
+            "zh": "把条件替换为正向条件：用户的组包含 Finance Approvers，并用 test run 验证"
+          },
+          "ok": true,
+          "rule": "no-not-conditions",
+          "why": {
+            "en": "Correct. NOT conditions on membership are a misconfiguration because scoped tokens may lack the attribute. A positive condition fails closed when the attribute is missing.",
+            "zh": "正确。对成员身份使用 NOT 条件属于错误配置，因为 scoped token 可能不带这个属性。正向条件在属性缺失时会默认拒绝。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Write access rules as \"who is allowed\", never \"who is blocked\": a token that lacks the attribute passes every NOT.",
+        "zh": "访问规则要写成“允许谁”，而不是“屏蔽谁”：缺少该属性的 token 会通过每一个 NOT。"
+      },
+      "apps": [
+        "action-types",
+        "ontology-sdk",
+        "audit-explorer"
+      ]
+    },
+    {
+      "id": "a3-logic-writeback",
+      "act": "a3",
+      "title": {
+        "en": "An automation ran 300 times and changed nothing",
+        "zh": "自动化运行了 300 次，什么也没改"
+      },
+      "page": {
+        "en": "TICKET. The \"Auto-prioritise incidents\" automation shows 312 successful runs overnight, yet no Incident object changed priority and the triage queue is unsorted. The AIP Logic function behind it \"sets priority with an action\". The builder tested it in AIP Logic last week and saw the right priorities proposed for every test incident.",
+        "zh": "工单。“Auto-prioritise incidents” 自动化显示昨晚成功运行了 312 次，但没有任何 Incident 对象的优先级被改变，分诊队列仍然乱序。它背后的 AIP Logic 函数“用一个 Action 设置优先级”。构建者上周在 AIP Logic 里测试过，每个测试事件都给出了正确的拟议优先级。"
+      },
+      "budget": 26,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Automation effect",
+            "zh": "自动化的效果配置"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Effect: execute the AIP Logic function \"Prioritise Incident\" directly, with the incident as input.",
+            "zh": "效果：直接执行 AIP Logic 函数 “Prioritise Incident”，以事件作为输入。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Logic function blocks",
+            "zh": "Logic 函数的块"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "A Use LLM block decides the priority; an Apply action block calls \"Set Priority\".",
+            "zh": "一个 Use LLM 块决定优先级；一个 Apply action 块调用 “Set Priority”。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Logic run history for one run",
+            "zh": "一次运行的 Logic 运行历史"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Output contains one proposed edit, priority P2. Status: success.",
+            "zh": "输出包含一条拟议修改：优先级 P2。状态：成功。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Set Priority submission criteria",
+            "zh": "Set Priority 的提交条件"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Priority must be one of P1-P4; all proposed values pass.",
+            "zh": "优先级必须是 P1 到 P4 之一；所有拟议值都符合。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Incident object type indexing",
+            "zh": "Incident 对象类型的索引"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Healthy.",
+            "zh": "正常。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Automation execution identity",
+            "zh": "自动化的执行身份"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Runs as the automation owner, who is allowed to apply Set Priority.",
+            "zh": "以自动化负责人的身份运行，他有权应用 Set Priority。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Give the automation owner the Editor role on the Incident object type",
+            "zh": "给自动化负责人授予 Incident 对象类型的 Editor 角色"
+          },
+          "ok": false,
+          "rule": "logic-writeback",
+          "why": {
+            "en": "The owner can already apply Set Priority. Nothing was rejected; the edits were never submitted.",
+            "zh": "负责人本来就能应用 Set Priority。没有任何请求被拒，修改根本没有被提交。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Create a function-backed action that calls the Logic function, and make the automation submit that action",
+            "zh": "创建一个调用该 Logic 函数的函数支撑 Action，并让自动化提交这个 Action"
+          },
+          "ok": true,
+          "rule": "logic-writeback",
+          "why": {
+            "en": "Correct. Logic edits are only written when the function is executed from an action. Executing the function directly returns proposed edits and applies none.",
+            "zh": "正确。只有通过 Action 执行时，Logic 的修改才会被写入。直接执行函数只会返回拟议修改，一个也不会应用。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Move Set Priority into the Use LLM block as an Apply actions tool",
+            "zh": "把 Set Priority 作为 Apply actions 工具放进 Use LLM 块"
+          },
+          "ok": false,
+          "rule": "logic-writeback",
+          "why": {
+            "en": "The function would still run outside an action, so its edits would still only be proposed. It also hands a deterministic step to the LLM.",
+            "zh": "函数仍然是在 Action 之外运行，修改依旧只是拟议。而且这还把一个确定性的步骤交给了 LLM。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Rerun the automation for all open incidents",
+            "zh": "对所有未关闭事件重新运行自动化"
+          },
+          "ok": false,
+          "rule": "logic-writeback",
+          "why": {
+            "en": "Each rerun repeats the same path: the function runs, proposes edits and writes nothing.",
+            "zh": "每次重跑都走同一条路径：函数运行、提出修改，什么都不写。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "A Logic function proposes; an action disposes. Wire automations to submit a function-backed action when the result must change objects.",
+        "zh": "Logic 函数负责提出修改，Action 负责落实修改。结果需要改变对象时，就让自动化提交一个函数支撑的 Action。"
+      },
+      "apps": [
+        "aip-logic",
+        "automate",
+        "action-types"
+      ]
+    },
+    {
+      "id": "a4-workshop-variable",
+      "act": "a4",
+      "title": {
+        "en": "The Open Risks table is empty",
+        "zh": "Open Risks 表格是空的"
+      },
+      "page": {
+        "en": "TICKET, 1 October. Since this morning the Open Risks table in the Quarterly Review module is empty for everyone, including its builder. Object Explorer shows 212 Risk objects with status Open. Nobody published a new module version. The executive review starts at 14:00 and its slides are built from this table.",
+        "zh": "工单，10 月 1 日。从今天早上起，Quarterly Review 模块里的 Open Risks 表格对所有人都是空的，连构建者也一样。Object Explorer 显示有 212 个状态为 Open 的 Risk 对象。没人发布过新的模块版本。高管评审 14:00 开始，幻灯片就是根据这张表做的。"
+      },
+      "budget": 20,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Object set variable \"Open risks\"",
+            "zh": "对象集变量 “Open risks”"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Risk objects filtered by status = Open AND quarter = {Selected quarter}.",
+            "zh": "按 status = Open 且 quarter = {Selected quarter} 筛选的 Risk 对象。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "String variable \"Selected quarter\"",
+            "zh": "字符串变量 “Selected quarter”"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Static default \"2026-Q3\"; no widget or function writes to it.",
+            "zh": "静态默认值为 “2026-Q3”；没有任何组件或函数会写入它。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Quarter values on open risks",
+            "zh": "未关闭风险上的季度值"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "All 212 open risks were re-baselined overnight to quarter \"2026-Q4\".",
+            "zh": "全部 212 个未关闭风险昨晚都被重新基线化到 “2026-Q4” 季度。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Check access for a reviewer",
+            "zh": "对一名评审者运行 Check access"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "All access and additional data requirements are met.",
+            "zh": "全部访问要求和附加数据要求都满足。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Risk object type indexing",
+            "zh": "Risk 对象类型的索引"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Indexed ten minutes ago.",
+            "zh": "十分钟前刚完成索引。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Rebuild the Risk backing dataset and reindex the object type",
+            "zh": "重建 Risk 的支撑 dataset 并重新索引对象类型"
+          },
+          "ok": false,
+          "rule": "workshop-variables",
+          "why": {
+            "en": "The objects are there and indexed. The table is empty because its object set variable filters on a quarter that no longer exists.",
+            "zh": "对象都在，也已索引。表格为空，是因为它的对象集变量在按一个已不存在的季度筛选。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Re-share the module's object types with the reviewers",
+            "zh": "重新把模块用到的对象类型共享给评审者"
+          },
+          "ok": false,
+          "rule": "check-access",
+          "why": {
+            "en": "Check access shows every requirement is met, and even the builder sees nothing. Permissions are not the cause.",
+            "zh": "Check access 显示所有要求都满足，而且连构建者也看不到数据。原因不是权限。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Drive \"Selected quarter\" from a dropdown that defaults to the current quarter, computed rather than hard-coded, and republish",
+            "zh": "让 “Selected quarter” 由一个下拉框驱动，默认值为当前季度且是计算得出而非写死，然后重新发布"
+          },
+          "ok": true,
+          "rule": "workshop-variables",
+          "why": {
+            "en": "Correct. Widgets get their data through variables. A hard-coded default went stale when the quarter rolled over, emptying the object set the table displays.",
+            "zh": "正确。组件通过变量获取数据。季度切换后，写死的默认值就过时了，表格所展示的对象集因此变空。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Remove the quarter filter so the table shows all open risks",
+            "zh": "去掉季度筛选，让表格显示全部未关闭风险"
+          },
+          "ok": false,
+          "rule": "workshop-variables",
+          "why": {
+            "en": "It fills the table but changes what the review means, and the same kind of stale default would bite elsewhere. Fix the variable that feeds the filter.",
+            "zh": "表格是有数据了，但评审的含义也变了，类似的过时默认值还会在别处出问题。应该修正给筛选供数的变量。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "When a Workshop widget is empty but the objects exist, trace the variables that feed it, especially hard-coded defaults.",
+        "zh": "Workshop 组件为空、对象却存在时，顺着给它供数的变量往上查，尤其是写死的默认值。"
+      },
+      "apps": [
+        "workshop",
+        "object-explorer",
+        "functions"
+      ]
+    },
+    {
+      "id": "a4-edits-vs-dataset",
+      "act": "a4",
+      "title": {
+        "en": "The report and the inbox disagree",
+        "zh": "报告和收件箱的数字对不上"
+      },
+      "page": {
+        "en": "TICKET. The weekly risk report built in Contour says 154 open risks; the Risk Inbox in Workshop says 117. The risk lead must send one number to the board this afternoon and asks you to \"fix whichever is broken\". The same analyst built both, from what she calls \"the same Risk data\".",
+        "zh": "工单。用 Contour 做的每周风险报告显示有 154 个未关闭风险，Workshop 里的 Risk Inbox 却显示 117 个。风险负责人今天下午必须给董事会报一个数字，请你“把坏掉的那个修好”。两者由同一位分析师搭建，用的是她所说的“同一份 Risk 数据”。"
+      },
+      "budget": 24,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Contour analysis input",
+            "zh": "Contour 分析的输入"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Reads risk_backing_ds, the dataset that backs the Risk object type.",
+            "zh": "读取 risk_backing_ds，也就是 Risk 对象类型的支撑 dataset。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Action log for \"Close Risk\"",
+            "zh": "“Close Risk” 的 Action 日志"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "37 risks were closed this week through the Close Risk action in the Risk Inbox.",
+            "zh": "本周有 37 个风险是通过 Risk Inbox 里的 Close Risk Action 关闭的。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Workshop object set",
+            "zh": "Workshop 的对象集"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Risk objects with status = Open; no other filters.",
+            "zh": "status = Open 的 Risk 对象，没有其他筛选。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Risk materialization dataset",
+            "zh": "Risk 物化数据集"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Configured, last built nine days ago, no schedule.",
+            "zh": "已配置，最近一次构建是九天前，没有调度。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Contour filters",
+            "zh": "Contour 的筛选条件"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "status = \"Open\", the same as Workshop.",
+            "zh": "status = “Open”，与 Workshop 相同。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "risk_backing_ds build",
+            "zh": "risk_backing_ds 的构建"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Built this morning; green.",
+            "zh": "今天早上构建，成功。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Report 117, and rebuild the report on Risk objects or on a scheduled materialization so user edits are included",
+            "zh": "报 117，并把报告改为基于 Risk 对象或按计划构建的物化数据集，从而包含用户修改"
+          },
+          "ok": true,
+          "rule": "edits-in-ontology",
+          "why": {
+            "en": "Correct. The Ontology combines datasource rows with action edits. Analyses that must reflect decisions need to read objects or a fresh materialization.",
+            "zh": "正确。Ontology 把数据源中的行与 Action 修改合并在一起。需要反映业务决策的分析，必须读取对象或最新的物化数据。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Report 154: the dataset is the source of truth, so the Workshop filter must be wrong",
+            "zh": "报 154：dataset 才是事实来源，所以一定是 Workshop 的筛选错了"
+          },
+          "ok": false,
+          "rule": "edits-in-ontology",
+          "why": {
+            "en": "The filters are identical. The 37 closures were made through an action and live in the Ontology, which the backing dataset does not contain.",
+            "zh": "两边的筛选完全相同。那 37 个关闭是通过 Action 完成的，保存在 Ontology 中，而支撑 dataset 并不包含它们。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Force build risk_backing_ds so it picks up the closures",
+            "zh": "对 risk_backing_ds 做强制构建，让它把关闭的风险带进来"
+          },
+          "ok": false,
+          "rule": "staleness-force",
+          "why": {
+            "en": "The backing dataset is built from the source, not from user edits. Recomputing it produces the same 154.",
+            "zh": "支撑 dataset 是从源数据构建的，不包含用户修改。重算之后还是 154。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Update risk_backing_ds to close the 37 risks so both numbers agree",
+            "zh": "修改 risk_backing_ds，把这 37 个风险关闭，让两个数字一致"
+          },
+          "ok": false,
+          "rule": "edits-in-ontology",
+          "why": {
+            "en": "Editing the backing data bypasses the action's validation and audit, and the next source build would overwrite it. The edits already exist in the Ontology.",
+            "zh": "直接改支撑数据绕过了 Action 的校验和审计，下一次源数据构建还会把它覆盖掉。这些修改已经存在于 Ontology 中。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Decisions recorded with actions live in the Ontology; reports on backing datasets miss them unless they read objects or a current materialization.",
+        "zh": "通过 Action 记录的决策保存在 Ontology 中；基于支撑 dataset 的报告看不到它们，除非改读对象或最新的物化数据。"
+      },
+      "apps": [
+        "contour",
+        "workshop",
+        "action-types"
+      ]
+    },
+    {
+      "id": "a4-timeseries-marking",
+      "act": "a4",
+      "title": {
+        "en": "Pressure charts blank for some engineers",
+        "zh": "部分工程师的压力曲线是空的"
+      },
+      "page": {
+        "en": "TICKET. Reliability engineers can open Pump objects in Quiver, but the discharge pressure time series chart is empty for about half of them. The other half, and the builder, see a full year of readings. A second time series sync from a vendor telemetry feed was added to the property last week. A failure review meeting starts at 15:00.",
+        "zh": "工单。可靠性工程师都能在 Quiver 里打开 Pump 对象，但大约一半人看到的出口压力时间序列图是空的。另一半人以及构建者能看到整整一年的读数。上周给这个属性加了第二个时间序列 sync，数据来自供应商遥测。故障评审会 15:00 开始。"
+      },
+      "budget": 26,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Time series property datasources",
+            "zh": "时间序列属性的数据源"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "discharge_pressure is backed by two syncs: plant_historian_sync and vendor_telemetry_sync, added last week.",
+            "zh": "discharge_pressure 由两个 sync 支撑：plant_historian_sync 和上周新增的 vendor_telemetry_sync。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Markings on vendor_telemetry_sync",
+            "zh": "vendor_telemetry_sync 上的 marking"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Inherits \"Vendor Confidential\" from its input dataset.",
+            "zh": "从输入 dataset 继承了 “Vendor Confidential”。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Marking membership of an affected engineer",
+            "zh": "一名受影响工程师的 marking 成员身份"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Not a member of Vendor Confidential. Same project roles as unaffected colleagues.",
+            "zh": "不是 Vendor Confidential 的成员。项目角色与未受影响的同事相同。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Series IDs on a sample pump",
+            "zh": "样本水泵上的序列 ID"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "The object's value \"PUMP-0412-DP\" exists in plant_historian_sync.",
+            "zh": "对象上的值 “PUMP-0412-DP” 在 plant_historian_sync 中存在。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Sync build status",
+            "zh": "sync 的构建状态"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Both syncs built successfully this morning.",
+            "zh": "两个 sync 今天早上都构建成功。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Capabilities tab of the object type",
+            "zh": "对象类型的 Capabilities 标签页"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Time series sync markings are inherited (not severed).",
+            "zh": "时间序列 sync 的 marking 处于继承状态（未切断）。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Request Vendor Confidential membership through Approvals for eligible engineers, and ask the owner whether vendor data belongs on a separate property",
+            "zh": "通过 Approvals 为符合条件的工程师申请 Vendor Confidential 成员身份，并询问负责人供应商数据是否应放到单独的属性上"
+          },
+          "ok": true,
+          "rule": "ts-permissions",
+          "why": {
+            "en": "Correct. Viewing a time series property needs access to every backing sync, and each sync carries its input's markings. Adding the vendor sync silently raised the bar for the whole property.",
+            "zh": "正确。查看时间序列属性需要能访问每一个支撑 sync，而每个 sync 都带着其输入的 marking。加入供应商 sync，悄悄抬高了整个属性的访问门槛。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Sever the inherited markings on vendor_telemetry_sync in the Capabilities tab so everyone sees the chart",
+            "zh": "在 Capabilities 标签页中切断 vendor_telemetry_sync 继承的 marking，让所有人都能看到图表"
+          },
+          "ok": false,
+          "rule": "ts-permissions",
+          "why": {
+            "en": "Severing markings is an advanced change that leaves object permissions as the only gate on vendor-confidential data. It is a governance decision for the data owner, not an on-call fix.",
+            "zh": "切断 marking 是一项高级变更，之后供应商机密数据只剩对象权限这一道关卡。这是数据负责人的治理决策，不是值班时的修复手段。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Grant the affected engineers the Editor role on the Pump project",
+            "zh": "给受影响的工程师授予 Pump 项目的 Editor 角色"
+          },
+          "ok": false,
+          "rule": "markings-mandatory",
+          "why": {
+            "en": "Their roles already match their colleagues'. No role compensates for a missing marking.",
+            "zh": "他们的角色已经和同事一样了。任何角色都无法弥补缺失的 marking。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Rebuild both syncs and reindex the Pump object type",
+            "zh": "重建两个 sync 并重新索引 Pump 对象类型"
+          },
+          "ok": false,
+          "rule": "ts-permissions",
+          "why": {
+            "en": "Both syncs are built and the series IDs resolve. The difference between users is access, not data.",
+            "zh": "两个 sync 都已构建，序列 ID 也能解析。用户之间的差异在于访问权限，而不是数据。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Adding a sync to a time series property adds its markings to everyone's path; check who can still see the property before you add one.",
+        "zh": "给时间序列属性添加 sync，就把它的 marking 加到了每个人的访问路径上；添加之前先确认谁还能看到这个属性。"
+      },
+      "apps": [
+        "time-series-catalog",
+        "quiver",
+        "markings"
+      ]
+    },
+    {
+      "id": "a5-retrieval-property",
+      "act": "a5",
+      "title": {
+        "en": "Chatbot cites a superseded torque value",
+        "zh": "聊天助手引用了已作废的扭矩值"
+      },
+      "page": {
+        "en": "SAFETY TICKET. The Maintenance Assistant chatbot told a technician that the seal torque for pump P-220 is 45 Nm, citing the P-220 part object. The current manual says 65 Nm; the technician noticed before tightening. Two other wrong specifications were reported this week. The chatbot's model was switched last Friday.",
+        "zh": "安全工单。Maintenance Assistant 聊天助手告诉一名技术员，P-220 水泵的密封扭矩是 45 Nm，并引用了 P-220 零件对象。现行手册写的是 65 Nm，技术员在拧紧之前发现了问题。本周还报告了另外两个错误规格。上周五刚给这个聊天助手换过模型。"
+      },
+      "budget": 26,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Retrieval context configuration",
+            "zh": "检索上下文配置"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Ontology context, semantic search for the top 5 Part objects. Properties passed: name, description, legacy_torque_nm. torque_spec_nm is not selected.",
+            "zh": "Ontology 上下文，语义搜索前 5 个 Part 对象。传入的属性：name、description、legacy_torque_nm。torque_spec_nm 没有被选中。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Part P-220 object",
+            "zh": "P-220 零件对象"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "legacy_torque_nm = 45 (superseded in 2025). torque_spec_nm = 65, a property added on 2 November.",
+            "zh": "legacy_torque_nm = 45（2025 年已作废）。torque_spec_nm = 65，这个属性是 11 月 2 日新增的。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Last Friday's model change",
+            "zh": "上周五的模型更换"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Switched between two Stable models. The thumbs-down rate had already been rising since 3 November.",
+            "zh": "在两个 Stable 模型之间切换。点踩率其实从 11 月 3 日起就在上升。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Chatbot instructions",
+            "zh": "聊天助手的指令"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "\"Always answer from the retrieved parts and cite them.\"",
+            "zh": "“始终根据检索到的零件作答，并注明引用。”"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Feedback in the usage panel",
+            "zh": "使用情况面板中的反馈"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "All three bad answers involve torque values.",
+            "zh": "三个错误回答都涉及扭矩值。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Embedding property on Part",
+            "zh": "Part 上的向量嵌入属性"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Present and recomputed nightly.",
+            "zh": "存在，且每晚重新计算。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Switch back to last month's model",
+            "zh": "换回上个月的模型"
+          },
+          "ok": false,
+          "rule": "retrieval-properties",
+          "why": {
+            "en": "The errors began when the new property was added, before the model switch. Any model answers from the properties it is given, and it was only given the legacy value.",
+            "zh": "错误在新增属性时就开始了，早于模型更换。任何模型都只能基于传给它的属性作答，而它只拿到了旧值。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Add \"double-check every numeric value\" to the instructions",
+            "zh": "在指令中加入“仔细核对每一个数值”"
+          },
+          "ok": false,
+          "rule": "retrieval-properties",
+          "why": {
+            "en": "The model cannot check a value it never receives. Instructions do not change what retrieval passes in.",
+            "zh": "模型无法核对它从未收到的值。指令改变不了检索传入的内容。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Select torque_spec_nm and drop legacy_torque_nm in the retrieval properties, then add the three cases to the chatbot's evaluation suite",
+            "zh": "在检索属性中选中 torque_spec_nm、去掉 legacy_torque_nm，然后把这三个案例加入聊天助手的评估套件"
+          },
+          "ok": true,
+          "rule": "retrieval-properties",
+          "why": {
+            "en": "Correct. Retrieval passes only the selected properties to the LLM. The model faithfully cited the superseded value because that was the only torque it saw.",
+            "zh": "正确。检索只把选中的属性传给 LLM。模型忠实地引用了作废的值，因为那是它唯一能看到的扭矩数据。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Increase retrieval from the top 5 to the top 20 objects",
+            "zh": "把检索数量从前 5 个对象增加到前 20 个"
+          },
+          "ok": false,
+          "rule": "retrieval-properties",
+          "why": {
+            "en": "The right part is already retrieved. More objects bring more legacy values, not the missing property.",
+            "zh": "正确的零件已经被检索到了。多取一些对象只会带来更多旧值，而不是缺失的那个属性。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "When a grounded chatbot is confidently wrong, check which properties retrieval actually passes before blaming the model.",
+        "zh": "有依据的聊天助手却自信地答错时，先检查检索实际传了哪些属性，再去怪模型。"
+      },
+      "apps": [
+        "agent-studio",
+        "aip-evals",
+        "ontology-manager"
+      ]
+    },
+    {
+      "id": "a5-eval-regression",
+      "act": "a5",
+      "title": {
+        "en": "Eval pass rate fell after a prompt edit",
+        "zh": "改了提示词之后评估通过率下降"
+      },
+      "page": {
+        "en": "RELEASE BLOCK. The evaluation suite for the \"Classify Claim\" AIP Logic function dropped from 94% to 71% after this morning's prompt rewrite. The author says the new prompt is clearly better, that the drop is LLM noise, and asks to release before the claims backlog grows. The function's output feeds an automation that routes claims.",
+        "zh": "发布阻断。今天上午重写提示词后，“Classify Claim” 这个 AIP Logic 函数的评估套件通过率从 94% 降到了 71%。作者说新提示词明显更好，下降只是 LLM 的随机波动，要求在理赔积压增加之前发布。这个函数的输出会进入一个负责分派理赔的自动化。"
+      },
+      "budget": 25,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Run configuration of both runs",
+            "zh": "两次运行的配置"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Accepted run: 3 iterations per case. New run: 1 iteration.",
+            "zh": "已接受的运行：每个用例 3 次迭代。新运行：1 次迭代。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Compare runs with the diff view",
+            "zh": "用 diff 视图对比两次运行"
+          },
+          "cost": 7,
+          "reveal": {
+            "en": "23 of 27 new failures are escalation cases: the output is \"Needs escalation\" instead of the expected label \"ESCALATE\".",
+            "zh": "27 个新增失败中有 23 个是升级类用例：输出是 “Needs escalation”，而不是预期的标签 “ESCALATE”。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Downstream automation condition",
+            "zh": "下游自动化的条件"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Routes a claim to investigators when the output equals \"ESCALATE\".",
+            "zh": "当输出等于 “ESCALATE” 时，把理赔分派给调查员。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Model used",
+            "zh": "使用的模型"
+          },
+          "cost": 3,
+          "reveal": {
+            "en": "Unchanged between the runs.",
+            "zh": "两次运行之间没有变化。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Run security of the new run",
+            "zh": "新运行的执行安全设置"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "User-scoped; results are visible only to the author.",
+            "zh": "用户范围执行；结果只有作者本人可见。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Evaluator",
+            "zh": "评估器"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Exact match on the label column.",
+            "zh": "对标签列做精确匹配。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Switch the evaluator to a fuzzy match so \"Needs escalation\" passes",
+            "zh": "把评估器改成模糊匹配，让 “Needs escalation” 也能通过"
+          },
+          "ok": false,
+          "rule": "evals-iterations",
+          "why": {
+            "en": "The automation needs exactly \"ESCALATE\". Loosening the test would hide a real break: escalated claims would stop reaching investigators.",
+            "zh": "自动化需要的恰恰是 “ESCALATE”。放宽测试会掩盖一个真实的故障：需要升级的理赔将不再送到调查员手中。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Keep the accepted prompt live, fix the new prompt to return the exact labels, and rerun with at least three iterations against the accepted run",
+            "zh": "保持已接受的提示词在线，修正新提示词使其返回准确的标签，并以至少三次迭代重跑、与已接受的运行对比"
+          },
+          "ok": true,
+          "rule": "evals-iterations",
+          "why": {
+            "en": "Correct. The diff shows a consistent format change, not noise. Rerunning with three or more iterations and comparing to the accepted run is how you prove the fix.",
+            "zh": "正确。diff 显示的是一致的格式变化，不是随机波动。用三次以上迭代重跑并与已接受的运行对比，才能证明修复有效。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Lower the pass threshold to 70% for this release",
+            "zh": "这次发布把通过阈值降到 70%"
+          },
+          "ok": false,
+          "rule": "evals-iterations",
+          "why": {
+            "en": "The failures are systematic, not random, and they break a downstream route. Moving the threshold changes the verdict, not the behaviour.",
+            "zh": "这些失败是系统性的而不是随机的，而且会破坏下游分派。调低阈值改变的是结论，不是行为。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Release now: a single run is noise, so the 71% is not meaningful",
+            "zh": "现在就发布：单次运行只是噪声，71% 没有意义"
+          },
+          "ok": false,
+          "rule": "evals-iterations",
+          "why": {
+            "en": "One iteration is too few to judge variance, but the diff shows the same cases failing the same way. Release decisions need repeated runs compared with the accepted one.",
+            "zh": "只跑一次确实不足以判断波动，但 diff 显示同一批用例以同样方式失败。发布决定需要多次运行，并与已接受的运行对比。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "A drop after a prompt change is evidence until repeated runs and a diff against the accepted run say otherwise.",
+        "zh": "修改提示词后出现下降就是证据，除非多次运行并与已接受的运行做 diff 后证明并非如此。"
+      },
+      "apps": [
+        "aip-evals",
+        "aip-logic",
+        "automate"
+      ]
+    },
+    {
+      "id": "a5-marking-allowlist",
+      "act": "a5",
+      "title": {
+        "en": "LLM requests rejected for claims analysts",
+        "zh": "理赔分析师的 LLM 请求被拒绝"
+      },
+      "page": {
+        "en": "TICKET. Since 08:00 some claims analysts get a data access error when running the \"Summarise Claim\" AIP Logic function; it worked for all of them yesterday. The claims data carries only the Claims-Internal marking. Overnight an enrollment administrator changed AIP settings \"to keep HR data away from models\".",
+        "zh": "工单。从 08:00 起，部分理赔分析师在运行 “Summarise Claim” 这个 AIP Logic 函数时收到数据访问错误；昨天所有人都还能正常使用。理赔数据只带有 Claims-Internal 这个 marking。昨晚一位 enrollment 管理员修改了 AIP 设置，“为了让 HR 数据远离模型”。"
+      },
+      "budget": 25,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Run history error",
+            "zh": "运行历史中的错误"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Request rejected by the model's data access policy; no LLM call was made.",
+            "zh": "请求被模型的数据访问策略拒绝；没有发生任何 LLM 调用。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Enrollment AIP data access policy",
+            "zh": "Enrollment 的 AIP 数据访问策略"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Allow only the following markings: Claims-Internal, Public-Internal.",
+            "zh": "仅允许以下 marking：Claims-Internal、Public-Internal。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Markings of an affected analyst",
+            "zh": "一名受影响分析师的 marking"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Also a member of HR-PII for a separate HR project. Unaffected analysts are not.",
+            "zh": "因为另一个 HR 项目，同时也是 HR-PII 的成员。未受影响的分析师则不是。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Markings on Claim objects and their inputs",
+            "zh": "Claim 对象及其输入上的 marking"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Only Claims-Internal.",
+            "zh": "只有 Claims-Internal。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Model Catalog status",
+            "zh": "Model Catalog 中的状态"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Stable; no deprecation notice.",
+            "zh": "Stable；没有弃用通知。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Function version",
+            "zh": "函数版本"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Unchanged since last week.",
+            "zh": "自上周以来没有变化。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Remove the HR-PII marking from the claims datasets",
+            "zh": "把 HR-PII marking 从理赔数据集中去掉"
+          },
+          "ok": false,
+          "rule": "llm-marking-allowlist",
+          "why": {
+            "en": "The claims data never had HR-PII. The policy checks every mandatory marking available to the session token, not the markings on the data sent.",
+            "zh": "理赔数据从来就没有 HR-PII。策略检查的是会话 token 可用的所有强制 marking，而不是所发送数据上的 marking。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Point the function at a different Palantir-provided model",
+            "zh": "把函数改为使用另一个 Palantir 提供的模型"
+          },
+          "ok": false,
+          "rule": "llm-marking-allowlist",
+          "why": {
+            "en": "The enrollment policy applies to every Palantir-provided model family, so the same token would be rejected again.",
+            "zh": "enrollment 策略适用于所有 Palantir 提供的模型系列，同样的 token 换个模型仍会被拒绝。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Ask the administrator to switch the policy back to \"Allow any data\"",
+            "zh": "请管理员把策略改回 “Allow any data”"
+          },
+          "ok": false,
+          "rule": "llm-marking-allowlist",
+          "why": {
+            "en": "That removes the control the administrator just introduced for HR data. The analysts can pass it without weakening it.",
+            "zh": "这会撤掉管理员刚为 HR 数据设下的控制。分析师完全可以在不削弱它的前提下通过检查。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Have the affected analysts work in a scoped session limited to the claims markings",
+            "zh": "让受影响的分析师使用仅包含理赔相关 marking 的 scoped session"
+          },
+          "ok": true,
+          "rule": "llm-marking-allowlist",
+          "why": {
+            "en": "Correct. The allowlist rejects any token carrying a mandatory marking outside it, even if the data does not have that marking. A scoped session drops HR-PII from the token, so the request passes.",
+            "zh": "正确。只要 token 携带允许清单之外的强制 marking，请求就会被拒，哪怕数据本身没有这个 marking。scoped session 会把 HR-PII 从 token 中去掉，请求因此可以通过。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Allowed-marking policies judge the session token, not the payload; when only some users fail, compare their markings and use a scoped session.",
+        "zh": "允许 marking 的策略判断的是会话 token，而不是请求内容；只有部分用户失败时，比较他们的 marking，并使用 scoped session。"
+      },
+      "apps": [
+        "aip-logic",
+        "llm-models",
+        "markings"
+      ]
+    },
+    {
+      "id": "a5-ai-fde-permissions",
+      "act": "a5",
+      "title": {
+        "en": "AI FDE blocked by permissions",
+        "zh": "AI FDE 被权限拦住了"
+      },
+      "page": {
+        "en": "TICKET. A developer's AI FDE session failed while building fleet_metrics on master with a permission error. He asks the platform team to \"give AI FDE's service account Editor on the Fleet [Transform] project\" so the agent can finish today's refactor. The project's owners have not seen the change yet.",
+        "zh": "工单。一位开发者的 AI FDE 会话在 master 上构建 fleet_metrics 时因权限错误失败。他请平台团队“给 AI FDE 的服务账号授予 Fleet [Transform] 项目的 Editor 角色”，好让智能体今天完成重构。项目负责人还没看过这次改动。"
+      },
+      "budget": 22,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Error text in the session",
+            "zh": "会话中的错误信息"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Identical to the error the developer gets when he builds fleet_metrics himself.",
+            "zh": "与开发者自己构建 fleet_metrics 时收到的错误完全相同。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Developer's role on Fleet [Transform]",
+            "zh": "开发者在 Fleet [Transform] 上的角色"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Viewer.",
+            "zh": "Viewer。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Platform service accounts",
+            "zh": "平台服务账号"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "There is no AI FDE service account; sessions use the user's own Foundry session.",
+            "zh": "不存在 AI FDE 服务账号；会话使用的是用户自己的 Foundry 会话。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Tool approvals in the session",
+            "zh": "会话中的工具批准情况"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "The developer approved every tool for the session, including builds on master.",
+            "zh": "开发者在本次会话中批准了所有工具，包括在 master 上构建。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Model selected for the session",
+            "zh": "会话所选的模型"
+          },
+          "cost": 3,
+          "reveal": {
+            "en": "A Stable model.",
+            "zh": "一个 Stable 模型。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Repository branch protection",
+            "zh": "仓库的分支保护"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "master is protected; changes need a reviewed pull request.",
+            "zh": "master 是受保护分支；改动需要经过审查的 pull request。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Create a dedicated service user with Editor for AI FDE sessions",
+            "zh": "为 AI FDE 会话创建一个带 Editor 角色的专用服务用户"
+          },
+          "ok": false,
+          "rule": "ai-fde-identity",
+          "why": {
+            "en": "AI FDE has no separate identity; it always acts as the signed-in user. A privileged side account would also bypass the project's review.",
+            "zh": "AI FDE 没有独立身份，它始终以登录用户的身份行事。额外开一个高权限账号还会绕开项目的审查。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Request Editor for the developer through the project's access process; once granted, run the session on a feature branch and open a pull request for the owners",
+            "zh": "通过项目的访问流程为开发者本人申请 Editor；获批后在功能分支上运行会话，并为负责人发起 pull request"
+          },
+          "ok": true,
+          "rule": "ai-fde-identity",
+          "why": {
+            "en": "Correct. AI FDE can never exceed the user's permissions, so access belongs to the person. The branch and pull request keep the owners' review on a protected master.",
+            "zh": "正确。AI FDE 永远不会超出用户的权限，所以权限应授予人本身。分支加 pull request 让负责人对受保护的 master 保留审查。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Turn on auto-approval for all tools so the agent stops asking",
+            "zh": "为所有工具开启自动批准，让智能体不再询问"
+          },
+          "ok": false,
+          "rule": "ai-fde-identity",
+          "why": {
+            "en": "Approvals were already given; the failure is a server-side permission check. Auto-approval never raises permissions.",
+            "zh": "批准早就给过了；失败来自服务端的权限检查。自动批准永远不会提升权限。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Grant the developer Owner on the project so the session can push straight to master",
+            "zh": "给开发者授予项目的 Owner 角色，让会话可以直接推送到 master"
+          },
+          "ok": false,
+          "rule": "ai-fde-identity",
+          "why": {
+            "en": "More access than the task needs, and pushing straight to a protected branch skips the reviewed pull request the project requires.",
+            "zh": "权限超出了任务所需，而且直接推送到受保护分支会跳过项目要求的审查流程。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "AI FDE is you, not a robot account: fix access for the person, keep changes on a branch, and let owners review.",
+        "zh": "AI FDE 就是你本人，而不是机器人账号：为人解决权限，把改动放在分支上，并让负责人审查。"
+      },
+      "apps": [
+        "ai-fde",
+        "approvals",
+        "code-repositories"
+      ]
+    },
+    {
+      "id": "a6-model-brownout",
+      "act": "a6",
+      "title": {
+        "en": "Nightly extraction fails at random",
+        "zh": "夜间抽取任务随机失败"
+      },
+      "page": {
+        "en": "PAGE 01:30. The nightly \"Extract invoice fields\" pipeline, which calls an LLM from a Use LLM board, failed on three of the last four nights with model unavailable errors. On two nights it passed after retries. Nothing in the pipeline changed. Accounts payable needs the extracted fields before the 09:00 payment run.",
+        "zh": "告警 01:30。夜间的 “Extract invoice fields” 管道通过 Use LLM 节点调用大模型，最近四晚有三晚因“模型不可用”错误失败，其中两晚重试后通过。管道本身没有任何改动。应付账款团队需要在 09:00 付款批次前拿到抽取出的字段。"
+      },
+      "budget": 22,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Upgrade Assistant",
+            "zh": "Upgrade Assistant"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "The model in use is deprecated; its migration due date passed last week. Brownout stage 2 is active, with scheduled outage windows.",
+            "zh": "正在使用的模型已被弃用，迁移截止日期是上周。brownout 第二阶段正在进行，有计划内的中断窗口。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Error times against the brownout windows",
+            "zh": "错误时间与 brownout 窗口对照"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Every failure falls inside a published brownout window.",
+            "zh": "每次失败都落在已公布的 brownout 窗口内。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Rate limit and usage dashboard",
+            "zh": "限流与用量面板"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Usage well below limits; no throttling.",
+            "zh": "用量远低于上限；没有被限流。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Pipeline change history",
+            "zh": "管道变更历史"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "No changes in six weeks.",
+            "zh": "六周内没有变更。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Existing evaluation material",
+            "zh": "现有的评估材料"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "A set of 120 labelled invoices exists for the extraction prompt.",
+            "zh": "已有一组 120 张带标注的发票，用于评估这个抽取提示词。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Migrate to the recommended Stable replacement, run the 120 labelled invoices against it, then deploy",
+            "zh": "迁移到推荐的 Stable 替代模型，用那 120 张带标注发票做评估，然后部署"
+          },
+          "ok": true,
+          "rule": "model-brownout",
+          "why": {
+            "en": "Correct. Brownouts are deliberate and escalate until the deprecated model stops serving. Migrating with an evaluation protects both uptime and extraction quality.",
+            "zh": "正确。brownout 是有意为之，并会逐步升级，直到弃用模型停止服务。借助评估完成迁移，可以同时保住可用性和抽取质量。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Lower the pipeline's parallelism to avoid throttling",
+            "zh": "降低管道并行度以避免限流"
+          },
+          "ok": false,
+          "rule": "model-brownout",
+          "why": {
+            "en": "Usage is far below limits. The failures line up with brownout windows, which no request pattern avoids.",
+            "zh": "用量远低于上限。失败与 brownout 窗口一一对应，任何请求方式都躲不开。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Increase retries and move the run outside tonight's brownout window",
+            "zh": "增加重试次数，并把运行时间挪到今晚的 brownout 窗口之外"
+          },
+          "ok": false,
+          "rule": "model-brownout",
+          "why": {
+            "en": "That might get one more night through, but brownouts grow until the model stops serving existing workflows. It postpones an unavoidable migration.",
+            "zh": "这也许能多撑一晚，但 brownout 会不断加重，直到模型不再为现有工作流提供服务。这只是推迟一次无法回避的迁移。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Wait: brownouts are temporary and normal service will return",
+            "zh": "等着：brownout 是临时的，服务会恢复正常"
+          },
+          "ok": false,
+          "rule": "model-brownout",
+          "why": {
+            "en": "Each brownout window is temporary, but the deprecation is not. After the schedule ends, the model is gone.",
+            "zh": "每个 brownout 窗口是临时的，但弃用不是。计划走完之后，这个模型就没有了。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Intermittent model errors that match published windows are a deprecation signal; check Upgrade Assistant and migrate with an evaluation.",
+        "zh": "与公布窗口吻合的间歇性模型错误是弃用信号；去查 Upgrade Assistant，并借助评估完成迁移。"
+      },
+      "apps": [
+        "model-catalog",
+        "upgrade-assistant",
+        "pipeline-builder"
+      ]
+    },
+    {
+      "id": "a6-experimental-model",
+      "act": "a6",
+      "title": {
+        "en": "Triage output changed overnight",
+        "zh": "分诊输出一夜之间变了"
+      },
+      "page": {
+        "en": "TICKET. On Tuesday the \"Triage Ticket\" function started returning JSON with renamed fields, severity_level instead of severity, breaking the parser that feeds the support queue. Nobody has published a new version since August. The team lead suspects a hidden deployment and wants the function rolled back to its previous version.",
+        "zh": "工单。周二起，“Triage Ticket” 函数返回的 JSON 字段被改了名，severity 变成了 severity_level，导致给支持队列供数的解析器出错。自 8 月以来没人发布过新版本。团队负责人怀疑有人偷偷部署，想把函数回滚到上一个版本。"
+      },
+      "budget": 24,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Function version history",
+            "zh": "函数版本历史"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "The same published version since August.",
+            "zh": "自 8 月以来一直是同一个已发布版本。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Model used by the function",
+            "zh": "函数使用的模型"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "A model in the Experimental lifecycle stage.",
+            "zh": "一个处于 Experimental 生命周期阶段的模型。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Model Catalog notes",
+            "zh": "Model Catalog 说明"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "The provider updated this experimental model on Monday.",
+            "zh": "模型提供方周一更新了这个实验性模型。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Function output type",
+            "zh": "函数的输出类型"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Free text that the downstream parser reads as JSON.",
+            "zh": "自由文本，由下游解析器按 JSON 读取。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Function logs",
+            "zh": "函数日志"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "No errors; responses arrive in normal time.",
+            "zh": "没有错误；响应时间正常。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Ticket volume",
+            "zh": "工单量"
+          },
+          "cost": 3,
+          "reveal": {
+            "en": "Normal for a Tuesday.",
+            "zh": "和平常的周二一样。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Roll the function back to its previous published version",
+            "zh": "把函数回滚到上一个已发布版本"
+          },
+          "ok": false,
+          "rule": "model-experimental",
+          "why": {
+            "en": "The function has not changed since August. The model behind it changed, and an older function version would call the same model.",
+            "zh": "函数自 8 月以来就没变过。变的是它背后的模型，旧版本的函数调用的也是同一个模型。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Patch the parser to accept both field names",
+            "zh": "修补解析器，让它同时接受两个字段名"
+          },
+          "ok": false,
+          "rule": "model-experimental",
+          "why": {
+            "en": "It fixes this week. Experimental models may change again, and free-text JSON will keep breaking parsers.",
+            "zh": "能解决这一周的问题。但实验性模型还可能再变，自由文本形式的 JSON 会继续弄坏解析器。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Ask the platform team to block provider updates for this model",
+            "zh": "请平台团队阻止模型提供方对这个模型的更新"
+          },
+          "ok": false,
+          "rule": "model-experimental",
+          "why": {
+            "en": "Experimental status means exactly that changes may happen; production should not depend on stopping them.",
+            "zh": "Experimental 状态的含义正是“可能会变”；生产环境不应依赖于阻止这种变化。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Move the function to a Stable model chosen with an evaluation suite, and make its output a typed struct",
+            "zh": "把函数迁到用评估套件选定的 Stable 模型上，并把输出改为带类型的结构体"
+          },
+          "ok": true,
+          "rule": "model-experimental",
+          "why": {
+            "en": "Correct. Experimental models may change behaviour and are meant for exploration. A Stable model plus a typed output removes both causes of the break.",
+            "zh": "正确。实验性模型的行为可能变化，只适合探索。换成 Stable 模型并使用带类型的输出，同时消除了这次故障的两个原因。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "If outputs change while the function does not, look at the model's lifecycle stage: production belongs on Stable models with typed outputs.",
+        "zh": "函数没变而输出变了，就看看模型的生命周期阶段：生产环境应使用 Stable 模型和带类型的输出。"
+      },
+      "apps": [
+        "model-catalog",
+        "aip-logic",
+        "aip-evals"
+      ]
+    },
+    {
+      "id": "a6-training-marking",
+      "act": "a6",
+      "title": {
+        "en": "Planners lose access to the new forecast",
+        "zh": "计划员无法访问新的预测模型"
+      },
+      "page": {
+        "en": "TICKET. The demand team retrained their Model Studio forecast with new features and promoted it on Monday. Since then planners see an access error where the forecast should appear in the Supply Planning app, while the demand team sees it fine. Planners could see the previous model's predictions. Accuracy improved, so the team refuses to roll back.",
+        "zh": "工单。需求团队用新特征重新训练了 Model Studio 中的预测模型，并在周一上线。从那以后，计划员在 Supply Planning 应用里本该显示预测的位置看到访问错误，而需求团队自己能正常看到。计划员之前能看到旧模型的预测。由于准确率提升了，团队拒绝回滚。"
+      },
+      "budget": 25,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Training inputs, old versus new",
+            "zh": "新旧版本的训练输入"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "The new version adds supplier_costs as a feature input.",
+            "zh": "新版本新增了 supplier_costs 作为特征输入。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Markings on supplier_costs",
+            "zh": "supplier_costs 上的 marking"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Commercial Sensitive.",
+            "zh": "Commercial Sensitive。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Markings on the new model and its prediction output",
+            "zh": "新模型及其预测输出上的 marking"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Commercial Sensitive, inherited from the training inputs.",
+            "zh": "Commercial Sensitive，继承自训练输入。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Check access for a planner",
+            "zh": "对一名计划员运行 Check access"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Roles satisfied; the Commercial Sensitive marking is not.",
+            "zh": "角色满足；Commercial Sensitive marking 不满足。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Experiment metrics",
+            "zh": "实验指标"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "MAPE improved from 14.1% to 12.8%.",
+            "zh": "MAPE 从 14.1% 降到 12.8%。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Training configuration branch",
+            "zh": "训练配置所在分支"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Trained on main.",
+            "zh": "在 main 上训练。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Grant planners the Viewer role on the demand team's model project",
+            "zh": "给计划员授予需求团队模型项目的 Viewer 角色"
+          },
+          "ok": false,
+          "rule": "markings-mandatory",
+          "why": {
+            "en": "Their roles are already satisfied. A marking is all-or-nothing and no role compensates for it.",
+            "zh": "他们的角色要求已经满足了。marking 是全有或全无的，任何角色都替代不了。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Copy the predictions into a planning project the planners can open",
+            "zh": "把预测结果复制到计划员能打开的规划项目中"
+          },
+          "ok": false,
+          "rule": "markings-mandatory",
+          "why": {
+            "en": "Markings travel with derived data, so the copy carries Commercial Sensitive too.",
+            "zh": "marking 会随派生数据一起传播，复制出来的数据同样带着 Commercial Sensitive。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Agree with the data owner either to make planners eligible for the marking or to retrain on an approved non-sensitive derivative of supplier costs",
+            "zh": "与数据负责人商定：要么让计划员获得该 marking 的资格，要么改用经批准的、不敏感的供应商成本衍生特征重新训练"
+          },
+          "ok": true,
+          "rule": "training-markings",
+          "why": {
+            "en": "Correct. Training jobs are transforms, so input markings flow to the model and its predictions. The choice of features is now an access decision the data owner must make.",
+            "zh": "正确。训练作业就是 transform，输入的 marking 会流向模型及其预测。选择哪些特征，如今成了一个需要数据负责人做出的访问决策。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Remove the Commercial Sensitive marking from the model resource",
+            "zh": "从模型资源上移除 Commercial Sensitive marking"
+          },
+          "ok": false,
+          "rule": "markings-mandatory",
+          "why": {
+            "en": "Removing a marking needs Expand Access and is a sensitive action; doing it here would expose supplier cost information through predictions.",
+            "zh": "移除 marking 需要 Expand Access 权限，属于敏感操作；在这里移除，会让供应商成本信息通过预测结果泄露出去。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "A new feature is also a new access requirement: markings on training inputs follow the model and its predictions.",
+        "zh": "新增一个特征也就新增了一项访问要求：训练输入上的 marking 会跟随模型及其预测结果。"
+      },
+      "apps": [
+        "model-studio",
+        "markings",
+        "approvals"
+      ]
+    },
+    {
+      "id": "a7-property-policy",
+      "act": "a7",
+      "title": {
+        "en": "A new HR analyst sees empty salary fields",
+        "zh": "新来的 HR 分析师看到薪资字段为空"
+      },
+      "page": {
+        "en": "TICKET. A new HR analyst can open Employee objects, but salary and bonus are blank in both Workshop and Object Explorer. Her colleagues see values. Her manager already made her Editor on the HR [Ontology] project \"and it still doesn't work\", and now asks you to make her Owner before Friday's pay review.",
+        "zh": "工单。一位新来的 HR 分析师能打开 Employee 对象，但在 Workshop 和 Object Explorer 中薪资和奖金都是空的，她的同事却能看到值。她的经理已经把她设为 HR [Ontology] 项目的 Editor，“还是不行”，现在请你在周五薪酬评审前把她升为 Owner。"
+      },
+      "budget": 24,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Employee security tab",
+            "zh": "Employee 的安全标签页"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Object security policy for all HR staff. Property security policy \"Compensation\" on salary and bonus requires the PII marking.",
+            "zh": "对象安全策略面向全体 HR 员工。属性安全策略 “Compensation” 覆盖 salary 和 bonus，要求 PII marking。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Check access for the analyst",
+            "zh": "对这位分析师运行 Check access"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Organization satisfied; role Editor; PII marking not satisfied.",
+            "zh": "organization 满足；角色为 Editor；PII marking 不满足。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Training records",
+            "zh": "培训记录"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "She completed the PII course on Monday, so she is eligible.",
+            "zh": "她周一完成了 PII 课程，因此具备资格。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Backing dataset",
+            "zh": "支撑 dataset"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Salary values are present for all rows.",
+            "zh": "所有行都有薪资值。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Workshop module version",
+            "zh": "Workshop 模块版本"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Unchanged for a month.",
+            "zh": "一个月没有变化。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "PII marking managers",
+            "zh": "PII marking 的管理者"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Two named managers in the Privacy team review requests through Approvals.",
+            "zh": "隐私团队有两位指定的管理者，通过 Approvals 审批申请。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Make her Owner on the HR [Ontology] project",
+            "zh": "把她升为 HR [Ontology] 项目的 Owner"
+          },
+          "ok": false,
+          "rule": "property-policy-null",
+          "why": {
+            "en": "She already passes the role requirement. The property policy needs the PII marking, and no role substitutes for it.",
+            "zh": "她已经满足角色要求了。属性策略要求的是 PII marking，任何角色都替代不了。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Remove salary and bonus from the Compensation policy",
+            "zh": "把 salary 和 bonus 从 Compensation 策略中移除"
+          },
+          "ok": false,
+          "rule": "property-policy-null",
+          "why": {
+            "en": "That would expose compensation to every HR user who passes the object policy, to fix one person's access.",
+            "zh": "为了解决一个人的访问问题，这会把薪酬数据暴露给所有通过对象策略的 HR 用户。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Submit a request for PII marking membership through Approvals to the marking managers",
+            "zh": "通过 Approvals 向 marking 管理者提交 PII marking 成员身份申请"
+          },
+          "ok": true,
+          "rule": "property-policy-null",
+          "why": {
+            "en": "Correct. She passes the object policy but fails the property policy, so the covered properties show null. She is eligible, and marking access is granted by its managers.",
+            "zh": "正确。她通过了对象策略，但没有通过属性策略，所以被覆盖的属性显示为 null。她具备资格，而 marking 的访问由其管理者授予。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Export a copy of the Employee data without the marking into a folder she can open",
+            "zh": "把不带 marking 的 Employee 数据副本导出到她能打开的文件夹"
+          },
+          "ok": false,
+          "rule": "markings-mandatory",
+          "why": {
+            "en": "Markings propagate to derived data, and stripping them to share a copy defeats the control the Privacy team manages.",
+            "zh": "marking 会传播到派生数据上，为了共享副本而去掉 marking，等于架空了隐私团队管理的这道控制。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Null in a protected property usually means a failed property policy; Check access names the missing marking, and Approvals is how eligible users get it.",
+        "zh": "受保护属性显示为 null，通常意味着没通过属性策略；Check access 会指出缺少的 marking，符合条件的用户通过 Approvals 获得它。"
+      },
+      "apps": [
+        "object-permissioning",
+        "markings",
+        "approvals"
+      ]
+    },
+    {
+      "id": "a7-inactive-branch",
+      "act": "a7",
+      "title": {
+        "en": "Branch builds fail instantly after leave",
+        "zh": "休假回来后分支构建立刻失败"
+      },
+      "page": {
+        "en": "TICKET. A developer back from six weeks' leave reports that every build on global branch risk-model-v2 fails within seconds, the branch preview of her Workshop module shows no Risk objects, and the branch schedule is paused. Main is healthy. Her proposal was due for review this week.",
+        "zh": "工单。一位休假六周回来的开发者反映：全局分支 risk-model-v2 上的每次构建都在几秒内失败，她的 Workshop 模块在分支预览中看不到任何 Risk 对象，分支上的调度也处于暂停状态。main 一切正常。她的提案本该在这周评审。"
+      },
+      "budget": 25,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Branch status in Global Branching",
+            "zh": "Global Branching 中的分支状态"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Inactive since 2 November after 35 days without activity.",
+            "zh": "35 天无活动，自 11 月 2 日起处于 Inactive 状态。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Branch schedule",
+            "zh": "分支上的调度"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Paused automatically after repeated build failures.",
+            "zh": "多次构建失败后被自动暂停。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Job specs on the branch",
+            "zh": "分支上的 job spec"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Job specs for the branch's transforms have been deleted.",
+            "zh": "分支上 transform 的 job spec 已被删除。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Ontology Manager on the branch",
+            "zh": "分支上的 Ontology Manager"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "A banner says the branch's Ontology entities are not indexed.",
+            "zh": "横幅提示该分支的 Ontology 实体未被索引。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Build error",
+            "zh": "构建错误"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Fails before any job starts.",
+            "zh": "在任何作业开始前就失败了。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Spark profile of the transforms",
+            "zh": "transform 的 Spark 配置"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Same as on main.",
+            "zh": "与 main 上相同。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Unpause the branch schedule and let it rebuild overnight",
+            "zh": "恢复分支上的调度，让它在夜里重建"
+          },
+          "ok": false,
+          "rule": "branch-lifecycle",
+          "why": {
+            "en": "On an inactive branch builds fail immediately, and the job specs are gone; the schedule would fail and pause again.",
+            "zh": "在 Inactive 分支上构建会立即失败，job spec 也没了；调度会再次失败并再次暂停。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Force build the branch datasets from Data Lineage",
+            "zh": "在 Data Lineage 中对分支上的 dataset 做强制构建"
+          },
+          "ok": false,
+          "rule": "branch-lifecycle",
+          "why": {
+            "en": "A first build started from other applications does not re-publish job specs, and the branch is still inactive.",
+            "zh": "从其他应用发起的首次构建不会重新发布 job spec，而且分支仍处于 Inactive 状态。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Abandon the branch and redo the work on a new one",
+            "zh": "放弃这个分支，在新分支上重做"
+          },
+          "ok": false,
+          "rule": "branch-lifecycle",
+          "why": {
+            "en": "Nothing is lost that cannot be restored: branch metadata and code remain, and the documented reactivation steps recover it in far less time.",
+            "zh": "没有丢失无法恢复的东西：分支元数据和代码都还在，按文档的重新激活步骤恢复要快得多。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Activate the branch, reindex its Ontology entities, commit a no-op change and build from the repository to restore job specs, then unpause the schedule",
+            "zh": "激活分支，重新索引其 Ontology 实体，提交一个空改动并从代码仓库构建以恢复 job spec，最后恢复调度"
+          },
+          "ok": true,
+          "rule": "branch-lifecycle",
+          "why": {
+            "en": "Correct. Inactivity de-indexed the Ontology, deleted job specs and paused the schedule. Each step reverses one of those effects, in the order that lets the next one work.",
+            "zh": "正确。Inactive 状态取消了 Ontology 索引、删除了 job spec、暂停了调度。每一步恰好逆转其中一个影响，而且顺序保证了下一步能成功。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "An inactive global branch is not broken, it is asleep: reactivate it, reindex, re-publish job specs from the repository, then unpause schedules.",
+        "zh": "Inactive 的全局分支不是坏了，而是睡着了：激活它、重新索引、从代码仓库重新发布 job spec，再恢复调度。"
+      },
+      "apps": [
+        "global-branching",
+        "code-repositories",
+        "ontology-manager"
+      ]
+    },
+    {
+      "id": "a7-branch-delete",
+      "act": "a7",
+      "title": {
+        "en": "A module vanished from main",
+        "zh": "main 上的模块不见了"
+      },
+      "page": {
+        "en": "PAGE 09:30. Dispatchers report that the Fleet Ops Workshop module returns \"resource not found\" on main. A developer was tidying up on global branch \"cleanup\" this morning and insists that \"nothing can reach main until my proposal is merged\". The proposal is still open and unapproved. Dispatch shifts change at 11:00.",
+        "zh": "告警 09:30。调度员反映 Fleet Ops 这个 Workshop 模块在 main 上提示“找不到资源”。一位开发者今天上午在全局分支 “cleanup” 上做清理，他坚称“我的提案合并之前，什么都碰不到 main”。该提案仍处于打开状态，尚未获批。调度班次 11:00 交接。"
+      },
+      "budget": 20,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Audit log",
+            "zh": "审计日志"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "09:12: the developer deleted Fleet Ops while working on branch \"cleanup\".",
+            "zh": "09:12：开发者在分支 “cleanup” 上工作时删除了 Fleet Ops。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Project Trash",
+            "zh": "项目回收站"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "The Fleet Ops module is in Trash.",
+            "zh": "Fleet Ops 模块在回收站里。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Proposal state",
+            "zh": "提案状态"
+          },
+          "cost": 3,
+          "reveal": {
+            "en": "Open, not merged; two resources awaiting approval.",
+            "zh": "打开状态，未合并；两个资源等待审批。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Ontology changes on the branch",
+            "zh": "分支上的 Ontology 改动"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Two object types deleted on the branch; main still has both.",
+            "zh": "分支上删除了两个对象类型；main 上两个都还在。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Module dependencies",
+            "zh": "模块的依赖"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "Uses object types and actions that are unchanged on main.",
+            "zh": "使用的对象类型和 Action 在 main 上都没有变化。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Restore Fleet Ops from Trash, and plan future removals as reviewed changes instead of deleting on a branch",
+            "zh": "从回收站恢复 Fleet Ops，今后把删除作为经审查的变更来规划，而不是在分支上直接删除"
+          },
+          "ok": true,
+          "rule": "branch-create-delete",
+          "why": {
+            "en": "Correct. Edits on a branch are isolated, but deleting a non-Ontology resource on a branch affects main. Only the Ontology deletions stayed on the branch.",
+            "zh": "正确。分支上的编辑是隔离的，但在分支上删除非 Ontology 资源会影响 main。只有 Ontology 的删除留在了分支上。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Close the proposal and delete the branch to undo its changes",
+            "zh": "关闭提案并删除分支，以撤销其改动"
+          },
+          "ok": false,
+          "rule": "branch-create-delete",
+          "why": {
+            "en": "The module deletion already reached main. Discarding the branch only drops the changes that were actually isolated, such as the Ontology deletions.",
+            "zh": "模块的删除已经作用到 main 上了。丢弃分支只会丢掉那些真正被隔离的改动，比如 Ontology 的删除。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Remove the module from the branch so it returns to main's version",
+            "zh": "把模块从分支中移除，让它回到 main 上的版本"
+          },
+          "ok": false,
+          "rule": "branch-create-delete",
+          "why": {
+            "en": "Removing a resource from a branch returns it to its state on main, and on main it is deleted.",
+            "zh": "把资源从分支中移除，会让它回到在 main 上的状态，而它在 main 上已经被删了。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Reject the proposal; nothing is merged, so main will recover on its own",
+            "zh": "驳回提案；反正什么都没合并，main 会自己恢复"
+          },
+          "ok": false,
+          "rule": "branch-create-delete",
+          "why": {
+            "en": "The deletion did not wait for a merge. Rejecting the proposal leaves the module in Trash.",
+            "zh": "删除并没有等合并才生效。驳回提案之后，模块仍躺在回收站里。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "Global branches isolate edits, not creation or deletion of non-Ontology resources; check Trash and the audit log before trusting \"it is only on my branch\".",
+        "zh": "全局分支隔离的是编辑，而不是非 Ontology 资源的创建或删除；在相信“这只在我的分支上”之前，先查回收站和审计日志。"
+      },
+      "apps": [
+        "global-branching",
+        "workshop",
+        "projects-resources"
+      ]
+    },
+    {
+      "id": "a7-project-constraint",
+      "act": "a7",
+      "title": {
+        "en": "Build blocked after a marking change",
+        "zh": "marking 变更后构建被阻止"
+      },
+      "page": {
+        "en": "PAGE 05:10. claims_joined in the Claims [Transform] project failed before any job started, and so did its retry. There are no code changes since Friday. Yesterday the privacy team ran a review of provider data. The regulator dashboard is due at noon, and the on-call channel suggests force-building or moving the output to another project.",
+        "zh": "告警 05:10。Claims [Transform] 项目中的 claims_joined 在任何作业开始之前就失败了，重试也一样。自周五以来没有代码改动。昨天隐私团队对供应商数据做了一次审查。监管仪表板中午到期，值班频道里有人建议强制构建，或者把输出挪到别的项目。"
+      },
+      "budget": 25,
+      "evidence": [
+        {
+          "id": "e1",
+          "label": {
+            "en": "Build report",
+            "zh": "构建报告"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "Fails during resolution; no job ran.",
+            "zh": "在解析阶段失败；没有任何作业运行。"
+          }
+        },
+        {
+          "id": "e2",
+          "label": {
+            "en": "Markings on provider_master, an input",
+            "zh": "输入 provider_master 上的 marking"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "A PHI marking was applied yesterday by the privacy team.",
+            "zh": "隐私团队昨天加上了 PHI marking。"
+          }
+        },
+        {
+          "id": "e3",
+          "label": {
+            "en": "Claims [Transform] project constraints",
+            "zh": "Claims [Transform] 的项目约束"
+          },
+          "cost": 5,
+          "reveal": {
+            "en": "PHI is a prohibited marking in this project.",
+            "zh": "PHI 是本项目禁止的 marking。"
+          }
+        },
+        {
+          "id": "e4",
+          "label": {
+            "en": "Job Comparison",
+            "zh": "Job Comparison"
+          },
+          "cost": 4,
+          "reveal": {
+            "en": "No code or input schema changes.",
+            "zh": "没有代码或输入 schema 的变化。"
+          }
+        },
+        {
+          "id": "e5",
+          "label": {
+            "en": "Columns that carry PHI",
+            "zh": "带有 PHI 的列"
+          },
+          "cost": 6,
+          "reveal": {
+            "en": "Only provider_ssn and provider_dob; claims_joined uses neither.",
+            "zh": "只有 provider_ssn 和 provider_dob；claims_joined 一个都没用到。"
+          }
+        },
+        {
+          "id": "e6",
+          "label": {
+            "en": "Cluster status",
+            "zh": "集群状态"
+          },
+          "cost": 3,
+          "reveal": {
+            "en": "No incidents.",
+            "zh": "没有故障。"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "t": {
+            "en": "Force build claims_joined",
+            "zh": "对 claims_joined 做强制构建"
+          },
+          "ok": false,
+          "rule": "project-constraints",
+          "why": {
+            "en": "A dataset that violates its project constraints cannot be built until the violation is resolved; forcing does not bypass the check.",
+            "zh": "违反项目约束的 dataset 在违规解决之前无法构建；强制构建绕不过这项检查。"
+          }
+        },
+        {
+          "id": "b",
+          "t": {
+            "en": "Ask the privacy owner to approve a de-identified provider dataset without the PHI columns, with the marking removed in that transform, and point claims_joined at it",
+            "zh": "请隐私负责人批准一个去除 PHI 列的去标识化供应商数据集，在该 transform 中移除 marking，并让 claims_joined 改用它"
+          },
+          "ok": true,
+          "rule": "project-constraints",
+          "why": {
+            "en": "Correct. The constraint is doing its job. Since claims_joined needs none of the PHI columns, an approved de-identified input resolves the violation without weakening protection.",
+            "zh": "正确。项目约束正在正常发挥作用。既然 claims_joined 用不到任何 PHI 列，一个经批准的去标识化输入就能在不削弱保护的情况下解决违规。"
+          }
+        },
+        {
+          "id": "c",
+          "t": {
+            "en": "Remove the PHI marking from provider_master yourself so the build passes",
+            "zh": "自己把 provider_master 上的 PHI marking 去掉，让构建通过"
+          },
+          "ok": false,
+          "rule": "markings-mandatory",
+          "why": {
+            "en": "Removing a marking needs Expand Access and is a sensitive action that the privacy team just decided on. It would also unprotect the SSN and birth date columns.",
+            "zh": "移除 marking 需要 Expand Access 权限，属于敏感操作，而且隐私团队刚刚做出了这个决定。这样做还会让 SSN 和出生日期两列失去保护。"
+          }
+        },
+        {
+          "id": "d",
+          "t": {
+            "en": "Move claims_joined into a project that has no constraints",
+            "zh": "把 claims_joined 挪到一个没有约束的项目里"
+          },
+          "ok": false,
+          "rule": "project-constraints",
+          "why": {
+            "en": "That sidesteps a control the project owners chose deliberately, and the PHI marking would still travel with the output.",
+            "zh": "这是在绕开项目负责人有意设置的控制，而且 PHI marking 仍会跟着输出走。"
+          }
+        }
+      ],
+      "takeaway": {
+        "en": "A build that fails at resolution right after a marking change is usually a project constraint doing its job; resolve the violation with the data owner instead of routing around it.",
+        "zh": "在 marking 变更后、于解析阶段失败的构建，通常是项目约束在正常工作；应与数据负责人一起解决违规，而不是绕过它。"
+      },
+      "apps": [
+        "markings",
+        "builds",
+        "data-lineage"
+      ]
+    }
+  ]
+}

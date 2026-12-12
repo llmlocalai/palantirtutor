@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { App, Shot } from '@/lib/types';
 import { LAYERS } from '@/lib/layers';
+import { useGame } from '@/lib/store';
 import { T, useLang, pick } from '@/lib/i18n';
 import { shot } from '@/lib/media';
 import { BiRich } from './ui';
@@ -132,14 +133,18 @@ export function Decide({ a, names }: { a: App; names: Record<string, string> }) 
 }
 
 export function Production({ a }: { a: App }) {
-  const [done, setDone] = useState<Record<number, boolean>>({});
+  const key = `prod:${a.id}`;
+  const ticks = useGame((s) => s.ticks[key]) ?? [];
+  const setTicks = useGame((s) => s.setTicks);
+  const done: Record<number, boolean> = Object.fromEntries(ticks.map((i) => [i, true]));
+  const toggle = (i: number) => setTicks(key, done[i] ? ticks.filter((x) => x !== i) : [...ticks, i]);
   if (!a.production?.length) return null;
   return (
     <section id="production" className="card">
       <h2>🚀 <T v={{ en: 'Make it production ready', zh: '上生产前的检查清单' }} /></h2>
       <div className="col" style={{ gap: 6 }}>{a.production.map((p, i) => (
         <label key={i} className={`prod-item ${done[i] ? 'done' : ''}`}>
-          <input type="checkbox" checked={!!done[i]} onChange={() => setDone((d) => ({ ...d, [i]: !d[i] }))} />
+          <input type="checkbox" checked={!!done[i]} onChange={() => toggle(i)} />
           <span><T v={p} /></span>
         </label>
       ))}</div>

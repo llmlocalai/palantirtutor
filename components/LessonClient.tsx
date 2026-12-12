@@ -129,7 +129,7 @@ export default function LessonClient({ lesson, names, all, track = TRACK_101 }: 
             </ol>
           </div>}
 
-          {tab === 'audio' && <div className="card pad-lg"><AudioLesson id={lesson.id} lines={lesson.podcast} onComplete={() => s.setLesson(lesson.id, { podcast: true })} /></div>}
+          {tab === 'audio' && <div className="card pad-lg"><AudioLesson id={lesson.id} lines={lesson.podcast} onComplete={() => { if (!prog?.podcast) s.addXp(20, 'Episode finished · 收听完成'); s.setLesson(lesson.id, { podcast: true }); }} /></div>}
           {tab === 'cards' && <div className="card pad-lg"><Flashcards cards={lesson.flashcards} /></div>}
           {tab === 'check' && <Checks checks={lesson.checks} progKey={lesson.id} />}
           {tab === 'match' && <div className="card pad-lg"><MatchGame pairs={lesson.match} onFinish={(sc) => s.setLesson(lesson.id, { match: Math.max(sc, prog?.match ?? 0) })} /></div>}

@@ -1,7 +1,7 @@
 // Server-only content loaders. Content is JSON under content/ (see docs/CONTENT-SPEC.md).
 import fs from 'node:fs';
 import path from 'node:path';
-import type { App, AppMeta, Category, CompareData, FieldCard, LauncherData, LauncherRef, Lesson, LessonMeta, SolutionNeed, Term, UseCase } from './types';
+import type { App, AppMeta, Category, CompareData, FieldCard, IncidentData, LauncherData, LauncherRef, Lesson, LessonMeta, QuestData, QuestIndex, SolutionNeed, Term, UseCase } from './types';
 
 const dir = (...p: string[]) => path.join(process.cwd(), 'content', ...p);
 const cache = new Map<string, unknown>();
@@ -66,6 +66,7 @@ export const glossary = () => readJson<Term[]>(dir('glossary.json'), []);
 export function cardIndex() {
   return [
     ...lessons().flatMap((l) => l.flashcards.map((c) => ({ id: c.id, where: `101:${l.id}` }))),
+    ...lessons('playbook').flatMap((l) => l.flashcards.map((c) => ({ id: c.id, where: `playbook:${l.id}` }))),
     ...apps().flatMap((a) => (a.cards ?? []).map((c) => ({ id: c.id, where: `app:${a.id}` }))),
   ];
 }
@@ -81,4 +82,23 @@ export function launcherRefs(): Record<string, LauncherRef> {
     if (!out[a.app]) out[a.app] = { section: s.id, sectionName: s.name, icon: `/icons/${a.launcher}.png`, name: a.name };
   }
   return out;
+}
+
+// ---- Quest path and decision games -------------------------------------------
+export const quest = () => readJson<QuestData>(dir('quest.json'), { intro: { en: '', zh: '' }, acts: [], certs: [] });
+export const incidents = () => readJson<IncidentData>(dir('incidents.json'), { rules: [], incidents: [] });
+// Compact facts the client needs to score mastery and plan the next quest, without shipping full content.
+export function questIndex(): QuestIndex {
+  const q = quest();
+  const refs = launcherRefs();
+  const unit = (l: Lesson, track: Track) => ({ id: l.id, track, title: l.title, minutes: l.minutes, sections: l.sections.length, checks: l.checks.length, match: l.match.length > 0, podcast: l.podcast.length > 0 });
+  const units = Object.fromEntries([...lessons().map((l) => [l.id, unit(l, 'lessons')]), ...lessons('playbook').map((l) => [l.id, unit(l, 'playbook')])]);
+  const appsByAct: QuestIndex['apps'] = {};
+  const all = apps();
+  for (const act of q.acts) {
+    appsByAct[act.id] = all.filter((a) => a.layer && act.layers.includes(a.layer)).map((a) => ({ id: a.id, name: a.name, icon: refs[a.id]?.icon, checks: (a.checks ?? []).length, tagline: a.tagline }));
+  }
+  const inc = incidents().incidents;
+  const games = Object.fromEntries(q.acts.map((a) => [a.id, inc.filter((i) => i.act === a.id).map((i) => i.id)]));
+  return { units, apps: appsByAct, games };
 }

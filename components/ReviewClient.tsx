@@ -8,7 +8,7 @@ import { T } from '@/lib/i18n';
 import Flashcards from './Flashcards';
 
 type Card = Flashcard & { group: string };
-const GROUPS: [string, { en: string; zh: string }][] = [['101', { en: 'Palantir 101', zh: '入门 101' }], ['platform', { en: 'Platform', zh: '平台' }], ['data', { en: 'Data', zh: '数据' }], ['ontology', { en: 'Ontology', zh: '本体' }], ['apps', { en: 'Apps & workflows', zh: '应用与工作流' }], ['analytics', { en: 'Analytics', zh: '分析' }], ['aip', { en: 'AIP', zh: 'AIP' }], ['devtools', { en: 'Developer', zh: '开发者' }], ['model', { en: 'Models', zh: '模型' }], ['security', { en: 'Security', zh: '安全' }], ['delivery', { en: 'Delivery', zh: '交付' }], ['admin', { en: 'Admin', zh: '管理' }]];
+const GROUPS: [string, { en: string; zh: string }][] = [['101', { en: 'Palantir 101', zh: '入门 101' }], ['playbook', { en: "Builder's Playbook", zh: '构建者手册' }], ['platform', { en: 'Platform', zh: '平台' }], ['data', { en: 'Data', zh: '数据' }], ['ontology', { en: 'Ontology', zh: '本体' }], ['apps', { en: 'Apps & workflows', zh: '应用与工作流' }], ['analytics', { en: 'Analytics', zh: '分析' }], ['aip', { en: 'AIP', zh: 'AIP' }], ['devtools', { en: 'Developer', zh: '开发者' }], ['model', { en: 'Models', zh: '模型' }], ['security', { en: 'Security', zh: '安全' }], ['delivery', { en: 'Delivery', zh: '交付' }], ['admin', { en: 'Admin', zh: '管理' }]];
 export default function ReviewClient({ cards }: { cards: Card[] }) {
   const h = useHydrated();
   const s = useGame();

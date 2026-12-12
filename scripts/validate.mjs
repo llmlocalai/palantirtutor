@@ -214,6 +214,57 @@ if (!filter || 'fieldguide'.includes(filter)) {
   } else warn(f, 'missing');
 }
 
+// Quest path and on-call incidents
+if (!filter || 'quest'.includes(filter)) {
+  const f = 'quest.json';
+  if (fs.existsSync(C(f))) {
+    const X = load(C(''), f);
+    const units = new Set([...files(C('lessons')), ...files(C('playbook'))].map((x) => x.replace(/\.json$/, '')));
+    const fg = new Set((load(C(''), 'fieldguide.json')?.cards || []).map((c) => c.id));
+    const ls = new Set((load(C(''), 'launcher.json')?.sections || []).map((x) => x.id));
+    const uc = new Set(files(C('usecases')).map((x) => x.replace(/\.json$/, '')));
+    const labIds = new Set();
+    bi(f, 'intro', X?.intro);
+    (X?.acts || []).forEach((a, i) => {
+      const w = `acts[${i}] ${a.id}`;
+      ['name', 'zone', 'story', 'goal'].forEach((k) => bi(f, `${w}.${k}`, a[k]));
+      [...a.main, ...(a.capstone || [])].forEach((m) => { if (!units.has(m)) err(f, `${w} unknown quest ${m}`); });
+      a.field.forEach((x) => { if (!fg.has(x)) err(f, `${w} unknown field card ${x}`); });
+      a.launcher.forEach((x) => { if (!ls.has(x)) err(f, `${w} unknown launcher section ${x}`); });
+      if (a.boss && !uc.has(a.boss)) err(f, `${w} unknown boss ${a.boss}`);
+      (a.skills || []).forEach((x, k) => bi(f, `${w}.skills[${k}]`, x));
+      (a.labs || []).forEach((l, k) => {
+        const lw = `${w}.labs[${k}] ${l.id}`;
+        if (labIds.has(l.id)) err(f, `${lw} duplicate`); labIds.add(l.id);
+        ['title', 'brief', 'evidence'].forEach((x) => bi(f, `${lw}.${x}`, l[x]));
+        if (!(l.steps || []).length || !(l.accept || []).length) err(f, `${lw} needs steps and accept`);
+        [...(l.steps || []), ...(l.accept || [])].forEach((x, j) => bi(f, `${lw}[${j}]`, x));
+        appRefs(f, lw, l.apps);
+      });
+      (a.official || []).forEach((o, k) => { if (!/^https:\/\//.test(o.url)) err(f, `${w}.official[${k}] bad url`); });
+    });
+    (X?.certs || []).forEach((c, i) => { bi(f, `certs[${i}].level`, c.level); bi(f, `certs[${i}].format`, c.format); });
+  } else warn(f, 'missing');
+}
+if (!filter || 'incidents'.includes(filter)) {
+  const f = 'incidents.json';
+  if (fs.existsSync(C(f))) {
+    const X = load(C(''), f);
+    const rules = new Set((X?.rules || []).map((r) => r.id));
+    (X?.rules || []).forEach((r, i) => { bi(f, `rules[${i}].statement`, r.statement); bi(f, `rules[${i}].misconception`, r.misconception); });
+    const ids = new Set();
+    (X?.incidents || []).forEach((n, i) => {
+      const w = `incidents[${i}] ${n.id}`;
+      if (ids.has(n.id)) err(f, `${w} duplicate`); ids.add(n.id);
+      ['title', 'page', 'takeaway'].forEach((k) => bi(f, `${w}.${k}`, n[k]));
+      if ((n.options || []).filter((o) => o.ok).length !== 1) err(f, `${w} needs exactly one ok option`);
+      (n.options || []).forEach((o, j) => { if (!rules.has(o.rule)) err(f, `${w}.options[${j}] unknown rule ${o.rule}`); bi(f, `${w}.options[${j}].t`, o.t); bi(f, `${w}.options[${j}].why`, o.why); });
+      (n.evidence || []).forEach((e, j) => { bi(f, `${w}.evidence[${j}].label`, e.label); bi(f, `${w}.evidence[${j}].reveal`, e.reveal); });
+      appRefs(f, w, n.apps);
+    });
+  } else warn(f, 'missing');
+}
+
 const written = files(C('apps')).length;
 console.log(`apps written: ${written}/${appIds.size} · lessons: ${files(C('lessons')).length} · playbook: ${files(C('playbook')).length} · use cases: ${files(C('usecases')).length}`);
 if (warns.length) console.log(`\n${warns.length} warning(s)` + (process.argv.includes('-v') ? ':\n' + warns.join('\n') : ' (run with -v to list)'));

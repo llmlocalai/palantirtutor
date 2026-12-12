@@ -9,7 +9,7 @@ import { sfx } from '@/lib/sfx';
 
 export default function MatchGame({ pairs, onFinish, size = 6 }: { pairs: { term: Bi; def: Bi }[]; onFinish?: (score: number) => void; size?: number }) {
   const lang = useLang(); const L = lang === 'zh' ? 'zh' : 'en';
-  const addXp = useGame((s) => s.addXp);
+  const cappedXp = useGame((s) => s.cappedXp);
   const [round, setRound] = useState(0);
   const set = useMemo(() => shuffle(pairs).slice(0, size).map((p, i) => ({ ...p, i })), [pairs, size, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const left = useMemo(() => shuffle(set), [set]); const right = useMemo(() => shuffle(set), [set]);
@@ -25,7 +25,7 @@ export default function MatchGame({ pairs, onFinish, size = 6 }: { pairs: { term
   const score = Math.max(0, 100 - miss * 10 - Math.max(0, secs - 30));
   useEffect(() => {
     if (!finished) return;
-    addXp(15 + Math.round(score / 5), 'Match complete · 配对完成');
+    cappedXp('match', 15 + Math.round(score / 5), 80, 'Match complete · 配对完成');
     onFinish?.(score); sfx.levelUp();
   }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
   const tryMatch = (ri: number) => {
