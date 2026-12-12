@@ -1,7 +1,7 @@
 // Server-only content loaders. Content is JSON under content/ (see docs/CONTENT-SPEC.md).
 import fs from 'node:fs';
 import path from 'node:path';
-import type { App, AppMeta, Category, CompareData, Lesson, LessonMeta, Term, UseCase } from './types';
+import type { App, AppMeta, Category, CompareData, FieldCard, LauncherData, LauncherRef, Lesson, LessonMeta, SolutionNeed, Term, UseCase } from './types';
 
 const dir = (...p: string[]) => path.join(process.cwd(), 'content', ...p);
 const cache = new Map<string, unknown>();
@@ -30,7 +30,7 @@ export function appMetas(): AppMeta[] {
   return appIndex().apps.map(([id, name, category]) => {
     const a = app(id);
     if (!a) return { id, name, zh: name, category, status: 'ga', level: 2, audience: [], tagline: { en: '', zh: '' }, analogy: { en: '', zh: '' }, related: [], written: false };
-    return { id, name: a.name || name, zh: a.zh || name, category, status: a.status, level: a.level, audience: a.audience ?? [], tagline: a.tagline, analogy: a.analogy, related: (a.related ?? []).map((r) => r.id), written: true, hook: a.hook, layer: a.layer };
+    return { id, name: a.name || name, zh: a.zh || name, category, status: a.status, level: a.level, audience: a.audience ?? [], tagline: a.tagline, analogy: a.analogy, related: (a.related ?? []).map((r) => r.id), written: true, hook: a.hook, layer: a.layer, icon: launcherRefs()[id]?.icon };
   });
 }
 export const apps = (): App[] => appIndex().apps.map(([id]) => app(id)).filter((a): a is App => !!a);
@@ -68,4 +68,17 @@ export function cardIndex() {
     ...lessons().flatMap((l) => l.flashcards.map((c) => ({ id: c.id, where: `101:${l.id}` }))),
     ...apps().flatMap((a) => (a.cards ?? []).map((c) => ({ id: c.id, where: `app:${a.id}` }))),
   ];
+}
+
+// ---- Launcher atlas, solution picker, field guide ---------------------------
+export const launcher = () => readJson<LauncherData>(dir('launcher.json'), { intro: { en: '', zh: '' }, iconFamilies: [], sections: [] });
+export const solutions = () => readJson<{ needs: SolutionNeed[] }>(dir('solutions.json'), { needs: [] }).needs;
+export const fieldGuide = () => readJson<{ cards: FieldCard[] }>(dir('fieldguide.json'), { cards: [] }).cards;
+// Tutor app id -> its launcher section and icon (first launcher entry wins, e.g. Code Workspaces over Jupyter).
+export function launcherRefs(): Record<string, LauncherRef> {
+  const out: Record<string, LauncherRef> = {};
+  for (const s of launcher().sections) for (const a of s.apps) {
+    if (!out[a.app]) out[a.app] = { section: s.id, sectionName: s.name, icon: `/icons/${a.launcher}.png`, name: a.name };
+  }
+  return out;
 }

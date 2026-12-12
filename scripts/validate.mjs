@@ -161,6 +161,59 @@ if (!filter || 'glossary'.includes(filter)) {
   } else warn(f, 'missing');
 }
 
+// Launcher atlas, solution picker, field guide
+if (!filter || 'launcher'.includes(filter)) {
+  const f = 'launcher.json';
+  if (fs.existsSync(C(f))) {
+    const X = load(C(''), f);
+    if (X) {
+      bi(f, 'intro', X.intro);
+      const seen = new Set();
+      (X.sections || []).forEach((s, i) => {
+        const w = `sections[${i}]`;
+        ['name', 'analogy', 'job', 'depth', 'mnemonic'].forEach((k) => bi(f, `${w}.${k}`, s[k]));
+        (s.shots || []).forEach((src) => { if (!fs.existsSync(path.join(SHOTS, src))) err(f, `${w} missing shot ${src}`); });
+        (s.apps || []).forEach((a, j) => {
+          const aw = `${w}.apps[${j}] ${a.launcher}`;
+          if (seen.has(a.launcher)) err(f, `${aw} duplicate`); seen.add(a.launcher);
+          if (!appIds.has(a.app)) err(f, `${aw} unknown app ${a.app}`);
+          if (!fs.existsSync(path.join(root, 'public', 'icons', `${a.launcher}.png`))) err(f, `${aw} no icon public/icons/${a.launcher}.png`);
+          ['desc', 'analogy', 'iconCue', 'useFor', 'spot'].forEach((k) => bi(f, `${aw}.${k}`, a[k]));
+        });
+      });
+      if (seen.size !== 66) warn(f, `${seen.size} launcher apps (expected 66)`);
+      (X.iconFamilies || []).forEach((fam, i) => { bi(f, `iconFamilies[${i}].name`, fam.name); bi(f, `iconFamilies[${i}].rule`, fam.rule); fam.apps.forEach((id) => { if (!seen.has(id)) err(f, `iconFamilies[${i}] unknown launcher id ${id}`); }); });
+    }
+  } else warn(f, 'missing');
+}
+if (!filter || 'solutions'.includes(filter)) {
+  const f = 'solutions.json';
+  if (fs.existsSync(C(f))) {
+    const X = load(C(''), f);
+    const ids = new Set();
+    (X?.needs || []).forEach((n, i) => {
+      const w = `needs[${i}] ${n.id}`;
+      if (ids.has(n.id)) err(f, `${w} duplicate id`); ids.add(n.id);
+      ['group', 'need', 'feature', 'why', 'example'].forEach((k) => bi(f, `${w}.${k}`, n[k]));
+      if (!appIds.has(n.pick)) err(f, `${w} unknown pick ${n.pick}`);
+      (n.alt || []).forEach((a, j) => { if (!appIds.has(a.app)) err(f, `${w}.alt[${j}] unknown app ${a.app}`); bi(f, `${w}.alt[${j}].when`, a.when); });
+    });
+  } else warn(f, 'missing');
+}
+if (!filter || 'fieldguide'.includes(filter)) {
+  const f = 'fieldguide.json';
+  if (fs.existsSync(C(f))) {
+    const X = load(C(''), f);
+    (X?.cards || []).forEach((c, i) => {
+      const w = `cards[${i}] ${c.id}`;
+      bi(f, `${w}.title`, c.title); bi(f, `${w}.intro`, c.intro);
+      if (!['table', 'steps', 'list'].includes(c.kind)) err(f, `${w} bad kind ${c.kind}`);
+      if (c.kind === 'table' && !(c.head && c.head.length === 2)) err(f, `${w} table needs head`);
+      (c.rows || []).forEach((r, j) => { bi(f, `${w}.rows[${j}].a`, r.a); if (!r.b || typeof r.b.en !== 'string') err(f, `${w}.rows[${j}].b missing`); });
+    });
+  } else warn(f, 'missing');
+}
+
 const written = files(C('apps')).length;
 console.log(`apps written: ${written}/${appIds.size} · lessons: ${files(C('lessons')).length} · playbook: ${files(C('playbook')).length} · use cases: ${files(C('usecases')).length}`);
 if (warns.length) console.log(`\n${warns.length} warning(s)` + (process.argv.includes('-v') ? ':\n' + warns.join('\n') : ' (run with -v to list)'));

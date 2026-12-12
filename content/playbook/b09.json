@@ -1,0 +1,1681 @@
+{
+  "id": "b09",
+  "order": 9,
+  "title": {
+    "en": "AI FDE: your forward-deployed engineer on demand",
+    "zh": "AI FDE：随叫随到的前线部署工程师"
+  },
+  "summary": {
+    "en": "What AI FDE is and is not, how modes, capabilities, context and skills aim it, the five layers that keep a human in control, how it relates to Palantir MCP and Ontology MCP, how to brief it, and a long worked session that rebuilds and extends the air carrier evidence project, prompt by prompt, with what to check after each.",
+    "zh": "AI FDE 是什么、不是什么；模式、能力、上下文和技能如何给它瞄准；让人保持掌控的五层机制；它与 Palantir MCP 和 Ontology MCP 的关系；如何给它下达任务；以及一个长篇实战会话：逐条提示地重建并扩展空中航母证据项目，并说明每一步之后要检查什么。"
+  },
+  "minutes": 50,
+  "objectives": [
+    {
+      "en": "Explain what AI FDE is, what it is not, and where it sits among AIP Assist, Chatbot Studio agents, Palantir MCP and Ontology MCP.",
+      "zh": "说明 AI FDE 是什么、不是什么，以及它在 AIP Assist、Chatbot Studio agent、Palantir MCP 和 Ontology MCP 之间的位置。"
+    },
+    {
+      "en": "Aim a session with the right mode, options, context and tools, and keep long sessions within the context window.",
+      "zh": "用合适的模式、选项、上下文和工具给会话瞄准，并让长会话保持在上下文窗口之内。"
+    },
+    {
+      "en": "Configure tool approvals, branches and skills so that nothing reaches production without a person deciding.",
+      "zh": "配置工具批准、分支和技能，确保没有人做决定的东西进不了生产环境。"
+    },
+    {
+      "en": "Write six-part briefs with acceptance checks and stop conditions, and reuse them through skills and pre-fill links.",
+      "zh": "编写带验收检查和停止条件的六段式任务说明，并通过技能和预填链接复用它们。"
+    },
+    {
+      "en": "Drive AI FDE through a full knowledge-product build: pages, cells, contextual chunks, Ontology, curation actions, gate, hybrid search, agents and app.",
+      "zh": "驱动 AI FDE 完成一个完整的知识产品构建：页面、单元格、带上下文的分块、Ontology、整理动作、闸门、混合检索、agent 和应用。"
+    },
+    {
+      "en": "Recognise the eight common failure modes and the control that catches each.",
+      "zh": "识别八种常见失败模式，以及能发现每一种的控制手段。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-what-it-is",
+      "heading": {
+        "en": "What AI FDE is, and what it is not",
+        "zh": "AI FDE 是什么，不是什么"
+      },
+      "image": "foundry-launcher/home.png",
+      "caption": {
+        "en": "The owner's Foundry home page. In the middle sits the \"Build with AI FDE\" box (\"Describe what you need, and AI FDE builds it with you, step by step\") with an \"Ask a question or describe a task...\" field and three suggested prompts: How do I get my data into Foundry? How do I build my Ontology? How do I build an application? On the right, AI FDE heads the Suggested applications list as \"Accelerate Foundry development.\"; AIP Assist sits bottom left with ctrl + shift + U.",
+        "zh": "所有者的 Foundry 首页。中间是\"Build with AI FDE\"框（\"Describe what you need, and AI FDE builds it with you, step by step\"），带一个\"Ask a question or describe a task...\"输入框和三个建议提示：How do I get my data into Foundry?、How do I build my Ontology?、How do I build an application?。右侧 Suggested 应用列表第一位是 AI FDE，说明为\"Accelerate Foundry development.\"；左下角是 AIP Assist，快捷键 ctrl + shift + U。"
+      },
+      "body": {
+        "en": "Open Foundry and look at the home page in the screenshot. The widest box on the screen is not a dashboard or a file list. It is **Build with AI FDE**, an input field that says \"Ask a question or describe a task...\" with three starter prompts underneath. The same app appears on the right as the first suggested application (\"Accelerate Foundry development.\") and in the launcher under **Support**. Palantir has put it at the front door on purpose.\n\n**What it is.** The docs define AI Forward Deployed Engineer (AI FDE) as an interactive agent that operates Foundry for you through conversational commands. It turns a natural-language request into Foundry operations: building pipelines in Python transforms or Pipeline Builder, creating and debugging Data Connection sources, creating or updating object types, links and actions, writing functions in AIP Logic, TypeScript or Python and testing them with AIP Evals, exploring what already exists (including Workflow Lineage graphs), auditing permissions and markings, building OSDK React apps, custom widgets and Workshop modules, and answering platform questions. Think of it as a new colleague from Palantir's forward-deployed teams who sits next to you, knows every app, types very fast, and never touches anything you could not touch yourself.\n\n**How it behaves.** It works in a closed loop: analyse your intent and context, pick operations, run them with native tools, observe the result, decide the next step. It checks its own work with transform previews, function previews, Pipeline Builder unit tests and CI checks in Code Repositories. By default it works on a branch and hands you a **Global Branch proposal** or a **Code Repository pull request** to review.\n\n**What it is not.**\n- **Not a service account or bot.** The security page is blunt: it acts on your behalf in your existing Foundry session, with your permissions, and every call is audited under your name. If you cannot create a repository, neither can it.\n- **Not AIP Assist.** AIP Assist (ctrl + shift + U in the screenshot) answers questions about the platform. AI FDE answers too, but its purpose is to build.\n- **Not an end-user agent.** The agents your analysts chat with are built in AIP Chatbot Studio or Agent Builder. AI FDE can build those agents for you (\"Agents\" mode), but it is a builder's tool.\n- **Not an external integration.** Palantir MCP lets coding agents in your own IDE build on Foundry; Ontology MCP lets outside agents read and act on production data. AI FDE lives inside Foundry.\n\n**Requirements.** AIP must be enabled on the enrollment, and Palantir recommends Global Branching so Ontology edits can be reviewed. A model must be enabled for your enrollment; the docs list first-class support for Anthropic, OpenAI, Google and xAI models. The docs also note that AIP feature availability may differ between customers, so if your Advana enrollment shows different modes, trust the screen.",
+        "zh": "打开 Foundry，看截图中的首页。屏幕上最宽的那个框不是仪表板，也不是文件列表，而是 **Build with AI FDE**：一个写着\"Ask a question or describe a task...\"的输入框，下面有三个入门提示。同一个应用还出现在右侧建议应用列表的第一位（\"Accelerate Foundry development.\"），也出现在启动器的 **Support** 分区里。Palantir 是有意把它放在大门口的。\n\n**它是什么。** 文档把 AI Forward Deployed Engineer（AI FDE，AI 前线部署工程师）定义为一个通过对话命令替你操作 Foundry 的交互式 agent。它把自然语言请求变成 Foundry 操作：用 Python transforms 或 Pipeline Builder 构建管道，创建和调试 Data Connection 数据源，创建或更新对象类型、链接和动作，用 AIP Logic、TypeScript 或 Python 编写函数并用 AIP Evals 测试，探索平台上已有的东西（包括 Workflow Lineage 图），审计权限和标记，构建 OSDK React 应用、自定义控件和 Workshop 模块，以及回答平台问题。可以把它想成一位来自 Palantir 前线部署团队的新同事：坐在你旁边，熟悉每一个应用，打字飞快，而且从不碰你自己碰不了的东西。\n\n**它怎么工作。** 它以闭环方式工作：分析你的意图和上下文，选择操作，用原生工具执行，观察结果，再决定下一步。它会用 transform 预览、函数预览、Pipeline Builder 单元测试和 Code Repositories 中的 CI 检查来验证自己的工作。默认情况下它在分支上工作，最后交给你一个 **Global Branch proposal（全局分支提案）**或一个 **Code Repository pull request** 来审阅。\n\n**它不是什么。**\n- **不是服务账号或机器人。** 安全文档说得很直白：它在你现有的 Foundry 会话中代表你行事，使用你的权限，每一次调用都以你的名义记入审计日志。你不能建代码仓库，它也不能。\n- **不是 AIP Assist。** AIP Assist（截图中的 ctrl + shift + U）回答关于平台的问题。AI FDE 也能回答，但它的目的是构建。\n- **不是面向最终用户的 agent。** 分析员日常对话的 agent 是在 AIP Chatbot Studio 或 Agent Builder 中构建的。AI FDE 可以替你构建这些 agent（\"Agents\"模式），但它本身是构建者的工具。\n- **不是外部集成。** Palantir MCP 让你自己 IDE 里的编码 agent 在 Foundry 上构建；Ontology MCP 让外部 agent 读取生产数据并执行动作。AI FDE 则在 Foundry 内部。\n\n**前提条件。** 实例上必须启用 AIP，Palantir 还建议启用 Global Branching，以便审阅 Ontology 编辑。你的实例必须启用了某个模型；文档列出对 Anthropic、OpenAI、Google 和 xAI 模型的一等支持。文档还提示 AIP 功能的可用性可能因客户而异，所以如果你的 Advana 实例显示的模式不同，以屏幕为准。"
+      }
+    },
+    {
+      "id": "s-modes-context",
+      "heading": {
+        "en": "Modes, capabilities and context: how you aim it",
+        "zh": "模式、能力与上下文：如何给它瞄准"
+      },
+      "image": "foundry/ai-fde/ai-fde-mode-selector.png",
+      "caption": {
+        "en": "The Mode selector above the AI FDE input field, open on a mode with its extra configuration options, such as which kind of transform to write.",
+        "zh": "AI FDE 输入框上方的 Mode 选择器，展开了某个模式及其附加配置选项，例如要编写哪种 transform。"
+      },
+      "body": {
+        "en": "The screenshot shows the control you will touch most: the **Mode** selector above the input field. Modes are AI FDE's answer to a problem every agent builder knows. An agent that sees every tool and every manual gets distracted and picks the wrong tool. So AI FDE loads only the documentation and tools that fit the job.\n\n**Modes (the broad task).** The docs list ten: **Transform data** (transform type, branching mode, code editing mode, Ontology editing), **Modify ontology** (choose object types and links, action types and/or interfaces), **Write functions** (Logic, TypeScript v1, TypeScript v2 or Python), **Agents** (build, publish and use agents), **Exploration** (read-only; search tools on or off), **Governance**, **Application building** (target Workshop, OSDK React, custom OSDK widget or Gotham artifacts), **Machine learning** (Model Studio or pro-code), **Data connection** and **Platform Q&A**. You can pick the mode yourself or describe the task and let the agent pick; it may also switch mode mid-task as the work evolves.\n\n**Capabilities (the granular moves).** *Agent capabilities* are how it manages itself: change mode, request clarification (it can ask you multiple-choice or free-text questions, or ask for missing resources), load documentation, manage context, manage capabilities, manage a plan (including a planning sub-agent), generate sub-agents that work in parallel, keep a todo list, and load skills. *Domain capabilities* are real actions: manage Notepad documents, SQL worksheets, Contour analyses, solution design diagrams, Workflow Lineage graphs, execute actions on objects, filesystem operations, resource documentation, view permissions, Foundry Issues (posting a comment needs your approval each time), and edit skills.\n\n**Context (what it knows).** A new session starts with minimal context: general Foundry knowledge and none of your data. Palantir calls the alternative \"context pollution\". You widen it deliberately: drag links from other Foundry apps into the chat, add datasets, functions, branches, interfaces, action types or object types from the ribbon above the input, attach documentation bundles or media, or enable search tools so it can find resources itself. The **chat outline** on the right keeps every prompt, response and tool call, shows tokens per message, and lets you summarise or remove old messages before a long session fills the model's context window.\n\n**Practice advice:** in a messy enrollment with hundreds of projects, never let a building session search freely. Start with an **Exploration** session that only reads, ask it to list the exact resources involved, then open a fresh building session and drag in only those resources. Two short sessions beat one long one: the second starts clean and costs fewer tokens.",
+        "zh": "截图展示的是你最常碰的控件：输入框上方的 **Mode** 选择器。模式是 AI FDE 对一个所有 agent 构建者都熟悉的问题给出的答案：一个能看到所有工具和所有手册的 agent 会分心，会选错工具。所以 AI FDE 只加载与当前工作相符的文档和工具。\n\n**模式（大的任务类别）。** 文档列出十种：**Transform data**（可选 transform 类型、分支模式、代码编辑模式、是否编辑 Ontology），**Modify ontology**（选择对象类型与链接、动作类型和/或接口），**Write functions**（Logic、TypeScript v1、TypeScript v2 或 Python），**Agents**（构建、发布和使用 agent），**Exploration**（只读；可开关搜索工具），**Governance**，**Application building**（目标为 Workshop、OSDK React、自定义 OSDK 控件或 Gotham 制品），**Machine learning**（Model Studio 或纯代码），**Data connection** 和 **Platform Q&A**。你可以自己选模式，也可以描述任务让 agent 来选；工作推进过程中它也可能中途切换模式。\n\n**能力（细粒度的动作）。** *Agent 能力* 是它管理自己的方式：切换模式、请求澄清（可以向你提多选题、自由文本问题或索要缺失的资源）、加载文档、管理上下文、管理能力、管理计划（包括规划子 agent）、生成并行工作的子 agent、维护待办清单、加载技能。*领域能力* 是真实的平台操作：管理 Notepad 文档、SQL 工作表、Contour 分析、解决方案设计图、Workflow Lineage 图，对对象执行动作，文件系统操作，资源文档，查看权限，Foundry Issues（每次发评论都需要你批准），以及编辑技能。\n\n**上下文（它知道什么）。** 新会话以最小上下文启动：只有通用的 Foundry 知识，没有你的任何数据。Palantir 把相反的情况称为\"上下文污染\"。你要有意识地扩大上下文：把其他 Foundry 应用里的链接拖进对话，从输入框上方的功能条添加数据集、函数、分支、接口、动作类型或对象类型，附上文档包或媒体文件，或者启用搜索工具让它自己查找资源。右侧的 **chat outline（对话大纲）** 保留每一条提示、回复和工具调用，显示每条消息的 token 数，并允许你在长会话撑满模型上下文窗口之前总结或删除旧消息。\n\n**实践建议：** 在有几百个项目的杂乱实例里，绝不要让构建会话随意搜索。先开一个只读的 **Exploration** 会话，让它列出涉及的确切资源，然后开一个新的构建会话，只把这些资源拖进去。两个短会话胜过一个长会话：第二个会话从干净的状态开始，花的 token 也更少。"
+      }
+    },
+    {
+      "id": "s-human-control",
+      "heading": {
+        "en": "Keeping a human in control: identity, approvals, branches, audit",
+        "zh": "让人掌控全局：身份、批准、分支、审计"
+      },
+      "image": "foundry/ai-fde/ai-fde-tool-approval.png",
+      "caption": {
+        "en": "A tool approval prompt in an AI FDE session: the agent shows the tool it wants to run and waits for you to reject or allow it.",
+        "zh": "AI FDE 会话中的工具批准提示：agent 显示它想运行的工具，等待你拒绝或允许。"
+      },
+      "body": {
+        "en": "The screenshot is the most important moment in any AI FDE session: the agent has stopped and is asking whether it may run a tool. Everything else about control is built around that pause.\n\n**Layer 1: identity.** AI FDE has no credential of its own. It runs inside your authenticated session, server-side permission checks apply to every call, and permission errors look exactly like the ones you would get by hand. This covers OSDK app creation, Ontology edits, dataset builds and repository operations alike.\n\n**Layer 2: tool approval.** The defaults are, in the docs' words, maximally conservative:\n\n| Category | Examples from the docs |\n|---|---|\n| Requires approval every time | Executing Ontology actions, creating applications or widgets, publishing, creating tags |\n| Branch-aware approval | File edits and dataset builds auto-approve on feature branches, ask on protected branches |\n| Auto-approved | Read-only operations such as searching and reading definitions |\n\nThe navigation page states the same rule from the other side: approval is asked when a tool changes the default branch, makes an unbranched change such as creating a repository, or may have side effects such as a build. You can pre-approve tools for a session, scoped to a branch or project, and set some tools to run automatically on allowlisted branches and projects. You cannot make it write without your consent.\n\n**Layer 3: branches and review.** By default every workflow runs on a branch and ends as a Global Branch proposal or a pull request. Nothing reaches Main until a person merges it, and your normal review rules, CI checks and proposal approvals still apply.\n\n**Layer 4: session privacy and markings.** A session is visible only to the person who created it; you cannot share it. The markings you hold are applied to the session when it starts. Lose a marking and you lose access to the session until you regain it.\n\n**Layer 5: audit and attribution.** Every operation lands in standard Foundry audit logs under your identity, alongside the AI FDE session log. LLM usage is attributed to you too, so rate limits and usage tracking are per user.\n\n**Practice advice for a production enrollment:**\n1. Never pre-approve on Main or on a protected branch. Allowlist only a sandbox project and your feature branch.\n2. Read the tool name and its inputs before you click Allow. \"Run build\" on the wrong dataset is still a real build.\n3. Treat the proposal like a junior engineer's pull request: read the diff, run the preview yourself, check row counts.\n4. Keep Ontology edits behind Global Branching; the docs recommend it for exactly this reason.\n5. Because your markings follow the session, do sensitive work in a separate session that you start only when needed.",
+        "zh": "截图展示的是任何 AI FDE 会话中最重要的时刻：agent 停了下来，询问是否可以运行某个工具。所有关于掌控的设计都围绕这一停顿展开。\n\n**第 1 层：身份。** AI FDE 没有自己的凭据。它运行在你已认证的会话里，每一次调用都要经过服务器端的权限检查，权限错误和你手动操作时看到的一模一样。这同样适用于创建 OSDK 应用、编辑 Ontology、构建数据集和代码仓库操作。\n\n**第 2 层：工具批准。** 用文档的话说，默认设置是\"最大程度保守\"的：\n\n| 类别 | 文档中的例子 |\n|---|---|\n| 每次都需要批准 | 执行 Ontology 动作、创建应用或控件、发布、创建标签 |\n| 按分支区分 | 文件编辑和数据集构建在功能分支上自动批准，在受保护分支上需要询问 |\n| 自动批准 | 只读操作，例如搜索和读取定义 |\n\n导航文档从另一个角度说明了同一规则：当工具要修改默认分支、做不经过分支的修改（例如创建代码仓库），或可能产生副作用（例如构建）时，就会请求批准。你可以为一个会话预先批准某些工具，范围限定在某个分支或项目，也可以把部分工具设为在白名单分支和项目上自动运行。但你无法让它在没有你同意的情况下写入。\n\n**第 3 层：分支与审阅。** 默认情况下，每个工作流都在分支上运行，最后形成 Global Branch proposal 或 pull request。在有人合并之前，什么都进不了 Main，你平常的审阅规则、CI 检查和提案批准照样适用。\n\n**第 4 层：会话隐私与标记。** 会话只对创建它的人可见，无法共享。会话启动时会套用你拥有的标记（marking）。失去某个标记，你就失去对该会话的访问，直到重新获得该标记。\n\n**第 5 层：审计与归属。** 每一个操作都以你的身份记入标准的 Foundry 审计日志，同时还有 AI FDE 会话日志。LLM 用量也归属到你个人，所以限流和用量统计都按用户计算。\n\n**生产实例中的实践建议：**\n1. 绝不要在 Main 或受保护分支上预先批准。只把沙箱项目和你的功能分支列入白名单。\n2. 点 Allow 之前读一下工具名和输入参数。在错误数据集上\"运行构建\"依然是一次真实的构建。\n3. 像对待初级工程师的 pull request 一样对待提案：读差异，自己跑一次预览，核对行数。\n4. 让 Ontology 编辑始终经过 Global Branching；文档正是为此推荐它。\n5. 因为你的标记会跟随会话，敏感工作请放在一个只在需要时才开启的独立会话中进行。"
+      }
+    },
+    {
+      "id": "s-mcp-family",
+      "heading": {
+        "en": "AI FDE and the MCP family: who builds, who consumes",
+        "zh": "AI FDE 与 MCP 家族：谁构建，谁使用"
+      },
+      "body": {
+        "en": "Palantir now offers several ways for an AI model to touch Foundry, and the names blur. Sort them by two questions: **is the agent inside or outside Foundry?** and **does it change the structure (types, pipelines, code) or the data (objects, via actions)?**\n\n| Tool | Where the agent runs | What it changes | Typical user |\n|---|---|---|---|\n| **AI FDE** | Inside Foundry, in the AI FDE app | Structure and code on branches; can also execute actions (with approval) | You, as builder |\n| **Palantir MCP** | Your IDE or coding agent (for example in a VS Code workspace) | Structure: the docs say 70+ tools for building and modifying object types, link types, action types, plus transforms and OSDK apps; it cannot write ontology data | Developers who prefer their own IDE |\n| **Ontology MCP (OMCP)** | External AI agents (the docs mention Copilot Studio and Gemini Enterprise) | Data: reads objects, runs query functions and executes predefined actions; exposed by a Developer Console application | Consumers outside Foundry |\n| **AIP Chatbot Studio / Agent Builder agents** | Inside Foundry apps (Workshop, Threads) | Data, through configured tools and actions | Analysts and operators |\n| **AIP Assist** | Inside Foundry, side panel | Nothing; answers questions | Everyone |\n\n**How they fit together in one build.** AI FDE (or Palantir MCP from an IDE, if your team works that way) builds the pipelines, object types, actions and functions. AIP Chatbot Studio agents and AIP Logic functions then use that Ontology for end users inside Foundry. If an outside system needs the same governed answers, you expose selected object types, actions and query functions through Ontology MCP on a Developer Console application. OMCP uses that application's OAuth 2.0 client: the authorization code grant acts as the signed-in user, the client credentials grant acts as a service user. A **restricted** application can reach only the resources and operations you add, intersected with the user's permissions; you can also restrict which **markings** the application may access, for example leaving out a PII marking even for users who hold it.\n\n**Mapping the air carrier build.** The original project had four MCP servers (docs, analyst, ops, hub) plus an MCP creator, and a front center that acted as an MCP host. On Foundry, the docs and analyst servers become Ontology objects plus query functions; the ops server's write tools become action types with submission criteria; and if the front center or another outside agent still needs MCP, OMCP exposes exactly those functions and actions. The MCP creator's job, turning a question and a table into a governed tool, becomes an AI FDE request: \"write a function over this object type, test it, and add it to the application\". The docs do not describe AI FDE connecting to OMCP or Palantir MCP directly, so treat them as siblings, not a chain.\n\n**Practice advice:** decide early who is the builder and who is the consumer. Builders get AI FDE or Palantir MCP on branches. Consumers get actions and functions, never raw dataset access, and every outside agent goes through a restricted application.",
+        "zh": "Palantir 现在提供好几种让 AI 模型接触 Foundry 的方式，名字很容易混。用两个问题来区分：**agent 在 Foundry 内部还是外部？** 以及 **它改的是结构（类型、管道、代码）还是数据（通过动作改对象）？**\n\n| 工具 | agent 运行在哪里 | 它改什么 | 典型用户 |\n|---|---|---|---|\n| **AI FDE** | Foundry 内部的 AI FDE 应用中 | 在分支上改结构和代码；也可以（经批准）执行动作 | 作为构建者的你 |\n| **Palantir MCP** | 你的 IDE 或编码 agent（例如在 VS Code 工作空间中） | 结构：文档说有 70 多个工具，用于构建和修改对象类型、链接类型、动作类型，以及 transforms 和 OSDK 应用；它不能写入 Ontology 数据 | 习惯用自己 IDE 的开发者 |\n| **Ontology MCP（OMCP）** | 外部 AI agent（文档提到 Copilot Studio 和 Gemini Enterprise） | 数据：读取对象、运行查询函数、执行预定义的动作；由一个 Developer Console 应用对外暴露 | Foundry 之外的使用者 |\n| **AIP Chatbot Studio / Agent Builder 的 agent** | Foundry 应用内部（Workshop、Threads） | 通过配置好的工具和动作改数据 | 分析员和业务操作人员 |\n| **AIP Assist** | Foundry 内部的侧边栏 | 什么都不改；只回答问题 | 所有人 |\n\n**在一次构建中它们如何配合。** AI FDE（如果你的团队习惯 IDE，也可以是 Palantir MCP）构建管道、对象类型、动作和函数。然后 AIP Chatbot Studio 的 agent 和 AIP Logic 函数在 Foundry 内部为最终用户使用这个 Ontology。如果外部系统需要同样受治理的答案，就把选定的对象类型、动作和查询函数通过某个 Developer Console 应用上的 Ontology MCP 暴露出去。OMCP 使用该应用的 OAuth 2.0 客户端：授权码模式（authorization code grant）以登录用户身份行事，客户端凭据模式（client credentials grant）以服务用户身份行事。**受限**应用只能访问你添加的资源和操作，并与用户本人的权限取交集；你还可以限制应用能访问哪些**标记**，例如即使用户持有 PII 标记，也把它排除在外。\n\n**映射空中航母（air carrier）项目。** 原项目有四个 MCP 服务器（docs、analyst、ops、hub）、一个 MCP 生成器，以及一个充当 MCP 主机的前台中心（front center）。在 Foundry 上，docs 和 analyst 服务器变成 Ontology 对象加查询函数；ops 服务器的写入工具变成带提交条件的动作类型；如果前台中心或其他外部 agent 仍需要 MCP，就用 OMCP 只暴露这些函数和动作。MCP 生成器的工作，即把一个问题和一张表变成一个受治理的工具，变成一条 AI FDE 请求：\"在这个对象类型上写一个函数，测试它，并把它加到应用里。\"文档没有描述 AI FDE 直接连接 OMCP 或 Palantir MCP，所以把它们看作兄弟，而不是一条链。\n\n**实践建议：** 尽早决定谁是构建者、谁是使用者。构建者在分支上使用 AI FDE 或 Palantir MCP。使用者拿到的是动作和函数，绝不是原始数据集访问权，每一个外部 agent 都要经过受限应用。"
+      }
+    },
+    {
+      "id": "s-briefing",
+      "heading": {
+        "en": "How to brief it: prompt patterns, skills and acceptance checks",
+        "zh": "如何给它下达任务：提示模式、技能与验收检查"
+      },
+      "image": "foundry/ai-fde/ai-fde-skill-ribbon.png",
+      "caption": {
+        "en": "The AIP Skills menu above the AI FDE input field, with the Add skills control and access to skill set settings.",
+        "zh": "AI FDE 输入框上方的 AIP Skills 菜单，带有 Add skills 控件以及技能集设置入口。"
+      },
+      "body": {
+        "en": "A vague request gets a plausible build that is wrong in ten small ways. A good brief reads like a ticket a senior engineer would happily pick up. The docs' best practices point the same way: verify everything, limit tools and context, break problems into small steps, track LLM functions with AIP Evals.\n\n**The six-part brief (practice advice).**\n1. **Mode and target:** \"Transform data, Python transforms, on branch `aircarrier-ingest`.\"\n2. **Goal in one sentence:** what exists at the end.\n3. **Inputs:** the exact resources, dragged in, not described.\n4. **Rules:** naming, folders, units, what not to touch (\"do not modify anything outside /Air Carrier/20 Transform\").\n5. **Acceptance checks:** numbers you can verify (\"7,804 page rows; no null page_number; 5 sample pages match the PDF\").\n6. **Stop condition:** \"stop and show me the plan before building\" or \"stop after the preview; do not build.\"\n\n**Patterns that work.**\n- **Plan first.** Ask for a plan, edit it, then say \"execute step 1 only\". The agent's plan capability and todo list make this natural.\n- **Explore before you build.** \"Exploration mode: list every dataset and object type used by this Workshop module\" is safe and often enough to reverse-engineer a production build.\n- **One layer per session.** Data, then Ontology, then functions, then app. Each ends in its own proposal you can review.\n- **Make it prove itself.** Ask for a preview, a unit test or an eval result in the reply, not just \"done\".\n- **Let it ask.** Keep Request clarification on; a multiple-choice question from the agent is cheaper than a wrong build.\n\n**Skills: write the rules once.** The screenshot shows the **AIP Skills** menu. A skill has a name, a description that tells AI FDE when to load it, and a Markdown body of instructions. Save it in a project folder and it inherits that folder's permissions, so your team can share it. Session skills apply only to the current session; your **skill set** carries skills into every new session. The **Load skills** capability must be on. If a skill is ignored, sharpen its description: the docs contrast \"Always use this skill before creating or modifying a pipeline...\" with the useless \"Pipeline helper\". Administrators can **promote** a skill in Control Panel's AI FDE extension to all users or selected groups; users can still turn it off, and promotion grants no extra permissions.\n\n**Pre-fill links.** A link to `/workspace/ai-fde/prefill` with `prompt`, one or more `skillRid` and optional `autoStart=true` opens a new session already briefed. Put a button in a Workshop module that hands the module's RID to AI FDE, or give new team members an onboarding link. Even with autoStart, tool approvals still apply.\n\n**For the air carrier team** write one skill, `aircarrier-conventions`: folder layout, naming, money as Decimal with explicit units and scale, every derived row carrying document, page, table and cell, and \"never compute a dollar figure from chunk text\".",
+        "zh": "含糊的请求会换来一个看似合理、却在十个小地方出错的构建。好的任务说明读起来应该像一张资深工程师乐意接手的工单。文档的最佳实践也指向同一方向：验证一切，限制工具和上下文，把问题拆成小步，用 AIP Evals 跟踪 LLM 函数。\n\n**六段式任务说明（实践建议）。**\n1. **模式与目标位置：**\"Transform data，Python transforms，在分支 `aircarrier-ingest` 上。\"\n2. **一句话目标：** 结束时应该存在什么。\n3. **输入：** 确切的资源，拖进来，而不是用文字描述。\n4. **规则：** 命名、文件夹、单位、不许碰什么（\"不要修改 /Air Carrier/20 Transform 以外的任何东西\"）。\n5. **验收检查：** 你能核实的数字（\"7,804 行页面数据；page_number 没有空值；5 个抽样页面与 PDF 一致\"）。\n6. **停止条件：**\"构建之前先停下给我看计划\"或\"预览之后停下，不要构建\"。\n\n**有效的模式。**\n- **先计划。** 要它先出计划，你修改后再说\"只执行第 1 步\"。agent 的计划能力和待办清单让这很自然。\n- **先探索再构建。**\"Exploration 模式：列出这个 Workshop 模块用到的每个数据集和对象类型\"既安全，往往也足以逆向分析一个生产构建。\n- **一个会话一层。** 先数据，再 Ontology，再函数，再应用。每一层都以一个你能审阅的提案结束。\n- **让它自证。** 要求它在回复里给出预览、单元测试或评估结果，而不只是一句\"完成了\"。\n- **允许它提问。** 保持 Request clarification 开启；agent 问一道多选题，比做错一次构建便宜。\n\n**技能：规则只写一次。** 截图展示的是 **AIP Skills** 菜单。一个技能有名称、一段告诉 AI FDE 何时加载它的描述，以及一段 Markdown 指令正文。把它保存在项目文件夹里，它就继承该文件夹的权限，团队可以共享。会话技能只作用于当前会话；你的**技能集（skill set）**会把技能带进每一个新会话。**Load skills** 能力必须开启。如果某个技能被忽略，就把描述写得更具体：文档把\"Always use this skill before creating or modifying a pipeline...\"与毫无用处的\"Pipeline helper\"做了对比。管理员可以在 Control Panel 的 AI FDE 扩展中把某个技能**推广**给所有用户或选定的用户组；用户仍可关闭它，而且推广不会授予任何额外权限。\n\n**预填链接。** 指向 `/workspace/ai-fde/prefill` 的链接，带上 `prompt`、一个或多个 `skillRid`，以及可选的 `autoStart=true`，就能打开一个已经交代好任务的新会话。可以在 Workshop 模块里放一个按钮，把模块的 RID 交给 AI FDE，或者给新成员一个入门链接。即使用了 autoStart，工具批准依然有效。\n\n**空中航母团队** 应该写一个技能 `aircarrier-conventions`：文件夹布局、命名、金额一律用 Decimal 并显式标注单位和量级、每一行派生数据都带上文档、页码、表格和单元格，以及\"绝不从分块文本中计算美元金额\"。"
+      }
+    },
+    {
+      "id": "s-session-data-ontology",
+      "heading": {
+        "en": "Worked session, part 1: from raw PDFs to a knowledge Ontology",
+        "zh": "实战会话（上）：从原始 PDF 到知识型 Ontology"
+      },
+      "image": "foundry/ontology/chunk-string-board.png",
+      "caption": {
+        "en": "The Chunk string board in Pipeline Builder, configured with an expression column, a chunk size of roughly 256 characters, an overlap and an ordered list of separators.",
+        "zh": "Pipeline Builder 中的 Chunk string 面板，配置了表达式列、约 256 个字符的分块大小、重叠量以及按优先级排列的分隔符列表。"
+      },
+      "body": {
+        "en": "Goal: rebuild the Databricks air carrier project on Foundry. 34 public PDFs (7,804 pages) about the CVN-79 carrier's cost, four published costs that disagree ($11,341.4M, $11,398.0M, $12,936M, $13,409.970M), and a requirement that every number trace to document, page, table and cell. Each step below is one AI FDE prompt, then what **you** check. Practice advice throughout; prompts assume the `aircarrier-conventions` skill is enabled.\n\n**Step 0 (you).** Create the project folders (10 Raw, 20 Transform, 30 Ontology, 40 Logic, 50 Apps) and upload the 34 PDFs into a **media set** in 10 Raw. A media set is Foundry's collection of media files with a common schema, built for documents at scale.\n\n**Step 1: explore (Exploration mode, search on).**\n> \"Read only. List the media set in /Air Carrier/10 Raw, its item count and any existing datasets or object types in this project. Do not change anything.\"\n\nCheck: 34 items. If it found resources in other projects, you now know what to leave out.\n\n**Step 2: pages (Transform data, Python transforms, branch `ac-ingest`).**\n> \"Write a Python transform that reads the media set and extracts layout-aware text per page with the document-to-text operation extractLayoutAwareTextV2, format MARKDOWN, mode AUTO. Output `ac_pages`: doc_id, doc_title, fiscal_year, exhibit, page_number, page_markdown, and a media reference to the page. Add checks: (doc_id, page_number) unique, no empty page_number, total rows 7,804. Preview on two documents, show me the preview, then stop.\"\n\nCheck: the preview on two documents; three pages with tables compared by eye with the PDF. The docs say ELECTRONIC mode reads embedded text and SCAN runs OCR; switch from AUTO once you know your PDFs. If pages are hard, compare OCR and vision-model strategies in **AIP Document Intelligence** first and deploy the winner to a Python transform.\n\n**Step 3: tables and cells (same session).**\n> \"From ac_pages, extract every table to `ac_tables` (table_id, doc_id, page_number, title, unit_scale from the header such as 'thousands of dollars') and `ac_cells` (cell_id, table_id, row_label, column_label, raw_text, value as Decimal, unit, scale). Unit scale missing means flag, never guess.\"\n\nCheck: 20 cells against the PDFs, including at least five from exhibits in thousands. The fiscal 2026 hull error in the CCDV-P story was a unit and year error, not a reading error.\n\n**Step 4: contextual chunks (Pipeline Builder this time).**\n> \"In Pipeline Builder, from ac_pages: Chunk string (about 1,500 characters, overlap 200, separators: heading, blank line, newline, sentence), Explode array with position, chunk_id = page_id + position. Add `context_prefix` = 'Doc: {doc_title} | FY{fiscal_year} | Exhibit {exhibit} | p.{page_number} | Section: {heading}'. Embed prefix + text with Text to embeddings using the enrollment's Palantir-provided embedding model. Output `ac_chunks`.\"\n\nThe screenshot shows the board this prompt configures. Check: the longest chunk is well under the model's token limit (the docs suggest about four characters per English token); every chunk has a page_id; record which embedding model you used, because queries must use the same one.\n\n**Step 5: the Ontology (Modify ontology; object types, links, action types; branch).**\n> \"Create object types Document, Page, Chunk, Table, Cell, Fact, Gap and Decision from the datasets in 20 Transform, with links Document→Page→Chunk, Page→Table→Cell, Fact→Cell (source), Fact→Chunk (explained by), Gap→Fact. Chunk gets a vector property from the embedding. Fact properties: metric, value (Decimal), unit, scale, fiscal_year, source_doc, source_page, source_table, source_cell, version, superseded_by, validation_status (Candidate, Validated, Disputed, Retired). Use the Not analyzed analyzer on contract_number and exhibit codes. Show me the proposal.\"\n\nCheck in Ontology Manager on the branch: the vector property exists (vectors max 2,048 dimensions), Fact's primary key is stable across rebuilds, and nothing outside 30 Ontology changed. Chapter b10 explains each of these design choices.",
+        "zh": "目标：在 Foundry 上重建 Databricks 版的空中航母项目。34 份关于 CVN-79 航母成本的公开 PDF（7,804 页），四个互不一致的公布成本（11,341.4M、11,398.0M、12,936M、13,409.970M 美元），以及一项要求：每个数字都能追溯到文档、页码、表格和单元格。下面每一步都是一条 AI FDE 提示，后面跟着**你**要检查的内容。通篇均为实践建议；提示默认已启用 `aircarrier-conventions` 技能。\n\n**第 0 步（你自己）。** 建好项目文件夹（10 Raw、20 Transform、30 Ontology、40 Logic、50 Apps），把 34 份 PDF 上传到 10 Raw 中的一个**媒体集（media set）**。媒体集是 Foundry 中具有共同模式的媒体文件集合，专为大规模文档而设计。\n\n**第 1 步：探索（Exploration 模式，开启搜索）。**\n> \"只读。列出 /Air Carrier/10 Raw 中的媒体集、其条目数量，以及本项目中已有的数据集或对象类型。不要做任何修改。\"\n\n检查：34 个条目。如果它在其他项目里找到了资源，你现在就知道哪些要排除在外。\n\n**第 2 步：页面（Transform data，Python transforms，分支 `ac-ingest`）。**\n> \"写一个 Python transform，读取媒体集，用文档转文本操作 extractLayoutAwareTextV2 按页提取版面感知文本，格式 MARKDOWN，模式 AUTO。输出 `ac_pages`：doc_id、doc_title、fiscal_year、exhibit、page_number、page_markdown，以及指向该页的媒体引用。加上检查：(doc_id, page_number) 唯一，page_number 无空值，总行数 7,804。先在两份文档上预览，给我看预览结果，然后停下。\"\n\n检查：两份文档的预览；挑三页带表格的页面，肉眼与 PDF 对照。文档说明 ELECTRONIC 模式读取内嵌文本，SCAN 模式运行 OCR；一旦了解你的 PDF，就从 AUTO 切换过去。如果页面难以处理，先在 **AIP Document Intelligence** 中比较 OCR 和视觉模型策略，再把胜出的策略部署到 Python transform。\n\n**第 3 步：表格和单元格（同一会话）。**\n> \"从 ac_pages 中把每张表提取到 `ac_tables`（table_id、doc_id、page_number、title、从表头读取的 unit_scale，例如'thousands of dollars'）和 `ac_cells`（cell_id、table_id、row_label、column_label、raw_text、Decimal 类型的 value、unit、scale）。缺少单位量级就标记出来，绝不猜测。\"\n\n检查：对照 PDF 核对 20 个单元格，其中至少五个来自以千美元为单位的附表。CCDV-P 故事里那个 2026 财年船体错误是单位和年份错误，而不是读数错误。\n\n**第 4 步：带上下文的分块（这次用 Pipeline Builder）。**\n> \"在 Pipeline Builder 中，从 ac_pages 出发：Chunk string（约 1,500 个字符，重叠 200，分隔符依次为标题、空行、换行、句子），Explode array with position，chunk_id = page_id + position。添加 `context_prefix` = 'Doc: {doc_title} | FY{fiscal_year} | Exhibit {exhibit} | p.{page_number} | Section: {heading}'。用 Text to embeddings 和本实例的 Palantir 提供的嵌入模型对前缀加正文做嵌入。输出 `ac_chunks`。\"\n\n截图展示的正是这条提示所配置的面板。检查：最长的分块远低于模型的 token 上限（文档建议英文约四个字符一个 token）；每个分块都有 page_id；记下你用的嵌入模型，因为查询必须用同一个模型。\n\n**第 5 步：Ontology（Modify ontology；对象类型、链接、动作类型；在分支上）。**\n> \"基于 20 Transform 中的数据集创建对象类型 Document、Page、Chunk、Table、Cell、Fact、Gap 和 Decision，链接为 Document→Page→Chunk、Page→Table→Cell、Fact→Cell（来源）、Fact→Chunk（解释依据）、Gap→Fact。Chunk 从嵌入列获得一个向量属性。Fact 的属性：metric、value（Decimal）、unit、scale、fiscal_year、source_doc、source_page、source_table、source_cell、version、superseded_by、validation_status（Candidate、Validated、Disputed、Retired）。contract_number 和附表代码使用 Not analyzed 分析器。给我看提案。\"\n\n在 Ontology Manager 的分支上检查：向量属性存在（向量最多 2,048 维），Fact 的主键在重建后保持稳定，30 Ontology 之外没有任何改动。第 b10 章会逐一解释这些设计选择。"
+      }
+    },
+    {
+      "id": "s-session-facts-agents",
+      "heading": {
+        "en": "Worked session, part 2: facts, hybrid search, agents and the front end",
+        "zh": "实战会话（下）：事实、混合检索、agent 与前端"
+      },
+      "image": "foundry/chatbot-studio/citations-ontology-context-example.png",
+      "caption": {
+        "en": "An AIP Chatbot with Ontology context answering a question with citation bubbles that link back to the source objects, and a Sources list under the message.",
+        "zh": "一个配置了 Ontology 上下文的 AIP Chatbot 在回答问题，回答中带有链接回源对象的引用气泡，消息下方有 Sources 列表。"
+      },
+      "body": {
+        "en": "**Step 6: curation actions (Modify ontology, action types).**\n> \"Create action types Promote Fact (Candidate→Validated), Dispute Fact (any→Disputed, required reason), Retire Fact (Validated→Retired, required superseded_by), Flag Gap (creates a Gap linked to a Fact or Chunk). Submission criteria: Promote and Retire only when the current user is in group 'AC Cost Owners' and the Fact's tie_out_status is 'Tied'; Promote only from Candidate. Failure messages in plain English. Do not use NOT conditions on group membership.\"\n\nCheck: test Promote as a user outside the group; it must fail with your message. The docs warn that NOT conditions on groups can grant too much under scoped tokens, which is why the prompt forbids them.\n\n**Step 7: the deterministic gate (Write functions, TypeScript).**\n> \"Write a function gateFact(fact) with no model call that returns Promote, Human review, Gap or Hold as lead from tie-out status, source completeness and variance against the other ledgers, using the thresholds in this table [paste gate.yaml]. Unit-test every branch.\"\n\nCheck: the tests cover all four outcomes. This replaces gate.yaml; the action's submission criteria then refuse Promote unless the gate says Promote.\n\n**Step 8: hybrid retrieval (Write functions).**\n> \"Write searchChunksKeyword (filter on chunk text, matchAnyToken, orderByRelevance), searchChunksSemantic (nearestNeighbors on the vector property), and hybridSearch that merges both with reciprocal rank fusion, k = 60, returning chunk_id, context_prefix, text and page. Write getValidatedFact(metric, fiscal_year) that returns only Facts with validation_status Validated, with value, unit, scale and source. Create an AIP Evals suite with 30 known answers, including the four published costs.\"\n\nCheck: the eval run; contract numbers must come back from keyword search, paraphrased questions from semantic search. The Palantir docs describe ranked keyword search, query augmentation, HyDE and RRF hybrid search as retrieval techniques; they do not name BM25 or offer a built-in reranker, so a reranking step (for example an LLM scoring the top 20) is your own design and must earn its place in the evals.\n\n**Step 9: the agents (Agents mode).**\n> \"Build an AIP Chatbot 'Evidence Analyst' with tools hybridSearch and getValidatedFact, and the action Flag Gap set to run after user confirmation. Instructions: explain with Chunks and cite them; any number must come from getValidatedFact, quoting unit and source; if no Validated Fact exists, say 'not enough validated evidence' and offer to flag a gap.\"\n\nThe screenshot shows what success looks like: answers with citation bubbles and a Sources list. Ontology context cites automatically; for function tools the docs say you must prompt the model to use the citation format. Then build the four specialists (Obligation Reconciler, Account Analyst, Gap Investigator, Brief Composer) as AIP Logic functions whose only write is a proposal action; the owning role decides with Promote.\n\n**Step 10: front end (Application building, Workshop).**\n> \"Workshop module 'Ask the evidence': chatbot widget left; PDF viewer of the cited page right; a Fact review inbox of Candidate Facts with the gate result and buttons for Promote, Dispute, Retire.\"\n\n**Step 11: govern and probe (Governance mode, then you).**\n> \"Audit who can view Fact, run Promote and see Chunk text; list markings on every source dataset.\"\n\nThen schedule the eval suite and add Data Health checks, the Foundry version of the 15-minute probe. Finally merge each proposal yourself, layer by layer.",
+        "zh": "**第 6 步：整理（curation）动作（Modify ontology，动作类型）。**\n> \"创建动作类型 Promote Fact（Candidate→Validated）、Dispute Fact（任意状态→Disputed，必须填写理由）、Retire Fact（Validated→Retired，必须填写 superseded_by）、Flag Gap（新建一个关联到 Fact 或 Chunk 的 Gap）。提交条件：Promote 和 Retire 仅当当前用户属于 'AC Cost Owners' 组且该 Fact 的 tie_out_status 为 'Tied' 时才允许；Promote 只能从 Candidate 发起。失败提示用简明英文。不要对组成员身份使用 NOT 条件。\"\n\n检查：用组外用户测试 Promote，必须失败并显示你的提示。文档警告，在作用域受限的令牌下，对组使用 NOT 条件可能授予过多权限，所以提示里禁止这样做。\n\n**第 7 步：确定性闸门（Write functions，TypeScript）。**\n> \"写一个不调用任何模型的函数 gateFact(fact)，根据勾稽（tie-out）状态、来源完整度以及与其他账本的差异，按这张表中的阈值 [粘贴 gate.yaml] 返回 Promote、Human review、Gap 或 Hold as lead。为每个分支写单元测试。\"\n\n检查：测试覆盖全部四种结果。它取代了 gate.yaml；之后动作的提交条件会拒绝 Promote，除非闸门给出的结果是 Promote。\n\n**第 8 步：混合检索（Write functions）。**\n> \"写 searchChunksKeyword（对分块文本过滤，matchAnyToken，orderByRelevance）、searchChunksSemantic（在向量属性上做 nearestNeighbors），以及用倒数排名融合（RRF，k = 60）合并两者的 hybridSearch，返回 chunk_id、context_prefix、text 和 page。再写 getValidatedFact(metric, fiscal_year)，只返回 validation_status 为 Validated 的 Fact，附带 value、unit、scale 和来源。创建一个包含 30 个已知答案的 AIP Evals 评估集，其中包括四个公布成本。\"\n\n检查：评估运行结果；合同编号必须通过关键词检索找回，换了说法的问题要通过语义检索找回。Palantir 文档把排序关键词检索、查询增强、HyDE 和 RRF 混合检索列为检索技术；文档没有提到 BM25，也没有内置的重排器，所以重排步骤（例如让 LLM 给前 20 名打分）是你自己的设计，必须在评估中证明它值得保留。\n\n**第 9 步：agent（Agents 模式）。**\n> \"构建一个 AIP Chatbot 'Evidence Analyst'，工具为 hybridSearch 和 getValidatedFact，动作 Flag Gap 设为用户确认后执行。指令：用 Chunk 做解释并引用它们；任何数字都必须来自 getValidatedFact，并注明单位和来源；如果没有 Validated 的 Fact，就回答'没有足够的已验证证据'，并主动提出标记一个缺口。\"\n\n截图展示了成功的样子：回答带有引用气泡和 Sources 列表。Ontology 上下文会自动引用；对于函数工具，文档说必须在提示中要求模型使用引用格式。然后把四个专家 agent（Obligation Reconciler、Account Analyst、Gap Investigator、Brief Composer）构建为 AIP Logic 函数，它们唯一的写操作是一个提案动作；由负责的角色用 Promote 做决定。\n\n**第 10 步：前端（Application building，Workshop）。**\n> \"Workshop 模块 'Ask the evidence'：左侧是聊天机器人控件；右侧是被引用页面的 PDF 查看器；再加一个 Fact 审阅收件箱，列出 Candidate 状态的 Fact、闸门结果，以及 Promote、Dispute、Retire 按钮。\"\n\n**第 11 步：治理与探针（先用 Governance 模式，再由你完成）。**\n> \"审计谁能查看 Fact、运行 Promote、看到 Chunk 文本；列出每个源数据集上的标记。\"\n\n然后把评估集排入计划并添加 Data Health 检查，这就是 Foundry 版的 15 分钟探针。最后由你自己逐层合并每个提案。"
+      }
+    },
+    {
+      "id": "s-limits",
+      "heading": {
+        "en": "Limits and failure modes, and how to catch each one",
+        "zh": "局限与失败模式，以及如何逐一发现"
+      },
+      "image": "foundry/ai-fde/ai-fde-chat-outline.png",
+      "caption": {
+        "en": "The chat outline panel of an AI FDE session: the history of prompts, responses and tool calls, with token counts per message and controls to summarise or remove messages.",
+        "zh": "AI FDE 会话的对话大纲面板：提示、回复和工具调用的历史记录，显示每条消息的 token 数，并可总结或删除消息。"
+      },
+      "body": {
+        "en": "AI FDE is fast and confident. Both are risks. These are the failure modes builders actually hit, with the documented control or the practice that catches each.\n\n**1. Plausible but wrong.** The code compiles, the preview runs, and the logic is subtly off: a join that drops rows, a unit scale ignored, a fiscal year off by one. *Catch it:* acceptance checks with numbers in every brief, representative test data (the docs ask for it), and your own read of the diff. Previews prove it runs, not that it is right.\n\n**2. Context drift in long sessions.** After dozens of steps the early instructions slide out of the model's attention or out of its window. *Catch it:* the chat outline in the screenshot shows tokens per message; summarise or remove old messages, or start a new session per layer. Put durable rules in a skill, not in message 3.\n\n**3. Too many tools, wrong tool.** With every capability on, it may build in Pipeline Builder when you wanted Python, or search across projects you did not mean. *Catch it:* pick the mode and its options yourself; disable search when you have dragged in the inputs.\n\n**4. Approval fatigue.** After the twentieth prompt you click Allow without reading. *Catch it:* allowlist only feature branches in a sandbox project so the prompts you do see matter; never pre-approve on protected branches.\n\n**5. Permission surprises.** It cannot do what you cannot, and its error is your error. In a production enrollment this is the most common \"AI FDE is broken\" report. *Catch it:* Governance mode or View permissions first; ask the project owner for the role, do not look for a workaround.\n\n**6. Infrastructure load.** The best-practices page warns that AI FDE can fire dozens of operations in minutes, and several sessions in parallel multiply that: storage reads and writes, compute (especially GPUs), and storage capacity. *Catch it:* build on samples first, limit builds to the branch, and tell your platform team before a team-wide rollout.\n\n**7. Feature availability.** Modes and capabilities differ between enrollments and change over time. *Catch it:* trust the screen; ask your administrator what is enabled.\n\n**8. Numbers from text.** An agent that reads \"$12,936\" off a page can still be wrong about the year, the version or the scale. *Catch it:* the design in this chapter. Agents explain with Chunks, compute only with Validated Facts, and say \"not enough validated evidence\" when there is none. A skill that says \"read numbers carefully\" is advice; submission criteria and a deterministic gate are controls.\n\n**What it will not replace.** Your judgement about what to build, the decision brief, the review of every proposal, and the owning role's decision. AI FDE is, in the docs' words, particularly effective for rapid prototyping; for production quality, combine its foundations with your own fine-tuning.",
+        "zh": "AI FDE 又快又自信，这两点都是风险。下面是构建者真正会遇到的失败模式，以及能发现每一种的文档化控制或实践做法。\n\n**1. 看似合理实则错误。** 代码能编译，预览能跑，但逻辑有细微偏差：一次连接丢了行，单位量级被忽略，财年差了一年。*发现方法：* 每份任务说明都带上数字化的验收检查，使用有代表性的测试数据（文档就是这样要求的），并亲自阅读差异。预览只能证明它能运行，不能证明它正确。\n\n**2. 长会话中的上下文漂移。** 几十步之后，早期的指令会滑出模型的注意力或上下文窗口。*发现方法：* 截图中的对话大纲显示每条消息的 token 数；总结或删除旧消息，或者每一层开一个新会话。把长期规则放进技能，而不是放在第 3 条消息里。\n\n**3. 工具太多，选错工具。** 所有能力都开着时，你想要 Python，它可能用 Pipeline Builder 构建；或者跨越你不打算涉及的项目去搜索。*发现方法：* 自己选模式和选项；把输入拖进来之后就关闭搜索。\n\n**4. 批准疲劳。** 到第二十次提示时，你不看就点 Allow。*发现方法：* 只把沙箱项目里的功能分支加入白名单，这样你看到的提示才都重要；绝不在受保护分支上预先批准。\n\n**5. 权限意外。** 你做不到的它也做不到，它的报错就是你的报错。在生产实例里，这是最常见的\"AI FDE 坏了\"的报告。*发现方法：* 先用 Governance 模式或 View permissions 查看；向项目负责人申请角色，不要找变通办法。\n\n**6. 基础设施负载。** 最佳实践文档警告，AI FDE 能在几分钟内发出几十个操作，多个会话并行时还会成倍增加：存储读写、计算资源（尤其是 GPU）以及存储容量。*发现方法：* 先在样本上构建，把构建限制在分支上，在全团队推广之前告知平台团队。\n\n**7. 功能可用性。** 模式和能力因实例而异，并会随时间变化。*发现方法：* 以屏幕为准；向管理员确认启用了什么。\n\n**8. 从文本里取数字。** agent 从页面上读出\"12,936 美元\"，仍可能在年份、版本或量级上出错。*发现方法：* 本章的设计。agent 用 Chunk 做解释，只用 Validated 的 Fact 做计算，没有时就说\"没有足够的已验证证据\"。一个说\"仔细读数字\"的技能只是建议；提交条件和确定性闸门才是控制。\n\n**它不会取代什么。** 你对要构建什么的判断、决策简报、对每个提案的审阅，以及负责角色的决定。用文档的话说，AI FDE 在快速原型方面特别有效；要达到生产质量，就把它打下的基础与你自己的精细调整结合起来。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "AI FDE operates Foundry in your session with your permissions; there is no service account and every call is audited under your name.",
+      "zh": "AI FDE 在你的会话中、以你的权限操作 Foundry；没有服务账号，每次调用都以你的名义记入审计。"
+    },
+    {
+      "en": "Modes load the right documentation and tools; capabilities are the granular moves; context starts minimal and you widen it on purpose.",
+      "zh": "模式加载合适的文档和工具；能力是细粒度的动作；上下文从最小开始，由你有意识地扩大。"
+    },
+    {
+      "en": "Mutating tools need approval: every time for actions, apps and publishing; branch-aware for edits and builds; reads are auto-approved.",
+      "zh": "会修改东西的工具需要批准：执行动作、建应用和发布每次都要；编辑和构建按分支区分；只读操作自动批准。"
+    },
+    {
+      "en": "Work lands as a Global Branch proposal or pull request; a person merges it.",
+      "zh": "工作成果以 Global Branch proposal 或 pull request 的形式落地；由人来合并。"
+    },
+    {
+      "en": "Palantir MCP builds structure from an IDE; Ontology MCP lets outside agents read data and run actions through a restricted Developer Console application.",
+      "zh": "Palantir MCP 从 IDE 构建结构；Ontology MCP 让外部 agent 通过受限的 Developer Console 应用读取数据和执行动作。"
+    },
+    {
+      "en": "Brief like a ticket: mode, goal, inputs, rules, acceptance checks, stop condition. Put lasting rules in an AIP skill.",
+      "zh": "像写工单一样下达任务：模式、目标、输入、规则、验收检查、停止条件。把长期规则放进 AIP 技能。"
+    },
+    {
+      "en": "One layer per session, each ending in a reviewable proposal, beats one marathon session.",
+      "zh": "一个会话一层、每层以一个可审阅的提案结束，胜过一场马拉松式的长会话。"
+    },
+    {
+      "en": "Agents explain with Chunks and compute only with Validated Facts; the gate and submission criteria are the controls.",
+      "zh": "agent 用 Chunk 做解释，只用 Validated 的 Fact 做计算；闸门和提交条件才是控制。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Assuming a successful preview means the logic is right. Previews prove the code runs; your numeric acceptance checks prove it is right.",
+      "zh": "以为预览成功就说明逻辑正确。预览只证明代码能跑；数字化的验收检查才证明它正确。"
+    },
+    {
+      "en": "Pre-approving tools on Main or a protected branch to save clicks. Allowlist only feature branches in a sandbox project.",
+      "zh": "为了少点几下，在 Main 或受保护分支上预先批准工具。只把沙箱项目中的功能分支加入白名单。"
+    },
+    {
+      "en": "Treating AI FDE as a way around missing permissions. It has exactly your access; ask for the role instead.",
+      "zh": "把 AI FDE 当作绕过权限不足的办法。它的权限与你完全相同；应该去申请角色。"
+    },
+    {
+      "en": "Confusing Palantir MCP (builds types, cannot write ontology data) with Ontology MCP (reads data and runs predefined actions for outside agents).",
+      "zh": "混淆 Palantir MCP（构建类型，不能写 Ontology 数据）和 Ontology MCP（为外部 agent 读取数据、执行预定义动作）。"
+    },
+    {
+      "en": "Letting an agent compute dollar figures from retrieved page text. Route numbers to Validated Facts and give the agent a \"not enough evidence\" path.",
+      "zh": "让 agent 从检索到的页面文本里计算美元金额。应该把数字问题路由到 Validated 的 Fact，并给 agent 一条\"证据不足\"的出路。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Which AI helper for which job",
+        "zh": "哪个 AI 助手做哪件事"
+      },
+      "columns": [
+        {
+          "en": "Helper",
+          "zh": "助手"
+        },
+        {
+          "en": "Use it to",
+          "zh": "用它来"
+        },
+        {
+          "en": "Cannot / should not",
+          "zh": "不能 / 不应该"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "AI FDE",
+              "zh": "AI FDE"
+            },
+            {
+              "en": "Build pipelines, Ontology, functions, agents and apps inside Foundry, on branches",
+              "zh": "在 Foundry 内部、在分支上构建管道、Ontology、函数、agent 和应用"
+            },
+            {
+              "en": "Exceed your permissions or write without your approval",
+              "zh": "超出你的权限，或未经你批准就写入"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "AIP Assist",
+              "zh": "AIP Assist"
+            },
+            {
+              "en": "Answer how-to questions about the platform",
+              "zh": "回答关于平台的操作问题"
+            },
+            {
+              "en": "Build or change resources",
+              "zh": "构建或修改资源"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Palantir MCP",
+              "zh": "Palantir MCP"
+            },
+            {
+              "en": "Let your IDE coding agent build types, transforms and OSDK apps",
+              "zh": "让你 IDE 中的编码 agent 构建类型、transforms 和 OSDK 应用"
+            },
+            {
+              "en": "Write ontology data",
+              "zh": "写入 Ontology 数据"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Ontology MCP",
+              "zh": "Ontology MCP"
+            },
+            {
+              "en": "Let outside agents read objects, run query functions and predefined actions",
+              "zh": "让外部 agent 读取对象、运行查询函数和预定义动作"
+            },
+            {
+              "en": "Modify ontology types; reach resources outside a restricted application",
+              "zh": "修改 Ontology 类型；访问受限应用之外的资源"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Chatbot Studio agent",
+              "zh": "Chatbot Studio agent"
+            },
+            {
+              "en": "Serve end users in Workshop or Threads with retrieval, tools and actions",
+              "zh": "在 Workshop 或 Threads 中通过检索、工具和动作为最终用户服务"
+            },
+            {
+              "en": "Build the platform; it uses what builders made",
+              "zh": "构建平台；它使用的是构建者做好的东西"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Air carrier on Databricks vs. the AI FDE rebuild",
+        "zh": "Databricks 上的空中航母与 AI FDE 重建版对比"
+      },
+      "columns": [
+        {
+          "en": "Part",
+          "zh": "部分"
+        },
+        {
+          "en": "Databricks original",
+          "zh": "Databricks 原版"
+        },
+        {
+          "en": "Foundry rebuild via AI FDE",
+          "zh": "通过 AI FDE 在 Foundry 上重建"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Parsing",
+              "zh": "解析"
+            },
+            {
+              "en": "Notebook code to pages, tables, cells",
+              "zh": "Notebook 代码解析出页面、表格、单元格"
+            },
+            {
+              "en": "Python transform with extractLayoutAwareTextV2; Document Intelligence to compare strategies",
+              "zh": "用 extractLayoutAwareTextV2 的 Python transform；用 Document Intelligence 比较策略"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Search",
+              "zh": "检索"
+            },
+            {
+              "en": "BM25 with exact numeric tokens",
+              "zh": "带精确数字 token 的 BM25"
+            },
+            {
+              "en": "Ranked keyword search plus KNN semantic search merged with RRF in a function",
+              "zh": "排序关键词检索加 KNN 语义检索，在函数中用 RRF 合并"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Gate",
+              "zh": "闸门"
+            },
+            {
+              "en": "gate.yaml, no model",
+              "zh": "gate.yaml，不用模型"
+            },
+            {
+              "en": "Deterministic function plus action submission criteria",
+              "zh": "确定性函数加动作提交条件"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Authority",
+              "zh": "权限"
+            },
+            {
+              "en": "Owning role checked in Unity Catalog",
+              "zh": "在 Unity Catalog 中检查负责角色"
+            },
+            {
+              "en": "Group-based submission criteria on Promote and Retire",
+              "zh": "Promote 和 Retire 上基于用户组的提交条件"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Agents",
+              "zh": "agent"
+            },
+            {
+              "en": "Four specialists over MCP servers",
+              "zh": "基于 MCP 服务器的四个专家 agent"
+            },
+            {
+              "en": "AIP Logic specialists and a Chatbot Studio Evidence Analyst; OMCP only for outside clients",
+              "zh": "AIP Logic 专家 agent 和一个 Chatbot Studio 的 Evidence Analyst；OMCP 只给外部客户端用"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Probe",
+              "zh": "探针"
+            },
+            {
+              "en": "Every server every 15 minutes with known answers",
+              "zh": "每 15 分钟用已知答案调用每个服务器"
+            },
+            {
+              "en": "Scheduled AIP Evals suite plus Data Health checks",
+              "zh": "定时运行的 AIP Evals 评估集加 Data Health 检查"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "One AI FDE session, with the human checkpoints",
+      "zh": "一次 AI FDE 会话及其中的人工检查点"
+    },
+    "caption": {
+      "en": "You brief and scope; the agent loops on a branch, validating its own work; you approve tools, review the proposal and merge.",
+      "zh": "你下达任务并划定范围；agent 在分支上循环并自我验证；你批准工具、审阅提案并合并。"
+    },
+    "nodes": [
+      {
+        "id": "you",
+        "label": {
+          "en": "You: six-part brief",
+          "zh": "你：六段式任务说明"
+        },
+        "x": 120,
+        "y": 120,
+        "kind": "user"
+      },
+      {
+        "id": "mode",
+        "label": {
+          "en": "Mode, context, skills",
+          "zh": "模式、上下文、技能"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "app",
+        "app": "ai-fde"
+      },
+      {
+        "id": "loop",
+        "label": {
+          "en": "Plan, act, observe loop",
+          "zh": "计划、执行、观察循环"
+        },
+        "x": 380,
+        "y": 300,
+        "kind": "ai",
+        "app": "ai-fde"
+      },
+      {
+        "id": "check",
+        "label": {
+          "en": "Previews, tests, CI, evals",
+          "zh": "预览、测试、CI、评估"
+        },
+        "x": 380,
+        "y": 480,
+        "kind": "app",
+        "app": "aip-evals"
+      },
+      {
+        "id": "approve",
+        "label": {
+          "en": "You approve tool calls",
+          "zh": "你批准工具调用"
+        },
+        "x": 640,
+        "y": 120,
+        "kind": "decision"
+      },
+      {
+        "id": "branch",
+        "label": {
+          "en": "Branch proposal or PR",
+          "zh": "分支提案或 PR"
+        },
+        "x": 640,
+        "y": 300,
+        "kind": "app",
+        "app": "global-branching"
+      },
+      {
+        "id": "merge",
+        "label": {
+          "en": "Reviewer merges to Main",
+          "zh": "审阅者合并到 Main"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "user"
+      },
+      {
+        "id": "audit",
+        "label": {
+          "en": "Audit log under your name",
+          "zh": "以你的名义记入审计日志"
+        },
+        "x": 880,
+        "y": 480,
+        "kind": "data",
+        "app": "audit-explorer"
+      }
+    ],
+    "edges": [
+      {
+        "from": "you",
+        "to": "mode",
+        "label": {
+          "en": "scope",
+          "zh": "划定范围"
+        }
+      },
+      {
+        "from": "mode",
+        "to": "loop",
+        "label": {
+          "en": "focused tools",
+          "zh": "聚焦的工具"
+        }
+      },
+      {
+        "from": "loop",
+        "to": "check",
+        "label": {
+          "en": "validate",
+          "zh": "验证"
+        }
+      },
+      {
+        "from": "check",
+        "to": "loop",
+        "label": {
+          "en": "fix",
+          "zh": "修复"
+        },
+        "dashed": true
+      },
+      {
+        "from": "loop",
+        "to": "approve",
+        "label": {
+          "en": "mutating tool",
+          "zh": "修改型工具"
+        }
+      },
+      {
+        "from": "approve",
+        "to": "branch",
+        "label": {
+          "en": "allowed",
+          "zh": "已允许"
+        }
+      },
+      {
+        "from": "branch",
+        "to": "merge",
+        "label": {
+          "en": "review",
+          "zh": "审阅"
+        }
+      },
+      {
+        "from": "merge",
+        "to": "audit",
+        "label": {
+          "en": "recorded",
+          "zh": "已记录"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "you",
+          "mode"
+        ],
+        "text": {
+          "en": "You write the brief, pick the mode and drag in only the resources it needs.",
+          "zh": "你写任务说明，选模式，只拖入它需要的资源。"
+        }
+      },
+      {
+        "nodes": [
+          "loop",
+          "check"
+        ],
+        "text": {
+          "en": "The agent acts, previews, tests and fixes in a closed loop on a branch.",
+          "zh": "agent 在分支上以闭环方式执行、预览、测试和修复。"
+        }
+      },
+      {
+        "nodes": [
+          "approve"
+        ],
+        "text": {
+          "en": "Anything that mutates outside a feature branch, or runs an action, waits for your approval.",
+          "zh": "任何在功能分支之外做修改、或执行动作的操作，都要等你批准。"
+        }
+      },
+      {
+        "nodes": [
+          "branch",
+          "merge"
+        ],
+        "text": {
+          "en": "The result is a proposal or pull request; a person reviews and merges.",
+          "zh": "结果是一个提案或 pull request；由人审阅并合并。"
+        }
+      },
+      {
+        "nodes": [
+          "audit"
+        ],
+        "text": {
+          "en": "Every call is in the audit log under your identity, and LLM usage is attributed to you.",
+          "zh": "每次调用都以你的身份记入审计日志，LLM 用量也归属到你。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Rebuilding the air carrier with AI FDE, prompt by prompt",
+        "zh": "用 AI FDE 逐条提示重建空中航母"
+      },
+      "caption": {
+        "en": "Each box is one session or prompt group that ends in something you can check.",
+        "zh": "每个方框是一个会话或一组提示，最后都产出你能检查的东西。"
+      },
+      "nodes": [
+        {
+          "id": "p1",
+          "label": {
+            "en": "1 Explore: inventory",
+            "zh": "1 探索：盘点"
+          },
+          "x": 120,
+          "y": 120,
+          "kind": "app",
+          "app": "ai-fde"
+        },
+        {
+          "id": "p2",
+          "label": {
+            "en": "2-3 Pages, tables, cells",
+            "zh": "2-3 页面、表格、单元格"
+          },
+          "x": 380,
+          "y": 120,
+          "kind": "app",
+          "app": "code-repositories"
+        },
+        {
+          "id": "p4",
+          "label": {
+            "en": "4 Contextual chunks",
+            "zh": "4 带上下文的分块"
+          },
+          "x": 640,
+          "y": 120,
+          "kind": "app",
+          "app": "pipeline-builder"
+        },
+        {
+          "id": "p5",
+          "label": {
+            "en": "5 Ontology objects",
+            "zh": "5 Ontology 对象"
+          },
+          "x": 880,
+          "y": 120,
+          "kind": "app",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "p6",
+          "label": {
+            "en": "6-7 Actions and gate",
+            "zh": "6-7 动作与闸门"
+          },
+          "x": 880,
+          "y": 330,
+          "kind": "decision",
+          "app": "action-types"
+        },
+        {
+          "id": "p8",
+          "label": {
+            "en": "8 Hybrid search, facts",
+            "zh": "8 混合检索、事实"
+          },
+          "x": 640,
+          "y": 330,
+          "kind": "app",
+          "app": "functions"
+        },
+        {
+          "id": "p9",
+          "label": {
+            "en": "9 Agents",
+            "zh": "9 agent"
+          },
+          "x": 380,
+          "y": 330,
+          "kind": "ai",
+          "app": "agent-studio"
+        },
+        {
+          "id": "p10",
+          "label": {
+            "en": "10 Workshop front end",
+            "zh": "10 Workshop 前端"
+          },
+          "x": 120,
+          "y": 330,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "p11",
+          "label": {
+            "en": "11 Govern and probe",
+            "zh": "11 治理与探针"
+          },
+          "x": 380,
+          "y": 510,
+          "kind": "app",
+          "app": "aip-evals"
+        }
+      ],
+      "edges": [
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": {
+            "en": "inputs",
+            "zh": "输入"
+          }
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": {
+            "en": "pages",
+            "zh": "页面"
+          }
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": {
+            "en": "chunks",
+            "zh": "分块"
+          }
+        },
+        {
+          "from": "p5",
+          "to": "p6",
+          "label": {
+            "en": "Fact type",
+            "zh": "Fact 类型"
+          }
+        },
+        {
+          "from": "p6",
+          "to": "p8",
+          "label": {
+            "en": "validated",
+            "zh": "已验证"
+          }
+        },
+        {
+          "from": "p8",
+          "to": "p9",
+          "label": {
+            "en": "tools",
+            "zh": "工具"
+          }
+        },
+        {
+          "from": "p9",
+          "to": "p10",
+          "label": {
+            "en": "widget",
+            "zh": "控件"
+          }
+        },
+        {
+          "from": "p10",
+          "to": "p11",
+          "label": {
+            "en": "go-live",
+            "zh": "上线"
+          }
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "p1",
+            "p2"
+          ],
+          "text": {
+            "en": "Read first, then turn the media set into page, table and cell datasets with checks.",
+            "zh": "先只读，再把媒体集变成带检查的页面、表格和单元格数据集。"
+          }
+        },
+        {
+          "nodes": [
+            "p4",
+            "p5"
+          ],
+          "text": {
+            "en": "Chunk with a contextual prefix, embed, and model the knowledge objects.",
+            "zh": "加上下文前缀分块、做嵌入，并为知识对象建模。"
+          }
+        },
+        {
+          "nodes": [
+            "p6",
+            "p8"
+          ],
+          "text": {
+            "en": "Curation actions and a deterministic gate make Facts trustworthy; functions retrieve Chunks and serve Validated Facts.",
+            "zh": "整理动作和确定性闸门让 Fact 可信；函数检索 Chunk 并提供 Validated 的 Fact。"
+          }
+        },
+        {
+          "nodes": [
+            "p9",
+            "p10",
+            "p11"
+          ],
+          "text": {
+            "en": "Agents and a Workshop front end use them; evals and health checks keep watching.",
+            "zh": "agent 和 Workshop 前端使用它们；评估和健康检查持续监控。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Builders vs consumers: the AI entry points",
+        "zh": "构建者与使用者：AI 的各个入口"
+      },
+      "caption": {
+        "en": "Builders change structure on branches; consumers read data and run governed actions.",
+        "zh": "构建者在分支上改结构；使用者读取数据并执行受治理的动作。"
+      },
+      "nodes": [
+        {
+          "id": "fde",
+          "label": {
+            "en": "AI FDE (inside Foundry)",
+            "zh": "AI FDE（Foundry 内）"
+          },
+          "x": 120,
+          "y": 120,
+          "kind": "ai",
+          "app": "ai-fde"
+        },
+        {
+          "id": "pmcp",
+          "label": {
+            "en": "Palantir MCP (your IDE)",
+            "zh": "Palantir MCP（你的 IDE）"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "external",
+          "app": "palantir-mcp"
+        },
+        {
+          "id": "ont",
+          "label": {
+            "en": "Ontology: types, actions",
+            "zh": "Ontology：类型、动作"
+          },
+          "x": 450,
+          "y": 210,
+          "kind": "data",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "cs",
+          "label": {
+            "en": "Chatbot Studio agents",
+            "zh": "Chatbot Studio agent"
+          },
+          "x": 800,
+          "y": 120,
+          "kind": "ai",
+          "app": "agent-studio"
+        },
+        {
+          "id": "omcp",
+          "label": {
+            "en": "Ontology MCP (outside)",
+            "zh": "Ontology MCP（外部）"
+          },
+          "x": 800,
+          "y": 300,
+          "kind": "external",
+          "app": "ontology-mcp"
+        },
+        {
+          "id": "dc",
+          "label": {
+            "en": "Restricted app, markings",
+            "zh": "受限应用、标记"
+          },
+          "x": 800,
+          "y": 480,
+          "kind": "decision",
+          "app": "developer-console"
+        }
+      ],
+      "edges": [
+        {
+          "from": "fde",
+          "to": "ont",
+          "label": {
+            "en": "builds",
+            "zh": "构建"
+          }
+        },
+        {
+          "from": "pmcp",
+          "to": "ont",
+          "label": {
+            "en": "builds",
+            "zh": "构建"
+          }
+        },
+        {
+          "from": "ont",
+          "to": "cs",
+          "label": {
+            "en": "tools, context",
+            "zh": "工具、上下文"
+          }
+        },
+        {
+          "from": "ont",
+          "to": "omcp",
+          "label": {
+            "en": "objects, actions",
+            "zh": "对象、动作"
+          }
+        },
+        {
+          "from": "omcp",
+          "to": "dc",
+          "label": {
+            "en": "limited by",
+            "zh": "受限于"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "fde",
+            "pmcp"
+          ],
+          "text": {
+            "en": "Two builder entry points: AI FDE inside Foundry, Palantir MCP from an IDE.",
+            "zh": "两个构建者入口：Foundry 内的 AI FDE，IDE 中的 Palantir MCP。"
+          }
+        },
+        {
+          "nodes": [
+            "ont"
+          ],
+          "text": {
+            "en": "Both produce the same governed Ontology on branches.",
+            "zh": "两者都在分支上产出同一个受治理的 Ontology。"
+          }
+        },
+        {
+          "nodes": [
+            "cs",
+            "omcp",
+            "dc"
+          ],
+          "text": {
+            "en": "Consumers inside use Chatbot Studio agents; outside agents use Ontology MCP through a restricted application.",
+            "zh": "内部使用者用 Chatbot Studio agent；外部 agent 通过受限应用使用 Ontology MCP。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Monday morning: a new analyst asks AI FDE to \"fix the cost dashboard\"",
+      "zh": "周一早上：一位新分析员让 AI FDE\"修好成本仪表板\""
+    },
+    "context": {
+      "en": "A new analyst on the air carrier team types \"the cost dashboard shows the wrong total, fix it\" into AI FDE on the home page. You are the lead builder. Walk the request through the method in this chapter.",
+      "zh": "空中航母团队的一位新分析员在首页的 AI FDE 里输入\"成本仪表板显示的总数不对，修一下\"。你是主构建者。用本章的方法把这个请求走一遍。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Scope first.** Replace the prompt with Exploration mode: \"Read only. List the widgets, object sets, functions and Facts behind the Workshop module [dragged in], and which Facts feed the total.\"",
+        "zh": "**先划定范围。** 把提示换成 Exploration 模式：\"只读。列出 [拖入的] Workshop 模块背后的控件、对象集、函数和 Fact，以及哪些 Fact 构成了总数。\""
+      },
+      {
+        "en": "**Find the stage.** The exploration shows the total sums two Facts for FY2026, one Validated and one still Candidate, because a function filter was missing. That is a logic error, not a data error.",
+        "zh": "**找出出错环节。** 探索结果显示，总数把 FY2026 的两个 Fact 加在了一起：一个是 Validated，一个仍是 Candidate，因为某个函数漏了过滤条件。这是逻辑错误，不是数据错误。"
+      },
+      {
+        "en": "**Brief the fix.** Write functions mode, branch ac-fix-total: \"In getCostTotal, include only Facts with validation_status Validated. Add a unit test with one Validated and one Candidate Fact. Run the eval suite. Stop before publishing.\"",
+        "zh": "**下达修复任务。** Write functions 模式，分支 ac-fix-total：\"在 getCostTotal 中只纳入 validation_status 为 Validated 的 Fact。添加一个包含一个 Validated 和一个 Candidate Fact 的单元测试。运行评估集。发布之前停下。\""
+      },
+      {
+        "en": "**Approve with care.** The agent asks to publish the function; you read the diff and the eval result first, then allow it on the branch only.",
+        "zh": "**谨慎批准。** agent 请求发布函数；你先阅读差异和评估结果，然后只允许它在分支上执行。"
+      },
+      {
+        "en": "**Close the loop.** The proposal goes to the function owner for review; you add \"only Validated Facts in totals\" to the aircarrier-conventions skill so the next session follows it without being told.",
+        "zh": "**闭环。** 提案交给函数负责人审阅；你把\"总数只纳入 Validated 的 Fact\"加进 aircarrier-conventions 技能，让下一个会话无需提醒就照做。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b09-c1",
+      "front": {
+        "en": "What is AI FDE in one sentence?",
+        "zh": "用一句话说，AI FDE 是什么？"
+      },
+      "back": {
+        "en": "An interactive agent that operates Foundry for you through conversational commands, in your session and with your permissions.",
+        "zh": "一个通过对话命令替你操作 Foundry 的交互式 agent，在你的会话中、以你的权限运行。"
+      }
+    },
+    {
+      "id": "b09-c2",
+      "front": {
+        "en": "What two things must be in place to use AI FDE well?",
+        "zh": "要用好 AI FDE，必须具备哪两样东西？"
+      },
+      "back": {
+        "en": "AIP enabled on the enrollment (required) and Global Branching (recommended for Ontology edits).",
+        "zh": "实例上启用 AIP（必需）和 Global Branching（建议，用于 Ontology 编辑）。"
+      }
+    },
+    {
+      "id": "b09-c3",
+      "front": {
+        "en": "Mode vs capability?",
+        "zh": "模式和能力有什么区别？"
+      },
+      "back": {
+        "en": "A mode is the broad task (for example Transform data) that loads docs and tools; a capability is a granular ability (for example Execute actions) usable across modes.",
+        "zh": "模式是大的任务类别（例如 Transform data），会加载文档和工具；能力是细粒度的本领（例如 Execute actions），可跨模式使用。"
+      }
+    },
+    {
+      "id": "b09-c4",
+      "front": {
+        "en": "Which tool calls always need approval?",
+        "zh": "哪些工具调用每次都需要批准？"
+      },
+      "back": {
+        "en": "Executing Ontology actions, creating applications or widgets, publishing and creating tags.",
+        "zh": "执行 Ontology 动作、创建应用或控件、发布以及创建标签。"
+      }
+    },
+    {
+      "id": "b09-c5",
+      "front": {
+        "en": "Where does AI FDE put its changes by default?",
+        "zh": "AI FDE 默认把改动放在哪里？"
+      },
+      "back": {
+        "en": "On a branch, as a Global Branch proposal or a Code Repository pull request.",
+        "zh": "放在分支上，形成 Global Branch proposal 或 Code Repository pull request。"
+      }
+    },
+    {
+      "id": "b09-c6",
+      "front": {
+        "en": "Can you share an AI FDE session?",
+        "zh": "可以共享 AI FDE 会话吗？"
+      },
+      "back": {
+        "en": "No. A session is visible only to its creator and is secured by the markings that user holds.",
+        "zh": "不可以。会话只对创建者可见，并受该用户持有的标记保护。"
+      }
+    },
+    {
+      "id": "b09-c7",
+      "front": {
+        "en": "What are the three parts of an AIP skill?",
+        "zh": "AIP 技能由哪三部分组成？"
+      },
+      "back": {
+        "en": "A name, a description of when to use it, and a Markdown body of instructions.",
+        "zh": "名称、说明何时使用它的描述，以及 Markdown 指令正文。"
+      }
+    },
+    {
+      "id": "b09-c8",
+      "front": {
+        "en": "What do pre-fill links contain?",
+        "zh": "预填链接包含什么？"
+      },
+      "back": {
+        "en": "The /workspace/ai-fde/prefill path with optional prompt, one or more skillRid and autoStart parameters.",
+        "zh": "/workspace/ai-fde/prefill 路径，加上可选的 prompt、一个或多个 skillRid 以及 autoStart 参数。"
+      }
+    },
+    {
+      "id": "b09-c9",
+      "front": {
+        "en": "Palantir MCP vs Ontology MCP?",
+        "zh": "Palantir MCP 和 Ontology MCP 有什么区别？"
+      },
+      "back": {
+        "en": "Palantir MCP builds and modifies ontology types from an IDE but cannot write ontology data; Ontology MCP lets outside agents read data and execute predefined actions.",
+        "zh": "Palantir MCP 从 IDE 构建和修改 Ontology 类型，但不能写 Ontology 数据；Ontology MCP 让外部 agent 读取数据并执行预定义动作。"
+      }
+    },
+    {
+      "id": "b09-c10",
+      "front": {
+        "en": "Why does the best-practices page mention infrastructure?",
+        "zh": "为什么最佳实践文档要提到基础设施？"
+      },
+      "back": {
+        "en": "AI FDE can run dozens of operations in minutes and sessions can run in parallel, stressing storage, compute (especially GPUs) and capacity.",
+        "zh": "AI FDE 能在几分钟内运行几十个操作，会话还能并行，会给存储、计算（尤其是 GPU）和容量带来压力。"
+      }
+    },
+    {
+      "id": "b09-c11",
+      "front": {
+        "en": "In the air carrier rebuild, what may agents compute with?",
+        "zh": "在空中航母重建中，agent 可以用什么来计算？"
+      },
+      "back": {
+        "en": "Only Validated Facts from getValidatedFact; Chunks are for explanation and citation.",
+        "zh": "只能用 getValidatedFact 返回的 Validated Fact；Chunk 只用于解释和引用。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "An analyst says AI FDE \"has admin rights, so it can fix the dataset I cannot open\". What is true?",
+        "zh": "一位分析员说 AI FDE\"有管理员权限，所以能修好我打不开的数据集\"。哪种说法正确？"
+      },
+      "options": [
+        {
+          "en": "True; AI FDE runs as a platform service account",
+          "zh": "正确；AI FDE 以平台服务账号运行"
+        },
+        {
+          "en": "True if Global Branching is enabled",
+          "zh": "如果启用了 Global Branching 就正确"
+        },
+        {
+          "en": "False; AI FDE acts only with the analyst's own permissions",
+          "zh": "错误；AI FDE 只以这位分析员自己的权限行事"
+        },
+        {
+          "en": "False; AI FDE can only read, never write",
+          "zh": "错误；AI FDE 只能读，不能写"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "The security page states there is no service account or escalated privilege; permission errors are identical to manual ones.",
+        "zh": "安全文档说明没有服务账号，也没有提升的权限；权限错误与手动操作时完全相同。"
+      }
+    },
+    {
+      "q": {
+        "en": "You want an external Copilot Studio agent to look up Validated Facts and flag gaps. Which do you configure?",
+        "zh": "你希望一个外部 Copilot Studio agent 查询 Validated 的 Fact 并标记缺口。应该配置哪一个？"
+      },
+      "options": [
+        {
+          "en": "Ontology MCP on a restricted Developer Console application exposing the function and the Flag Gap action",
+          "zh": "在受限的 Developer Console 应用上配置 Ontology MCP，暴露该函数和 Flag Gap 动作"
+        },
+        {
+          "en": "Palantir MCP in the agent's IDE",
+          "zh": "在该 agent 的 IDE 中配置 Palantir MCP"
+        },
+        {
+          "en": "An AI FDE pre-fill link with autoStart",
+          "zh": "一个带 autoStart 的 AI FDE 预填链接"
+        },
+        {
+          "en": "AIP Assist",
+          "zh": "AIP Assist"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Ontology MCP is for consumers: outside agents that read data and run predefined actions, limited by application restrictions.",
+        "zh": "Ontology MCP 面向使用者：读取数据、执行预定义动作的外部 agent，受应用限制约束。"
+      }
+    },
+    {
+      "q": {
+        "en": "During a long session AI FDE starts ignoring the naming rules you gave in your third message. Best fix?",
+        "zh": "在一个长会话中，AI FDE 开始忽略你在第三条消息中给出的命名规则。最好的修复方法是什么？"
+      },
+      "options": [
+        {
+          "en": "Enable more tools so it can search for the rules",
+          "zh": "开启更多工具，让它去搜索这些规则"
+        },
+        {
+          "en": "Put the rules in an AIP skill, and summarise or trim old messages or start a new session per layer",
+          "zh": "把规则放进 AIP 技能，并总结或删减旧消息，或每一层开一个新会话"
+        },
+        {
+          "en": "Switch to Platform Q&A mode",
+          "zh": "切换到 Platform Q&A 模式"
+        },
+        {
+          "en": "Pre-approve all tools so it moves faster",
+          "zh": "预先批准所有工具让它更快"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Long sessions drift; skills hold durable rules and the chat outline lets you manage context.",
+        "zh": "长会话会漂移；技能承载长期规则，对话大纲让你管理上下文。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which approval behaviour matches the documented defaults for a dataset build?",
+        "zh": "对于数据集构建，哪种批准行为符合文档中的默认设置？"
+      },
+      "options": [
+        {
+          "en": "Always auto-approved",
+          "zh": "始终自动批准"
+        },
+        {
+          "en": "Never allowed",
+          "zh": "从不允许"
+        },
+        {
+          "en": "Auto-approved on feature branches, approval required on protected branches",
+          "zh": "在功能分支上自动批准，在受保护分支上需要批准"
+        },
+        {
+          "en": "Approved by an administrator in Control Panel",
+          "zh": "由管理员在 Control Panel 中批准"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "File edits and dataset builds are branch-aware: automatic on feature branches, asked on protected branches.",
+        "zh": "文件编辑和数据集构建按分支区分：在功能分支上自动，在受保护分支上询问。"
+      }
+    },
+    {
+      "q": {
+        "en": "In the worked session, why is a reranking step treated as your own design?",
+        "zh": "在实战会话中，为什么重排步骤被视为你自己的设计？"
+      },
+      "options": [
+        {
+          "en": "Because reranking is forbidden in Foundry",
+          "zh": "因为 Foundry 禁止重排"
+        },
+        {
+          "en": "Because the docs describe keyword, semantic, HyDE and RRF hybrid search but no built-in reranker",
+          "zh": "因为文档描述了关键词、语义、HyDE 和 RRF 混合检索，但没有内置重排器"
+        },
+        {
+          "en": "Because AI FDE cannot write functions",
+          "zh": "因为 AI FDE 不能写函数"
+        },
+        {
+          "en": "Because Chatbot Studio reranks automatically",
+          "zh": "因为 Chatbot Studio 会自动重排"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Only document what the docs say; anything beyond, like an LLM reranker, must prove itself in AIP Evals.",
+        "zh": "只写文档中有的东西；超出部分，例如 LLM 重排器，必须在 AIP Evals 中证明自己。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Mode",
+        "zh": "模式"
+      },
+      "def": {
+        "en": "Broad task that loads the right docs and tools",
+        "zh": "加载合适文档和工具的大任务类别"
+      }
+    },
+    {
+      "term": {
+        "en": "Capability",
+        "zh": "能力"
+      },
+      "def": {
+        "en": "Granular ability mapped to one or more tools",
+        "zh": "映射到一个或多个工具的细粒度本领"
+      }
+    },
+    {
+      "term": {
+        "en": "Chat outline",
+        "zh": "对话大纲"
+      },
+      "def": {
+        "en": "History of prompts, responses, tools and tokens per message",
+        "zh": "提示、回复、工具及每条消息 token 数的历史"
+      }
+    },
+    {
+      "term": {
+        "en": "AIP skill",
+        "zh": "AIP 技能"
+      },
+      "def": {
+        "en": "Reusable named instructions loaded when its description matches",
+        "zh": "描述匹配时加载的、可复用的具名指令"
+      }
+    },
+    {
+      "term": {
+        "en": "Promoted skill",
+        "zh": "推广技能"
+      },
+      "def": {
+        "en": "Skill enabled by default for all users or selected groups via Control Panel",
+        "zh": "通过 Control Panel 默认对所有用户或选定组启用的技能"
+      }
+    },
+    {
+      "term": {
+        "en": "Pre-fill link",
+        "zh": "预填链接"
+      },
+      "def": {
+        "en": "URL that opens a session with a prompt and skills loaded",
+        "zh": "打开已载入提示和技能的会话的 URL"
+      }
+    },
+    {
+      "term": {
+        "en": "Tool approval",
+        "zh": "工具批准"
+      },
+      "def": {
+        "en": "Your explicit consent before a mutating operation runs",
+        "zh": "修改型操作运行前你的明确同意"
+      }
+    },
+    {
+      "term": {
+        "en": "Ontology MCP",
+        "zh": "Ontology MCP"
+      },
+      "def": {
+        "en": "MCP server letting outside agents read data and run actions",
+        "zh": "让外部 agent 读取数据和执行动作的 MCP 服务器"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "I opened Foundry this morning and the biggest thing on the home page is a box that says Build with AI FDE. What is it, really?",
+      "zh": "我今天早上打开 Foundry，首页最大的东西是一个写着 Build with AI FDE 的框。它到底是什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "It is an agent that operates Foundry for you. You describe a task in plain language and it builds pipelines, object types, functions, agents or apps.",
+      "zh": "它是一个替你操作 Foundry 的 agent。你用普通话描述任务，它就去构建管道、对象类型、函数、agent 或者应用。"
+    },
+    {
+      "speaker": "A",
+      "en": "So it is like a robot admin with keys to everything?",
+      "zh": "那它就像一个拿着所有钥匙的机器人管理员？"
+    },
+    {
+      "speaker": "B",
+      "en": "No, and that is the first thing to get right. It has no keys of its own. It runs in your session, with your permissions. If you cannot open a dataset, neither can it.",
+      "zh": "不是，这是首先要搞清楚的一点。它没有自己的钥匙。它在你的会话里运行，用的是你的权限。你打不开的数据集，它也打不开。"
+    },
+    {
+      "speaker": "A",
+      "en": "And everything it does is logged as me?",
+      "zh": "那它做的每件事都记在我名下？"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Standard audit logs, under your identity, and even the model usage is counted against you.",
+      "zh": "没错。标准审计日志，用你的身份记录，连模型用量都算在你头上。"
+    },
+    {
+      "speaker": "A",
+      "en": "How do I stop it from doing something silly on production?",
+      "zh": "我怎么防止它在生产环境上干傻事？"
+    },
+    {
+      "speaker": "B",
+      "en": "Three ways. It works on a branch by default and hands you a proposal or a pull request. It asks for approval before anything that mutates outside a feature branch. And some things, like running an action or publishing, need approval every single time.",
+      "zh": "三个办法。它默认在分支上工作，交给你一个提案或 pull request。凡是在功能分支之外做修改的操作，它都会先请求批准。还有一些事，比如执行动作或发布，每一次都要批准。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about reading things?",
+      "zh": "那读取东西呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Reads are auto-approved. Searching, reading definitions, that kind of thing.",
+      "zh": "读取是自动批准的。搜索、读取定义之类的。"
+    },
+    {
+      "speaker": "A",
+      "en": "I saw a Mode menu. Why do I need modes?",
+      "zh": "我看到有个 Mode 菜单。为什么需要模式？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because an agent with every tool gets distracted. A mode like Transform data or Modify ontology loads only the docs and tools for that job. You can pick it, or let the agent pick.",
+      "zh": "因为一个拥有所有工具的 agent 会分心。像 Transform data 或 Modify ontology 这样的模式，只加载那项工作需要的文档和工具。你可以自己选，也可以让 agent 选。"
+    },
+    {
+      "speaker": "A",
+      "en": "And it starts knowing nothing about my data?",
+      "zh": "而且它一开始对我的数据一无所知？"
+    },
+    {
+      "speaker": "B",
+      "en": "Right. Minimal context. You drag in the datasets or object types it needs. In a big enrollment like yours, that is a feature, not a bug.",
+      "zh": "对。最小上下文。你把它需要的数据集或对象类型拖进去。在你们这么大的实例里，这是优点，不是缺陷。"
+    },
+    {
+      "speaker": "A",
+      "en": "How should I write the prompt?",
+      "zh": "提示应该怎么写？"
+    },
+    {
+      "speaker": "B",
+      "en": "Like a good ticket. Mode, a one-sentence goal, the exact inputs, the rules, acceptance checks with numbers, and when to stop.",
+      "zh": "像写一张好工单。模式、一句话目标、确切的输入、规则、带数字的验收检查，以及什么时候停下。"
+    },
+    {
+      "speaker": "A",
+      "en": "Acceptance checks with numbers, like what?",
+      "zh": "带数字的验收检查，比如什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "Like: the pages dataset must have seven thousand eight hundred and four rows, and five sample pages must match the PDF. A preview only proves the code runs.",
+      "zh": "比如：页面数据集必须有七千八百零四行，五个抽样页面必须和 PDF 一致。预览只能证明代码能跑。"
+    },
+    {
+      "speaker": "A",
+      "en": "Do I have to repeat my team rules every time?",
+      "zh": "我每次都要重复团队规则吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No. Put them in an AIP skill. It has a name, a description of when to use it, and instructions. Add it to your skill set and every new session gets it.",
+      "zh": "不用。把它们放进一个 AIP 技能。技能有名称、说明何时使用的描述，还有指令。把它加进你的技能集，每个新会话都会带上它。"
+    },
+    {
+      "speaker": "A",
+      "en": "Let us make it concrete. My air carrier project, thirty-four PDFs about the carrier cost. Where do I start?",
+      "zh": "我们具体一点。我的空中航母项目，三十四份关于航母成本的 PDF。从哪里开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "Upload them into a media set yourself. Then one read-only exploration prompt to confirm what is there. Then a transform that extracts layout-aware text per page, with checks.",
+      "zh": "你自己把它们上传到一个媒体集。然后用一条只读的探索提示确认里面有什么。接着写一个按页提取版面感知文本的 transform，并加上检查。"
+    },
+    {
+      "speaker": "A",
+      "en": "Then chunks?",
+      "zh": "然后是分块？"
+    },
+    {
+      "speaker": "B",
+      "en": "Then chunks, but with a contextual prefix: document, fiscal year, exhibit, page, section. That way a chunk that says see above is still findable, and contract numbers stay searchable by keyword.",
+      "zh": "然后是分块，但要加上下文前缀：文档、财年、附表、页码、章节。这样一个写着\"见上文\"的分块仍然能被找到，合同编号也能用关键词搜到。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the numbers? The four published costs that disagree?",
+      "zh": "那数字呢？那四个互不一致的公布成本？"
+    },
+    {
+      "speaker": "B",
+      "en": "Those go into Fact objects, with value, unit, scale, source page and cell, version, and a validation status. Only someone in the owning group can promote a Fact to Validated, through an action with submission criteria.",
+      "zh": "它们放进 Fact 对象，带上数值、单位、量级、来源页码和单元格、版本，以及验证状态。只有负责组里的人才能通过带提交条件的动作，把 Fact 提升为 Validated。"
+    },
+    {
+      "speaker": "A",
+      "en": "So the chatbot reads pages but computes from facts?",
+      "zh": "所以聊天机器人读的是页面，算的是事实？"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. It explains with chunks and cites them, and any number comes from a function that returns only Validated Facts. If there is none, it says not enough validated evidence.",
+      "zh": "正是。它用分块做解释并引用它们，任何数字都来自一个只返回 Validated Fact 的函数。如果没有，它就说没有足够的已验证证据。"
+    },
+    {
+      "speaker": "A",
+      "en": "Does Foundry have BM25 like my Databricks version?",
+      "zh": "Foundry 有我 Databricks 版本里那样的 BM25 吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "The docs describe ranked keyword search on the object index, semantic search on vector properties, and merging them with reciprocal rank fusion. They do not say BM25, so do not promise it. Test with your evals.",
+      "zh": "文档描述的是对象索引上的排序关键词检索、向量属性上的语义检索，以及用倒数排名融合把两者合并。文档没说是 BM25，所以别这么承诺。用你的评估来测试。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last question. What is the biggest mistake people make?",
+      "zh": "最后一个问题。人们最常犯的错误是什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "Clicking Allow without reading. Keep auto-approval to sandbox feature branches, so the prompts you see actually matter.",
+      "zh": "不看就点 Allow。只在沙箱功能分支上自动批准，这样你看到的批准提示才真正重要。"
+    },
+    {
+      "speaker": "A",
+      "en": "So AI FDE is a very fast junior engineer, and I am still the reviewer.",
+      "zh": "所以 AI FDE 是一个手脚很快的初级工程师，而我仍然是审阅者。"
+    },
+    {
+      "speaker": "B",
+      "en": "That is the right mental model. Fast hands, your keys, your signature on every merge.",
+      "zh": "这就是正确的心智模型。手快，用你的钥匙，每一次合并都由你签字。"
+    }
+  ],
+  "apps": [
+    "ai-fde",
+    "global-branching",
+    "code-repositories",
+    "pipeline-builder",
+    "document-intelligence",
+    "ontology-manager",
+    "action-types",
+    "functions",
+    "aip-logic",
+    "agent-studio",
+    "aip-evals",
+    "workshop",
+    "palantir-mcp",
+    "ontology-mcp",
+    "developer-console",
+    "aip-assist",
+    "control-panel",
+    "data-health"
+  ],
+  "sources": [
+    {
+      "title": "AI FDE overview",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/overview/"
+    },
+    {
+      "title": "AI FDE navigation",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/navigation/"
+    },
+    {
+      "title": "AI FDE modes and capabilities",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/modes-and-capabilities/"
+    },
+    {
+      "title": "AIP skills",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/aip-skills/"
+    },
+    {
+      "title": "AI FDE admin configuration",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/admin-configuration/"
+    },
+    {
+      "title": "Pre-fill sessions with URL parameters",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/prefill-sessions/"
+    },
+    {
+      "title": "AI FDE security and governance",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/security-and-governance/"
+    },
+    {
+      "title": "Best practices for using AI FDE",
+      "url": "https://www.palantir.com/docs/foundry/ai-fde/best-practices/"
+    },
+    {
+      "title": "Ontology MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/"
+    },
+    {
+      "title": "Ontology MCP authentication and authorization",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/authentication-and-authorization/"
+    },
+    {
+      "title": "Palantir MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/"
+    },
+    {
+      "title": "Document-to-text media transformations",
+      "url": "https://www.palantir.com/docs/foundry/document-intelligence/document-to-text/"
+    },
+    {
+      "title": "Document processing (chunking)",
+      "url": "https://www.palantir.com/docs/foundry/ontology/document-processing/"
+    },
+    {
+      "title": "Ontology-augmented generation",
+      "url": "https://www.palantir.com/docs/foundry/ontology/ontology-augmented-generation/"
+    },
+    {
+      "title": "Submission criteria",
+      "url": "https://www.palantir.com/docs/foundry/action-types/submission-criteria/"
+    },
+    {
+      "title": "AIP Chatbot Studio citations",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/citations/"
+    },
+    {
+      "title": "AIP Chatbot Studio tools",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/tools/"
+    }
+  ]
+}

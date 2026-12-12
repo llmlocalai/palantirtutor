@@ -1,0 +1,743 @@
+{
+  "id": "sql-studio",
+  "name": "SQL Studio",
+  "zh": "SQL Studio（SQL 工作室）",
+  "category": "analytics",
+  "status": "ga",
+  "level": 2,
+  "audience": [
+    "analyst",
+    "data-engineer",
+    "developer"
+  ],
+  "tagline": {
+    "en": "Foundry's full-screen SQL editor: query datasets, Iceberg and virtual tables in data mode or Ontology object types in object mode, save worksheets, write Furnace-managed tables, and publish Ontology SQL functions.",
+    "zh": "Foundry 的全屏 SQL 编辑器：在数据模式（data mode）下查询数据集、Iceberg 表和虚拟表，或在对象模式（object mode）下查询 Ontology 对象类型；保存工作表（worksheet）、写入 Furnace 管理的表，并发布 Ontology SQL 函数。"
+  },
+  "analogy": {
+    "en": "SQL Studio is a reading room with two catalogues. One catalogue lists the raw stacks (datasets and tables) and lets you also shelve new volumes (write tables); the other lists the curated encyclopedia (Ontology object types) and is strictly read-only. You choose a catalogue at the door (the mode), take notes in a private notebook (scratchpad) or a filed report (project worksheet), and a librarian (the AIP panel) can draft a query for you. The analogy stops at the librarian: the AIP panel sees your editor and the schemas you reference, not the data itself unless you run the query.",
+    "zh": "SQL Studio 像一间有两套目录的阅览室。一套目录列出原始书库（数据集和表），还允许你上架新书（写入表）；另一套列出精编百科全书（Ontology 对象类型），而且严格只读。你在门口选择目录（模式），在私人笔记本（scratchpad）或归档报告（项目工作表）里记笔记，还有一位馆员（AIP 面板）能帮你起草查询。类比到馆员为止：AIP 面板能看到编辑器内容和你引用的表结构，但除非你运行查询，否则它看不到数据本身。"
+  },
+  "what": {
+    "en": "**SQL Studio** is Foundry's dedicated application for writing and running SQL against datasets, tables and Ontology object types. It sits on Foundry's two SQL engines, which share one **Spark SQL dialect**:\n\n- **Furnace** (data mode): queries tabular datasets, Iceberg tables and virtual tables, and supports writes (`CREATE TABLE`, and `INSERT`, `UPDATE`, `DELETE`, `MERGE` on Furnace-managed Iceberg tables).\n- **Ontology SQL** (object mode): read-only `SELECT` over object types and many-to-many links.\n\nYou organise work in **worksheets**: a private scratchpad, a private saved worksheet, or a project worksheet that is a Foundry resource with version history. From object mode you can author **Ontology SQL functions (beta)**, reusable parameterised queries that Workshop, Actions, Automate and OSDK can call.\n\nSQL Studio must be **enabled by an administrator** (Control Panel > Application access), so some enrollments will not have it yet. The smaller embedded **SQL console** appears in the bottom panel of apps such as Dataset Preview and Ontology Manager and can expand into SQL Studio. In the launcher it sits under **Application development** with a blue database icon.",
+    "zh": "**SQL Studio** 是 Foundry 专门用来对数据集、表和 Ontology 对象类型编写并运行 SQL 的应用。它建立在 Foundry 的两个 SQL 引擎之上，两者共用一种 **Spark SQL 方言**：\n\n- **Furnace**（数据模式）：查询表格型数据集、Iceberg 表和虚拟表，并支持写入（`CREATE TABLE`，以及在 Furnace 管理的 Iceberg 表上执行 `INSERT`、`UPDATE`、`DELETE`、`MERGE`）。\n- **Ontology SQL**（对象模式）：对对象类型和多对多链接执行只读的 `SELECT`。\n\n工作以 **工作表（worksheet）** 组织：私人 scratchpad、私人保存的工作表，或者作为 Foundry 资源、带版本历史的项目工作表。在对象模式下可以编写 **Ontology SQL 函数（beta）**，即可复用、带参数的查询，供 Workshop、动作、Automate 和 OSDK 调用。\n\nSQL Studio 需要 **由管理员启用**（Control Panel > Application access），因此有些环境可能还没有它。更小的嵌入式 **SQL console** 出现在 Dataset Preview、Ontology Manager 等应用的底部面板中，可以展开为 SQL Studio。在应用启动器中，它位于 **Application development** 分组，图标是蓝色数据库。"
+  },
+  "how": {
+    "en": "A typical session goes from question to reusable asset:\n\n1. **Open SQL Studio** from the Applications menu, from the expand button of an embedded SQL console, or by opening a SQL worksheet in Compass.\n2. **Pick the mode** in the resource browser toolbar: **data mode** (Furnace, tables) or **object mode** (Ontology SQL, object types). A single query cannot mix objects and datasets.\n3. **Write the query.** Reference tables by path or RID in backticks, for example ``SELECT * FROM `/path/to/dataset` ``; reference object types by RID. Autocomplete covers tables, object types and columns; errors show inline. Ask the **AIP side panel** to generate, explain or debug SQL if your organization has AIP enabled.\n4. **Run** all or a highlighted part. Results appear below as a table or chart, capped at 1,000 rows by default (up to 10,000 with the right permission).\n5. **Save** the scratchpad as a private worksheet, then into a project when it is ready to share. Each manual save is a version you can restore.\n6. **Productionise:** a write query creates a Furnace-managed output whose **active SQL definition** reruns on schedule or on demand; in object mode, save to a project and **Publish** an Ontology SQL function with a name and API name.",
+    "zh": "一次典型的会话会从一个问题走到一个可复用资产：\n\n1. **打开 SQL Studio**：从 Applications 菜单、嵌入式 SQL console 的展开按钮，或在 Compass 中打开 SQL 工作表。\n2. 在资源浏览器工具栏中 **选择模式**：**数据模式**（Furnace，表）或 **对象模式**（Ontology SQL，对象类型）。同一查询不能混用对象和数据集。\n3. **编写查询。** 用反引号包住路径或 RID 引用表，例如 ``SELECT * FROM `/path/to/dataset` ``；用 RID 引用对象类型。自动补全覆盖表、对象类型和列名；错误会内联显示。如果组织启用了 AIP，可以让 **AIP 侧边面板** 生成、解释或调试 SQL。\n4. **运行** 全部或选中的部分。结果以表格或图表显示在下方，默认上限 1,000 行（有相应权限可提高到 10,000 行）。\n5. **保存**：把 scratchpad 保存为私人工作表，准备好分享时再保存到项目中。每次手动保存都是一个可恢复的版本。\n6. **投入生产：** 写入查询会生成由 Furnace 管理的输出，其 **active SQL definition（当前生效的 SQL 定义）** 会按调度或按需重新运行；在对象模式下，保存到项目后用名称和 API 名称 **Publish（发布）** 一个 Ontology SQL 函数。"
+  },
+  "features": [
+    {
+      "en": "Data mode (Furnace) for datasets, Iceberg and virtual tables; object mode (Ontology SQL) for object types",
+      "zh": "数据模式（Furnace）查询数据集、Iceberg 与虚拟表；对象模式（Ontology SQL）查询对象类型"
+    },
+    {
+      "en": "Read and write in data mode: CREATE TABLE, INSERT, UPDATE, DELETE, MERGE on Furnace-managed Iceberg tables",
+      "zh": "数据模式支持读写：在 Furnace 管理的 Iceberg 表上 CREATE TABLE、INSERT、UPDATE、DELETE、MERGE"
+    },
+    {
+      "en": "Worksheets: private scratchpad, private or project worksheets with version history",
+      "zh": "工作表：私人 scratchpad，以及带版本历史的私人或项目工作表"
+    },
+    {
+      "en": "AIP side panel that generates, explains and debugs SQL using editor contents and schemas",
+      "zh": "AIP 侧边面板：基于编辑器内容和表结构生成、解释、调试 SQL"
+    },
+    {
+      "en": "Results as table or chart; 1,000-row preview by default, up to 10,000 with permission",
+      "zh": "结果可显示为表格或图表；默认预览 1,000 行，有权限可到 10,000 行"
+    },
+    {
+      "en": "Author and publish Ontology SQL functions (beta) callable from Workshop, Actions, Automate and OSDK",
+      "zh": "编写并发布 Ontology SQL 函数（beta），可在 Workshop、动作、Automate 和 OSDK 中调用"
+    },
+    {
+      "en": "External access to the same engines via Arrow Flight SQL, REST API, or Ontology MCP",
+      "zh": "可通过 Arrow Flight SQL、REST API 或 Ontology MCP 从外部访问同样的引擎"
+    }
+  ],
+  "useWhen": {
+    "en": "Use SQL Studio for quick, precise questions that are easiest to say in SQL: profiling a dataset, checking row counts and duplicates after a pipeline change, reconciling two tables, exploring objects behind a Workshop app, or prototyping the query a function will run. Use it to write small SQL-defined tables and backfills when your team works in SQL, and to publish a read-only Ontology SQL function when a Workshop widget or action needs a parameterised lookup.",
+    "zh": "当问题最适合用 SQL 精确表达时使用 SQL Studio：剖析数据集、在管道改动后检查行数和重复、对账两张表、探查 Workshop 应用背后的对象，或为函数将要运行的查询做原型。团队习惯 SQL 时，也可以用它编写小型 SQL 定义的表和回填；当 Workshop widget 或动作需要带参数的查询时，可以发布只读的 Ontology SQL 函数。"
+  },
+  "notWhen": {
+    "en": "For governed, branched, tested production pipelines, prefer Pipeline Builder (pipeline-builder) or transforms in Code Repositories (code-repositories), which give reviews, branching and data expectations. For point-and-click exploration and shareable analysis paths on large datasets, use Contour (contour); for object-based dashboards, Quiver (quiver); for free-form object questions in natural language, AIP Analyst (aip-analyst). For logic that must *edit* objects, write a TypeScript or Python function (functions) behind an action type: Ontology SQL is read-only. For notebooks in Python or R, use Code Workspaces (code-workspaces).",
+    "zh": "对于受治理、可分支、经过测试的生产管道，优先使用 Pipeline Builder（pipeline-builder）或 Code Repositories 中的 transforms（code-repositories），它们提供评审、分支和数据期望（data expectations）。对大型数据集做点选式探索和可分享的分析路径，用 Contour（contour）；基于对象的仪表板，用 Quiver（quiver）；用自然语言自由提问对象数据，用 AIP Analyst（aip-analyst）。必须*修改*对象的逻辑，应在动作类型背后编写 TypeScript 或 Python 函数（functions）：Ontology SQL 是只读的。Python 或 R 笔记本请用 Code Workspaces（code-workspaces）。"
+  },
+  "related": [
+    {
+      "id": "dataset-preview",
+      "why": {
+        "en": "Hosts the embedded SQL console and shows the SQL definitions of Furnace-managed outputs.",
+        "zh": "内嵌 SQL console，并展示 Furnace 管理输出的 SQL 定义。"
+      }
+    },
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "Defines the object types queried in object mode; its SQL console offers both modes.",
+        "zh": "定义对象模式所查询的对象类型；其 SQL console 同时提供两种模式。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "Published Ontology SQL functions behave like other Ontology functions.",
+        "zh": "发布后的 Ontology SQL 函数与其他 Ontology 函数用法相同。"
+      }
+    },
+    {
+      "id": "contour",
+      "why": {
+        "en": "The point-and-click alternative for exploring large datasets.",
+        "zh": "探索大型数据集的点选式替代方案。"
+      }
+    },
+    {
+      "id": "ontology-mcp",
+      "why": {
+        "en": "Exposes Ontology SQL to external MCP-compatible clients.",
+        "zh": "把 Ontology SQL 暴露给外部兼容 MCP 的客户端。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Where production transformations usually belong instead of ad hoc SQL writes.",
+        "zh": "生产级转换通常应放在这里，而不是临时的 SQL 写入。"
+      }
+    }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest to the **Databricks SQL editor** with SQL warehouses, saved queries and the Databricks Assistant, plus SQL-defined tables. The differences: SQL Studio adds an **object mode** that queries Ontology object types and links directly (read-only, capped at 10,000 rows), and Furnace routes queries across engines (Spark, Trino) automatically instead of you picking a warehouse.",
+      "zh": "最接近 **Databricks SQL 编辑器**（SQL warehouse、已保存查询和 Databricks Assistant）以及 SQL 定义的表。区别在于：SQL Studio 增加了直接查询 Ontology 对象类型和链接的 **对象模式**（只读，上限 10,000 行）；而 Furnace 会在多个引擎（Spark、Trino）之间自动路由查询，不需要你挑选 warehouse。"
+    },
+    "others": {
+      "en": "Similar to the Snowflake Snowsight worksheets, BigQuery Studio, Azure Data Studio or the Microsoft Fabric SQL query editor, and Amazon Athena's console. The difference is the second engine over the semantic layer: you can query business objects, not only tables, with the same dialect and the same permissions.",
+      "zh": "类似 Snowflake Snowsight 工作表、BigQuery Studio、Azure Data Studio 或 Microsoft Fabric 的 SQL 查询编辑器，以及 Amazon Athena 控制台。区别在于语义层之上的第二个引擎：你可以用同一种方言、同一套权限查询业务对象，而不只是表。"
+    }
+  },
+  "example": {
+    "title": {
+      "en": "Tie-out checks for a cost ledger at Bayside Shipyards",
+      "zh": "Bayside Shipyards 的成本台账核对"
+    },
+    "story": {
+      "en": "Bayside Shipyards reconciles contract obligations against budget exhibits every month. An analyst opens **SQL Studio** in data mode and writes a query that joins the cleaned obligations dataset to the budget lines and lists every line where the totals differ, asking the AIP panel to explain a window function she inherited. She saves it as a project worksheet so the team can rerun it. Switching to object mode, she queries the `Variance` object type to count open variances by owner, then saves that query to the project and **publishes** it as an Ontology SQL function with a `program` parameter. The Workshop variance inbox now calls the function to show a per-program summary, without a new pipeline.",
+      "zh": "Bayside Shipyards 每月都要把合同义务与预算明细进行对账。一位分析师在数据模式下打开 **SQL Studio**，写了一个查询，把清洗后的义务数据集与预算行关联，列出所有总额不一致的行，并请 AIP 面板解释她接手的一个窗口函数。她把查询保存为项目工作表，方便团队重复运行。切换到对象模式后，她查询 `Variance` 对象类型，按负责人统计未结差异，然后把这个查询保存到项目，并带上 `program` 参数 **发布** 为 Ontology SQL 函数。现在 Workshop 差异收件箱调用这个函数显示各项目汇总，无需新建管道。"
+    }
+  },
+  "aip": {
+    "en": "The **AIP side panel** generates, explains and debugs SQL in a multi-turn session. It can read the editor contents, the schemas of referenced datasets, tables or object types, and Foundry's SQL dialect for the active mode, and it can replace or append to your query. It needs the \"AIP and core assistant features\" permission and AIP enabled for your organization and the project of the queried resource.",
+    "zh": "**AIP 侧边面板** 能在多轮会话中生成、解释和调试 SQL。它可以读取编辑器内容、所引用数据集、表或对象类型的结构，以及当前模式下 Foundry 的 SQL 方言，并可替换或追加到你的查询。使用它需要 “AIP and core assistant features” 权限，并且组织以及被查询资源所在项目都已启用 AIP。"
+  },
+  "pitfalls": [
+    {
+      "en": "Expecting full results: previews cap at 1,000 rows (10,000 with permission) and Ontology SQL truncates at 10,000. Aggregate in SQL instead of eyeballing raw rows.",
+      "zh": "期望看到完整结果：预览上限 1,000 行（有权限 10,000 行），Ontology SQL 最多截断到 10,000 行。应在 SQL 中聚合，而不是肉眼浏览原始行。"
+    },
+    {
+      "en": "Mixing objects and datasets in one query. Not supported; query each in its own mode, or model the data into the Ontology first.",
+      "zh": "在一个查询中混用对象和数据集。这不被支持；请在各自模式下分别查询，或先把数据建模进 Ontology。"
+    },
+    {
+      "en": "Treating SQL writes as a pipeline. Furnace outputs rerun their active definition, but for reviewed, branched production logic use Pipeline Builder or Code Repositories.",
+      "zh": "把 SQL 写入当成管道。Furnace 输出会重跑其生效的定义，但需要评审和分支的生产逻辑，请用 Pipeline Builder 或 Code Repositories。"
+    },
+    {
+      "en": "Leaving key queries in the scratchpad: it has no version history and cannot be shared. Save to a project.",
+      "zh": "把关键查询留在 scratchpad 里：它没有版本历史，也无法分享。请保存到项目中。"
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Where SQL Studio sits",
+      "zh": "SQL Studio 在平台中的位置"
+    },
+    "caption": {
+      "en": "One editor, two engines: Furnace for tables, Ontology SQL for objects.",
+      "zh": "一个编辑器，两个引擎：Furnace 查表，Ontology SQL 查对象。"
+    },
+    "nodes": [
+      {
+        "id": "ds",
+        "label": {
+          "en": "Datasets, Iceberg, virtual tables",
+          "zh": "数据集、Iceberg 表、虚拟表"
+        },
+        "x": 120,
+        "y": 160,
+        "kind": "data",
+        "app": "dataset-preview",
+        "note": {
+          "en": "Tabular data.",
+          "zh": "表格型数据。"
+        }
+      },
+      {
+        "id": "obj",
+        "label": {
+          "en": "Ontology object types",
+          "zh": "Ontology 对象类型"
+        },
+        "x": 120,
+        "y": 440,
+        "kind": "data",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Objects and many-to-many links.",
+          "zh": "对象和多对多链接。"
+        }
+      },
+      {
+        "id": "fur",
+        "label": {
+          "en": "Furnace engine (data mode)",
+          "zh": "Furnace 引擎（数据模式）"
+        },
+        "x": 340,
+        "y": 160,
+        "kind": "app",
+        "note": {
+          "en": "Read and write SQL.",
+          "zh": "可读写的 SQL。"
+        }
+      },
+      {
+        "id": "osql",
+        "label": {
+          "en": "Ontology SQL (object mode)",
+          "zh": "Ontology SQL（对象模式）"
+        },
+        "x": 340,
+        "y": 440,
+        "kind": "app",
+        "note": {
+          "en": "Read-only SELECT.",
+          "zh": "只读 SELECT。"
+        }
+      },
+      {
+        "id": "ss",
+        "label": {
+          "en": "SQL Studio",
+          "zh": "SQL Studio"
+        },
+        "x": 560,
+        "y": 300,
+        "kind": "app",
+        "app": "sql-studio",
+        "note": {
+          "en": "Worksheets, AIP panel, results.",
+          "zh": "工作表、AIP 面板、结果。"
+        }
+      },
+      {
+        "id": "tbl",
+        "label": {
+          "en": "Furnace-managed table",
+          "zh": "Furnace 管理的表"
+        },
+        "x": 780,
+        "y": 160,
+        "kind": "data",
+        "note": {
+          "en": "Active SQL definition reruns.",
+          "zh": "生效的 SQL 定义会重跑。"
+        }
+      },
+      {
+        "id": "fn",
+        "label": {
+          "en": "Ontology SQL function",
+          "zh": "Ontology SQL 函数"
+        },
+        "x": 780,
+        "y": 440,
+        "kind": "app",
+        "app": "functions",
+        "note": {
+          "en": "Called by Workshop, Actions, OSDK.",
+          "zh": "供 Workshop、动作、OSDK 调用。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "ds",
+        "to": "fur",
+        "label": {
+          "en": "reads",
+          "zh": "读取"
+        }
+      },
+      {
+        "from": "obj",
+        "to": "osql",
+        "label": {
+          "en": "reads",
+          "zh": "读取"
+        }
+      },
+      {
+        "from": "fur",
+        "to": "ss",
+        "label": {
+          "en": "results",
+          "zh": "结果"
+        }
+      },
+      {
+        "from": "osql",
+        "to": "ss",
+        "label": {
+          "en": "results",
+          "zh": "结果"
+        }
+      },
+      {
+        "from": "ss",
+        "to": "tbl",
+        "label": {
+          "en": "write query",
+          "zh": "写入查询"
+        }
+      },
+      {
+        "from": "ss",
+        "to": "fn",
+        "label": {
+          "en": "publish",
+          "zh": "发布"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "ds",
+          "fur"
+        ],
+        "text": {
+          "en": "In data mode, Furnace runs SQL over tables and can write Iceberg tables.",
+          "zh": "在数据模式下，Furnace 对表运行 SQL，并可写入 Iceberg 表。"
+        }
+      },
+      {
+        "nodes": [
+          "obj",
+          "osql"
+        ],
+        "text": {
+          "en": "In object mode, Ontology SQL runs read-only SELECTs over object types.",
+          "zh": "在对象模式下，Ontology SQL 对对象类型运行只读 SELECT。"
+        }
+      },
+      {
+        "nodes": [
+          "ss"
+        ],
+        "text": {
+          "en": "SQL Studio is the shared editor: worksheets, AIP help, tables and charts.",
+          "zh": "SQL Studio 是共用的编辑器：工作表、AIP 辅助、表格和图表。"
+        }
+      },
+      {
+        "nodes": [
+          "tbl",
+          "fn"
+        ],
+        "text": {
+          "en": "Outputs become reusable: a rebuildable table or a published function.",
+          "zh": "产出可以复用：可重建的表，或已发布的函数。"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "foundry/sql-warehousing/sql-studio.png",
+      "caption": {
+        "en": "The SQL Studio application with resource browser and editor.",
+        "zh": "SQL Studio 应用：资源浏览器与编辑器。"
+      }
+    },
+    {
+      "src": "foundry/sql-warehousing/object-mode-data-mode-sql.png",
+      "caption": {
+        "en": "Switching between object mode and data mode.",
+        "zh": "在对象模式和数据模式之间切换。"
+      }
+    },
+    {
+      "src": "foundry/sql-warehousing/sql-studio-results-panel.png",
+      "caption": {
+        "en": "A query and its results in the results panel.",
+        "zh": "查询及其在结果面板中的结果。"
+      }
+    },
+    {
+      "src": "foundry/sql-warehousing/sql-console-dataset-preview.png",
+      "caption": {
+        "en": "The embedded SQL console in Dataset Preview with a starter query.",
+        "zh": "Dataset Preview 中带有初始查询的嵌入式 SQL console。"
+      }
+    },
+    {
+      "src": "foundry/sql-warehousing/sql-definitions-job-spec.png",
+      "caption": {
+        "en": "SQL definitions of a Furnace-managed output, one marked Active.",
+        "zh": "Furnace 管理输出的多个 SQL 定义，其中一个标为 Active。"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "sql-studio-c1",
+      "front": {
+        "en": "What are SQL Studio's two modes and their engines?",
+        "zh": "SQL Studio 的两种模式及其引擎分别是什么？"
+      },
+      "back": {
+        "en": "Data mode uses Furnace over datasets, Iceberg and virtual tables (read and write). Object mode uses Ontology SQL over object types (read-only SELECT).",
+        "zh": "数据模式使用 Furnace，查询数据集、Iceberg 和虚拟表（可读写）。对象模式使用 Ontology SQL，查询对象类型（只读 SELECT）。"
+      }
+    },
+    {
+      "id": "sql-studio-c2",
+      "front": {
+        "en": "What must be true before you can publish an Ontology SQL function?",
+        "zh": "发布 Ontology SQL 函数之前必须满足什么条件？"
+      },
+      "back": {
+        "en": "You must be in object mode and the worksheet must be saved to a project (not private). Then Publish with a name and API name. The feature is beta.",
+        "zh": "必须处于对象模式，且工作表已保存到项目中（不能是私人工作表）。然后填写名称和 API 名称并发布。该功能为 beta。"
+      }
+    },
+    {
+      "id": "sql-studio-c3",
+      "front": {
+        "en": "Scratchpad vs project worksheet?",
+        "zh": "scratchpad 与项目工作表有什么区别？"
+      },
+      "back": {
+        "en": "Scratchpad: private, not a resource, no version history. Project worksheet: a shareable Foundry resource with versions, openable from Compass, packable into Marketplace.",
+        "zh": "scratchpad：私人的，不是资源，没有版本历史。项目工作表：可分享的 Foundry 资源，有版本，可从 Compass 打开，可打包进 Marketplace。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A Workshop module needs a parameterised, read-only lookup over object data that an analyst already wrote in SQL. What is the shortest path?",
+        "zh": "某 Workshop 模块需要一个基于对象数据、带参数的只读查询，分析师已经用 SQL 写好了。最短路径是什么？"
+      },
+      "options": [
+        {
+          "en": "Rebuild the logic as a Contour analysis and embed it",
+          "zh": "把逻辑重做成 Contour 分析再嵌入"
+        },
+        {
+          "en": "Publish it as an Ontology SQL function from SQL Studio object mode",
+          "zh": "在 SQL Studio 对象模式下把它发布为 Ontology SQL 函数"
+        },
+        {
+          "en": "Turn it into a Pipeline Builder pipeline that writes a dataset",
+          "zh": "改成写出数据集的 Pipeline Builder 管道"
+        },
+        {
+          "en": "Paste it into a Fusion sheet",
+          "zh": "粘贴到 Fusion 表格中"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Ontology SQL functions (beta) are reusable parameterised read-only queries over objects, callable from Workshop like any function.",
+        "zh": "Ontology SQL 函数（beta）是可复用、带参数、基于对象的只读查询，能像其他函数一样在 Workshop 中调用。"
+      }
+    },
+    {
+      "q": {
+        "en": "You try to join an object type with a raw dataset in one SQL Studio query. What happens?",
+        "zh": "你尝试在一个 SQL Studio 查询中把对象类型和原始数据集关联起来。会怎样？"
+      },
+      "options": [
+        {
+          "en": "It works in data mode only",
+          "zh": "只在数据模式下可行"
+        },
+        {
+          "en": "It works if both are in the same project",
+          "zh": "只要两者在同一项目中就可行"
+        },
+        {
+          "en": "It works but is capped at 1,000 rows",
+          "zh": "可行，但上限 1,000 行"
+        },
+        {
+          "en": "It is not supported: a query works entirely on objects or entirely on datasets",
+          "zh": "不支持：一个查询要么全部基于对象，要么全部基于数据集"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Ontology SQL documents \"no mixing of objects and datasets\". Query each in its own mode, or join upstream in a pipeline.",
+        "zh": "Ontology SQL 文档明确写着“不能混用对象和数据集”。请在各自模式下分别查询，或在上游管道中完成关联。"
+      }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/sql-warehousing/sql-studio/",
+  "sources": [
+    {
+      "title": "SQL Studio",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/sql-studio/"
+    },
+    {
+      "title": "SQL in Foundry overview",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/overview/"
+    },
+    {
+      "title": "SQL worksheets",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/worksheets/"
+    },
+    {
+      "title": "Furnace",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/furnace/"
+    },
+    {
+      "title": "Ontology SQL",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/ontology-sql/"
+    },
+    {
+      "title": "Ontology SQL functions",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/sql-functions/"
+    },
+    {
+      "title": "Manage SQL definitions for an output",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/sql-definitions/"
+    },
+    {
+      "title": "SQL console",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/sql-console/"
+    },
+    {
+      "title": "SQL permissions",
+      "url": "https://www.palantir.com/docs/foundry/sql-warehousing/sql-permissions/"
+    }
+  ],
+  "layer": "analytics",
+  "hook": {
+    "en": "SQL Studio = one editor, two engines",
+    "zh": "SQL Studio = 一个编辑器，两个引擎"
+  },
+  "remember": [
+    {
+      "en": "Data mode (Furnace) reads and writes tables; object mode (Ontology SQL) only reads objects.",
+      "zh": "数据模式（Furnace）读写表；对象模式（Ontology SQL）只读对象。"
+    },
+    {
+      "en": "Never mix objects and datasets in one query; results cap at 1,000 or 10,000 rows.",
+      "zh": "一个查询不能混用对象和数据集；结果上限为 1,000 或 10,000 行。"
+    },
+    {
+      "en": "Save to a project to share, version, and publish Ontology SQL functions (beta).",
+      "zh": "保存到项目才能分享、留版本，并发布 Ontology SQL 函数（beta）。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "An analyst who thinks in SQL has to export a dataset to a laptop, load it into a local database, and rerun the export whenever data changes. Questions about objects behind an app need an engineer to write a function. Useful queries live in personal text files, and nobody knows which version produced last month's numbers.",
+      "zh": "习惯用 SQL 思考的分析师，不得不把数据集导出到笔记本电脑、导入本地数据库，并在数据每次变化时重新导出。想了解应用背后的对象，得请工程师写函数。有用的查询散落在个人文本文件里，没人知道上个月的数字是哪个版本的查询算出来的。"
+    },
+    "after": {
+      "en": "The same analyst queries tables and objects in place, with Foundry permissions applied, AIP help on hand and charts in one click. Shared queries live as versioned project worksheets; a recurring table is a Furnace output with an active definition; a lookup the app needs becomes a published Ontology SQL function.",
+      "zh": "同一位分析师直接就地查询表和对象，自动套用 Foundry 权限，随时有 AIP 帮忙，一键出图。共享查询以带版本的项目工作表保存；定期更新的表是带有生效定义的 Furnace 输出；应用需要的查询则变成已发布的 Ontology SQL 函数。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Open SQL Studio and find your resource",
+        "zh": "打开 SQL Studio 并找到你的资源"
+      },
+      "body": {
+        "en": "Launch SQL Studio from the Applications menu (blue database icon). The screenshot shows the layout: a resource browser on the left, the editor in the centre, results below. If it is missing from your launcher, an administrator has not enabled it in Control Panel; the embedded SQL console in Dataset Preview may still be available.",
+        "zh": "从 Applications 菜单（蓝色数据库图标）启动 SQL Studio。截图展示了布局：左侧是资源浏览器，中间是编辑器，下方是结果。如果启动器里没有它，说明管理员尚未在 Control Panel 中启用；Dataset Preview 中的嵌入式 SQL console 可能仍然可用。"
+      },
+      "image": "foundry/sql-warehousing/sql-studio.png"
+    },
+    {
+      "title": {
+        "en": "Choose data mode or object mode",
+        "zh": "选择数据模式或对象模式"
+      },
+      "body": {
+        "en": "Use the mode selector (shown) in the resource browser toolbar. **Data mode** lists datasets, Iceberg and virtual tables and runs on Furnace; **object mode** lists object types and runs on Ontology SQL, read-only. The mode decides which resources you see and which engine executes, so pick it before writing SQL.",
+        "zh": "使用资源浏览器工具栏中的模式选择器（如图）。**数据模式** 列出数据集、Iceberg 表和虚拟表，在 Furnace 上运行；**对象模式** 列出对象类型，在 Ontology SQL 上运行，且只读。模式决定你能看到哪些资源、由哪个引擎执行，所以写 SQL 之前先选好。"
+      },
+      "image": "foundry/sql-warehousing/object-mode-data-mode-sql.png"
+    },
+    {
+      "title": {
+        "en": "Write, run and read the results",
+        "zh": "编写、运行并阅读结果"
+      },
+      "body": {
+        "en": "Reference tables by path or RID in backticks, object types by RID. Autocomplete suggests names and columns; errors appear inline. Run the whole query or a highlighted part. The results panel (shown) displays a table or a chart of up to 1,000 rows by default. Use `GROUP BY` and `COUNT` to answer questions rather than scrolling rows.",
+        "zh": "用反引号包住路径或 RID 引用表，用 RID 引用对象类型。自动补全会提示名称和列；错误会内联显示。可运行整个查询或选中的部分。结果面板（如图）默认以表格或图表显示最多 1,000 行。用 `GROUP BY` 和 `COUNT` 回答问题，而不是滚动浏览行。"
+      },
+      "image": "foundry/sql-warehousing/sql-studio-results-panel.png",
+      "tip": {
+        "en": "Ask the AIP side panel to explain an inherited query before you change it.",
+        "zh": "修改接手的查询之前，先让 AIP 侧边面板解释一下。"
+      }
+    },
+    {
+      "title": {
+        "en": "Start from context with the SQL console",
+        "zh": "用 SQL console 从上下文出发"
+      },
+      "body": {
+        "en": "In Dataset Preview (shown) and other supported apps, the **SQL console** in the bottom panel opens with a starter query for the resource you are viewing. In Ontology Manager it offers both modes and suggests the object type's backing dataset in data mode. When a quick check grows, select the expand option to continue in SQL Studio.",
+        "zh": "在 Dataset Preview（如图）等支持的应用中，底部面板的 **SQL console** 会为当前资源预填一个初始查询。在 Ontology Manager 中它提供两种模式，并在数据模式下默认推荐对象类型的底层数据集。当快速检查变得复杂时，点击展开选项，在 SQL Studio 中继续。"
+      },
+      "image": "foundry/sql-warehousing/sql-console-dataset-preview.png"
+    },
+    {
+      "title": {
+        "en": "Save as a worksheet, then into a project",
+        "zh": "保存为工作表，再放入项目"
+      },
+      "body": {
+        "en": "The scratchpad is private and has no history. Save the query as a private worksheet, and save it into a project when others need it: it becomes a Foundry resource openable from Compass, with versions on each manual save that you can inspect or restore. Access needs the worksheet read or write operations plus access to the project.",
+        "zh": "scratchpad 是私人的，也没有历史记录。把查询保存为私人工作表；当别人需要时再保存到项目中：它会成为可从 Compass 打开的 Foundry 资源，每次手动保存都会生成可查看或恢复的版本。访问需要工作表读或写操作权限，以及对项目的访问权限。"
+      }
+    },
+    {
+      "title": {
+        "en": "Turn a query into a table or a function",
+        "zh": "把查询变成表或函数"
+      },
+      "body": {
+        "en": "A write query in data mode creates a Furnace-managed output. Its **SQL definitions** (shown in Dataset Preview > Details > Job spec) record each write; the one marked **Active** reruns on schedule or on demand, and the `/*+ adhoc */` hint runs a one-off backfill without changing it. In object mode, save to a project and select **Publish** to create an Ontology SQL function (beta).",
+        "zh": "在数据模式下执行写入查询会生成 Furnace 管理的输出。它的 **SQL definitions**（在 Dataset Preview > Details > Job spec 中显示，如图）记录每次写入；标为 **Active** 的定义会按调度或按需重跑，而 `/*+ adhoc */` 提示可执行一次性回填而不改变它。在对象模式下，保存到项目并选择 **Publish**，即可创建 Ontology SQL 函数（beta）。"
+      },
+      "image": "foundry/sql-warehousing/sql-definitions-job-spec.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "pipeline-builder",
+        "sql-studio",
+        "data-health"
+      ],
+      "label": {
+        "en": "Verify a pipeline change",
+        "zh": "验证管道改动"
+      },
+      "why": {
+        "en": "After a pipeline change, a saved SQL worksheet checks counts and tie-outs; repeatable rules then move into Data Health checks.",
+        "zh": "管道改动后，用保存的 SQL 工作表核对行数与汇总；可重复的规则再迁移到 Data Health 检查中。"
+      }
+    },
+    {
+      "apps": [
+        "ontology-manager",
+        "sql-studio",
+        "workshop"
+      ],
+      "label": {
+        "en": "SQL-backed app lookups",
+        "zh": "由 SQL 支撑的应用查询"
+      },
+      "why": {
+        "en": "Object types defined in Ontology Manager are queried in object mode; the published Ontology SQL function feeds a Workshop widget.",
+        "zh": "Ontology Manager 定义的对象类型在对象模式下被查询；发布的 Ontology SQL 函数为 Workshop widget 提供数据。"
+      }
+    },
+    {
+      "apps": [
+        "sql-studio",
+        "ontology-mcp"
+      ],
+      "label": {
+        "en": "Same SQL, outside clients",
+        "zh": "同样的 SQL，外部客户端"
+      },
+      "why": {
+        "en": "What you prototype in object mode can be asked by external MCP clients through Ontology MCP.",
+        "zh": "你在对象模式下做的原型，外部 MCP 客户端也可通过 Ontology MCP 提问。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A precise question you can write in SQL, on tables or objects",
+        "zh": "可以用 SQL 精确表达的问题，针对表或对象"
+      },
+      "then": "sql-studio",
+      "why": {
+        "en": "Fastest path: two engines, autocomplete, AIP help, worksheets.",
+        "zh": "最快路径：两个引擎、自动补全、AIP 辅助、工作表。"
+      }
+    },
+    {
+      "if": {
+        "en": "Point-and-click exploration of a large dataset by non-SQL users",
+        "zh": "不会 SQL 的用户对大型数据集进行点选式探索"
+      },
+      "then": "contour",
+      "why": {
+        "en": "Contour builds analysis paths and dashboards without code.",
+        "zh": "Contour 无需代码即可构建分析路径和仪表板。"
+      }
+    },
+    {
+      "if": {
+        "en": "A reviewed, branched, tested production transformation",
+        "zh": "经过评审、可分支、经过测试的生产转换"
+      },
+      "then": "pipeline-builder",
+      "why": {
+        "en": "Pipelines get branching, checks and schedules built in.",
+        "zh": "管道内置分支、检查和调度。"
+      }
+    },
+    {
+      "if": {
+        "en": "Natural-language analysis of objects by business users",
+        "zh": "业务用户用自然语言分析对象"
+      },
+      "then": "aip-analyst",
+      "why": {
+        "en": "AIP Analyst plans and runs the analysis for you.",
+        "zh": "AIP Analyst 会为你规划并执行分析。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Shared queries are saved as project worksheets, not left in scratchpads or private worksheets.",
+      "zh": "共享查询保存为项目工作表，而不是留在 scratchpad 或私人工作表中。"
+    },
+    {
+      "en": "SQL roles reviewed: preview vs query vs download, worksheet read and write, per your data policy.",
+      "zh": "已审查 SQL 角色：预览、查询、下载，以及工作表读写，符合你的数据政策。"
+    },
+    {
+      "en": "Furnace-managed outputs have the intended Active definition and a schedule; ad hoc fixes use the adhoc hint.",
+      "zh": "Furnace 管理的输出设置了正确的 Active 定义和调度；临时修复使用 adhoc 提示。"
+    },
+    {
+      "en": "Ontology SQL functions (beta) tested on a branch and called by apps only after review.",
+      "zh": "Ontology SQL 函数（beta）已在分支上测试，经评审后才供应用调用。"
+    },
+    {
+      "en": "Object-mode queries filter on raw properties, not computed expressions, so indices can be used within the 20-second timeout.",
+      "zh": "对象模式查询基于原始属性过滤，而不是计算表达式，以便在 20 秒超时内利用索引。"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 // a story, the production checklist, pitfalls, comparisons and practice.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { App, AppMeta, Category } from '@/lib/types';
+import type { App, AppMeta, Category, LauncherRef } from '@/lib/types';
 import { useGame } from '@/lib/store';
 import { T, useLang, pick } from '@/lib/i18n';
 import { shot } from '@/lib/media';
@@ -25,7 +25,7 @@ const SECTIONS = [
 ] as const;
 const label = (k: string) => SECTIONS.find(([x]) => x === k)![1];
 
-export default function AppClient({ app: a, meta, cat, names, prev, next }: { app: App; meta: AppMeta[]; cat?: Category; names: Record<string, string>; prev?: AppMeta; next?: AppMeta }) {
+export default function AppClient({ app: a, meta, cat, names, prev, next, launch }: { app: App; meta: AppMeta[]; cat?: Category; names: Record<string, string>; prev?: AppMeta; next?: AppMeta; launch?: LauncherRef }) {
   const lang = useLang(); const seeApp = useGame((s) => s.seeApp);
   const [zoom, setZoom] = useState<string | null>(null);
   useEffect(() => { const t = setTimeout(() => seeApp(a.id), 4000); return () => clearTimeout(t); }, [a.id, seeApp]);
@@ -43,7 +43,8 @@ export default function AppClient({ app: a, meta, cat, names, prev, next }: { ap
           <span className="chip"><T v={LEVEL[a.level] ?? LEVEL[2]} /></span>
           {a.audience.map((k) => <span key={k} className="chip"><T v={AUDIENCE[k]} /></span>)}
         </div>
-        <h1 style={{ margin: '6px 0 0' }}>{a.name}{a.zh && a.zh !== a.name && <span className="muted" style={{ fontSize: '.6em', marginLeft: 10 }}>{a.zh}</span>}</h1>
+        {launch && <Link href={`/launcher/#${launch.section}`} className="chip launch-chip" title="Where it sits in the Foundry app launcher">🚀 <T v={{ en: 'Launcher', zh: '启动器' }} /> › <T v={launch.sectionName} /></Link>}
+        <h1 style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: 12 }}>{launch && <img src={launch.icon} alt="" className="app-icon lg" />}<span>{a.name}{a.zh && a.zh !== a.name && <span className="muted" style={{ fontSize: '.6em', marginLeft: 10 }}>{a.zh}</span>}</span></h1>
         <p className="muted" style={{ fontSize: '1.08rem', margin: '6px 0 0' }}><T v={a.tagline} /></p>
         <LayerStrip layer={a.layer} />
       </header>

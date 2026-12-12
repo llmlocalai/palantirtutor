@@ -1,0 +1,1629 @@
+{
+  "id": "b10",
+  "order": 10,
+  "title": {
+    "en": "The Ontology for knowledge products",
+    "zh": "面向知识产品的 Ontology"
+  },
+  "summary": {
+    "en": "Design the Ontology for a document-grounded knowledge product, using the air carrier cost evidence throughout: documents, pages, tables and cells as a provenance spine; Chunk objects with a contextual prefix, text and embedding; keyword, semantic and RRF hybrid search as documented; the golden fact table as a Fact object type with value types and a lifecycle; curation actions with submission criteria; interfaces, links and security; and how Workshop, functions, AIP Logic and agents read it so that agents cite Chunks and compute only from Validated Facts.",
+    "zh": "以空中航母成本证据为贯穿案例，为一个基于文档的知识产品设计 Ontology：把文档、页面、表格和单元格作为出处主干；带上下文前缀、正文和嵌入的 Chunk 对象；按文档所述的关键词、语义和 RRF 混合检索；把黄金事实表做成带值类型和生命周期的 Fact 对象类型；带提交条件的整理动作；接口、链接与安全；以及 Workshop、函数、AIP Logic 和 agent 如何读取它，使 agent 引用 Chunk、只用 Validated Fact 计算。"
+  },
+  "minutes": 50,
+  "objectives": [
+    {
+      "en": "Explain why passages and numbers need different stores, and apply the rule \"cite Chunks, compute from Validated Facts\".",
+      "zh": "说明为什么段落和数字需要不同的存储，并应用\"引用 Chunk，用 Validated Fact 计算\"的规则。"
+    },
+    {
+      "en": "Design Document, Page, Table, Cell, Chunk, Fact, Gap and Decision object types with stable primary keys and provenance links.",
+      "zh": "设计带稳定主键和出处链接的 Document、Page、Table、Cell、Chunk、Fact、Gap 和 Decision 对象类型。"
+    },
+    {
+      "en": "Build Chunk objects with a contextual prefix and a vector property, following the documented embedding rules and limits.",
+      "zh": "按文档中的嵌入规则和限制，构建带上下文前缀和向量属性的 Chunk 对象。"
+    },
+    {
+      "en": "Choose analyzers, KNN and RRF hybrid search for code-heavy documents, and mark undocumented parts such as reranking as your own design.",
+      "zh": "为代码密集的文档选择分析器、KNN 和 RRF 混合检索，并把重排等文档未记载的部分标明为你自己的设计。"
+    },
+    {
+      "en": "Model the golden fact table with value types, a Candidate-Validated-Disputed-Retired lifecycle and curation actions with submission criteria.",
+      "zh": "用值类型、Candidate-Validated-Disputed-Retired 生命周期和带提交条件的整理动作为黄金事实表建模。"
+    },
+    {
+      "en": "Secure facts with object and property policies and markings, and wire Workshop, functions, AIP Logic and Chatbot Studio to the model.",
+      "zh": "用对象与属性策略以及标记保护事实，并把 Workshop、函数、AIP Logic 和 Chatbot Studio 接到这个模型上。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-two-stores",
+      "heading": {
+        "en": "Two stores, one Ontology: passages explain, facts compute",
+        "zh": "两种存储，一个 Ontology：段落负责解释，事实负责计算"
+      },
+      "body": {
+        "en": "A knowledge product answers questions from documents. The air carrier project is a hard one: 34 public PDFs (7,804 pages) about the CVN-79 carrier's cost, four published costs that do not agree ($11,341.4M, $11,398.0M, $12,936M, $13,409.970M), and users who will act on the numbers. This chapter designs its Ontology, object by object, using the method from the owner's CCDV-P course.\n\n**The method in one rule.** Passages and numbers need different stores. A retrieval index is good at finding passages that explain something and bad at serving exact figures, because a retrieved page can come from the wrong year, the wrong version or a different unit, and a model will read the number faithfully off the wrong page. The course story makes it concrete: a weekly summary reported a fiscal 2026 hull figure that was wrong by a factor of a thousand and a year. The model read the page correctly; it was the wrong page and the wrong scale. So:\n\n- **Chunks** hold passages for search and explanation. Each carries a **contextual prefix** (where it came from) plus its text and an embedding.\n- **Facts** form the **golden fact table**: each published number with value, units, source document, page, table and cell, version and a validation status.\n- **Agents cite Chunks to explain, and compute only from Validated Facts.** If no Validated Fact exists, they say so.\n\nA skill that says \"read numbers carefully\" is advice. A Fact object whose status can only change through an Action with submission criteria, behind a deterministic gate, is a control.\n\n**Why the Ontology and not just tables?** In Foundry the Ontology is the layer that apps, functions, AIP Logic, chatbots and outside agents all read through. Putting Chunk and Fact there means one set of permissions, one set of Actions for every change, one place for citations to point at, and links you can traverse from a number to its cell, page, document and explaining passage.\n\n**The object map.**\n\n| Object type | One object is | Backed by |\n|---|---|---|\n| Source | A publisher or system (Comptroller, USAspending) | Small curated dataset |\n| Document | One PDF, with title, fiscal year, edition | Media set metadata |\n| Page | One page, with its text and a page image | Extraction transform |\n| Table / Cell | One table on a page / one cell in it | Table extraction transform |\n| Chunk | One searchable passage with prefix and embedding | Chunking pipeline |\n| Fact | One published number with provenance and status | Fact candidate pipeline plus Action edits |\n| Gap | A missing or conflicting piece of evidence | Created by Actions |\n| Decision | A recorded human ruling on Facts or Gaps | Created by Actions |\n\nPractice advice: start with Document, Page, Chunk and Fact. Add Table and Cell when users need to click from a number to the exact cell, which in a finance product is almost immediately.",
+        "zh": "知识产品根据文档回答问题。空中航母（air carrier）项目是个难题：34 份关于 CVN-79 航母成本的公开 PDF（7,804 页），四个互不一致的公布成本（11,341.4M、11,398.0M、12,936M、13,409.970M 美元），以及会根据这些数字采取行动的用户。本章用所有者 CCDV-P 课程中的方法，逐个对象地设计它的 Ontology。\n\n**一条规则概括方法。** 段落和数字需要不同的存储。检索索引擅长找到解释某件事的段落，却不擅长提供精确数字，因为检索到的页面可能来自错误的年份、错误的版本或不同的单位，而模型会忠实地从错误的页面上读出数字。课程里的故事很具体：一份周报给出的 2026 财年船体数字错了一千倍，还差了一年。模型读页面没读错；是页面错了，量级也错了。所以：\n\n- **Chunk（分块）** 存放用于检索和解释的段落。每个分块带一个**上下文前缀**（说明它来自哪里），加上正文和嵌入向量。\n- **Fact（事实）** 构成**黄金事实表**：每个公布的数字，带数值、单位、来源文档、页码、表格和单元格、版本以及验证状态。\n- **agent 引用 Chunk 来解释，只用 Validated 的 Fact 来计算。** 如果没有 Validated 的 Fact，就如实说明。\n\n一个说\"仔细读数字\"的技能只是建议。一个只能通过带提交条件的动作、并经过确定性闸门才能改变状态的 Fact 对象，才是控制。\n\n**为什么放进 Ontology，而不只是表？** 在 Foundry 中，Ontology 是应用、函数、AIP Logic、聊天机器人和外部 agent 共同读取的那一层。把 Chunk 和 Fact 放在这里，意味着一套权限、每次修改都走同一套动作、引用有一个统一的指向位置，而且你可以沿链接从一个数字走到它的单元格、页面、文档以及解释它的段落。\n\n**对象地图。**\n\n| 对象类型 | 一个对象代表 | 数据来源 |\n|---|---|---|\n| Source | 一个发布方或系统（Comptroller、USAspending） | 小型人工整理数据集 |\n| Document | 一份 PDF，带标题、财年、版次 | 媒体集元数据 |\n| Page | 一页，带正文和页面图像 | 提取 transform |\n| Table / Cell | 页面上的一张表 / 表中的一个单元格 | 表格提取 transform |\n| Chunk | 一个带前缀和嵌入的可检索段落 | 分块管道 |\n| Fact | 一个带出处和状态的公布数字 | 候选事实管道加动作编辑 |\n| Gap | 一处缺失或相互矛盾的证据 | 由动作创建 |\n| Decision | 一条关于 Fact 或 Gap 的人工裁定记录 | 由动作创建 |\n\n实践建议：先做 Document、Page、Chunk 和 Fact。当用户需要从一个数字点击到确切的单元格时再加 Table 和 Cell，而在财务产品里，这几乎马上就会需要。"
+      }
+    },
+    {
+      "id": "s-documents-pages",
+      "heading": {
+        "en": "Documents, pages, tables and cells: the provenance spine",
+        "zh": "文档、页面、表格与单元格：出处的主干"
+      },
+      "image": "foundry/ontology/text-extraction.png",
+      "caption": {
+        "en": "The Text extraction board in Pipeline Builder: Extract method Raw text or OCR, a Media reference column pointing at PDF files in a media set, a Start page and an End page, writing a new pdf_text_extraction column.",
+        "zh": "Pipeline Builder 中的 Text extraction 面板：提取方式可选 Raw text 或 OCR，Media reference 列指向媒体集中的 PDF 文件，还有 Start page 和 End page，输出一个新的 pdf_text_extraction 列。"
+      },
+      "body": {
+        "en": "Every answer in a finance knowledge product must be traceable: number to cell, cell to table, table to page, page to document, document to source. Those links are the provenance spine, and you build it before any search.\n\n**From PDF to Page.** The docs' document processing recipe is: import the PDFs as a **media set**, add it to Pipeline Builder, use **Get Media References**, then the **Text Extraction** board shown in the screenshot, which takes a media reference column, a start and end page, and a choice of Raw text or OCR. For harder layouts, AIP Document Intelligence provides the document-to-text operations `extractTextV2` and `extractLayoutAwareTextV2` (layout-aware blocks with paragraphs, headers and tables), with modes ELECTRONIC (embedded text), SCAN (OCR) or AUTO (per page, small overhead) and output formats TEXT, MARKDOWN or HTML. Document Intelligence also lets you compare OCR and vision-model strategies and deploy the winner to a Python transform or per-page Python functions.\n\n**Design of the four objects.**\n- **Document:** primary key doc_id; title, publisher (link to Source), fiscal_year, edition, exhibit code, page_count, and a media reference to the PDF.\n- **Page:** primary key doc_id + page_number; page_text, a media reference to an image of the page, and a link to its Document (many pages to one document). The docs recommend storing the page number and a media reference to the page image on each chunk so that matching page images can be sent to a vision model; keeping it on Page and linking Chunk to Page gives you the same thing with less duplication.\n- **Table:** primary key page_id + table_index; title and **unit_scale** read from the table header (thousands, millions). Unit scale is the single most dangerous field in this product, so make it required and flag missing values.\n- **Cell:** primary key table_id + row + column; row_label, column_label, raw_text, value as Decimal, unit, scale.\n\n**Primary keys that survive rebuilds.** Derive keys from stable content (document ID, page number, position), never from row numbers in a build. If a key changes, every Action edit and every citation pointing at it breaks.\n\n**Showing the source.** The docs suggest presenting search results with the corresponding PDF rendered on the side for source-of-truth cross-validation, using the PDF Viewer widget in Workshop. Plan for it now: Page and Document need their media references.\n\n**Permissions note.** The docs warn that object security controls the visibility of property values, not of the resources they refer to: a media reference points at a media set that has its own permissions. Secure the media set as carefully as the objects.\n\n**Practice advice:** for the Comptroller's budget exhibits, check whether native Excel or XML versions exist; the course method prefers native exhibits over PDF extraction for numbers, and keeps the PDF page for the citation.",
+        "zh": "财务类知识产品中的每个答案都必须可追溯：数字到单元格，单元格到表格，表格到页面，页面到文档，文档到来源。这些链接就是出处主干，要在任何检索之前把它建好。\n\n**从 PDF 到 Page。** 文档中的文档处理流程是：把 PDF 作为**媒体集**导入，添加到 Pipeline Builder，使用 **Get Media References**，然后是截图中的 **Text Extraction** 面板：它接收一个媒体引用列、起止页码，并可选择 Raw text 或 OCR。对于更难的版面，AIP Document Intelligence 提供文档转文本操作 `extractTextV2` 和 `extractLayoutAwareTextV2`（按版面输出段落、标题和表格块），模式有 ELECTRONIC（内嵌文本）、SCAN（OCR）或 AUTO（逐页判断，略有额外开销），输出格式为 TEXT、MARKDOWN 或 HTML。Document Intelligence 还允许你比较 OCR 和视觉模型策略，并把胜出的策略部署为 Python transform 或逐页处理的 Python 函数。\n\n**四个对象的设计。**\n- **Document：** 主键 doc_id；标题、发布方（链接到 Source）、fiscal_year、版次、附表代码、page_count，以及指向 PDF 的媒体引用。\n- **Page：** 主键 doc_id + page_number；page_text、指向该页图像的媒体引用，以及到所属 Document 的链接（多页对一文档）。文档建议在每个分块上存页码和指向页面图像的媒体引用，以便把匹配的页面图像发给视觉模型；把它放在 Page 上、再让 Chunk 链接到 Page，效果相同，重复更少。\n- **Table：** 主键 page_id + table_index；标题，以及从表头读出的 **unit_scale**（千、百万）。单位量级是这个产品里最危险的字段，所以设为必填，并标记缺失值。\n- **Cell：** 主键 table_id + 行 + 列；row_label、column_label、raw_text、Decimal 类型的 value、unit、scale。\n\n**能经受重建的主键。** 用稳定的内容（文档 ID、页码、位置）派生主键，绝不要用某次构建中的行号。主键一变，所有指向它的动作编辑和引用都会失效。\n\n**展示来源。** 文档建议在展示检索结果时，在旁边渲染对应的 PDF，供用户与原始资料交叉核对，使用 Workshop 中的 PDF Viewer 控件。现在就做好准备：Page 和 Document 都需要媒体引用。\n\n**权限提示。** 文档提醒，对象安全控制的是属性值的可见性，而不是属性所指向的资源：媒体引用指向的媒体集有它自己的权限。要像保护对象一样认真地保护媒体集。\n\n**实践建议：** 对于 Comptroller 的预算附表，先看看是否有原生的 Excel 或 XML 版本；课程方法在数字方面优先使用原生附表而不是 PDF 提取，同时保留 PDF 页面用于引用。"
+      }
+    },
+    {
+      "id": "s-chunks",
+      "heading": {
+        "en": "Chunk objects: contextual prefix, text and embedding",
+        "zh": "Chunk 对象：上下文前缀、正文与嵌入"
+      },
+      "image": "foundry/ontology/embeddings-as-pipeline-builder-output-object-property.png",
+      "caption": {
+        "en": "A Pipeline Builder object type output (Customer Invoice) mapping an embeddings column to a vector property named Embeddings and a text column to a Text property.",
+        "zh": "Pipeline Builder 中的一个对象类型输出（Customer Invoice），把 embeddings 列映射为名为 Embeddings 的向量属性，把 text 列映射为 Text 属性。"
+      },
+      "body": {
+        "en": "The docs describe chunking plainly: split long text into smaller chunks, each an Ontology object linked back to the original object. Chunks exist for two reasons: embedding models have a maximum input length, and smaller pieces are more semantically distinct during search.\n\n**How Foundry chunks.** The **Chunk string** board in Pipeline Builder takes an expression (the text column), a chunk size in characters, a chunk overlap (characters shared with the previous chunk to preserve context across boundaries), and an ordered list of separators: it splits on the highest-priority separator first and only moves to the next when a chunk is still too large. The docs then use **Explode array with position**, pull out position and element, and concatenate the position to the source ID to make a unique chunk_id. For more advanced strategies, they recommend a code repository.\n\n**The contextual prefix (course method).** A chunk that says \"the amount above includes outfitting\" is useless on its own. Contextual retrieval adds a short description of where the chunk came from before embedding. The Palantir docs point the same way: their HyDE example notes that it helps when chunks are formatted to encode the origin document and chapter. For the air carrier:\n\n> Doc: FY2026 Shipbuilding and Conversion, Navy (J-book) | FY2026 | Exhibit P-5 | p.112 | Section: CVN-79 cost to complete\n\n**The Chunk object type.**\n- chunk_id (primary key: page_id + position), links to Page (many to one) and through it to Document.\n- **context_prefix** (string), **chunk_text** (string), and **embedding** (vector) computed from prefix + text.\n- position, char_count, embedding_model (string, so you know which model produced it).\n- Searchable codes in their own properties: contract_numbers, program_element, exhibit_code.\n\n**Embedding it.** The **Text to embeddings** expression in Pipeline Builder converts a string to a vector with a Palantir-provided model, and the result is mapped to a **vector property** on the object type output, as the screenshot shows. The docs recommend Palantir-provided embedding models, and give rules worth printing: embed queries with the same model you used for the chunks, and re-embed everything if you switch; keep chunks within the model's token limit (about four characters per English token, fewer in other languages); test candidate models on a sample of your own documents and questions, for example with AIP Evals. The property metadata page adds two limits: vector properties can only be queried by KNN, and the maximum dimension is 2,048.\n\n**Tables are not chunks.** Practice advice: chunk the page text, but do not rely on chunks for table values. A table split across two chunks loses its header and its unit scale. Tables go to Table and Cell objects; the chunk around a table carries the narrative.\n\n**Practice advice on size.** Start with chunks of about 1,000 to 1,500 characters with 10 to 15 percent overlap and heading-first separators, then let your evals decide. The docs' example uses about 256 characters only to illustrate.",
+        "zh": "文档对分块的描述很直白：把长文本切成较小的分块，每个分块是一个链接回原始对象的 Ontology 对象。分块存在有两个原因：嵌入模型有最大输入长度，而且较小的片段在检索时语义更加分明。\n\n**Foundry 如何分块。** Pipeline Builder 中的 **Chunk string** 面板接收一个表达式（文本列）、以字符计的分块大小、分块重叠量（与上一个分块共享的字符数，用于跨边界保留上下文），以及一个按优先级排列的分隔符列表：它先按最高优先级的分隔符切分，只有当分块仍然过大时才转向下一个分隔符。随后文档使用 **Explode array with position**，取出位置和元素，再把位置拼接到源 ID 上生成唯一的 chunk_id。对于更高级的策略，文档建议使用代码仓库。\n\n**上下文前缀（课程方法）。** 一个写着\"上述金额包括舾装\"的分块单独看毫无用处。contextual retrieval 在嵌入之前为分块加一段说明其来源的简短描述。Palantir 文档也指向同一方向：它的 HyDE 示例指出，当分块被格式化为能体现来源文档和章节时，这种方法特别有帮助。对空中航母来说：\n\n> Doc: FY2026 Shipbuilding and Conversion, Navy (J-book) | FY2026 | Exhibit P-5 | p.112 | Section: CVN-79 cost to complete\n\n**Chunk 对象类型。**\n- chunk_id（主键：page_id + position），链接到 Page（多对一），并经由 Page 链接到 Document。\n- **context_prefix**（字符串）、**chunk_text**（字符串），以及由前缀加正文计算出的 **embedding**（向量）。\n- position、char_count、embedding_model（字符串，用来记录是哪个模型生成的）。\n- 可检索的代码放在各自的属性里：contract_numbers、program_element、exhibit_code。\n\n**做嵌入。** Pipeline Builder 中的 **Text to embeddings** 表达式用 Palantir 提供的模型把字符串转换为向量，结果在对象类型输出上映射为一个**向量属性**，如截图所示。文档推荐使用 Palantir 提供的嵌入模型，并给出几条值得打印出来的规则：查询要用与分块相同的模型做嵌入，换模型就全部重新嵌入；分块要控制在模型的 token 上限之内（英文约四个字符一个 token，其他语言更少）；在你自己的文档和问题样本上测试候选模型，例如用 AIP Evals。属性元数据文档还补充了两个限制：向量属性只能通过 KNN 查询，最大维度为 2,048。\n\n**表格不是分块。** 实践建议：对页面文本分块，但不要依靠分块来获取表格数值。一张被切进两个分块的表会丢失表头和单位量级。表格进入 Table 和 Cell 对象；表格周围的分块承载叙述性内容。\n\n**关于大小的实践建议。** 从约 1,000 到 1,500 个字符、10% 到 15% 重叠、标题优先的分隔符开始，然后让评估结果来决定。文档示例中约 256 个字符只是为了演示。"
+      }
+    },
+    {
+      "id": "s-search",
+      "heading": {
+        "en": "Keyword, semantic and hybrid search over Chunks",
+        "zh": "基于 Chunk 的关键词、语义与混合检索"
+      },
+      "image": "foundry/ontology/knn-config-workshop.png",
+      "caption": {
+        "en": "A Workshop object set variable on a \"public docs\" object type with Embedding set to K-nearest neighbors, a Query string variable and a K value of 3 (allowed range 1-100), plus filter and traverse options.",
+        "zh": "Workshop 中一个基于\"public docs\"对象类型的对象集变量，Embedding 设为 K-nearest neighbors，Query 为字符串变量，K value 为 3（允许范围 1-100），另有过滤和遍历选项。"
+      },
+      "body": {
+        "en": "The air carrier questions come in two kinds. \"What does the J-book say drove the cost growth?\" is a meaning question. \"Which exhibit lists contract N00024-...?\" is an exact-string question. Embeddings capture meaning but blur exact strings; keyword search matches codes but misses paraphrases. The course answer is hybrid search plus reranking. Here is what Foundry documents for each part.\n\n**Keyword search.** Text search across Foundry (Object Explorer, Workshop, the Functions API) runs through an **analyzer** configured per string property in Ontology Manager. The default **standard** analyzer splits on whitespace and punctuation and lowercases; **not analyzed** stores the whole value as one token; there are also simple, whitespace and language analyzers. A property must have the Searchable render hint. Consequences for this product: a contract number under the standard analyzer is split at its hyphens, so store codes in their own properties with **not analyzed** for exact match. In functions, the docs' \"ranked keyword-based search\" filters chunks with matchAnyToken and orders by relevance, because the Object Storage v2 index already has a notion of relevance relative to other chunks. The docs do not name the ranking algorithm, so do not promise BM25; measure it.\n\n**Semantic search.** Chunks with a vector property can be searched by **KNN**. The no-code route is in the screenshot: a Workshop object set variable with K-nearest neighbors, a query string and a K value from 1 to 100; the docs note this KNN set cannot be sorted by relevance. For ordered results, write a function: TypeScript v1 embeds the query itself and calls nearestNeighbors with K up to 100; TypeScript v2 passes the text directly and accepts 1 to 500 neighbors, ordered with relevance; Python's nearest_neighbors is beta.\n\n**Hybrid search.** The docs' ontology-augmented generation page lists HyDE, ranked keyword search, query augmentation and hybrid search, and gives a hybrid example: run keyword and vector searches in parallel, then merge with **reciprocal rank fusion** (each result scores 1 / (k + rank) per list, summed; k around 60 regularises). Query augmentation adds an LLM step that removes filler and adds synonyms before the keyword search; HyDE embeds a hypothetical answer chunk instead of the raw question.\n\n**Reranking.** No built-in reranker is documented. If you want one, implement it in your function (for example, an LLM scoring the top 20 fused results against the question) and keep it only if AIP Evals shows a gain. Mark it as your design in any architecture note.\n\n**Start simple.** The docs make a point worth remembering: with long context windows you may not need search at all if the full context fits; start without search, then add HyDE and chunking, then the rest. For 7,804 pages you will need search, but each technique should earn its place in the evals.\n\n**Diagnose by stage (course method).** When an answer is wrong, first ask: was the right Chunk retrieved? If not, fix retrieval (prefix, keyword for codes, chunk boundaries, filters by fiscal year or edition). If it was, fix generation (citation rules, fewer passages, a \"not enough evidence\" path). Log retrieved and cited chunk IDs so you can tell.",
+        "zh": "空中航母的问题有两类。\"J-book 说成本增长的原因是什么？\"是含义类问题。\"哪张附表列出了合同 N00024-...？\"是精确字符串类问题。嵌入能捕捉含义却会模糊精确字符串；关键词检索能匹配代码却会漏掉换了说法的内容。课程给出的答案是混合检索加重排。下面是 Foundry 对每一部分的文档说明。\n\n**关键词检索。** Foundry 中的文本检索（Object Explorer、Workshop、Functions API）都要经过在 Ontology Manager 中为每个字符串属性配置的**分析器（analyzer）**。默认的 **standard** 分析器按空白和标点切分并转为小写；**not analyzed** 把整个值作为一个 token 存储；另外还有 simple、whitespace 和 language 分析器。属性必须开启 Searchable 渲染提示。对本产品的影响：合同编号在 standard 分析器下会在连字符处被切开，所以要把代码放在各自的属性里，用 **not analyzed** 做精确匹配。在函数中，文档里的\"排序关键词检索\"用 matchAnyToken 过滤分块并按相关度排序，因为 Object Storage v2 的索引本身就具有相对于其他分块的相关度概念。文档没有说明排序算法的名称，所以不要承诺是 BM25；要实际测量。\n\n**语义检索。** 带向量属性的分块可以用 **KNN** 检索。截图展示的是无代码方式：Workshop 中一个使用 K-nearest neighbors 的对象集变量，带一个查询字符串和 1 到 100 之间的 K 值；文档指出这种 KNN 对象集不能按相关度排序。需要有序结果就写函数：TypeScript v1 自己对查询做嵌入再调用 nearestNeighbors，K 最多 100；TypeScript v2 直接传入文本，支持 1 到 500 个近邻，并可按相关度排序；Python 的 nearest_neighbors 是 beta 功能。\n\n**混合检索。** 文档的 ontology-augmented generation 页面列出了 HyDE、排序关键词检索、查询增强和混合检索，并给出一个混合检索示例：并行运行关键词检索和向量检索，再用**倒数排名融合（RRF）**合并（每个结果在每个列表中得分 1 / (k + 排名)，再求和；k 约为 60 起调节作用）。查询增强在关键词检索之前加一个 LLM 步骤，去掉冗词并补充同义词；HyDE 则对一个假设的答案分块做嵌入，而不是直接对原始问题做嵌入。\n\n**重排。** 文档没有记载内置的重排器。如果你需要，就在函数里自己实现（例如让 LLM 针对问题给融合后的前 20 名打分），并且只有当 AIP Evals 显示有提升时才保留。在任何架构说明中都要标明这是你自己的设计。\n\n**从简单开始。** 文档有一点值得记住：上下文窗口很长时，如果完整上下文放得下，你可能根本不需要检索；先不做检索，再加 HyDE 和分块，然后才是其余技术。7,804 页肯定需要检索，但每种技术都应该在评估中证明自己的价值。\n\n**按阶段诊断（课程方法）。** 答案出错时，先问：正确的 Chunk 被检索到了吗？如果没有，就修检索（前缀、用关键词处理代码、分块边界、按财年或版次过滤）。如果检索到了，就修生成（引用规则、减少段落数量、提供\"证据不足\"出口）。记录被检索和被引用的分块 ID，这样你才能分辨。"
+      }
+    },
+    {
+      "id": "s-facts",
+      "heading": {
+        "en": "The golden fact table as an object type, with value types",
+        "zh": "黄金事实表：作为对象类型，并配上值类型"
+      },
+      "image": "foundry/object-link-types/value-type-create-constraint.png",
+      "caption": {
+        "en": "The Create new value type dialog on its Constraints step: constraint types RID, UUID, Length, Regex and Enum, with Enum selected, a Case insensitive toggle and the allowed values being entered.",
+        "zh": "Create new value type 对话框的 Constraints 步骤：约束类型有 RID、UUID、Length、Regex 和 Enum，当前选中 Enum，有一个 Case insensitive 开关，正在输入允许的取值。"
+      },
+      "body": {
+        "en": "The **Fact** object type is the heart of the product. One Fact is one published number, exactly as a document states it, with everything needed to trust it or reject it.\n\n**Properties.**\n| Property | Type | Why |\n|---|---|---|\n| fact_id | string, primary key | metric + fiscal_year + source cell + version, stable across rebuilds |\n| metric | string (value type: metric code) | \"CVN-79 end cost\", \"FY2026 procurement\" |\n| value | decimal | Never double for money |\n| unit | string (value type: unit enum) | USD, ships, percent |\n| scale | string (value type: scale enum) | units, thousands, millions, billions |\n| fiscal_year | integer (value type: range) | 2000 to 2040 |\n| as_published_text | string | The raw text of the cell, for audit |\n| source_doc, source_page, source_table, source_cell | strings, plus links | Provenance to the cell |\n| version | integer | Edition or restatement number |\n| superseded_by | string | fact_id of the restating Fact |\n| validation_status | string (value type: status enum) | Candidate, Validated, Disputed, Retired |\n| tie_out_status | string | Result of the reconciliation pipeline |\n| gate_result | string | Promote, Human review, Gap, Hold as lead |\n| validated_by, validated_at | string, timestamp | Who decided, when |\n\n**Links.** Fact → Cell (source, many to one), Fact → Chunk (explained by, many to many), Fact → Gap, Fact → Decision, Fact → Fact (supersedes).\n\n**Lifecycle.** Pipelines create Facts only as **Candidate**. A person in the owning role promotes one to **Validated** through an Action. Anyone with access can **Dispute** with a reason. A Validated Fact that a later edition restates is **Retired** with superseded_by set; you never overwrite the old value, because \"what was published in FY2025\" is itself a fact. The course rule: the system of record wins for a current balance, the report wins for what was published.\n\n**Value types make the rules reusable.** Value types are semantic wrappers around a field type with metadata and constraints, reusable across object types and pipelines, permissioned and versioned. The constraints documented: **Enum** (static set of allowed values, optionally case-insensitive), **Range** (min/max; length for strings, size for arrays), and for strings **Regex**, **RID** and **UUID**; arrays add uniqueness and nested constraints; structs add element constraints. The screenshot shows the Enum step. For the air carrier: unit and scale as Enums, fiscal_year as a Range, contract_number as a Regex. A Fact with scale \"thousand\" (typo) is then rejected, not silently stored. Value types are managed in the **Value Types** app in the launcher's Ontology section.\n\n**Structs for provenance? Maybe.** A struct property holds several typed fields (string, integer, decimal and others; no nesting). A source struct {doc, page, table, cell} is tidy, but the docs note struct support is still expanding across apps, and array-of-struct queries evaluate each field independently. Practice advice: keep provenance as flat properties plus links until every app you use supports structs.\n\n**Where Facts come from.** A pipeline turns Cells into candidate Facts and computes tie_out_status by reconciling ledgers with exact Decimal arithmetic (the original reached 7,743 of 7,746 tie-outs). The gate is a deterministic function; no model touches a Fact's status.",
+        "zh": "**Fact** 对象类型是这个产品的核心。一个 Fact 就是一个公布的数字，完全照文档原样记录，并带上判断信任或拒绝它所需的一切信息。\n\n**属性。**\n| 属性 | 类型 | 原因 |\n|---|---|---|\n| fact_id | 字符串，主键 | metric + fiscal_year + 来源单元格 + 版本，重建后保持稳定 |\n| metric | 字符串（值类型：指标代码） | \"CVN-79 end cost\"、\"FY2026 procurement\" |\n| value | decimal | 金额绝不用 double |\n| unit | 字符串（值类型：单位枚举） | USD、ships、percent |\n| scale | 字符串（值类型：量级枚举） | units、thousands、millions、billions |\n| fiscal_year | 整数（值类型：范围） | 2000 到 2040 |\n| as_published_text | 字符串 | 单元格原文，供审计 |\n| source_doc、source_page、source_table、source_cell | 字符串，外加链接 | 追溯到单元格的出处 |\n| version | 整数 | 版次或重述编号 |\n| superseded_by | 字符串 | 重述它的那个 Fact 的 fact_id |\n| validation_status | 字符串（值类型：状态枚举） | Candidate、Validated、Disputed、Retired |\n| tie_out_status | 字符串 | 对账管道的结果 |\n| gate_result | 字符串 | Promote、Human review、Gap、Hold as lead |\n| validated_by、validated_at | 字符串、时间戳 | 谁做的决定，何时 |\n\n**链接。** Fact → Cell（来源，多对一），Fact → Chunk（解释依据，多对多），Fact → Gap，Fact → Decision，Fact → Fact（取代关系）。\n\n**生命周期。** 管道只能把 Fact 创建为 **Candidate**。负责角色中的人通过动作把它提升为 **Validated**。任何有权限的人都可以附理由将其 **Dispute**（提出异议）。被后续版次重述的 Validated Fact 会被 **Retired**（退役），并设置 superseded_by；绝不覆盖旧值，因为\"FY2025 公布的是什么\"本身就是一个事实。课程规则：当前余额以记录系统为准，已公布内容以报告为准。\n\n**值类型让规则可复用。** 值类型是包在字段类型外面、带有元数据和约束的语义封装，可在多个对象类型和管道之间复用，并有权限控制和版本管理。文档记载的约束有：**Enum**（固定的允许值集合，可选不区分大小写）、**Range**（最小/最大值；对字符串约束长度，对数组约束大小），字符串还有 **Regex**、**RID** 和 **UUID**；数组另有唯一性和嵌套约束；结构体有元素约束。截图展示的是 Enum 这一步。对空中航母来说：unit 和 scale 用 Enum，fiscal_year 用 Range，contract_number 用 Regex。这样一个 scale 写成\"thousand\"（笔误）的 Fact 会被拒绝，而不是被悄悄存下来。值类型在启动器 Ontology 分区中的 **Value Types** 应用里管理。\n\n**用结构体存出处？也许。** 结构体属性可以容纳多个有类型的字段（字符串、整数、decimal 等；不能嵌套）。一个来源结构体 {doc, page, table, cell} 很整洁，但文档指出结构体在各应用中的支持仍在扩展，而且对结构体数组的查询会独立评估每个字段。实践建议：在你用到的每个应用都支持结构体之前，出处先用扁平属性加链接来表示。\n\n**Fact 从哪里来。** 一个管道把 Cell 变成候选 Fact，并用精确的 Decimal 运算对各账本进行对账，计算 tie_out_status（原项目达到 7,746 项中的 7,743 项勾稽一致）。闸门是一个确定性函数；没有任何模型能改变 Fact 的状态。"
+      }
+    },
+    {
+      "id": "s-actions",
+      "heading": {
+        "en": "Curation actions: promote, dispute, retire, flag a gap",
+        "zh": "整理动作：提升、异议、退役、标记缺口"
+      },
+      "image": "foundry/action-types/submission_criteria_overview.png",
+      "caption": {
+        "en": "Submission criteria in the action type editor: Match All conditions below, containing \"Current User groups is part of Administrators\", a nested Match Any block on Support Ticket Request Type, and a condition on Requested At.",
+        "zh": "动作类型编辑器中的提交条件：Match All conditions below，其中包含\"Current User groups is part of Administrators\"，一个针对 Support Ticket 的 Request Type 的嵌套 Match Any 块，以及一个关于 Requested At 的条件。"
+      },
+      "body": {
+        "en": "Every change to a Fact's status is a business decision, so every change is an **action type**: one verb, typed parameters, **submission criteria**, a failure message, and edits committed as a single transaction.\n\n**Submission criteria** (formerly validations) decide whether an action can be submitted. They combine conditions with operators: Match All, Match Any and nesting, as the screenshot shows. Conditions come from three templates: **Current user** (user ID, group memberships direct or inherited, or other multipass attributes such as Organization), **Parameter** (values of the action's parameters, including properties of an object parameter), and **Execution context** (whether the action runs inside an Ontology Scenario). All criteria must pass. Two documented cautions matter here: avoid NOT conditions on group, marking or organization membership, because scoped tokens may lack the attribute and the condition would pass; and attachment and object set parameters cannot be used in criteria.\n\n**The air carrier actions.**\n| Action | Edits | Submission criteria (sketch) |\n|---|---|---|\n| **Promote Fact** | status Candidate → Validated; set validated_by, validated_at; create a Decision | Current user in group AC Cost Owners; Fact.validation_status is Candidate; Fact.tie_out_status is Tied; Fact.gate_result is Promote |\n| **Dispute Fact** | status → Disputed; required reason; create a Gap | Current user in group AC Analysts or AC Cost Owners; reason length at least 20 |\n| **Retire Fact** | status Validated → Retired; required superseded_by | AC Cost Owners; Fact.validation_status is Validated; superseded_by is not empty |\n| **Flag Gap** | create a Gap linked to a Fact or Chunk, with type and note | Any analyst group |\n| **Resolve Gap** | close a Gap, link the Decision | AC Cost Owners |\n\n**Why Promote checks the gate.** The original's deterministic gate (promote / human review / gap / hold as lead, from gate.yaml, no model) becomes a function that writes gate_result. Submission criteria then refuse Promote unless gate_result is Promote, so even an owner cannot validate a Fact the reconciliation does not support. The \"Human review\" path is a separate action with its own criteria, for example requiring a written justification.\n\n**Who decides.** In the original, only the owning role, checked in Unity Catalog under the user's own token, could decide. In Foundry the equivalent is group-based submission criteria on Promote and Retire, evaluated against the submitting user. Agents can propose (create a Candidate, Flag Gap, draft a Decision), but criteria written for the owning group are evaluated against the identity that submits the action. Practice advice: run agents under users or service users outside the owners group so they can never pass Promote, and confirm in your enrollment which identity each agent and automation submits actions as.\n\n**Practice advice:**\n- One verb per action. Do not build \"Edit Fact\" with a status dropdown; you lose the per-verb criteria and the audit trail of intent.\n- Write failure messages for humans: \"Only AC Cost Owners can validate a Fact, and only after it ties out.\"\n- Test criteria with a user outside the group on a branch before release.\n- Record a Decision object for every Promote and Retire; auditors will ask who decided and on what evidence.",
+        "zh": "对 Fact 状态的每一次修改都是一个业务决策，所以每一次修改都是一个**动作类型**：一个动词、有类型的参数、**提交条件**、一条失败提示，以及作为单个事务提交的编辑。\n\n**提交条件**（以前叫 validations）决定一个动作能否提交。它们用运算符组合条件：Match All、Match Any 以及嵌套，如截图所示。条件来自三种模板：**Current user**（用户 ID、直接或继承的组成员身份，或 Organization 等其他 multipass 属性）、**Parameter**（动作参数的值，包括对象参数的属性）和 **Execution context**（动作是否在 Ontology Scenario 中运行）。所有条件都必须通过。文档中有两条警告在这里很重要：避免对组、标记或组织成员身份使用 NOT 条件，因为作用域受限的令牌可能缺少该属性，导致条件通过；附件和对象集参数不能用于提交条件。\n\n**空中航母的动作。**\n| 动作 | 编辑 | 提交条件（草图） |\n|---|---|---|\n| **Promote Fact** | 状态 Candidate → Validated；设置 validated_by、validated_at；创建一个 Decision | 当前用户属于 AC Cost Owners 组；Fact.validation_status 为 Candidate；Fact.tie_out_status 为 Tied；Fact.gate_result 为 Promote |\n| **Dispute Fact** | 状态 → Disputed；必须填写理由；创建一个 Gap | 当前用户属于 AC Analysts 或 AC Cost Owners 组；理由至少 20 个字符 |\n| **Retire Fact** | 状态 Validated → Retired；必须填写 superseded_by | AC Cost Owners；Fact.validation_status 为 Validated；superseded_by 不为空 |\n| **Flag Gap** | 创建一个关联到 Fact 或 Chunk 的 Gap，带类型和说明 | 任一分析员组 |\n| **Resolve Gap** | 关闭一个 Gap，关联 Decision | AC Cost Owners |\n\n**为什么 Promote 要检查闸门。** 原项目的确定性闸门（promote / human review / gap / hold as lead，来自 gate.yaml，不用模型）变成一个写入 gate_result 的函数。然后提交条件会拒绝 Promote，除非 gate_result 为 Promote，所以即使是负责人，也无法验证一个对账结果不支持的 Fact。\"Human review\"路径是一个单独的动作，有自己的条件，例如要求书面理由。\n\n**谁来决定。** 在原项目中，只有负责角色（在 Unity Catalog 中以用户自己的令牌检查）才能做决定。在 Foundry 中，对应的做法是在 Promote 和 Retire 上设置基于用户组的提交条件，针对提交动作的用户进行评估。agent 可以提议（创建 Candidate、Flag Gap、起草 Decision），而为负责组编写的条件，是针对提交动作的那个身份进行评估的。实践建议：让 agent 以不属于负责人组的用户或服务用户身份运行，这样它们永远无法通过 Promote；并在你的实例中确认每个 agent 和自动化是以哪个身份提交动作的。\n\n**实践建议：**\n- 一个动作一个动词。不要做一个带状态下拉框的\"Edit Fact\"；那样你会失去按动词设置的条件，也失去表达意图的审计记录。\n- 失败提示要写给人看：\"只有 AC Cost Owners 能验证 Fact，而且必须在勾稽一致之后。\"\n- 发布前在分支上用组外用户测试提交条件。\n- 每次 Promote 和 Retire 都记录一个 Decision 对象；审计员会问是谁、基于什么证据做的决定。"
+      }
+    },
+    {
+      "id": "s-interfaces-security",
+      "heading": {
+        "en": "Interfaces, links and security on facts",
+        "zh": "接口、链接与事实上的安全控制"
+      },
+      "image": "foundry/object-permissioning/osp-permissions-ui-overview.png",
+      "caption": {
+        "en": "The Compose object security policy dialog: Datasource access requirements on the left (viewer permissions on the passenger dataset, organizations, markings demo: PII and demo: VIP) and Policy access requirements on the right (viewer permissions, a Granular policy, organizations and markings), joined by AND.",
+        "zh": "Compose object security policy 对话框：左侧是 Datasource access requirements（passenger 数据集的查看权限、组织、标记 demo: PII 和 demo: VIP），右侧是 Policy access requirements（查看权限、Granular policy、组织和标记），各项之间以 AND 连接。"
+      },
+      "body": {
+        "en": "**Interfaces: one shape for every kind of evidence.** An answer may cite a Chunk, a Cell or a Fact. Your app and your agents should not need three code paths. An **interface** describes the shape of object types that share it: interface properties, link type constraints, action type constraints and metadata. Object types implement it; interfaces are abstract (no backing dataset, no direct instances) and show a dashed outline around their icon. Define a **Citable Evidence** interface with source_doc, source_page, display_snippet and evidence_kind, implemented by Chunk, Cell and Fact. A Workshop \"Sources\" panel or a citation function then works on all three, and a new evidence type (say, a Contract Record from USAspending) is compatible the moment it implements the interface.\n\nTwo documented details shape the design. A **searchable** interface lets you query all its objects in one object set, but allows at most 90 implementing object types; a non-searchable one allows 5,000 but you start from specific types and cast. Three implementers is far below either limit, so keep it searchable. **Interface link type constraints** declare a link that every implementer must (or may) have, with a target and a cardinality; \"Citable Evidence has one Document\" is a good one. Interfaces can also be extended into child interfaces, and actions can be built on interfaces.\n\n**Links worth getting right.** Document 1→many Page; Page 1→many Chunk and Table; Table 1→many Cell; Cell 1→many Fact (restatements); Fact many↔many Chunk (explained by); Fact → Gap and Decision. Links let an analyst click from a number to its cell and page in two hops, and let a function fetch the explaining Chunks for a Validated Fact without a search.\n\n**Permissions on facts.** The docs recommend **object and property security policies** for most cases: set on the object type in Ontology Manager, independent of the backing datasets, giving row, column and cell-level control, with near-instant policy updates and support for Global Branching. The screenshot shows the policy dialog: datasource requirements on the left, the object policy (viewer permissions, a granular policy, organizations and markings) on the right. Two cautions from the docs: granular row and column controls apply at read time and do not follow data into downstream outputs or exports, while mandatory and classification-based markings do; so pair granular rules with markings where data flows on. And media references are not protected by object policies; the media set has its own permissions.\n\n**Applying it to the air carrier.** Public budget documents need no special marking, but USAspending and FPDS contract records joined with internal notes might, and Decision objects may carry deliberative content. Put a property security policy on Decision.notes, keep Fact values visible to analysts, and restrict Promote to owners through submission criteria. In Workshop, the Property List, Object List and Object Table widgets can display **property security markings** as pills next to values when Show security markings is turned on.\n\n**Markings and LLMs.** Enrollment administrators can restrict which mandatory markings are allowed in requests to AIP models. The check is on the request token: if the user's session holds any mandatory marking outside the allowlist, the request is rejected, even when the data sent does not carry that marking. If agents will read Chunks, confirm the markings on their sources are allowed for the models you plan to use.",
+        "zh": "**接口：所有证据共用一种形状。** 一个答案可能引用 Chunk、Cell 或 Fact。你的应用和 agent 不应该需要三套代码路径。**接口（interface）**描述共享它的对象类型的形状：接口属性、链接类型约束、动作类型约束和元数据。对象类型去实现接口；接口是抽象的（没有支撑数据集，不能直接实例化），图标周围有虚线轮廓。定义一个 **Citable Evidence** 接口，带 source_doc、source_page、display_snippet 和 evidence_kind，由 Chunk、Cell 和 Fact 实现。这样 Workshop 中的\"Sources\"面板或一个引用函数就能同时作用于三者，而新的证据类型（比如来自 USAspending 的 Contract Record）只要实现该接口就立刻兼容。\n\n文档中有两处细节影响设计。**可搜索（searchable）**接口允许在一个对象集中查询它的所有对象，但最多只能有 90 个实现它的对象类型；不可搜索的接口允许 5,000 个，但你要从具体类型出发再做类型转换。三个实现者远低于任一上限，所以保持可搜索。**接口链接类型约束**声明每个实现者必须（或可以）拥有的链接，带目标和基数；\"Citable Evidence 有一个 Document\"就是个好例子。接口还可以扩展为子接口，也可以在接口上构建动作。\n\n**值得做对的链接。** Document 1→多 Page；Page 1→多 Chunk 和 Table；Table 1→多 Cell；Cell 1→多 Fact（重述）；Fact 多↔多 Chunk（解释依据）；Fact → Gap 和 Decision。链接让分析员两跳就能从数字点到单元格和页面，也让函数无需检索就能为某个 Validated Fact 取出解释它的 Chunk。\n\n**事实上的权限。** 文档在大多数情况下推荐**对象与属性安全策略**：在 Ontology Manager 中直接设置在对象类型上，独立于支撑数据集，提供行级、列级和单元格级控制，策略更新几乎即时生效，并支持 Global Branching。截图展示的是策略对话框：左侧是数据源要求，右侧是对象策略（查看权限、细粒度策略、组织和标记）。文档有两点提醒：细粒度的行列控制只在读取时生效，不会跟随数据进入下游输出或导出，而强制标记和基于分级的标记会；所以在数据会继续流动的地方，要把细粒度规则与标记配合使用。另外，媒体引用不受对象策略保护；媒体集有自己的权限。\n\n**应用到空中航母。** 公开的预算文档不需要特殊标记，但与内部备注关联的 USAspending 和 FPDS 合同记录可能需要，Decision 对象也可能包含审议性内容。在 Decision.notes 上设置属性安全策略，让分析员能看到 Fact 的数值，并通过提交条件把 Promote 限制给负责人。在 Workshop 中，开启 Show security markings 后，Property List、Object List 和 Object Table 控件可以在数值旁以小标签形式显示**属性安全标记**。\n\n**标记与 LLM。** 实例管理员可以限制哪些强制标记允许出现在发给 AIP 模型的请求中。检查针对的是请求令牌：如果用户会话持有允许列表之外的任何强制标记，请求就会被拒绝，即使发送的数据并不带该标记。如果 agent 要读取 Chunk，请确认其来源上的标记对你打算使用的模型是允许的。"
+      }
+    },
+    {
+      "id": "s-readers",
+      "heading": {
+        "en": "How apps, AIP Logic and agents read the knowledge Ontology",
+        "zh": "应用、AIP Logic 与 agent 如何读取知识型 Ontology"
+      },
+      "image": "foundry/chatbot-studio/retrieval-context-example-ontology.png",
+      "caption": {
+        "en": "Ontology context in AIP Chatbot Studio: a Variable object set (Filtered Transcripts), Retrieval mode set to Relevant objects (semantic search over a vector property), the Embeddings vector property, Max number of objects to load set to 5, an Enable query rewriting toggle and an optional Relevancy threshold between 0 and 1.",
+        "zh": "AIP Chatbot Studio 中的 Ontology context：一个 Variable 对象集（Filtered Transcripts），Retrieval mode 设为 Relevant objects（在向量属性上做语义检索），向量属性为 Embeddings，Max number of objects to load 设为 5，一个 Enable query rewriting 开关，以及一个可选的 0 到 1 之间的 Relevancy threshold。"
+      },
+      "body": {
+        "en": "A good knowledge Ontology is read the same way by every consumer: **Chunks for words, Facts for numbers, links for provenance.**\n\n**Workshop.** \"Ask the evidence\" puts a search box over a KNN object set or, better, a hybrid search function returning Chunks; an object table of results; a PDF Viewer showing the cited page; and a Fact panel listing Validated Facts linked to the selected Chunk. The review inbox lists Candidate Facts with gate_result and buttons for Promote, Dispute and Retire. Every button is an action, so the criteria from the previous section apply in the app automatically.\n\n**Functions.** Three functions do most of the work: hybridSearch(question) returning Chunks with context_prefix and page; getValidatedFact(metric, fiscal_year) returning only Validated Facts with value, unit, scale and source; and explainFact(fact) returning the linked Chunks. Practice advice: getValidatedFact should refuse to return Candidate or Disputed Facts at all, not merely flag them; a filter in the function is the deterministic check the course method asks for.\n\n**AIP Chatbot Studio.** The screenshot shows **Ontology context**: a static or variable object set, Retrieval mode **Relevant objects** (semantic search that needs a vector property), the vector property, the number of objects to load, optional query rewriting and a relevancy threshold. You also choose which properties are printed to the model; media references and vectors are excluded by default. Ontology context outputs **citations** that link to the source object, shown in a Sources dropdown. For hybrid retrieval, use **function-backed context**: a TypeScript v1 function implementing the AipAgentsContextRetrieval interface that returns a retrievedPrompt string; the docs give combining keyword and semantic search as the example, and note function interfaces are not supported in TypeScript v2. Citations are not automatic for function-backed context or tools, so prompt the model to use the documented citation format (an object RID, or object type ID plus primary key). Tools add the rest: **Function** (getValidatedFact), **Action** (Flag Gap, set to run after user confirmation) and **Object query**.\n\n**The agent's instruction, in the course's terms.** \"Explain with Chunks and cite them. Any number must come from getValidatedFact, with unit, scale and source. If no Validated Fact answers the question, reply 'not enough validated evidence' and offer Flag Gap. Never compute from chunk text.\" Then back the instruction with a check: before a weekly brief is released, a function compares every number in the draft with Validated Facts, units normalised.\n\n**AIP Logic and the four specialists.** The Obligation Reconciler, Account Analyst, Gap Investigator and Brief Composer become AIP Logic functions with tools that read Chunks and Facts. Their only writes are proposals (Candidate Facts, Gaps, draft Decisions) through actions; promotion stays with the owning group. Run them on a schedule or on new data with **Automate**, and measure each with **AIP Evals** on known answers such as the four published costs.\n\n**Outside agents.** If a system outside Foundry needs answers, expose hybridSearch, getValidatedFact and Flag Gap through **Ontology MCP** on a restricted Developer Console application, with marking restrictions. The same Facts, the same actions, the same audit trail.\n\n**The test of the design.** Ask any consumer \"What is the CVN-79 end cost?\" The right answer names four published figures, each with document, page, cell and status, explains the differences from the Chunks, and computes nothing that is not a Validated Fact.",
+        "zh": "一个好的知识型 Ontology，每个使用者读取它的方式都一样：**Chunk 管文字，Fact 管数字，链接管出处。**\n\n**Workshop。**\"Ask the evidence\"在一个 KNN 对象集上放一个搜索框，或者更好的做法是用一个返回 Chunk 的混合检索函数；一个结果对象表；一个显示被引用页面的 PDF Viewer；以及一个 Fact 面板，列出与选中 Chunk 相关联的 Validated Fact。审阅收件箱列出 Candidate Fact、gate_result，以及 Promote、Dispute 和 Retire 按钮。每个按钮都是一个动作，所以上一节的提交条件会自动在应用中生效。\n\n**函数。** 大部分工作由三个函数完成：hybridSearch(question) 返回带 context_prefix 和页码的 Chunk；getValidatedFact(metric, fiscal_year) 只返回 Validated Fact，附带数值、单位、量级和来源；explainFact(fact) 返回与之关联的 Chunk。实践建议：getValidatedFact 应该根本不返回 Candidate 或 Disputed 的 Fact，而不只是给它们打标记；函数里的这个过滤就是课程方法所要求的确定性检查。\n\n**AIP Chatbot Studio。** 截图展示的是 **Ontology context**：一个静态或变量对象集，Retrieval mode 选 **Relevant objects**（需要向量属性的语义检索），向量属性、要加载的对象数量、可选的查询改写，以及相关度阈值。你还要选择哪些属性会打印给模型；媒体引用和向量默认被排除。Ontology context 会输出链接到源对象的**引用**，显示在 Sources 下拉菜单中。要做混合检索，就用 **function-backed context（函数支持的上下文）**：一个实现 AipAgentsContextRetrieval 接口、返回 retrievedPrompt 字符串的 TypeScript v1 函数；文档举的例子正是组合关键词检索和语义检索，并指出 TypeScript v2 不支持函数接口。对于函数支持的上下文和工具，引用不会自动生成，所以要在提示中要求模型使用文档规定的引用格式（对象 RID，或对象类型 ID 加主键）。工具补齐其余部分：**Function**（getValidatedFact）、**Action**（Flag Gap，设为用户确认后执行）和 **Object query**。\n\n**用课程的话写 agent 指令。**\"用 Chunk 做解释并引用它们。任何数字都必须来自 getValidatedFact，并注明单位、量级和来源。如果没有 Validated Fact 能回答问题，就回复'没有足够的已验证证据'，并提出使用 Flag Gap。绝不从分块文本中计算。\"然后用检查来支撑这条指令：周报发布之前，由一个函数把草稿中的每个数字与 Validated Fact 比对，并统一单位。\n\n**AIP Logic 与四个专家 agent。** Obligation Reconciler、Account Analyst、Gap Investigator 和 Brief Composer 变成 AIP Logic 函数，带有读取 Chunk 和 Fact 的工具。它们唯一的写操作是通过动作提交的提议（Candidate Fact、Gap、Decision 草稿）；提升权仍留在负责组手中。用 **Automate** 按计划或在有新数据时运行它们，并用 **AIP Evals** 以已知答案（例如四个公布成本）衡量每一个。\n\n**外部 agent。** 如果 Foundry 之外的系统需要答案，就在一个受限的 Developer Console 应用上通过 **Ontology MCP** 暴露 hybridSearch、getValidatedFact 和 Flag Gap，并设置标记限制。同样的 Fact，同样的动作，同样的审计记录。\n\n**检验设计的标准。** 问任何一个使用者：\"CVN-79 的最终成本是多少？\"正确的回答会列出四个公布数字，每个都带文档、页码、单元格和状态，用 Chunk 解释它们之间的差异，并且不计算任何不是 Validated Fact 的东西。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Passages and numbers need different stores: Chunks explain, Facts compute.",
+      "zh": "段落和数字需要不同的存储：Chunk 负责解释，Fact 负责计算。"
+    },
+    {
+      "en": "Every Chunk carries a contextual prefix (document, year, exhibit, page, section) embedded with its text.",
+      "zh": "每个 Chunk 都带一个上下文前缀（文档、年份、附表、页码、章节），与正文一起做嵌入。"
+    },
+    {
+      "en": "Embed queries with the same model as chunks; vectors are queried by KNN and max out at 2,048 dimensions.",
+      "zh": "查询要用与分块相同的模型做嵌入；向量通过 KNN 查询，最多 2,048 维。"
+    },
+    {
+      "en": "Exact codes need their own properties with a not analyzed analyzer; meaning needs vectors; RRF merges both.",
+      "zh": "精确代码需要单独的属性并使用 not analyzed 分析器；含义需要向量；RRF 把两者合并。"
+    },
+    {
+      "en": "A Fact has value, unit, scale, fiscal year, source document, page, table and cell, version and validation status.",
+      "zh": "一个 Fact 带有数值、单位、量级、财年、来源文档、页码、表格和单元格、版本和验证状态。"
+    },
+    {
+      "en": "Status changes only through actions: Promote, Dispute, Retire, with group-based submission criteria and the gate result.",
+      "zh": "状态只能通过动作改变：Promote、Dispute、Retire，配合基于用户组的提交条件和闸门结果。"
+    },
+    {
+      "en": "Restated figures are retired with superseded_by, never overwritten.",
+      "zh": "被重述的数字用 superseded_by 退役，绝不覆盖。"
+    },
+    {
+      "en": "A Citable Evidence interface lets apps and agents treat Chunk, Cell and Fact the same way.",
+      "zh": "一个 Citable Evidence 接口让应用和 agent 以相同方式对待 Chunk、Cell 和 Fact。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Letting the chatbot compute totals from retrieved page text. One misread scale makes a confident answer wrong by a factor of a thousand.",
+      "zh": "让聊天机器人从检索到的页面文本中计算总数。一次读错量级，就会让一个自信的回答错上一千倍。"
+    },
+    {
+      "en": "Rebuilding the embedding index with a bigger model before checking whether the right Chunk was retrieved at all.",
+      "zh": "在检查正确的 Chunk 是否被检索到之前，就用更大的模型重建嵌入索引。"
+    },
+    {
+      "en": "Storing contract numbers only inside chunk text under the standard analyzer, where hyphens split them into tokens.",
+      "zh": "只把合同编号存放在使用 standard 分析器的分块文本中，连字符会把它们切成多个 token。"
+    },
+    {
+      "en": "An \"Edit Fact\" action with a status dropdown instead of one action per verb with its own criteria.",
+      "zh": "用一个带状态下拉框的\"Edit Fact\"动作，而不是一个动词一个动作、各自带条件。"
+    },
+    {
+      "en": "Assuming object security policies also protect the PDFs; media sets keep their own permissions.",
+      "zh": "以为对象安全策略也保护了 PDF；媒体集保留它们自己的权限。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Chunk vs Fact",
+        "zh": "Chunk 与 Fact 对比"
+      },
+      "columns": [
+        {
+          "en": "Aspect",
+          "zh": "方面"
+        },
+        {
+          "en": "Chunk",
+          "zh": "Chunk"
+        },
+        {
+          "en": "Fact",
+          "zh": "Fact"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Holds",
+              "zh": "存放"
+            },
+            {
+              "en": "A passage with context prefix and embedding",
+              "zh": "带上下文前缀和嵌入的段落"
+            },
+            {
+              "en": "One published number with provenance",
+              "zh": "一个带出处的公布数字"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Used for",
+              "zh": "用于"
+            },
+            {
+              "en": "Search, explanation, citation",
+              "zh": "检索、解释、引用"
+            },
+            {
+              "en": "Computation, totals, briefs",
+              "zh": "计算、汇总、简报"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Created by",
+              "zh": "创建方式"
+            },
+            {
+              "en": "Chunking pipeline",
+              "zh": "分块管道"
+            },
+            {
+              "en": "Candidate pipeline, then curation actions",
+              "zh": "候选管道，再经整理动作"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Status",
+              "zh": "状态"
+            },
+            {
+              "en": "None; rebuilt with the corpus",
+              "zh": "无；随语料库重建"
+            },
+            {
+              "en": "Candidate, Validated, Disputed, Retired",
+              "zh": "Candidate、Validated、Disputed、Retired"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Failure if misused",
+              "zh": "误用的后果"
+            },
+            {
+              "en": "Answer cites a weak passage",
+              "zh": "回答引用了薄弱的段落"
+            },
+            {
+              "en": "Wrong figure in a financial statement",
+              "zh": "财务报表中出现错误数字"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Search options documented in Foundry",
+        "zh": "Foundry 文档中记载的检索选项"
+      },
+      "columns": [
+        {
+          "en": "Option",
+          "zh": "选项"
+        },
+        {
+          "en": "Strength",
+          "zh": "优势"
+        },
+        {
+          "en": "Where",
+          "zh": "在哪里"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Ranked keyword search",
+              "zh": "排序关键词检索"
+            },
+            {
+              "en": "Exact codes and domain terms",
+              "zh": "精确代码和领域术语"
+            },
+            {
+              "en": "Functions: matchAnyToken + orderByRelevance; analyzers in Ontology Manager",
+              "zh": "函数：matchAnyToken + orderByRelevance；分析器在 Ontology Manager 中配置"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "KNN semantic search",
+              "zh": "KNN 语义检索"
+            },
+            {
+              "en": "Paraphrases and meaning",
+              "zh": "换种说法与含义"
+            },
+            {
+              "en": "Workshop KNN object set (K 1-100), functions, Chatbot Ontology context",
+              "zh": "Workshop KNN 对象集（K 1-100）、函数、Chatbot 的 Ontology context"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "RRF hybrid",
+              "zh": "RRF 混合检索"
+            },
+            {
+              "en": "Both, merged by rank",
+              "zh": "两者兼得，按排名合并"
+            },
+            {
+              "en": "Function, as in the ontology-augmented generation docs",
+              "zh": "函数，见 ontology-augmented generation 文档"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "HyDE, query augmentation",
+              "zh": "HyDE、查询增强"
+            },
+            {
+              "en": "Short questions vs long passages; synonyms",
+              "zh": "短问题对长段落；同义词"
+            },
+            {
+              "en": "LLM step inside the search function",
+              "zh": "检索函数内部的 LLM 步骤"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Reranker",
+              "zh": "重排器"
+            },
+            {
+              "en": "Precision at the top",
+              "zh": "提高前几名的精确度"
+            },
+            {
+              "en": "Not documented as built-in; your own function, proven in AIP Evals",
+              "zh": "文档未记载内置功能；需自写函数，并在 AIP Evals 中证明"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "The air carrier knowledge Ontology",
+      "zh": "空中航母知识型 Ontology"
+    },
+    "caption": {
+      "en": "Provenance runs down the left; Chunks serve search and explanation; Facts serve numbers through curation actions; consumers read both.",
+      "zh": "出处沿左侧向下延伸；Chunk 服务于检索和解释；Fact 经整理动作服务于数字；使用者同时读取两者。"
+    },
+    "nodes": [
+      {
+        "id": "doc",
+        "label": {
+          "en": "Document (media set)",
+          "zh": "Document（媒体集）"
+        },
+        "x": 120,
+        "y": 90,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "page",
+        "label": {
+          "en": "Page (text, page image)",
+          "zh": "Page（正文、页面图像）"
+        },
+        "x": 120,
+        "y": 240,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "cell",
+        "label": {
+          "en": "Table and Cell",
+          "zh": "Table 与 Cell"
+        },
+        "x": 120,
+        "y": 420,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "chunk",
+        "label": {
+          "en": "Chunk: prefix, text, vector",
+          "zh": "Chunk：前缀、正文、向量"
+        },
+        "x": 380,
+        "y": 240,
+        "kind": "data",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "fact",
+        "label": {
+          "en": "Fact: value, unit, source",
+          "zh": "Fact：数值、单位、来源"
+        },
+        "x": 380,
+        "y": 420,
+        "kind": "data",
+        "app": "value-types"
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Promote, Dispute, Retire",
+          "zh": "Promote、Dispute、Retire"
+        },
+        "x": 640,
+        "y": 510,
+        "kind": "decision",
+        "app": "action-types"
+      },
+      {
+        "id": "search",
+        "label": {
+          "en": "Hybrid search function",
+          "zh": "混合检索函数"
+        },
+        "x": 640,
+        "y": 240,
+        "kind": "app",
+        "app": "functions"
+      },
+      {
+        "id": "agent",
+        "label": {
+          "en": "Agents and Workshop",
+          "zh": "agent 与 Workshop"
+        },
+        "x": 880,
+        "y": 330,
+        "kind": "ai",
+        "app": "agent-studio"
+      }
+    ],
+    "edges": [
+      {
+        "from": "doc",
+        "to": "page",
+        "label": {
+          "en": "has pages",
+          "zh": "包含页面"
+        }
+      },
+      {
+        "from": "page",
+        "to": "cell",
+        "label": {
+          "en": "has tables",
+          "zh": "包含表格"
+        }
+      },
+      {
+        "from": "page",
+        "to": "chunk",
+        "label": {
+          "en": "chunked",
+          "zh": "分块"
+        }
+      },
+      {
+        "from": "cell",
+        "to": "fact",
+        "label": {
+          "en": "source",
+          "zh": "来源"
+        }
+      },
+      {
+        "from": "chunk",
+        "to": "fact",
+        "label": {
+          "en": "explains",
+          "zh": "解释"
+        },
+        "dashed": true
+      },
+      {
+        "from": "fact",
+        "to": "act",
+        "label": {
+          "en": "status only via",
+          "zh": "状态只能经由"
+        }
+      },
+      {
+        "from": "chunk",
+        "to": "search",
+        "label": {
+          "en": "keyword + KNN",
+          "zh": "关键词 + KNN"
+        }
+      },
+      {
+        "from": "search",
+        "to": "agent",
+        "label": {
+          "en": "cite",
+          "zh": "引用"
+        }
+      },
+      {
+        "from": "fact",
+        "to": "agent",
+        "label": {
+          "en": "Validated only",
+          "zh": "只取 Validated"
+        }
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "doc",
+          "page",
+          "cell"
+        ],
+        "text": {
+          "en": "Build the provenance spine first: document, page, table, cell, with stable keys.",
+          "zh": "先建出处主干：文档、页面、表格、单元格，并使用稳定的主键。"
+        }
+      },
+      {
+        "nodes": [
+          "chunk",
+          "search"
+        ],
+        "text": {
+          "en": "Chunk pages with a contextual prefix, embed them, and search with keyword plus KNN merged by RRF.",
+          "zh": "为页面加上下文前缀分块、做嵌入，用关键词加 KNN 检索并以 RRF 合并。"
+        }
+      },
+      {
+        "nodes": [
+          "fact",
+          "act"
+        ],
+        "text": {
+          "en": "Facts carry value, unit, scale and source; only curation actions with submission criteria change their status.",
+          "zh": "Fact 带数值、单位、量级和来源；只有带提交条件的整理动作才能改变其状态。"
+        }
+      },
+      {
+        "nodes": [
+          "agent"
+        ],
+        "text": {
+          "en": "Agents and apps cite Chunks and compute only with Validated Facts.",
+          "zh": "agent 和应用引用 Chunk，只用 Validated Fact 计算。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "A Fact's lifecycle",
+        "zh": "一个 Fact 的生命周期"
+      },
+      "caption": {
+        "en": "Pipelines create Candidates; the gate and the owning group decide; restatements retire, never overwrite.",
+        "zh": "管道创建候选；闸门和负责组做决定；重述只退役、不覆盖。"
+      },
+      "nodes": [
+        {
+          "id": "cand",
+          "label": {
+            "en": "Candidate (from pipeline)",
+            "zh": "Candidate（来自管道）"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "data",
+          "app": "pipeline-builder"
+        },
+        {
+          "id": "gate",
+          "label": {
+            "en": "Gate function: no model",
+            "zh": "闸门函数：不用模型"
+          },
+          "x": 380,
+          "y": 300,
+          "kind": "decision",
+          "app": "functions"
+        },
+        {
+          "id": "val",
+          "label": {
+            "en": "Validated (Promote)",
+            "zh": "Validated（Promote）"
+          },
+          "x": 640,
+          "y": 150,
+          "kind": "data",
+          "app": "action-types"
+        },
+        {
+          "id": "dis",
+          "label": {
+            "en": "Disputed (+ Gap)",
+            "zh": "Disputed（+ Gap）"
+          },
+          "x": 640,
+          "y": 450,
+          "kind": "data",
+          "app": "action-types"
+        },
+        {
+          "id": "ret",
+          "label": {
+            "en": "Retired (superseded_by)",
+            "zh": "Retired（superseded_by）"
+          },
+          "x": 880,
+          "y": 150,
+          "kind": "data",
+          "app": "action-types"
+        },
+        {
+          "id": "own",
+          "label": {
+            "en": "AC Cost Owners decide",
+            "zh": "AC Cost Owners 决定"
+          },
+          "x": 880,
+          "y": 450,
+          "kind": "user"
+        }
+      ],
+      "edges": [
+        {
+          "from": "cand",
+          "to": "gate",
+          "label": {
+            "en": "tie-out, sources",
+            "zh": "勾稽、来源"
+          }
+        },
+        {
+          "from": "gate",
+          "to": "val",
+          "label": {
+            "en": "Promote",
+            "zh": "Promote"
+          }
+        },
+        {
+          "from": "gate",
+          "to": "dis",
+          "label": {
+            "en": "Gap or review",
+            "zh": "缺口或复核"
+          }
+        },
+        {
+          "from": "val",
+          "to": "ret",
+          "label": {
+            "en": "restated",
+            "zh": "被重述"
+          }
+        },
+        {
+          "from": "own",
+          "to": "val",
+          "label": {
+            "en": "submits",
+            "zh": "提交"
+          },
+          "dashed": true
+        },
+        {
+          "from": "dis",
+          "to": "own",
+          "label": {
+            "en": "resolve",
+            "zh": "处理"
+          }
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "cand",
+            "gate"
+          ],
+          "text": {
+            "en": "Every Fact starts as a Candidate; a deterministic gate scores tie-out and source completeness.",
+            "zh": "每个 Fact 都从 Candidate 开始；确定性闸门评估勾稽情况和来源完整度。"
+          }
+        },
+        {
+          "nodes": [
+            "val",
+            "own"
+          ],
+          "text": {
+            "en": "Only the owning group can Promote, and only when the gate says Promote.",
+            "zh": "只有负责组能执行 Promote，而且只有在闸门结果为 Promote 时。"
+          }
+        },
+        {
+          "nodes": [
+            "dis"
+          ],
+          "text": {
+            "en": "Anyone can Dispute with a reason, which opens a Gap for the owners.",
+            "zh": "任何人都可以附理由提出异议，这会为负责人创建一个 Gap。"
+          }
+        },
+        {
+          "nodes": [
+            "ret"
+          ],
+          "text": {
+            "en": "A restatement retires the old Fact and links the new one; history stays.",
+            "zh": "重述会让旧 Fact 退役并链接到新 Fact；历史得以保留。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "From a question to a grounded answer",
+        "zh": "从问题到有依据的回答"
+      },
+      "caption": {
+        "en": "Narrative questions go to Chunks, number questions go to Facts, and the answer cites both.",
+        "zh": "叙述类问题走 Chunk，数字类问题走 Fact，回答同时引用两者。"
+      },
+      "nodes": [
+        {
+          "id": "q",
+          "label": {
+            "en": "User question",
+            "zh": "用户问题"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "user"
+        },
+        {
+          "id": "route",
+          "label": {
+            "en": "Agent routes",
+            "zh": "agent 分流"
+          },
+          "x": 380,
+          "y": 300,
+          "kind": "ai",
+          "app": "agent-studio"
+        },
+        {
+          "id": "hy",
+          "label": {
+            "en": "hybridSearch: Chunks",
+            "zh": "hybridSearch：Chunk"
+          },
+          "x": 640,
+          "y": 150,
+          "kind": "app",
+          "app": "functions"
+        },
+        {
+          "id": "gf",
+          "label": {
+            "en": "getValidatedFact",
+            "zh": "getValidatedFact"
+          },
+          "x": 640,
+          "y": 450,
+          "kind": "app",
+          "app": "functions"
+        },
+        {
+          "id": "ans",
+          "label": {
+            "en": "Answer with citations",
+            "zh": "带引用的回答"
+          },
+          "x": 880,
+          "y": 300,
+          "kind": "app",
+          "app": "workshop"
+        }
+      ],
+      "edges": [
+        {
+          "from": "q",
+          "to": "route",
+          "label": {
+            "en": "ask",
+            "zh": "提问"
+          }
+        },
+        {
+          "from": "route",
+          "to": "hy",
+          "label": {
+            "en": "why, what",
+            "zh": "为什么、是什么"
+          }
+        },
+        {
+          "from": "route",
+          "to": "gf",
+          "label": {
+            "en": "how much",
+            "zh": "多少"
+          }
+        },
+        {
+          "from": "hy",
+          "to": "ans",
+          "label": {
+            "en": "cite passages",
+            "zh": "引用段落"
+          }
+        },
+        {
+          "from": "gf",
+          "to": "ans",
+          "label": {
+            "en": "numbers with source",
+            "zh": "带来源的数字"
+          }
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "q",
+            "route"
+          ],
+          "text": {
+            "en": "The agent decides whether the question needs explanation, numbers or both.",
+            "zh": "agent 判断问题需要解释、数字，还是两者都要。"
+          }
+        },
+        {
+          "nodes": [
+            "hy"
+          ],
+          "text": {
+            "en": "Explanations come from Chunks found by keyword plus semantic search.",
+            "zh": "解释来自通过关键词加语义检索找到的 Chunk。"
+          }
+        },
+        {
+          "nodes": [
+            "gf"
+          ],
+          "text": {
+            "en": "Numbers come only from Validated Facts; none means \"not enough validated evidence\".",
+            "zh": "数字只来自 Validated Fact；没有就回答\"没有足够的已验证证据\"。"
+          }
+        },
+        {
+          "nodes": [
+            "ans"
+          ],
+          "text": {
+            "en": "The answer cites Chunks and Facts, and the PDF page opens beside it.",
+            "zh": "回答引用 Chunk 和 Fact，旁边打开对应的 PDF 页面。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "A restated end cost arrives",
+      "zh": "一个被重述的最终成本出现了"
+    },
+    "context": {
+      "en": "The new fiscal year J-book restates the CVN-79 end cost. Analysts ask the chatbot \"what is the end cost now?\" the same afternoon. Walk the change through the Ontology.",
+      "zh": "新财年的 J-book 重述了 CVN-79 的最终成本。分析员当天下午就问聊天机器人\"现在的最终成本是多少？\"。沿着 Ontology 把这次变化走一遍。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Ingest.** The new PDF lands in the media set; the pipelines add Document, Page, Table and Cell objects and Chunks with the new fiscal year in their prefix.",
+        "zh": "**摄取。** 新 PDF 进入媒体集；管道新增 Document、Page、Table 和 Cell 对象，以及前缀中带新财年的 Chunk。"
+      },
+      {
+        "en": "**Candidate.** The fact pipeline creates a Candidate Fact for the end cost, version 2, linked to the new cell; the gate returns Human review because it differs from the Validated version 1.",
+        "zh": "**候选。** 事实管道为最终成本创建一个 Candidate Fact，版本 2，链接到新的单元格；闸门返回 Human review，因为它与已 Validated 的版本 1 不同。"
+      },
+      {
+        "en": "**Agent behaviour.** Asked the same afternoon, the chatbot quotes the Validated version 1 with its source, cites the new Chunk that mentions the restatement, and says the new figure is pending validation. It does not compute with the Candidate.",
+        "zh": "**agent 的行为。** 当天下午被问到时，聊天机器人引用已 Validated 的版本 1 及其来源，引用提到重述的新 Chunk，并说明新数字正在等待验证。它不会用 Candidate 做计算。"
+      },
+      {
+        "en": "**Decision.** An AC Cost Owner reviews the cell, the page and the explanation, records a justification through the human review action, then runs Retire Fact on version 1 with superseded_by set and Promote Fact on version 2.",
+        "zh": "**决定。** 一位 AC Cost Owner 审阅单元格、页面和解释，通过人工复核动作记录理由，然后对版本 1 运行 Retire Fact 并设置 superseded_by，再对版本 2 运行 Promote Fact。"
+      },
+      {
+        "en": "**After.** The chatbot now answers with version 2 and can still say what was published last year, because version 1 is retired, not overwritten.",
+        "zh": "**之后。** 聊天机器人现在用版本 2 回答，并且仍能说出去年公布的是什么，因为版本 1 只是退役，没有被覆盖。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b10-c1",
+      "front": {
+        "en": "What is the course rule for numbers in a knowledge product?",
+        "zh": "课程中关于知识产品中数字的规则是什么？"
+      },
+      "back": {
+        "en": "Agents cite passages (Chunks) to explain, but compute only from the fact table (Validated Facts).",
+        "zh": "agent 引用段落（Chunk）来解释，但只用事实表（Validated Fact）来计算。"
+      }
+    },
+    {
+      "id": "b10-c2",
+      "front": {
+        "en": "What is a contextual prefix?",
+        "zh": "什么是上下文前缀？"
+      },
+      "back": {
+        "en": "A short description of where a chunk came from (document, year, exhibit, page, section) added before embedding.",
+        "zh": "在嵌入之前加在分块前面、说明其来源（文档、年份、附表、页码、章节）的简短描述。"
+      }
+    },
+    {
+      "id": "b10-c3",
+      "front": {
+        "en": "Which Pipeline Builder board splits text into chunks, and what are its arguments?",
+        "zh": "Pipeline Builder 中哪个面板把文本切成分块？它有哪些参数？"
+      },
+      "back": {
+        "en": "Chunk string: expression, chunk size (characters), chunk overlap and an ordered list of separators.",
+        "zh": "Chunk string：表达式、分块大小（字符）、分块重叠量以及按优先级排列的分隔符列表。"
+      }
+    },
+    {
+      "id": "b10-c4",
+      "front": {
+        "en": "Two documented limits of vector properties?",
+        "zh": "向量属性的两个文档化限制是什么？"
+      },
+      "back": {
+        "en": "They can only be queried by KNN, and the maximum dimension is 2,048.",
+        "zh": "只能通过 KNN 查询，最大维度为 2,048。"
+      }
+    },
+    {
+      "id": "b10-c5",
+      "front": {
+        "en": "Why use the not analyzed analyzer for contract numbers?",
+        "zh": "为什么合同编号要用 not analyzed 分析器？"
+      },
+      "back": {
+        "en": "It stores the whole value as one token, so exact codes match instead of being split at punctuation.",
+        "zh": "它把整个值作为一个 token 存储，这样精确代码能匹配，而不会在标点处被切开。"
+      }
+    },
+    {
+      "id": "b10-c6",
+      "front": {
+        "en": "How does the documented hybrid search merge results?",
+        "zh": "文档中的混合检索如何合并结果？"
+      },
+      "back": {
+        "en": "Reciprocal rank fusion: sum of 1 / (k + rank) across the keyword and vector result lists.",
+        "zh": "倒数排名融合：对关键词和向量两个结果列表中的 1 / (k + 排名) 求和。"
+      }
+    },
+    {
+      "id": "b10-c7",
+      "front": {
+        "en": "Which Fact statuses does the air carrier design use?",
+        "zh": "空中航母设计使用哪些 Fact 状态？"
+      },
+      "back": {
+        "en": "Candidate, Validated, Disputed and Retired.",
+        "zh": "Candidate、Validated、Disputed 和 Retired。"
+      }
+    },
+    {
+      "id": "b10-c8",
+      "front": {
+        "en": "Three condition templates for submission criteria?",
+        "zh": "提交条件有哪三种条件模板？"
+      },
+      "back": {
+        "en": "Current user, Parameter and Execution context.",
+        "zh": "Current user、Parameter 和 Execution context。"
+      }
+    },
+    {
+      "id": "b10-c9",
+      "front": {
+        "en": "Which value type constraints exist?",
+        "zh": "值类型有哪些约束？"
+      },
+      "back": {
+        "en": "Enum and Range for many base types; Regex, RID and UUID for strings; uniqueness and nested for arrays; element constraints for structs.",
+        "zh": "多种基础类型可用 Enum 和 Range；字符串有 Regex、RID 和 UUID；数组有唯一性和嵌套约束；结构体有元素约束。"
+      }
+    },
+    {
+      "id": "b10-c10",
+      "front": {
+        "en": "Searchable vs non-searchable interface limits?",
+        "zh": "可搜索与不可搜索接口的上限是多少？"
+      },
+      "back": {
+        "en": "Searchable: up to 90 implementing object types; non-searchable: up to 5,000.",
+        "zh": "可搜索：最多 90 个实现对象类型；不可搜索：最多 5,000 个。"
+      }
+    },
+    {
+      "id": "b10-c11",
+      "front": {
+        "en": "Which Chatbot Studio context supports custom hybrid retrieval?",
+        "zh": "Chatbot Studio 中哪种上下文支持自定义混合检索？"
+      },
+      "back": {
+        "en": "Function-backed context, a TypeScript v1 function implementing AipAgentsContextRetrieval that returns retrievedPrompt.",
+        "zh": "Function-backed context，即实现 AipAgentsContextRetrieval、返回 retrievedPrompt 的 TypeScript v1 函数。"
+      }
+    },
+    {
+      "id": "b10-c12",
+      "front": {
+        "en": "Do object security policies protect the PDFs behind media references?",
+        "zh": "对象安全策略能保护媒体引用背后的 PDF 吗？"
+      },
+      "back": {
+        "en": "No. They control property visibility; the media set keeps its own permissions.",
+        "zh": "不能。它们控制的是属性可见性；媒体集保留自己的权限。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "An agent reports a fiscal 2026 figure a thousand times too large. The right page was not retrieved; a prior-year exhibit in thousands was. What fixes the root cause?",
+        "zh": "一个 agent 报出的 2026 财年数字大了一千倍。没有检索到正确的页面，检索到的是上一年以千为单位的附表。什么能修复根本原因？"
+      },
+      "options": [
+        {
+          "en": "A larger embedding model",
+          "zh": "更大的嵌入模型"
+        },
+        {
+          "en": "A skill telling the model to read units carefully",
+          "zh": "一个提醒模型仔细读单位的技能"
+        },
+        {
+          "en": "Serving numbers from Validated Facts with unit, scale and fiscal year, and explaining with Chunks",
+          "zh": "用带单位、量级和财年的 Validated Fact 提供数字，用 Chunk 做解释"
+        },
+        {
+          "en": "Raising the KNN K value to 100",
+          "zh": "把 KNN 的 K 值提高到 100"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Numbers belong in a fact table with provenance and a deterministic check; retrieval tuning does not fix a unit or year error.",
+        "zh": "数字应当放在带出处和确定性检查的事实表中；调优检索修不好单位或年份错误。"
+      }
+    },
+    {
+      "q": {
+        "en": "Users search \"N00024\" and miss chunks that contain the full contract number. Most likely cause?",
+        "zh": "用户搜索\"N00024\"，却漏掉了包含完整合同编号的分块。最可能的原因是什么？"
+      },
+      "options": [
+        {
+          "en": "The vector property exceeds 2,048 dimensions",
+          "zh": "向量属性超过了 2,048 维"
+        },
+        {
+          "en": "The code sits only in chunk text under the standard analyzer and is split differently from the query; store it in its own not analyzed property",
+          "zh": "代码只存在于使用 standard 分析器的分块文本中，切分方式与查询不同；应把它存进单独的 not analyzed 属性"
+        },
+        {
+          "en": "Global Branching is off",
+          "zh": "Global Branching 未开启"
+        },
+        {
+          "en": "The Fact is still a Candidate",
+          "zh": "该 Fact 仍是 Candidate"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Analyzers tokenize text; exact codes need their own property with an analyzer that keeps the whole value.",
+        "zh": "分析器会对文本切分 token；精确代码需要单独的属性，并使用保留完整值的分析器。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which design lets only owners validate Facts, and only after reconciliation?",
+        "zh": "哪种设计能让只有负责人才能验证 Fact，并且必须在对账之后？"
+      },
+      "options": [
+        {
+          "en": "A Promote Fact action with criteria: current user in the owners group, status Candidate, tie-out Tied, gate result Promote",
+          "zh": "一个 Promote Fact 动作，条件为：当前用户属于负责人组、状态为 Candidate、勾稽结果为 Tied、闸门结果为 Promote"
+        },
+        {
+          "en": "An Edit Fact action with a status dropdown",
+          "zh": "一个带状态下拉框的 Edit Fact 动作"
+        },
+        {
+          "en": "A NOT condition excluding non-owners",
+          "zh": "一个排除非负责人的 NOT 条件"
+        },
+        {
+          "en": "A Workshop button hidden from non-owners",
+          "zh": "一个对非负责人隐藏的 Workshop 按钮"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Submission criteria are enforced on every submission; hiding a button is not a control, and NOT conditions on groups are a documented misconfiguration.",
+        "zh": "提交条件在每次提交时都会强制执行；隐藏按钮不是控制，而对组使用 NOT 条件是文档中明确的错误配置。"
+      }
+    },
+    {
+      "q": {
+        "en": "Why model a Citable Evidence interface implemented by Chunk, Cell and Fact?",
+        "zh": "为什么要建一个由 Chunk、Cell 和 Fact 实现的 Citable Evidence 接口？"
+      },
+      "options": [
+        {
+          "en": "Interfaces store the embeddings",
+          "zh": "接口存放嵌入向量"
+        },
+        {
+          "en": "So apps and functions can handle all evidence types the same way, and new types fit without refactoring",
+          "zh": "让应用和函数以相同方式处理所有证据类型，新类型无需重构即可接入"
+        },
+        {
+          "en": "Interfaces replace backing datasets",
+          "zh": "接口取代支撑数据集"
+        },
+        {
+          "en": "Interfaces are required for KNN search",
+          "zh": "KNN 检索必须使用接口"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Interfaces describe a shared shape; workflows on the interface work with every implementer, including future ones.",
+        "zh": "接口描述共享的形状；基于接口的工作流适用于每个实现者，包括将来的实现者。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which statement about reranking in Foundry is accurate?",
+        "zh": "关于 Foundry 中的重排，哪种说法是准确的？"
+      },
+      "options": [
+        {
+          "en": "Ontology context reranks with a cross-encoder automatically",
+          "zh": "Ontology context 会自动用交叉编码器重排"
+        },
+        {
+          "en": "The Workshop KNN object set sorts by relevance after reranking",
+          "zh": "Workshop 的 KNN 对象集在重排后按相关度排序"
+        },
+        {
+          "en": "The docs describe RRF hybrid search but no built-in reranker; a reranking step is your own function to prove in evals",
+          "zh": "文档描述了 RRF 混合检索，但没有内置重排器；重排步骤需要你自己写函数，并在评估中证明"
+        },
+        {
+          "en": "Reranking requires Python functions in beta",
+          "zh": "重排需要使用 beta 版的 Python 函数"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Only claim what is documented; the Workshop KNN set cannot even be sorted by relevance.",
+        "zh": "只陈述文档中有的内容；Workshop 的 KNN 对象集甚至不能按相关度排序。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Chunk",
+        "zh": "Chunk"
+      },
+      "def": {
+        "en": "Searchable passage with context prefix, text and vector",
+        "zh": "带上下文前缀、正文和向量的可检索段落"
+      }
+    },
+    {
+      "term": {
+        "en": "Fact",
+        "zh": "Fact"
+      },
+      "def": {
+        "en": "Published number with unit, scale, source cell, version and status",
+        "zh": "带单位、量级、来源单元格、版本和状态的公布数字"
+      }
+    },
+    {
+      "term": {
+        "en": "Golden fact table",
+        "zh": "黄金事实表"
+      },
+      "def": {
+        "en": "The set of curated, validated Facts agents compute from",
+        "zh": "agent 用来计算的、经整理和验证的 Fact 集合"
+      }
+    },
+    {
+      "term": {
+        "en": "Value type",
+        "zh": "值类型"
+      },
+      "def": {
+        "en": "Reusable semantic wrapper with constraints such as Enum or Regex",
+        "zh": "带 Enum 或 Regex 等约束、可复用的语义封装"
+      }
+    },
+    {
+      "term": {
+        "en": "Submission criteria",
+        "zh": "提交条件"
+      },
+      "def": {
+        "en": "Conditions that must all pass before an action can be submitted",
+        "zh": "动作提交前必须全部通过的条件"
+      }
+    },
+    {
+      "term": {
+        "en": "Interface",
+        "zh": "接口"
+      },
+      "def": {
+        "en": "Abstract shape implemented by several object types",
+        "zh": "由多个对象类型实现的抽象形状"
+      }
+    },
+    {
+      "term": {
+        "en": "RRF",
+        "zh": "RRF"
+      },
+      "def": {
+        "en": "Merges keyword and vector result lists by rank",
+        "zh": "按排名合并关键词和向量结果列表"
+      }
+    },
+    {
+      "term": {
+        "en": "Analyzer",
+        "zh": "分析器"
+      },
+      "def": {
+        "en": "Rule that splits a string property into searchable tokens",
+        "zh": "把字符串属性切分成可检索 token 的规则"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Last chapter we used AI FDE to build the air carrier knowledge base. Today you want to slow down and design the Ontology itself. Why?",
+      "zh": "上一章我们用 AI FDE 搭了空中航母知识库。今天你想放慢节奏，专门设计 Ontology 本身。为什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because the agent will build whatever you ask for. If the model is wrong, it builds the wrong thing very quickly.",
+      "zh": "因为 agent 会照你说的去构建。如果模型设计错了，它会非常快地把错的东西建出来。"
+    },
+    {
+      "speaker": "A",
+      "en": "So where do we start?",
+      "zh": "那我们从哪里开始？"
+    },
+    {
+      "speaker": "B",
+      "en": "With one rule. Passages and numbers need different stores. Chunks explain. Facts compute.",
+      "zh": "从一条规则开始。段落和数字需要不同的存储。Chunk 负责解释，Fact 负责计算。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why can the model not just read the number off the page?",
+      "zh": "为什么模型不能直接从页面上读数字？"
+    },
+    {
+      "speaker": "B",
+      "en": "It can, and it will read it faithfully. The trouble is the page. It might be last year, an older edition, or a table in thousands instead of millions.",
+      "zh": "它能，而且会读得很忠实。问题在页面本身。它可能是去年的、旧版次的，或者是一张以千而不是百万为单位的表。"
+    },
+    {
+      "speaker": "A",
+      "en": "And then the answer is wrong by a factor of a thousand.",
+      "zh": "然后答案就错了一千倍。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. So every published number becomes a Fact object, with value, unit, scale, fiscal year, the source document, page, table and cell, a version, and a validation status.",
+      "zh": "没错。所以每个公布的数字都变成一个 Fact 对象，带数值、单位、量级、财年、来源文档、页码、表格和单元格、版本，以及验证状态。"
+    },
+    {
+      "speaker": "A",
+      "en": "What are the statuses?",
+      "zh": "有哪些状态？"
+    },
+    {
+      "speaker": "B",
+      "en": "Candidate when a pipeline creates it. Validated when an owner promotes it. Disputed when someone challenges it. Retired when a later edition restates it.",
+      "zh": "管道创建时是 Candidate。负责人提升后是 Validated。有人质疑时是 Disputed。后来的版次重述它时是 Retired。"
+    },
+    {
+      "speaker": "A",
+      "en": "Retired, not deleted?",
+      "zh": "是退役，不是删除？"
+    },
+    {
+      "speaker": "B",
+      "en": "Never deleted. What was published last year is itself a fact. The new one points back with superseded by.",
+      "zh": "绝不删除。去年公布的是什么，本身就是一个事实。新的那个通过 superseded by 指回去。"
+    },
+    {
+      "speaker": "A",
+      "en": "Who can change the status?",
+      "zh": "谁能改变状态？"
+    },
+    {
+      "speaker": "B",
+      "en": "Only actions. Promote, Dispute, Retire. Promote has submission criteria: the user must be in the owners group, the fact must be a Candidate, it must tie out, and the gate must say promote.",
+      "zh": "只有动作能改。Promote、Dispute、Retire。Promote 带有提交条件：用户必须在负责人组里，Fact 必须是 Candidate，必须勾稽一致，闸门结果必须是 promote。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the gate is a model?",
+      "zh": "闸门是个模型吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No. It is a plain function with thresholds. No model touches a fact status.",
+      "zh": "不是。它是一个带阈值的普通函数。没有任何模型能碰 Fact 的状态。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay, now the chunks. What is special about them?",
+      "zh": "好，现在说分块。它们有什么特别的？"
+    },
+    {
+      "speaker": "B",
+      "en": "Each chunk carries a contextual prefix. Document, fiscal year, exhibit, page, section. Then the text. Then an embedding of both.",
+      "zh": "每个分块都带一个上下文前缀。文档、财年、附表、页码、章节。然后是正文。然后是两者合起来的嵌入。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why the prefix?",
+      "zh": "为什么要前缀？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because a chunk that says the amount above includes outfitting means nothing alone. The prefix tells search, and the model, where it came from.",
+      "zh": "因为一个写着\"上述金额包括舾装\"的分块单独看毫无意义。前缀告诉检索，也告诉模型，它来自哪里。"
+    },
+    {
+      "speaker": "A",
+      "en": "How do I make chunks in Foundry?",
+      "zh": "在 Foundry 里怎么做分块？"
+    },
+    {
+      "speaker": "B",
+      "en": "Pipeline Builder has a Chunk string board. You set the size in characters, the overlap, and a priority list of separators. Then Text to embeddings writes a vector property.",
+      "zh": "Pipeline Builder 有一个 Chunk string 面板。你设定以字符计的大小、重叠量，以及按优先级排列的分隔符。然后用 Text to embeddings 写出一个向量属性。"
+    },
+    {
+      "speaker": "A",
+      "en": "Any rules on embeddings?",
+      "zh": "嵌入有什么规则吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Use the same model for chunks and queries. Stay under the token limit. Vectors are queried by nearest neighbours, up to two thousand and forty eight dimensions.",
+      "zh": "分块和查询要用同一个模型。不要超过 token 上限。向量通过最近邻查询，最多两千零四十八维。"
+    },
+    {
+      "speaker": "A",
+      "en": "My Databricks version used BM25 for contract numbers. What do I do here?",
+      "zh": "我的 Databricks 版本用 BM25 处理合同编号。这里怎么办？"
+    },
+    {
+      "speaker": "B",
+      "en": "Put codes in their own properties with the not analyzed analyzer, so the whole code is one token. Then keyword search with relevance ordering, plus semantic search, merged with reciprocal rank fusion. That hybrid is in the docs.",
+      "zh": "把代码放进各自的属性，用 not analyzed 分析器，让整个代码成为一个 token。然后用按相关度排序的关键词检索，加上语义检索，再用倒数排名融合合并。这种混合检索在文档里有。"
+    },
+    {
+      "speaker": "A",
+      "en": "And a reranker?",
+      "zh": "那重排器呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Not documented as built in. If you add one, it is your own function, and it stays only if the evals improve.",
+      "zh": "文档里没有内置的。如果你加一个，那就是你自己的函数，只有评估结果变好才保留。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about security? Some contract records are sensitive.",
+      "zh": "安全方面呢？有些合同记录是敏感的。"
+    },
+    {
+      "speaker": "B",
+      "en": "Use object and property security policies on the object types. And remember the PDFs live in a media set with its own permissions. And administrators can limit which markings may reach the models.",
+      "zh": "在对象类型上使用对象与属性安全策略。还要记住 PDF 存在媒体集里，有自己的权限。另外管理员可以限制哪些标记允许发送给模型。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last piece. How does the chatbot use all this?",
+      "zh": "最后一块。聊天机器人怎么用这一切？"
+    },
+    {
+      "speaker": "B",
+      "en": "Two tools. Hybrid search for chunks, which it cites. Get validated fact for numbers, with unit and source. If there is no validated fact, it says not enough validated evidence and offers to flag a gap.",
+      "zh": "两个工具。用混合检索找分块，并引用它们。用 get validated fact 取数字，带单位和来源。如果没有已验证的 Fact，它就说没有足够的已验证证据，并提出标记一个缺口。"
+    },
+    {
+      "speaker": "A",
+      "en": "So if I ask for the carrier end cost?",
+      "zh": "那如果我问航母的最终成本呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "You get four published figures, each with its page and cell and status, an explanation of why they differ, and no number it invented.",
+      "zh": "你会得到四个公布数字，每个都带页码、单元格和状态，再加上它们为何不同的解释，没有一个是它编出来的数字。"
+    }
+  ],
+  "apps": [
+    "ontology-manager",
+    "pipeline-builder",
+    "document-intelligence",
+    "value-types",
+    "action-types",
+    "functions",
+    "object-permissioning",
+    "markings",
+    "workshop",
+    "agent-studio",
+    "aip-logic",
+    "aip-evals",
+    "automate",
+    "ontology-mcp",
+    "object-explorer"
+  ],
+  "sources": [
+    {
+      "title": "Semantic search overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology/overview-semantic-search/"
+    },
+    {
+      "title": "Document processing and chunking",
+      "url": "https://www.palantir.com/docs/foundry/ontology/document-processing/"
+    },
+    {
+      "title": "Choose multimodal and embedding models",
+      "url": "https://www.palantir.com/docs/foundry/ontology/aip-multimodal-and-embedding-models/"
+    },
+    {
+      "title": "Use Palantir-provided models to create a semantic search workflow",
+      "url": "https://www.palantir.com/docs/foundry/ontology/using-palantir-provided-models-to-create-a-semantic-search-workflow/"
+    },
+    {
+      "title": "Ontology-augmented generation",
+      "url": "https://www.palantir.com/docs/foundry/ontology/ontology-augmented-generation/"
+    },
+    {
+      "title": "Understanding text search",
+      "url": "https://www.palantir.com/docs/foundry/object-explorer/understanding-text-search/"
+    },
+    {
+      "title": "Property metadata reference",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/property-metadata/"
+    },
+    {
+      "title": "Value types",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/value-types-overview/"
+    },
+    {
+      "title": "Value type constraints",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/value-type-constraints/"
+    },
+    {
+      "title": "Structs",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/structs-overview/"
+    },
+    {
+      "title": "Interfaces",
+      "url": "https://www.palantir.com/docs/foundry/interfaces/interface-overview/"
+    },
+    {
+      "title": "Interface link type constraints",
+      "url": "https://www.palantir.com/docs/foundry/interfaces/interface-link-types-overview/"
+    },
+    {
+      "title": "Submission criteria",
+      "url": "https://www.palantir.com/docs/foundry/action-types/submission-criteria/"
+    },
+    {
+      "title": "Manage object security",
+      "url": "https://www.palantir.com/docs/foundry/object-permissioning/managing-object-security/"
+    },
+    {
+      "title": "Property security markings",
+      "url": "https://www.palantir.com/docs/foundry/security/property-security-markings/"
+    },
+    {
+      "title": "Control LLM data access with markings",
+      "url": "https://www.palantir.com/docs/foundry/aip/control-llm-data-access-with-markings/"
+    },
+    {
+      "title": "Document-to-text media transformations",
+      "url": "https://www.palantir.com/docs/foundry/document-intelligence/document-to-text/"
+    },
+    {
+      "title": "AIP Chatbot Studio retrieval context",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/retrieval-context/"
+    },
+    {
+      "title": "AIP Chatbot Studio citations",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/citations/"
+    },
+    {
+      "title": "Media sets",
+      "url": "https://www.palantir.com/docs/foundry/data-integration/media-sets/"
+    }
+  ]
+}

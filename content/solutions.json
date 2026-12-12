@@ -1,0 +1,1984 @@
+{
+  "needs": [
+    {
+      "id": "sync-external-tables",
+      "group": {
+        "en": "Get data in",
+        "zh": "数据接入"
+      },
+      "need": {
+        "en": "I need to sync tables from an external database on a schedule",
+        "zh": "我需要按计划从外部数据库同步表"
+      },
+      "pick": "data-connection",
+      "feature": {
+        "en": "Sources and batch or incremental syncs",
+        "zh": "数据源与批量或增量同步"
+      },
+      "why": {
+        "en": "Data Connection holds the credentials, the agent or direct connection and the sync schedule in one governed place, and lands raw data as datasets for transforms.",
+        "zh": "Data Connection 把凭据、代理或直连方式以及同步计划集中在一个受治理的地方，并把原始数据落为数据集供转换使用。"
+      },
+      "alt": [
+        {
+          "app": "hyperauto",
+          "when": {
+            "en": "The source is a supported ERP such as SAP and you want generated pipelines",
+            "zh": "数据源是 SAP 等受支持的 ERP，且你想要自动生成的管道"
+          }
+        }
+      ],
+      "example": {
+        "en": "Sync monthly USAspending and FPDS extracts for the two CVN-79 contracts into a datasource project.",
+        "zh": "把两份 CVN-79 合同的 USAspending 和 FPDS 月度摘录同步到一个数据源项目。"
+      }
+    },
+    {
+      "id": "land-pdfs",
+      "group": {
+        "en": "Get data in",
+        "zh": "数据接入"
+      },
+      "need": {
+        "en": "I need PDFs, images or emails stored so pipelines can process them",
+        "zh": "我需要存放 PDF、图像或邮件，让管道可以处理它们"
+      },
+      "pick": "data-connection",
+      "feature": {
+        "en": "Media set as the landing place for files",
+        "zh": "用媒体集作为文件的落地位置"
+      },
+      "why": {
+        "en": "A media set is built for unstructured files with a common schema and is what Document Intelligence, Pipeline Builder and Python transforms read.",
+        "zh": "媒体集专为具有共同模式的非结构化文件而设计，Document Intelligence、Pipeline Builder 和 Python 转换读取的都是它。"
+      },
+      "alt": [
+        {
+          "app": "projects-resources",
+          "when": {
+            "en": "You upload a one-off batch by hand into a project",
+            "zh": "你手工把一次性的一批文件上传到项目中"
+          }
+        }
+      ],
+      "example": {
+        "en": "The 34 budget books, SARs, GAO and CRS reports land in one PDF media set.",
+        "zh": "34 份预算书、SAR、GAO 和 CRS 报告落在同一个 PDF 媒体集里。"
+      }
+    },
+    {
+      "id": "time-series-props",
+      "group": {
+        "en": "Get data in",
+        "zh": "数据接入"
+      },
+      "need": {
+        "en": "I need high-frequency time series attached to objects",
+        "zh": "我需要把高频时间序列挂到对象上"
+      },
+      "pick": "time-series-catalog",
+      "feature": {
+        "en": "Time series syncs and time series properties",
+        "zh": "时间序列同步与时间序列属性"
+      },
+      "why": {
+        "en": "Time series are stored and indexed for fast range reads and attached to objects as properties, so Quiver and Workshop can chart them per object.",
+        "zh": "时间序列被存储并建立索引以便快速按范围读取，并作为属性挂到对象上，让 Quiver 和 Workshop 能按对象绘图。"
+      },
+      "alt": [
+        {
+          "app": "quiver",
+          "when": {
+            "en": "The series already exist and you only need to analyze them",
+            "zh": "序列已经存在，你只需要分析它们"
+          }
+        }
+      ],
+      "example": {
+        "en": "Total Ship Estimate by budget year as a series on the Ship object.",
+        "zh": "把按预算年度的 Total Ship Estimate 作为 Ship 对象上的一个序列。"
+      }
+    },
+    {
+      "id": "choose-extraction",
+      "group": {
+        "en": "Process documents",
+        "zh": "处理文档"
+      },
+      "need": {
+        "en": "I need to choose how to extract text from difficult PDFs",
+        "zh": "我需要选择如何从难处理的 PDF 中抽取文本"
+      },
+      "pick": "document-intelligence",
+      "feature": {
+        "en": "Compare raw text, OCR, layout-aware OCR and VLM strategies",
+        "zh": "比较 raw text、OCR、版面感知 OCR 和 VLM 策略"
+      },
+      "why": {
+        "en": "It runs strategies side by side with quality, time and token metrics, then deploys the winner as a configured Python transforms repository.",
+        "zh": "它并排运行各种策略并给出质量、耗时和 token 指标，然后把胜出的策略部署为一个配置好的 Python 转换仓库。"
+      },
+      "alt": [
+        {
+          "app": "pipeline-builder",
+          "when": {
+            "en": "Documents are clean digital PDFs and no-code text extraction is enough",
+            "zh": "文档是干净的电子 PDF，无代码文本抽取就够了"
+          }
+        }
+      ],
+      "example": {
+        "en": "Compare raw text and VLM on a multi-page P-5c exhibit before processing all 7,804 pages.",
+        "zh": "处理全部 7,804 页之前，先在一个跨多页的 P-5c 附表上比较 raw text 和 VLM。"
+      }
+    },
+    {
+      "id": "extract-text-nocode",
+      "group": {
+        "en": "Process documents",
+        "zh": "处理文档"
+      },
+      "need": {
+        "en": "I need page text from PDFs without writing code",
+        "zh": "我需要不写代码就从 PDF 中得到页面文本"
+      },
+      "pick": "pipeline-builder",
+      "feature": {
+        "en": "Get Media References and Text Extraction boards",
+        "zh": "Get Media References 和 Text Extraction 板"
+      },
+      "why": {
+        "en": "This is the documented no-code path: add the media set, get media references, extract text, and output one row per page.",
+        "zh": "这是文档记载的无代码路径：加入媒体集、获取媒体引用、抽取文本，每页输出一行。"
+      },
+      "alt": [
+        {
+          "app": "transforms",
+          "when": {
+            "en": "You need OCR, page images or table-of-contents extraction in code",
+            "zh": "你需要用代码做 OCR、页面图像或目录抽取"
+          }
+        }
+      ],
+      "example": {
+        "en": "A document_page dataset with document id, page number, text and a media reference.",
+        "zh": "一个包含文档 id、页码、文本和媒体引用的 document_page 数据集。"
+      }
+    },
+    {
+      "id": "extract-table-cells",
+      "group": {
+        "en": "Process documents",
+        "zh": "处理文档"
+      },
+      "need": {
+        "en": "I need table cells with row labels, headers and units, losslessly",
+        "zh": "我需要无损地得到带行标签、表头和单位的表格单元格"
+      },
+      "pick": "transforms",
+      "feature": {
+        "en": "Python transform parsing extracted tables into a cell dataset",
+        "zh": "在 Python 转换中把抽取出的表格解析为单元格数据集"
+      },
+      "why": {
+        "en": "No documented feature turns PDF tables directly into cells; code with unit tests on known pages keeps every digit, unit and printed string exact.",
+        "zh": "没有文档记载的功能能把 PDF 表格直接变成单元格；配上已知页面单元测试的代码，能让每个数位、单位和印刷字符串保持精确。"
+      },
+      "alt": [
+        {
+          "app": "document-intelligence",
+          "when": {
+            "en": "Layout-aware OCR or VLM Markdown tables are good enough to parse",
+            "zh": "版面感知 OCR 或 VLM 输出的 Markdown 表格已足够解析"
+          }
+        }
+      ],
+      "example": {
+        "en": "exhibit_cell rows: table id, row label, column header chain, decimal value, unit.",
+        "zh": "exhibit_cell 行：表 id、行标签、列标题链、小数值、单位。"
+      }
+    },
+    {
+      "id": "llm-on-rows",
+      "group": {
+        "en": "Process documents",
+        "zh": "处理文档"
+      },
+      "need": {
+        "en": "I need an LLM to classify or extract fields from many documents",
+        "zh": "我需要用 LLM 对大量文档做分类或字段抽取"
+      },
+      "pick": "pipeline-builder",
+      "feature": {
+        "en": "Use LLM node, with vision models for images",
+        "zh": "Use LLM 节点，图像可用视觉模型"
+      },
+      "why": {
+        "en": "It runs a model over every row inside the pipeline, with an evaluation suite to test the prompt before you build at scale.",
+        "zh": "它在管道内对每一行运行模型，并带有评估套件，可在大规模构建前测试提示词。"
+      },
+      "alt": [
+        {
+          "app": "aip-logic",
+          "when": {
+            "en": "The extraction needs tools, branching or Ontology lookups per item",
+            "zh": "抽取需要逐项使用工具、分支或 Ontology 查询"
+          }
+        }
+      ],
+      "example": {
+        "en": "Classify each page as exhibit, narrative, SAR or GAO finding.",
+        "zh": "把每一页分类为附表、叙述、SAR 或 GAO 发现。"
+      }
+    },
+    {
+      "id": "structural-chunks",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need chunks that follow chapters, paragraphs and tables",
+        "zh": "我需要按章、段落和表格切分的分块"
+      },
+      "pick": "pipeline-builder",
+      "feature": {
+        "en": "Chunk string board with ordered separators",
+        "zh": "带有优先级分隔符的 Chunk string 板"
+      },
+      "why": {
+        "en": "Chunk string splits on the highest-priority separator first, with size and overlap; keep tables whole in a Python transform so headers stay with numbers.",
+        "zh": "Chunk string 先按最高优先级的分隔符切分，并设置大小和重叠；在 Python 转换中保持表格完整，让表头与数字在一起。"
+      },
+      "alt": [
+        {
+          "app": "transforms",
+          "when": {
+            "en": "You need tables whole or chapters from extract_table_of_contents",
+            "zh": "你需要表格整块，或用 extract_table_of_contents 得到章节"
+          }
+        }
+      ],
+      "example": {
+        "en": "Prose in about 1,400-character windows overlapping 250; each exhibit table one chunk with title and unit.",
+        "zh": "正文按约 1,400 字符窗口、重叠 250 切分；每个附表是一个带标题和单位的分块。"
+      }
+    },
+    {
+      "id": "contextual-prefix",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need each chunk to say where it came from before embedding",
+        "zh": "我需要每个分块在嵌入前就标明它的来源"
+      },
+      "pick": "pipeline-builder",
+      "feature": {
+        "en": "Concatenate a source prefix before Text to embeddings",
+        "zh": "在 Text to embeddings 之前拼接来源前缀"
+      },
+      "why": {
+        "en": "Contextual retrieval: a chunk that says \"the above\" is findable once it carries book, exhibit and page, and citations become self-explaining.",
+        "zh": "上下文检索：一个写着“上述”的分块，一旦带上预算书、附表和页码就能被找到，引用也变得一目了然。"
+      },
+      "alt": [
+        {
+          "app": "transforms",
+          "when": {
+            "en": "The prefix needs logic, such as the chapter path from a table of contents",
+            "zh": "前缀需要逻辑，比如从目录得到的章节路径"
+          }
+        }
+      ],
+      "example": {
+        "en": "\"PB2027 SCN book, Exhibit P-5c, CVN-79, page 95:\" before the chunk text.",
+        "zh": "在分块正文前加上 “PB2027 SCN book, Exhibit P-5c, CVN-79, page 95:”。"
+      }
+    },
+    {
+      "id": "embed-chunks",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need embeddings stored on objects for semantic search",
+        "zh": "我需要把嵌入存到对象上，用于语义检索"
+      },
+      "pick": "pipeline-builder",
+      "feature": {
+        "en": "Text to embeddings expression into a vector property",
+        "zh": "用 Text to embeddings 表达式写入向量属性"
+      },
+      "why": {
+        "en": "The expression embeds strings with a Palantir-provided or registered model; use one model for chunks and queries and re-embed everything if you switch.",
+        "zh": "该表达式用 Palantir 提供的或已注册的模型嵌入字符串；分块和查询用同一个模型，换模型就要全部重新嵌入。"
+      },
+      "alt": [
+        {
+          "app": "transforms",
+          "when": {
+            "en": "You want more control over batching with models in Python transforms",
+            "zh": "你希望在 Python 转换中使用模型，更好地控制批处理"
+          }
+        }
+      ],
+      "example": {
+        "en": "Chunk object type with an embedding vector property for every contextual chunk.",
+        "zh": "Chunk 对象类型，每个上下文分块都有一个嵌入向量属性。"
+      }
+    },
+    {
+      "id": "exact-codes",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need exact matches on contract numbers, line items and dollar figures",
+        "zh": "我需要精确匹配合同号、明细项和金额"
+      },
+      "pick": "functions",
+      "feature": {
+        "en": "Relevance-ordered keyword search plus a number-token property",
+        "zh": "按相关性排序的关键词搜索加数字词元属性"
+      },
+      "why": {
+        "en": "Embeddings blur exact strings; keyword search matches tokens, and a normalized token property makes \"13,409.970\" and \"$13,409.97\" the same. Check the property analyzer.",
+        "zh": "嵌入会模糊精确字符串；关键词搜索按词元匹配，归一化的词元属性让 \"13,409.970\" 与 \"$13,409.97\" 成为同一个。请检查属性的分析器。"
+      },
+      "alt": [
+        {
+          "app": "object-explorer",
+          "when": {
+            "en": "A person searches by hand with phrase or wildcard syntax",
+            "zh": "由人手工用短语或通配符语法搜索"
+          }
+        }
+      ],
+      "example": {
+        "en": "Find every chunk mentioning N00024-15-C-2114 or #13409.97.",
+        "zh": "找出提到 N00024-15-C-2114 或 #13409.97 的每个分块。"
+      }
+    },
+    {
+      "id": "hybrid-merge",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need keyword and semantic results merged into one ranked list",
+        "zh": "我需要把关键词与语义结果合并成一个排序列表"
+      },
+      "pick": "functions",
+      "feature": {
+        "en": "Reciprocal rank fusion over keyword and KNN results",
+        "zh": "对关键词与 KNN 结果做倒数排名融合"
+      },
+      "why": {
+        "en": "RRF is the documented hybrid pattern: each chunk scores the sum of 1/(k + rank) across lists, so a chunk strong in either list rises.",
+        "zh": "RRF 是文档记载的混合模式：每个分块的得分是它在各列表中 1/(k + 排名) 之和，任一列表中排名靠前的分块都会上升。"
+      },
+      "alt": [
+        {
+          "app": "workshop",
+          "when": {
+            "en": "Semantic-only search is enough and results need no relevance order (KNN object set)",
+            "zh": "只需语义检索且结果不需按相关性排序（KNN 对象集）"
+          }
+        }
+      ],
+      "example": {
+        "en": "\"How did the carrier's cost grow?\" finds narrative passages; \"13,529\" finds the MSAR page; both survive the merge.",
+        "zh": "“这艘航母的成本是怎么增长的？”找到叙述段落；“13,529”找到 MSAR 页；两者都在合并后保留下来。"
+      }
+    },
+    {
+      "id": "rerank-top",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need the few passages the model reads to be the best ones",
+        "zh": "我需要模型读到的那几段是最好的"
+      },
+      "pick": "aip-logic",
+      "feature": {
+        "en": "Use LLM block scoring the top candidates",
+        "zh": "用 Use LLM 块给前几名候选打分"
+      },
+      "why": {
+        "en": "No dedicated reranker is documented; a model step scoring the top 30 to 50 against the question and keeping about 6 improves precision where it matters.",
+        "zh": "文档没有记载专门的重排器；用一个模型步骤对照问题给前 30 到 50 个打分并保留约 6 个，可以在最关键的位置提高精度。"
+      },
+      "alt": [
+        {
+          "app": "functions",
+          "when": {
+            "en": "You want reranking inside the search function itself",
+            "zh": "你希望把重排放在检索函数内部"
+          }
+        }
+      ],
+      "example": {
+        "en": "Rerank 50 hybrid hits for \"baseline under review\" down to 6 before the Gap Investigator reads them.",
+        "zh": "在 Gap Investigator 阅读之前，把“基线在复核中”的 50 个混合命中重排到 6 个。"
+      }
+    },
+    {
+      "id": "golden-fact-table",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need verified figures with source page, version, unit and status",
+        "zh": "我需要带来源页、版本、单位和状态的已验证数字"
+      },
+      "pick": "ontology-manager",
+      "feature": {
+        "en": "Fact object type backed by tied-out cells",
+        "zh": "由已勾稽单元格支撑的 Fact 对象类型"
+      },
+      "why": {
+        "en": "Passages and numbers need different stores: a retrieved page can be the wrong year or unit. Facts keep every version and mark restated ones superseded.",
+        "zh": "段落和数字需要不同的存储：检索到的页面可能年份或单位不对。Fact 保留每一个版本，并把被重述的标记为已被取代。"
+      },
+      "alt": [
+        {
+          "app": "transforms",
+          "when": {
+            "en": "You are still producing candidate facts before modeling them",
+            "zh": "你还在生成候选事实、尚未建模"
+          }
+        }
+      ],
+      "example": {
+        "en": "Fact: $13,409.970M, PB2027 P-5c page 95, $ millions, current request, promoted.",
+        "zh": "Fact：$13,409.970M，PB2027 P-5c 第 95 页，单位百万美元，当前申请，已提升。"
+      }
+    },
+    {
+      "id": "cite-and-compute",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need agents to cite passages but compute only from facts",
+        "zh": "我需要智能体引用段落，但只用事实计算"
+      },
+      "pick": "aip-logic",
+      "feature": {
+        "en": "Search tool for citations, Fact query and number-check function",
+        "zh": "用于引用的检索工具、Fact 查询和数字核对函数"
+      },
+      "why": {
+        "en": "An instruction to be careful is not a control; give the agent separate tools for passages and numbers, and block release if any draft figure lacks a matching Fact.",
+        "zh": "要求“小心”不是控制措施；给智能体分别用于段落和数字的工具，草稿中任何数字找不到匹配 Fact 就阻止发布。"
+      },
+      "alt": [
+        {
+          "app": "agent-studio",
+          "when": {
+            "en": "The reader is a chat agent rather than a Logic function",
+            "zh": "阅读者是聊天智能体而不是 Logic 函数"
+          }
+        }
+      ],
+      "example": {
+        "en": "Brief Composer cites the MSAR page but quotes only promoted Facts; the number check passes before publishing.",
+        "zh": "Brief Composer 引用 MSAR 页，但只引用已提升的 Fact；发布前数字核对通过。"
+      }
+    },
+    {
+      "id": "golden-set-evals",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need known questions and answers run on every change",
+        "zh": "我需要每次变更都跑一遍已知问题和答案"
+      },
+      "pick": "aip-evals",
+      "feature": {
+        "en": "Suites with object-set-backed test cases and evaluators",
+        "zh": "使用对象集支撑测试用例和评估器的套件"
+      },
+      "why": {
+        "en": "Test cases, target functions, evaluators and metrics in one suite; storing cases as objects lets analysts add incidents as new regression cases.",
+        "zh": "测试用例、目标函数、评估器和指标都在一个套件里；把用例存成对象，分析师就能把事故添加为新的回归用例。"
+      },
+      "alt": [
+        {
+          "app": "pipeline-builder",
+          "when": {
+            "en": "You are testing a Use LLM node inside a pipeline",
+            "zh": "你测试的是管道里的 Use LLM 节点"
+          }
+        }
+      ],
+      "example": {
+        "en": "\"PB2027 Total Ship Estimate for CVN-79\" must return 13409.970 by exact match.",
+        "zh": "“PB2027 CVN-79 的 Total Ship Estimate” 必须通过 exact match 返回 13409.970。"
+      }
+    },
+    {
+      "id": "diagnose-by-stage",
+      "group": {
+        "en": "Build a knowledge base (CCDV-P)",
+        "zh": "构建知识库（CCDV-P）"
+      },
+      "need": {
+        "en": "I need to know if a wrong answer is retrieval or generation",
+        "zh": "我需要知道错误回答出在检索还是生成"
+      },
+      "pick": "aip-observability",
+      "feature": {
+        "en": "Traces of tool calls, plus retrieved and cited chunk ids",
+        "zh": "工具调用追踪，加上检索与引用的分块 id"
+      },
+      "why": {
+        "en": "If the answering chunk was never retrieved, fix retrieval; if it was retrieved and ignored, fix generation. Never rebuild the index to fix a prompt problem.",
+        "zh": "如果能回答问题的分块从未被检索到，就修检索；如果被检索到却被忽略，就修生成。绝不要为修提示词问题去重建索引。"
+      },
+      "alt": [
+        {
+          "app": "aip-evals",
+          "when": {
+            "en": "You measure retrieval recall and groundedness as separate evaluators",
+            "zh": "你把检索召回率和落地依据作为不同的评估器分别度量"
+          }
+        }
+      ],
+      "example": {
+        "en": "74 percent of wrong-volume citations never retrieved the right passage, so BM25 was added, not a new embedding model.",
+        "zh": "74% 的错卷引用从未检索到正确段落，所以加的是 BM25，而不是换嵌入模型。"
+      }
+    },
+    {
+      "id": "chat-retrieval-context",
+      "group": {
+        "en": "Search and retrieve",
+        "zh": "搜索与检索"
+      },
+      "need": {
+        "en": "I need a chatbot that pulls relevant context on every message",
+        "zh": "我需要一个每条消息都会拉取相关上下文的聊天机器人"
+      },
+      "pick": "agent-studio",
+      "feature": {
+        "en": "Retrieval context: Ontology, document or function-backed",
+        "zh": "检索上下文：Ontology、文档或函数驱动"
+      },
+      "why": {
+        "en": "Retrieval context runs deterministically with every message; function-backed context (TypeScript v1) lets you plug in your own hybrid search; citations show sources.",
+        "zh": "检索上下文在每条消息上确定性地运行；函数驱动上下文（TypeScript v1）让你接入自己的混合检索；引用会展示来源。"
+      },
+      "alt": [
+        {
+          "app": "agent-builder",
+          "when": {
+            "en": "You want pre-computed variables and inputs, and the beta is enabled",
+            "zh": "你需要预计算变量和输入，且 beta 已开通"
+          }
+        }
+      ],
+      "example": {
+        "en": "Ask the evidence: function-backed context runs hybrid search and the answer lists the pages it used.",
+        "zh": "Ask the evidence：函数驱动上下文运行混合检索，回答列出它用到的页面。"
+      }
+    },
+    {
+      "id": "find-resources",
+      "group": {
+        "en": "Search and retrieve",
+        "zh": "搜索与检索"
+      },
+      "need": {
+        "en": "I need to find a dataset or app in a messy enrollment",
+        "zh": "我需要在杂乱的平台实例中找到一个数据集或应用"
+      },
+      "pick": "projects-resources",
+      "feature": {
+        "en": "Quick search, project pages and references",
+        "zh": "快速搜索、项目页面和引用"
+      },
+      "why": {
+        "en": "Search by name across projects, then read the project overview and documentation, and follow references to where a resource is used.",
+        "zh": "跨项目按名称搜索，然后阅读项目概览和文档，并顺着引用找到资源被使用的地方。"
+      },
+      "alt": [
+        {
+          "app": "data-lineage",
+          "when": {
+            "en": "You found one dataset and need everything upstream or downstream",
+            "zh": "你找到了一个数据集，需要它的所有上下游"
+          }
+        }
+      ],
+      "example": {
+        "en": "Find the existing contract-actions dataset another team built before syncing your own copy.",
+        "zh": "在同步自己的副本之前，先找到另一个团队已经建好的合同行为数据集。"
+      }
+    },
+    {
+      "id": "pdf-beside-results",
+      "group": {
+        "en": "Search and retrieve",
+        "zh": "搜索与检索"
+      },
+      "need": {
+        "en": "I need users to check each hit against the original page",
+        "zh": "我需要用户能把每个命中结果与原始页面对照"
+      },
+      "pick": "workshop",
+      "feature": {
+        "en": "PDF Viewer widget beside the result list",
+        "zh": "结果列表旁的 PDF Viewer 组件"
+      },
+      "why": {
+        "en": "The docs recommend rendering the PDF beside search results for source-of-truth cross-checking; store a media reference and page on each chunk.",
+        "zh": "文档建议在搜索结果旁渲染 PDF，以便对照原始来源核验；在每个分块上存媒体引用和页码。"
+      },
+      "alt": [
+        {
+          "app": "osdk-react",
+          "when": {
+            "en": "You are building a custom React front end instead",
+            "zh": "你构建的是定制的 React 前端"
+          }
+        }
+      ],
+      "example": {
+        "en": "Select a chunk and the P-5c page opens at page 95.",
+        "zh": "选中一个分块，P-5c 附表就在第 95 页打开。"
+      }
+    },
+    {
+      "id": "object-types",
+      "group": {
+        "en": "Model the business",
+        "zh": "为业务建模"
+      },
+      "need": {
+        "en": "I need business entities that apps, logic and agents share",
+        "zh": "我需要应用、逻辑和智能体共用的业务实体"
+      },
+      "pick": "ontology-manager",
+      "feature": {
+        "en": "Object types, properties and link types backed by datasets",
+        "zh": "由数据集支撑的对象类型、属性和链接类型"
+      },
+      "why": {
+        "en": "Model once and every app, function, action and agent reads the same objects with the same permissions; this is where Foundry differs from a table store.",
+        "zh": "建模一次，所有应用、函数、动作和智能体都以相同权限读取同样的对象；这正是 Foundry 与表存储的不同之处。"
+      },
+      "alt": [
+        {
+          "app": "palantir-mcp",
+          "when": {
+            "en": "An AI IDE should create the types for you under review",
+            "zh": "让 AI IDE 在你审阅下替你创建类型"
+          }
+        }
+      ],
+      "example": {
+        "en": "Document, Page, Chunk, Table, Cell, Fact, Gap, Variance, Proposal, Decision, Office.",
+        "zh": "Document、Page、Chunk、Table、Cell、Fact、Gap、Variance、Proposal、Decision、Office。"
+      }
+    },
+    {
+      "id": "shared-shape",
+      "group": {
+        "en": "Model the business",
+        "zh": "为业务建模"
+      },
+      "need": {
+        "en": "I need several object types to share one shape and actions",
+        "zh": "我需要多个对象类型共享同一种形状和动作"
+      },
+      "pick": "ontology-manager",
+      "feature": {
+        "en": "Interfaces, with actions on interfaces",
+        "zh": "接口，以及作用于接口的动作"
+      },
+      "why": {
+        "en": "An interface describes shared properties so apps and actions can work across object types that implement it.",
+        "zh": "接口描述共享属性，让应用和动作能跨所有实现它的对象类型工作。"
+      },
+      "alt": [
+        {
+          "app": "value-types",
+          "when": {
+            "en": "You only need consistent meaning and constraints on one property kind",
+            "zh": "你只需要某一种属性在含义和约束上保持一致"
+          }
+        }
+      ],
+      "example": {
+        "en": "A \"Register item\" interface shared by Gap, Variance and Lead so one queue shows all three.",
+        "zh": "Gap、Variance 和 Lead 共享一个 “Register item” 接口，让一个队列同时展示三者。"
+      }
+    },
+    {
+      "id": "consistent-values",
+      "group": {
+        "en": "Model the business",
+        "zh": "为业务建模"
+      },
+      "need": {
+        "en": "I need the same kind of value validated the same way everywhere",
+        "zh": "我需要同一种值在各处以同样方式校验"
+      },
+      "pick": "value-types",
+      "feature": {
+        "en": "Value types with constraints on base types",
+        "zh": "在基础类型上加约束的值类型"
+      },
+      "why": {
+        "en": "A value type gives a property a reusable meaning and constraints, so a contract number or fiscal year is validated identically across object types.",
+        "zh": "值类型赋予属性可复用的含义和约束，让合同号或财年在所有对象类型中被同样校验。"
+      },
+      "alt": [
+        {
+          "app": "ontology-manager",
+          "when": {
+            "en": "A one-off property needs no shared definition",
+            "zh": "一次性的属性不需要共享定义"
+          }
+        }
+      ],
+      "example": {
+        "en": "A \"Contract PIID\" value type for N00024-15-C-2114 on contract and fact objects.",
+        "zh": "为合同与事实对象上的 N00024-15-C-2114 定义一个 “Contract PIID” 值类型。"
+      }
+    },
+    {
+      "id": "sql-on-datasets",
+      "group": {
+        "en": "Model the business",
+        "zh": "为业务建模"
+      },
+      "need": {
+        "en": "I need to query datasets with SQL interactively",
+        "zh": "我需要用 SQL 交互式查询数据集"
+      },
+      "pick": "sql-studio",
+      "feature": {
+        "en": "SQL worksheets over Foundry tables",
+        "zh": "基于 Foundry 表的 SQL 工作表"
+      },
+      "why": {
+        "en": "SQL Studio gives analysts familiar SQL for exploration and checks without building a pipeline.",
+        "zh": "SQL Studio 让分析师用熟悉的 SQL 进行探索和核对，无需搭建管道。"
+      },
+      "alt": [
+        {
+          "app": "contour",
+          "when": {
+            "en": "You prefer point-and-click analysis paths and charts",
+            "zh": "你更喜欢点选式分析路径和图表"
+          }
+        }
+      ],
+      "example": {
+        "en": "Count tie-out failures by budget book before a review meeting.",
+        "zh": "在评审会前按预算书统计勾稽失败数。"
+      }
+    },
+    {
+      "id": "tieouts-in-code",
+      "group": {
+        "en": "Write logic",
+        "zh": "编写逻辑"
+      },
+      "need": {
+        "en": "I need exact arithmetic checks that block bad data",
+        "zh": "我需要能阻断坏数据的精确算术检查"
+      },
+      "pick": "transforms",
+      "feature": {
+        "en": "Python transforms with Decimal checks and data expectations",
+        "zh": "带 Decimal 校验和数据期望的 Python 转换"
+      },
+      "why": {
+        "en": "Code computes in exact decimals with tests on every commit; data expectations assert invariants and can fail the build before bad numbers reach the Ontology.",
+        "zh": "代码以精确小数计算，每次提交都跑测试；数据期望断言不变量，可以在坏数字进入 Ontology 之前让构建失败。"
+      },
+      "alt": [
+        {
+          "app": "pipeline-builder",
+          "when": {
+            "en": "The checks are simple and the team works no-code, with unit tests",
+            "zh": "检查很简单，团队用无代码方式并配单元测试"
+          }
+        }
+      ],
+      "example": {
+        "en": "7,743 of 7,746 tie-outs pass; an expectation fails if the CVN-79 subject total is not 13409.970.",
+        "zh": "7,746 项勾稽中 7,743 项通过；若 CVN-79 标的总额不等于 13409.970，期望即失败。"
+      }
+    },
+    {
+      "id": "pipeline-unit-tests",
+      "group": {
+        "en": "Write logic",
+        "zh": "编写逻辑"
+      },
+      "need": {
+        "en": "I need no-code pipeline logic tested against known inputs",
+        "zh": "我需要用已知输入测试无代码管道逻辑"
+      },
+      "pick": "pipeline-builder",
+      "feature": {
+        "en": "Unit tests with test inputs and expected outputs",
+        "zh": "带测试输入和预期输出的单元测试"
+      },
+      "why": {
+        "en": "Pin known pages to expected outputs so a change to a board cannot silently break chunking or parsing.",
+        "zh": "把已知页面固定到预期输出，这样某个板的改动就无法悄悄破坏分块或解析。"
+      },
+      "alt": [
+        {
+          "app": "code-repositories",
+          "when": {
+            "en": "The logic is in code and tests run in CI checks",
+            "zh": "逻辑在代码里，测试在 CI 检查中运行"
+          }
+        }
+      ],
+      "example": {
+        "en": "A test that a three-paragraph page yields exactly three structural chunks.",
+        "zh": "一个测试：三段落的页面恰好产生三个结构化分块。"
+      }
+    },
+    {
+      "id": "analyst-rules",
+      "group": {
+        "en": "Write logic",
+        "zh": "编写逻辑"
+      },
+      "need": {
+        "en": "I need analysts to maintain flag rules without code",
+        "zh": "我需要分析师不写代码就能维护标记规则"
+      },
+      "pick": "foundry-rules",
+      "feature": {
+        "en": "Point-and-click rules over datasets and objects, with proposals",
+        "zh": "针对数据集和对象的点选式规则，带提案流程"
+      },
+      "why": {
+        "en": "Rules are conditions that select rows, from filters to aggregations, edited by analysts and reviewed as proposals before they apply.",
+        "zh": "规则是选出数据行的条件，从过滤到聚合皆可，由分析师编辑，并以提案形式审阅后再生效。"
+      },
+      "alt": [
+        {
+          "app": "functions",
+          "when": {
+            "en": "The rule is an ordered, versioned routing algorithm",
+            "zh": "规则是一个有序、带版本的路由算法"
+          }
+        }
+      ],
+      "example": {
+        "en": "Flag any variance above 1 percent of the subject total for review.",
+        "zh": "把超过标的总额 1% 的差异标记出来待复核。"
+      }
+    },
+    {
+      "id": "deterministic-gate",
+      "group": {
+        "en": "Write logic",
+        "zh": "编写逻辑"
+      },
+      "need": {
+        "en": "I need a deterministic decision rule with no model in it",
+        "zh": "我需要一个不含任何模型的确定性决策规则"
+      },
+      "pick": "functions",
+      "feature": {
+        "en": "A function returning route and reason from versioned config",
+        "zh": "依据带版本的配置返回路由和理由的函数"
+      },
+      "why": {
+        "en": "Ordered routes are code: testable, versioned and callable from actions, Workshop and agents, so the same claim always gets the same route.",
+        "zh": "有序路由是代码：可测试、有版本，可从动作、Workshop 和智能体调用，同一论断永远得到同一路由。"
+      },
+      "alt": [
+        {
+          "app": "transforms",
+          "when": {
+            "en": "You route all claims in a nightly batch",
+            "zh": "你在夜间批处理中为所有论断选路由"
+          }
+        }
+      ],
+      "example": {
+        "en": "$13,529M with an INTERPRETATION flag routes to human review, never promote.",
+        "zh": "带 INTERPRETATION 标志的 $13,529M 路由到人工复核，绝不提升。"
+      }
+    },
+    {
+      "id": "write-back",
+      "group": {
+        "en": "Write logic",
+        "zh": "编写逻辑"
+      },
+      "need": {
+        "en": "I need users to change data through a governed form",
+        "zh": "我需要用户通过受治理的表单修改数据"
+      },
+      "pick": "action-types",
+      "feature": {
+        "en": "Action types with parameters, rules and edit history",
+        "zh": "带参数、规则和编辑历史的动作类型"
+      },
+      "why": {
+        "en": "Actions are the only way data changes in the Ontology: typed parameters, validation and a record of who did what.",
+        "zh": "动作是 Ontology 中数据变化的唯一途径：类型化参数、校验，以及谁做了什么的记录。"
+      },
+      "alt": [
+        {
+          "app": "functions",
+          "when": {
+            "en": "The edit needs logic across several objects (function-backed action)",
+            "zh": "编辑需要跨多个对象的逻辑（函数驱动的动作）"
+          }
+        }
+      ],
+      "example": {
+        "en": "Promote Fact, Apply Proposal, Open Gap, Hold as Lead, Answer a question.",
+        "zh": "Promote Fact、Apply Proposal、Open Gap、Hold as Lead、Answer a question。"
+      }
+    },
+    {
+      "id": "owning-role",
+      "group": {
+        "en": "Write logic",
+        "zh": "编写逻辑"
+      },
+      "need": {
+        "en": "I need only the owning office to apply a decision",
+        "zh": "我需要只有责任部门才能应用一个决定"
+      },
+      "pick": "action-types",
+      "feature": {
+        "en": "Submission criteria on the current user's group IDs",
+        "zh": "基于当前用户用户组 ID 的提交条件"
+      },
+      "why": {
+        "en": "Criteria run on every submission from every surface, including Ontology MCP; compare the user's groups to the owner group parameter, and avoid NOT conditions on groups.",
+        "zh": "条件对来自所有界面（包括 Ontology MCP）的每次提交生效；把用户的用户组与责任用户组参数比对，并避免对用户组使用 NOT 条件。"
+      },
+      "alt": [
+        {
+          "app": "functions",
+          "when": {
+            "en": "The rule needs a dated role map (function-backed action)",
+            "zh": "规则需要带日期的角色表（函数驱动的动作）"
+          }
+        }
+      ],
+      "example": {
+        "en": "A PMS 379 analyst is refused the Financial Operations proposal and allowed their own.",
+        "zh": "PMS 379 分析师被拒绝处理 Financial Operations 的提议，但可以处理自己的。"
+      }
+    },
+    {
+      "id": "automate-triggers",
+      "group": {
+        "en": "Write logic",
+        "zh": "编写逻辑"
+      },
+      "need": {
+        "en": "I need something to happen on a schedule or when data changes",
+        "zh": "我需要按计划或在数据变化时触发某件事"
+      },
+      "pick": "automate",
+      "feature": {
+        "en": "Time and object conditions with action, notification or logic effects",
+        "zh": "时间和对象条件，配合动作、通知或逻辑效果"
+      },
+      "why": {
+        "en": "Automate watches conditions and runs effects without a person; it is also the documented successor to Object Monitors.",
+        "zh": "Automate 监看条件并在无人值守时执行效果；它也是 Object Monitors 的文档记载继任者。"
+      },
+      "alt": [
+        {
+          "app": "build-schedules",
+          "when": {
+            "en": "You only need datasets rebuilt on a schedule",
+            "zh": "你只需要按计划重建数据集"
+          }
+        }
+      ],
+      "example": {
+        "en": "A new Variance above the floor starts the Obligation Reconciler and notifies the owning office.",
+        "zh": "一个超过阈值的新 Variance 启动 Obligation Reconciler 并通知责任部门。"
+      }
+    },
+    {
+      "id": "rebuild-schedule",
+      "group": {
+        "en": "Write logic",
+        "zh": "编写逻辑"
+      },
+      "need": {
+        "en": "I need pipelines rebuilt automatically when inputs update",
+        "zh": "我需要输入更新时自动重建管道"
+      },
+      "pick": "build-schedules",
+      "feature": {
+        "en": "Schedules on datasets and pipelines",
+        "zh": "针对数据集和管道的调度"
+      },
+      "why": {
+        "en": "Schedules group the jobs that should build together and run them on time or on upstream updates, with schedule health checks available.",
+        "zh": "调度把应一起构建的作业分组，按时间或上游更新运行，并可配置调度健康检查。"
+      },
+      "alt": [
+        {
+          "app": "automate",
+          "when": {
+            "en": "The trigger is a business condition on objects, not a dataset update",
+            "zh": "触发条件是对象上的业务条件，而不是数据集更新"
+          }
+        }
+      ],
+      "example": {
+        "en": "Rebuild cells, tie-outs and facts whenever the media set gets a new budget book.",
+        "zh": "每当媒体集收到新预算书时，就重建单元格、勾稽和事实。"
+      }
+    },
+    {
+      "id": "llm-workflow",
+      "group": {
+        "en": "Build AI",
+        "zh": "构建 AI"
+      },
+      "need": {
+        "en": "I need a repeatable LLM workflow with tools and typed output",
+        "zh": "我需要一个带工具和类型化输出的可重复 LLM 工作流"
+      },
+      "pick": "aip-logic",
+      "feature": {
+        "en": "Blocks, tools, debugger, run history and unit tests",
+        "zh": "块、工具、调试器、运行历史和单元测试"
+      },
+      "why": {
+        "en": "Logic turns a prompt into a governed function that Workshop, Automate and agents can call, with each block visible in run history.",
+        "zh": "Logic 把提示词变成一个受治理的函数，Workshop、Automate 和智能体都能调用，每个块在运行历史中都可见。"
+      },
+      "alt": [
+        {
+          "app": "agent-studio",
+          "when": {
+            "en": "The interaction is an open-ended conversation",
+            "zh": "交互是开放式对话"
+          }
+        }
+      ],
+      "example": {
+        "en": "Obligation Reconciler: code sums 927 actions, the model only explains the residual.",
+        "zh": "Obligation Reconciler：代码对 927 个合同行为求和，模型只解释残差。"
+      }
+    },
+    {
+      "id": "chat-agent",
+      "group": {
+        "en": "Build AI",
+        "zh": "构建 AI"
+      },
+      "need": {
+        "en": "I need a conversational agent with tools and citations",
+        "zh": "我需要一个带工具和引用的对话式智能体"
+      },
+      "pick": "agent-studio",
+      "feature": {
+        "en": "Chatbot with action, object query and function tools",
+        "zh": "带动作、对象查询和函数工具的聊天机器人"
+      },
+      "why": {
+        "en": "Chatbot Studio configures tools (actions can require user confirmation), retrieval context and citations, and embeds in Workshop.",
+        "zh": "Chatbot Studio 配置工具（动作可要求用户确认）、检索上下文和引用，并可嵌入 Workshop。"
+      },
+      "alt": [
+        {
+          "app": "agent-builder",
+          "when": {
+            "en": "You need inputs and pre-computed variables, and the beta is enabled",
+            "zh": "你需要输入和预计算变量，且 beta 已开通"
+          }
+        }
+      ],
+      "example": {
+        "en": "Gap Investigator drafts a request to the office that can close G14, after user confirmation.",
+        "zh": "Gap Investigator 经用户确认后，起草一份发给能关闭 G14 的部门的请求。"
+      }
+    },
+    {
+      "id": "ai-builds-for-you",
+      "group": {
+        "en": "Build AI",
+        "zh": "构建 AI"
+      },
+      "need": {
+        "en": "I need help building data, Ontology and apps conversationally",
+        "zh": "我需要以对话方式获得构建数据、Ontology 和应用的帮助"
+      },
+      "pick": "ai-fde",
+      "feature": {
+        "en": "Conversational building with reviewable changes",
+        "zh": "以对话方式构建，变更可审阅"
+      },
+      "why": {
+        "en": "AI FDE works inside Foundry on your projects and can also create and run eval suites; you scope the task and check each result.",
+        "zh": "AI FDE 在 Foundry 内基于你的项目工作，还能创建和运行评估套件；你界定任务范围并检查每个结果。"
+      },
+      "alt": [
+        {
+          "app": "palantir-mcp",
+          "when": {
+            "en": "You work from your own AI IDE outside Foundry",
+            "zh": "你在 Foundry 之外用自己的 AI IDE 工作"
+          }
+        }
+      ],
+      "example": {
+        "en": "\"Create a Fact object type from exhibit_cell with page, version, unit and status.\"",
+        "zh": "“基于 exhibit_cell 创建一个带页码、版本、单位和状态的 Fact 对象类型。”"
+      }
+    },
+    {
+      "id": "ide-builder-agent",
+      "group": {
+        "en": "Build AI",
+        "zh": "构建 AI"
+      },
+      "need": {
+        "en": "I need my AI IDE to build and fix Foundry resources",
+        "zh": "我需要我的 AI IDE 构建和修复 Foundry 资源"
+      },
+      "pick": "palantir-mcp",
+      "feature": {
+        "en": "Builder tools: Ontology types, preview_transform, Developer Console apps",
+        "zh": "构建者工具：Ontology 类型、preview_transform、Developer Console 应用"
+      },
+      "why": {
+        "en": "Palantir MCP gives builder agents context and 70+ tools to modify types and iterate on transforms; it cannot write Ontology data.",
+        "zh": "Palantir MCP 为构建类智能体提供上下文和 70 多个工具，用于修改类型和迭代转换；它不能写 Ontology 数据。"
+      },
+      "alt": [
+        {
+          "app": "ai-fde",
+          "when": {
+            "en": "You prefer to build inside Foundry's own interface",
+            "zh": "你更喜欢在 Foundry 自己的界面内构建"
+          }
+        }
+      ],
+      "example": {
+        "en": "Claude Code fixes the tie-out transform until preview_transform passes.",
+        "zh": "Claude Code 修复勾稽转换，直到 preview_transform 通过。"
+      }
+    },
+    {
+      "id": "outside-agents",
+      "group": {
+        "en": "Build AI",
+        "zh": "构建 AI"
+      },
+      "need": {
+        "en": "I need an outside AI agent to read objects and run actions",
+        "zh": "我需要外部 AI 智能体读取对象并运行动作"
+      },
+      "pick": "ontology-mcp",
+      "feature": {
+        "en": "Ontology MCP through a Developer Console application",
+        "zh": "通过 Developer Console 应用开放 Ontology MCP"
+      },
+      "why": {
+        "en": "External MCP clients act with the signed-in user's permissions and the application's restrictions; check data policy before exposing data to models hosted outside AIP.",
+        "zh": "外部 MCP 客户端以登录用户的权限和应用的限制行事；在把数据开放给托管于 AIP 之外的模型之前，先检查数据政策。"
+      },
+      "alt": [
+        {
+          "app": "osdk-react",
+          "when": {
+            "en": "A human-facing custom app needs the same objects",
+            "zh": "面向人的定制应用需要同样的对象"
+          }
+        }
+      ],
+      "example": {
+        "en": "An analyst's Claude reads Facts and submits Create Proposal; submission criteria still apply.",
+        "zh": "分析师的 Claude 读取 Fact 并提交 Create Proposal；提交条件依然生效。"
+      }
+    },
+    {
+      "id": "pick-model",
+      "group": {
+        "en": "Build AI",
+        "zh": "构建 AI"
+      },
+      "need": {
+        "en": "I need the right vision or embedding model for my enrollment",
+        "zh": "我需要为我的平台实例选对视觉或嵌入模型"
+      },
+      "pick": "model-catalog",
+      "feature": {
+        "en": "Filter models by type: vision, embedding",
+        "zh": "按类型过滤模型：视觉、嵌入"
+      },
+      "why": {
+        "en": "Available models differ between enrollments and change over time; the catalog shows each model's type and token limit.",
+        "zh": "可用模型因平台实例而异且会随时间变化；目录展示每个模型的类型和 token 上限。"
+      },
+      "alt": [
+        {
+          "app": "llm-models",
+          "when": {
+            "en": "You need the list of supported LLMs and their terms",
+            "zh": "你需要受支持 LLM 的清单及其条款"
+          }
+        }
+      ],
+      "example": {
+        "en": "Pick an embedding model whose token limit fits 1,400-character chunks with headroom.",
+        "zh": "选一个 token 上限能容纳 1,400 字符分块并留有余量的嵌入模型。"
+      }
+    },
+    {
+      "id": "ops-app",
+      "group": {
+        "en": "Build the front end",
+        "zh": "构建前端"
+      },
+      "need": {
+        "en": "I need an operational app where people review and decide",
+        "zh": "我需要一个让人们复核和决策的运营应用"
+      },
+      "pick": "workshop",
+      "feature": {
+        "en": "Modules, widgets, variables and action buttons; inbox pattern",
+        "zh": "模块、组件、变量和动作按钮；收件箱模式"
+      },
+      "why": {
+        "en": "Workshop binds object sets and actions with no front-end code, and object security and submission criteria come with it.",
+        "zh": "Workshop 无需前端代码就能绑定对象集和动作，对象安全和提交条件也随之生效。"
+      },
+      "alt": [
+        {
+          "app": "osdk-react",
+          "when": {
+            "en": "The design needs full custom control of the user interface",
+            "zh": "设计需要对界面完全定制"
+          }
+        }
+      ],
+      "example": {
+        "en": "The gap register: filter list, Gap table, detail panel, Apply and Hold buttons.",
+        "zh": "缺口登记簿：过滤列表、Gap 表、详情面板、Apply 和 Hold 按钮。"
+      }
+    },
+    {
+      "id": "one-product",
+      "group": {
+        "en": "Build the front end",
+        "zh": "构建前端"
+      },
+      "need": {
+        "en": "I need several modules to feel like one product",
+        "zh": "我需要多个模块看起来像一个产品"
+      },
+      "pick": "carbon",
+      "feature": {
+        "en": "Carbon workspace with a menu of modules",
+        "zh": "带模块菜单的 Carbon 工作空间"
+      },
+      "why": {
+        "en": "Carbon wraps modules and resources into one navigable workspace, so users see the product, not the files.",
+        "zh": "Carbon 把模块和资源包成一个可导航的工作空间，让用户看到的是产品而不是文件。"
+      },
+      "alt": [
+        {
+          "app": "workshop",
+          "when": {
+            "en": "One module with tabs is enough",
+            "zh": "一个带标签页的模块就够了"
+          }
+        }
+      ],
+      "example": {
+        "en": "Front center menus: Brief, Cost, Audit, Dive deeper, Answer a question.",
+        "zh": "前台中心菜单：Brief、Cost、Audit、Dive deeper、Answer a question。"
+      }
+    },
+    {
+      "id": "custom-react",
+      "group": {
+        "en": "Build the front end",
+        "zh": "构建前端"
+      },
+      "need": {
+        "en": "I need a fully custom web app on Ontology data",
+        "zh": "我需要一个基于 Ontology 数据的完全定制 Web 应用"
+      },
+      "pick": "osdk-react",
+      "feature": {
+        "en": "OSDK React app registered in Developer Console",
+        "zh": "在 Developer Console 中注册的 OSDK React 应用"
+      },
+      "why": {
+        "en": "The generated SDK gives typed access to your objects and actions, so a custom UI still uses governed actions and permissions.",
+        "zh": "生成的 SDK 提供对你的对象和动作的类型化访问，让定制界面依然使用受治理的动作和权限。"
+      },
+      "alt": [
+        {
+          "app": "custom-widgets",
+          "when": {
+            "en": "Only one component is custom and the rest can stay in Workshop",
+            "zh": "只有一个组件需要定制，其余可留在 Workshop"
+          }
+        }
+      ],
+      "example": {
+        "en": "Rebuild the original's /impact story page with its exact design.",
+        "zh": "按原设计重建原版的 /impact 讲故事页面。"
+      }
+    },
+    {
+      "id": "adhoc-analysis",
+      "group": {
+        "en": "Analyze",
+        "zh": "分析"
+      },
+      "need": {
+        "en": "I need ad hoc analysis on large datasets without code",
+        "zh": "我需要不写代码就对大数据集做临时分析"
+      },
+      "pick": "contour",
+      "feature": {
+        "en": "Analysis paths with boards, charts and dashboards",
+        "zh": "由板、图表和仪表板组成的分析路径"
+      },
+      "why": {
+        "en": "Contour handles large tables point and click and saves the path, so the analysis can be rerun and reviewed.",
+        "zh": "Contour 以点选方式处理大表并保存分析路径，分析可以重跑和复核。"
+      },
+      "alt": [
+        {
+          "app": "sql-studio",
+          "when": {
+            "en": "The analyst prefers writing SQL",
+            "zh": "分析师更喜欢写 SQL"
+          }
+        }
+      ],
+      "example": {
+        "en": "Obligations by fiscal year and contract modification across 1,875 contract actions.",
+        "zh": "在 1,875 个合同行为中按财年和合同修改统计义务。"
+      }
+    },
+    {
+      "id": "time-series-analysis",
+      "group": {
+        "en": "Analyze",
+        "zh": "分析"
+      },
+      "need": {
+        "en": "I need to analyze series and object properties over time",
+        "zh": "我需要分析序列和对象属性随时间的变化"
+      },
+      "pick": "quiver",
+      "feature": {
+        "en": "Object and time series analyses with linked charts",
+        "zh": "带联动图表的对象与时间序列分析"
+      },
+      "why": {
+        "en": "Quiver works directly on Ontology objects and time series, and its analyses can be embedded in Workshop.",
+        "zh": "Quiver 直接基于 Ontology 对象和时间序列工作，其分析可以嵌入 Workshop。"
+      },
+      "alt": [
+        {
+          "app": "contour",
+          "when": {
+            "en": "The data is a flat dataset rather than objects",
+            "zh": "数据是扁平数据集而不是对象"
+          }
+        }
+      ],
+      "example": {
+        "en": "Total Ship Estimate restated across budget books FY2019 to FY2027.",
+        "zh": "从 FY2019 到 FY2027 各预算书中重述的 Total Ship Estimate。"
+      }
+    },
+    {
+      "id": "what-if",
+      "group": {
+        "en": "Analyze",
+        "zh": "分析"
+      },
+      "need": {
+        "en": "I need to test what happens if conditions change",
+        "zh": "我需要测试条件变化时会发生什么"
+      },
+      "pick": "vertex",
+      "feature": {
+        "en": "Scenarios evaluating actions and modeled inputs",
+        "zh": "评估动作和模型化输入的情景"
+      },
+      "why": {
+        "en": "Scenarios compare operating conditions without touching production; new model integrations use function-backed actions, as legacy Vertex model workflows are sunset.",
+        "zh": "情景在不触碰生产的前提下比较不同运营条件；由于旧版 Vertex 模型工作流处于日落阶段，新的模型集成使用函数驱动的动作。"
+      },
+      "alt": [
+        {
+          "app": "quiver",
+          "when": {
+            "en": "You only need to chart history, not simulate",
+            "zh": "你只需要绘制历史，不需要模拟"
+          }
+        }
+      ],
+      "example": {
+        "en": "If the work limit date slips six months, what is the EAC against the $12,936M baseline?",
+        "zh": "如果工作截止日期推迟六个月，相对于 $12,936M 基线，完工估算是多少？"
+      }
+    },
+    {
+      "id": "process-flow",
+      "group": {
+        "en": "Analyze",
+        "zh": "分析"
+      },
+      "need": {
+        "en": "I need to see where a process stalls between states",
+        "zh": "我需要看到一个流程在各状态之间卡在哪里"
+      },
+      "pick": "machinery",
+      "feature": {
+        "en": "Process graph of states and transitions over objects",
+        "zh": "对象上状态与转换的流程图"
+      },
+      "why": {
+        "en": "Machinery models a process as states and transitions, monitors bottlenecks and can orchestrate AIP steps with human intervention.",
+        "zh": "Machinery 把流程建模为状态与转换，监控瓶颈，并能在人工介入下编排 AIP 步骤。"
+      },
+      "alt": [
+        {
+          "app": "workshop",
+          "when": {
+            "en": "A status column and a filtered table are enough",
+            "zh": "一个状态列加一张过滤表就够了"
+          }
+        }
+      ],
+      "example": {
+        "en": "Gaps: open, requested, answered as lead, tied to source, closed; see where the 59 stall.",
+        "zh": "Gap：开启、已请求、以线索形式回答、已勾稽到来源、关闭；看出 59 个卡在哪里。"
+      }
+    },
+    {
+      "id": "geo-view",
+      "group": {
+        "en": "Analyze",
+        "zh": "分析"
+      },
+      "need": {
+        "en": "I need to see objects on a map",
+        "zh": "我需要在地图上查看对象"
+      },
+      "pick": "map",
+      "feature": {
+        "en": "Map layers of objects with geo properties",
+        "zh": "带地理属性对象的地图图层"
+      },
+      "why": {
+        "en": "Map renders objects with geospatial properties as layers and supports search around linked objects.",
+        "zh": "Map 把带地理空间属性的对象渲染为图层，并支持围绕链接对象的搜索。"
+      },
+      "alt": [
+        {
+          "app": "workshop",
+          "when": {
+            "en": "The map is one widget inside an operational app",
+            "zh": "地图只是运营应用中的一个组件"
+          }
+        }
+      ],
+      "example": {
+        "en": "Shipyard and supplier locations from the industrial base page.",
+        "zh": "来自工业基础页面的船厂和供应商位置。"
+      }
+    },
+    {
+      "id": "spreadsheet-writeback",
+      "group": {
+        "en": "Analyze",
+        "zh": "分析"
+      },
+      "need": {
+        "en": "I need a spreadsheet that stays connected to Foundry data",
+        "zh": "我需要一个与 Foundry 数据保持连接的电子表格"
+      },
+      "pick": "fusion",
+      "feature": {
+        "en": "Sheets with formulas, templates and writeback",
+        "zh": "带公式、模板和回写的工作表"
+      },
+      "why": {
+        "en": "Fusion gives finance users a familiar grid on live data, with templates for repeated reconciliations.",
+        "zh": "Fusion 为财务用户在实时数据上提供熟悉的表格，并用模板支撑重复性的勾稽。"
+      },
+      "alt": [
+        {
+          "app": "contour",
+          "when": {
+            "en": "The analysis is too large for a spreadsheet",
+            "zh": "分析规模对电子表格来说太大"
+          }
+        }
+      ],
+      "example": {
+        "en": "A reconciliation sheet tying File C periods to obligations by month.",
+        "zh": "一张按月把 File C 期间与义务勾稽的工作表。"
+      }
+    },
+    {
+      "id": "living-report",
+      "group": {
+        "en": "Analyze",
+        "zh": "分析"
+      },
+      "need": {
+        "en": "I need a report with live charts that updates itself",
+        "zh": "我需要一份能自我更新的、带实时图表的报告"
+      },
+      "pick": "notepad",
+      "feature": {
+        "en": "Documents with embedded live widgets and templates",
+        "zh": "嵌入实时组件并支持模板的文档"
+      },
+      "why": {
+        "en": "Notepad combines narrative and live Foundry widgets, and templates make the weekly version a one-click job.",
+        "zh": "Notepad 把叙述与实时 Foundry 组件结合起来，模板让每周版本一键生成。"
+      },
+      "alt": [
+        {
+          "app": "fusion",
+          "when": {
+            "en": "The deliverable is a table rather than prose",
+            "zh": "交付物是表格而不是文字"
+          }
+        }
+      ],
+      "example": {
+        "en": "The weekly brief readiness note with the four figures and open gaps embedded.",
+        "zh": "嵌入四个数字和未决缺口的每周简报就绪说明。"
+      }
+    },
+    {
+      "id": "classify-data",
+      "group": {
+        "en": "Govern",
+        "zh": "治理"
+      },
+      "need": {
+        "en": "I need sensitive data visible only to people cleared for it",
+        "zh": "我需要敏感数据只对有权限的人可见"
+      },
+      "pick": "markings",
+      "feature": {
+        "en": "Markings on resources and property-level markings",
+        "zh": "资源上的标记与属性级标记"
+      },
+      "why": {
+        "en": "Markings are mandatory controls that travel with data downstream, so a derived dataset or object keeps its restriction.",
+        "zh": "标记是随数据向下游传播的强制性控制，派生的数据集或对象会保留其限制。"
+      },
+      "alt": [
+        {
+          "app": "object-permissioning",
+          "when": {
+            "en": "Access depends on row values, such as the owning office",
+            "zh": "访问取决于行的取值，比如责任部门"
+          }
+        }
+      ],
+      "example": {
+        "en": "Draft proposals marked so only the owning office and reviewers can see them.",
+        "zh": "给草稿提议加标记，只有责任部门和审阅人能看到。"
+      }
+    },
+    {
+      "id": "row-security",
+      "group": {
+        "en": "Govern",
+        "zh": "治理"
+      },
+      "need": {
+        "en": "I need different users to see different rows of one object type",
+        "zh": "我需要不同用户看到同一对象类型的不同行"
+      },
+      "pick": "object-permissioning",
+      "feature": {
+        "en": "Object security policies and restricted views",
+        "zh": "对象安全策略与受限视图"
+      },
+      "why": {
+        "en": "Row-level rules filter objects by user attributes or groups, enforced in every app and through every API.",
+        "zh": "行级规则按用户属性或用户组过滤对象，并在每个应用和每个 API 中强制执行。"
+      },
+      "alt": [
+        {
+          "app": "markings",
+          "when": {
+            "en": "A whole dataset shares one restriction",
+            "zh": "整个数据集共享同一种限制"
+          }
+        }
+      ],
+      "example": {
+        "en": "Each office sees its own Leads; reviewers see all.",
+        "zh": "每个部门看到自己的 Lead；审阅人看到全部。"
+      }
+    },
+    {
+      "id": "access-requests",
+      "group": {
+        "en": "Govern",
+        "zh": "治理"
+      },
+      "need": {
+        "en": "I need access requests approved by the right owner",
+        "zh": "我需要访问请求由正确的负责人审批"
+      },
+      "pick": "approvals",
+      "feature": {
+        "en": "Requests and tasks for group, project and marking access",
+        "zh": "针对用户组、项目和标记访问的请求与任务"
+      },
+      "why": {
+        "en": "Approvals routes platform changes to eligible reviewers and keeps every request as an audit log; it is not for business decisions on objects.",
+        "zh": "Approvals 把平台变更转给有资格的审阅人，并把每个请求保留为审计日志；它不用于对对象做业务决定。"
+      },
+      "alt": [
+        {
+          "app": "action-types",
+          "when": {
+            "en": "The decision is about business data, such as promoting a fact",
+            "zh": "决定涉及业务数据，比如提升一个事实"
+          }
+        }
+      ],
+      "example": {
+        "en": "Grant a new Financial Operations analyst the owning-role group.",
+        "zh": "为一位新的 Financial Operations 分析师授予责任角色用户组。"
+      }
+    },
+    {
+      "id": "justify-access",
+      "group": {
+        "en": "Govern",
+        "zh": "治理"
+      },
+      "need": {
+        "en": "I need users to state a reason before sensitive steps",
+        "zh": "我需要用户在敏感操作前说明理由"
+      },
+      "pick": "checkpoints",
+      "feature": {
+        "en": "Justification prompts on configured actions",
+        "zh": "在配置的操作上弹出理由说明"
+      },
+      "why": {
+        "en": "Checkpoints record why someone exported or viewed sensitive data, adding accountability without blocking work.",
+        "zh": "Checkpoints 记录某人为何导出或查看敏感数据，在不阻碍工作的情况下增加问责。"
+      },
+      "alt": [
+        {
+          "app": "approvals",
+          "when": {
+            "en": "The step needs a second person's approval, not just a reason",
+            "zh": "这一步需要第二人审批，而不只是理由"
+          }
+        }
+      ],
+      "example": {
+        "en": "Require a reason before exporting draft variances outside the project.",
+        "zh": "在把草稿差异导出到项目之外前要求填写理由。"
+      }
+    },
+    {
+      "id": "scan-sensitive",
+      "group": {
+        "en": "Govern",
+        "zh": "治理"
+      },
+      "need": {
+        "en": "I need to find personal data hiding in datasets",
+        "zh": "我需要找出藏在数据集中的个人数据"
+      },
+      "pick": "sensitive-data-scanner",
+      "feature": {
+        "en": "Scans for sensitive data patterns across datasets",
+        "zh": "跨数据集扫描敏感数据模式"
+      },
+      "why": {
+        "en": "Scanning finds columns that need markings before anyone builds on them.",
+        "zh": "扫描能在有人基于这些列进行构建之前，找出需要加标记的列。"
+      },
+      "alt": [
+        {
+          "app": "markings",
+          "when": {
+            "en": "You already know which columns are sensitive",
+            "zh": "你已经知道哪些列是敏感的"
+          }
+        }
+      ],
+      "example": {
+        "en": "Scan expert answers from Answer a question for personal details before indexing.",
+        "zh": "在建立索引之前，扫描 Answer a question 中专家回答里的个人信息。"
+      }
+    },
+    {
+      "id": "branch-and-review",
+      "group": {
+        "en": "Ship and run",
+        "zh": "发布与运行"
+      },
+      "need": {
+        "en": "I need to change pipelines, Ontology and apps together safely",
+        "zh": "我需要安全地同时修改管道、Ontology 和应用"
+      },
+      "pick": "global-branching",
+      "feature": {
+        "en": "Branches and proposals with reviews and checks",
+        "zh": "带审阅和检查的分支与提案"
+      },
+      "why": {
+        "en": "One branch spans datasets, Ontology, functions and Workshop; the proposal merges them together after review, so production never sees half a change.",
+        "zh": "一个分支覆盖数据集、Ontology、函数和 Workshop；提案在审阅后一起合并，生产环境永远不会看到半个变更。"
+      },
+      "alt": [
+        {
+          "app": "code-repositories",
+          "when": {
+            "en": "The change is confined to one repository",
+            "zh": "变更仅限于一个代码仓库"
+          }
+        }
+      ],
+      "example": {
+        "en": "Change the chunk size and the eval suite runs on the branch before merge.",
+        "zh": "修改分块大小，评估套件在合并前于分支上运行。"
+      }
+    },
+    {
+      "id": "package-product",
+      "group": {
+        "en": "Ship and run",
+        "zh": "发布与运行"
+      },
+      "need": {
+        "en": "I need to package a build so another team can install it",
+        "zh": "我需要把一个构建打包，让另一个团队可以安装"
+      },
+      "pick": "foundry-devops",
+      "feature": {
+        "en": "Products with inputs, versions and release channels",
+        "zh": "带输入、版本和发布渠道的产品"
+      },
+      "why": {
+        "en": "A product captures resources and declares inputs, so the same build installs against different data.",
+        "zh": "产品收纳资源并声明输入，让同一个构建可以针对不同数据安装。"
+      },
+      "alt": [
+        {
+          "app": "marketplace",
+          "when": {
+            "en": "The product exists and you only need to install it",
+            "zh": "产品已经存在，你只需要安装它"
+          }
+        }
+      ],
+      "example": {
+        "en": "\"Program cost evidence\" with inputs: documents, contracts, subject totals, role groups.",
+        "zh": "“Program cost evidence” 产品，输入为：文档、合同、标的总额、角色用户组。"
+      }
+    },
+    {
+      "id": "install-product",
+      "group": {
+        "en": "Ship and run",
+        "zh": "发布与运行"
+      },
+      "need": {
+        "en": "I need to install a packaged build into my project",
+        "zh": "我需要把一个打包好的构建安装到我的项目中"
+      },
+      "pick": "marketplace",
+      "feature": {
+        "en": "Install a product and map its inputs",
+        "zh": "安装产品并映射其输入"
+      },
+      "why": {
+        "en": "Marketplace installs the product's resources into a target project with your inputs mapped, ready to customize.",
+        "zh": "Marketplace 把产品的资源安装到目标项目中并映射你的输入，随后即可定制。"
+      },
+      "alt": [
+        {
+          "app": "foundry-devops",
+          "when": {
+            "en": "You are the producer and need to create the product first",
+            "zh": "你是生产方，需要先创建产品"
+          }
+        }
+      ],
+      "example": {
+        "en": "Install for CVN-80 and run its own known answers before analysts see it.",
+        "zh": "为 CVN-80 安装，并在分析师看到之前跑它自己的已知答案。"
+      }
+    },
+    {
+      "id": "pipeline-health",
+      "group": {
+        "en": "Ship and run",
+        "zh": "发布与运行"
+      },
+      "need": {
+        "en": "I need alerts when data is late or builds fail",
+        "zh": "我需要在数据延迟或构建失败时收到告警"
+      },
+      "pick": "data-health",
+      "feature": {
+        "en": "Health checks: job status, freshness, schedule status",
+        "zh": "健康检查：作业状态、新鲜度、调度状态"
+      },
+      "why": {
+        "en": "Checks catch stale or failed data before users do and notify owners; group them in monitoring views.",
+        "zh": "检查能抢在用户之前发现过期或失败的数据并通知责任人；把它们归入监控视图。"
+      },
+      "alt": [
+        {
+          "app": "monitoring-views",
+          "when": {
+            "en": "You need one place to watch many resources and alerts",
+            "zh": "你需要一个地方监看许多资源和告警"
+          }
+        }
+      ],
+      "example": {
+        "en": "Alert if the tie-out dataset has not updated in 24 hours.",
+        "zh": "若勾稽数据集 24 小时内未更新就告警。"
+      }
+    },
+    {
+      "id": "watch-workflow",
+      "group": {
+        "en": "Ship and run",
+        "zh": "发布与运行"
+      },
+      "need": {
+        "en": "I need one view of a workflow's health across apps",
+        "zh": "我需要一个视图查看跨应用工作流的健康状况"
+      },
+      "pick": "monitoring-views",
+      "feature": {
+        "en": "Monitoring rules and status across resources",
+        "zh": "跨资源的监控规则和状态"
+      },
+      "why": {
+        "en": "Monitoring views collect rules for datasets, functions and automations and show status in Workflow Lineage.",
+        "zh": "监控视图汇集针对数据集、函数和自动化的规则，并在 Workflow Lineage 中显示状态。"
+      },
+      "alt": [
+        {
+          "app": "workflow-builder",
+          "when": {
+            "en": "You need to see how the workflow connects, not alerts",
+            "zh": "你需要看工作流如何连接，而不是告警"
+          }
+        }
+      ],
+      "example": {
+        "en": "One view for the gate function, the agents' automations and the fact datasets.",
+        "zh": "一个视图覆盖闸门函数、智能体的自动化和事实数据集。"
+      }
+    },
+    {
+      "id": "debug-build",
+      "group": {
+        "en": "Ship and run",
+        "zh": "发布与运行"
+      },
+      "need": {
+        "en": "I need to find why a build failed",
+        "zh": "我需要找出构建失败的原因"
+      },
+      "pick": "builds",
+      "feature": {
+        "en": "Build details, job graph and live logs",
+        "zh": "构建详情、作业图和实时日志"
+      },
+      "why": {
+        "en": "The build view shows which job failed, its logs and what was cancelled downstream.",
+        "zh": "构建视图展示哪个作业失败、它的日志以及下游哪些被取消。"
+      },
+      "alt": [
+        {
+          "app": "data-lineage",
+          "when": {
+            "en": "You need upstream causes across many datasets",
+            "zh": "你需要跨许多数据集查找上游原因"
+          }
+        }
+      ],
+      "example": {
+        "en": "The cell transform failed on a PDF page with a stray space in a number.",
+        "zh": "单元格转换在一个数字中夹有多余空格的 PDF 页面上失败了。"
+      }
+    },
+    {
+      "id": "trace-lineage",
+      "group": {
+        "en": "Ship and run",
+        "zh": "发布与运行"
+      },
+      "need": {
+        "en": "I need to see where data comes from and what uses it",
+        "zh": "我需要看到数据来自哪里、被什么使用"
+      },
+      "pick": "data-lineage",
+      "feature": {
+        "en": "Lineage graph of datasets and transforms",
+        "zh": "数据集与转换的血缘图"
+      },
+      "why": {
+        "en": "Lineage is the fastest way to reverse-engineer a build and judge the impact of a change.",
+        "zh": "血缘是逆向理解一个构建、评估变更影响的最快方式。"
+      },
+      "alt": [
+        {
+          "app": "workflow-builder",
+          "when": {
+            "en": "You need objects, actions, functions and apps, not just datasets",
+            "zh": "你需要的是对象、动作、函数和应用，而不只是数据集"
+          }
+        }
+      ],
+      "example": {
+        "en": "Follow the Fact dataset back to the media set and forward to the Workshop modules.",
+        "zh": "把 Fact 数据集往回追到媒体集，往前追到 Workshop 模块。"
+      }
+    }
+  ]
+}

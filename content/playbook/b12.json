@@ -1,0 +1,1748 @@
+{
+  "id": "b12",
+  "order": 12,
+  "title": {
+    "en": "Projects, folders and files in a messy production enrollment",
+    "zh": "杂乱生产 enrollment 中的 project、文件夹与文件"
+  },
+  "summary": {
+    "en": "How the Foundry filesystem really works (organizations, spaces, projects, folders, resources, RIDs, references), how production estates are laid out, how to name and find things fast, how project permissions work, and what to do on day one in a project you did not build.",
+    "zh": "Foundry 文件系统的真实运作方式（组织、space、project、文件夹、资源、RID、引用），生产环境通常如何布局，如何命名并快速找到东西，project 权限如何运作，以及进入一个不是你构建的 project 第一天该做什么。"
+  },
+  "minutes": 40,
+  "objectives": [
+    {
+      "en": "Explain the hierarchy enrollment → organization → space → project → folder → resource, and what a RID is",
+      "zh": "解释 enrollment → 组织 → space → project → 文件夹 → 资源 这一层级，以及 RID 是什么"
+    },
+    {
+      "en": "Read every part of a project page: cover page, Files, Autosaved, References, Trash, Project usage, Access graph and Overview",
+      "zh": "读懂 project 页面的每个部分：cover page、Files、Autosaved、References、Trash、Project usage、Access graph 和 Overview"
+    },
+    {
+      "en": "Explain why builds need references across projects and how markings differ from roles",
+      "zh": "解释为什么跨 project 构建需要引用，以及 marking 与角色有何不同"
+    },
+    {
+      "en": "Map any project onto the Datasource / Transform / Ontology / Workflow layout and know where each resource type lives",
+      "zh": "把任何 project 映射到 Datasource / Transform / Ontology / Workflow 布局，并知道每类资源放在哪里"
+    },
+    {
+      "en": "Find resources in seconds with Quicksearch, favorites, promoted items, the Data Catalog and lineage",
+      "zh": "用 Quicksearch、收藏、推荐项、Data Catalog 和血缘在几秒内找到资源"
+    },
+    {
+      "en": "Diagnose access problems with Check access, lineage coloring and the Access graph",
+      "zh": "用 Check access、血缘着色和 Access graph 诊断访问问题"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-filesystem-model",
+      "heading": {
+        "en": "The filesystem model: from enrollment down to one RID",
+        "zh": "文件系统模型：从 enrollment 一直到一个 RID"
+      },
+      "image": "foundry/compass/compass-files-landing-page.png",
+      "caption": {
+        "en": "The Files landing page (Compass): tabs for Portfolios, Projects, Your files and Shared with you, quick filter cards, and the Filters panel on the left.",
+        "zh": "Files 首页（Compass）：顶部是 Portfolios、Projects、Your files 和 Shared with you 标签，下方是快速筛选卡片，左侧是 Filters 面板。"
+      },
+      "body": {
+        "en": "**Analogy:** think of your enrollment as a walled city. **Organizations** are the city's gated districts: you live in exactly one, and may hold guest passes to others. A **space** is a building inside those districts, with one shared Ontology. **Projects** are locked office suites inside the building, and the keycards are **roles**. **Folders** are filing cabinets, and every document in them is a **resource** with a serial number, the **RID**.\n\nNow the mechanics, as the docs define them:\n\n- **Compass** is the filesystem of the platform. You reach it from **Files** in the left sidebar (the screenshot above). The tabs are **Portfolios**, **Projects**, **Your files** (visible only to you) and **Shared with you**; the Filters panel narrows by resource type, status, portfolio, project, organization and tag.\n- **Organizations** are a *mandatory* access control. Every user is a member of exactly one organization and can be a guest member of others. Organizations apply to spaces, ontologies, projects, users, groups, tag categories and collections, but never to an individual resource.\n- A **space** (formerly *namespace*) is a high-level container of projects with one common Ontology, restricted by one or more organizations. The first element of any file path is the space: `space/project/sub-folder/my-file`.\n- **Portfolios** group projects inside a space for browsing. Each project belongs to at most one portfolio, and seeing a portfolio does not give you access to its projects.\n- A **project** is the primary unit of collaboration and of discretionary role grants. **Folders** add structure inside it.\n- A **resource** is what other systems call a file: a dataset, repository, analysis, Workshop module, pipeline and so on. The docs use \"resource\" because some resources (a dataset, a code repository) contain files themselves. Every resource has a **RID**, a resource identifier standardised across applications, for example one that starts `ri.foundry.main.dataset` for a dataset or `ri.workshop.main.module` for a Workshop module.\n\nEvery user also has a **personal project** (\"Your files\"). Resources you create land there by default, which is exactly why production enrollments fill up with orphaned analyses. **Practice advice:** treat Your files as a scratch desk, and move anything others need into a permissioned project.",
+        "zh": "**类比：** 把你的 enrollment 想象成一座有城墙的城市。**组织（Organization）** 是城里设有门禁的街区：你只属于其中一个，但可以持有其他街区的访客证。**Space** 是这些街区里的一栋大楼，楼里共用一个 Ontology。**Project** 是大楼里上锁的办公套间，门禁卡就是**角色（role）**。**文件夹** 是文件柜，柜子里的每份文件都是一个带有序列号的**资源（resource）**，这个序列号就是 **RID**。\n\n下面是文档中定义的具体机制：\n\n- **Compass** 是平台的文件系统。从左侧栏的 **Files** 进入（见上方截图）。顶部标签有 **Portfolios**、**Projects**、**Your files**（仅你自己可见）和 **Shared with you**；左侧 Filters 面板可以按资源类型、状态、portfolio、project、组织和标签筛选。\n- **组织** 是一种*强制性*访问控制。每个用户只属于一个组织，但可以是其他组织的访客成员。组织作用于 space、ontology、project、用户、组、标签类别和 collection，但永远不会直接绑定到单个资源上。\n- **Space**（以前叫 *namespace*）是 project 的高层容器，共用一个 Ontology，并受一个或多个组织限制。任何文件路径的第一段就是 space：`space/project/sub-folder/my-file`。\n- **Portfolio** 在一个 space 内把 project 归组，便于浏览。每个 project 最多属于一个 portfolio；能看到 portfolio 并不代表你能访问其中的 project。\n- **Project** 是协作的基本单位，也是自主授权（discretionary role grant）的基本单位。**文件夹** 在 project 内部提供进一步的结构。\n- **资源** 就是其他系统里所说的“文件”：数据集、代码仓库、分析、Workshop 模块、管道等等。文档之所以用“资源”这个词，是因为有些资源（例如数据集、代码仓库）本身就包含文件。每个资源都有一个 **RID**，即跨应用统一的资源标识符，例如数据集的 RID 以 `ri.foundry.main.dataset` 开头，Workshop 模块的 RID 以 `ri.workshop.main.module` 开头。\n\n每个用户还有一个**个人 project**（“Your files”）。你新建的资源默认会落在这里，这正是生产环境中孤儿分析泛滥的原因。**实践建议：** 把 Your files 当作草稿桌，凡是别人需要用的东西，都移到一个已授权的 project 里。"
+      }
+    },
+    {
+      "id": "s-project-anatomy",
+      "heading": {
+        "en": "Anatomy of a project page, read from your own screen",
+        "zh": "读懂 project 页面：以你自己的屏幕为例"
+      },
+      "image": "foundry-launcher/projects-files.png",
+      "caption": {
+        "en": "The project \"Learning (peter)\" in the space \"mlaithing\": left navigation (Cover page, Files, Autosaved, References, Trash, Project usage, Access graph), the Files list with a Pinned strip, and the Overview panel with Description, Documentation, Marketplace installation and Project point of contact.",
+        "zh": "space “mlaithing” 中的 project “Learning (peter)”：左侧导航（Cover page、Files、Autosaved、References、Trash、Project usage、Access graph）、带 Pinned 区域的 Files 列表，以及包含 Description、Documentation、Marketplace installation 和 Project point of contact 的 Overview 面板。"
+      },
+      "body": {
+        "en": "Open any project and you see the same three columns. The screenshot is your own project **Learning (peter)**; the breadcrumb at the top reads **mlaithing > Learning (peter)**, so `mlaithing` is the space.\n\n**Left navigation, top to bottom:**\n- **Cover page**: a Markdown page describing the project. Owners can make it discoverable to everyone in the organization, even when the project carries markings, so people can find the project and request access.\n- **Files**: every resource in the project. The **Pinned** strip at the top (\"The most important files in this project\") is what a newcomer should open first; here it holds 0 items.\n- **Autosaved**: files created from an existing file without a chosen location. They inherit the folder's permissions, are visible to anyone with access to it, and must be saved manually before you can share them.\n- **References**, split into **File references** (resources from other projects used here by Code Repositories, Code Workbook, Pipeline Builder, Fusion or Contour) and **External references** (code packages added automatically so builds can run).\n- **Trash**: per-project. Restoring puts a file back where it was with its previous permissions; the **X** deletes permanently. The Trash list is backed by search indexing, so it can lag behind the real state.\n- **Project usage** (Owners only): opens the project's compute usage in Resource Management, without cost or billing figures.\n- **Access graph**: a picture of the project's markings, the groups holding roles and their members.\n\n**Right panel (Overview):** **Description**, **Documentation** (here \"No documentation\" with an **Add** link), **Marketplace installation** and **Project point of contact**; further down, **Metadata** starts with the project's **RID** and a copy button, then Location, Space, Tags, Portfolio, Status and dates. In your project the Marketplace section lists five installed example products, such as *Connecting to AWS S3* and *LLM Completions with the Ontology*, two of them flagged **Upgrade available**. That is the tell that the folders in Files were created by installations, not by hand.\n\nThe icons down the right edge open other panels, including **Access** (manage roles and markings if you are an Owner) and the **Activity** log, which keeps only the last month of changes.",
+        "zh": "打开任何一个 project，你都会看到同样的三栏布局。截图是你自己的 project **Learning (peter)**；顶部面包屑显示 **mlaithing > Learning (peter)**，所以 `mlaithing` 就是 space。\n\n**左侧导航，从上到下：**\n- **Cover page**：描述该 project 的 Markdown 页面。Owner 可以把它设置为对整个组织可发现，即使 project 带有 marking 也可以，这样别人能找到这个 project 并申请访问。\n- **Files**：project 中的所有资源。顶部的 **Pinned** 区域（“The most important files in this project”）是新人应该最先打开的地方；这里目前是 0 项。\n- **Autosaved**：从现有文件创建、但没有指定保存位置的文件。它们继承所在文件夹的权限，凡是能访问该文件夹的人都看得到，而且必须先手动保存才能分享。\n- **References**，分为 **File references**（其他 project 中的资源，被本 project 的 Code Repositories、Code Workbook、Pipeline Builder、Fusion 或 Contour 使用）和 **External references**（为了让构建能运行而自动添加的代码包）。\n- **Trash**：每个 project 独立。恢复会把文件放回原位置并恢复之前的权限；**X** 按钮是永久删除。Trash 列表依赖搜索索引，所以可能比真实状态慢一拍。\n- **Project usage**（仅 Owner 可见）：在 Resource Management 中打开该 project 的计算用量，不包含成本或计费数据。\n- **Access graph**：以图的方式展示 project 的 marking、拥有角色的组以及组内成员。\n\n**右侧面板（Overview）：** **Description**、**Documentation**（这里显示 “No documentation” 和一个 **Add** 链接）、**Marketplace installation** 和 **Project point of contact**；再往下，**Metadata** 第一项就是 project 的 **RID**（带复制按钮），然后是 Location、Space、Tags、Portfolio、Status 和日期等。在你的 project 中，Marketplace 区域列出了五个已安装的示例产品，例如 *Connecting to AWS S3* 和 *LLM Completions with the Ontology*，其中两个标有 **Upgrade available**。这说明 Files 里的那些文件夹是安装产生的，而不是手工建的。\n\n右边缘的一列图标可以打开其他面板，包括 **Access**（如果你是 Owner，可在此管理角色和 marking）和 **Activity** 日志，后者只保留最近一个月的变更。"
+      }
+    },
+    {
+      "id": "s-references",
+      "heading": {
+        "en": "Project boundaries and references: why data \"moves\" the way it does",
+        "zh": "Project 边界与引用：数据为什么这样“流动”"
+      },
+      "image": "foundry/security/reference_to_flights.png",
+      "caption": {
+        "en": "A file reference: the \"flights\" dataset from the Flight Control System [Datasource] project used inside the Flight Delays [Transform] project.",
+        "zh": "一个文件引用：Flight Control System [Datasource] project 中的 “flights” 数据集被用在 Flight Delays [Transform] project 里。"
+      },
+      "body": {
+        "en": "The single most important rule for reading a production enrollment is this: **a build's inputs and outputs must be in the same project.** A repository and its output datasets live together. To use a dataset from another project, you add a **file reference** to it, as in the screenshot, where `flights` from *Flight Control System [Datasource]* is referenced into *Flight Delays [Transform]*.\n\nWhat a reference does:\n- It lets your project's builds read the upstream dataset, provided you hold the required role. Usually that means **Viewer** on the source project and **Editor** on the destination project.\n- Colleagues in your project can see the datasets *derived* in your project without access to the upstream project, as long as they satisfy its organizations and markings. To open the raw upstream dataset itself, they still need a role on the upstream project.\n- You cannot reference a file in **Your files**. Move it into a project first.\n\nThe reason is the difference between the two kinds of control:\n- **Roles** (Owner, Editor, Viewer, Discoverer) are *discretionary*. They govern access to the resource itself and do not follow the data after it is read.\n- **Markings**, **organizations** and **classification-based access controls** are *mandatory*. They apply across projects and **propagate through derivation**: a marking on `flights` also guards everything derived from it.\n\n**How to use this when reverse-engineering:** open a project's **References** tab and you have its upstream contract in one list. Open the downstream project's references and you learn who consumes it. In the air carrier rebuild, the *CVN Cost Documents [Datasource]* project would hold the raw PDFs and parsed pages; the *CVN Cost [Transform]* project would reference the clean page and table datasets; and the ontology project would reference only the transform project's `/output` folder.\n\n**Practice advice:** when a dataset seems to appear \"from nowhere\" in a project, it is almost always a reference. Check References before assuming someone copied data.",
+        "zh": "阅读生产 enrollment 最重要的一条规则是：**一次构建的输入和输出必须在同一个 project 里。** 代码仓库和它的输出数据集放在一起。要使用其他 project 的数据集，你需要为它添加一个**文件引用（file reference）**，就像截图中那样：*Flight Control System [Datasource]* 中的 `flights` 被引用到了 *Flight Delays [Transform]* 里。\n\n引用的作用：\n- 只要你具备所需的角色，引用就能让本 project 的构建读取上游数据集。通常这意味着在源 project 上有 **Viewer**，在目标 project 上有 **Editor**。\n- 本 project 的同事即使没有上游 project 的访问权，也能看到在本 project 中*派生*出的数据集，前提是他们满足该数据集上的组织和 marking 要求。若要打开上游的原始数据集本身，他们仍然需要上游 project 的角色。\n- 你不能引用 **Your files** 中的文件，必须先把它移到某个 project 里。\n\n背后的原因在于两类控制的区别：\n- **角色**（Owner、Editor、Viewer、Discoverer）是*自主性*控制。它们只管对资源本身的访问，数据被读取之后就不再跟随。\n- **Marking**、**组织** 和 **基于分级的访问控制（CBAC）** 是*强制性*控制。它们跨 project 生效，并且**会沿着派生关系传播**：`flights` 上的 marking 同样保护由它派生出的一切。\n\n**在逆向分析时怎么用：** 打开一个 project 的 **References** 标签，你就在一个列表里看到了它的上游契约。再打开下游 project 的 references，你就知道谁在消费它。在航母项目的重建中，*CVN Cost Documents [Datasource]* project 存放原始 PDF 和解析后的页面；*CVN Cost [Transform]* project 引用干净的页面和表格数据集；而 ontology project 只引用 transform project 的 `/output` 文件夹。\n\n**实践建议：** 当某个数据集好像“凭空”出现在一个 project 里时，几乎总是引用。先查 References，再怀疑是不是有人复制了数据。"
+      }
+    },
+    {
+      "id": "s-standard-layout",
+      "heading": {
+        "en": "How hundreds of projects are usually laid out",
+        "zh": "数百个 project 通常是怎样布局的"
+      },
+      "image": "foundry/building-pipelines/pipeline_overview.png",
+      "caption": {
+        "en": "Palantir's recommended pipeline layout: source systems sync into Datasource projects (raw → clean), project references feed Transform projects, then Ontology projects, then Workflow projects for analysis, ML, alerting and applications.",
+        "zh": "Palantir 推荐的管道布局：源系统同步进 Datasource project（raw → clean），通过 project 引用流入 Transform project，再进入 Ontology project，最后进入用于分析、机器学习、告警和应用开发的 Workflow project。"
+      },
+      "body": {
+        "en": "Palantir's recommended structure, shown in the diagram, splits a pipeline into stages, each its own project:\n\n1. **Data Connection** syncs land raw data. Agents live in a dedicated project that only agent administrators can open.\n2. **Datasource project**, one per logical source: `/raw` (sync outputs), optional `/processed` (non-tabular files turned into tables), `/clean` (1:1 with raw, typed and cleaned), `/analysis`, `/scratchpad`, `/documentation`. Clean outputs are treated as an API.\n3. **Transform project**: imports clean datasets and produces canonical ones under `/data/transformed` and `/data/output`. Only `/output` should be relied on downstream.\n4. **Ontology project**: produces the datasets that back object types, under `/data/ontology`.\n5. **Workflow (use case) project**: `/data`, `/analysis`, `/models`, `/applications` (with `/develop`), `/scratchpad`, `/documentation`; the primary application sits at the project root.\n\nThe docs add two sizing rules: projects should be **1:1 with Code Repositories**, and if part of the work needs different permissions, split it into another project.\n\n**Where things actually live:**\n- A **Pipeline Builder** pipeline or a **repository** sits in the same project as the datasets it outputs.\n- **Ontology resources** (object types, link types, action types) are saved into a project when project-based permissions are on; this is the default for new ontologies. Older ontologies may still use the legacy Ontology roles until an owner migrates them, so in a mature enrollment you may find both.\n- **AIP Logic** files must be saved in a project folder, not your home folder. **AIP Chatbots** (Chatbot Studio) are saved as files in a project or folder.\n- **Workshop** modules, Carbon workspaces and Slate documents are resources in projects; Quicksearch's **Apps** filter finds them.\n\n**Practice advice for a messy enrollment like Advana:** real estates rarely follow this perfectly. Expect \"mega projects\" that mix stages, and expect workflow projects that read straight from a clean dataset. Do not reorganise on day one. First map the stages you see onto the five above; the gaps tell you where risk lives.",
+        "zh": "Palantir 推荐的结构（见图）把一条管道拆成几个阶段，每个阶段一个 project：\n\n1. **Data Connection** 同步把原始数据落地。Agent 放在一个专用 project 里，只有 agent 管理员能打开。\n2. **Datasource project**，每个逻辑数据源一个：`/raw`（同步输出）、可选的 `/processed`（把非表格文件转成表格）、`/clean`（与 raw 一一对应，已设定类型并清洗）、`/analysis`、`/scratchpad`、`/documentation`。Clean 输出被当作一个 API 来对待。\n3. **Transform project**：导入 clean 数据集，在 `/data/transformed` 和 `/data/output` 下产出标准数据集。下游只应依赖 `/output`。\n4. **Ontology project**：在 `/data/ontology` 下产出支撑对象类型的数据集。\n5. **Workflow（用例）project**：`/data`、`/analysis`、`/models`、`/applications`（含 `/develop`）、`/scratchpad`、`/documentation`；主应用放在 project 根目录。\n\n文档还给出两条规模规则：project 应当与 **Code Repository 一一对应**；如果其中一部分工作需要不同的权限，就拆成另一个 project。\n\n**各类东西实际放在哪里：**\n- **Pipeline Builder** 管道或**代码仓库**与它输出的数据集放在同一个 project。\n- 启用基于 project 的权限后，**Ontology 资源**（对象类型、链接类型、动作类型）会保存到某个 project 中；新 ontology 默认如此。较老的 ontology 在 owner 迁移之前可能仍使用旧的 Ontology 角色，所以在成熟的 enrollment 里你可能两种都会遇到。\n- **AIP Logic** 文件必须保存在 project 文件夹里，而不是个人目录。**AIP Chatbot**（Chatbot Studio）以文件形式保存在 project 或文件夹中。\n- **Workshop** 模块、Carbon 工作区和 Slate 文档都是 project 中的资源；Quicksearch 的 **Apps** 筛选可以找到它们。\n\n**针对 Advana 这类杂乱 enrollment 的实践建议：** 现实中很少有人完全照此执行。你会遇到混合多个阶段的“巨型 project”，也会遇到直接读取 clean 数据集的 workflow project。第一天不要急着重组。先把你看到的阶段映射到上面五类；缺口所在之处，就是风险所在之处。"
+      }
+    },
+    {
+      "id": "s-naming",
+      "heading": {
+        "en": "Naming conventions that make a big enrollment legible",
+        "zh": "让大型 enrollment 一目了然的命名规范"
+      },
+      "body": {
+        "en": "The docs' own worked example names projects by *subject* plus a *stage tag* in square brackets: **Flight Control System [Datasource]**, **Flight Delays [Transform]**, **Aviation [Ontology]**. The groups follow the project and the role: **Aviation [Ontology] - Viewer**. The aim is three groups per project, each mapped to a role. Folder names follow the recommended layout (`/raw`, `/clean`, `/data/output`, `/scratchpad`, `/documentation`).\n\nEverything below is **Practice advice**, not a platform rule. Foundry does not enforce names.\n\n| Thing | Pattern | Air carrier example |\n|---|---|---|\n| Project | `<Subject> [Stage]` | `CVN-79 Cost Documents [Datasource]` |\n| Group | `<Project> - <Role>` | `CVN-79 Cost [Ontology] - Editor` |\n| Raw dataset | `<source>_<entity>_raw` | `budget_exhibit_pdfs_raw` |\n| Clean dataset | same name, in `/clean` | `budget_exhibit_pages` |\n| Output dataset | business noun, in `/data/output` | `cost_fact_candidates` |\n| Object type | singular business noun | `Cost Fact`, `Source Page`, `Gap` |\n| Action type | verb + object | `Promote Cost Fact`, `Flag Gap` |\n| Function / Logic | verb phrase | `Find Supporting Pages` |\n| App | audience + job | `Cost Analyst Review Inbox` |\n| Scratch | your initials prefix, in `/scratchpad` | `ps_test_chunking` |\n\nThree habits matter more than any table:\n1. **Put the stage in the name.** In search results you see only the name and path; `[Ontology]` tells you instantly whether you are at the canonical layer.\n2. **Never encode people in shared names.** `Bob's final v3` outlives Bob. Use the **Project point of contact** and descriptions for ownership.\n3. **Write the description.** The project description appears in the projects list, and a `README.md` dropped into any folder renders as its documentation. Folder descriptions can link resources with `[text](rid)`, which survives renames because the RID never changes.\n\n**Reading other people's names:** in a messy estate, names lie more often than lineage does. Use names to form a hypothesis and lineage to confirm it.",
+        "zh": "文档自带的示例按*主题*加方括号中的*阶段标签*命名 project：**Flight Control System [Datasource]**、**Flight Delays [Transform]**、**Aviation [Ontology]**。组的名称跟随 project 和角色：**Aviation [Ontology] - Viewer**。目标是每个 project 三个组，每个组对应一个角色。文件夹名称遵循推荐布局（`/raw`、`/clean`、`/data/output`、`/scratchpad`、`/documentation`）。\n\n以下全部是**实践建议**，不是平台规则。Foundry 不会强制命名。\n\n| 对象 | 模式 | 航母项目示例 |\n|---|---|---|\n| Project | `<主题> [阶段]` | `CVN-79 Cost Documents [Datasource]` |\n| 组 | `<Project> - <角色>` | `CVN-79 Cost [Ontology] - Editor` |\n| 原始数据集 | `<来源>_<实体>_raw` | `budget_exhibit_pdfs_raw` |\n| 清洗后数据集 | 同名，放在 `/clean` | `budget_exhibit_pages` |\n| 输出数据集 | 业务名词，放在 `/data/output` | `cost_fact_candidates` |\n| 对象类型 | 单数业务名词 | `Cost Fact`、`Source Page`、`Gap` |\n| 动作类型 | 动词 + 对象 | `Promote Cost Fact`、`Flag Gap` |\n| 函数 / Logic | 动词短语 | `Find Supporting Pages` |\n| 应用 | 受众 + 任务 | `Cost Analyst Review Inbox` |\n| 草稿 | 姓名缩写前缀，放在 `/scratchpad` | `ps_test_chunking` |\n\n有三个习惯比任何表格都重要：\n1. **把阶段写进名称。** 在搜索结果里你只能看到名称和路径；`[Ontology]` 能让你立刻判断自己是否处在标准层。\n2. **共享资源的名称里不要写人名。** `Bob's final v3` 会比 Bob 待得更久。所有权用 **Project point of contact** 和描述来表达。\n3. **写描述。** Project 描述会显示在 project 列表中；把 `README.md` 拖进任何文件夹，它就会作为该文件夹的文档渲染出来。文件夹描述可以用 `[文字](rid)` 链接资源，因为 RID 永远不变，所以改名后链接依然有效。\n\n**阅读别人的命名：** 在杂乱的环境里，名称说谎的次数比血缘关系多得多。用名称形成假设，用血缘来验证。"
+      }
+    },
+    {
+      "id": "s-find-fast",
+      "heading": {
+        "en": "Find anything fast: search, favorites, promoted, catalog, lineage",
+        "zh": "快速找到任何东西：搜索、收藏、推荐、目录、血缘"
+      },
+      "image": "foundry/compass/quicksearch-results.png",
+      "caption": {
+        "en": "Quicksearch full results view: tabs for top results, Apps, Objects, Datasets and Files, with filters and metadata for each result.",
+        "zh": "Quicksearch 完整结果视图：顶部结果、Apps、Objects、Datasets 和 Files 标签，每条结果都附有筛选项和元数据。"
+      },
+      "body": {
+        "en": "In an enrollment with hundreds of projects you will not browse your way to anything. Use these tools in this order.\n\n1. **Quicksearch** (`Ctrl+J` on Windows, `Cmd+J` on macOS; your sidebar shows **ctrl + J**). *Jump-to mode* searches titles only and is personalised by your recent and favorited items. Press **Enter** for the *full results view* in the screenshot, which searches descriptions, column names and file paths, and filters by creator, tags, projects and folders, with tabs for **Apps**, **Objects**, **Datasets** and **Files**. It respects permissions: items you can only *discover* show a request-access message. It searches instances of at most 250 object types, so for objects use **Object Explorer**.\n2. **Recent** in the sidebar lists your last 20 resources. **Favorites** (the star on any resource, object or app) pin things to the sidebar; your own screenshot shows the star next to *Learning (peter)*.\n3. **Promoted** status: Editors who also hold the **Resource Curator** role on the space can mark a resource **Promoted**. It gets a checkmark, a boost in search for everyone, and a place in the **Promoted items** filter on Files.\n4. **Data Catalog**: curated **collections** of the most useful resources, marked with a purple checkmark badge, filterable by tag.\n5. **Tags**: structured categories (source system, refresh schedule, region) managed in Platform Settings. Tags help discovery but **add no security**.\n6. **Portfolios and cover pages**: a portfolio's catalog shows the pinned resources of its projects; a discoverable cover page tells you which group to request.\n7. **Data Lineage**: search by project, table or **column** name, then expand ancestors and descendants. The **Related artifacts** helper lists the analyses and apps built on a dataset, which answers \"who uses this?\".\n8. **Workflow Lineage** and **Ontology Manager's Usage tab** answer the same question for the Ontology: which actions, functions and Workshop apps use an object type or even a single property.\n\n**Practice advice:** on day one, favorite the five resources you will open daily, and save one Data Lineage graph at the root of each project you own, as the docs recommend.",
+        "zh": "在一个拥有数百个 project 的 enrollment 里，靠逐层浏览是找不到东西的。请按下面的顺序使用这些工具。\n\n1. **Quicksearch**（Windows 上是 `Ctrl+J`，macOS 上是 `Cmd+J`；你的侧栏显示 **ctrl + J**）。*Jump-to 模式* 只搜索标题，并根据你最近访问和收藏的内容做个性化排序。按 **Enter** 进入截图中的*完整结果视图*，它会搜索描述、列名和文件路径，可以按创建者、标签、project 和文件夹筛选，并提供 **Apps**、**Objects**、**Datasets** 和 **Files** 标签。它遵守权限：你只能*发现*的内容会显示申请访问的提示。它最多只搜索 250 个对象类型的实例，所以查找对象请用 **Object Explorer**。\n2. 侧栏中的 **Recent** 列出你最近使用的 20 个资源。**Favorites**（任何资源、对象或应用上的星标）会把它们固定到侧栏；你自己的截图中 *Learning (peter)* 旁边就有一个星标。\n3. **Promoted** 状态：同时拥有 Editor 角色和 space 级 **Resource Curator** 角色的用户可以把资源标记为 **Promoted**。它会获得一个勾选图标，在所有人的搜索中排名提升，并出现在 Files 页面的 **Promoted items** 筛选中。\n4. **Data Catalog**：精选的**collection**，收录最有用的资源，以紫色勾选徽章标识，可按标签筛选。\n5. **标签（Tags）**：在 Platform Settings 中管理的结构化类别（源系统、刷新计划、地区等）。标签有助于发现，但**不提供任何安全性**。\n6. **Portfolio 和 cover page**：portfolio 的目录会展示其各个 project 中被固定的资源；可发现的 cover page 会告诉你该申请加入哪个组。\n7. **Data Lineage**：按 project、表或**列**名搜索，然后展开祖先和后代。**Related artifacts** 助手会列出基于某个数据集构建的分析和应用，回答“谁在用这个？”的问题。\n8. **Workflow Lineage** 和 **Ontology Manager 的 Usage 标签** 针对 Ontology 回答同样的问题：哪些动作、函数和 Workshop 应用在使用某个对象类型，甚至某一个属性。\n\n**实践建议：** 第一天就把你每天都会打开的五个资源加入收藏，并按文档建议，在你负责的每个 project 根目录保存一张 Data Lineage 图。"
+      }
+    },
+    {
+      "id": "s-permissions",
+      "heading": {
+        "en": "Permissions and roles on projects, and how to diagnose \"I can't see it\"",
+        "zh": "Project 上的权限与角色，以及如何诊断“我看不到”"
+      },
+      "image": "foundry/security/access-graph-example.png",
+      "caption": {
+        "en": "Access graph for a notional \"My analysis project\": the markings and groups attached to the project; select a node such as the Developers group to expand its members.",
+        "zh": "一个示意性 “My analysis project” 的 Access graph：显示附加在该 project 上的 marking 和组；选中某个节点（例如 Developers 组）即可展开其成员。"
+      },
+      "body": {
+        "en": "**Roles.** The default roles, from most to least powerful, are **Owner**, **Editor**, **Viewer** and **Discoverer**. A role can grant the same or a lesser role. Roles granted on a project or folder **inherit** to everything inside. Enrollments can customise roles, so in a customised set a \"higher\" role is not guaranteed to include every operation of a lower one.\n\n**Grant to groups, at the project level.** The docs recommend granting roles to groups on the project, not to individuals on files. Role grants on folders and files are **disabled by default**; when disabled, link sharing is also removed, because a link gives the receiver a direct grant. Creating a project needs **Editor** or **Owner** on the space.\n\n**Mandatory controls always win.** Organizations, markings and classification-based access controls block an ineligible user regardless of role, and they propagate through derivation. **Project constraints** let owners allow or prohibit specific markings in a project, so data that should never be joined cannot be built there.\n\n**Requesting access.** **Request access** sits next to the project name in Projects & files and appears when you open a link you cannot view. The request is always filed on the project, not the single file, can ask to join a group, and is tracked under **My requests** in the **Approvals** inbox.\n\n**Diagnosing \"I can't see it\":**\n1. Open the resource's sidebar, then **Access > Check access**, and pick the user. Under **Access requirements** you see organization, markings and role; under **Additional data requirements** you see what else is needed. A Workshop module, for example, also needs its object types and their datasources.\n2. For a pipeline, choose **Permissions** as the node coloring in **Data Lineage** to see where along the chain access breaks.\n3. Use the **Access graph** (screenshot) when nested groups hide who is really in.\n\n**Practice advice:** in production, the answer to \"can you share this with me?\" should be \"request the project's Viewer group\", not a one-off file share.",
+        "zh": "**角色。** 默认角色从高到低依次是 **Owner**、**Editor**、**Viewer** 和 **Discoverer**。一个角色可以授予相同或更低的角色。在 project 或文件夹上授予的角色会**继承**给其中的所有内容。Enrollment 可以自定义角色，所以在自定义角色集中，“更高”的角色并不保证包含“更低”角色的每一项操作。\n\n**授权给组，并在 project 层级授权。** 文档建议在 project 上给组授权，而不是在文件上给个人授权。文件夹和文件级别的角色授予**默认是关闭的**；关闭时链接分享也会被移除，因为链接会给接收者一个直接授权。创建 project 需要在 space 上拥有 **Editor** 或 **Owner** 角色。\n\n**强制性控制永远优先。** 组织、marking 和基于分级的访问控制会拦住不符合条件的用户，无论其角色是什么，而且它们会沿着派生关系传播。**Project constraints** 允许 owner 在 project 中允许或禁止特定 marking，从而让绝不应该关联在一起的数据无法在这里构建。\n\n**申请访问。** **Request access** 位于 Projects & files 中 project 名称旁边，当你打开一个无权查看的链接时也会出现。申请总是提交到 project 上，而不是单个文件；可以申请加入某个组；并可在 **Approvals** 收件箱的 **My requests** 中跟踪。\n\n**诊断“我看不到”：**\n1. 打开资源的侧栏，选择 **Access > Check access**，然后选择用户。在 **Access requirements** 下你会看到组织、marking 和角色；在 **Additional data requirements** 下你会看到还需要什么。例如一个 Workshop 模块还需要其对象类型及其数据源的权限。\n2. 对于一条管道，在 **Data Lineage** 中把节点着色方式选为 **Permissions**，就能看到访问在链条的哪个环节断开。\n3. 当嵌套组让你看不清到底谁在里面时，使用 **Access graph**（见截图）。\n\n**实践建议：** 在生产环境里，对“能把这个分享给我吗？”的正确回答应该是“去申请这个 project 的 Viewer 组”，而不是一次性的文件分享。"
+      }
+    },
+    {
+      "id": "s-day-one",
+      "heading": {
+        "en": "Day one in a new production project: a 45-minute routine",
+        "zh": "新生产 project 的第一天：45 分钟例行流程"
+      },
+      "body": {
+        "en": "When you are added to a project you did not build, run this routine before you change anything.\n\n1. **Read the cover page and the Overview panel** (5 min). Note the description, the **Project point of contact**, the space and the RID. If there is a Marketplace installation section, note which products were installed and whether an upgrade is pending.\n2. **Open Pinned, then the root folder** (5 min). The pinned items and anything at the root are what the builders considered primary. Read any `README.md` or documentation folder.\n3. **Classify the project** (5 min). Is it Datasource, Transform, Ontology or Workflow? Look at folder names and resource types. Repositories plus `/raw` and `/clean` mean Datasource; object types and `/data/ontology` mean Ontology; Workshop modules and analyses mean Workflow.\n4. **Open References** (5 min). File references are your upstream contract; external references show which code packages builds depend on.\n5. **Open Access and the Access graph** (5 min). Which groups hold which roles? Which markings apply? Which group should *you* be in?\n6. **Save a Data Lineage graph** (10 min). Add the project's output datasets, expand one level up and one level down, colour by out-of-date or by permissions, and save it at the root, as the docs recommend for documentation.\n7. **Check health and schedules** (5 min). From lineage, open the schedules helper and the Data Health tab of the key outputs.\n8. **Check Autosaved and Trash** (5 min). Autosaved shows work in progress others started; Trash shows what was recently retired. The **Activity** log covers the last month.\n\nThen write five lines in your own notes: purpose, stage, upstream, downstream, owner.\n\n**Practice advice for Advana-scale estates:** the projects you are added to are rarely the whole story. Your first goal is not to understand everything; it is to know which three projects upstream and which three downstream you can break. Chapter b13 turns this routine into a full reverse-engineering method.",
+        "zh": "当你被加入一个不是你构建的 project 时，在做任何修改之前先执行这套流程。\n\n1. **阅读 cover page 和 Overview 面板**（5 分钟）。记下描述、**Project point of contact**、space 和 RID。如果有 Marketplace installation 区域，记下安装了哪些产品，以及是否有待升级的版本。\n2. **先打开 Pinned，再打开根目录**（5 分钟）。被固定的内容和根目录下的东西，就是构建者认为最主要的部分。阅读所有 `README.md` 或 documentation 文件夹。\n3. **给 project 分类**（5 分钟）。它是 Datasource、Transform、Ontology 还是 Workflow？看文件夹名称和资源类型。代码仓库加上 `/raw` 和 `/clean` 意味着 Datasource；对象类型和 `/data/ontology` 意味着 Ontology；Workshop 模块和分析意味着 Workflow。\n4. **打开 References**（5 分钟）。文件引用是你的上游契约；外部引用显示构建依赖哪些代码包。\n5. **打开 Access 和 Access graph**（5 分钟）。哪些组拥有哪些角色？适用哪些 marking？*你自己*应该在哪个组里？\n6. **保存一张 Data Lineage 图**（10 分钟）。添加 project 的输出数据集，向上展开一层、向下展开一层，按过期状态或权限着色，然后按文档的文档化建议保存在根目录。\n7. **检查健康状况和计划**（5 分钟）。在血缘图中打开 schedules 助手，以及关键输出的 Data Health 标签。\n8. **检查 Autosaved 和 Trash**（5 分钟）。Autosaved 显示别人开始但尚未完成的工作；Trash 显示最近被淘汰的东西。**Activity** 日志覆盖最近一个月。\n\n然后在你自己的笔记里写五行：目的、阶段、上游、下游、负责人。\n\n**针对 Advana 规模环境的实践建议：** 你被加入的那些 project 很少是故事的全部。你的第一个目标不是理解一切，而是弄清楚你可能会弄坏的上游三个 project 和下游三个 project。第 b13 章会把这套流程扩展成完整的逆向分析方法。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Compass is the filesystem; a resource is a \"file\", and every resource has a RID that never changes.",
+      "zh": "Compass 是文件系统；资源就是“文件”，每个资源都有一个永不改变的 RID。"
+    },
+    {
+      "en": "A space holds projects with one common Ontology; the space is the first element of every path.",
+      "zh": "Space 容纳共用一个 Ontology 的多个 project；space 是每条路径的第一段。"
+    },
+    {
+      "en": "Builds read and write inside one project; data from other projects comes in through file references.",
+      "zh": "构建只在一个 project 内读写；来自其他 project 的数据通过文件引用进入。"
+    },
+    {
+      "en": "Roles are discretionary and stay on the resource; markings, organizations and CBAC are mandatory and propagate through derivation.",
+      "zh": "角色是自主性控制，只作用于资源本身；marking、组织和 CBAC 是强制性控制，并沿派生关系传播。"
+    },
+    {
+      "en": "The recommended layout is Datasource → Transform → Ontology → Workflow projects, 1:1 with repositories.",
+      "zh": "推荐布局是 Datasource → Transform → Ontology → Workflow 四类 project，并与代码仓库一一对应。"
+    },
+    {
+      "en": "Grant roles to groups at the project level; folder and file grants are off by default.",
+      "zh": "在 project 层级给组授权；文件夹和文件级授权默认关闭。"
+    },
+    {
+      "en": "Quicksearch (Ctrl+J), Recent, Favorites, Promoted, Data Catalog and lineage beat browsing every time.",
+      "zh": "Quicksearch（Ctrl+J）、Recent、收藏、Promoted、Data Catalog 和血缘，永远比逐层浏览快。"
+    },
+    {
+      "en": "Day one: cover page, Pinned, classify, References, Access, lineage graph, health, Autosaved and Trash.",
+      "zh": "第一天：cover page、Pinned、分类、References、Access、血缘图、健康状况、Autosaved 和 Trash。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Assuming tags restrict access. Tags only help discovery; use markings or project roles for security.",
+      "zh": "以为标签能限制访问。标签只帮助发现；安全要靠 marking 或 project 角色。"
+    },
+    {
+      "en": "Sharing files from Your files. Others cannot reference them, and access becomes illegible; move work into a permissioned project.",
+      "zh": "从 Your files 分享文件。别人无法引用它们，访问关系也会变得混乱；应把工作移到已授权的 project 中。"
+    },
+    {
+      "en": "Treating an empty Trash view as proof that nothing was deleted. The Trash list is search-indexed and can lag; check the Activity log.",
+      "zh": "把空的 Trash 视图当作没删任何东西的证据。Trash 列表依赖搜索索引，可能滞后；请查看 Activity 日志。"
+    },
+    {
+      "en": "Building a workflow straight on a raw or clean dataset. The docs warn this fragments the source of truth; enrich the Ontology instead.",
+      "zh": "直接在 raw 或 clean 数据集上构建 workflow。文档警告这会割裂唯一事实来源；应改为丰富 Ontology。"
+    },
+    {
+      "en": "Expecting Quicksearch to find every object. It searches at most 250 object types; use Object Explorer for objects.",
+      "zh": "指望 Quicksearch 找到所有对象。它最多只搜索 250 个对象类型；查找对象请用 Object Explorer。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "The Foundry filesystem next to tools you know",
+        "zh": "Foundry 文件系统与你熟悉的工具对照"
+      },
+      "columns": [
+        {
+          "en": "Foundry",
+          "zh": "Foundry"
+        },
+        {
+          "en": "SharePoint",
+          "zh": "SharePoint"
+        },
+        {
+          "en": "Databricks Unity Catalog",
+          "zh": "Databricks Unity Catalog"
+        },
+        {
+          "en": "What is different",
+          "zh": "不同之处"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Space",
+              "zh": "Space"
+            },
+            {
+              "en": "Tenant / hub site",
+              "zh": "租户 / 中心站点"
+            },
+            {
+              "en": "Metastore",
+              "zh": "Metastore"
+            },
+            {
+              "en": "A space carries one common Ontology and organization restrictions.",
+              "zh": "Space 带有一个共用的 Ontology 和组织限制。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Project",
+              "zh": "Project"
+            },
+            {
+              "en": "Site",
+              "zh": "站点"
+            },
+            {
+              "en": "Catalog or schema",
+              "zh": "Catalog 或 schema"
+            },
+            {
+              "en": "The security and build boundary: inputs and outputs of a build live together.",
+              "zh": "安全与构建边界：一次构建的输入和输出放在一起。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Folder",
+              "zh": "Folder"
+            },
+            {
+              "en": "Document library folder",
+              "zh": "文档库文件夹"
+            },
+            {
+              "en": "No direct equal",
+              "zh": "没有直接对应物"
+            },
+            {
+              "en": "Folder-level role grants are off by default.",
+              "zh": "文件夹级角色授予默认关闭。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Resource + RID",
+              "zh": "资源 + RID"
+            },
+            {
+              "en": "File + item ID",
+              "zh": "文件 + 项目 ID"
+            },
+            {
+              "en": "Table / volume + full name",
+              "zh": "表 / volume + 全名"
+            },
+            {
+              "en": "The RID survives renames and moves; many resource types, not just files and tables.",
+              "zh": "RID 在改名和移动后依然不变；资源类型远不止文件和表。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "File reference",
+              "zh": "文件引用"
+            },
+            {
+              "en": "Link to another site",
+              "zh": "链接到另一个站点"
+            },
+            {
+              "en": "Grant SELECT across catalogs",
+              "zh": "跨 catalog 授予 SELECT"
+            },
+            {
+              "en": "Lets a build read upstream data; derived data can be shared without upstream access, but markings follow.",
+              "zh": "让构建可以读取上游数据；派生数据可在没有上游权限的情况下共享，但 marking 会跟随。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Marking",
+              "zh": "Marking"
+            },
+            {
+              "en": "Sensitivity label",
+              "zh": "敏感度标签"
+            },
+            {
+              "en": "Row filters / tags with policies",
+              "zh": "行过滤 / 带策略的标签"
+            },
+            {
+              "en": "Mandatory and inherited through lineage.",
+              "zh": "强制性，且沿血缘继承。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Where each kind of resource lives",
+        "zh": "各类资源放在哪里"
+      },
+      "columns": [
+        {
+          "en": "Resource",
+          "zh": "资源"
+        },
+        {
+          "en": "Typical project",
+          "zh": "典型 project"
+        },
+        {
+          "en": "Typical folder",
+          "zh": "典型文件夹"
+        },
+        {
+          "en": "Note",
+          "zh": "说明"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Data Connection sync output",
+              "zh": "Data Connection 同步输出"
+            },
+            {
+              "en": "Datasource",
+              "zh": "Datasource"
+            },
+            {
+              "en": "/raw",
+              "zh": "/raw"
+            },
+            {
+              "en": "Agents in a separate admin-only project.",
+              "zh": "Agent 放在单独的、仅管理员可访问的 project 中。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Code repository / Pipeline Builder pipeline",
+              "zh": "Code repository / Pipeline Builder 管道"
+            },
+            {
+              "en": "Same project as its outputs",
+              "zh": "与其输出相同的 project"
+            },
+            {
+              "en": "Root or /clean, /data",
+              "zh": "根目录或 /clean、/data"
+            },
+            {
+              "en": "Docs: projects 1:1 with Code Repositories.",
+              "zh": "文档：project 与 Code Repository 一一对应。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Object, link and action types",
+              "zh": "对象、链接和动作类型"
+            },
+            {
+              "en": "Ontology",
+              "zh": "Ontology"
+            },
+            {
+              "en": "Any folder",
+              "zh": "任意文件夹"
+            },
+            {
+              "en": "Saved in projects when project-based permissions are on.",
+              "zh": "启用基于 project 的权限时保存在 project 中。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "AIP Logic function, AIP Chatbot",
+              "zh": "AIP Logic 函数、AIP Chatbot"
+            },
+            {
+              "en": "Workflow or Ontology",
+              "zh": "Workflow 或 Ontology"
+            },
+            {
+              "en": "Any folder",
+              "zh": "任意文件夹"
+            },
+            {
+              "en": "Logic files must be saved in a project folder.",
+              "zh": "Logic 文件必须保存在 project 文件夹中。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Workshop module, Carbon workspace",
+              "zh": "Workshop 模块、Carbon 工作区"
+            },
+            {
+              "en": "Workflow",
+              "zh": "Workflow"
+            },
+            {
+              "en": "Root, /applications",
+              "zh": "根目录、/applications"
+            },
+            {
+              "en": "Primary app at the root for prominence.",
+              "zh": "主应用放在根目录以便醒目。"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Contour / Quiver analyses, Notepad",
+              "zh": "Contour / Quiver 分析、Notepad"
+            },
+            {
+              "en": "Workflow",
+              "zh": "Workflow"
+            },
+            {
+              "en": "/analysis, /documentation",
+              "zh": "/analysis、/documentation"
+            },
+            {
+              "en": "Saved lineage graphs also go here or at the root.",
+              "zh": "保存的血缘图也放在这里或根目录。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "The Foundry filesystem hierarchy",
+      "zh": "Foundry 文件系统层级"
+    },
+    "caption": {
+      "en": "Organizations restrict spaces; spaces hold projects and one Ontology; projects hold folders and resources; references carry data across project boundaries.",
+      "zh": "组织限制 space；space 容纳 project 和一个 Ontology；project 容纳文件夹和资源；引用让数据跨越 project 边界。"
+    },
+    "nodes": [
+      {
+        "id": "ent",
+        "label": {
+          "en": "Enrollment",
+          "zh": "Enrollment"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "external",
+        "app": "control-panel",
+        "note": {
+          "en": "Your whole Foundry instance.",
+          "zh": "整个 Foundry 实例。"
+        }
+      },
+      {
+        "id": "org",
+        "label": {
+          "en": "Organization",
+          "zh": "组织"
+        },
+        "x": 320,
+        "y": 160,
+        "kind": "decision",
+        "note": {
+          "en": "Mandatory silo; one per user.",
+          "zh": "强制隔离；每个用户属于一个。"
+        }
+      },
+      {
+        "id": "space",
+        "label": {
+          "en": "Space (one Ontology)",
+          "zh": "Space（一个 Ontology）"
+        },
+        "x": 320,
+        "y": 300,
+        "kind": "app",
+        "app": "projects-resources",
+        "note": {
+          "en": "First element of every path.",
+          "zh": "每条路径的第一段。"
+        }
+      },
+      {
+        "id": "port",
+        "label": {
+          "en": "Portfolio",
+          "zh": "Portfolio"
+        },
+        "x": 320,
+        "y": 440,
+        "kind": "app",
+        "app": "projects-resources",
+        "note": {
+          "en": "Groups projects for browsing.",
+          "zh": "为浏览而归组 project。"
+        }
+      },
+      {
+        "id": "proj",
+        "label": {
+          "en": "Project: roles, references",
+          "zh": "Project：角色、引用"
+        },
+        "x": 540,
+        "y": 300,
+        "kind": "app",
+        "app": "projects-resources",
+        "note": {
+          "en": "Security and build boundary.",
+          "zh": "安全与构建边界。"
+        }
+      },
+      {
+        "id": "folder",
+        "label": {
+          "en": "Folder",
+          "zh": "文件夹"
+        },
+        "x": 760,
+        "y": 220,
+        "kind": "data",
+        "note": {
+          "en": "/raw, /clean, /data/output",
+          "zh": "/raw、/clean、/data/output"
+        }
+      },
+      {
+        "id": "res",
+        "label": {
+          "en": "Resource + RID",
+          "zh": "资源 + RID"
+        },
+        "x": 760,
+        "y": 380,
+        "kind": "data",
+        "note": {
+          "en": "Dataset, repo, module, function",
+          "zh": "数据集、仓库、模块、函数"
+        }
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Group with a role",
+          "zh": "拥有角色的组"
+        },
+        "x": 540,
+        "y": 120,
+        "kind": "user",
+        "note": {
+          "en": "Owner, Editor, Viewer, Discoverer",
+          "zh": "Owner、Editor、Viewer、Discoverer"
+        }
+      },
+      {
+        "id": "other",
+        "label": {
+          "en": "Other project (upstream)",
+          "zh": "其他 project（上游）"
+        },
+        "x": 540,
+        "y": 480,
+        "kind": "data",
+        "app": "data-lineage",
+        "note": {
+          "en": "Comes in as a file reference.",
+          "zh": "以文件引用的形式进入。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "ent",
+        "to": "org",
+        "label": {
+          "en": "contains",
+          "zh": "包含"
+        }
+      },
+      {
+        "from": "ent",
+        "to": "space",
+        "label": {
+          "en": "contains",
+          "zh": "包含"
+        }
+      },
+      {
+        "from": "org",
+        "to": "space",
+        "label": {
+          "en": "restricts",
+          "zh": "限制"
+        },
+        "dashed": true
+      },
+      {
+        "from": "space",
+        "to": "port",
+        "label": {
+          "en": "groups",
+          "zh": "归组"
+        }
+      },
+      {
+        "from": "space",
+        "to": "proj",
+        "label": {
+          "en": "holds",
+          "zh": "容纳"
+        }
+      },
+      {
+        "from": "proj",
+        "to": "folder",
+        "label": {
+          "en": "organises",
+          "zh": "组织"
+        }
+      },
+      {
+        "from": "folder",
+        "to": "res",
+        "label": {
+          "en": "stores",
+          "zh": "存放"
+        }
+      },
+      {
+        "from": "user",
+        "to": "proj",
+        "label": {
+          "en": "role grant",
+          "zh": "角色授予"
+        }
+      },
+      {
+        "from": "other",
+        "to": "proj",
+        "label": {
+          "en": "file reference",
+          "zh": "文件引用"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [
+      {
+        "label": {
+          "en": "Inside one space",
+          "zh": "同一个 space 内"
+        },
+        "x": 230,
+        "y": 70,
+        "w": 650,
+        "h": 470,
+        "tone": "blue"
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "ent",
+          "org"
+        ],
+        "text": {
+          "en": "The enrollment is the whole city; organizations are its gated districts.",
+          "zh": "Enrollment 是整座城市；组织是城里有门禁的街区。"
+        }
+      },
+      {
+        "nodes": [
+          "space",
+          "port"
+        ],
+        "text": {
+          "en": "A space holds projects and one Ontology; portfolios only group projects for browsing.",
+          "zh": "Space 容纳 project 和一个 Ontology；portfolio 只是为浏览而归组 project。"
+        }
+      },
+      {
+        "nodes": [
+          "proj",
+          "user"
+        ],
+        "text": {
+          "en": "Projects are the security boundary: groups get roles on the project and inherit them inside.",
+          "zh": "Project 是安全边界：组在 project 上获得角色，并继承到其内部。"
+        }
+      },
+      {
+        "nodes": [
+          "folder",
+          "res"
+        ],
+        "text": {
+          "en": "Folders organise resources; every resource has a permanent RID.",
+          "zh": "文件夹组织资源；每个资源都有永久的 RID。"
+        }
+      },
+      {
+        "nodes": [
+          "other",
+          "proj"
+        ],
+        "text": {
+          "en": "Data from other projects arrives through file references, never by copying.",
+          "zh": "来自其他 project 的数据通过文件引用进入，而不是复制。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Raw file to object: which project each stage lives in (air carrier)",
+        "zh": "从原始文件到对象：每个阶段位于哪个 project（航母项目）"
+      },
+      "caption": {
+        "en": "The recommended four-stage layout applied to the CVN-79 cost documents rebuild.",
+        "zh": "把推荐的四阶段布局应用到 CVN-79 成本文档重建项目。"
+      },
+      "nodes": [
+        {
+          "id": "src",
+          "label": {
+            "en": "Public PDFs, USAspending",
+            "zh": "公开 PDF、USAspending"
+          },
+          "x": 110,
+          "y": 300,
+          "kind": "external",
+          "app": "data-connection",
+          "note": {
+            "en": "Synced or uploaded",
+            "zh": "同步或上传"
+          }
+        },
+        {
+          "id": "ds",
+          "label": {
+            "en": "CVN Cost Docs [Datasource]",
+            "zh": "CVN Cost Docs [Datasource]"
+          },
+          "x": 320,
+          "y": 300,
+          "kind": "data",
+          "app": "pipeline-builder",
+          "note": {
+            "en": "/raw PDFs → /clean pages",
+            "zh": "/raw PDF → /clean 页面"
+          }
+        },
+        {
+          "id": "tr",
+          "label": {
+            "en": "CVN Cost [Transform]",
+            "zh": "CVN Cost [Transform]"
+          },
+          "x": 540,
+          "y": 300,
+          "kind": "data",
+          "app": "code-repositories",
+          "note": {
+            "en": "chunks, tables, tie-outs → /output",
+            "zh": "分块、表格、对账 → /output"
+          }
+        },
+        {
+          "id": "on",
+          "label": {
+            "en": "CVN Cost [Ontology]",
+            "zh": "CVN Cost [Ontology]"
+          },
+          "x": 760,
+          "y": 200,
+          "kind": "app",
+          "app": "ontology-manager",
+          "note": {
+            "en": "Cost Fact, Source Page, Gap",
+            "zh": "Cost Fact、Source Page、Gap"
+          }
+        },
+        {
+          "id": "wf",
+          "label": {
+            "en": "Cost Review [Workflow]",
+            "zh": "Cost Review [Workflow]"
+          },
+          "x": 760,
+          "y": 400,
+          "kind": "app",
+          "app": "workshop",
+          "note": {
+            "en": "Inbox app, Logic, agents",
+            "zh": "收件箱应用、Logic、智能体"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "src",
+          "to": "ds",
+          "label": {
+            "en": "sync",
+            "zh": "同步"
+          }
+        },
+        {
+          "from": "ds",
+          "to": "tr",
+          "label": {
+            "en": "reference /clean",
+            "zh": "引用 /clean"
+          },
+          "dashed": true
+        },
+        {
+          "from": "tr",
+          "to": "on",
+          "label": {
+            "en": "reference /output",
+            "zh": "引用 /output"
+          },
+          "dashed": true
+        },
+        {
+          "from": "on",
+          "to": "wf",
+          "label": {
+            "en": "objects and actions",
+            "zh": "对象与动作"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "src",
+            "ds"
+          ],
+          "text": {
+            "en": "Raw PDFs land in one Datasource project per source, cleaned 1:1.",
+            "zh": "原始 PDF 落入每个来源对应的 Datasource project，并一一清洗。"
+          }
+        },
+        {
+          "nodes": [
+            "tr"
+          ],
+          "text": {
+            "en": "The Transform project references clean pages and produces canonical chunks and tables in /output.",
+            "zh": "Transform project 引用干净的页面，并在 /output 中产出标准的分块和表格。"
+          }
+        },
+        {
+          "nodes": [
+            "on"
+          ],
+          "text": {
+            "en": "The Ontology project backs the object types; only its outputs are relied on downstream.",
+            "zh": "Ontology project 支撑对象类型；下游只依赖它的输出。"
+          }
+        },
+        {
+          "nodes": [
+            "wf"
+          ],
+          "text": {
+            "en": "The Workflow project holds the review app, Logic functions and agents, reading only from the Ontology.",
+            "zh": "Workflow project 存放审核应用、Logic 函数和智能体，只从 Ontology 读取。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "\"I can't see it\": the diagnosis path",
+        "zh": "“我看不到”：诊断路径"
+      },
+      "caption": {
+        "en": "Walk from the request to the exact missing requirement.",
+        "zh": "从请求一路走到具体缺失的要求。"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "label": {
+            "en": "User cannot open a resource",
+            "zh": "用户打不开某个资源"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "user"
+        },
+        {
+          "id": "check",
+          "label": {
+            "en": "Check access panel",
+            "zh": "Check access 面板"
+          },
+          "x": 340,
+          "y": 300,
+          "kind": "app",
+          "app": "projects-resources",
+          "note": {
+            "en": "Access > Check access",
+            "zh": "Access > Check access"
+          }
+        },
+        {
+          "id": "req",
+          "label": {
+            "en": "Org, marking or role missing?",
+            "zh": "缺组织、marking 还是角色？"
+          },
+          "x": 560,
+          "y": 180,
+          "kind": "decision"
+        },
+        {
+          "id": "add",
+          "label": {
+            "en": "Additional data requirement?",
+            "zh": "缺额外数据要求？"
+          },
+          "x": 560,
+          "y": 420,
+          "kind": "decision",
+          "note": {
+            "en": "e.g. object type, datasource",
+            "zh": "例如对象类型、数据源"
+          }
+        },
+        {
+          "id": "lin",
+          "label": {
+            "en": "Data Lineage: color by permissions",
+            "zh": "Data Lineage：按权限着色"
+          },
+          "x": 790,
+          "y": 420,
+          "kind": "app",
+          "app": "data-lineage"
+        },
+        {
+          "id": "ask",
+          "label": {
+            "en": "Request project group access",
+            "zh": "申请 project 组的访问"
+          },
+          "x": 790,
+          "y": 180,
+          "kind": "app",
+          "app": "approvals",
+          "note": {
+            "en": "Tracked in Approvals",
+            "zh": "在 Approvals 中跟踪"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "start",
+          "to": "check"
+        },
+        {
+          "from": "check",
+          "to": "req"
+        },
+        {
+          "from": "check",
+          "to": "add"
+        },
+        {
+          "from": "req",
+          "to": "ask",
+          "label": {
+            "en": "yes",
+            "zh": "是"
+          }
+        },
+        {
+          "from": "add",
+          "to": "lin",
+          "label": {
+            "en": "find the break",
+            "zh": "找到断点"
+          }
+        },
+        {
+          "from": "lin",
+          "to": "ask",
+          "dashed": true
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "start",
+            "check"
+          ],
+          "text": {
+            "en": "Open the resource sidebar and run Check access for the user.",
+            "zh": "打开资源侧栏，为该用户运行 Check access。"
+          }
+        },
+        {
+          "nodes": [
+            "req",
+            "ask"
+          ],
+          "text": {
+            "en": "If an organization, marking or role is missing, request the right project group.",
+            "zh": "如果缺少组织、marking 或角色，就申请合适的 project 组。"
+          }
+        },
+        {
+          "nodes": [
+            "add",
+            "lin"
+          ],
+          "text": {
+            "en": "If an additional data requirement fails, color Data Lineage by permissions to find where.",
+            "zh": "如果额外数据要求不满足，就在 Data Lineage 中按权限着色，找出断点在哪里。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Your first morning in the CVN cost estate",
+      "zh": "你在 CVN 成本环境中的第一个早晨"
+    },
+    "context": {
+      "en": "You have been added to \"CVN Cost Review [Workflow]\" in a large production enrollment. A colleague says the review inbox shows stale numbers, and asks you to look. You have never seen these projects.",
+      "zh": "你被加入了一个大型生产 enrollment 中的 “CVN Cost Review [Workflow]”。一位同事说审核收件箱显示的数字已经过时，请你看看。你从没见过这些 project。"
+    },
+    "walkthrough": [
+      {
+        "en": "Press Ctrl+J, type \"CVN Cost\", press Enter and filter to Files to see every related project and its path. The space is the first element of each path.",
+        "zh": "按 Ctrl+J，输入 “CVN Cost”，按 Enter 并筛选到 Files，查看所有相关 project 及其路径。每条路径的第一段就是 space。"
+      },
+      {
+        "en": "Open the workflow project. Read the cover page and Overview: description, point of contact, RID. Open the pinned Workshop module to see the stale screen.",
+        "zh": "打开 workflow project。阅读 cover page 和 Overview：描述、负责人、RID。打开被固定的 Workshop 模块，看看那个过时的界面。"
+      },
+      {
+        "en": "Open References. The project uses no datasets directly, only Ontology objects, which is the recommended pattern. So the staleness is upstream.",
+        "zh": "打开 References。该 project 没有直接使用数据集，只使用 Ontology 对象，这正是推荐的模式。所以过时问题出在上游。"
+      },
+      {
+        "en": "Open \"CVN Cost [Ontology]\", add its /data/ontology outputs to Data Lineage, and color by out-of-date. One transform output in \"CVN Cost [Transform]\" is stale.",
+        "zh": "打开 “CVN Cost [Ontology]”，把它的 /data/ontology 输出加入 Data Lineage，并按过期状态着色。“CVN Cost [Transform]” 中有一个 transform 输出已过时。"
+      },
+      {
+        "en": "Open that dataset's schedules and Data Health tab: the schedule was paused last week. The Activity log shows who paused it.",
+        "zh": "打开该数据集的 schedules 和 Data Health 标签：计划上周被暂停了。Activity 日志显示是谁暂停的。"
+      },
+      {
+        "en": "You are only a Viewer there, so you contact the project point of contact instead of resuming it yourself, and save your lineage graph at the workflow project root for next time.",
+        "zh": "你在那里只是 Viewer，所以你联系 project 负责人，而不是自己恢复计划，并把你的血缘图保存到 workflow project 的根目录，供下次使用。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b12-c1",
+      "front": {
+        "en": "What is a resource, and why not just call it a file?",
+        "zh": "什么是资源？为什么不直接叫文件？"
+      },
+      "back": {
+        "en": "Any item in Compass (dataset, repo, module, analysis). Some resources contain files themselves, so the docs say \"resource\".",
+        "zh": "Compass 中的任何条目（数据集、仓库、模块、分析）。有些资源本身就包含文件，所以文档称之为“资源”。"
+      }
+    },
+    {
+      "id": "b12-c2",
+      "front": {
+        "en": "What is the first element of a Foundry file path?",
+        "zh": "Foundry 文件路径的第一段是什么？"
+      },
+      "back": {
+        "en": "The space: space/project/sub-folder/my-file.",
+        "zh": "Space：space/project/sub-folder/my-file。"
+      }
+    },
+    {
+      "id": "b12-c3",
+      "front": {
+        "en": "Why do builds need file references?",
+        "zh": "为什么构建需要文件引用？"
+      },
+      "back": {
+        "en": "A build's inputs and outputs must be in the same project; references bring upstream datasets in.",
+        "zh": "一次构建的输入和输出必须在同一个 project 中；引用把上游数据集带进来。"
+      }
+    },
+    {
+      "id": "b12-c4",
+      "front": {
+        "en": "Roles vs markings in one line?",
+        "zh": "一句话说清角色与 marking 的区别？"
+      },
+      "back": {
+        "en": "Roles are discretionary and stay on the resource; markings are mandatory and propagate through derivation.",
+        "zh": "角色是自主性的，只作用于资源本身；marking 是强制性的，沿派生关系传播。"
+      }
+    },
+    {
+      "id": "b12-c5",
+      "front": {
+        "en": "The four recommended project stages?",
+        "zh": "推荐的四个 project 阶段？"
+      },
+      "back": {
+        "en": "Datasource, Transform, Ontology, Workflow (use case).",
+        "zh": "Datasource、Transform、Ontology、Workflow（用例）。"
+      }
+    },
+    {
+      "id": "b12-c6",
+      "front": {
+        "en": "What goes in Autosaved?",
+        "zh": "Autosaved 里放什么？"
+      },
+      "back": {
+        "en": "Files created from an existing file without a chosen location; they inherit folder permissions and must be saved before sharing.",
+        "zh": "从现有文件创建但未指定位置的文件；它们继承文件夹权限，分享前必须先保存。"
+      }
+    },
+    {
+      "id": "b12-c7",
+      "front": {
+        "en": "Who can promote a resource?",
+        "zh": "谁可以把资源设为 Promoted？"
+      },
+      "back": {
+        "en": "Someone with Editor on it plus the Resource Curator role on the space.",
+        "zh": "在该资源上拥有 Editor 角色，并在 space 上拥有 Resource Curator 角色的人。"
+      }
+    },
+    {
+      "id": "b12-c8",
+      "front": {
+        "en": "Do tags add security?",
+        "zh": "标签能提供安全性吗？"
+      },
+      "back": {
+        "en": "No. Tags are for categorisation and discovery only.",
+        "zh": "不能。标签只用于分类和发现。"
+      }
+    },
+    {
+      "id": "b12-c9",
+      "front": {
+        "en": "Where do you check why a user cannot see a Workshop module?",
+        "zh": "在哪里检查用户为什么看不到某个 Workshop 模块？"
+      },
+      "back": {
+        "en": "Access > Check access: it lists access requirements and additional data requirements such as object types and datasources.",
+        "zh": "Access > Check access：它会列出访问要求和额外数据要求，例如对象类型和数据源。"
+      }
+    },
+    {
+      "id": "b12-c10",
+      "front": {
+        "en": "How long does the project Activity log keep changes?",
+        "zh": "Project 的 Activity 日志保留多久的变更？"
+      },
+      "back": {
+        "en": "Only the last month.",
+        "zh": "只保留最近一个月。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A colleague in your Transform project can see a derived dataset but not the raw upstream one. Why?",
+        "zh": "你 Transform project 里的同事能看到派生数据集，却看不到上游的原始数据集。为什么？"
+      },
+      "options": [
+        {
+          "en": "The reference is broken",
+          "zh": "引用坏了"
+        },
+        {
+          "en": "Roles do not follow data; viewing the upstream dataset needs a role on the upstream project",
+          "zh": "角色不跟随数据；查看上游数据集需要上游 project 的角色"
+        },
+        {
+          "en": "Tags hide it",
+          "zh": "标签把它隐藏了"
+        },
+        {
+          "en": "Derived datasets are always public",
+          "zh": "派生数据集总是公开的"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "References let derived data be shared without upstream access, but opening the upstream dataset still needs a role on its project.",
+        "zh": "引用允许在没有上游权限的情况下共享派生数据，但打开上游数据集本身仍需要其所在 project 的角色。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which folder should downstream Ontology projects rely on in a Transform project?",
+        "zh": "在 Transform project 中，下游 Ontology project 应该依赖哪个文件夹？"
+      },
+      "options": [
+        {
+          "en": "/scratchpad",
+          "zh": "/scratchpad"
+        },
+        {
+          "en": "/data/transformed",
+          "zh": "/data/transformed"
+        },
+        {
+          "en": "/data/output",
+          "zh": "/data/output"
+        },
+        {
+          "en": "/analysis",
+          "zh": "/analysis"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "The docs say /output datasets are the only ones that should be relied on downstream.",
+        "zh": "文档指出只有 /output 中的数据集才应被下游依赖。"
+      }
+    },
+    {
+      "q": {
+        "en": "You want to make sure two marked datasets can never be joined in a project. What do you use?",
+        "zh": "你想确保两个带 marking 的数据集永远不会在某个 project 中被关联。用什么？"
+      },
+      "options": [
+        {
+          "en": "A tag category",
+          "zh": "一个标签类别"
+        },
+        {
+          "en": "Project constraints",
+          "zh": "Project constraints"
+        },
+        {
+          "en": "A portfolio",
+          "zh": "一个 portfolio"
+        },
+        {
+          "en": "Folder role grants",
+          "zh": "文件夹角色授予"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Project constraints allow or prohibit specific markings; violating datasets cannot be built.",
+        "zh": "Project constraints 允许或禁止特定 marking；违规的数据集无法构建。"
+      }
+    },
+    {
+      "q": {
+        "en": "Quicksearch cannot find an object you know exists. What is the likeliest reason and fix?",
+        "zh": "Quicksearch 找不到一个你确定存在的对象。最可能的原因和解决办法是什么？"
+      },
+      "options": [
+        {
+          "en": "Objects are never searchable; ask an admin",
+          "zh": "对象永远不可搜索；去问管理员"
+        },
+        {
+          "en": "Quicksearch covers at most 250 object types; search in Object Explorer",
+          "zh": "Quicksearch 最多覆盖 250 个对象类型；去 Object Explorer 搜索"
+        },
+        {
+          "en": "Press Ctrl+O",
+          "zh": "按 Ctrl+O"
+        },
+        {
+          "en": "Add a tag",
+          "zh": "加一个标签"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Quicksearch searches instances of up to 250 object types, prioritised by status; Object Explorer can target specific types.",
+        "zh": "Quicksearch 最多搜索 250 个对象类型的实例，并按状态排优先级；Object Explorer 可以针对特定类型搜索。"
+      }
+    },
+    {
+      "q": {
+        "en": "Your project owner wants all access managed only at project level. What should they do?",
+        "zh": "你的 project owner 希望所有访问只在 project 层级管理。他们应该怎么做？"
+      },
+      "options": [
+        {
+          "en": "Keep folder and file role grants disabled in project settings",
+          "zh": "在 project 设置中保持文件夹和文件角色授予为关闭"
+        },
+        {
+          "en": "Use link sharing",
+          "zh": "使用链接分享"
+        },
+        {
+          "en": "Tag every file",
+          "zh": "给每个文件加标签"
+        },
+        {
+          "en": "Move files to Your files",
+          "zh": "把文件移到 Your files"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Folder and file grants are off by default and the docs recommend keeping them off; link sharing is removed too.",
+        "zh": "文件夹和文件授权默认关闭，文档建议保持关闭；链接分享也会随之移除。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "RID",
+        "zh": "RID"
+      },
+      "def": {
+        "en": "Permanent resource identifier, standard across apps",
+        "zh": "跨应用统一的永久资源标识符"
+      }
+    },
+    {
+      "term": {
+        "en": "Space",
+        "zh": "Space"
+      },
+      "def": {
+        "en": "Container of projects with one common Ontology",
+        "zh": "共用一个 Ontology 的 project 容器"
+      }
+    },
+    {
+      "term": {
+        "en": "File reference",
+        "zh": "文件引用"
+      },
+      "def": {
+        "en": "Brings a dataset from another project into this one",
+        "zh": "把另一个 project 的数据集带入本 project"
+      }
+    },
+    {
+      "term": {
+        "en": "Autosaved",
+        "zh": "Autosaved"
+      },
+      "def": {
+        "en": "Files created without a chosen location",
+        "zh": "未指定位置而创建的文件"
+      }
+    },
+    {
+      "term": {
+        "en": "Cover page",
+        "zh": "Cover page"
+      },
+      "def": {
+        "en": "Project documentation that can be discoverable without access",
+        "zh": "可在无访问权时被发现的 project 文档"
+      }
+    },
+    {
+      "term": {
+        "en": "Access graph",
+        "zh": "Access graph"
+      },
+      "def": {
+        "en": "Picture of markings, groups and members on a project",
+        "zh": "project 上 marking、组和成员的关系图"
+      }
+    },
+    {
+      "term": {
+        "en": "Promoted",
+        "zh": "Promoted"
+      },
+      "def": {
+        "en": "Status that boosts a resource in search for everyone",
+        "zh": "让资源在所有人的搜索中排名提升的状态"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "I just got access to a production enrollment with hundreds of projects. Honestly, I opened Files and closed it again.",
+      "zh": "我刚拿到一个生产环境的权限，里面有几百个 project。说实话，我打开 Files 看了一眼又关上了。"
+    },
+    {
+      "speaker": "B",
+      "en": "Everyone does that. The trick is to stop browsing and start reading the structure. Let us start with the words.",
+      "zh": "每个人都这样。诀窍是别再一层层点开，而是去读懂结构。我们先从几个词说起。"
+    },
+    {
+      "speaker": "A",
+      "en": "Okay. Enrollment, organization, space, project. What is what?",
+      "zh": "好。Enrollment、组织、space、project，分别是什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "The enrollment is your whole Foundry. Organizations are hard silos of users. Every user belongs to exactly one, maybe with guest passes to others.",
+      "zh": "Enrollment 就是你的整个 Foundry。组织是用户之间的硬隔离。每个用户只属于一个组织，也许还有其他组织的访客身份。"
+    },
+    {
+      "speaker": "A",
+      "en": "And a space?",
+      "zh": "那 space 呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "A space is a container of projects that share one Ontology. It is the first part of every path. In your screenshot, mlaithing is the space and Learning peter is the project.",
+      "zh": "Space 是共用一个 Ontology 的 project 容器。它是每条路径的第一段。在你的截图里，mlaithing 是 space，Learning peter 是 project。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why do the docs insist on saying resource instead of file?",
+      "zh": "为什么文档坚持说“资源”而不是“文件”？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because some resources hold files themselves, like a dataset or a code repository. And every resource has a RID, an ID that never changes even if you rename or move it.",
+      "zh": "因为有些资源本身就包含文件，比如数据集或代码仓库。而且每个资源都有一个 RID，就算你改名或移动它，这个 ID 也不会变。"
+    },
+    {
+      "speaker": "A",
+      "en": "So the RID is the thing to paste when I ask someone about a dataset.",
+      "zh": "所以我问别人某个数据集的时候，应该贴的是 RID。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Names lie, RIDs do not. The Overview panel has a copy button right next to it.",
+      "zh": "没错。名字会骗人，RID 不会。Overview 面板里它旁边就有一个复制按钮。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now the left side of a project. Files, Autosaved, References, Trash. What is References for?",
+      "zh": "再看 project 左边。Files、Autosaved、References、Trash。References 是干什么的？"
+    },
+    {
+      "speaker": "B",
+      "en": "This is the big one. A build has to read and write inside one project. If you want a dataset from another project, you add a file reference.",
+      "zh": "这是最关键的。一次构建必须在同一个 project 里读写。如果你想用另一个 project 的数据集，就要加一个文件引用。"
+    },
+    {
+      "speaker": "A",
+      "en": "So the References tab is basically the project's list of suppliers.",
+      "zh": "所以 References 标签基本上就是这个 project 的供应商清单。"
+    },
+    {
+      "speaker": "B",
+      "en": "Nice way to put it. And here is the subtle part. People in your project can see what you derive without access to the supplier. But markings travel with the data.",
+      "zh": "这个说法很好。还有个微妙之处：你 project 里的人不需要供应商那边的权限就能看到你派生出来的东西。但 marking 会跟着数据走。"
+    },
+    {
+      "speaker": "A",
+      "en": "Because roles are discretionary and markings are mandatory.",
+      "zh": "因为角色是自主性的，而 marking 是强制性的。"
+    },
+    {
+      "speaker": "B",
+      "en": "Right. Roles stay on the resource. Markings, organizations and classification controls propagate through derivation.",
+      "zh": "对。角色只停留在资源上。Marking、组织和分级控制会沿着派生关系传播。"
+    },
+    {
+      "speaker": "A",
+      "en": "How are big estates usually laid out?",
+      "zh": "大型环境通常是怎么布局的？"
+    },
+    {
+      "speaker": "B",
+      "en": "Palantir recommends four project types. Datasource, one per source, raw to clean. Transform, which makes canonical datasets. Ontology, which backs object types. And Workflow, where apps and analyses live.",
+      "zh": "Palantir 推荐四类 project。Datasource，每个来源一个，从 raw 到 clean。Transform，产出标准数据集。Ontology，支撑对象类型。还有 Workflow，放应用和分析。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the stage goes in the name, in square brackets?",
+      "zh": "阶段要写在名字里，用方括号？"
+    },
+    {
+      "speaker": "B",
+      "en": "That is how the docs' own example does it. Flight Delays, Transform in brackets. The groups follow: Aviation Ontology dash Viewer. It is a convention, not a rule the platform enforces.",
+      "zh": "文档自己的例子就是这么做的。Flight Delays，方括号里写 Transform。组名跟着来：Aviation Ontology 横杠 Viewer。这是惯例，不是平台强制的规则。"
+    },
+    {
+      "speaker": "A",
+      "en": "Where do the AI pieces live? AIP Logic, chatbots?",
+      "zh": "AI 相关的东西放在哪？AIP Logic、聊天机器人？"
+    },
+    {
+      "speaker": "B",
+      "en": "In projects, like everything else. A Logic file must be saved in a project folder, and a chatbot is saved as a file in a project or folder. Ontology types live in projects too once project-based permissions are on.",
+      "zh": "和其他东西一样放在 project 里。Logic 文件必须保存在 project 文件夹中，聊天机器人以文件形式保存在 project 或文件夹里。启用基于 project 的权限后，Ontology 类型也放在 project 里。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now, finding things. I have a feeling you will say control J.",
+      "zh": "接下来是找东西。我猜你会说 control J。"
+    },
+    {
+      "speaker": "B",
+      "en": "Control J, then Enter for full results. That searches descriptions, column names and paths, with filters for projects and tags.",
+      "zh": "Control J，然后按 Enter 看完整结果。它会搜索描述、列名和路径，还能按 project 和标签筛选。"
+    },
+    {
+      "speaker": "A",
+      "en": "Any catch?",
+      "zh": "有什么坑吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "It searches objects in at most two hundred fifty object types. For objects, use Object Explorer. And tags help you find things but give zero security.",
+      "zh": "它最多只搜索两百五十个对象类型里的对象。找对象请用 Object Explorer。还有，标签能帮你找到东西，但完全不提供安全性。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about when someone tells me they cannot see my app?",
+      "zh": "要是有人跟我说看不到我的应用呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Open the sidebar, Access, Check access, and pick that user. It shows the access requirements and the additional data requirements, like the object types the app uses.",
+      "zh": "打开侧栏，Access，Check access，选那个用户。它会显示访问要求和额外数据要求，比如应用用到的对象类型。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the fix is usually to share the file with them?",
+      "zh": "通常的解决办法就是把文件分享给他们？"
+    },
+    {
+      "speaker": "B",
+      "en": "Usually the fix is to have them request the project's group. Folder and file grants are off by default for a reason.",
+      "zh": "通常的办法是让他们申请这个 project 的组。文件夹和文件级授权默认关闭是有原因的。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last one. What do I do on day one in a project I did not build?",
+      "zh": "最后一个问题。在一个不是我建的 project 里，第一天该做什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "Cover page, Pinned, classify the stage, open References, open Access, save a lineage graph, check health and schedules, peek at Autosaved and Trash. Then write five lines: purpose, stage, upstream, downstream, owner.",
+      "zh": "Cover page、Pinned、判断阶段、打开 References、打开 Access、保存一张血缘图、检查健康状况和计划、看一眼 Autosaved 和 Trash。然后写五行：目的、阶段、上游、下游、负责人。"
+    },
+    {
+      "speaker": "A",
+      "en": "Five lines. That I can do.",
+      "zh": "五行。这个我做得到。"
+    }
+  ],
+  "apps": [
+    "projects-resources",
+    "data-lineage",
+    "workflow-builder",
+    "ontology-manager",
+    "resource-management",
+    "marketplace",
+    "approvals",
+    "markings",
+    "object-explorer",
+    "control-panel",
+    "pipeline-builder",
+    "code-repositories",
+    "workshop",
+    "aip-logic",
+    "agent-studio"
+  ],
+  "sources": [
+    {
+      "title": "Projects and resources",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/projects-and-resources/"
+    },
+    {
+      "title": "Compass overview",
+      "url": "https://www.palantir.com/docs/foundry/compass/overview/"
+    },
+    {
+      "title": "Use project navigation panel",
+      "url": "https://www.palantir.com/docs/foundry/compass/use-project-navigation-panel/"
+    },
+    {
+      "title": "Use project details panel",
+      "url": "https://www.palantir.com/docs/foundry/compass/use-project-details-panel/"
+    },
+    {
+      "title": "Create a project",
+      "url": "https://www.palantir.com/docs/foundry/compass/create-a-project/"
+    },
+    {
+      "title": "Move and share resources",
+      "url": "https://www.palantir.com/docs/foundry/compass/move-and-share-resources/"
+    },
+    {
+      "title": "Quicksearch",
+      "url": "https://www.palantir.com/docs/foundry/compass/quicksearch/"
+    },
+    {
+      "title": "Tags",
+      "url": "https://www.palantir.com/docs/foundry/compass/tags/"
+    },
+    {
+      "title": "Resource status",
+      "url": "https://www.palantir.com/docs/foundry/compass/resource-status/"
+    },
+    {
+      "title": "Data Catalog",
+      "url": "https://www.palantir.com/docs/foundry/compass/data-catalog/"
+    },
+    {
+      "title": "Recommended project and team structure",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/recommended-project-structure/"
+    },
+    {
+      "title": "Projects and roles",
+      "url": "https://www.palantir.com/docs/foundry/security/projects-and-roles/"
+    },
+    {
+      "title": "Organizations and spaces",
+      "url": "https://www.palantir.com/docs/foundry/security/orgs-and-spaces/"
+    },
+    {
+      "title": "Portfolios",
+      "url": "https://www.palantir.com/docs/foundry/security/portfolios/"
+    },
+    {
+      "title": "Cover pages",
+      "url": "https://www.palantir.com/docs/foundry/security/cover-pages/"
+    },
+    {
+      "title": "Project constraints",
+      "url": "https://www.palantir.com/docs/foundry/security/project-constraints/"
+    },
+    {
+      "title": "Checking permissions",
+      "url": "https://www.palantir.com/docs/foundry/security/checking-permissions/"
+    },
+    {
+      "title": "Securing a data foundation",
+      "url": "https://www.palantir.com/docs/foundry/security/securing-a-data-foundation/"
+    },
+    {
+      "title": "Project usage",
+      "url": "https://www.palantir.com/docs/foundry/resource-management/project-usage/"
+    },
+    {
+      "title": "Ontology permissions (project-based)",
+      "url": "https://www.palantir.com/docs/foundry/object-permissioning/ontology-permissions/"
+    },
+    {
+      "title": "Orientation and navigation",
+      "url": "https://www.palantir.com/docs/foundry/getting-started/orientation-and-nav/"
+    }
+  ]
+}

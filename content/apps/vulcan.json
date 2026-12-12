@@ -1,0 +1,669 @@
+{
+  "id": "vulcan",
+  "name": "Vulcan",
+  "zh": "Vulcan（3D 模型查看器）",
+  "category": "analytics",
+  "status": "ga",
+  "level": 3,
+  "audience": [
+    "analyst",
+    "app-builder",
+    "business"
+  ],
+  "tagline": {
+    "en": "The 3D viewer of the Palantir platform: it renders CAD models, engineering drawings and point clouds stored as Ontology objects, lets users annotate, measure and section them, and saves that work back as objects.",
+    "zh": "Palantir 平台的 3D 查看器：渲染以 Ontology 对象形式存储的 CAD 模型、工程图纸和点云，让用户进行标注、测量和剖切，并把这些成果作为对象保存回去。"
+  },
+  "analogy": {
+    "en": "Vulcan is a lightbox in the engineering office where the blueprint is not paper but a living model connected to the parts list. You can pin a sticky note on a bolt (annotation), lay a ruler across a frame (measurement), slice the casing open (section plane) and shade every part by how often it fails (part coloring), and every note you pin is filed in the plant's records so maintenance planners see it too. The analogy stops at authorship: Vulcan views and marks up models; it does not edit the geometry like a CAD tool.",
+    "zh": "Vulcan 就像工程办公室里的看图灯箱，只是上面的蓝图不是纸，而是与零件清单相连的活模型。你可以在螺栓上贴便签（标注），在框架上放一把尺子（测量），把外壳剖开（剖切面），还能按故障频率给每个零件上色（零件着色）；你贴的每张便签都会归档进工厂记录，维护计划员也能看到。类比到“创作”为止：Vulcan 用于查看和批注模型，并不像 CAD 工具那样修改几何形状。"
+  },
+  "what": {
+    "en": "**Vulcan** is a 3D rendering application (launcher: \"View 3D models\", in **Analytics & Operations**). It displays computer-aided design (CAD) models, engineering drawings and point clouds.\n\nModels live in the **Ontology** as **CAD objects**: object types with a media reference property that carries the `vulcan:cad_media_reference` **type class**. Vulcan reads properties by type class, never by name, so you can keep your own naming conventions. Supported formats, without conversion: mesh `GLB`, `GLTF`, `STL`, `OBJ`, `PLY`, `3MF`; drawings `DXF`; point clouds `LAS`, `LAZ`.\n\nUsers can annotate, measure, section, restyle, recolor and reposition parts. **Annotations, measurements and section planes** are saved through Ontology actions as objects, so they can drive alerts, dashboards and other workflows. Vulcan runs as a **standalone application** and as a **Vulcan widget** in Workshop, wired to variables.\n\nIt is for engineering, manufacturing, maintenance and quality teams, and for builders who embed a 3D view next to operational data. The schema page warns that schema details may evolve as Vulcan develops, so treat it as a young application and confirm it is enabled in your enrollment.",
+    "zh": "**Vulcan** 是一个 3D 渲染应用（启动器描述：“View 3D models”，位于 **Analytics & Operations** 分组）。它可以显示计算机辅助设计（CAD）模型、工程图纸和点云。\n\n模型以 **CAD 对象** 的形式存放在 **Ontology** 中：即带有媒体引用属性、且该属性带有 `vulcan:cad_media_reference` **类型类（type class）** 的对象类型。Vulcan 通过类型类而不是属性名查找属性，因此你可以保留自己的命名规范。无需转换即可支持的格式：网格 `GLB`、`GLTF`、`STL`、`OBJ`、`PLY`、`3MF`；图纸 `DXF`；点云 `LAS`、`LAZ`。\n\n用户可以标注、测量、剖切、改变样式、重新着色和重新摆放零件。**标注、测量和剖切面** 通过 Ontology 动作保存为对象，因此可以驱动告警、仪表板和其他工作流。Vulcan 既是 **独立应用**，也可以作为 **Vulcan widget** 嵌入 Workshop 并与变量联动。\n\n它面向工程、制造、维护和质量团队，以及需要在运营数据旁嵌入 3D 视图的构建者。schema 页面提醒 schema 细节可能随 Vulcan 的发展而变化，因此请把它视为一个较新的应用，并确认你的环境已启用它。"
+  },
+  "how": {
+    "en": "Vulcan is Ontology-first: set up the schema, then view, then save work as objects.\n\n1. **Model the CAD object** in Ontology Manager: an object type whose media reference property points at the model file. On that property's **Interaction** tab, under **Type classes**, add `kind` = `vulcan`, `name` = `cad_media_reference`. Optional type classes: `up_axis` (X, Y or Z) and `model_unit` (m or mm, for formats that declare no unit).\n2. **Create the companion types and actions** if users should save work: annotation, measurement and section plane object types, plus create actions whose parameters carry the Vulcan type classes listed in the schema reference.\n3. **Open the model.** In the standalone app, select **Add to scene** and choose a CAD object; repeat to add more models.\n4. **Use the tools:** annotations (label, body, colour-coded intent on a point), measurements (polyline distance in model or scene units), section planes, mesh style (Normal, X-Ray, Wireframe), part coloring driven by properties or function outputs, and part transforms driven by functions.\n5. **Embed in Workshop.** Add the **Vulcan** widget, set **Input > Models** to an object set containing the CAD object (it loads the first object), then configure Interaction (camera and click coordinates as variables), Styling, Interface, Scene, Tools, Actions and Output.",
+    "zh": "Vulcan 以 Ontology 为先：先建好 schema，再查看，最后把工作成果保存为对象。\n\n1. 在 Ontology Manager 中 **为 CAD 对象建模**：一个对象类型，其媒体引用属性指向模型文件。在该属性的 **Interaction** 标签页中，于 **Type classes** 下添加 `kind` = `vulcan`、`name` = `cad_media_reference`。可选类型类：`up_axis`（X、Y 或 Z）和 `model_unit`（m 或 mm，用于未声明单位的格式）。\n2. 如果用户需要保存成果，**创建配套的类型和动作**：标注、测量和剖切面对象类型，以及参数带有 schema 参考中所列 Vulcan 类型类的创建动作。\n3. **打开模型。** 在独立应用中选择 **Add to scene** 并选择一个 CAD 对象；重复操作可添加更多模型。\n4. **使用工具：** 标注（在某点上添加标签、正文和按颜色区分的意图）、测量（按模型单位或场景单位计算折线距离）、剖切面、网格样式（Normal、X-Ray、Wireframe）、由属性或函数输出驱动的零件着色，以及由函数驱动的零件变换。\n5. **嵌入 Workshop。** 添加 **Vulcan** widget，把 **Input > Models** 设置为包含该 CAD 对象的对象集（它会加载第一个对象），再配置 Interaction（相机和点击坐标作为变量）、Styling、Interface、Scene、Tools、Actions 和 Output。"
+  },
+  "features": [
+    {
+      "en": "Renders mesh models, DXF drawings and LAS/LAZ point clouds without conversion",
+      "zh": "无需转换即可渲染网格模型、DXF 图纸和 LAS/LAZ 点云"
+    },
+    {
+      "en": "Annotations with label, body and colour-coded intent, saved as Ontology objects",
+      "zh": "带标签、正文和颜色意图的标注，保存为 Ontology 对象"
+    },
+    {
+      "en": "Measurements along a polyline, in model units or scene units",
+      "zh": "沿折线测量距离，使用模型单位或场景单位"
+    },
+    {
+      "en": "Section planes to see inside assemblies, saved and shared across sessions",
+      "zh": "剖切面可查看装配体内部，可保存并跨会话共享"
+    },
+    {
+      "en": "Part coloring from properties or functions (fault rates, lead times, cost)",
+      "zh": "基于属性或函数的零件着色（故障率、交付周期、成本）"
+    },
+    {
+      "en": "Part transforms from function outputs (4×4 matrices) to show fit and service access",
+      "zh": "基于函数输出（4×4 矩阵）的零件变换，展示装配关系和维修可达性"
+    },
+    {
+      "en": "Vulcan widget for Workshop with two-way camera bindings and click outputs",
+      "zh": "用于 Workshop 的 Vulcan widget，支持相机双向绑定和点击坐标输出"
+    }
+  ],
+  "useWhen": {
+    "en": "Use Vulcan when people need to *see* the physical thing while they work on its data: a maintenance planner locating a fault on an assembly, a quality engineer marking defects for review, a supply planner seeing which parts have long lead times, or a field team measuring clearances. Embed it in Workshop when the 3D view should sit beside a work queue or object table and react to selections.",
+    "zh": "当人们在处理数据时需要*看见*实物，就使用 Vulcan：维护计划员在装配体上定位故障、质量工程师标记待评审的缺陷、供应计划员查看哪些零件交付周期长，或现场团队测量间隙。当 3D 视图需要放在工作队列或对象表旁边、并随选择联动时，把它嵌入 Workshop。"
+  },
+  "notWhen": {
+    "en": "For geographic data on a map (assets, routes, sites), use Map (map). For relationship graphs between objects and systems, use Vertex (vertex). For charts and dashboards of object or time series data, use Quiver (quiver) or Workshop (workshop) widgets. Vulcan is not a CAD authoring tool: geometry is created in your CAD system and only stored and viewed in Foundry. For document pages and drawings as images or PDFs rather than 3D or DXF, media sets and Document Intelligence (document-intelligence) are the better fit.",
+    "zh": "地图上的地理数据（资产、路线、站点）请用 Map（map）。对象与系统之间的关系图请用 Vertex（vertex）。对象或时间序列数据的图表和仪表板，请用 Quiver（quiver）或 Workshop（workshop）的 widget。Vulcan 不是 CAD 创作工具：几何形状在你的 CAD 系统中创建，Foundry 只负责存放和查看。如果是以图像或 PDF 形式（而非 3D 或 DXF）存在的文档页面和图纸，媒体集和 Document Intelligence（document-intelligence）更合适。"
+  },
+  "related": [
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "Where CAD objects, companion object types, actions and Vulcan type classes are configured.",
+        "zh": "在这里配置 CAD 对象、配套对象类型、动作和 Vulcan 类型类。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Hosts the Vulcan widget next to tables, forms and actions.",
+        "zh": "在表格、表单和动作旁承载 Vulcan widget。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "Annotations, measurements and section planes are saved through actions.",
+        "zh": "标注、测量和剖切面通过动作保存。"
+      }
+    },
+    {
+      "id": "functions",
+      "why": {
+        "en": "Function outputs drive part coloring and part transforms.",
+        "zh": "函数输出驱动零件着色和零件变换。"
+      }
+    },
+    {
+      "id": "automate",
+      "why": {
+        "en": "Saved annotations are objects, so automations can alert on them.",
+        "zh": "保存的标注是对象，因此可以由自动化对其告警。"
+      }
+    },
+    {
+      "id": "map",
+      "why": {
+        "en": "The geographic counterpart for spatial data.",
+        "zh": "处理空间数据时对应的地理类应用。"
+      }
+    }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Databricks has no native 3D CAD viewer; teams store model files in volumes and view them in external tools. Vulcan's difference is that the model is an Ontology object and markups are objects written by governed actions.",
+      "zh": "Databricks 没有原生的 3D CAD 查看器；团队通常把模型文件存放在 volumes 中，用外部工具查看。Vulcan 的不同之处在于模型本身就是 Ontology 对象，批注是由受治理的动作写入的对象。"
+    },
+    "others": {
+      "en": "Comparable to viewers such as Autodesk Viewer or Autodesk Platform Services, Siemens Teamcenter visualization, Dassault 3DEXPERIENCE viewers, or AWS IoT TwinMaker and Azure Digital Twins scenes. Those are tied to a PLM or IoT stack; Vulcan ties the 3D view to operational objects, functions and actions in the same platform.",
+      "zh": "可类比 Autodesk Viewer 或 Autodesk Platform Services、Siemens Teamcenter 可视化、Dassault 3DEXPERIENCE 查看器，或 AWS IoT TwinMaker 和 Azure Digital Twins 场景。它们依附于 PLM 或 IoT 技术栈；Vulcan 则把 3D 视图与同一平台中的运营对象、函数和动作绑定。"
+    }
+  },
+  "example": {
+    "title": {
+      "en": "Finding the failing valve at Tidewater Power",
+      "zh": "Tidewater Power 定位故障阀门"
+    },
+    "story": {
+      "en": "Tidewater Power keeps GLB models of its pump stations as CAD objects. A builder adds the **Vulcan** widget to the maintenance Workshop module, next to the open work orders table. A function returns, for each part, a colour based on failure count, so hotspots glow red under **Part coloring**. A technician selects a work order, the model loads, and she places an **annotation** on the corroded valve flange with the intent set to fault, then saves it through the configured action. The annotation becomes an object linked to the station; an automation notifies the reliability engineer, and next month's review dashboard counts annotations by component.",
+      "zh": "Tidewater Power 把各泵站的 GLB 模型作为 CAD 对象保存。构建者在维护用的 Workshop 模块中、未结工单表旁边添加了 **Vulcan** widget。一个函数根据故障次数为每个零件返回颜色，于是在 **Part coloring** 下故障热点显示为红色。技术员选中一张工单，模型随即加载；她在锈蚀的阀门法兰上放置一个 **标注**，意图设为故障，并通过配置好的动作保存。该标注成为与泵站相关联的对象；一个自动化随即通知可靠性工程师，下个月的评审仪表板按部件统计标注数量。"
+    }
+  },
+  "aip": {
+    "en": "The Vulcan docs describe no AIP feature inside the viewer. Because annotations and measurements are Ontology objects, AIP Logic functions or agents can read them like any other object, and functions (which may themselves use AIP) can drive part coloring.",
+    "zh": "Vulcan 文档未描述查看器内部的 AIP 功能。由于标注和测量都是 Ontology 对象，AIP Logic 函数或智能体可以像读取其他对象一样读取它们；函数（其本身也可能使用 AIP）可以驱动零件着色。"
+  },
+  "pitfalls": [
+    {
+      "en": "Forgetting the type class. Vulcan finds the model through vulcan:cad_media_reference, not the property name; without it nothing renders.",
+      "zh": "忘记添加类型类。Vulcan 通过 vulcan:cad_media_reference 而不是属性名找到模型；没有它就什么也渲染不出来。"
+    },
+    {
+      "en": "Wrong scale on OBJ, STL, PLY, DXF, LAS or LAZ files, which declare no unit. Add a model_unit property (m or mm) to the CAD object.",
+      "zh": "OBJ、STL、PLY、DXF、LAS 或 LAZ 文件比例不对，因为它们不声明单位。请给 CAD 对象添加 model_unit 属性（m 或 mm）。"
+    },
+    {
+      "en": "Expecting saved annotations without actions. Saving needs actions whose parameters carry the Vulcan type classes; configure them in the widget's Actions section.",
+      "zh": "没有配置动作却期望能保存标注。保存需要参数带有 Vulcan 类型类的动作；请在 widget 的 Actions 部分配置。"
+    },
+    {
+      "en": "Building on the schema once and forgetting it. The docs say the schema may evolve; re-check after each Vulcan release.",
+      "zh": "一次性建好 schema 就不再关注。文档说明 schema 可能变化；每次 Vulcan 发布后都要重新核对。"
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Where Vulcan sits",
+      "zh": "Vulcan 在平台中的位置"
+    },
+    "caption": {
+      "en": "Model files become CAD objects; Vulcan shows them and writes markups back as objects.",
+      "zh": "模型文件变成 CAD 对象；Vulcan 显示它们，并把批注作为对象写回。"
+    },
+    "nodes": [
+      {
+        "id": "file",
+        "label": {
+          "en": "CAD files (GLB, STL, DXF, LAS)",
+          "zh": "CAD 文件（GLB、STL、DXF、LAS）"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data",
+        "note": {
+          "en": "Referenced as media.",
+          "zh": "以媒体引用的形式存在。"
+        }
+      },
+      {
+        "id": "cad",
+        "label": {
+          "en": "CAD object type",
+          "zh": "CAD 对象类型"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "app",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Type class cad_media_reference.",
+          "zh": "类型类 cad_media_reference。"
+        }
+      },
+      {
+        "id": "fn",
+        "label": {
+          "en": "Functions",
+          "zh": "函数"
+        },
+        "x": 340,
+        "y": 120,
+        "kind": "app",
+        "app": "functions",
+        "note": {
+          "en": "Colouring and transforms.",
+          "zh": "着色与变换。"
+        }
+      },
+      {
+        "id": "v",
+        "label": {
+          "en": "Vulcan (app or widget)",
+          "zh": "Vulcan（应用或 widget）"
+        },
+        "x": 560,
+        "y": 300,
+        "kind": "app",
+        "app": "vulcan",
+        "note": {
+          "en": "View, annotate, measure, section.",
+          "zh": "查看、标注、测量、剖切。"
+        }
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Engineer or technician",
+          "zh": "工程师或技术员"
+        },
+        "x": 780,
+        "y": 300,
+        "kind": "user",
+        "note": {
+          "en": "Works in Workshop or standalone.",
+          "zh": "在 Workshop 或独立应用中工作。"
+        }
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Create actions",
+          "zh": "创建动作"
+        },
+        "x": 560,
+        "y": 480,
+        "kind": "app",
+        "app": "action-types",
+        "note": {
+          "en": "Save annotations as objects.",
+          "zh": "把标注保存为对象。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "file",
+        "to": "cad",
+        "label": {
+          "en": "media reference",
+          "zh": "媒体引用"
+        }
+      },
+      {
+        "from": "cad",
+        "to": "v",
+        "label": {
+          "en": "renders",
+          "zh": "渲染"
+        }
+      },
+      {
+        "from": "fn",
+        "to": "v",
+        "label": {
+          "en": "colours, moves parts",
+          "zh": "着色、移动零件"
+        }
+      },
+      {
+        "from": "v",
+        "to": "user",
+        "label": {
+          "en": "3D view",
+          "zh": "3D 视图"
+        }
+      },
+      {
+        "from": "user",
+        "to": "act",
+        "label": {
+          "en": "save markup",
+          "zh": "保存批注"
+        }
+      },
+      {
+        "from": "act",
+        "to": "cad",
+        "label": {
+          "en": "linked objects",
+          "zh": "关联对象"
+        },
+        "dashed": true
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "file",
+          "cad"
+        ],
+        "text": {
+          "en": "Model files are referenced by a CAD object type tagged with the Vulcan type class.",
+          "zh": "模型文件被带有 Vulcan 类型类的 CAD 对象类型所引用。"
+        }
+      },
+      {
+        "nodes": [
+          "cad",
+          "fn",
+          "v"
+        ],
+        "text": {
+          "en": "Vulcan renders the model; functions can colour or reposition parts.",
+          "zh": "Vulcan 渲染模型；函数可以为零件着色或重新摆放。"
+        }
+      },
+      {
+        "nodes": [
+          "v",
+          "user"
+        ],
+        "text": {
+          "en": "Users inspect, measure and section, standalone or inside Workshop.",
+          "zh": "用户在独立应用或 Workshop 中查看、测量和剖切。"
+        }
+      },
+      {
+        "nodes": [
+          "act"
+        ],
+        "text": {
+          "en": "Annotations, measurements and section planes are saved as objects by actions.",
+          "zh": "标注、测量和剖切面通过动作保存为对象。"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "foundry/vulcan/cad-media-reference-typeclass.png",
+      "caption": {
+        "en": "The vulcan:cad_media_reference type class on a media reference property.",
+        "zh": "媒体引用属性上的 vulcan:cad_media_reference 类型类。"
+      }
+    },
+    {
+      "src": "foundry/vulcan/vulcan-overview.png",
+      "caption": {
+        "en": "Vulcan with a 3D model in the viewport and the scene tree on the left (notional data).",
+        "zh": "Vulcan 视口中的 3D 模型与左侧场景树（示意数据）。"
+      }
+    },
+    {
+      "src": "foundry/vulcan/vulcan-tools-annotation.png",
+      "caption": {
+        "en": "An annotation attached to a part of a model.",
+        "zh": "附着在模型某个零件上的标注。"
+      }
+    },
+    {
+      "src": "foundry/vulcan/vulcan-tools-measurement.png",
+      "caption": {
+        "en": "A measurement between two points on a model.",
+        "zh": "模型上两点之间的测量。"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "vulcan-c1",
+      "front": {
+        "en": "What makes an Ontology object renderable in Vulcan?",
+        "zh": "什么条件让 Ontology 对象可以在 Vulcan 中渲染？"
+      },
+      "back": {
+        "en": "A media reference property carrying the type class kind vulcan, name cad_media_reference, pointing at a supported model file.",
+        "zh": "一个媒体引用属性，带有 kind 为 vulcan、name 为 cad_media_reference 的类型类，并指向受支持的模型文件。"
+      }
+    },
+    {
+      "id": "vulcan-c2",
+      "front": {
+        "en": "Which Vulcan outputs become Ontology objects?",
+        "zh": "Vulcan 的哪些产出会成为 Ontology 对象？"
+      },
+      "back": {
+        "en": "Annotations, measurements and section planes, saved through actions, so they can feed alerts and dashboards.",
+        "zh": "标注、测量和剖切面，通过动作保存，因此可以用于告警和仪表板。"
+      }
+    },
+    {
+      "id": "vulcan-c3",
+      "front": {
+        "en": "Name the three geometry kinds Vulcan renders.",
+        "zh": "说出 Vulcan 渲染的三类几何。"
+      },
+      "back": {
+        "en": "Mesh models (GLB, GLTF, STL, OBJ, PLY, 3MF), 2D engineering drawings (DXF) and point clouds (LAS, LAZ).",
+        "zh": "网格模型（GLB、GLTF、STL、OBJ、PLY、3MF）、二维工程图纸（DXF）和点云（LAS、LAZ）。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "Maintenance planners want to click a work order and see the affected pump assembly in 3D, with failing parts highlighted. What do you build?",
+        "zh": "维护计划员希望点击一张工单就能看到相关泵组的 3D 模型，并高亮故障零件。应该构建什么？"
+      },
+      "options": [
+        {
+          "en": "A Map layer showing the pump station location",
+          "zh": "显示泵站位置的 Map 图层"
+        },
+        {
+          "en": "A Vertex graph of pump components",
+          "zh": "泵组件的 Vertex 关系图"
+        },
+        {
+          "en": "A Workshop module with the Vulcan widget and function-driven part coloring",
+          "zh": "带 Vulcan widget 和函数驱动零件着色的 Workshop 模块"
+        },
+        {
+          "en": "A Quiver dashboard of failure counts",
+          "zh": "统计故障次数的 Quiver 仪表板"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "The Vulcan widget renders the CAD object from a Workshop object set, and part coloring accepts function outputs.",
+        "zh": "Vulcan widget 会根据 Workshop 对象集渲染 CAD 对象，零件着色可以接受函数输出。"
+      }
+    },
+    {
+      "q": {
+        "en": "An STL model shows at the wrong scale and measurements are in \"scene units\". What is the documented fix?",
+        "zh": "某 STL 模型比例不对，测量显示为“场景单位”。文档中的解决办法是什么？"
+      },
+      "options": [
+        {
+          "en": "Add a model_unit property (m or mm) to the CAD object",
+          "zh": "给 CAD 对象添加 model_unit 属性（m 或 mm）"
+        },
+        {
+          "en": "Convert the file to PDF",
+          "zh": "把文件转换为 PDF"
+        },
+        {
+          "en": "Set up_axis to Z",
+          "zh": "把 up_axis 设为 Z"
+        },
+        {
+          "en": "Re-upload the file to a media set",
+          "zh": "把文件重新上传到媒体集"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "STL declares no unit; a property with the model_unit type class tells Vulcan how to interpret coordinates.",
+        "zh": "STL 不声明单位；带有 model_unit 类型类的属性告诉 Vulcan 如何解释坐标。"
+      }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/vulcan/overview/",
+  "sources": [
+    {
+      "title": "Vulcan overview",
+      "url": "https://www.palantir.com/docs/foundry/vulcan/overview/"
+    },
+    {
+      "title": "Vulcan tools",
+      "url": "https://www.palantir.com/docs/foundry/vulcan/tool-overview/"
+    },
+    {
+      "title": "Vulcan schema reference",
+      "url": "https://www.palantir.com/docs/foundry/vulcan/schema-reference/"
+    },
+    {
+      "title": "Embed Vulcan in a Workshop module",
+      "url": "https://www.palantir.com/docs/foundry/vulcan/widget/"
+    }
+  ],
+  "layer": "analytics",
+  "hook": {
+    "en": "Vulcan = a 3D lightbox wired to the Ontology",
+    "zh": "Vulcan = 接入 Ontology 的 3D 看图灯箱"
+  },
+  "remember": [
+    {
+      "en": "Models are CAD objects found by the vulcan:cad_media_reference type class.",
+      "zh": "模型是 CAD 对象，通过 vulcan:cad_media_reference 类型类被找到。"
+    },
+    {
+      "en": "Annotations, measurements and section planes are saved as objects through actions.",
+      "zh": "标注、测量和剖切面通过动作保存为对象。"
+    },
+    {
+      "en": "Standalone app or Workshop widget; functions colour and move parts.",
+      "zh": "可用独立应用或 Workshop widget；函数负责着色和移动零件。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Engineers open models in a desktop CAD viewer that only a few people have licences for. Defects are described in emails (\"the third flange from the left\"), screenshots get pasted into tickets, and measurements live in personal notes. None of it connects to the work order, the part's supplier or its failure history.",
+      "zh": "工程师只能在少数人有授权的桌面 CAD 查看器中打开模型。缺陷靠邮件描述（“左数第三个法兰”），截图贴进工单，测量结果记在个人笔记里。这一切都与工单、零件供应商或故障历史毫无关联。"
+    },
+    "after": {
+      "en": "The model opens in the browser next to the work order. A technician pins an annotation on the exact part, and it is saved as an object linked to that asset; parts glow by fault rate from a function; a measurement is sent to a Workshop variable. Planners, suppliers' data and alerts all see the same markup.",
+      "zh": "模型在浏览器中、工单旁直接打开。技术员在确切的零件上放置标注，它被保存为与该资产关联的对象；零件根据函数算出的故障率高亮显示；测量结果被发送到 Workshop 变量。计划员、供应商数据和告警看到的是同一份批注。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Tag the model property with the Vulcan type class",
+        "zh": "给模型属性加上 Vulcan 类型类"
+      },
+      "body": {
+        "en": "In Ontology Manager, open your CAD object type and select the media reference property that holds the model file. On its **Interaction** tab, under **Type classes**, select **Add new type class** and set namespace `vulcan`, name `cad_media_reference`, as in the screenshot. Add `model_unit` for formats without units and `up_axis` if the model stands on its side.",
+        "zh": "在 Ontology Manager 中打开 CAD 对象类型，选中存放模型文件的媒体引用属性。在其 **Interaction** 标签页的 **Type classes** 下，选择 **Add new type class**，按截图设置命名空间 `vulcan`、名称 `cad_media_reference`。对于没有单位的格式添加 `model_unit`；如果模型是侧躺的，再添加 `up_axis`。"
+      },
+      "image": "foundry/vulcan/cad-media-reference-typeclass.png",
+      "tip": {
+        "en": "Also create the annotation, measurement and section plane object types and actions now, using the schema reference, so users can save work from day one.",
+        "zh": "同时按 schema 参考创建标注、测量、剖切面对象类型和动作，让用户从第一天起就能保存成果。"
+      }
+    },
+    {
+      "title": {
+        "en": "Add the model to the scene",
+        "zh": "把模型加入场景"
+      },
+      "body": {
+        "en": "Open Vulcan from the launcher, select **Add to scene** and choose a CAD object; repeat to combine models. The screenshot shows the main viewport with the model and the **scene tree** on the left, which lists assemblies and parts. Scene modes include **Complete** (assembled model), **Grid** (sortable grid of unique parts) and **Component** (focus on one component).",
+        "zh": "从启动器打开 Vulcan，选择 **Add to scene** 并选择一个 CAD 对象；重复操作可组合多个模型。截图展示了主视口中的模型和左侧的 **场景树**，其中列出装配体和零件。场景模式包括 **Complete**（完整装配模型）、**Grid**（可排序的唯一零件网格）和 **Component**（聚焦单个部件）。"
+      },
+      "image": "foundry/vulcan/vulcan-overview.png"
+    },
+    {
+      "title": {
+        "en": "Annotate defects and points of interest",
+        "zh": "标注缺陷和关注点"
+      },
+      "body": {
+        "en": "Use the annotation tool to mark a point on a part with a label, body text and a colour-coded intent, as shown. Typical uses are design defects to review, fault locations for repair and points for quality checks. Saving runs the configured annotation action, so the note becomes an Ontology object that other workflows can query.",
+        "zh": "使用标注工具在零件上的某个点添加标签、正文和按颜色区分的意图，如图所示。典型用途包括待评审的设计缺陷、待维修的故障位置以及质量检查点。保存时会运行配置好的标注动作，使该备注成为其他工作流可查询的 Ontology 对象。"
+      },
+      "image": "foundry/vulcan/vulcan-tools-annotation.png"
+    },
+    {
+      "title": {
+        "en": "Measure, section and colour by data",
+        "zh": "测量、剖切并按数据着色"
+      },
+      "body": {
+        "en": "The measurement tool (shown) reports total distance along the points you place, in the file's units or the CAD object's `model_unit`; otherwise you can set **Scene units** for the session. Add a **section plane** to see inside an assembly, switch **Mesh style** to X-Ray or Wireframe, and use **Part coloring** to shade parts by fault rate, lead time or cost from properties or functions.",
+        "zh": "测量工具（如图）会报告你放置的各点之间的总距离，使用文件自带单位或 CAD 对象的 `model_unit`；否则可以为本次会话设置 **Scene units**。添加 **剖切面** 查看装配体内部，把 **Mesh style** 切换为 X-Ray 或 Wireframe，并用 **Part coloring** 根据属性或函数按故障率、交付周期或成本为零件着色。"
+      },
+      "image": "foundry/vulcan/vulcan-tools-measurement.png"
+    },
+    {
+      "title": {
+        "en": "Embed the Vulcan widget in Workshop",
+        "zh": "在 Workshop 中嵌入 Vulcan widget"
+      },
+      "body": {
+        "en": "In a Workshop section, select **+ Add widget** and search for **Vulcan**. Under **Input > Models**, set **Model objects** to an object set containing the CAD object (the first object loads; add entries for more models). Bind camera target, position and zoom to variables, output click X/Y/Z, choose which tools to show, select the annotation, measurement and section plane actions, and send a selected measurement to Workshop variables.",
+        "zh": "在 Workshop 的某个区域选择 **+ Add widget** 并搜索 **Vulcan**。在 **Input > Models** 下，把 **Model objects** 设为包含该 CAD 对象的对象集（加载第一个对象；更多模型需添加更多条目）。把相机目标、位置和缩放绑定到变量，输出点击的 X/Y/Z 坐标，选择要显示的工具，指定标注、测量和剖切面所用的动作，并把选中的测量结果发送到 Workshop 变量。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "vulcan",
+        "workshop"
+      ],
+      "label": {
+        "en": "3D in the operational app",
+        "zh": "运营应用中的 3D 视图"
+      },
+      "why": {
+        "en": "Model CAD objects with type classes, render them in Vulcan, and embed the widget beside work queues.",
+        "zh": "用类型类为 CAD 对象建模，在 Vulcan 中渲染，再把 widget 嵌入工作队列旁。"
+      }
+    },
+    {
+      "apps": [
+        "functions",
+        "vulcan",
+        "action-types",
+        "automate"
+      ],
+      "label": {
+        "en": "Data-driven markup loop",
+        "zh": "数据驱动的批注闭环"
+      },
+      "why": {
+        "en": "Functions colour parts by risk, users save annotations through actions, and Automate alerts on new fault annotations.",
+        "zh": "函数按风险为零件着色，用户通过动作保存标注，Automate 对新的故障标注发出告警。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Users must see and mark up a 3D model or point cloud",
+        "zh": "用户需要查看并批注 3D 模型或点云"
+      },
+      "then": "vulcan",
+      "why": {
+        "en": "Vulcan renders CAD objects and saves markups as objects.",
+        "zh": "Vulcan 渲染 CAD 对象，并把批注保存为对象。"
+      }
+    },
+    {
+      "if": {
+        "en": "The data is geographic: sites, routes, tracks",
+        "zh": "数据是地理性的：站点、路线、轨迹"
+      },
+      "then": "map",
+      "why": {
+        "en": "Map is built for geospatial and geotemporal layers.",
+        "zh": "Map 专为地理空间和时空图层设计。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to explore relationships between objects and systems",
+        "zh": "需要探索对象与系统之间的关系"
+      },
+      "then": "vertex",
+      "why": {
+        "en": "Vertex visualises graphs and propagation.",
+        "zh": "Vertex 可视化关系图和影响传导。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "CAD object type, companion types and actions match the current schema reference; re-checked after each Vulcan release.",
+      "zh": "CAD 对象类型、配套类型和动作与当前 schema 参考一致；每次 Vulcan 发布后重新核对。"
+    },
+    {
+      "en": "Every model has a correct unit (declared in the file or via model_unit) and up axis.",
+      "zh": "每个模型都有正确的单位（文件声明或通过 model_unit）和向上轴。"
+    },
+    {
+      "en": "Widget actions are configured explicitly so saves go to the intended action with defaults.",
+      "zh": "显式配置 widget 动作，确保保存会进入指定的动作并带上默认值。"
+    },
+    {
+      "en": "Unneeded tools are hidden in the widget's Tools section to keep the interface focused.",
+      "zh": "在 widget 的 Tools 部分隐藏不需要的工具，保持界面聚焦。"
+    },
+    {
+      "en": "Large model files tested for load time with real users before go-live.",
+      "zh": "上线前用真实用户测试大型模型文件的加载时间。"
+    }
+  ]
+}

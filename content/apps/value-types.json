@@ -1,0 +1,638 @@
+{
+  "id": "value-types",
+  "name": "Value Types",
+  "zh": "Value Types（值类型）",
+  "category": "ontology",
+  "status": "ga",
+  "level": 2,
+  "audience": [
+    "data-engineer",
+    "app-builder",
+    "admin"
+  ],
+  "layer": "ontology",
+  "hook": {
+    "en": "Value types = labelled, checked containers for data",
+    "zh": "值类型 = 贴好标签、自带校验的数据容器"
+  },
+  "remember": [
+    {
+      "en": "A value type wraps a base type (string, integer, date...) with meaning and an optional constraint.",
+      "zh": "值类型在基础类型（string、integer、date……）之外包裹上语义，以及一个可选的约束。"
+    },
+    {
+      "en": "Define once per space, reuse on properties, shared properties, pipelines and action parameters.",
+      "zh": "每个空间定义一次，即可在属性、共享属性、管道和动作参数上复用。"
+    },
+    {
+      "en": "Base type and constraints are immutable per version; for breaking changes, deprecate and create a new one.",
+      "zh": "每个版本的基础类型和约束不可变；遇到破坏性变更时，弃用旧的并新建一个。"
+    }
+  ],
+  "tagline": {
+    "en": "The app (Value Types Manager in the docs) where you define semantic types on top of primitive types, such as \"email\" or \"fiscal year\", with validation rules that are reused across the Ontology and pipelines.",
+    "zh": "在这个应用（文档中称为 Value Types Manager）里，你可以在基础类型之上定义语义类型，比如“email”或“财政年度”，并附带在整个 Ontology 和管道中复用的校验规则。"
+  },
+  "analogy": {
+    "en": "Think of the pre-printed boxes on an official form: \"Postcode: 5 digits\", \"Date of birth: DD/MM/YYYY\", \"State: pick one from the list\". The paper underneath is the same everywhere (the primitive type), but the box tells everyone what goes in and rejects what does not fit. Value types are those boxes, designed once and reused on every form in the office. The analogy stops at enforcement: a wrong entry does not just look odd, it makes an object type fail to index or an action refuse to submit.",
+    "zh": "想想正式表格上印好的格子：“邮编：5 位数字”“出生日期：DD/MM/YYYY”“州：从列表中选一个”。底下的纸张到处都一样（基础类型），但格子告诉所有人该填什么，并拒绝不合规的内容。值类型就是这些格子，设计一次，办公室里的每张表都能复用。这个比喻在“执行”上失效：填错的内容不只是看起来奇怪，而是会让对象类型索引失败，或让动作无法提交。"
+  },
+  "what": {
+    "en": "**Value types** are semantic wrappers around a field type that add metadata and constraints to improve type safety, expressiveness and context. Where a base type such as `String` says nothing about meaning, a value type such as \"email address\" carries its meaning and its validation (for example a regular expression) everywhere it is used, so the rule is not copied property by property.\n\nWhat you create in the app is a value type with:\n- a **name**, **description** and unique **API name**;\n- a **base type** (string, integer, decimal, date, timestamp, array, struct and others);\n- an optional **constraint** (enum, range, regex, RID, UUID, array uniqueness, nested or struct element constraints) with a **failure validation message**;\n- an optional **example preview value**.\n\nImportant scoping facts from the docs: value types belong to a **space**, not to an Ontology resource; a space holds a single ontology; value types can only be used in the space where they are defined, and they are **not available for the Default ontology**. They are permissioned through the space and versioned. Ontology builders and data integrators are the main users; in the launcher the app sits in the **Ontology** section.",
+    "zh": "**值类型（value type）**是对字段类型的语义包装，增加元数据和约束，以提升类型安全、表达力和上下文。`String` 这样的基础类型对含义一无所知，而像“电子邮件地址”这样的值类型无论用在哪里，都带着它的含义和校验规则（例如一个正则表达式），因此规则不必在每个属性上重复复制。\n\n你在该应用中创建的值类型包含：\n- **名称**、**描述**和唯一的 **API 名称**；\n- 一个**基础类型**（string、integer、decimal、date、timestamp、array、struct 等）；\n- 一个可选的**约束**（枚举、范围、正则、RID、UUID、数组唯一性、嵌套约束或 struct 元素约束），并配有**校验失败提示信息**；\n- 一个可选的**示例预览值**。\n\n文档中的重要范围事实：值类型属于一个**空间（space）**，而不属于某个 Ontology 资源；一个空间只包含一个 ontology；值类型只能在其定义所在的空间中使用，并且**不适用于默认 ontology（Default ontology）**。它们通过空间进行权限控制，并且有版本。主要使用者是本体构建者和数据集成人员；在启动器中，这个应用位于 **Ontology** 分区。"
+  },
+  "how": {
+    "en": "The lifecycle is define, apply, evolve.\n\n1. **Open Value Types Manager** from the platform sidebar and pick the **space** in the top-left dropdown.\n2. **Create New Value Type**: name, description, unique API name.\n3. **Choose a base type**.\n4. **Add a constraint** (optional): enum values (case-sensitive or not for strings), a range (for strings and arrays this constrains length or size), a regex (optionally matching a substring), RID or UUID format, array uniqueness or nested element rules, or struct element value types. Write a clear **failure validation message**.\n5. **Add an example value** (recommended) and save.\n6. **Apply it**: on an object property or shared property (pick it in the property configuration dropdown), in Pipeline Builder via a `logical type cast` and selecting it on the property written to an objects target, or as an **action parameter constraint** (Ontology Manager > action type > Parameters > Constraints > Value type).\n7. **Evolve it**: changing name, description or API name is free. Changing constraints creates a new version; non-breaking versions propagate automatically through the Ontology. For breaking changes with existing consumers, the docs recommend deprecating and creating a new value type.\n\nPermissions: anyone with View on the space can assign value types to properties; Editors or Owners of the space create, edit and delete them.",
+    "zh": "生命周期是：定义、应用、演进。\n\n1. **打开 Value Types Manager**：从平台侧栏进入，在左上角下拉菜单中选择**空间**。\n2. **Create New Value Type**：填写名称、描述和唯一的 API 名称。\n3. **选择基础类型**。\n4. **添加约束**（可选）：枚举值（字符串可选是否区分大小写）、范围（对字符串和数组而言约束的是长度或大小）、正则（可选择只匹配子串）、RID 或 UUID 格式、数组唯一性或嵌套元素规则，或 struct 元素的值类型。写一条清晰的**校验失败提示信息**。\n5. **添加示例值**（推荐）并保存。\n6. **应用它**：在对象属性或共享属性上（在属性配置下拉菜单中选择）；在 Pipeline Builder 中通过 `logical type cast` 表达式，并在写入对象目标的属性上选择它；或作为**动作参数约束**（Ontology Manager > 动作类型 > Parameters > Constraints > Value type）。\n7. **演进它**：修改名称、描述或 API 名称不受限制。修改约束会创建新版本；非破坏性版本会自动传播到整个 Ontology。如果有现有使用方而变更是破坏性的，文档建议弃用旧的并新建一个值类型。\n\n权限：拥有空间 View 权限的人就可以把值类型分配给属性；空间的 Editor 或 Owner 才能创建、编辑和删除值类型。"
+  },
+  "features": [
+    {
+      "en": "Semantic metadata: name, description, API name and example value on top of a base type.",
+      "zh": "在基础类型之上提供语义元数据：名称、描述、API 名称和示例值。"
+    },
+    {
+      "en": "Constraints: enum, range, regex, RID, UUID, array uniqueness, nested and struct element rules.",
+      "zh": "约束：枚举、范围、正则、RID、UUID、数组唯一性、嵌套规则和 struct 元素规则。"
+    },
+    {
+      "en": "Custom failure validation message shown when a value breaks the rule.",
+      "zh": "值违反规则时显示自定义的校验失败提示信息。"
+    },
+    {
+      "en": "Reusable on object properties, shared properties, Pipeline Builder outputs and action parameters.",
+      "zh": "可复用于对象属性、共享属性、Pipeline Builder 输出和动作参数。"
+    },
+    {
+      "en": "Space-scoped permissions: View to assign, Editor or Owner to create and change.",
+      "zh": "按空间控制权限：View 可分配，Editor 或 Owner 可创建和修改。"
+    },
+    {
+      "en": "Versioning: non-breaking changes propagate automatically; base type and constraints are immutable per version.",
+      "zh": "版本管理：非破坏性变更自动传播；每个版本的基础类型和约束不可变。"
+    }
+  ],
+  "useWhen": {
+    "en": "Use value types when the same kind of value appears on many properties or in many pipelines and must always mean and look the same: identifiers with a fixed format, codes from a closed list, amounts that cannot be negative, fiscal years in a range, email addresses. They pay off most in large enrollments where many teams model overlapping objects and you want one definition of \"contract number\" instead of ten.",
+    "zh": "当同一种值出现在许多属性或许多管道中，且必须始终表示相同含义、遵循相同格式时，就使用值类型：格式固定的标识符、来自封闭列表的代码、不能为负数的金额、限定范围的财政年度、电子邮件地址。在许多团队对重叠对象建模的大型环境中，它的回报最大：你只需要一个“合同编号”的定义，而不是十个。"
+  },
+  "notWhen": {
+    "en": "If a rule depends on other properties or on who is acting (for example \"amount may exceed the cap only if a manager approves\"), use action submission criteria in Ontology Manager (ontology-manager, action-types) or logic in Functions (functions); value types validate one value on its own. To reuse a whole property (name, type and metadata) across object types, use a shared property, which can itself carry a value type. Row-level data quality across a dataset (null rates, uniqueness across rows) belongs in pipeline data expectations (pipeline-builder) or Data Health (data-health). Value types do not exist in the Default ontology.",
+    "zh": "如果某条规则依赖其他属性或依赖由谁执行（例如“只有经理批准时金额才能超过上限”），请在 Ontology Manager（ontology-manager、action-types）中使用动作提交条件，或在 Functions（functions）中写逻辑；值类型只校验单个值本身。若要跨对象类型复用整个属性（名称、类型和元数据），请使用共享属性（shared property），它本身也可以带一个值类型。跨整个数据集的行级数据质量（空值率、跨行唯一性）属于管道数据期望（pipeline-builder）或 Data Health（data-health）。默认 ontology 中不存在值类型。"
+  },
+  "related": [
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "Where value types are assigned to properties and used as action parameter constraints.",
+        "zh": "在这里把值类型分配给属性，并用作动作参数约束。"
+      }
+    },
+    {
+      "id": "action-types",
+      "why": {
+        "en": "Value type constraints validate parameters before an action can be submitted.",
+        "zh": "值类型约束会在动作提交前校验参数。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Applies value types as logical types and enforces them when writing objects.",
+        "zh": "把值类型作为逻辑类型应用，并在写入对象时强制执行。"
+      }
+    },
+    {
+      "id": "ontology",
+      "why": {
+        "en": "Value types sit in the type layer underneath object types and properties.",
+        "zh": "值类型位于对象类型和属性之下的类型层。"
+      }
+    },
+    {
+      "id": "projects-resources",
+      "why": {
+        "en": "Spaces, which own value types and their permissions, are part of the filesystem model.",
+        "zh": "拥有值类型及其权限的空间（space）是文件系统模型的一部分。"
+      }
+    }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest to Unity Catalog column tags plus Delta CHECK constraints, or to a domain type you enforce with expectations in Delta Live Tables. The difference is reuse: a Foundry value type is one named, versioned definition applied to many properties, pipeline outputs and action parameters, instead of a constraint repeated on each table.",
+      "zh": "最接近 Unity Catalog 的列标签加 Delta CHECK 约束，或在 Delta Live Tables 中用 expectations 强制执行的领域类型。区别在于复用：Foundry 的值类型是一个有名称、有版本的定义，可应用到许多属性、管道输出和动作参数上，而不是在每张表上重复写约束。"
+    },
+    "others": {
+      "en": "Like SQL `CREATE DOMAIN` in PostgreSQL, semantic types in dbt contracts, Salesforce field validation rules, or JSON Schema formats. Value types also drive the validation message users see when an action form rejects a value.",
+      "zh": "类似 PostgreSQL 中的 SQL `CREATE DOMAIN`、dbt contracts 中的语义类型、Salesforce 字段校验规则或 JSON Schema 的格式定义。值类型还决定了用户在动作表单拒绝某个值时看到的校验提示。"
+    }
+  },
+  "example": {
+    "title": {
+      "en": "One definition of an evidence status",
+      "zh": "证据状态的唯一定义"
+    },
+    "story": {
+      "en": "In the air carrier rebuild, five object types carry an evidence status: facts, work items, contract records, budget lines and briefs. In the old build each table spelled it differently. Omar, the Ontology owner, opens **Value Types Manager** in the project's space and creates `Evidence status`: base type String, an enum constraint with the four gate outcomes (promote, human review, gap, hold as lead), case-insensitive, with the message \"Use one of the four gate outcomes.\" He adds `Dollar amount` (Decimal, range minimum 0) and `Fiscal year` (Integer, range). Pipelines cast to these logical types when writing objects, and the **Promote fact** action uses `Evidence status` as a parameter constraint. A typo now stops at the form, not in a briefing.",
+      "zh": "在航母项目的重建中，有五种对象类型带有“证据状态”：事实、工作条目、合同记录、预算行和简报。在旧系统里，每张表的写法都不一样。本体负责人 Omar 在项目所在空间打开 **Value Types Manager**，创建 `Evidence status`：基础类型 String，枚举约束包含四种闸门结果（promote、human review、gap、hold as lead），不区分大小写，提示信息为“请使用四种闸门结果之一”。他还添加了 `Dollar amount`（Decimal，范围最小值 0）和 `Fiscal year`（Integer，范围）。管道在写入对象时转换为这些逻辑类型，**Promote fact** 动作则把 `Evidence status` 用作参数约束。如今一个拼写错误会在表单上被拦下，而不是出现在简报里。"
+    }
+  },
+  "pitfalls": [
+    {
+      "en": "Applying a strict value type to a property whose existing data fails it. The object type then fails to index; check the health status in Ontology Manager and clean the data first.",
+      "zh": "把严格的值类型应用到现有数据不符合的属性上，会导致对象类型索引失败；先在 Ontology Manager 中查看健康状态并清洗数据。"
+    },
+    {
+      "en": "Tightening a constraint in place when consumers exist. For breaking changes, deprecate the value type and create a new one, as the docs recommend.",
+      "zh": "在已有使用方时直接收紧约束。遇到破坏性变更，应按文档建议弃用该值类型并新建一个。"
+    },
+    {
+      "en": "Looking for value types in the Default ontology or in another space. They only work in the space where they were defined.",
+      "zh": "在默认 ontology 或其他空间中寻找值类型。它们只在定义所在的空间中有效。"
+    },
+    {
+      "en": "Using value types for cross-field business rules. They validate one value; use submission criteria or functions for rules involving several fields or users.",
+      "zh": "用值类型实现跨字段业务规则。它只校验单个值；涉及多个字段或用户的规则请用提交条件或函数。"
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Where value types sit",
+      "zh": "值类型在平台中的位置"
+    },
+    "caption": {
+      "en": "One definition in a space, enforced in pipelines, properties and action forms.",
+      "zh": "在一个空间中定义一次，在管道、属性和动作表单中强制执行。"
+    },
+    "nodes": [
+      {
+        "id": "vt",
+        "label": {
+          "en": "Value type",
+          "zh": "值类型"
+        },
+        "x": 140,
+        "y": 300,
+        "kind": "app",
+        "app": "value-types",
+        "note": {
+          "en": "Base type + constraint + message.",
+          "zh": "基础类型 + 约束 + 提示信息。"
+        }
+      },
+      {
+        "id": "pb",
+        "label": {
+          "en": "Pipeline output",
+          "zh": "管道输出"
+        },
+        "x": 400,
+        "y": 140,
+        "kind": "app",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Logical type cast.",
+          "zh": "logical type cast。"
+        }
+      },
+      {
+        "id": "prop",
+        "label": {
+          "en": "Properties",
+          "zh": "属性"
+        },
+        "x": 400,
+        "y": 300,
+        "kind": "app",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Object and shared properties.",
+          "zh": "对象属性与共享属性。"
+        }
+      },
+      {
+        "id": "act",
+        "label": {
+          "en": "Action parameter",
+          "zh": "动作参数"
+        },
+        "x": 400,
+        "y": 460,
+        "kind": "app",
+        "app": "action-types",
+        "note": {
+          "en": "Constraint on submission.",
+          "zh": "提交时的约束。"
+        }
+      },
+      {
+        "id": "obj",
+        "label": {
+          "en": "Indexed objects",
+          "zh": "已索引的对象"
+        },
+        "x": 660,
+        "y": 220,
+        "kind": "data",
+        "note": {
+          "en": "Fail to index if values break the rule.",
+          "zh": "值违反规则时索引失败。"
+        }
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "User submitting a form",
+          "zh": "提交表单的用户"
+        },
+        "x": 660,
+        "y": 460,
+        "kind": "user",
+        "note": {
+          "en": "Sees the failure message.",
+          "zh": "看到校验失败提示。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "vt",
+        "to": "pb"
+      },
+      {
+        "from": "vt",
+        "to": "prop"
+      },
+      {
+        "from": "vt",
+        "to": "act"
+      },
+      {
+        "from": "pb",
+        "to": "obj",
+        "label": {
+          "en": "writes",
+          "zh": "写入"
+        }
+      },
+      {
+        "from": "prop",
+        "to": "obj",
+        "label": {
+          "en": "validates",
+          "zh": "校验"
+        }
+      },
+      {
+        "from": "act",
+        "to": "user",
+        "label": {
+          "en": "rejects bad input",
+          "zh": "拒绝错误输入"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "vt"
+        ],
+        "text": {
+          "en": "Define the value type once in the space.",
+          "zh": "在空间中定义一次值类型。"
+        }
+      },
+      {
+        "nodes": [
+          "pb",
+          "prop",
+          "obj"
+        ],
+        "text": {
+          "en": "Pipelines and properties use it, so indexed objects always conform.",
+          "zh": "管道和属性使用它，因此已索引的对象始终符合规则。"
+        }
+      },
+      {
+        "nodes": [
+          "act",
+          "user"
+        ],
+        "text": {
+          "en": "Action forms enforce it at the moment a person edits data.",
+          "zh": "动作表单在人编辑数据的那一刻强制执行它。"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "foundry/object-link-types/value-type-create-metadata.png",
+      "caption": {
+        "en": "Creating a value type: name, description and API name.",
+        "zh": "创建值类型：名称、描述和 API 名称。"
+      }
+    },
+    {
+      "src": "foundry/object-link-types/value-type-create-constraint.png",
+      "caption": {
+        "en": "Defining a constraint and its failure validation message.",
+        "zh": "定义约束及其校验失败提示信息。"
+      }
+    },
+    {
+      "src": "foundry/object-link-types/value-type-use.png",
+      "caption": {
+        "en": "Selecting a value type while configuring a property.",
+        "zh": "在配置属性时选择值类型。"
+      }
+    },
+    {
+      "src": "foundry/object-link-types/value-type-versioning.png",
+      "caption": {
+        "en": "The warning shown when you update a value type's constraints.",
+        "zh": "更新值类型约束时显示的警告。"
+      }
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Ten object types store a contract number, each as a plain string. One team allows spaces, another lowercase letters, a third trims leading zeros. Joins fail silently, a form accepts \"N/A\" as a fiscal year, and every validation rule is re-implemented in each pipeline and each action, slightly differently.",
+      "zh": "十种对象类型都存了合同编号，每种都是普通字符串。一个团队允许空格，另一个允许小写字母，第三个去掉了前导零。关联悄无声息地失败，表单把“N/A”当成财政年度接受了，每条校验规则都在每个管道和每个动作里各实现一遍，而且各不相同。"
+    },
+    "after": {
+      "en": "A single `Contract number` value type with one regex and a clear message is applied to every property and to the action parameters that set it. Pipelines cast to it, objects that break it fail to index visibly, and users see \"Use the format …\" instead of saving bad data. Changing the description updates everywhere; a breaking change becomes a deliberate new version.",
+      "zh": "一个统一的 `Contract number` 值类型，带一条正则和一条清晰的提示，应用到每个相关属性以及设置它的动作参数上。管道转换为该类型，违反规则的对象会明显地索引失败，用户看到的是“请使用……格式”，而不是存入坏数据。修改描述会处处生效；破坏性变更则成为一个深思熟虑的新版本。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Name the type and pick the space",
+        "zh": "为类型命名并选择空间"
+      },
+      "body": {
+        "en": "Open **Value Types** from the Ontology section (the docs call it Value Types Manager). In the top-left dropdown choose the **space** whose ontology will use it; a value type cannot be used outside that space. Select **Create New Value Type** and fill in the dialog shown: a clear **name**, a **description** that says what the value means, and a unique **API name** that developers will see.",
+        "zh": "从 Ontology 分区打开 **Value Types**（文档中称为 Value Types Manager）。在左上角下拉菜单中选择将使用它的 ontology 所在的**空间**；值类型不能在该空间之外使用。选择 **Create New Value Type**，填写如图所示的对话框：清晰的**名称**、说明该值含义的**描述**，以及开发者会看到的唯一 **API 名称**。"
+      },
+      "image": "foundry/object-link-types/value-type-create-metadata.png",
+      "tip": {
+        "en": "Practice advice: agree a naming convention for value types per space before teams start creating them.",
+        "zh": "实践建议：在各团队开始创建之前，先为每个空间约定值类型的命名规范。"
+      }
+    },
+    {
+      "title": {
+        "en": "Choose the base type and add a constraint",
+        "zh": "选择基础类型并添加约束"
+      },
+      "body": {
+        "en": "Pick the base type, then optionally a constraint, as in the screenshot. Enum (one of) works on String, Boolean, Decimal, Double, Float, Integer and Short; Range on numbers, dates, timestamps, strings (length) and arrays (size); strings also offer Regex, RID and UUID; arrays offer uniqueness and nested constraints; structs map fields to value types. Write a **Failure validation message** users will understand, and add an example preview value.",
+        "zh": "选择基础类型，然后按需添加约束，如截图所示。枚举（one of）适用于 String、Boolean、Decimal、Double、Float、Integer 和 Short；范围适用于数值、日期、时间戳、字符串（长度）和数组（大小）；字符串另有正则、RID 和 UUID 约束；数组有唯一性和嵌套约束；struct 可把字段映射到值类型。写一条用户能看懂的**校验失败提示信息（Failure validation message）**，并添加一个示例预览值。"
+      },
+      "image": "foundry/object-link-types/value-type-create-constraint.png"
+    },
+    {
+      "title": {
+        "en": "Apply it to properties",
+        "zh": "把它应用到属性上"
+      },
+      "body": {
+        "en": "In Ontology Manager, open a property (or a shared property) and select the value type from the dropdown during configuration, as shown. If existing values fail the constraint, the object type will fail to index; the failure appears in the object type's health status, where you either clean the data or relax the value type. Check a sample of the backing data before you apply a strict rule.",
+        "zh": "在 Ontology Manager 中打开一个属性（或共享属性），在配置时从下拉菜单中选择值类型，如图所示。如果现有值不满足约束，对象类型将索引失败；失败信息显示在对象类型的健康状态中，你可以清洗数据或放宽值类型。在应用严格规则之前，先抽查一下底层数据。"
+      },
+      "image": "foundry/object-link-types/value-type-use.png"
+    },
+    {
+      "title": {
+        "en": "Use it in pipelines and action forms",
+        "zh": "在管道和动作表单中使用它"
+      },
+      "body": {
+        "en": "In Pipeline Builder, use the `logical type cast` expression and select the value type on the property you write to an objects target. In an action type, open **Parameters**, select a parameter, and in the **Constraints** card choose **Value type**. Only compatible value types appear (String, Integer, Long, Double, Decimal, Date, Timestamp and lists of these; not structs). If a submitted value fails, the action is blocked and shows your failure message.",
+        "zh": "在 Pipeline Builder 中，使用 `logical type cast` 表达式，并在写入对象目标的属性上选择值类型。在动作类型中，打开 **Parameters**，选择一个参数，在 **Constraints** 卡片中选择 **Value type**。只会显示兼容的值类型（String、Integer、Long、Double、Decimal、Date、Timestamp 及其列表；不支持 struct）。如果提交的值不合规，动作会被阻止并显示你写的失败提示。"
+      }
+    },
+    {
+      "title": {
+        "en": "Change it safely with versions",
+        "zh": "借助版本安全地修改"
+      },
+      "body": {
+        "en": "Name, description and API name can change at any time. Changing constraints creates a new version and shows the warning in the screenshot. Non-breaking versions propagate automatically to every use in the Ontology and to action types. If the change is breaking and the value type already has consumers, deprecate it and create a new value type instead, then migrate properties deliberately.",
+        "zh": "名称、描述和 API 名称随时可以修改。修改约束会创建新版本，并显示截图中的警告。非破坏性版本会自动传播到 Ontology 中的每处使用以及动作类型。如果变更是破坏性的、且该值类型已有使用方，请弃用它并新建一个值类型，然后有计划地迁移属性。"
+      },
+      "image": "foundry/object-link-types/value-type-versioning.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "value-types",
+        "pipeline-builder",
+        "ontology-manager"
+      ],
+      "label": {
+        "en": "Typed from pipeline to object",
+        "zh": "从管道到对象全程有类型"
+      },
+      "why": {
+        "en": "The value type is cast in the pipeline output and assigned to the property, so objects conform from the first build.",
+        "zh": "值类型在管道输出中完成转换，并分配给属性，因此对象从第一次构建起就符合规则。"
+      }
+    },
+    {
+      "apps": [
+        "value-types",
+        "action-types",
+        "workshop"
+      ],
+      "label": {
+        "en": "Validated edits",
+        "zh": "受校验的编辑"
+      },
+      "why": {
+        "en": "Action parameters constrained by value types reject bad input in the Workshop form with a clear message.",
+        "zh": "受值类型约束的动作参数会在 Workshop 表单中以清晰的提示拒绝错误输入。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "The same kind of value must be valid and mean the same on many properties",
+        "zh": "同一种值必须在许多属性上都合规且含义一致"
+      },
+      "then": "value-types",
+      "why": {
+        "en": "One reusable, versioned definition with a validation message.",
+        "zh": "一个可复用、有版本、带校验提示的定义。"
+      }
+    },
+    {
+      "if": {
+        "en": "A rule depends on several fields or on who submits",
+        "zh": "规则依赖多个字段或依赖提交者"
+      },
+      "then": "action-types",
+      "why": {
+        "en": "Submission criteria evaluate parameters, objects and users together.",
+        "zh": "提交条件会同时评估参数、对象和用户。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need dataset-level quality checks such as null rates or row counts",
+        "zh": "你需要数据集级别的质量检查，例如空值率或行数"
+      },
+      "then": "data-health",
+      "why": {
+        "en": "Health checks and expectations work on whole datasets, not single values.",
+        "zh": "健康检查和数据期望作用于整个数据集，而不是单个值。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Agree who owns value types in each space: Editors or Owners of the space can create, edit and delete them.",
+      "zh": "明确每个空间中由谁负责值类型：只有空间的 Editor 或 Owner 才能创建、编辑和删除它们。"
+    },
+    {
+      "en": "Test a new constraint against current backing data before applying it, to avoid object types failing to index.",
+      "zh": "在应用新约束之前，先用当前底层数据测试，避免对象类型索引失败。"
+    },
+    {
+      "en": "Never make breaking constraint changes on a value type with consumers; deprecate and create a new one.",
+      "zh": "永远不要对已有使用方的值类型做破坏性约束变更；弃用并新建一个。"
+    },
+    {
+      "en": "Write failure messages for end users, naming the expected format with an example.",
+      "zh": "为最终用户撰写失败提示，说明期望的格式并给出示例。"
+    },
+    {
+      "en": "Document each value type's meaning in its description; it is the semantic contract other teams rely on (practice advice).",
+      "zh": "实践建议：在描述中写清每个值类型的含义；这是其他团队所依赖的语义契约。"
+    }
+  ],
+  "cards": [
+    {
+      "id": "value-types-c1",
+      "front": {
+        "en": "Where can a value type be used?",
+        "zh": "值类型可以用在哪里？"
+      },
+      "back": {
+        "en": "Object properties, shared properties, Pipeline Builder outputs via logical type cast, and action parameter constraints, within its space.",
+        "zh": "在其所属空间内：对象属性、共享属性、通过 logical type cast 的 Pipeline Builder 输出，以及动作参数约束。"
+      }
+    },
+    {
+      "id": "value-types-c2",
+      "front": {
+        "en": "What happens if property data fails its value type?",
+        "zh": "如果属性数据不符合其值类型，会怎样？"
+      },
+      "back": {
+        "en": "The object type fails to index; you see it in the health status in Ontology Manager.",
+        "zh": "对象类型索引失败；你可以在 Ontology Manager 的健康状态中看到。"
+      }
+    },
+    {
+      "id": "value-types-c3",
+      "front": {
+        "en": "Who can create and edit value types?",
+        "zh": "谁能创建和编辑值类型？"
+      },
+      "back": {
+        "en": "Editors or Owners of the space; anyone with View on the space can assign them to properties.",
+        "zh": "空间的 Editor 或 Owner；拥有该空间 View 权限的人可以把值类型分配给属性。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "You want every \"fiscal year\" property and action parameter to accept only 2000 to 2050. What do you build?",
+        "zh": "你希望每个“财政年度”属性和动作参数都只接受 2000 到 2050。应该构建什么？"
+      },
+      "options": [
+        {
+          "en": "A Data Health check on each dataset",
+          "zh": "在每个数据集上设置 Data Health 检查"
+        },
+        {
+          "en": "A value type with a range constraint",
+          "zh": "一个带范围约束的值类型"
+        },
+        {
+          "en": "A Foundry Rules workflow",
+          "zh": "一个 Foundry Rules 工作流"
+        },
+        {
+          "en": "A derived series in Time Series Catalog",
+          "zh": "一个 Time Series Catalog 中的派生序列"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "A value type with a range constraint is reusable on properties and action parameters.",
+        "zh": "带范围约束的值类型可以在属性和动作参数上复用。"
+      }
+    },
+    {
+      "q": {
+        "en": "Your value type has many consumers and you must change its regex in a breaking way. What do the docs recommend?",
+        "zh": "你的值类型有很多使用方，你必须以破坏性方式修改它的正则。文档建议怎么做？"
+      },
+      "options": [
+        {
+          "en": "Edit the regex in place; it propagates",
+          "zh": "直接修改正则，它会自动传播"
+        },
+        {
+          "en": "Change the base type instead",
+          "zh": "改为修改基础类型"
+        },
+        {
+          "en": "Delete it and let properties fall back to String",
+          "zh": "删除它，让属性退回 String"
+        },
+        {
+          "en": "Deprecate it and create a new value type",
+          "zh": "弃用它并新建一个值类型"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Base type and constraints are immutable per version; breaking changes with consumers should use a new value type.",
+        "zh": "每个版本的基础类型和约束不可变；有使用方时的破坏性变更应使用新的值类型。"
+      }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/object-link-types/value-types-overview/",
+  "sources": [
+    {
+      "title": "Value types overview",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/value-types-overview/"
+    },
+    {
+      "title": "Create a value type",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/create-value-type/"
+    },
+    {
+      "title": "Use value types",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/use-value-type/"
+    },
+    {
+      "title": "Value type constraints",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/value-type-constraints/"
+    },
+    {
+      "title": "Value type permissions",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/value-types-permissions/"
+    },
+    {
+      "title": "Value type versions",
+      "url": "https://www.palantir.com/docs/foundry/object-link-types/value-types-versions/"
+    }
+  ]
+}

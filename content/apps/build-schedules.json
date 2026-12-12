@@ -1,0 +1,727 @@
+{
+  "id": "build-schedules",
+  "name": "Build Schedules",
+  "zh": "Build Schedules（构建调度）",
+  "category": "data",
+  "status": "ga",
+  "level": 2,
+  "audience": [
+    "data-engineer",
+    "admin"
+  ],
+  "tagline": {
+    "en": "The search-and-manage console for every scheduled build in your enrollment: find schedules by dataset, user or project, see their health at a glance, and pause, run or delete them in bulk.",
+    "zh": "整个环境中所有定时构建的搜索与管理控制台：按数据集、用户或项目查找调度，一眼看清其健康状况，并批量暂停、运行或删除。"
+  },
+  "analogy": {
+    "en": "Think of a railway control room. Each schedule is a timetable entry that dispatches a train (a build) along a stretch of track (the datasets in the pipeline) when the clock strikes or when a connecting train arrives (a dataset updates). Data Lineage is the trackside workshop where a timetable entry is written or rewritten; Build Schedules is the departures board for the whole network, where you search, spot the trains that keep breaking down and stop or start them. The analogy stops at the tracks: a schedule does not own the train, it only starts a build, and the Builds app is where you inspect what happened on the journey.",
+    "zh": "可以把它想成铁路调度中心。每个调度（schedule）是一条时刻表条目：时间一到，或者接驳列车到站（某个数据集更新）时，就沿一段轨道（管道中的数据集）发出一列火车（一次构建）。Data Lineage 是在轨道旁编写或改写时刻表的车间；Build Schedules 则是全网的发车总览屏，你可以在这里搜索、找出频繁故障的车次，并让它们停运或重开。类比到轨道为止：调度并不拥有火车，它只负责发起构建；旅途中发生了什么，要到 Builds 应用里去查。"
+  },
+  "what": {
+    "en": "**Build Schedules** is the platform application for *finding and managing* schedules. A **schedule** runs builds on a recurring basis so data keeps flowing; its **trigger** defines when (a time, a dataset update, a logic change, or a combination) and its **build type** defines what (a single dataset, the dataset plus everything upstream, or everything connecting two sets of datasets).\n\nSchedules themselves are created and edited in the schedule editor of **Data Lineage** (reached from a dataset's **Actions > Manage Schedules**). Build Schedules is where you go afterwards: its landing page shows the schedules you created, and **Add more schedules to view** lets you search by **Files** (the datasets a schedule builds), **User** (who last updated it) or **Projects** (project-scoped schedules). Each schedule card shows its configuration and its 10 most recent runs with total compute, median duration and mean frequency.\n\nIt is used by data engineers who own pipelines, and by platform or project administrators who need to audit and clean up schedules across hundreds of projects. Search parameters live in the page link, so a filtered view can be bookmarked or shared.",
+    "zh": "**Build Schedules** 是用于*查找和管理*调度的平台应用。**调度（schedule）** 定期运行构建，让数据持续流动；其中 **触发器（trigger）** 决定“何时”运行（某个时间点、某个数据集更新、逻辑变更，或它们的组合），**构建类型（build type）** 决定“构建什么”（单个数据集、该数据集及其全部上游，或连接两组数据集之间的所有数据集）。\n\n调度本身是在 **Data Lineage** 的调度编辑器中创建和编辑的（从数据集的 **Actions > Manage Schedules** 进入）。Build Schedules 是之后要去的地方：它的首页显示你创建的调度，点击 **Add more schedules to view** 可以按 **Files**（调度所构建的数据集）、**User**（最后更新者）或 **Projects**（项目范围的调度）搜索。每张调度卡片都显示其配置以及最近 10 次运行的总计算量、中位时长和平均频率。\n\n使用者是负责管道的数据工程师，以及需要在数百个项目中审计和清理调度的平台或项目管理员。搜索参数保存在页面链接里，因此筛选后的视图可以收藏或分享。"
+  },
+  "how": {
+    "en": "A schedule is a small contract: *when* to build, *what* to build, and *with whose permissions*.\n\n1. **Create it in Data Lineage.** From a dataset, open **Actions > Manage Schedules**, then **Create schedule**. Mark the **target datasets** (the end of the build) and any **excluded datasets** (ignored during graph traversal, together with everything upstream of them).\n2. **Choose the trigger.** A **time** trigger fires at set instants; a **when dataset(s) update** trigger fires after an update. Combine them with **Any of these triggers**, **All of these triggers**, or an **Advanced configuration** using `AND`, `OR` and parentheses.\n3. **Choose the build type.** **Single build**, **Full build (include upstream)**, or **Connecting build** (everything between inputs and targets). The docs recommend connecting builds over full builds.\n4. **Choose the scope.** **By Projects** (runs independently of any one user's permissions, preferred) or **By user account** (runs as the last editor).\n5. **Set advanced options:** abort on failure, retries for failed jobs, force build (only for Data Connection syncs), re-trigger until no longer stale, overlapping runs, behaviour on job failure. Then save.\n6. **Operate it from Build Schedules.** Search, check the run dots and metrics, open **Metrics and History** (run history, versions, health checks), and pause, run or delete individually or in bulk via **Select schedules…**.",
+    "zh": "一个调度就是一份小合同：*何时*构建、*构建什么*、*以谁的权限*构建。\n\n1. **在 Data Lineage 中创建。** 在数据集上打开 **Actions > Manage Schedules**，再点 **Create schedule**。标记 **目标数据集（target datasets）**（构建的终点）以及任何 **排除数据集（excluded datasets）**（图遍历时被忽略，它们上游的一切也一并忽略）。\n2. **选择触发器。** **时间（Time）** 触发器在指定时刻触发；**When dataset(s) update** 触发器在数据集更新后触发。可用 **Any of these triggers**、**All of these triggers**，或用 `AND`、`OR` 和括号的 **Advanced configuration** 组合它们。\n3. **选择构建类型。** **Single build**、**Full build (include upstream)** 或 **Connecting build**（输入与目标之间的所有数据集）。文档建议优先使用连接构建而非全量构建。\n4. **选择范围。** **By Projects**（不依赖任何个人的权限运行，推荐）或 **By user account**（以最后编辑者的身份运行）。\n5. **设置高级选项：** 失败即中止、失败作业的重试次数、强制构建（仅用于 Data Connection 同步）、重复触发直到不再过期、允许重叠运行、作业失败时的行为。然后保存。\n6. **在 Build Schedules 中运维。** 搜索、查看运行圆点和指标，打开 **Metrics and History**（运行历史、版本、健康检查），并单个或通过 **Select schedules…** 批量暂停、运行或删除。"
+  },
+  "features": [
+    {
+      "en": "Search schedules by Files, User or Projects; filter by name and pause status",
+      "zh": "按 Files、User 或 Projects 搜索调度；按名称和暂停状态筛选"
+    },
+    {
+      "en": "Sort by name, creation date, last run date or last update date",
+      "zh": "按名称、创建日期、最近运行日期或最近更新日期排序"
+    },
+    {
+      "en": "Per schedule: total compute, median duration and mean frequency over the last 10 runs",
+      "zh": "每个调度显示最近 10 次运行的总计算量、中位时长和平均频率"
+    },
+    {
+      "en": "Coloured run dots link straight to the build report of each run",
+      "zh": "彩色运行圆点可直接跳转到每次运行的构建报告"
+    },
+    {
+      "en": "Bulk pause, enable or delete through Select schedules…",
+      "zh": "通过 Select schedules… 批量暂停、启用或删除"
+    },
+    {
+      "en": "Metrics and History page with run history, versions and health check setup",
+      "zh": "Metrics and History 页面：运行历史、版本对比和健康检查设置"
+    },
+    {
+      "en": "Shareable, bookmarkable search links (parameters stored in the URL)",
+      "zh": "可分享、可收藏的搜索链接（参数保存在 URL 中）"
+    }
+  ],
+  "useWhen": {
+    "en": "Open Build Schedules when the question is about *schedules across many datasets*: \"which schedules does this team own?\", \"what is paused?\", \"which schedules build anything in this project?\", \"which schedule eats the most compute?\", or when you inherit a project and need an inventory before changing anything. It is also the fastest place to pause or resume many schedules during an incident or a migration.",
+    "zh": "当问题涉及*跨大量数据集的调度*时打开 Build Schedules：“这个团队拥有哪些调度？”“哪些被暂停了？”“哪些调度会构建这个项目里的东西？”“哪个调度最耗计算？”；或者你接手一个项目、在改动任何东西之前需要先盘点。它也是在事故或迁移期间批量暂停、恢复调度的最快入口。"
+  },
+  "notWhen": {
+    "en": "To *create or edit* the trigger, targets or build type of a schedule, use the schedule editor in Data Lineage (data-lineage). To read logs and find why a specific build failed, use the Builds app (builds). To alert on data quality or freshness, add checks in Data Health (data-health). To run logic when *objects* change (rather than datasets), use Automate (automate). To plan people or assets on a calendar, Dynamic Scheduling (dynamic-scheduling) is a different product entirely.",
+    "zh": "要*创建或编辑*调度的触发器、目标或构建类型，请使用 Data Lineage（data-lineage）中的调度编辑器。要查看日志、弄清某次构建为什么失败，请用 Builds 应用（builds）。要对数据质量或新鲜度告警，请在 Data Health（data-health）中添加检查。要在*对象*（而非数据集）变化时运行逻辑，请用 Automate（automate）。要在日历上排人员或资产，Dynamic Scheduling（dynamic-scheduling）是完全不同的产品。"
+  },
+  "related": [
+    {
+      "id": "data-lineage",
+      "why": {
+        "en": "Home of the schedule editor: where schedules are created, edited and visualised on the graph.",
+        "zh": "调度编辑器所在地：在这里创建、编辑调度，并在图上可视化。"
+      }
+    },
+    {
+      "id": "builds",
+      "why": {
+        "en": "Every scheduled run produces a build; failures are debugged there.",
+        "zh": "每次调度运行都会产生一次构建；失败要在那里排查。"
+      }
+    },
+    {
+      "id": "data-health",
+      "why": {
+        "en": "Health checks on a schedule are set up from its Metrics and History page.",
+        "zh": "调度的健康检查可从其 Metrics and History 页面设置。"
+      }
+    },
+    {
+      "id": "data-connection",
+      "why": {
+        "en": "Raw syncs need their own force-build schedule, separate from the derived pipeline.",
+        "zh": "原始同步需要单独的强制构建调度，与下游派生管道分开。"
+      }
+    },
+    {
+      "id": "upgrade-assistant",
+      "why": {
+        "en": "Used to find and fix schedules that contain trashed resources.",
+        "zh": "用于查找并修复包含已删除（回收站）资源的调度。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Pipelines built there are kept up to date by schedules.",
+        "zh": "在其中构建的管道依靠调度保持最新。"
+      }
+    }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest to **Databricks Workflows/Jobs** schedules and triggers (cron, file arrival, table update) plus the Jobs list. The key difference: a Foundry schedule selects *which datasets* to build by walking the lineage graph (single, full upstream or connecting build) and skips datasets that are not stale, instead of running a fixed list of tasks.",
+      "zh": "最接近 **Databricks Workflows/Jobs** 的调度和触发器（cron、文件到达、表更新）以及 Jobs 列表。关键区别：Foundry 调度通过遍历血缘图来选择*要构建哪些数据集*（单个、全部上游或连接构建），并跳过未过期的数据集，而不是运行一份固定的任务清单。"
+    },
+    "others": {
+      "en": "Similar in spirit to Apache Airflow schedules and DAG runs, Azure Data Factory triggers, AWS Glue triggers, or dbt Cloud job schedules. Unlike Airflow, you do not write a DAG: the dependency graph already exists in Foundry lineage, and the schedule only says where to start, where to stop and when.",
+      "zh": "理念上类似 Apache Airflow 的调度与 DAG 运行、Azure Data Factory 触发器、AWS Glue 触发器或 dbt Cloud 作业调度。与 Airflow 不同，你不用编写 DAG：依赖图已存在于 Foundry 血缘中，调度只说明从哪开始、到哪结束、何时运行。"
+    }
+  },
+  "example": {
+    "title": {
+      "en": "Cleaning up 400 schedules at Harbor Logistics",
+      "zh": "Harbor Logistics 清理 400 个调度"
+    },
+    "story": {
+      "en": "Harbor Logistics noticed its nightly compute bill climbing. A data engineer opened **Build Schedules**, added the three projects of the shipments pipeline under **Projects**, and sorted by last run date. The cards told the story: 37 schedules, several building the same datasets, two force-building derived tables every hour, and one user-scoped schedule owned by an engineer who had left (its runs showed red dots). She paused the duplicates in bulk, rebuilt the pipeline in Data Lineage as one project-scoped **connecting build** triggered when the raw sync updated, kept a separate force-build schedule only for the Data Connection sync, added three retries, and named every schedule. Median duration dropped, failed runs stopped, and the next owner could find everything with one shared link.",
+      "zh": "Harbor Logistics 发现每晚的计算费用不断攀升。一位数据工程师打开 **Build Schedules**，在 **Projects** 下加入货运管道的三个项目，并按最近运行日期排序。卡片说明了一切：37 个调度，其中几个在构建同一批数据集，两个每小时对派生表做强制构建，还有一个用户范围的调度属于一位已离职的工程师（运行记录全是红点）。她批量暂停了重复调度，在 Data Lineage 中把管道重建为一个项目范围的 **连接构建（connecting build）**，在原始同步更新时触发；只为 Data Connection 同步保留单独的强制构建调度，加了三次重试，并给每个调度命名。中位时长下降，失败运行消失，下一任负责人用一个共享链接就能找到全部内容。"
+    }
+  },
+  "aip": {
+    "en": "Build Schedules itself has no dedicated AIP feature in the docs. In practice you can ask AIP Assist how a trigger combination behaves, and AI FDE can help you reason about pipeline structure, but the schedule configuration is still yours to review and save in Data Lineage.",
+    "zh": "文档中 Build Schedules 本身没有专门的 AIP 功能。实践中你可以询问 AIP Assist 某种触发器组合的行为，AI FDE 也能帮助你分析管道结构，但调度配置仍需由你在 Data Lineage 中审核并保存。"
+  },
+  "pitfalls": [
+    {
+      "en": "A \"Succeeded\" run only means the build *started*. Check the build itself in Builds before declaring the data fresh.",
+      "zh": "“Succeeded” 运行只表示构建*已启动*。在宣布数据已更新之前，先到 Builds 中检查构建本身。"
+    },
+    {
+      "en": "User-scoped schedules break when the owner leaves or loses access, and the last editor becomes the owner. Prefer project scope, or a service user as the single owner.",
+      "zh": "用户范围的调度会在所有者离职或失去权限时失效，而且最后编辑者会成为所有者。优先使用项目范围，或让一个服务账号作为唯一所有者。"
+    },
+    {
+      "en": "Force build on derived datasets wastes compute. Use it only for Data Connection syncs, in their own schedule.",
+      "zh": "对派生数据集强制构建会浪费计算资源。只对 Data Connection 同步使用，并放在单独的调度中。"
+    },
+    {
+      "en": "\"Ignored\" runs are usually not errors: nothing was stale. Colour the lineage graph by Out-of-date before changing anything.",
+      "zh": "“Ignored” 运行通常不是错误：只是没有过期的数据。改动之前先把血缘图按 Out-of-date 着色查看。"
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Where Build Schedules sits",
+      "zh": "Build Schedules 在平台中的位置"
+    },
+    "caption": {
+      "en": "Schedules are written in Data Lineage, fire builds, and are found and operated in Build Schedules.",
+      "zh": "调度在 Data Lineage 中编写，触发构建，并在 Build Schedules 中查找和运维。"
+    },
+    "nodes": [
+      {
+        "id": "sync",
+        "label": {
+          "en": "Data Connection sync",
+          "zh": "Data Connection 同步"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data",
+        "app": "data-connection",
+        "note": {
+          "en": "Raw data lands; needs its own force build.",
+          "zh": "原始数据落地；需要单独的强制构建。"
+        }
+      },
+      {
+        "id": "dl",
+        "label": {
+          "en": "Schedule editor (Data Lineage)",
+          "zh": "调度编辑器（Data Lineage）"
+        },
+        "x": 340,
+        "y": 140,
+        "kind": "app",
+        "app": "data-lineage",
+        "note": {
+          "en": "Targets, trigger, build type, scope.",
+          "zh": "目标、触发器、构建类型、范围。"
+        }
+      },
+      {
+        "id": "sch",
+        "label": {
+          "en": "Schedule",
+          "zh": "调度"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "decision",
+        "note": {
+          "en": "Fires when its trigger is satisfied.",
+          "zh": "触发条件满足时运行。"
+        }
+      },
+      {
+        "id": "build",
+        "label": {
+          "en": "Build",
+          "zh": "构建"
+        },
+        "x": 560,
+        "y": 300,
+        "kind": "app",
+        "app": "builds",
+        "note": {
+          "en": "Jobs run on stale datasets only.",
+          "zh": "只对过期数据集运行作业。"
+        }
+      },
+      {
+        "id": "out",
+        "label": {
+          "en": "Fresh datasets and objects",
+          "zh": "更新后的数据集与对象"
+        },
+        "x": 780,
+        "y": 300,
+        "kind": "data",
+        "app": "ontology",
+        "note": {
+          "en": "What users and apps read.",
+          "zh": "用户和应用读取的内容。"
+        }
+      },
+      {
+        "id": "bs",
+        "label": {
+          "en": "Build Schedules",
+          "zh": "Build Schedules"
+        },
+        "x": 560,
+        "y": 480,
+        "kind": "app",
+        "app": "build-schedules",
+        "note": {
+          "en": "Find, compare, pause, run, delete.",
+          "zh": "查找、比较、暂停、运行、删除。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "dl",
+        "to": "sch",
+        "label": {
+          "en": "defines",
+          "zh": "定义"
+        }
+      },
+      {
+        "from": "sync",
+        "to": "sch",
+        "label": {
+          "en": "update event",
+          "zh": "更新事件"
+        }
+      },
+      {
+        "from": "sch",
+        "to": "build",
+        "label": {
+          "en": "starts",
+          "zh": "发起"
+        }
+      },
+      {
+        "from": "build",
+        "to": "out",
+        "label": {
+          "en": "writes",
+          "zh": "写入"
+        }
+      },
+      {
+        "from": "bs",
+        "to": "sch",
+        "label": {
+          "en": "operates",
+          "zh": "运维"
+        },
+        "dashed": true
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "dl",
+          "sch"
+        ],
+        "text": {
+          "en": "A builder defines the schedule in Data Lineage: targets, trigger, build type and scope.",
+          "zh": "构建者在 Data Lineage 中定义调度：目标、触发器、构建类型和范围。"
+        }
+      },
+      {
+        "nodes": [
+          "sync",
+          "sch"
+        ],
+        "text": {
+          "en": "A time or an upstream update satisfies the trigger.",
+          "zh": "某个时间点或上游更新满足了触发条件。"
+        }
+      },
+      {
+        "nodes": [
+          "build",
+          "out"
+        ],
+        "text": {
+          "en": "The schedule starts a build that refreshes only stale datasets.",
+          "zh": "调度发起一次构建，只刷新过期的数据集。"
+        }
+      },
+      {
+        "nodes": [
+          "bs"
+        ],
+        "text": {
+          "en": "Build Schedules gives the fleet view: search, metrics, bulk pause and run.",
+          "zh": "Build Schedules 提供全局视图：搜索、指标、批量暂停和运行。"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "foundry/building-pipelines/build-schedules-foundry-sidebar.png",
+      "caption": {
+        "en": "Build Schedules listed in the Foundry navigation sidebar.",
+        "zh": "Foundry 导航侧边栏中的 Build Schedules 入口。"
+      }
+    },
+    {
+      "src": "foundry/building-pipelines/add-more-schedules.png",
+      "caption": {
+        "en": "Adding search criteria: Files, User and Projects.",
+        "zh": "添加搜索条件：Files、User 和 Projects。"
+      }
+    },
+    {
+      "src": "foundry/building-pipelines/schedule-editor-create.png",
+      "caption": {
+        "en": "The Data Lineage schedule editor where schedules are defined.",
+        "zh": "定义调度的 Data Lineage 调度编辑器。"
+      }
+    },
+    {
+      "src": "foundry/building-pipelines/advanced-settings.png",
+      "caption": {
+        "en": "Advanced settings: abort on failure, retries, force build and more.",
+        "zh": "高级设置：失败即中止、重试、强制构建等。"
+      }
+    },
+    {
+      "src": "foundry/building-pipelines/schedules-page-metrics.png",
+      "caption": {
+        "en": "The Metrics button that opens run history and metrics for a schedule.",
+        "zh": "打开调度运行历史与指标的 Metrics 按钮。"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "build-schedules-c1",
+      "front": {
+        "en": "Where do you create a schedule, and where do you find and manage many of them?",
+        "zh": "在哪里创建调度？在哪里查找和管理大量调度？"
+      },
+      "back": {
+        "en": "Create and edit in the Data Lineage schedule editor (Actions > Manage Schedules); find, compare, pause, run and delete in Build Schedules.",
+        "zh": "在 Data Lineage 调度编辑器中创建和编辑（Actions > Manage Schedules）；在 Build Schedules 中查找、比较、暂停、运行和删除。"
+      }
+    },
+    {
+      "id": "build-schedules-c2",
+      "front": {
+        "en": "Name the three build types of a schedule.",
+        "zh": "说出调度的三种构建类型。"
+      },
+      "back": {
+        "en": "Single build (targets only), Full build (targets plus all upstream), Connecting build (everything between inputs and targets; recommended over full builds).",
+        "zh": "Single build（仅目标）、Full build（目标加全部上游）、Connecting build（输入与目标之间的一切；建议优先于全量构建）。"
+      }
+    },
+    {
+      "id": "build-schedules-c3",
+      "front": {
+        "en": "Why prefer project-scoped schedules?",
+        "zh": "为什么优先使用项目范围的调度？"
+      },
+      "back": {
+        "en": "They run independently of one user's permissions; user-scoped schedules fail if the last editor loses access or is deactivated.",
+        "zh": "它们不依赖某个用户的权限运行；用户范围的调度会在最后编辑者失去权限或被停用时失败。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "You inherit a project and want a list of every schedule that builds datasets in it, sorted by last run, to share with your team. Where do you go?",
+        "zh": "你接手了一个项目，想列出所有会构建其中数据集的调度，按最近运行排序并分享给团队。应该去哪里？"
+      },
+      "options": [
+        {
+          "en": "Builds, filtered by \"Started by\"",
+          "zh": "Builds，按 “Started by” 筛选"
+        },
+        {
+          "en": "Data Health, listing all checks in the project",
+          "zh": "Data Health，列出项目中的所有检查"
+        },
+        {
+          "en": "Build Schedules, searching by Projects and sharing the page link",
+          "zh": "Build Schedules，按 Projects 搜索并分享页面链接"
+        },
+        {
+          "en": "Automate, listing automations in the project",
+          "zh": "Automate，列出项目中的自动化"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Build Schedules searches schedules by Files, User or Projects, sorts by last run date, and stores the search in the URL so it can be shared.",
+        "zh": "Build Schedules 可按 Files、User 或 Projects 搜索调度，按最近运行日期排序，并把搜索保存在 URL 中以便分享。"
+      }
+    },
+    {
+      "q": {
+        "en": "A schedule's run history shows \"Ignored\" every night. What is the most likely reason?",
+        "zh": "某调度的运行历史每晚都显示 “Ignored”。最可能的原因是什么？"
+      },
+      "options": [
+        {
+          "en": "All target datasets were up to date, so there was nothing to build",
+          "zh": "所有目标数据集都是最新的，没有需要构建的内容"
+        },
+        {
+          "en": "The schedule owner lacks permission on the project",
+          "zh": "调度所有者对项目没有权限"
+        },
+        {
+          "en": "The build failed and was retried",
+          "zh": "构建失败并已重试"
+        },
+        {
+          "en": "The schedule is paused",
+          "zh": "调度被暂停了"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "An Ignored run means a build was attempted but not created, usually because nothing was stale. A paused schedule does not run at all; permission problems show as failures.",
+        "zh": "Ignored 表示尝试运行但未创建构建，通常因为没有过期数据。被暂停的调度根本不会运行；权限问题会表现为失败。"
+      }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/building-pipelines/find-manage-schedules/",
+  "sources": [
+    {
+      "title": "Find and manage schedules",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/find-manage-schedules/"
+    },
+    {
+      "title": "Schedules",
+      "url": "https://www.palantir.com/docs/foundry/data-integration/schedules/"
+    },
+    {
+      "title": "Scheduling overview",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/scheduling-overview/"
+    },
+    {
+      "title": "Create a schedule",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/create-schedule/"
+    },
+    {
+      "title": "View and modify schedules",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/view-modify-schedules/"
+    },
+    {
+      "title": "Scheduling best practices",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/scheduling-best-practices/"
+    },
+    {
+      "title": "Schedule troubleshooting reference",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/schedule-troubleshooting/"
+    },
+    {
+      "title": "Common scheduling configurations",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/common-schedules/"
+    }
+  ],
+  "layer": "transform",
+  "hook": {
+    "en": "Build Schedules = the departures board for pipelines",
+    "zh": "Build Schedules = 数据管道的发车总览屏"
+  },
+  "remember": [
+    {
+      "en": "Write schedules in Data Lineage; find, compare and bulk-operate them in Build Schedules.",
+      "zh": "在 Data Lineage 中编写调度；在 Build Schedules 中查找、比较和批量操作。"
+    },
+    {
+      "en": "One schedule per pipeline, project-scoped, connecting build, three retries, a clear name.",
+      "zh": "每条管道一个调度：项目范围、连接构建、三次重试、清晰命名。"
+    },
+    {
+      "en": "Force build only for Data Connection syncs, in their own schedule.",
+      "zh": "强制构建只用于 Data Connection 同步，并放在单独的调度中。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Hundreds of projects, thousands of datasets, and nobody knows which schedules exist. Two schedules build the same table and queue behind each other; a derived table is force-built every hour; a schedule owned by someone who left fails silently every night. Finding them means opening datasets one by one and clicking **Manage Schedules** on each.",
+      "zh": "数百个项目、数千个数据集，却没人知道到底有哪些调度。两个调度构建同一张表，彼此排队；一张派生表每小时被强制构建；一个属于离职员工的调度每晚都在悄悄失败。要找到它们，只能逐个打开数据集，一个个点 **Manage Schedules**。"
+    },
+    "after": {
+      "en": "One page lists every schedule that touches your projects, with the last 10 runs as coloured dots, total compute, median duration and frequency. Duplicates and red-dot schedules stand out in minutes; you pause them in bulk, fix the pipeline in Data Lineage, and share a link so the next owner sees the same inventory.",
+      "zh": "一个页面列出所有涉及你项目的调度，最近 10 次运行以彩色圆点显示，并附总计算量、中位时长和频率。重复调度和满是红点的调度几分钟内就能找出来；你可以批量暂停，在 Data Lineage 中修好管道，再分享链接，让下一任负责人看到同一份清单。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Open Build Schedules and see your own schedules",
+        "zh": "打开 Build Schedules，查看你自己的调度"
+      },
+      "body": {
+        "en": "Find **Build schedules** in the navigation sidebar or the launcher (Data integration section, calendar icon). The screenshot shows the entry in the sidebar. The landing page starts with the schedules *you* created. That is rarely the whole picture in a shared enrollment, so treat it as a starting point, not an inventory.",
+        "zh": "在导航侧边栏或应用启动器（Data integration 分组，日历图标）中找到 **Build schedules**。截图展示了侧边栏中的入口。首页一开始只显示*你*创建的调度。在共享环境中这很少是全貌，所以把它当作起点，而不是完整清单。"
+      },
+      "image": "foundry/building-pipelines/build-schedules-foundry-sidebar.png"
+    },
+    {
+      "title": {
+        "en": "Add search criteria: files, users, projects",
+        "zh": "添加搜索条件：文件、用户、项目"
+      },
+      "body": {
+        "en": "Select **Add more schedules to view** (shown here). Add a dataset under **Files** to find every schedule that builds it (default branch unless you pick one), add people under **User** (last updated by), or add **Projects** to find project-scoped schedules. Schedules match if they meet *any* criterion. Then filter by name and pause status and sort by last run date. Bookmark the URL: the search is stored in it.",
+        "zh": "选择 **Add more schedules to view**（如图）。在 **Files** 下添加数据集，找出所有构建它的调度（默认是默认分支，除非你另选）；在 **User** 下添加人员（最后更新者）；或添加 **Projects** 查找项目范围的调度。满足*任一*条件的调度都会列出。然后按名称和暂停状态筛选，按最近运行日期排序。收藏这个 URL：搜索条件就保存在里面。"
+      },
+      "image": "foundry/building-pipelines/add-more-schedules.png",
+      "tip": {
+        "en": "Practice advice: user-scoped schedules do not show up under Projects. Also search by the people who own the pipeline.",
+        "zh": "实践建议：用户范围的调度不会出现在 Projects 搜索结果中。也要按管道负责人搜索一遍。"
+      }
+    },
+    {
+      "title": {
+        "en": "Read each schedule card like a health report",
+        "zh": "像读健康报告一样读每张调度卡片"
+      },
+      "body": {
+        "en": "Each card shows the configuration and up to 10 recent runs: **Total compute** (CPU time), **Median duration** of successful builds, and **Mean frequency**. The coloured dots are runs, newest on the right; hover for details or click to open that run's build report. Look for red dots in a row, unexpectedly high compute, and schedules that run far more often than the data changes.",
+        "zh": "每张卡片显示配置和最多 10 次最近运行：**Total compute**（CPU 时间）、成功构建的 **Median duration**，以及 **Mean frequency**。彩色圆点代表各次运行，最新的在右边；悬停可看详情，点击可打开该次运行的构建报告。重点找连续的红点、异常高的计算量，以及运行频率远高于数据变化频率的调度。"
+      }
+    },
+    {
+      "title": {
+        "en": "Open the schedule editor to change what and when",
+        "zh": "打开调度编辑器，修改构建内容和时间"
+      },
+      "body": {
+        "en": "From the card menu, choose to edit in **Data Lineage**. The editor (shown) is where you set **target** and **excluded** datasets, the **trigger** (time, dataset update, or a compound of both), the **build type** (single, full upstream, connecting) and the **scope** (by Projects or by user account). Datasets on the graph are coloured by how the schedule affects them, which makes the build path visible before you save.",
+        "zh": "从卡片菜单选择在 **Data Lineage** 中编辑。编辑器（如图）用来设置 **目标** 与 **排除** 数据集、**触发器**（时间、数据集更新，或两者组合）、**构建类型**（单个、全部上游、连接）以及 **范围**（按项目或按用户账号）。图上的数据集会按调度对它们的影响着色，保存前就能看清构建路径。"
+      },
+      "image": "foundry/building-pipelines/schedule-editor-create.png"
+    },
+    {
+      "title": {
+        "en": "Set advanced options deliberately",
+        "zh": "有意识地设置高级选项"
+      },
+      "body": {
+        "en": "The **Advanced settings** panel (shown) holds the options that decide cost and resilience: **Abort build on failure** (fail fast), **number of attempts for failed jobs** (the docs recommend three retries, one to three minutes apart), **Force build** (only for Data Connection syncs), **Re-trigger upon successful build** (for incremental limits), **Allow overlapping runs**, and per-dataset behaviour on job failure. Administrators cap the maximum retries.",
+        "zh": "**Advanced settings** 面板（如图）中的选项决定成本与韧性：**Abort build on failure**（快速失败）、**失败作业的尝试次数**（文档建议重试三次、间隔一到三分钟）、**Force build**（仅用于 Data Connection 同步）、**Re-trigger upon successful build**（用于增量限制）、**Allow overlapping runs**，以及按数据集设置的作业失败行为。重试上限由管理员设定。"
+      },
+      "image": "foundry/building-pipelines/advanced-settings.png"
+    },
+    {
+      "title": {
+        "en": "Check metrics, history and versions; then act in bulk",
+        "zh": "查看指标、历史和版本，然后批量操作"
+      },
+      "body": {
+        "en": "The **Metrics** button (shown) opens **Metrics and History**: the **Run History** tab tells you whether runs Succeeded (a build started), were Ignored (nothing stale) or Failed, and the **Versions** tab compares edits so you can spot the change that broke a schedule. Health checks can be set up from here. Back in Build Schedules, choose **Select schedules…** to pause, enable or delete many at once.",
+        "zh": "**Metrics** 按钮（如图）打开 **Metrics and History**：**Run History** 标签页显示运行是 Succeeded（构建已启动）、Ignored（没有过期数据）还是 Failed；**Versions** 标签页可对比各次编辑，帮你找出导致调度出问题的那次修改。也可以在这里设置健康检查。回到 Build Schedules，选择 **Select schedules…** 即可一次暂停、启用或删除多个调度。"
+      },
+      "image": "foundry/building-pipelines/schedules-page-metrics.png",
+      "tip": {
+        "en": "Foundry automatically pauses schedules whose jobs fail repeatedly; they unpause after a successful run.",
+        "zh": "Foundry 会自动暂停作业反复失败的调度；一次成功运行后会自动恢复。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "data-connection",
+        "pipeline-builder",
+        "build-schedules",
+        "builds"
+      ],
+      "label": {
+        "en": "Keep a pipeline fresh",
+        "zh": "让管道保持新鲜"
+      },
+      "why": {
+        "en": "Syncs land raw data, Pipeline Builder transforms it, a schedule fires the build when inputs update, and Builds shows each run.",
+        "zh": "同步落地原始数据，Pipeline Builder 进行转换，输入更新时调度触发构建，Builds 展示每次运行。"
+      }
+    },
+    {
+      "apps": [
+        "data-lineage",
+        "build-schedules",
+        "data-health"
+      ],
+      "label": {
+        "en": "Define, operate, watch",
+        "zh": "定义、运维、监控"
+      },
+      "why": {
+        "en": "Write the schedule on the graph, manage the fleet in Build Schedules, and alert on failures or lateness with Data Health checks.",
+        "zh": "在血缘图上编写调度，在 Build Schedules 中管理整体，再用 Data Health 检查对失败或延迟告警。"
+      }
+    },
+    {
+      "apps": [
+        "build-schedules",
+        "upgrade-assistant"
+      ],
+      "label": {
+        "en": "Clean up after change",
+        "zh": "变更后的清理"
+      },
+      "why": {
+        "en": "Upgrade Assistant flags schedules containing trashed resources; Build Schedules is where you pause or fix them.",
+        "zh": "Upgrade Assistant 会标出包含已删除资源的调度；在 Build Schedules 中暂停或修复它们。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You need to find, compare, pause or delete many schedules",
+        "zh": "需要查找、比较、暂停或删除大量调度"
+      },
+      "then": "build-schedules",
+      "why": {
+        "en": "Search by files, users, projects; bulk actions; run metrics on every card.",
+        "zh": "可按文件、用户、项目搜索；支持批量操作；每张卡片都有运行指标。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to create a schedule or change its trigger or targets",
+        "zh": "需要创建调度或修改其触发器、目标"
+      },
+      "then": "data-lineage",
+      "why": {
+        "en": "The schedule editor lives in Data Lineage, on the graph that shows what will build.",
+        "zh": "调度编辑器位于 Data Lineage 中，就在显示构建范围的图上。"
+      }
+    },
+    {
+      "if": {
+        "en": "A specific run failed and you need logs",
+        "zh": "某次运行失败了，需要查看日志"
+      },
+      "then": "builds",
+      "why": {
+        "en": "Builds holds the build report, job logs and timings.",
+        "zh": "Builds 中有构建报告、作业日志和耗时。"
+      }
+    },
+    {
+      "if": {
+        "en": "Something should happen when objects change, not datasets",
+        "zh": "希望在对象（而非数据集）变化时触发某件事"
+      },
+      "then": "automate",
+      "why": {
+        "en": "Automate watches object sets and time conditions and runs actions or notifications.",
+        "zh": "Automate 监视对象集和时间条件，并运行动作或发送通知。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Each dataset is built by exactly one schedule; check with the Schedule count node colour in Data Lineage.",
+      "zh": "每个数据集只由一个调度构建；可在 Data Lineage 中用 Schedule count 节点着色检查。"
+    },
+    {
+      "en": "Schedules are project-scoped where possible; otherwise owned by one service user, not a person who might leave.",
+      "zh": "尽可能使用项目范围；否则由一个服务账号统一拥有，而不是可能离职的个人。"
+    },
+    {
+      "en": "Connecting builds instead of full builds; datasets outside your pipeline explicitly excluded.",
+      "zh": "用连接构建代替全量构建；明确排除管道之外的数据集。"
+    },
+    {
+      "en": "Three retries, abort on failure, and force build only on Data Connection syncs in their own schedule.",
+      "zh": "三次重试、失败即中止，强制构建只用于单独调度中的 Data Connection 同步。"
+    },
+    {
+      "en": "Every schedule has a descriptive name and a health check set up from its Metrics and History page.",
+      "zh": "每个调度都有描述性名称，并从其 Metrics and History 页面设置了健康检查。"
+    },
+    {
+      "en": "No targets produced by Contour, and no trashed datasets in any schedule.",
+      "zh": "调度中不包含由 Contour 产出的目标，也不包含已删除的数据集。"
+    }
+  ]
+}

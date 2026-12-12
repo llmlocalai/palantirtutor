@@ -1,0 +1,720 @@
+{
+  "id": "time-series-catalog",
+  "name": "Time Series Catalog",
+  "zh": "Time Series Catalog（时间序列目录）",
+  "category": "data",
+  "status": "ga",
+  "level": 3,
+  "audience": [
+    "data-engineer",
+    "analyst",
+    "data-scientist"
+  ],
+  "layer": "transform",
+  "hook": {
+    "en": "Time Series Catalog = the index card drawer for every sensor",
+    "zh": "Time Series Catalog = 存放每个传感器索引卡的抽屉"
+  },
+  "remember": [
+    {
+      "en": "Two parts make a time series usable: a time series object type and a time series sync.",
+      "zh": "让时间序列可用需要两部分：时间序列对象类型和时间序列同步（sync）。"
+    },
+    {
+      "en": "The series ID is the join key: object backing dataset row → series ID → rows in the sync.",
+      "zh": "series ID 是连接键：对象底层数据集的一行 → series ID → sync 中的多行。"
+    },
+    {
+      "en": "Derived series are formulas saved once and computed on the fly for every object.",
+      "zh": "派生序列（derived series）是保存一次、对每个对象实时计算的公式。"
+    }
+  ],
+  "tagline": {
+    "en": "The starting point and home for creating, managing and discovering time series resources: time series syncs, time series object types and derived series.",
+    "zh": "创建、管理和发现时间序列资源的起点和大本营：时间序列同步、时间序列对象类型和派生序列。"
+  },
+  "analogy": {
+    "en": "Picture a library of measuring instruments. Each instrument (a sensor, a meter, a monthly ledger figure) writes readings onto a long paper tape; the tapes are stored in one fast archive (the time series sync), and each instrument has an index card on the shelf of the thing it belongs to (the time series property on an object). The Time Series Catalog is the card drawer and the archive desk together: you register new tapes, find existing ones and write new recipes that combine tapes. The analogy stops at analysis: you read and chart the tapes in Quiver, Workshop or Vertex, not in the catalog.",
+    "zh": "想象一座测量仪器图书馆。每台仪器（传感器、电表、每月的账目数字）都把读数写在一条长长的纸带上；纸带统一存放在一个快速档案库里（时间序列 sync），每台仪器在它所属物体的书架上有一张索引卡（对象上的时间序列属性）。Time Series Catalog 就是卡片抽屉加档案服务台：你在这里登记新纸带、查找已有纸带，以及编写组合多条纸带的新“配方”。这个比喻在分析环节失效：读取和绘制纸带要在 Quiver、Workshop 或 Vertex 中进行，而不是在目录里。"
+  },
+  "what": {
+    "en": "**Time Series Catalog** is, in Palantir's words, your starting point and home for creating, managing and discovering time series. It is built around three resource types:\n\n- **Time series syncs**: resources backed by a dataset or a stream that index timestamp and value pairs, keyed by series ID, into Foundry's time series database. They supply the values of time series properties.\n- **Time series object types**: object types (for example *Machine*) whose objects link to one or more series via **time series properties (TSPs)**. A more advanced pattern uses **sensor object types** linked to a root object type.\n- **Derived series**: time series calculated by a formula over other time series and saved as a template, so they behave like any TSP but are computed at runtime.\n\nThe home page shows your recent and favourite syncs and derived series and the most viewed time series object types, with a tab for each resource type. Data engineers create syncs here or in Pipeline Builder; Ontology builders attach TSPs; analysts author derived series here or in Quiver. In the owner's launcher it sits in **Data integration**.",
+    "zh": "用 Palantir 的话说，**Time Series Catalog** 是你创建、管理和发现时间序列的起点和大本营。它围绕三类资源构建：\n\n- **时间序列同步（time series sync）**：由数据集或流支撑的资源，按 series ID 把时间戳与数值对索引进 Foundry 的时间序列数据库，为时间序列属性提供数值。\n- **时间序列对象类型**：其对象通过**时间序列属性（TSP）**关联到一条或多条序列的对象类型（例如 *Machine*）。更高级的模式是使用与根对象类型相链接的**传感器对象类型（sensor object type）**。\n- **派生序列（derived series）**：用公式基于其他时间序列计算、并保存为模板的时间序列，它们和普通 TSP 一样使用，但在运行时计算。\n\n首页显示你最近访问和收藏的 sync 与派生序列，以及最常查看的时间序列对象类型，每种资源类型各有一个标签页。数据工程师在这里或在 Pipeline Builder 中创建 sync；本体构建者挂接 TSP；分析师在这里或在 Quiver 中编写派生序列。在用户的启动器中，它位于 **Data integration** 分区。"
+  },
+  "how": {
+    "en": "The documented process has two halves: an object type that holds metadata and a sync that holds the values.\n\n1. **Get the raw data in** with Data Connection; make sure the timestamp column is of type timestamp (or long with a unit).\n2. **Shape two datasets** (often in Pipeline Builder): an *object backing dataset* with a primary key and one series ID column per TSP, and a *sync dataset* with exactly `seriesId`, `timestamp`, `value` (and optionally ingestion time for streams). A `String` value makes a categorical series, limited to 10,000 unique variants.\n3. **Create the sync**: in the catalog choose **New time series sync**, pick a location in a project that contains or references the dataset, map Series ID, Value and Timestamp, check the preview, optionally set advanced settings, then **Save and build**. Pipeline Builder can create the same thing as a time series sync output.\n4. **Attach TSPs**: use the setup assistant (from a dataset preview, **Analyze data > Set up time series**) or the sync page's **Set up now** to create or choose an object type and map each series ID column to a TSP.\n5. **Derive and use**: build derived series in the **Derived series** tab, then analyse TSPs in Quiver, Vertex, Workshop or Map.\n\nPermissions: to see a TSP you need access to the object and to *all* backing syncs, and a sync inherits its input dataset's markings.",
+    "zh": "文档描述的流程分两半：一个保存元数据的对象类型，加一个保存数值的 sync。\n\n1. **把原始数据接进来**：用 Data Connection；确保时间戳列是 timestamp 类型（或带单位的 long）。\n2. **整理成两个数据集**（通常在 Pipeline Builder 中）：一个*对象底层数据集*，包含主键以及每个 TSP 对应的一列 series ID；一个 *sync 数据集*，恰好包含 `seriesId`、`timestamp`、`value` 三列（流数据可另加摄取时间）。`String` 类型的值会形成分类序列，最多 10,000 个不同取值。\n3. **创建 sync**：在目录中选择 **New time series sync**，在包含或引用该数据集的项目中选好保存位置，映射 Series ID、Value 和 Timestamp，检查预览，按需设置高级选项，然后 **Save and build**。Pipeline Builder 也可以用时间序列 sync 输出创建同样的资源。\n4. **挂接 TSP**：使用设置助手（在数据集预览中选择 **Analyze data > Set up time series**），或在 sync 页面点击 **Set up now**，创建或选择对象类型，并把每个 series ID 列映射为一个 TSP。\n5. **派生与使用**：在 **Derived series** 标签页中构建派生序列，然后在 Quiver、Vertex、Workshop 或 Map 中分析 TSP。\n\n权限方面：要看到一个 TSP，你需要同时有该对象和其*全部*底层 sync 的访问权限；sync 会继承其输入数据集的标记（marking）。"
+  },
+  "features": [
+    {
+      "en": "Home page with recents, favourites and most viewed time series object types.",
+      "zh": "首页显示最近访问、收藏以及最常查看的时间序列对象类型。"
+    },
+    {
+      "en": "New time series sync wizard: input dataset, column mapping, preview, advanced settings, Save and build.",
+      "zh": "新建时间序列 sync 向导：选择输入数据集、映射列、预览、高级设置、Save and build。"
+    },
+    {
+      "en": "Sync page with Preview and Monitors tabs and an Ontology setup guide.",
+      "zh": "sync 页面有 Preview 和 Monitors 标签页，以及 Ontology 设置引导。"
+    },
+    {
+      "en": "Advanced sync settings: build on input update, optimized sync builds, index view inputs, markings.",
+      "zh": "sync 高级设置：输入更新时构建、优化的 sync 构建、索引 view 的底层数据集、标记。"
+    },
+    {
+      "en": "Derived series tab: templated (per root object) or single (many objects), Quiver-powered logic.",
+      "zh": "Derived series 标签页：模板化（按根对象）或单一（跨多个对象），逻辑由 Quiver 驱动。"
+    },
+    {
+      "en": "Setup assistant to create or choose a time series object type and map TSPs.",
+      "zh": "设置助手：创建或选择时间序列对象类型并映射 TSP。"
+    }
+  ],
+  "useWhen": {
+    "en": "Use it whenever data is a series of measurements over time and people need to analyse it per object: sensor readings, production per hour, flights per day, or monthly obligations per contract. Open it to register a new sync, to find which syncs and object types already exist before building new ones, and to save a calculation (a rolling average, a difference between two sensors) once so every object gets it.",
+    "zh": "只要数据是随时间变化的测量序列、且人们需要按对象分析，就用它：传感器读数、每小时产量、每日航班数，或者每份合同的月度承付额。打开它来登记新的 sync、在新建之前先查看已有哪些 sync 和对象类型，以及把一个计算（滚动平均、两个传感器之差）保存一次、让每个对象都能用。"
+  },
+  "notWhen": {
+    "en": "If the timestamps are just event dates on records (an invoice date, a decision date), model them as ordinary date properties in Ontology Manager (ontology-manager) and analyse in Contour (contour) or Object Explorer (object-explorer); a time series is for many readings per object. For moving entities with latitude and longitude, the docs note a geotemporal series may fit better than a time series (see Map, map). Charting and exploration happen in Quiver (quiver), Vertex (vertex) or Workshop (workshop), not here. Pipeline shaping happens in Pipeline Builder (pipeline-builder).",
+    "zh": "如果时间戳只是记录上的事件日期（发票日期、决策日期），就在 Ontology Manager（ontology-manager）中把它们建模为普通日期属性，并在 Contour（contour）或 Object Explorer（object-explorer）中分析；时间序列适用于每个对象有大量读数的情况。对于带经纬度的移动实体，文档指出地理时序序列（geotemporal series）可能比时间序列更合适（见 Map，map）。绘图和探索在 Quiver（quiver）、Vertex（vertex）或 Workshop（workshop）中进行，不在这里。数据整理在 Pipeline Builder（pipeline-builder）中完成。"
+  },
+  "related": [
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Shapes raw data into backing and sync datasets and can output a time series sync directly.",
+        "zh": "把原始数据整理成底层数据集和 sync 数据集，也可以直接输出时间序列 sync。"
+      }
+    },
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "Holds the time series object types, TSPs and the Capabilities tab for sync markings.",
+        "zh": "保存时间序列对象类型、TSP，以及用于 sync 标记的 Capabilities 标签页。"
+      }
+    },
+    {
+      "id": "quiver",
+      "why": {
+        "en": "Main analysis tool for time series; its cards power derived series logic.",
+        "zh": "时间序列的主要分析工具；其卡片驱动派生序列的逻辑。"
+      }
+    },
+    {
+      "id": "vertex",
+      "why": {
+        "en": "Explores time series on a system graph of linked objects.",
+        "zh": "在关联对象组成的系统图上探索时间序列。"
+      }
+    },
+    {
+      "id": "automate",
+      "why": {
+        "en": "Time series alerting can raise alerts on conditions over series.",
+        "zh": "时间序列告警可以针对序列上的条件发出告警。"
+      }
+    },
+    {
+      "id": "builds",
+      "why": {
+        "en": "Sync builds run as builds; debug a failed sync there.",
+        "zh": "sync 的构建以 build 形式运行；失败的 sync 在那里排查。"
+      }
+    }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Databricks has no direct catalog for time series; you would store readings in Delta tables, register them in Unity Catalog and compute rolling metrics in SQL or notebooks. Foundry adds a dedicated time series database (syncs indexed by series ID), binds series to business objects as properties, and saves formulas as derived series computed at query time.",
+      "zh": "Databricks 没有专门的时间序列目录；你会把读数存进 Delta 表、在 Unity Catalog 中注册，并用 SQL 或 notebook 计算滚动指标。Foundry 增加了专用的时间序列数据库（按 series ID 索引的 sync），把序列作为属性绑定到业务对象上，并把公式保存为在查询时计算的派生序列。"
+    },
+    "others": {
+      "en": "Closest to historian and time series databases such as OSIsoft/AVEVA PI (with its asset framework), InfluxDB or Azure Data Explorer. PI's asset framework is the nearest idea to TSPs on objects; the difference is that Foundry series sit in the same Ontology as cases, actions and permissions.",
+      "zh": "最接近工业历史数据库和时间序列数据库，如 OSIsoft/AVEVA PI（及其资产框架）、InfluxDB 或 Azure Data Explorer。PI 的资产框架与“对象上的 TSP”最为相近；区别在于 Foundry 的序列与案件、动作和权限位于同一个 Ontology 中。"
+    }
+  },
+  "example": {
+    "title": {
+      "en": "Monthly obligations as a series on every contract",
+      "zh": "把月度承付额做成每份合同上的序列"
+    },
+    "story": {
+      "en": "In the air carrier rebuild, analysts keep asking how obligations on each CVN-79 contract moved month by month. Ravi, the data engineer, shapes the USAspending/FPDS transaction records in Pipeline Builder into a sync dataset (`seriesId` = contract ID plus measure, `timestamp` = action date, `value` = obligated amount) and adds a series ID column to the `Contract` object backing dataset. In the **Time Series Catalog** he creates the sync, maps the three columns, and saves and builds. The setup assistant attaches an `Obligations` TSP to `Contract`. An analyst then creates a templated derived series, cumulative obligations, once, and every contract gets it. Practice advice: keep the authoritative Decimal tie-outs in the ledger datasets; the series is for trend reading, not for the reconciliation itself.",
+      "zh": "在航母项目的重建中，分析师们一直在问每份 CVN-79 合同的承付额逐月如何变化。数据工程师 Ravi 在 Pipeline Builder 中把 USAspending/FPDS 交易记录整理成 sync 数据集（`seriesId` = 合同 ID 加度量名，`timestamp` = 动作日期，`value` = 承付金额），并在 `Contract` 对象的底层数据集中加入一列 series ID。在 **Time Series Catalog** 中，他创建 sync、映射三列，然后保存并构建。设置助手把一个 `Obligations` TSP 挂到 `Contract` 上。随后一位分析师只创建了一次模板化的派生序列“累计承付额”，每份合同就都有了它。实践建议：权威的 Decimal 精确核对仍保留在账本数据集里；序列用于看趋势，而不是用来做对账本身。"
+    }
+  },
+  "aip": {
+    "en": "The time series pages fetched for this chapter do not describe AIP features inside the Time Series Catalog itself. Time series do reach AI workflows through the Ontology (for example functions that read TSPs), and AI FDE can help you shape sync datasets, but treat any in-catalog AI feature as unconfirmed until you see it in your enrollment.",
+    "zh": "本章抓取的时间序列文档页面并未描述 Time Series Catalog 内部的 AIP 功能。时间序列可以通过 Ontology 进入 AI 工作流（例如读取 TSP 的 function），AI FDE 也能帮你整理 sync 数据集，但在你的环境中亲眼看到之前，请把任何“目录内 AI 功能”视为未经确认。"
+  },
+  "pitfalls": [
+    {
+      "en": "Series ID mismatch: the series ID in the object backing dataset must exactly match the series ID in the sync, or the TSP shows nothing.",
+      "zh": "series ID 不匹配：对象底层数据集中的 series ID 必须与 sync 中的完全一致，否则 TSP 显示为空。"
+    },
+    {
+      "en": "Splitting one series across syncs. All values for a series ID should live in the same sync; multi-sync properties need qualified series IDs.",
+      "zh": "把一条序列拆到多个 sync 中。同一 series ID 的所有值应位于同一个 sync；跨多个 sync 的属性需要使用 qualified series ID。"
+    },
+    {
+      "en": "Putting a TSP that only some objects have on the main object type, creating many nulls. Use a sensor object type for optional measurements.",
+      "zh": "把只有部分对象才有的 TSP 放在主对象类型上，导致大量空值。可选测量应使用传感器对象类型。"
+    },
+    {
+      "en": "Editing column mappings in the catalog for a sync created by Pipeline Builder; the pipeline overwrites them on its next run.",
+      "zh": "对 Pipeline Builder 创建的 sync 在目录里修改列映射；下次管道运行时会被覆盖。"
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "How a time series becomes usable",
+      "zh": "时间序列如何变得可用"
+    },
+    "caption": {
+      "en": "Raw readings become a sync; objects point at it by series ID; apps read TSPs.",
+      "zh": "原始读数变成 sync；对象按 series ID 指向它；应用读取 TSP。"
+    },
+    "nodes": [
+      {
+        "id": "raw",
+        "label": {
+          "en": "Raw readings",
+          "zh": "原始读数"
+        },
+        "x": 100,
+        "y": 300,
+        "kind": "data",
+        "app": "data-connection",
+        "note": {
+          "en": "Synced in with Data Connection.",
+          "zh": "通过 Data Connection 接入。"
+        }
+      },
+      {
+        "id": "pb",
+        "label": {
+          "en": "Shape datasets",
+          "zh": "整理数据集"
+        },
+        "x": 290,
+        "y": 300,
+        "kind": "app",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Backing dataset plus sync dataset.",
+          "zh": "底层数据集加 sync 数据集。"
+        }
+      },
+      {
+        "id": "sync",
+        "label": {
+          "en": "Time series sync",
+          "zh": "时间序列 sync"
+        },
+        "x": 490,
+        "y": 180,
+        "kind": "app",
+        "app": "time-series-catalog",
+        "note": {
+          "en": "seriesId, timestamp, value.",
+          "zh": "seriesId、timestamp、value。"
+        }
+      },
+      {
+        "id": "ot",
+        "label": {
+          "en": "Object type with TSPs",
+          "zh": "带 TSP 的对象类型"
+        },
+        "x": 490,
+        "y": 420,
+        "kind": "app",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Series ID column per TSP.",
+          "zh": "每个 TSP 一列 series ID。"
+        }
+      },
+      {
+        "id": "der",
+        "label": {
+          "en": "Derived series",
+          "zh": "派生序列"
+        },
+        "x": 690,
+        "y": 180,
+        "kind": "app",
+        "app": "time-series-catalog",
+        "note": {
+          "en": "Formula computed at runtime.",
+          "zh": "在运行时计算的公式。"
+        }
+      },
+      {
+        "id": "q",
+        "label": {
+          "en": "Quiver / Workshop",
+          "zh": "Quiver / Workshop"
+        },
+        "x": 880,
+        "y": 300,
+        "kind": "app",
+        "app": "quiver",
+        "note": {
+          "en": "Analyse and act.",
+          "zh": "分析与行动。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "raw",
+        "to": "pb"
+      },
+      {
+        "from": "pb",
+        "to": "sync",
+        "label": {
+          "en": "values",
+          "zh": "数值"
+        }
+      },
+      {
+        "from": "pb",
+        "to": "ot",
+        "label": {
+          "en": "metadata",
+          "zh": "元数据"
+        }
+      },
+      {
+        "from": "ot",
+        "to": "sync",
+        "label": {
+          "en": "series ID",
+          "zh": "series ID"
+        },
+        "dashed": true
+      },
+      {
+        "from": "sync",
+        "to": "der"
+      },
+      {
+        "from": "der",
+        "to": "q"
+      },
+      {
+        "from": "ot",
+        "to": "q",
+        "label": {
+          "en": "TSPs",
+          "zh": "TSP"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "raw",
+          "pb"
+        ],
+        "text": {
+          "en": "Bring readings in and shape them into two datasets.",
+          "zh": "接入读数并整理成两个数据集。"
+        }
+      },
+      {
+        "nodes": [
+          "sync",
+          "ot"
+        ],
+        "text": {
+          "en": "The sync indexes values; the object type maps series IDs to TSPs.",
+          "zh": "sync 索引数值；对象类型把 series ID 映射为 TSP。"
+        }
+      },
+      {
+        "nodes": [
+          "der",
+          "q"
+        ],
+        "text": {
+          "en": "Derived series add calculations; analysts read everything in Quiver or Workshop.",
+          "zh": "派生序列增加计算；分析师在 Quiver 或 Workshop 中读取全部内容。"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "foundry/time-series/time-series-catalog-splash.png",
+      "caption": {
+        "en": "The Time Series Catalog home: syncs, object types and derived series, with recents and New time series sync.",
+        "zh": "Time Series Catalog 首页：sync、对象类型和派生序列，带最近访问列表和 New time series sync 按钮。"
+      }
+    },
+    {
+      "src": "foundry/time-series/time-series-general-overview.png",
+      "caption": {
+        "en": "The two components: a time series object type and a time series sync.",
+        "zh": "两个组成部分：时间序列对象类型和时间序列 sync。"
+      }
+    },
+    {
+      "src": "foundry/time-series/time-series-setup-create-time-series-sync.png",
+      "caption": {
+        "en": "Creating a time series sync and choosing where to save it.",
+        "zh": "创建时间序列 sync 并选择保存位置。"
+      }
+    },
+    {
+      "src": "foundry/time-series/time-series-setup-time-series-sync-column-mapping.png",
+      "caption": {
+        "en": "Mapping dataset columns to Series ID, Value and Timestamp.",
+        "zh": "把数据集列映射到 Series ID、Value 和 Timestamp。"
+      }
+    },
+    {
+      "src": "foundry/time-series/derived-series-overview-catalog-page.png",
+      "caption": {
+        "en": "The Derived series tab of the Time Series Catalog.",
+        "zh": "Time Series Catalog 的 Derived series 标签页。"
+      }
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Sensor or ledger readings sit in wide tables. Every analyst writes their own query to pull one machine's temperature or one contract's monthly spend, recomputes the same rolling average in five notebooks, and loses the link between the series and the asset it describes. Nobody knows which of three similar tables is the real source.",
+      "zh": "传感器或账目读数躺在宽表里。每位分析师都自己写查询，去取某台机器的温度或某份合同的月度支出，在五个 notebook 里重复计算同一个滚动平均，序列和它所描述的资产之间的关联也丢失了。没人知道三张相似的表里哪张才是真正的来源。"
+    },
+    "after": {
+      "en": "Each series is indexed once in a sync and attached to its object as a property. Analysts open an object and see its series immediately; a derived series written once (a rolling average, a pressure drop) is available on every object of that type. The catalog shows which syncs and object types exist, so new work starts from what is already there.",
+      "zh": "每条序列只在一个 sync 中索引一次，并作为属性挂在其对象上。分析师打开一个对象就能立刻看到它的序列；只写一次的派生序列（滚动平均、压降）在该类型的每个对象上都可用。目录列出了已有哪些 sync 和对象类型，新工作可以从现有成果出发。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Start from the catalog home",
+        "zh": "从目录首页开始"
+      },
+      "body": {
+        "en": "Open Time Series Catalog from the Data integration section. The home page shown here has tabs across the top (**Time series syncs**, **Object types**, **Derived series**), counts for each resource type, a list of **Recents** and **Favorites**, and the green **New time series sync** button. Before creating anything, search the tabs: in a large enrollment someone may already sync the readings you need.",
+        "zh": "从 Data integration 分区打开 Time Series Catalog。这里展示的首页顶部有几个标签页（**Time series syncs**、**Object types**、**Derived series**），显示每类资源的数量、**Recents** 和 **Favorites** 列表，以及绿色的 **New time series sync** 按钮。新建任何东西之前，先在各标签页里搜一搜：在大型环境中，也许已经有人同步了你需要的读数。"
+      },
+      "image": "foundry/time-series/time-series-catalog-splash.png",
+      "tip": {
+        "en": "Favourite the syncs you own so they appear on the home page.",
+        "zh": "把你负责的 sync 加入收藏，它们就会出现在首页。"
+      }
+    },
+    {
+      "title": {
+        "en": "Decide the Ontology shape first",
+        "zh": "先确定本体结构"
+      },
+      "body": {
+        "en": "The diagram shows the two components every setup needs: a **time series object type** whose backing dataset has a primary key and a series ID column per TSP, and a **time series sync** holding the values. Decide whether each measurement belongs directly on the object (every object has it, add a column) or on a linked **sensor object type** (only some objects have it, add rows), to avoid columns full of nulls.",
+        "zh": "图中展示了每种设置都需要的两个组成部分：**时间序列对象类型**（其底层数据集包含主键和每个 TSP 对应的一列 series ID），以及保存数值的**时间序列 sync**。先决定每种测量是直接放在对象上（每个对象都有，加一列），还是放在关联的**传感器对象类型**上（只有部分对象有，加行），以避免出现满是空值的列。"
+      },
+      "image": "foundry/time-series/time-series-general-overview.png"
+    },
+    {
+      "title": {
+        "en": "Prepare the sync dataset",
+        "zh": "准备 sync 数据集"
+      },
+      "body": {
+        "en": "In Pipeline Builder, reshape the raw data so the sync input has exactly a series ID (string), a timestamp (timestamp, or long with seconds, milliseconds, microseconds or nanoseconds) and a value (integer, float, double or string). String values make a categorical series, capped at 10,000 unique variants per series. For datasets above 10 TB, the docs recommend splitting by series ID or using a view optimization.",
+        "zh": "在 Pipeline Builder 中重塑原始数据，使 sync 的输入恰好包含：series ID（string）、时间戳（timestamp，或带秒/毫秒/微秒/纳秒单位的 long）和数值（integer、float、double 或 string）。string 值会形成分类序列，每条序列最多 10,000 个不同取值。对于超过 10 TB 的数据集，文档建议按 series ID 拆分，或使用 view 优化。"
+      }
+    },
+    {
+      "title": {
+        "en": "Create the sync and choose its home",
+        "zh": "创建 sync 并选择存放位置"
+      },
+      "body": {
+        "en": "Select **New time series sync**. As shown, you first choose where to save it: the location must be a project that contains the time series dataset or imports it as a reference. Then select **Set up sync**. Practice advice: save syncs in the same project as the pipeline that feeds them, so lineage and permissions stay together.",
+        "zh": "选择 **New time series sync**。如图所示，你首先要选择保存位置：必须是包含该时间序列数据集、或以引用方式导入了它的项目。然后选择 **Set up sync**。实践建议：把 sync 保存在为它提供数据的管道所在的同一项目中，让血缘和权限保持在一起。"
+      },
+      "image": "foundry/time-series/time-series-setup-create-time-series-sync.png"
+    },
+    {
+      "title": {
+        "en": "Map columns, preview, save and build",
+        "zh": "映射列、预览、保存并构建"
+      },
+      "body": {
+        "en": "Pick the input dataset and map its columns to **Series ID**, **Value** and **Timestamp**, specifying the unit for long timestamps, as in the screenshot. Check the preview, then optionally open advanced settings: building when the input updates is on by default, and **optimized sync builds** is highly recommended when series are only accessed through TSPs or qualified series IDs. Finish with **Save and build**.",
+        "zh": "选择输入数据集，把其列映射到 **Series ID**、**Value** 和 **Timestamp**；如果时间戳是 long 类型，要指定单位，如截图所示。检查预览，然后按需打开高级设置：输入更新时自动构建默认开启；如果序列只通过 TSP 或 qualified series ID 访问，强烈建议开启**优化的 sync 构建（optimized sync builds）**。最后点击 **Save and build**。"
+      },
+      "image": "foundry/time-series/time-series-setup-time-series-sync-column-mapping.png"
+    },
+    {
+      "title": {
+        "en": "Attach TSPs and add derived series",
+        "zh": "挂接 TSP 并添加派生序列"
+      },
+      "body": {
+        "en": "On the sync page, **Set up now** in the Ontology section launches the guide to add a TSP to an existing or new object type. Then open the **Derived series** tab shown here and choose **+ New derived series**: *templated* for logic on one root object replicated across all objects of the type, *single* for logic spanning many objects. Add **Time series property** cards, apply transform cards such as a formula, **Set as output**, and **Save**.",
+        "zh": "在 sync 页面的 Ontology 区域点击 **Set up now**，会启动向导，把 TSP 添加到现有或新建的对象类型上。然后打开这里展示的 **Derived series** 标签页，选择 **+ New derived series**：*模板化（templated）*用于在单个根对象上编写、并复制到该类型所有对象的逻辑；*单一（single）*用于跨多个对象的逻辑。添加 **Time series property** 卡片，再加上公式等转换卡片，点 **Set as output**，最后 **Save**。"
+      },
+      "image": "foundry/time-series/derived-series-overview-catalog-page.png",
+      "tip": {
+        "en": "Saving a derived series needs edit permission on the bound object type; plan who owns it.",
+        "zh": "保存派生序列需要对绑定对象类型有编辑权限；事先确定由谁负责。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "data-connection",
+        "pipeline-builder",
+        "time-series-catalog",
+        "quiver"
+      ],
+      "label": {
+        "en": "Sensor to chart",
+        "zh": "从传感器到图表"
+      },
+      "why": {
+        "en": "Readings are synced in, shaped into backing and sync datasets, indexed in the catalog, and analysed in Quiver.",
+        "zh": "读数被接入，整理成底层数据集和 sync 数据集，在目录中索引，再在 Quiver 中分析。"
+      }
+    },
+    {
+      "apps": [
+        "time-series-catalog",
+        "ontology-manager",
+        "workshop"
+      ],
+      "label": {
+        "en": "Series on operational screens",
+        "zh": "把序列放上业务界面"
+      },
+      "why": {
+        "en": "TSPs defined on object types appear in Workshop charts next to the cases people act on.",
+        "zh": "对象类型上定义的 TSP 会出现在 Workshop 图表中，与人们处理的案件并排显示。"
+      }
+    },
+    {
+      "apps": [
+        "time-series-catalog",
+        "automate"
+      ],
+      "label": {
+        "en": "Series to alert",
+        "zh": "从序列到告警"
+      },
+      "why": {
+        "en": "Time series alerting watches series conditions and raises alerts for someone to act on.",
+        "zh": "时间序列告警监视序列条件，并发出告警供人处理。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "Many readings per object over time (sensors, monthly figures)",
+        "zh": "每个对象随时间有大量读数（传感器、月度数据）"
+      },
+      "then": "time-series-catalog",
+      "why": {
+        "en": "Syncs index series fast and TSPs bind them to objects.",
+        "zh": "sync 快速索引序列，TSP 把它们绑定到对象上。"
+      }
+    },
+    {
+      "if": {
+        "en": "You only need a date column for filtering and grouping",
+        "zh": "你只需要一个日期列用来筛选和分组"
+      },
+      "then": "ontology-manager",
+      "why": {
+        "en": "An ordinary date property is simpler than a time series.",
+        "zh": "普通日期属性比时间序列简单得多。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want to explore, compare and forecast series interactively",
+        "zh": "你想交互式地探索、比较和预测序列"
+      },
+      "then": "quiver",
+      "why": {
+        "en": "Quiver has time series cards for plots, formulas, regression and forecast.",
+        "zh": "Quiver 有用于绘图、公式、回归和预测的时间序列卡片。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to reshape raw readings before indexing",
+        "zh": "你需要在索引前重塑原始读数"
+      },
+      "then": "pipeline-builder",
+      "why": {
+        "en": "Pipeline Builder transforms data and can output a sync directly.",
+        "zh": "Pipeline Builder 可以转换数据并直接输出 sync。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Leave \"build on input update\" on so syncs stay current; check sync builds in Builds and add health checks on the input datasets.",
+      "zh": "保持“输入更新时构建”开启，让 sync 保持最新；在 Builds 中检查 sync 的构建，并为输入数据集添加健康检查。"
+    },
+    {
+      "en": "Confirm markings: a sync inherits its input dataset's markings, and viewers of a TSP need access to all backing syncs.",
+      "zh": "确认标记：sync 继承其输入数据集的标记，查看 TSP 的人需要有其全部底层 sync 的访问权限。"
+    },
+    {
+      "en": "Treat severing inherited markings in the Capabilities tab as an advanced, reviewed change; after it, object permissions alone govern access.",
+      "zh": "把在 Capabilities 标签页中切断继承标记视为需要审查的高级变更；切断后，访问权限仅由对象权限决定。"
+    },
+    {
+      "en": "Do not edit mappings in the catalog for syncs owned by a pipeline; change the pipeline instead.",
+      "zh": "对于由管道拥有的 sync，不要在目录里改映射，改管道本身。"
+    },
+    {
+      "en": "Watch categorical series against the 10,000 unique variant limit; a series that exceeds it errors and becomes inaccessible.",
+      "zh": "注意分类序列的 10,000 个不同取值上限；超出上限的序列会报错并无法访问。"
+    }
+  ],
+  "cards": [
+    {
+      "id": "time-series-catalog-c1",
+      "front": {
+        "en": "Which three columns must a time series sync have?",
+        "zh": "时间序列 sync 必须有哪三列？"
+      },
+      "back": {
+        "en": "Series ID (string), timestamp (timestamp or long with a unit) and value (integer, float, double or string); ingestion time is optional for streams.",
+        "zh": "Series ID（string）、timestamp（timestamp 或带单位的 long）和 value（integer、float、double 或 string）；流数据可选摄取时间列。"
+      }
+    },
+    {
+      "id": "time-series-catalog-c2",
+      "front": {
+        "en": "TSP on the object or a sensor object type?",
+        "zh": "TSP 放在对象上，还是放在传感器对象类型上？"
+      },
+      "back": {
+        "en": "On the object when every object has the measurement; on a linked sensor object type when only some do.",
+        "zh": "每个对象都有该测量时放在对象上；只有部分对象有时放在关联的传感器对象类型上。"
+      }
+    },
+    {
+      "id": "time-series-catalog-c3",
+      "front": {
+        "en": "Templated vs single derived series?",
+        "zh": "模板化派生序列和单一派生序列有何区别？"
+      },
+      "back": {
+        "en": "Templated: logic on one root object, replicated for all objects of the type. Single: logic across many objects, not templated.",
+        "zh": "模板化：在一个根对象上编写逻辑，复制到该类型所有对象。单一：跨多个对象的逻辑，不做模板化。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "Users see a Machine object but its Temperature TSP is empty. The sync built fine. What is the most likely cause?",
+        "zh": "用户能看到 Machine 对象，但它的 Temperature TSP 是空的，而 sync 构建正常。最可能的原因是什么？"
+      },
+      "options": [
+        {
+          "en": "The series ID in the backing dataset does not match the sync",
+          "zh": "底层数据集中的 series ID 与 sync 不匹配"
+        },
+        {
+          "en": "Quiver is not installed in the project",
+          "zh": "项目里没有安装 Quiver"
+        },
+        {
+          "en": "The build schedule is paused in Build Schedules",
+          "zh": "Build Schedules 中的调度被暂停了"
+        },
+        {
+          "en": "The object type needs a value type",
+          "zh": "对象类型需要一个 value type"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "TSPs fetch values by series ID; if the IDs do not match exactly, nothing is returned.",
+        "zh": "TSP 按 series ID 取值；ID 不完全匹配就取不到任何数据。"
+      }
+    },
+    {
+      "q": {
+        "en": "You want a rolling average temperature available on every Machine without storing new data. What do you create?",
+        "zh": "你希望每台 Machine 都有滚动平均温度，又不想存储新数据。应该创建什么？"
+      },
+      "options": [
+        {
+          "en": "A new Pipeline Builder output dataset",
+          "zh": "一个新的 Pipeline Builder 输出数据集"
+        },
+        {
+          "en": "A Contour analysis",
+          "zh": "一个 Contour 分析"
+        },
+        {
+          "en": "A templated derived series",
+          "zh": "一个模板化派生序列"
+        },
+        {
+          "en": "A Foundry Rules workflow",
+          "zh": "一个 Foundry Rules 工作流"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Templated derived series replicate logic across all objects of a type and are computed on the fly.",
+        "zh": "模板化派生序列把逻辑复制到该类型的所有对象，并实时计算。"
+      }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/time-series/time-series-time-series-catalog/",
+  "sources": [
+    {
+      "title": "Time Series Catalog",
+      "url": "https://www.palantir.com/docs/foundry/time-series/time-series-time-series-catalog/"
+    },
+    {
+      "title": "Time series overview",
+      "url": "https://www.palantir.com/docs/foundry/time-series/time-series-overview/"
+    },
+    {
+      "title": "Time series concepts glossary",
+      "url": "https://www.palantir.com/docs/foundry/time-series/time-series-concepts-glossary/"
+    },
+    {
+      "title": "Time series setup",
+      "url": "https://www.palantir.com/docs/foundry/time-series/time-series-setup/"
+    },
+    {
+      "title": "Time series syncs",
+      "url": "https://www.palantir.com/docs/foundry/time-series/time-series-syncs/"
+    },
+    {
+      "title": "Derived series",
+      "url": "https://www.palantir.com/docs/foundry/time-series/derived-series-overview/"
+    },
+    {
+      "title": "Create derived series",
+      "url": "https://www.palantir.com/docs/foundry/time-series/derived-series-create/"
+    },
+    {
+      "title": "Time series permissions",
+      "url": "https://www.palantir.com/docs/foundry/time-series/time-series-permissions/"
+    },
+    {
+      "title": "Time series alerting",
+      "url": "https://www.palantir.com/docs/foundry/time-series/alerting-overview/"
+    }
+  ]
+}

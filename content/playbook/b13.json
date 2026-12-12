@@ -1,0 +1,1464 @@
+{
+  "id": "b13",
+  "order": 13,
+  "title": {
+    "en": "Reverse-engineer any production build in an hour",
+    "zh": "一小时逆向分析任何生产构建"
+  },
+  "summary": {
+    "en": "A repeatable 30-60 minute method to read an unfamiliar Foundry build from the outside in: screen, Ontology, data, AI and automation, operations and owners, ending in a one-page architecture note. Includes how to recognise each app from its icon, resource type and RID, and a worked example on an AI-assisted inbox.",
+    "zh": "一套可重复的 30-60 分钟方法，由外向内读懂一个陌生的 Foundry 构建：界面、Ontology、数据、AI 与自动化、运维与负责人，最后产出一页架构笔记。内容包括如何通过图标、资源类型和 RID 识别每个应用，以及一个 AI 辅助收件箱的实战示例。"
+  },
+  "minutes": 40,
+  "objectives": [
+    {
+      "en": "Apply a five-layer, outside-in method to any production build within an hour",
+      "zh": "在一小时内对任何生产构建应用五层、由外向内的方法"
+    },
+    {
+      "en": "Recognise which app built a resource from its icon, resource type, RID prefix or Quicksearch category",
+      "zh": "通过图标、资源类型、RID 前缀或 Quicksearch 类别识别资源由哪个应用构建"
+    },
+    {
+      "en": "Inventory a Workshop module by its object set variables, outputs and actions",
+      "zh": "通过对象集变量、输出和动作为一个 Workshop 模块建立清单"
+    },
+    {
+      "en": "Use Ontology Manager, Workflow Lineage and Data Lineage to trace objects back to sources",
+      "zh": "使用 Ontology Manager、Workflow Lineage 和 Data Lineage 把对象追溯到源头"
+    },
+    {
+      "en": "Find the AI, automations, schedules, health checks and owners of a build",
+      "zh": "找到一个构建的 AI、自动化、计划、健康检查和负责人"
+    },
+    {
+      "en": "Write a one-page architecture note that a new teammate can use",
+      "zh": "写一页新同事也能用的架构笔记"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-method",
+      "heading": {
+        "en": "The method: outside in, five layers, one hour",
+        "zh": "方法：由外向内，五个层次，一小时"
+      },
+      "body": {
+        "en": "**Analogy:** reverse-engineering a Foundry build is like a mechanic diagnosing an unfamiliar car. You do not start by unbolting the engine. You sit in the driver's seat, look at the dashboard, press the pedals, then lift the bonnet and follow the hoses back to the tank. In Foundry the dashboard is the **app**, the controls are **actions**, the engine is the **Ontology and its logic**, the hoses are **lineage**, and the tank is the **source data**.\n\nWork through five layers, always from what users see toward where data comes from:\n\n| Layer | Question | Main tool | Time |\n|---|---|---|---|\n| 1. Screen | What does the user see and click? | Workshop / Carbon / Slate editor | 10 min |\n| 2. Ontology | Which objects, links, actions, functions? | Ontology Manager, Workflow Lineage | 10-15 min |\n| 3. Data | Which datasets back them, and from where? | Data Lineage, Pipeline Builder, Code Repositories | 10-15 min |\n| 4. AI and automation | Which AIP Logic functions, agents, automations, models? | Workflow Lineage, AIP Logic, Chatbot Studio, Automate | 5-10 min |\n| 5. Operations and owners | Schedules, health checks, who owns it? | Data Lineage helpers, Data Health, project Overview | 5-10 min |\n\nThen spend the last 5-10 minutes writing a **one-page architecture note** (section 8).\n\nThree rules keep the hour honest:\n1. **Read, do not change.** Open editors in view mode where you can; never save in a production module or pipeline while exploring. If you need to experiment, use a branch or a copy in your own project.\n2. **Follow RIDs, not names.** Copy RIDs into your notes; names are often misleading in old estates.\n3. **Stop at the project boundary unless you need to cross it.** A file reference tells you the upstream contract. You do not need to read every upstream transform to understand the app.\n\n**Practice advice:** time-box each layer. Most people burn the whole hour reading one transform. The goal is a map that is 80% right, with the unknowns written down, not a perfect reading of every line.",
+        "zh": "**类比：** 逆向分析一个 Foundry 构建，就像机修工诊断一辆陌生的车。你不会一上来就拆发动机。你先坐进驾驶座，看仪表盘，踩踩踏板，然后掀开引擎盖，顺着管路一路追到油箱。在 Foundry 中，仪表盘就是**应用**，操控装置就是**动作**，发动机是 **Ontology 及其逻辑**，管路是**血缘**，油箱是**源数据**。\n\n按五个层次推进，始终从用户看到的东西，走向数据来自哪里：\n\n| 层次 | 问题 | 主要工具 | 时间 |\n|---|---|---|---|\n| 1. 界面 | 用户看到什么、点击什么？ | Workshop / Carbon / Slate 编辑器 | 10 分钟 |\n| 2. Ontology | 涉及哪些对象、链接、动作、函数？ | Ontology Manager、Workflow Lineage | 10-15 分钟 |\n| 3. 数据 | 哪些数据集支撑它们，来自哪里？ | Data Lineage、Pipeline Builder、Code Repositories | 10-15 分钟 |\n| 4. AI 与自动化 | 有哪些 AIP Logic 函数、智能体、自动化、模型？ | Workflow Lineage、AIP Logic、Chatbot Studio、Automate | 5-10 分钟 |\n| 5. 运维与负责人 | 计划、健康检查、谁负责？ | Data Lineage 助手、Data Health、project Overview | 5-10 分钟 |\n\n最后 5-10 分钟用来写一页**架构笔记**（见第 8 节）。\n\n三条规则让这一小时保持高效：\n1. **只读，不改。** 能用查看模式就用查看模式；探索时绝不在生产模块或管道里保存。如果需要试验，就用分支，或在你自己的 project 里复制一份。\n2. **跟着 RID 走，而不是跟着名称走。** 把 RID 抄进笔记；在老旧环境里，名称经常具有误导性。\n3. **除非必要，不要越过 project 边界。** 一个文件引用就告诉了你上游契约。要理解这个应用，你不需要读完上游的每一个 transform。\n\n**实践建议：** 给每一层设定时间上限。大多数人会把整整一小时耗在读一个 transform 上。目标是一张 80% 正确、并把未知项写下来的地图，而不是逐行完美地读懂一切。"
+      }
+    },
+    {
+      "id": "s-recognise",
+      "heading": {
+        "en": "Recognise the app: icons, resource types, RIDs and paths",
+        "zh": "识别应用：图标、资源类型、RID 与路径"
+      },
+      "image": "foundry/compass/quicksearch-apps.png",
+      "caption": {
+        "en": "Quicksearch filtered by Apps for \"automotive\": the results are recognised as applications built in Palantir, here three Workshop modules, one Carbon workspace and one Slate document.",
+        "zh": "在 Quicksearch 中用 Apps 筛选搜索 “automotive”：结果被识别为在 Palantir 中构建的应用，这里是三个 Workshop 模块、一个 Carbon 工作区和一个 Slate 文档。"
+      },
+      "body": {
+        "en": "Before you can follow a build, you must know which app made each piece. You have four clues.\n\n**1. The Files list shows a resource type column.** Your own project page lists **Name, Resource type, Tags, Last updated**. Sort by resource type and the project's architecture falls out: repositories and pipelines (data), object and action types (Ontology), modules and workspaces (apps), Logic files and chatbots (AI).\n\n**2. Quicksearch classifies for you.** The **Apps** filter returns things built with application-building tools, as in the screenshot: Workshop modules, Carbon workspaces and Slate documents. **Objects** returns object types, with links to edit them or view their lineage. **Datasets** matches names and column names.\n\n**3. The RID names the service.** RIDs start with `ri.` and then the service, for example `ri.workshop.main.module` (Workshop module), `ri.foundry.main.dataset` (dataset), `ri.ontology.main.object-type` (object type) and `ri.mio.main.media-set` (media set, where raw PDFs live). Copy the RID from the Overview panel; the prefix alone tells you where to open it.\n\n**4. Icons in the lineage tools.** Workflow Lineage draws each node type with its own icon and a legend: object type, action, function, AIP Logic function, language model, Workshop application. Data Lineage colours nodes by resource type, such as Python transform, SQL transform or a sync.\n\n| You see | It was built with | Open it in |\n|---|---|---|\n| Module | Workshop | Workshop editor |\n| Workspace | Carbon | Carbon |\n| Slate document | Slate (legacy) | Slate |\n| Pipeline | Pipeline Builder | Pipeline Builder |\n| Repository | Code Repositories | Code Repositories |\n| Dataset | a sync, transform or upload | Dataset preview, Data Lineage |\n| Media set | file ingestion | Dataset preview / lineage |\n| Object / link / action type | Ontology Manager | Ontology Manager |\n| Logic file | AIP Logic | AIP Logic |\n| AIP Chatbot | Chatbot Studio | AIP Chatbot Studio |\n| Analysis | Contour or Quiver | that app |\n| Lineage graph | Data Lineage | Data Lineage |\n\n**Practice advice:** memorise the launcher icon of each app once (the launcher atlas in this tutor helps); after that, a glance at a project's file list tells you its stage.",
+        "zh": "在追踪一个构建之前，你必须知道每一部分是由哪个应用做出来的。你有四条线索。\n\n**1. Files 列表有一列资源类型。** 你自己的 project 页面列出 **Name、Resource type、Tags、Last updated**。按资源类型排序，project 的架构就自然浮现：代码仓库和管道（数据）、对象类型和动作类型（Ontology）、模块和工作区（应用）、Logic 文件和聊天机器人（AI）。\n\n**2. Quicksearch 会替你分类。** **Apps** 筛选返回用应用构建工具做出来的东西，就像截图中那样：Workshop 模块、Carbon 工作区和 Slate 文档。**Objects** 返回对象类型，并带有编辑或查看其血缘的链接。**Datasets** 匹配名称和列名。\n\n**3. RID 写明了服务。** RID 以 `ri.` 开头，后面跟着服务名，例如 `ri.workshop.main.module`（Workshop 模块）、`ri.foundry.main.dataset`（数据集）、`ri.ontology.main.object-type`（对象类型）以及 `ri.mio.main.media-set`（media set，原始 PDF 存放的地方）。从 Overview 面板复制 RID；只看前缀就知道该去哪里打开它。\n\n**4. 血缘工具里的图标。** Workflow Lineage 为每种节点类型绘制专属图标并附图例：对象类型、动作、函数、AIP Logic 函数、语言模型、Workshop 应用。Data Lineage 按资源类型为节点着色，例如 Python transform、SQL transform 或同步。\n\n| 你看到 | 由谁构建 | 在哪里打开 |\n|---|---|---|\n| Module | Workshop | Workshop 编辑器 |\n| Workspace | Carbon | Carbon |\n| Slate document | Slate（旧版） | Slate |\n| Pipeline | Pipeline Builder | Pipeline Builder |\n| Repository | Code Repositories | Code Repositories |\n| Dataset | 同步、transform 或上传 | 数据集预览、Data Lineage |\n| Media set | 文件摄取 | 数据集预览 / 血缘 |\n| 对象 / 链接 / 动作类型 | Ontology Manager | Ontology Manager |\n| Logic 文件 | AIP Logic | AIP Logic |\n| AIP Chatbot | Chatbot Studio | AIP Chatbot Studio |\n| Analysis | Contour 或 Quiver | 对应应用 |\n| 血缘图 | Data Lineage | Data Lineage |\n\n**实践建议：** 把每个应用的启动器图标记一遍（本教程的启动器图谱可以帮忙）；之后只需扫一眼 project 的文件列表，就能判断它处于哪个阶段。"
+      }
+    },
+    {
+      "id": "s-screen",
+      "heading": {
+        "en": "Layer 1: start from the screen and list what it is made of",
+        "zh": "第 1 层：从界面开始，列出它由什么组成"
+      },
+      "image": "foundry/workshop/example-applications-example-inbox.png",
+      "caption": {
+        "en": "A Workshop inbox for Flight Alerts: a Filter List on the left (Unactioned 229, Closed 70, urgency, airport and date filters), an Object Table in the centre, and buttons for View Alert Details, De-escalate and Escalate.",
+        "zh": "一个 Flight Alerts 的 Workshop 收件箱：左侧是 Filter List（Unactioned 229、Closed 70，以及紧急度、机场和日期筛选），中间是 Object Table，右上是 View Alert Details、De-escalate 和 Escalate 按钮。"
+      },
+      "body": {
+        "en": "Open the app the way its users do, from the link, the Carbon workspace or the pinned resource, and use it for two minutes. Then open it in the editor. Editing a module needs an editing role on it; with Viewer you can still use the running module and read its structure where your role allows.\n\nThe docs describe the core of an inbox as three things: a set of alerts or tasks you can filter and prioritise, a detailed view of each one, and **action types** that let users decide. The screenshot is the docs' example: a **Filter List** with Unactioned (229) and Closed (70), an **Object Table** of Flight Alerts, and a **Button Group** with **View Alert Details**, **De-escalate** and **Escalate**. Your job in layer 1 is to write this down as an inventory.\n\nFor each widget, record three things from its configuration panel:\n1. **Input object set variable.** Which object type, and which filters? In Workshop, a widget's data comes from an object set variable defined from a *starting object set*.\n2. **Output variables.** A Filter List outputs an *object set filter* variable that other widgets apply; an Object Table outputs an *active object* that a details panel can display. These variables are the wiring diagram of the app.\n3. **Actions and events.** Which action type does each button run, and with which parameters?\n\nAlso check whether **state saving** is on (the docs' inbox enables it so users keep their filters), and whether the module embeds other modules, custom widgets or an AIP widget.\n\nWrite the inventory as a table: *widget → object set → outputs → action*. For the inbox above it starts: Filter List → Flight Alert (all) → filter output; Object Table → Flight Alert filtered by that output → active object, selection; De-escalate button → an action on the selected alerts.\n\n**Practice advice:** the variable list is faster than clicking every widget. In most modules, a handful of object set variables explain the whole screen; the rest are layout.",
+        "zh": "像用户那样打开应用：通过链接、Carbon 工作区或被固定的资源，并实际用上两分钟。然后在编辑器中打开它。编辑模块需要在该模块上拥有可编辑的角色；只有 Viewer 时，你仍然可以使用运行中的模块，并在角色允许的范围内查看其结构。\n\n文档把收件箱的核心概括为三件事：一组可以筛选、排序优先级的告警或任务，每一条的详细视图，以及让用户做出决策的**动作类型**。截图就是文档中的示例：一个 **Filter List**，包含 Unactioned（229）和 Closed（70）；一个 Flight Alerts 的 **Object Table**；以及一个 **Button Group**，包含 **View Alert Details**、**De-escalate** 和 **Escalate**。你在第 1 层的任务就是把这些写成一份清单。\n\n对每个 widget，从其配置面板记录三件事：\n1. **输入的对象集变量。** 哪个对象类型，带什么筛选？在 Workshop 中，widget 的数据来自一个由*起始对象集*定义的对象集变量。\n2. **输出变量。** Filter List 输出一个*对象集筛选*变量，供其他 widget 应用；Object Table 输出一个*活动对象*，供详情面板显示。这些变量就是应用的接线图。\n3. **动作与事件。** 每个按钮运行哪个动作类型，带什么参数？\n\n还要检查是否启用了**状态保存**（文档中的收件箱启用了它，让用户保留筛选条件），以及模块是否嵌入了其他模块、自定义 widget 或 AIP widget。\n\n把清单写成一张表：*widget → 对象集 → 输出 → 动作*。以上面的收件箱为例，开头是：Filter List → Flight Alert（全部）→ 筛选输出；Object Table → 按该输出筛选后的 Flight Alert → 活动对象、选中项；De-escalate 按钮 → 作用于所选告警的一个动作。\n\n**实践建议：** 看变量列表比逐个点开 widget 快得多。大多数模块里，几个对象集变量就能解释整个界面；其余都是布局。"
+      }
+    },
+    {
+      "id": "s-ontology",
+      "heading": {
+        "en": "Layer 2: jump to the Ontology",
+        "zh": "第 2 层：跳到 Ontology"
+      },
+      "image": "foundry/ontology-manager/oma-user-interface-object-type-view.png",
+      "caption": {
+        "en": "Ontology Manager showing the object type \"[Example Data] Aircraft\": left tabs (Overview, Properties, Security, Datasources, Capabilities, Object views, Interfaces, Automations, Usage), metadata with point of contact, API name and RID, its properties and the action type \"Edit aircraft details\".",
+        "zh": "Ontology Manager 中的对象类型 “[Example Data] Aircraft”：左侧标签（Overview、Properties、Security、Datasources、Capabilities、Object views、Interfaces、Automations、Usage），包含负责人、API 名称和 RID 的元数据，属性列表，以及动作类型 “Edit aircraft details”。"
+      },
+      "body": {
+        "en": "From your widget inventory you now have a list of object types and action types. Open each in **Ontology Manager**. The screenshot shows what one object type page gives you in a single view: status and visibility, **Point of contact**, **API name**, **RID**, the properties with the title and primary key marked, and the action types that reference it. The left tabs are your checklist:\n\n- **Properties**: which are keys, titles, embeddings or time series? A vector property tells you semantic search is in play.\n- **Datasources**: the dataset (or datasets) that back the object type. Copy its RID; it is your entry point to layer 3.\n- **Security**: how object instances are protected.\n- **Object views** and **Interfaces**: how the object is presented and which shared shapes it implements.\n- **Automations**: Automate rules attached to this type, a common hidden source of side effects.\n- **Usage**: who used this type, when and in which applications over the last 30 days. It needs the **Ontology metrics** toggle in Control Panel; an empty graph can mean it is simply not configured.\n\nFor each **action type**, read its parameters, its rules (what it edits or creates) and its **submission criteria**. This is where the business rules hide: \"only the owning analyst can promote\", \"status must be Open\".\n\nFor each **function**, note whether it is TypeScript or Python, and whether the action is function-backed.\n\n**The shortcut: Workflow Lineage.** Instead of opening each item, open the object type in **Workflow Lineage** (formerly Workflow Builder). It draws objects, actions, functions, AIP Logic functions, language models and Workshop applications on one graph, shows API names, inputs, Ontology edits, submission criteria and code snippets, and for a single property lists every downstream usage. If it is not enabled in your enrollment, an administrator controls access in Control Panel.\n\n**Practice advice:** in layer 2, write one line per object type, *object → backing dataset RID → actions → functions*. That line is the spine of your architecture note.",
+        "zh": "根据第 1 层的 widget 清单，你现在手上有一份对象类型和动作类型的列表。在 **Ontology Manager** 中逐个打开。截图展示了一个对象类型页面在一屏之内能告诉你的东西：状态和可见性、**Point of contact**、**API name**、**RID**、标明了标题和主键的属性，以及引用它的动作类型。左侧标签就是你的检查清单：\n\n- **Properties**：哪些是主键、标题、embedding 或时间序列？出现向量属性，说明用到了语义搜索。\n- **Datasources**：支撑该对象类型的一个或多个数据集。复制它的 RID；它就是你进入第 3 层的入口。\n- **Security**：对象实例是如何被保护的。\n- **Object views** 和 **Interfaces**：对象如何呈现，以及它实现了哪些共享结构。\n- **Automations**：挂在这个类型上的 Automate 规则，这是副作用常见的隐藏来源。\n- **Usage**：过去 30 天里谁、在什么时候、在哪些应用中使用了这个类型。它需要在 Control Panel 中开启 **Ontology metrics** 开关；图表为空可能只是没有配置。\n\n对每个**动作类型**，阅读它的参数、规则（编辑或创建什么）以及**提交条件**。业务规则就藏在这里：“只有负责的分析师才能推广”、“状态必须是 Open”。\n\n对每个**函数**，记下它是 TypeScript 还是 Python，以及动作是否由函数支撑。\n\n**捷径：Workflow Lineage。** 与其逐个打开，不如在 **Workflow Lineage**（以前叫 Workflow Builder）中打开这个对象类型。它把对象、动作、函数、AIP Logic 函数、语言模型和 Workshop 应用画在一张图上，显示 API 名称、输入、Ontology 编辑、提交条件和代码片段；对单个属性，它还能列出所有下游用法。如果你的 enrollment 没有启用它，管理员可以在 Control Panel 中控制访问。\n\n**实践建议：** 在第 2 层，每个对象类型写一行：*对象 → 支撑数据集 RID → 动作 → 函数*。这一行就是你架构笔记的主干。"
+      }
+    },
+    {
+      "id": "s-data",
+      "heading": {
+        "en": "Layer 3: follow Data Lineage back to the sources",
+        "zh": "第 3 层：顺着 Data Lineage 追溯到源头"
+      },
+      "image": "foundry/data-lineage/data-lineage-ui-reference.png",
+      "caption": {
+        "en": "Data Lineage reference layout: (1) the graph, here datasets coloured by resource type (Fusion Sync, SQL Transform, Python Transform); (2) branch settings; (3) side panel helpers; (4) node details tabs Preview, History, Code, Data health, Build timeline; (5) graph tools; (6) Save.",
+        "zh": "Data Lineage 界面参考：(1) 图，这里按资源类型着色（Fusion Sync、SQL Transform、Python Transform）；(2) 分支设置；(3) 侧边面板助手；(4) 节点详情标签 Preview、History、Code、Data health、Build timeline；(5) 图工具；(6) 保存。"
+      },
+      "body": {
+        "en": "Paste the backing dataset RID from layer 2 into **Data Lineage** (or right-click the object type in Workflow Lineage and open it in Data Lineage). The numbered screenshot is your map of the tool.\n\n1. **Expand ancestors** with the arrow on the left of the node, one level at a time. Stop at each project boundary and note the project name; the stage tag (`[Datasource]`, `[Transform]`, `[Ontology]`) tells you where you are, if the builders followed the convention.\n2. **Colour the graph** with the node coloring tools: by **resource type** (as in the screenshot) to see which steps are Python, SQL, Pipeline Builder or syncs; by out-of-date status to spot stale data; by **permissions** to see where a user's access breaks.\n3. **Select a node and read the details tabs:** **Preview** (sample rows), **History** (logs, files, schema, job specifications), **Code** (the transform that produced it), **Data health** (checks on it), and **Build timeline** (actual build durations).\n4. **Use the side panel helpers:** *Manage builds*, *Manage schedules* (which schedules build these datasets, on the branches configured in the graph) and *Related artifacts* (analyses and apps built on a node).\n5. **Check the branch** at the top. You may be looking at `master` while a team works on another branch.\n6. **Save** the graph to your notes project, or use *Get quick share link* or *Export graph to SVG* for your architecture note.\n\nWhen the Code tab points to a repository, open it in **Code Repositories** and read the transform's inputs and outputs first, then the logic. When it points to a pipeline, open **Pipeline Builder** and read the graph from outputs back to inputs. In both, look for unit tests and data expectations; they document what the builders believed must always be true.\n\n**Where to stop:** stop when you reach a Data Connection sync or an upload. That is the source. Record its name, sync type (snapshot or append, if visible) and schedule.\n\n**Practice advice:** select all nodes on your graph and use the histogram's *Copy names* button. You get every dataset path as a list to paste straight into your note.",
+        "zh": "把第 2 层得到的支撑数据集 RID 粘贴到 **Data Lineage** 中（或者在 Workflow Lineage 中右键对象类型，用 Data Lineage 打开）。带编号的截图就是这个工具的地图。\n\n1. **展开祖先**：点击节点左侧的箭头，一次展开一层。每遇到一个 project 边界就停下来记下 project 名称；如果构建者遵守了命名惯例，阶段标签（`[Datasource]`、`[Transform]`、`[Ontology]`）会告诉你身在何处。\n2. **给图着色**：使用节点着色工具，按**资源类型**着色（如截图）看哪些步骤是 Python、SQL、Pipeline Builder 或同步；按过期状态着色找出陈旧数据；按**权限**着色看用户的访问在哪里断开。\n3. **选中一个节点，阅读详情标签：** **Preview**（样本行）、**History**（日志、文件、schema、作业规格）、**Code**（生成它的 transform）、**Data health**（它上面的检查）以及 **Build timeline**（实际构建耗时）。\n4. **使用侧边面板助手：** *Manage builds*、*Manage schedules*（哪些计划在图中配置的分支上构建这些数据集）以及 *Related artifacts*（基于某个节点构建的分析和应用）。\n5. **检查顶部的分支。** 你看的可能是 `master`，而团队正在另一个分支上工作。\n6. **保存**图到你的笔记 project，或者用 *Get quick share link*、*Export graph to SVG* 放进你的架构笔记。\n\n当 Code 标签指向一个代码仓库时，在 **Code Repositories** 中打开它，先读 transform 的输入和输出，再读逻辑。当它指向一个管道时，打开 **Pipeline Builder**，从输出往输入倒着读图。两种情况下都要找单元测试和数据期望；它们记录了构建者认为必须始终成立的东西。\n\n**在哪里停下：** 遇到 Data Connection 同步或上传就停。那就是源头。记下它的名称、同步类型（如果可见，是 snapshot 还是 append）以及计划。\n\n**实践建议：** 选中图上所有节点，使用直方图的 *Copy names* 按钮。你会得到所有数据集路径的列表，可以直接粘贴进笔记。"
+      }
+    },
+    {
+      "id": "s-ai-ops",
+      "heading": {
+        "en": "Layers 4 and 5: AI, automation, operations and owners",
+        "zh": "第 4 和第 5 层：AI、自动化、运维与负责人"
+      },
+      "image": "foundry/security/checking-permissions-workshop.png",
+      "caption": {
+        "en": "The Check access panel for a Workshop module: the user meets the access requirements, and the additional data requirements list the object types, link types and action types the module uses, with coloured dots for which ones the user can access.",
+        "zh": "Workshop 模块的 Check access 面板：用户满足访问要求，而额外数据要求列出了模块使用的对象类型、链接类型和动作类型，并用彩色圆点标明用户能访问哪些。"
+      },
+      "body": {
+        "en": "**Layer 4: find the AI and the automation.**\n- In Workflow Lineage, the legend counts **AIP Logic functions** and **language models**. Open each Logic function in **AIP Logic**: read its inputs, the blocks, which tools it may call (Ontology queries, functions, actions) and its execution mode. In the default user-scoped mode you see only your own run logs.\n- Look for **AIP Chatbots** (Chatbot Studio) in the project file list. Open the configuration to see the model, retrieval context and tools. A chatbot that can run actions is a write path; note it.\n- Check **Automations** on each object type and in **Automate**: conditions (schedules, object changes) and effects (actions, notifications, Logic). Automations are the most common \"who changed this record?\" answer.\n- Workflow Lineage can also show **AIP Evals** results for Logic and function nodes. No evals at all is a finding worth writing down.\n\n**Layer 5: operations and ownership.**\n- **Schedules:** from Data Lineage's schedules helper, or **Build Schedules**. Note cadence and the triggering datasets.\n- **Health:** the **Data health** tab per dataset, and any **monitoring views** covering the pipeline.\n- **Owners:** the project **Point of contact** and the object type's point of contact; the **Access** panel (who holds Owner); the **Activity** log for who changed what last month; the cover page for the intended audience.\n- **Access for users:** the screenshot shows why the Check access panel is a reverse-engineering tool too. For a Workshop module it lists, under *Additional data requirements*, every object type, link type and action type the module needs. It is a free dependency list, generated by the platform.\n\n**Practice advice:** a build has two owners in practice: whoever holds **Owner** on the project and whoever gets paged when the schedule fails. They are often different people. Find both, and write down which you could not find.",
+        "zh": "**第 4 层：找到 AI 和自动化。**\n- 在 Workflow Lineage 中，图例会统计 **AIP Logic 函数** 和**语言模型** 的数量。在 **AIP Logic** 中逐个打开 Logic 函数：阅读它的输入、各个 block、它可以调用哪些工具（Ontology 查询、函数、动作）以及它的执行模式。在默认的用户范围模式下，你只能看到自己的运行日志。\n- 在 project 文件列表中寻找 **AIP Chatbot**（Chatbot Studio）。打开配置，查看模型、检索上下文和工具。能运行动作的聊天机器人就是一条写入通道；要记下来。\n- 检查每个对象类型上的 **Automations**，以及 **Automate** 中的配置：条件（计划、对象变化）和效果（动作、通知、Logic）。“谁改了这条记录？”最常见的答案就是自动化。\n- Workflow Lineage 还可以显示 Logic 和函数节点的 **AIP Evals** 结果。完全没有评估，本身就是一个值得记下的发现。\n\n**第 5 层：运维与归属。**\n- **计划：** 通过 Data Lineage 的 schedules 助手或 **Build Schedules** 查看。记下频率和触发数据集。\n- **健康：** 每个数据集的 **Data health** 标签，以及覆盖该管道的 **monitoring views**。\n- **负责人：** project 的 **Point of contact** 和对象类型的负责人；**Access** 面板（谁拥有 Owner）；**Activity** 日志（上个月谁改了什么）；cover page（预期受众）。\n- **用户访问：** 截图说明了为什么 Check access 面板也是逆向分析工具。对于一个 Workshop 模块，它在 *Additional data requirements* 下列出了模块需要的每个对象类型、链接类型和动作类型。这是一份由平台免费生成的依赖清单。\n\n**实践建议：** 实际上一个构建有两类负责人：在 project 上拥有 **Owner** 的人，以及计划失败时被呼叫的人。他们往往不是同一个人。两个都要找到，找不到的也要写下来。"
+      }
+    },
+    {
+      "id": "s-worked-inbox",
+      "heading": {
+        "en": "Worked example: reverse-engineering an Outage Alert inbox",
+        "zh": "实战示例：逆向分析一个 Outage Alert 收件箱"
+      },
+      "image": "foundry/workflow-lineage/workflow-lineage-overview.png",
+      "caption": {
+        "en": "Workflow Lineage for the \"Outage Alert\" object type: 16 properties including two embedding properties, one link, one backing datasource, and a graph of 6 actions, 6 functions, 3 AIP Logic functions, 3 language models and the \"Outage Alert Inbox with Logic\" Workshop application; a pop-up lists 7 usages of the property \"Last Updated\".",
+        "zh": "“Outage Alert” 对象类型的 Workflow Lineage：16 个属性（包括两个 embedding 属性）、1 个链接、1 个支撑数据源，以及包含 6 个动作、6 个函数、3 个 AIP Logic 函数、3 个语言模型和 Workshop 应用 “Outage Alert Inbox with Logic” 的图；弹出框列出了属性 “Last Updated” 的 7 处用法。"
+      },
+      "body": {
+        "en": "The docs' Workflow Lineage screenshot is a perfect practice target, because it is a typical AI-assisted inbox. Read it with the method.\n\n**Layer 1 (screen).** The graph ends at one Workshop application, **Outage Alert Inbox with Logic**. Opening it would show an inbox like the Flight Alert one: a filtered table of alerts and buttons for decisions.\n\n**Layer 2 (Ontology).** One object type, **Outage Alert**, with 16 properties: Alert ID (primary key and title), Alert Description, Alert Timestamp, Category, Status, Severity, Reported By, Resolution Time, Notification Sent and others. Two properties, **Alert Description Embedding** and **Metadata Embeddings**, are vectors, so semantic search is in use. There is one link and one data source, *Object type Outage Alert pipeline output*.\nThe legend counts **6 actions** (Create, Delete, Update Outage Alert Category, Send Outage Alert Notification, Edit Outage Alert Description, Add AI Generated Summary), and **6 functions**, four of them `createOutageAlert`, `updateOutageAlertCategory`, `updateOutageAlertNotificationSent` and `deleteOutageAlert` feeding actions one-to-one, plus `getAlertsBySeverity` and `getUnresolvedAlerts` feeding the app. Hovering **Last Updated** shows **7 usages**, which is exactly the impact list you need before changing that column.\n\n**Layer 4 (AI).** Three **AIP Logic functions**: *Summarize Outage Alert Incident* (using GPT-4o mini, its output written back through *Add AI Generated Summary*), *Find Similar Outage Alerts* and *Find Outage Alert based on description* (using Llama 3.1 8b Instruct and GPT-4o). So the AI proposes summaries and finds similar alerts; a human-run action writes the summary.\n\n**Layers 3 and 5.** Right-click the object type, open it in Data Lineage, and follow *pipeline output* back to its sources, schedules and health checks; then find the owners.\n\n**Applying it to the air carrier:** your future *Cost Variance Inbox* would read the same way: Variance objects, a Promote / Hold / Flag Gap action set with submission criteria, Logic functions for evidence search, and Data Lineage back to the parsed PDF tables.",
+        "zh": "文档中的 Workflow Lineage 截图是绝佳的练习对象，因为它就是一个典型的 AI 辅助收件箱。我们用这套方法来读它。\n\n**第 1 层（界面）。** 图的终点是一个 Workshop 应用 **Outage Alert Inbox with Logic**。打开它，会看到一个类似 Flight Alert 的收件箱：一张经过筛选的告警表，以及用于做决策的按钮。\n\n**第 2 层（Ontology）。** 一个对象类型 **Outage Alert**，有 16 个属性：Alert ID（主键兼标题）、Alert Description、Alert Timestamp、Category、Status、Severity、Reported By、Resolution Time、Notification Sent 等。其中两个属性 **Alert Description Embedding** 和 **Metadata Embeddings** 是向量，说明用到了语义搜索。它有一个链接和一个数据源 *Object type Outage Alert pipeline output*。\n图例统计有 **6 个动作**（Create、Delete、Update Outage Alert Category、Send Outage Alert Notification、Edit Outage Alert Description、Add AI Generated Summary）和 **6 个函数**，其中 `createOutageAlert`、`updateOutageAlertCategory`、`updateOutageAlertNotificationSent` 和 `deleteOutageAlert` 四个一一对应地支撑动作，另外 `getAlertsBySeverity` 和 `getUnresolvedAlerts` 供应用使用。把鼠标悬停在 **Last Updated** 上会显示 **7 处用法**，这正是你修改这一列之前需要的影响清单。\n\n**第 4 层（AI）。** 三个 **AIP Logic 函数**：*Summarize Outage Alert Incident*（使用 GPT-4o mini，其输出通过 *Add AI Generated Summary* 写回）、*Find Similar Outage Alerts* 和 *Find Outage Alert based on description*（使用 Llama 3.1 8b Instruct 和 GPT-4o）。也就是说，AI 负责提出摘要和查找相似告警；由人来执行的动作负责写入摘要。\n\n**第 3 和第 5 层。** 右键对象类型，用 Data Lineage 打开，顺着 *pipeline output* 追溯到它的来源、计划和健康检查；然后找到负责人。\n\n**应用到航母项目：** 你未来的 *Cost Variance Inbox* 也可以这样读：Variance 对象，带提交条件的 Promote / Hold / Flag Gap 动作集，用于检索证据的 Logic 函数，以及一路追溯到解析后 PDF 表格的 Data Lineage。"
+      }
+    },
+    {
+      "id": "s-note",
+      "heading": {
+        "en": "Write the one-page architecture note",
+        "zh": "写一页架构笔记"
+      },
+      "body": {
+        "en": "Everything you found goes on one page. **Practice advice:** keep the same template for every build you read, store the notes in one Notepad document or a `/documentation` folder in your own project, and link resources by RID so the links survive renames.\n\n**Template**\n\n1. **Name and purpose** (2 lines): what the app is for and who uses it.\n2. **Entry points**: app RIDs and where users open them (Carbon workspace, link, home page).\n3. **Screen inventory**: widget → object set → outputs → action, 5-10 rows.\n4. **Ontology**: one line per object type: *object → backing dataset RID → actions → functions*; list submission criteria in plain words.\n5. **AI and automation**: Logic functions (model, tools, what they may write), chatbots, Automate rules, evals present or absent.\n6. **Data path**: Datasource → Transform → Ontology projects with their names; sources and sync type; a link to your saved lineage graph or its SVG.\n7. **Operations**: schedules and cadence, health checks, monitoring views, recent failures.\n8. **Security**: projects and the groups that hold roles, markings, who can run each action.\n9. **Owners**: project points of contact, who holds Owner, who gets paged.\n10. **Unknowns and risks**: what you could not open, missing evals or tests, workflow projects reading below the Ontology, single-person ownership.\n\n**Draw one diagram**: boxes for the app, object types, Logic functions, the four project stages, arrows for reads and writes. Export the lineage graph to SVG for the data half.\n\n**Quality check before you call it done:** could a new teammate answer these five questions from your page alone? *Where does this number come from? What happens when I click this button? What runs on a schedule? What does the AI write? Who do I call?* If not, the gap is your next 15 minutes.\n\n**Why this matters for you:** in an enrollment the size of Advana, the fastest way to build something new is to find something similar that already works, read it in an hour, and reuse its parts. The note turns each reading into an asset you, and AI FDE, can reuse: paste it into an AI FDE prompt as context when you ask it to extend or rebuild the workflow.",
+        "zh": "你发现的一切都写在一页纸上。**实践建议：** 每读一个构建都使用同一个模板，把笔记存放在一个 Notepad 文档里或你自己 project 的 `/documentation` 文件夹中，并用 RID 链接资源，这样改名后链接依然有效。\n\n**模板**\n\n1. **名称与目的**（2 行）：应用是做什么的，谁在用。\n2. **入口**：应用的 RID，以及用户从哪里打开（Carbon 工作区、链接、首页）。\n3. **界面清单**：widget → 对象集 → 输出 → 动作，5-10 行。\n4. **Ontology**：每个对象类型一行：*对象 → 支撑数据集 RID → 动作 → 函数*；用平实的语言列出提交条件。\n5. **AI 与自动化**：Logic 函数（模型、工具、它们可以写入什么）、聊天机器人、Automate 规则、是否有评估。\n6. **数据路径**：Datasource → Transform → Ontology 各 project 的名称；来源及同步类型；你保存的血缘图链接或其 SVG。\n7. **运维**：计划与频率、健康检查、monitoring views、近期失败。\n8. **安全**：各 project 及拥有角色的组、marking、谁能运行每个动作。\n9. **负责人**：project 负责人、谁拥有 Owner、谁会被呼叫。\n10. **未知项与风险**：你打不开的东西、缺失的评估或测试、在 Ontology 之下读取数据的 workflow project、单人负责。\n\n**画一张图**：用方框表示应用、对象类型、Logic 函数和四个 project 阶段，用箭头表示读和写。数据那一半可以直接把血缘图导出为 SVG。\n\n**完成前的质量检查：** 一个新同事能否只凭你这一页回答以下五个问题？*这个数字从哪里来？点这个按钮会发生什么？什么东西按计划运行？AI 写入了什么？出问题找谁？* 如果不能，那缺口就是你接下来 15 分钟的工作。\n\n**这对你为什么重要：** 在 Advana 这种规模的 enrollment 里，构建新东西最快的方法，是找到一个已经能用的类似构建，用一小时读懂它，然后复用它的部件。这页笔记把每一次阅读都变成你和 AI FDE 可以复用的资产：当你让 AI FDE 扩展或重建这个工作流时，把笔记作为上下文粘贴进提示词。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "Go outside in: screen → Ontology → data → AI and automation → operations and owners.",
+      "zh": "由外向内：界面 → Ontology → 数据 → AI 与自动化 → 运维与负责人。"
+    },
+    {
+      "en": "Read, do not change; follow RIDs, not names; stop at project boundaries unless you must cross.",
+      "zh": "只读不改；跟着 RID 走而不是名称；除非必要不越过 project 边界。"
+    },
+    {
+      "en": "A Workshop module is explained by its object set variables, their outputs and the actions on its buttons.",
+      "zh": "一个 Workshop 模块可以用它的对象集变量、这些变量的输出以及按钮上的动作来解释。"
+    },
+    {
+      "en": "Workflow Lineage shows objects, actions, functions, Logic, models and apps on one graph, with per-property usages.",
+      "zh": "Workflow Lineage 把对象、动作、函数、Logic、模型和应用画在一张图上，并能显示单个属性的用法。"
+    },
+    {
+      "en": "Data Lineage gives preview, history, code, health, build timelines, schedules and related artifacts for each node.",
+      "zh": "Data Lineage 为每个节点提供预览、历史、代码、健康、构建时间线、计划和相关产物。"
+    },
+    {
+      "en": "Check access lists a module's object, link and action type dependencies for free.",
+      "zh": "Check access 会免费列出一个模块对对象、链接和动作类型的依赖。"
+    },
+    {
+      "en": "Automations and Logic functions that call actions are the hidden write paths; always list them.",
+      "zh": "自动化以及调用动作的 Logic 函数是隐藏的写入通道；一定要列出来。"
+    },
+    {
+      "en": "End with one page: purpose, entry points, screen, Ontology, AI, data path, operations, security, owners, unknowns.",
+      "zh": "以一页纸收尾：目的、入口、界面、Ontology、AI、数据路径、运维、安全、负责人、未知项。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Saving changes in a production module or pipeline while exploring. Explore in view mode, on a branch or in a copy.",
+      "zh": "探索时在生产模块或管道里保存了修改。应在查看模式、分支或副本中探索。"
+    },
+    {
+      "en": "Spending the hour on one transform. Time-box each layer and write unknowns down.",
+      "zh": "把一小时全花在一个 transform 上。给每一层限时，并把未知项记下来。"
+    },
+    {
+      "en": "Trusting names over lineage. Old estates are full of misleading names; confirm with RIDs and lineage.",
+      "zh": "相信名称胜过血缘。老旧环境里到处是误导性的名称；用 RID 和血缘来确认。"
+    },
+    {
+      "en": "Forgetting automations. A record that \"changes by itself\" is usually an Automate rule or a scheduled Logic run.",
+      "zh": "忘了自动化。一条“自己会变”的记录，通常是某个 Automate 规则或按计划运行的 Logic。"
+    },
+    {
+      "en": "Reading an empty Usage tab as \"nobody uses this\". The Ontology metrics toggle may simply be off.",
+      "zh": "把空的 Usage 标签理解为“没人用”。可能只是 Ontology metrics 开关没开。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Which tool answers which reverse-engineering question",
+        "zh": "哪个工具回答哪个逆向分析问题"
+      },
+      "columns": [
+        {
+          "en": "Question",
+          "zh": "问题"
+        },
+        {
+          "en": "Best tool",
+          "zh": "最佳工具"
+        },
+        {
+          "en": "Where to click",
+          "zh": "点哪里"
+        },
+        {
+          "en": "What you get",
+          "zh": "得到什么"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "What is on screen and how is it wired?",
+              "zh": "界面上有什么，怎么接线的？"
+            },
+            {
+              "en": "Workshop editor",
+              "zh": "Workshop 编辑器"
+            },
+            {
+              "en": "Widget config, variables panel",
+              "zh": "Widget 配置、变量面板"
+            },
+            {
+              "en": "Object sets, outputs, actions",
+              "zh": "对象集、输出、动作"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "What uses this object type or property?",
+              "zh": "谁在用这个对象类型或属性？"
+            },
+            {
+              "en": "Workflow Lineage",
+              "zh": "Workflow Lineage"
+            },
+            {
+              "en": "Hover a property",
+              "zh": "悬停在属性上"
+            },
+            {
+              "en": "Usages: functions, actions, apps",
+              "zh": "用法：函数、动作、应用"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "What backs this object type?",
+              "zh": "这个对象类型由什么支撑？"
+            },
+            {
+              "en": "Ontology Manager",
+              "zh": "Ontology Manager"
+            },
+            {
+              "en": "Datasources tab",
+              "zh": "Datasources 标签"
+            },
+            {
+              "en": "Backing dataset RID",
+              "zh": "支撑数据集 RID"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Who used it recently?",
+              "zh": "最近谁用过它？"
+            },
+            {
+              "en": "Ontology Manager",
+              "zh": "Ontology Manager"
+            },
+            {
+              "en": "Usage tab",
+              "zh": "Usage 标签"
+            },
+            {
+              "en": "Users and apps over 30 days",
+              "zh": "30 天内的用户和应用"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Where does this data come from?",
+              "zh": "这些数据从哪里来？"
+            },
+            {
+              "en": "Data Lineage",
+              "zh": "Data Lineage"
+            },
+            {
+              "en": "Expand ancestors, Code tab",
+              "zh": "展开祖先、Code 标签"
+            },
+            {
+              "en": "Upstream chain and transform code",
+              "zh": "上游链路和 transform 代码"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "When does it refresh, and is it healthy?",
+              "zh": "什么时候刷新，健康吗？"
+            },
+            {
+              "en": "Data Lineage / Data Health",
+              "zh": "Data Lineage / Data Health"
+            },
+            {
+              "en": "Schedules helper, Data health tab",
+              "zh": "Schedules 助手、Data health 标签"
+            },
+            {
+              "en": "Schedules, checks, build timeline",
+              "zh": "计划、检查、构建时间线"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "What does a user need to use the app?",
+              "zh": "用户使用这个应用需要什么？"
+            },
+            {
+              "en": "Check access",
+              "zh": "Check access"
+            },
+            {
+              "en": "Sidebar > Access > Check access",
+              "zh": "侧栏 > Access > Check access"
+            },
+            {
+              "en": "Additional data requirements list",
+              "zh": "额外数据要求清单"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Reverse-engineering in Foundry vs a typical stack",
+        "zh": "在 Foundry 与典型技术栈中做逆向分析的对比"
+      },
+      "columns": [
+        {
+          "en": "Step",
+          "zh": "步骤"
+        },
+        {
+          "en": "Typical stack (Power BI + Databricks + scripts)",
+          "zh": "典型技术栈（Power BI + Databricks + 脚本）"
+        },
+        {
+          "en": "Foundry",
+          "zh": "Foundry"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Find the data behind a visual",
+              "zh": "找到可视化背后的数据"
+            },
+            {
+              "en": "Open the .pbix, read queries, guess the table",
+              "zh": "打开 .pbix，读查询，猜表"
+            },
+            {
+              "en": "Widget object set → object type → Datasources tab",
+              "zh": "Widget 对象集 → 对象类型 → Datasources 标签"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Find what writes a record",
+              "zh": "找到写入记录的东西"
+            },
+            {
+              "en": "Search code repos and job schedulers",
+              "zh": "搜索代码库和作业调度器"
+            },
+            {
+              "en": "Action types, Automate rules, Logic in Workflow Lineage",
+              "zh": "Workflow Lineage 中的动作类型、Automate 规则、Logic"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Trace lineage",
+              "zh": "追踪血缘"
+            },
+            {
+              "en": "Unity Catalog lineage, if enabled",
+              "zh": "Unity Catalog 血缘（如已启用）"
+            },
+            {
+              "en": "Data Lineage end to end, plus Workflow Lineage above the Ontology",
+              "zh": "端到端的 Data Lineage，以及 Ontology 之上的 Workflow Lineage"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Find the owner",
+              "zh": "找到负责人"
+            },
+            {
+              "en": "Ask around",
+              "zh": "四处打听"
+            },
+            {
+              "en": "Project and object type point of contact, Access panel, Activity log",
+              "zh": "Project 和对象类型负责人、Access 面板、Activity 日志"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Outside-in: the five layers of a reverse-engineering pass",
+      "zh": "由外向内：逆向分析的五个层次"
+    },
+    "caption": {
+      "en": "Start at the screen users see and follow each arrow back toward the source, noting owners and operations last.",
+      "zh": "从用户看到的界面开始，顺着每个箭头往源头追溯，最后记录负责人和运维。"
+    },
+    "nodes": [
+      {
+        "id": "app",
+        "label": {
+          "en": "1. App (Workshop module)",
+          "zh": "1. 应用（Workshop 模块）"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "app",
+        "app": "workshop",
+        "note": {
+          "en": "Widgets, variables, buttons",
+          "zh": "Widget、变量、按钮"
+        }
+      },
+      {
+        "id": "obj",
+        "label": {
+          "en": "2. Object and action types",
+          "zh": "2. 对象与动作类型"
+        },
+        "x": 340,
+        "y": 200,
+        "kind": "app",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Properties, criteria, usage",
+          "zh": "属性、条件、用法"
+        }
+      },
+      {
+        "id": "wl",
+        "label": {
+          "en": "Workflow Lineage graph",
+          "zh": "Workflow Lineage 图"
+        },
+        "x": 340,
+        "y": 400,
+        "kind": "app",
+        "app": "workflow-builder",
+        "note": {
+          "en": "One graph of the workflow",
+          "zh": "工作流的一张总图"
+        }
+      },
+      {
+        "id": "ai",
+        "label": {
+          "en": "4. Logic, agents, automations",
+          "zh": "4. Logic、智能体、自动化"
+        },
+        "x": 560,
+        "y": 400,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "Models, tools, write paths",
+          "zh": "模型、工具、写入通道"
+        }
+      },
+      {
+        "id": "ds",
+        "label": {
+          "en": "3. Backing datasets",
+          "zh": "3. 支撑数据集"
+        },
+        "x": 560,
+        "y": 200,
+        "kind": "data",
+        "app": "data-lineage",
+        "note": {
+          "en": "Expand ancestors",
+          "zh": "展开祖先"
+        }
+      },
+      {
+        "id": "src",
+        "label": {
+          "en": "Sources and syncs",
+          "zh": "源与同步"
+        },
+        "x": 780,
+        "y": 200,
+        "kind": "external",
+        "app": "data-connection",
+        "note": {
+          "en": "Stop here",
+          "zh": "在此停下"
+        }
+      },
+      {
+        "id": "ops",
+        "label": {
+          "en": "5. Schedules, health, owners",
+          "zh": "5. 计划、健康、负责人"
+        },
+        "x": 780,
+        "y": 400,
+        "kind": "user",
+        "app": "data-health",
+        "note": {
+          "en": "Who gets paged?",
+          "zh": "谁会被呼叫？"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "app",
+        "to": "obj",
+        "label": {
+          "en": "object sets, actions",
+          "zh": "对象集、动作"
+        }
+      },
+      {
+        "from": "app",
+        "to": "wl",
+        "label": {
+          "en": "open in",
+          "zh": "打开于"
+        },
+        "dashed": true
+      },
+      {
+        "from": "obj",
+        "to": "ds",
+        "label": {
+          "en": "Datasources tab",
+          "zh": "Datasources 标签"
+        }
+      },
+      {
+        "from": "wl",
+        "to": "ai",
+        "label": {
+          "en": "Logic, models",
+          "zh": "Logic、模型"
+        }
+      },
+      {
+        "from": "ds",
+        "to": "src",
+        "label": {
+          "en": "lineage",
+          "zh": "血缘"
+        }
+      },
+      {
+        "from": "ds",
+        "to": "ops",
+        "label": {
+          "en": "schedules, checks",
+          "zh": "计划、检查"
+        }
+      },
+      {
+        "from": "ai",
+        "to": "ops",
+        "label": {
+          "en": "evals, runs",
+          "zh": "评估、运行"
+        },
+        "dashed": true
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "app"
+        ],
+        "text": {
+          "en": "Use the app, then inventory widgets, variables and actions in the editor.",
+          "zh": "先用应用，再在编辑器中清点 widget、变量和动作。"
+        }
+      },
+      {
+        "nodes": [
+          "obj",
+          "wl"
+        ],
+        "text": {
+          "en": "Open each object and action type, or the whole workflow at once in Workflow Lineage.",
+          "zh": "逐个打开对象和动作类型，或在 Workflow Lineage 中一次看完整个工作流。"
+        }
+      },
+      {
+        "nodes": [
+          "ds",
+          "src"
+        ],
+        "text": {
+          "en": "Follow the backing datasets in Data Lineage back to their syncs.",
+          "zh": "在 Data Lineage 中顺着支撑数据集追溯到同步。"
+        }
+      },
+      {
+        "nodes": [
+          "ai"
+        ],
+        "text": {
+          "en": "List Logic functions, chatbots and automations, especially those that write.",
+          "zh": "列出 Logic 函数、聊天机器人和自动化，尤其是会写入的那些。"
+        }
+      },
+      {
+        "nodes": [
+          "ops"
+        ],
+        "text": {
+          "en": "Finish with schedules, health checks and owners, then write the note.",
+          "zh": "最后看计划、健康检查和负责人，然后写笔记。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "Reading an inbox app: from button to source",
+        "zh": "读懂一个收件箱应用：从按钮到源头"
+      },
+      "caption": {
+        "en": "The Outage Alert inbox traced through the platform.",
+        "zh": "沿平台追溯 Outage Alert 收件箱。"
+      },
+      "nodes": [
+        {
+          "id": "btn",
+          "label": {
+            "en": "Inbox button (runs action)",
+            "zh": "收件箱按钮（运行动作）"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "user",
+          "app": "workshop"
+        },
+        {
+          "id": "act",
+          "label": {
+            "en": "Action: Add AI Generated Summary",
+            "zh": "动作：Add AI Generated Summary"
+          },
+          "x": 340,
+          "y": 300,
+          "kind": "app",
+          "app": "action-types",
+          "note": {
+            "en": "Rules and criteria",
+            "zh": "规则与条件"
+          }
+        },
+        {
+          "id": "logic",
+          "label": {
+            "en": "Logic: Summarize Incident",
+            "zh": "Logic：Summarize Incident"
+          },
+          "x": 340,
+          "y": 140,
+          "kind": "ai",
+          "app": "aip-logic",
+          "note": {
+            "en": "GPT-4o mini",
+            "zh": "GPT-4o mini"
+          }
+        },
+        {
+          "id": "obj",
+          "label": {
+            "en": "Object: Outage Alert",
+            "zh": "对象：Outage Alert"
+          },
+          "x": 560,
+          "y": 300,
+          "kind": "app",
+          "app": "ontology-manager",
+          "note": {
+            "en": "16 properties, 2 embeddings",
+            "zh": "16 个属性，2 个 embedding"
+          }
+        },
+        {
+          "id": "ds",
+          "label": {
+            "en": "Pipeline output dataset",
+            "zh": "管道输出数据集"
+          },
+          "x": 780,
+          "y": 300,
+          "kind": "data",
+          "app": "data-lineage",
+          "note": {
+            "en": "Follow ancestors",
+            "zh": "追溯祖先"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "btn",
+          "to": "act",
+          "label": {
+            "en": "runs",
+            "zh": "运行"
+          }
+        },
+        {
+          "from": "logic",
+          "to": "act",
+          "label": {
+            "en": "proposes text",
+            "zh": "提出文本"
+          },
+          "dashed": true
+        },
+        {
+          "from": "act",
+          "to": "obj",
+          "label": {
+            "en": "edits",
+            "zh": "编辑"
+          }
+        },
+        {
+          "from": "obj",
+          "to": "ds",
+          "label": {
+            "en": "backed by",
+            "zh": "由其支撑"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "nodes": [
+            "btn",
+            "act"
+          ],
+          "text": {
+            "en": "A button runs an action type; read its parameters and submission criteria.",
+            "zh": "按钮运行一个动作类型；阅读它的参数和提交条件。"
+          }
+        },
+        {
+          "nodes": [
+            "logic"
+          ],
+          "text": {
+            "en": "A Logic function drafts the summary; the action writes it.",
+            "zh": "Logic 函数起草摘要；动作负责写入。"
+          }
+        },
+        {
+          "nodes": [
+            "obj",
+            "ds"
+          ],
+          "text": {
+            "en": "The object type is backed by a pipeline output; follow it in Data Lineage.",
+            "zh": "对象类型由管道输出支撑；在 Data Lineage 中继续追溯。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "Reading the \"Contract Obligation Inbox\" before you rebuild the air carrier",
+      "zh": "在重建航母项目之前，先读懂 “Contract Obligation Inbox”"
+    },
+    "context": {
+      "en": "Another team in your enrollment built an inbox where analysts review contract obligations against budget lines. You want to reuse its patterns for your CVN cost variance work. You have Viewer on its workflow project and one hour.",
+      "zh": "你所在 enrollment 中的另一个团队做了一个收件箱，分析师在里面把合同义务与预算科目进行核对。你想把它的模式复用到你的 CVN 成本差异工作中。你在它的 workflow project 上有 Viewer 权限，时间是一小时。"
+    },
+    "walkthrough": [
+      {
+        "en": "Minute 0-10: open the module from the project's pinned items, use it, then open the editor in view mode. Inventory three object set variables, two filter outputs and three buttons.",
+        "zh": "第 0-10 分钟：从 project 的固定项中打开模块，实际使用一下，然后以查看模式打开编辑器。清点出三个对象集变量、两个筛选输出和三个按钮。"
+      },
+      {
+        "en": "Minute 10-25: open the Obligation object type in Workflow Lineage. It shows four actions, two functions and one AIP Logic function, \"Match Obligation to Budget Line\". Note the submission criteria on \"Approve Match\".",
+        "zh": "第 10-25 分钟：在 Workflow Lineage 中打开 Obligation 对象类型。它显示四个动作、两个函数和一个 AIP Logic 函数 “Match Obligation to Budget Line”。记下 “Approve Match” 上的提交条件。"
+      },
+      {
+        "en": "Minute 25-40: from the Datasources tab copy the backing dataset RID, open Data Lineage, expand ancestors to an FPDS sync in a [Datasource] project, colour by out-of-date.",
+        "zh": "第 25-40 分钟：从 Datasources 标签复制支撑数据集 RID，打开 Data Lineage，展开祖先直到某个 [Datasource] project 中的 FPDS 同步，并按过期状态着色。"
+      },
+      {
+        "en": "Minute 40-50: check schedules, Data health and the Logic function's tools; find one Automate rule that notifies a group when a match is approved.",
+        "zh": "第 40-50 分钟：检查计划、Data health 和 Logic 函数的工具；找到一条在匹配被批准时通知某个组的 Automate 规则。"
+      },
+      {
+        "en": "Minute 50-60: write the one-page note with RIDs, and list two unknowns: no AIP Evals on the Logic function, and you could not open the upstream FPDS project.",
+        "zh": "第 50-60 分钟：写一页带 RID 的笔记，并列出两个未知项：Logic 函数没有 AIP Evals，以及你打不开上游的 FPDS project。"
+      },
+      {
+        "en": "You now know which parts to reuse (the action set and inbox layout) and what to improve in your own build (evals and a deterministic gate).",
+        "zh": "你现在知道了该复用哪些部分（动作集和收件箱布局），以及在你自己的构建中要改进什么（评估和确定性闸门）。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b13-c1",
+      "front": {
+        "en": "The five layers, in order?",
+        "zh": "五个层次，按顺序？"
+      },
+      "back": {
+        "en": "Screen, Ontology, data, AI and automation, operations and owners.",
+        "zh": "界面、Ontology、数据、AI 与自动化、运维与负责人。"
+      }
+    },
+    {
+      "id": "b13-c2",
+      "front": {
+        "en": "What three things do you record per Workshop widget?",
+        "zh": "每个 Workshop widget 要记录哪三件事？"
+      },
+      "back": {
+        "en": "Input object set variable, output variables, and the actions or events it triggers.",
+        "zh": "输入的对象集变量、输出变量，以及它触发的动作或事件。"
+      }
+    },
+    {
+      "id": "b13-c3",
+      "front": {
+        "en": "What does a RID starting ri.workshop.main.module tell you?",
+        "zh": "以 ri.workshop.main.module 开头的 RID 说明什么？"
+      },
+      "back": {
+        "en": "It is a Workshop module; open it in Workshop.",
+        "zh": "它是一个 Workshop 模块；在 Workshop 中打开。"
+      }
+    },
+    {
+      "id": "b13-c4",
+      "front": {
+        "en": "Fastest way to see every action, function, Logic function and app around an object type?",
+        "zh": "查看某个对象类型周围所有动作、函数、Logic 函数和应用的最快方法？"
+      },
+      "back": {
+        "en": "Open it in Workflow Lineage.",
+        "zh": "在 Workflow Lineage 中打开它。"
+      }
+    },
+    {
+      "id": "b13-c5",
+      "front": {
+        "en": "Which Ontology Manager tab gives you the backing dataset?",
+        "zh": "Ontology Manager 的哪个标签能给你支撑数据集？"
+      },
+      "back": {
+        "en": "Datasources.",
+        "zh": "Datasources。"
+      }
+    },
+    {
+      "id": "b13-c6",
+      "front": {
+        "en": "Five details tabs on a Data Lineage node?",
+        "zh": "Data Lineage 节点的五个详情标签？"
+      },
+      "back": {
+        "en": "Preview, History, Code, Data health, Build timeline.",
+        "zh": "Preview、History、Code、Data health、Build timeline。"
+      }
+    },
+    {
+      "id": "b13-c7",
+      "front": {
+        "en": "Where do you see who used an object type in the last 30 days?",
+        "zh": "在哪里查看过去 30 天谁用过某个对象类型？"
+      },
+      "back": {
+        "en": "Ontology Manager Usage tab, if Ontology metrics are enabled in Control Panel.",
+        "zh": "Ontology Manager 的 Usage 标签，前提是 Control Panel 中启用了 Ontology metrics。"
+      }
+    },
+    {
+      "id": "b13-c8",
+      "front": {
+        "en": "A free dependency list for a Workshop module?",
+        "zh": "Workshop 模块的免费依赖清单在哪？"
+      },
+      "back": {
+        "en": "Check access: the Additional data requirements list object, link and action types.",
+        "zh": "Check access：额外数据要求会列出对象、链接和动作类型。"
+      }
+    },
+    {
+      "id": "b13-c9",
+      "front": {
+        "en": "When do you stop following lineage upstream?",
+        "zh": "什么时候停止向上游追溯血缘？"
+      },
+      "back": {
+        "en": "At a Data Connection sync or upload: that is the source.",
+        "zh": "遇到 Data Connection 同步或上传时：那就是源头。"
+      }
+    },
+    {
+      "id": "b13-c10",
+      "front": {
+        "en": "Five questions your note must answer?",
+        "zh": "你的笔记必须回答的五个问题？"
+      },
+      "back": {
+        "en": "Where does this number come from? What does this button do? What runs on a schedule? What does the AI write? Who do I call?",
+        "zh": "这个数字从哪里来？这个按钮做什么？什么按计划运行？AI 写入了什么？出问题找谁？"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "You need to know every place the property \"Last Updated\" is used before renaming it. Which tool is fastest?",
+        "zh": "在重命名属性 “Last Updated” 之前，你需要知道它被用在哪些地方。哪个工具最快？"
+      },
+      "options": [
+        {
+          "en": "Quicksearch",
+          "zh": "Quicksearch"
+        },
+        {
+          "en": "Workflow Lineage",
+          "zh": "Workflow Lineage"
+        },
+        {
+          "en": "Project Trash",
+          "zh": "Project Trash"
+        },
+        {
+          "en": "Resource Management",
+          "zh": "Resource Management"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Workflow Lineage lists all downstream usages of a specific column, including dependent actions and Workshop applications.",
+        "zh": "Workflow Lineage 会列出某一列的所有下游用法，包括依赖它的动作和 Workshop 应用。"
+      }
+    },
+    {
+      "q": {
+        "en": "A record changes overnight and nobody clicked anything. Where do you look first?",
+        "zh": "一条记录在夜间发生了变化，但没人点过任何东西。你先看哪里？"
+      },
+      "options": [
+        {
+          "en": "The cover page",
+          "zh": "Cover page"
+        },
+        {
+          "en": "Automations on the object type and in Automate",
+          "zh": "对象类型上的 Automations 以及 Automate"
+        },
+        {
+          "en": "Tags",
+          "zh": "标签"
+        },
+        {
+          "en": "Favorites",
+          "zh": "收藏"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Automations run actions, notifications or Logic on schedules or object changes; they are the usual hidden write path.",
+        "zh": "自动化会在计划或对象变化时运行动作、通知或 Logic；它们通常就是隐藏的写入通道。"
+      }
+    },
+    {
+      "q": {
+        "en": "The Usage tab says \"No usage for the last 30 days\" for a type the app clearly uses. What is the likely cause?",
+        "zh": "Usage 标签显示某个类型 “No usage for the last 30 days”，但应用明明在用它。可能的原因是什么？"
+      },
+      "options": [
+        {
+          "en": "The app is broken",
+          "zh": "应用坏了"
+        },
+        {
+          "en": "Ontology metrics or internal tables are not configured",
+          "zh": "Ontology metrics 或内部表没有配置"
+        },
+        {
+          "en": "You are on the wrong branch of Workshop",
+          "zh": "你在 Workshop 的错误分支上"
+        },
+        {
+          "en": "Tags are missing",
+          "zh": "缺少标签"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "The docs say an empty usage graph may mean internal tables are not configured; metrics are enabled in Control Panel.",
+        "zh": "文档说明空的用法图可能意味着内部表没有配置；指标需在 Control Panel 中启用。"
+      }
+    },
+    {
+      "q": {
+        "en": "In Data Lineage, how do you see which steps are Python, SQL or syncs?",
+        "zh": "在 Data Lineage 中，如何看出哪些步骤是 Python、SQL 或同步？"
+      },
+      "options": [
+        {
+          "en": "Node coloring by resource type",
+          "zh": "按资源类型为节点着色"
+        },
+        {
+          "en": "Open the cover page",
+          "zh": "打开 cover page"
+        },
+        {
+          "en": "Check access",
+          "zh": "Check access"
+        },
+        {
+          "en": "Build timeline only",
+          "zh": "只看 Build timeline"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Node coloring by resource type shows the transform kind for each node, as in the reference screenshot.",
+        "zh": "按资源类型着色会显示每个节点的 transform 类型，就像参考截图那样。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which should you avoid while reverse-engineering a production module?",
+        "zh": "逆向分析生产模块时应该避免什么？"
+      },
+      "options": [
+        {
+          "en": "Copying RIDs into notes",
+          "zh": "把 RID 抄进笔记"
+        },
+        {
+          "en": "Saving edits in the production module",
+          "zh": "在生产模块中保存编辑"
+        },
+        {
+          "en": "Saving a lineage graph in your own project",
+          "zh": "在你自己的 project 中保存血缘图"
+        },
+        {
+          "en": "Reading submission criteria",
+          "zh": "阅读提交条件"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Read, do not change: explore in view mode, on a branch or in a copy.",
+        "zh": "只读不改：在查看模式、分支或副本中探索。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Object set variable",
+        "zh": "对象集变量"
+      },
+      "def": {
+        "en": "Where a Workshop widget gets its objects",
+        "zh": "Workshop widget 获取对象的来源"
+      }
+    },
+    {
+      "term": {
+        "en": "Active object",
+        "zh": "活动对象"
+      },
+      "def": {
+        "en": "Object Table output used by a details panel",
+        "zh": "Object Table 的输出，供详情面板使用"
+      }
+    },
+    {
+      "term": {
+        "en": "Datasources tab",
+        "zh": "Datasources 标签"
+      },
+      "def": {
+        "en": "Shows the dataset backing an object type",
+        "zh": "显示支撑对象类型的数据集"
+      }
+    },
+    {
+      "term": {
+        "en": "Workflow Lineage",
+        "zh": "Workflow Lineage"
+      },
+      "def": {
+        "en": "One graph of objects, actions, functions, Logic and apps",
+        "zh": "对象、动作、函数、Logic 和应用的一张总图"
+      }
+    },
+    {
+      "term": {
+        "en": "Related artifacts",
+        "zh": "Related artifacts"
+      },
+      "def": {
+        "en": "Data Lineage helper listing apps and analyses on a node",
+        "zh": "列出基于某节点的应用和分析的 Data Lineage 助手"
+      }
+    },
+    {
+      "term": {
+        "en": "Check access",
+        "zh": "Check access"
+      },
+      "def": {
+        "en": "Lists access and additional data requirements for a user",
+        "zh": "列出用户的访问要求和额外数据要求"
+      }
+    },
+    {
+      "term": {
+        "en": "Architecture note",
+        "zh": "架构笔记"
+      },
+      "def": {
+        "en": "One page: purpose, Ontology, data path, AI, operations, owners",
+        "zh": "一页纸：目的、Ontology、数据路径、AI、运维、负责人"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "My manager sent me a link to an app another team built and said, make ours like this. I have no idea how it works.",
+      "zh": "我经理发给我另一个团队做的应用链接，说照这个做我们的。我完全不知道它是怎么运作的。"
+    },
+    {
+      "speaker": "B",
+      "en": "Perfect. That is the most common real task in a big enrollment. Give me one hour and a method.",
+      "zh": "很好。这是大型 enrollment 里最常见的真实任务。给我一小时和一套方法就行。"
+    },
+    {
+      "speaker": "A",
+      "en": "Where do I start, the code?",
+      "zh": "从哪里开始，代码吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "No, the screen. Think of a mechanic with a strange car. Sit in the driver's seat first, then lift the bonnet, then follow the hoses to the tank.",
+      "zh": "不，从界面开始。想象一个机修工面对一辆陌生的车。先坐进驾驶座，再掀开引擎盖，然后顺着管路找到油箱。"
+    },
+    {
+      "speaker": "A",
+      "en": "So the app is the dashboard. What do I write down?",
+      "zh": "所以应用就是仪表盘。我要记下什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "For each widget, three things. Its input object set, its output variables, and which action its buttons run.",
+      "zh": "每个 widget 记三件事。它的输入对象集、它的输出变量，以及它的按钮运行哪个动作。"
+    },
+    {
+      "speaker": "A",
+      "en": "Outputs like what?",
+      "zh": "输出是指什么？"
+    },
+    {
+      "speaker": "B",
+      "en": "A filter list outputs a filter that the table applies. A table outputs the active object that the details panel shows. Those variables are the wiring.",
+      "zh": "Filter list 输出一个筛选条件，供表格使用。表格输出活动对象，供详情面板显示。这些变量就是接线。"
+    },
+    {
+      "speaker": "A",
+      "en": "Then the Ontology?",
+      "zh": "然后是 Ontology？"
+    },
+    {
+      "speaker": "B",
+      "en": "Right. Open each object type in Ontology Manager. Datasources tab for the backing dataset, actions for the rules, and the Usage tab to see who uses it.",
+      "zh": "对。在 Ontology Manager 中逐个打开对象类型。看 Datasources 标签找支撑数据集，看动作找规则，看 Usage 标签找谁在用。"
+    },
+    {
+      "speaker": "A",
+      "en": "That sounds like a lot of clicking.",
+      "zh": "听起来要点很多次。"
+    },
+    {
+      "speaker": "B",
+      "en": "Which is why I love Workflow Lineage. Open the object type there and you get objects, actions, functions, Logic functions, models and the Workshop app on one graph.",
+      "zh": "所以我特别喜欢 Workflow Lineage。在那里打开对象类型，对象、动作、函数、Logic 函数、模型和 Workshop 应用全在一张图上。"
+    },
+    {
+      "speaker": "A",
+      "en": "Even which property is used where?",
+      "zh": "连哪个属性用在哪里都有？"
+    },
+    {
+      "speaker": "B",
+      "en": "Yes. In the docs example, hovering Last Updated shows seven usages. That is your impact list before you change anything.",
+      "zh": "有。在文档的例子里，悬停在 Last Updated 上显示有七处用法。这就是你改任何东西之前的影响清单。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the data underneath?",
+      "zh": "那底下的数据呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Copy the backing dataset RID into Data Lineage and expand the ancestors one level at a time. Each project boundary tells you the stage.",
+      "zh": "把支撑数据集的 RID 复制到 Data Lineage，一次展开一层祖先。每个 project 边界都会告诉你所处的阶段。"
+    },
+    {
+      "speaker": "A",
+      "en": "How do I know which steps are Python or SQL?",
+      "zh": "我怎么知道哪些步骤是 Python 还是 SQL？"
+    },
+    {
+      "speaker": "B",
+      "en": "Color the nodes by resource type. Then click a node: Preview, History, Code, Data health, Build timeline.",
+      "zh": "按资源类型给节点着色。然后点一个节点：Preview、History、Code、Data health、Build timeline。"
+    },
+    {
+      "speaker": "A",
+      "en": "When do I stop?",
+      "zh": "什么时候停？"
+    },
+    {
+      "speaker": "B",
+      "en": "At a sync or an upload. That is the source. Do not read every transform upstream; you will burn the hour.",
+      "zh": "遇到同步或上传就停。那就是源头。别把上游每个 transform 都读一遍，不然一小时就没了。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about the AI parts?",
+      "zh": "AI 的部分呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Workflow Lineage counts the AIP Logic functions and language models. Open each and check its tools. Anything that can run an action is a write path.",
+      "zh": "Workflow Lineage 会统计 AIP Logic 函数和语言模型。逐个打开，查看它的工具。凡是能运行动作的，都是写入通道。"
+    },
+    {
+      "speaker": "A",
+      "en": "And records that change by themselves?",
+      "zh": "那些自己会变的记录呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Almost always an automation. Check the Automations tab on the object type and look in Automate.",
+      "zh": "几乎总是自动化。查看对象类型上的 Automations 标签，再去 Automate 里找。"
+    },
+    {
+      "speaker": "A",
+      "en": "Then owners.",
+      "zh": "然后是负责人。"
+    },
+    {
+      "speaker": "B",
+      "en": "Point of contact on the project and on the object type, the Access panel for who holds Owner, and the Activity log for the last month. And a bonus trick: Check access on the module.",
+      "zh": "Project 和对象类型上的负责人，Access 面板里谁是 Owner，以及上个月的 Activity 日志。还有个小技巧：对模块运行 Check access。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why Check access?",
+      "zh": "为什么是 Check access？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because its additional data requirements list every object type, link type and action type the module needs. A dependency list for free.",
+      "zh": "因为它的额外数据要求会列出模块需要的每个对象类型、链接类型和动作类型。一份免费的依赖清单。"
+    },
+    {
+      "speaker": "A",
+      "en": "And at the end?",
+      "zh": "最后呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "One page. Purpose, entry points, screen inventory, Ontology, AI, data path, operations, security, owners, unknowns. Link everything by RID.",
+      "zh": "一页纸。目的、入口、界面清单、Ontology、AI、数据路径、运维、安全、负责人、未知项。所有东西都用 RID 链接。"
+    },
+    {
+      "speaker": "A",
+      "en": "How do I know the page is good enough?",
+      "zh": "我怎么知道这页纸够好了？"
+    },
+    {
+      "speaker": "B",
+      "en": "If a new teammate can answer five questions from it: where does this number come from, what does this button do, what runs on a schedule, what does the AI write, and who do I call.",
+      "zh": "如果新同事凭它能回答五个问题：这个数字从哪来，这个按钮做什么，什么按计划运行，AI 写入了什么，出问题找谁。"
+    },
+    {
+      "speaker": "A",
+      "en": "And then I can paste it into AI FDE when I build ours.",
+      "zh": "然后我在做我们自己的版本时，可以把它粘贴给 AI FDE。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Every app you read becomes a pattern you can reuse.",
+      "zh": "正是如此。你读过的每个应用，都会变成你可以复用的模式。"
+    }
+  ],
+  "apps": [
+    "workshop",
+    "carbon",
+    "slate",
+    "ontology-manager",
+    "workflow-builder",
+    "data-lineage",
+    "pipeline-builder",
+    "code-repositories",
+    "aip-logic",
+    "agent-studio",
+    "automate",
+    "aip-evals",
+    "data-health",
+    "build-schedules",
+    "monitoring-views",
+    "projects-resources",
+    "action-types",
+    "functions",
+    "notepad"
+  ],
+  "sources": [
+    {
+      "title": "Workshop example applications (inboxes)",
+      "url": "https://www.palantir.com/docs/foundry/workshop/example-applications/"
+    },
+    {
+      "title": "Workshop getting started",
+      "url": "https://www.palantir.com/docs/foundry/workshop/getting-started/"
+    },
+    {
+      "title": "Workshop widgets",
+      "url": "https://www.palantir.com/docs/foundry/workshop/concepts-widgets/"
+    },
+    {
+      "title": "Ontology Manager overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-manager/overview/"
+    },
+    {
+      "title": "Ontology metrics (Usage)",
+      "url": "https://www.palantir.com/docs/foundry/ontology-manager/view-usage/"
+    },
+    {
+      "title": "Workflow Lineage overview",
+      "url": "https://www.palantir.com/docs/foundry/workflow-lineage/overview/"
+    },
+    {
+      "title": "Data Lineage overview",
+      "url": "https://www.palantir.com/docs/foundry/data-lineage/overview/"
+    },
+    {
+      "title": "Data Lineage navigation",
+      "url": "https://www.palantir.com/docs/foundry/data-lineage/navigation/"
+    },
+    {
+      "title": "Checking permissions",
+      "url": "https://www.palantir.com/docs/foundry/security/checking-permissions/"
+    },
+    {
+      "title": "Quicksearch",
+      "url": "https://www.palantir.com/docs/foundry/compass/quicksearch/"
+    },
+    {
+      "title": "AIP Logic getting started",
+      "url": "https://www.palantir.com/docs/foundry/logic/getting-started/"
+    },
+    {
+      "title": "AIP Chatbot Studio getting started",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/getting-started/"
+    },
+    {
+      "title": "Monitoring views",
+      "url": "https://www.palantir.com/docs/foundry/monitoring-views/overview/"
+    },
+    {
+      "title": "Recommended project and team structure",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/recommended-project-structure/"
+    }
+  ]
+}

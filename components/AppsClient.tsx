@@ -54,6 +54,7 @@ export default function AppsClient({ apps, cats }: { apps: AppMeta[]; cats: Cate
                 </div>
                 {lang !== 'en' && a.zh !== a.name && <div className="tiny muted">{a.zh}</div>}
                 {a.written ? <>
+                  {a.icon && <img src={a.icon} alt="" className="app-icon sm" style={{ float: 'right', marginLeft: 8 }} />}
                   {a.hook && <div className="app-hook"><T v={a.hook} /></div>}
                   <p className="small" style={{ margin: '6px 0' }}><T v={a.tagline} /></p>
                   <p className="tiny muted" style={{ margin: 0 }}>💡 {pick(a.analogy, lang).split(/(?<=[.。!！?？])\s*/)[0]}</p>

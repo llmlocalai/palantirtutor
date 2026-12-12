@@ -1,0 +1,711 @@
+{
+  "id": "builds",
+  "name": "Builds",
+  "zh": "Builds（构建监控）",
+  "category": "data",
+  "status": "ga",
+  "level": 2,
+  "audience": [
+    "data-engineer",
+    "admin",
+    "analyst"
+  ],
+  "layer": "transform",
+  "hook": {
+    "en": "Builds = the flight tracker for every pipeline run",
+    "zh": "Builds = 每一次管道运行的航班追踪屏"
+  },
+  "remember": [
+    {
+      "en": "A build is a one-time run made of jobs; a job computes one or more output datasets together.",
+      "zh": "build 是一次性的运行，由多个 job 组成；一个 job 会一起计算一个或多个输出数据集。"
+    },
+    {
+      "en": "Fresh outputs are skipped: if inputs and logic did not change, nothing is recomputed unless you force build.",
+      "zh": "新鲜的输出会被跳过：输入和逻辑都没变时不会重算，除非你执行 force build。"
+    },
+    {
+      "en": "When a job fails, open its report, compare it with the last good run, then read the driver log.",
+      "zh": "job 失败时：打开它的报告，与上一次成功运行对比，再看 driver 日志。"
+    }
+  ],
+  "tagline": {
+    "en": "The application, formerly called Job Tracker, where you watch every build across Foundry, see which jobs are queued, running, failed or done, and debug why.",
+    "zh": "这个应用以前叫 Job Tracker，你可以在这里查看 Foundry 中的每一次 build，看清哪些 job 在排队、运行、失败或已完成，并排查原因。"
+  },
+  "analogy": {
+    "en": "Think of Builds as the departures board and flight tracker at an airport. Each build is a flight, each job is a leg of the trip, and the board tells you whether a leg is boarding, in the air, cancelled or landed, how long it usually takes, and what delayed it. The analogy stops at control: Builds is mostly where you watch and diagnose, not where you plan the route. The route (the transform logic) lives in Pipeline Builder or Code Repositories, and the timetable (schedules) lives in Data Lineage and Build Schedules.",
+    "zh": "可以把 Builds 想象成机场的离港大屏和航班追踪器。每次 build 是一趟航班，每个 job 是其中一段航程；大屏告诉你某段航程是在登机、飞行中、已取消还是已降落，通常要飞多久，以及是什么造成了延误。这个比喻在“控制权”上失效：Builds 主要用来观察和诊断，而不是规划航线。航线（转换逻辑）在 Pipeline Builder 或 Code Repositories 中，时刻表（调度）在 Data Lineage 和 Build Schedules 中。"
+  },
+  "what": {
+    "en": "**Builds** is the application for exploring builds, the mechanism Foundry uses to compute new versions of datasets. The docs describe it (formerly **Job Tracker**) as the place to view all builds occurring across Foundry and explore each one: execution progress, scheduling, and past success and failure rates, plus granular information about the Spark engine underneath for debugging and optimization.\n\nKey nouns you meet here:\n- **Build**: a one-time computation of a set of output datasets. Schedules run builds over time.\n- **Job**: a unit of work defined by shared logic that computes one or more outputs. If a job has several outputs they always update together.\n- **JobSpec**: the definition of how to construct a job (its inputs and logic). JobSpecs are published when someone changes transform logic, for example by committing code in a Code Repository.\n- Job types include Data Connection syncs, transforms, health checks, logic from analytical applications, and exports.\n\nData engineers live in Builds when pipelines fail; platform owners use it to see what is running and what is stuck; analysts land here from a dataset's \"last build\" link.",
+    "zh": "**Builds** 是用来查看 build 的应用，而 build 是 Foundry 计算数据集新版本的机制。文档将它（前身为 **Job Tracker**）描述为查看整个 Foundry 中所有正在进行的 build、并深入每一次 build 的地方：执行进度、调度信息、历史成功与失败率，以及底层 Spark 引擎的细粒度信息，用于调试和优化。\n\n你在这里会遇到的关键名词：\n- **Build**：对一组输出数据集的一次性计算。调度（schedule）会随时间反复运行 build。\n- **Job**：由同一段逻辑定义、计算一个或多个输出的工作单元。如果一个 job 有多个输出，它们总是一起更新。\n- **JobSpec**：说明如何构建一个 job（输入和逻辑）的定义。当有人修改转换逻辑时（例如在 Code Repository 中提交代码），JobSpec 就会被发布。\n- Job 的类型包括 Data Connection 同步、transform、健康检查、分析类应用中定义的逻辑，以及导出。\n\n管道出错时，数据工程师基本“住”在 Builds 里；平台负责人用它查看什么在运行、什么卡住了；分析师常常从数据集的“最近一次构建”链接跳到这里。"
+  },
+  "how": {
+    "en": "Every build goes through the same lifecycle, and Builds shows you each stage.\n\n1. **Resolution.** The build checks for cycles, confirms every input exists and finds its schema, opens a new transaction on each output (build locking, so only this build can write), and may queue behind other builds that would change its inputs.\n2. **Staleness check.** An output is *fresh* if its inputs and JobSpec logic have not changed since it was last built; fresh outputs are not recomputed. A **force build** recomputes everything anyway.\n3. **Job execution.** Independent jobs run in parallel. Each job moves through states: `WAITING`, `RUN_PENDING`, `RUNNING`, then `COMPLETED`, `FAILED` or `ABORTED` (with `ABORT_PENDING` in between).\n4. **Failure handling.** If a job fails, directly dependent jobs and their output transactions are terminated; optionally the build aborts non-dependent jobs too. Jobs that already completed may have written their outputs.\n5. **Branching.** Every build runs on one branch and only modifies datasets on that branch, which is how experiments stay out of production.\n\nIn the app you open a build, read the **Build info** panel (status, duration, estimate, who or what started it), watch the **Build progress** Gantt chart, open a job's **Logs** or **Spark details**, cancel a single job, stream **live logs**, or open **Job Comparison** to diff a failing job against the last successful one.",
+    "zh": "每次 build 都走同样的生命周期，Builds 会把每个阶段展示给你。\n\n1. **解析（Resolution）。** build 会检测循环依赖，确认每个输入都存在并识别其 schema，在每个输出上开启新的事务（即 build locking，保证只有这次 build 能写入），并可能排在其他会改动其输入的 build 后面等待。\n2. **新鲜度检查。** 如果某个输出的输入和 JobSpec 逻辑自上次构建以来都没有变化，它就是*新鲜*的，不会被重算。**force build** 则无论如何都会全部重算。\n3. **Job 执行。** 相互独立的 job 并行运行。每个 job 依次经历以下状态：`WAITING`、`RUN_PENDING`、`RUNNING`，最终是 `COMPLETED`、`FAILED` 或 `ABORTED`（中间可能有 `ABORT_PENDING`）。\n4. **失败处理。** 如果某个 job 失败，直接依赖它的 job 及其输出事务会被终止；也可以配置为同时中止不相关的 job。已经完成的 job 可能已经写入了输出。\n5. **分支。** 每次 build 都在一个分支上运行，只修改该分支上的数据集，这就是实验不会污染生产的原因。\n\n在应用中，你打开一次 build，查看 **Build info** 面板（状态、时长、预估时间、由谁或什么触发），观察 **Build progress** 甘特图，打开某个 job 的 **Logs** 或 **Spark details**，取消单个 job，查看实时日志（**live logs**），或者打开 **Job Comparison**，把失败的 job 与上一次成功运行做对比。"
+  },
+  "features": [
+    {
+      "en": "Build info panel: status, duration, estimate, start time, trigger (user or schedule), progress, build ID.",
+      "zh": "Build info 面板：状态、时长、预估、开始时间、触发者（用户或调度）、进度、build ID。"
+    },
+    {
+      "en": "Build progress Gantt chart and per-dataset job rows with stages, logs and Spark details.",
+      "zh": "Build progress 甘特图，以及按数据集列出的 job 行，含阶段、日志和 Spark 详情。"
+    },
+    {
+      "en": "Cancel an individual running job without cancelling the whole build.",
+      "zh": "可以只取消一个正在运行的 job，而不取消整个 build。"
+    },
+    {
+      "en": "Live logs streamed in real time, colour-coded by level, with parameters formatted as JSON.",
+      "zh": "实时流式日志，按日志级别着色，参数可格式化为 JSON。"
+    },
+    {
+      "en": "Job Comparison: summary, input changes and code changes versus the previous successful run.",
+      "zh": "Job Comparison：与上一次成功运行对比摘要、输入变化和代码变化。"
+    },
+    {
+      "en": "Rerun as Debug job with the module version of an earlier successful build.",
+      "zh": "“Rerun as Debug job”：用之前成功构建时的模块版本重新运行。"
+    },
+    {
+      "en": "AI error enhancer on failed jobs where AIP is enabled on your stack.",
+      "zh": "在启用了 AIP 的环境中，失败的 job 旁会出现 AI error enhancer。"
+    }
+  ],
+  "useWhen": {
+    "en": "Open Builds whenever a dataset is late, stale or wrong and you need to know what actually ran: a schedule fired but the data did not change, a job failed overnight, a build seems to hang, or you want to know how long a pipeline normally takes. It is also the place to cancel a runaway job and to collect driver logs before you cancel.",
+    "zh": "当某个数据集延迟、过期或结果不对，而你需要知道到底运行了什么时，就打开 Builds：调度触发了但数据没变、某个 job 夜里失败了、某次 build 看起来卡住了，或者你想知道一条管道通常要跑多久。它也是取消失控 job 的地方，以及在取消前下载 driver 日志的地方。"
+  },
+  "notWhen": {
+    "en": "To change *when* things build, use schedules in Data Lineage or find them in Build Schedules (build-schedules). To change *what* is computed, edit the logic in Pipeline Builder (pipeline-builder) or Code Repositories (code-repositories). To be alerted automatically instead of checking by hand, set health checks in Data Health (data-health). To see the whole pipeline graph and colour it by last build time, use Data Lineage (data-lineage). For automations and agents writing to the Ontology, the equivalent monitoring screen is Autopilot (autopilot) or Automate history, not Builds.",
+    "zh": "要修改*何时*构建，请在 Data Lineage 中编辑调度，或在 Build Schedules（build-schedules）中查找调度。要修改*计算什么*，请在 Pipeline Builder（pipeline-builder）或 Code Repositories（code-repositories）中编辑逻辑。想要自动告警而不是手动查看，请在 Data Health（data-health）中设置健康检查。想看整条管道的图并按最近构建时间着色，请用 Data Lineage（data-lineage）。对于写入 Ontology 的自动化和智能体，对应的监控界面是 Autopilot（autopilot）或 Automate 的历史记录，而不是 Builds。"
+  },
+  "related": [
+    {
+      "id": "build-schedules",
+      "why": {
+        "en": "Finds and manages the schedules that start most builds.",
+        "zh": "查找和管理触发大多数 build 的调度。"
+      }
+    },
+    {
+      "id": "data-lineage",
+      "why": {
+        "en": "Shows the pipeline graph; \"Explore lineage\" jumps there from a build.",
+        "zh": "展示管道图；从 build 页面点 “Explore lineage” 就能跳过去。"
+      }
+    },
+    {
+      "id": "pipeline-builder",
+      "why": {
+        "en": "Where most no-code pipeline logic that builds run is authored.",
+        "zh": "大多数无代码管道逻辑在这里编写，build 运行的就是这些逻辑。"
+      }
+    },
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "Commits here publish JobSpecs; Job Comparison links back to the commit.",
+        "zh": "在这里提交代码会发布 JobSpec；Job Comparison 会链接回对应的提交。"
+      }
+    },
+    {
+      "id": "data-health",
+      "why": {
+        "en": "Health checks run as jobs and alert you when builds fail or data drifts.",
+        "zh": "健康检查以 job 形式运行，在 build 失败或数据异常时提醒你。"
+      }
+    },
+    {
+      "id": "linter",
+      "why": {
+        "en": "Recommends fixes for costly or fragile pipelines you notice in Builds.",
+        "zh": "针对你在 Builds 中发现的高成本或脆弱管道给出改进建议。"
+      }
+    }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Closest to the Databricks Jobs / Workflows run history and the Spark UI together: a run list, task graph, logs and Spark stages. The difference is that Foundry builds are dataset-centric: staleness, build locking and branches are computed from dataset transactions, so a build skips fresh outputs automatically instead of re-running every task.",
+      "zh": "最接近 Databricks Jobs / Workflows 的运行历史加上 Spark UI：运行列表、任务图、日志和 Spark 阶段。不同之处在于 Foundry 的 build 以数据集为中心：新鲜度、build locking 和分支都基于数据集事务计算，因此 build 会自动跳过新鲜的输出，而不是重跑每个任务。"
+    },
+    "others": {
+      "en": "Similar to the Airflow or Azure Data Factory run monitor, or the dbt Cloud run history. Those tools track tasks you scheduled; Foundry Builds also knows the dataset versions each job read and wrote, which is what powers Job Comparison and lineage jumps.",
+      "zh": "类似 Airflow 或 Azure Data Factory 的运行监控，或 dbt Cloud 的运行历史。那些工具追踪的是你调度的任务；Foundry Builds 还知道每个 job 读取和写入了哪些数据集版本，这正是 Job Comparison 和血缘跳转的基础。"
+    }
+  },
+  "example": {
+    "title": {
+      "en": "The 6 a.m. tie-out that did not tie out",
+      "zh": "早上 6 点没有对上的核对"
+    },
+    "story": {
+      "en": "The cost-evidence team rebuilding the CVN-79 air carrier analysis on Foundry runs a nightly build: parse new budget exhibits, then a reconciliation transform that ties four ledgers out to the cent. One morning the reconciliation dataset is stale. Maya, the data engineer, opens it, clicks the last build and lands in **Builds**: three jobs completed, one `FAILED`, and the downstream gate job `ABORTED` because it depended on the failure. She opens **Compare** on the failed job: **Input changes** shows a new column in the contract records, and **Code changes** shows nothing new. The fix is a schema adjustment in the parsing transform. She reruns on her branch first, watches the Gantt chart go green, then merges. Total time: 25 minutes instead of a morning of guessing.",
+      "zh": "在 Foundry 上重建 CVN-79 航母成本分析的成本证据团队每晚运行一次 build：解析新的预算附件，然后运行一个把四本账核对到分的对账 transform。某天早上，对账数据集过期了。数据工程师 Maya 打开它，点击最近一次 build，进入 **Builds**：三个 job 已完成，一个 `FAILED`，下游的闸门 job 因依赖失败的 job 而 `ABORTED`。她在失败的 job 上点 **Compare**：**Input changes** 显示合同记录多了一列，**Code changes** 没有任何新改动。解决办法是调整解析 transform 的 schema。她先在自己的分支上重跑，看着甘特图变绿，再合并。总共 25 分钟，而不是一整个上午的猜测。"
+    }
+  },
+  "aip": {
+    "en": "Where AIP is enabled on your stack, the AI error enhancer widget appears next to the detail view of a failed job and helps explain the error and suggest a fix. Treat it as a first reading, then confirm against the logs and Job Comparison. AI FDE can also help you read a failing build, but the evidence still lives in Builds.",
+    "zh": "在启用了 AIP 的环境中，失败 job 的详情页旁会出现 AI error enhancer 小部件，帮你解释错误并给出修复建议。把它当作初步解读，然后再对照日志和 Job Comparison 确认。AI FDE 也能帮你解读失败的 build，但证据仍然在 Builds 里。"
+  },
+  "pitfalls": [
+    {
+      "en": "Thinking \"schedule succeeded\" means the data is fresh. A succeeded schedule run only means a build started; check the build itself, and an \"ignored\" run means nothing was stale.",
+      "zh": "以为“调度成功”就代表数据是新的。调度运行成功只表示 build 启动了，要去看 build 本身；“ignored” 表示没有需要更新的内容。"
+    },
+    {
+      "en": "Cancelling a hanging build before saving logs. Driver logs are lost on cancel; download `_driver.log` (or take a Spark executor snapshot) first.",
+      "zh": "在保存日志之前就取消卡住的 build。取消后 driver 日志会丢失；请先下载 `_driver.log`（或抓取 Spark executor 快照）。"
+    },
+    {
+      "en": "Assuming a failed build wrote nothing. Jobs that completed before the failure may already have committed their outputs, so downstream datasets can be partly updated.",
+      "zh": "以为失败的 build 什么都没写。在失败前已完成的 job 可能已经提交了输出，下游数据集可能被部分更新。"
+    },
+    {
+      "en": "Using force build as a habit. It recomputes everything regardless of staleness and burns compute; use it only when you know a fresh-looking output is wrong.",
+      "zh": "习惯性地使用 force build。它会无视新鲜度重算一切、消耗算力；只在你确认某个看似新鲜的输出有问题时才用。"
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Where Builds sits",
+      "zh": "Builds 在平台中的位置"
+    },
+    "caption": {
+      "en": "Logic and schedules start builds; Builds shows the run; Data Health alerts on it.",
+      "zh": "逻辑和调度触发 build；Builds 展示运行过程；Data Health 对其告警。"
+    },
+    "nodes": [
+      {
+        "id": "logic",
+        "label": {
+          "en": "Transform logic",
+          "zh": "转换逻辑"
+        },
+        "x": 120,
+        "y": 200,
+        "kind": "app",
+        "app": "pipeline-builder",
+        "note": {
+          "en": "Pipeline Builder or Code Repositories publish JobSpecs.",
+          "zh": "Pipeline Builder 或 Code Repositories 发布 JobSpec。"
+        }
+      },
+      {
+        "id": "sched",
+        "label": {
+          "en": "Schedule",
+          "zh": "调度"
+        },
+        "x": 120,
+        "y": 420,
+        "kind": "app",
+        "app": "build-schedules",
+        "note": {
+          "en": "Triggers decide when to run.",
+          "zh": "触发器决定何时运行。"
+        }
+      },
+      {
+        "id": "build",
+        "label": {
+          "en": "Build and jobs",
+          "zh": "Build 与 job"
+        },
+        "x": 380,
+        "y": 310,
+        "kind": "app",
+        "app": "builds",
+        "note": {
+          "en": "Resolution, staleness, parallel jobs.",
+          "zh": "解析、新鲜度判断、并行 job。"
+        }
+      },
+      {
+        "id": "ds",
+        "label": {
+          "en": "Output datasets",
+          "zh": "输出数据集"
+        },
+        "x": 620,
+        "y": 200,
+        "kind": "data",
+        "note": {
+          "en": "New transactions on one branch.",
+          "zh": "在某个分支上的新事务。"
+        }
+      },
+      {
+        "id": "health",
+        "label": {
+          "en": "Health checks",
+          "zh": "健康检查"
+        },
+        "x": 620,
+        "y": 420,
+        "kind": "app",
+        "app": "data-health",
+        "note": {
+          "en": "Alert when a build fails or is late.",
+          "zh": "在 build 失败或延迟时告警。"
+        }
+      },
+      {
+        "id": "eng",
+        "label": {
+          "en": "Data engineer",
+          "zh": "数据工程师"
+        },
+        "x": 850,
+        "y": 310,
+        "kind": "user",
+        "note": {
+          "en": "Debugs with logs and Job Comparison.",
+          "zh": "用日志和 Job Comparison 排查问题。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "logic",
+        "to": "build",
+        "label": {
+          "en": "JobSpecs",
+          "zh": "JobSpec"
+        }
+      },
+      {
+        "from": "sched",
+        "to": "build",
+        "label": {
+          "en": "triggers",
+          "zh": "触发"
+        }
+      },
+      {
+        "from": "build",
+        "to": "ds",
+        "label": {
+          "en": "writes",
+          "zh": "写入"
+        }
+      },
+      {
+        "from": "build",
+        "to": "health",
+        "label": {
+          "en": "status",
+          "zh": "状态"
+        }
+      },
+      {
+        "from": "health",
+        "to": "eng",
+        "label": {
+          "en": "alert",
+          "zh": "告警"
+        }
+      },
+      {
+        "from": "eng",
+        "to": "build",
+        "label": {
+          "en": "debug, cancel, rerun",
+          "zh": "调试、取消、重跑"
+        },
+        "dashed": true
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "logic",
+          "sched"
+        ],
+        "text": {
+          "en": "Logic defines jobs; schedules decide when a build runs.",
+          "zh": "逻辑定义 job；调度决定何时运行 build。"
+        }
+      },
+      {
+        "nodes": [
+          "build",
+          "ds"
+        ],
+        "text": {
+          "en": "The build resolves inputs, skips fresh outputs and runs jobs that write new transactions.",
+          "zh": "build 解析输入、跳过新鲜输出，并运行写入新事务的 job。"
+        }
+      },
+      {
+        "nodes": [
+          "health",
+          "eng"
+        ],
+        "text": {
+          "en": "Health checks raise an alert; the engineer debugs in Builds.",
+          "zh": "健康检查发出告警；工程师在 Builds 中排查。"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "foundry/data-integration/builds.png",
+      "caption": {
+        "en": "A running build: Build info, the Build progress Gantt chart, and job rows with stages and Spark details.",
+        "zh": "一次正在运行的 build：Build info、Build progress 甘特图，以及含阶段和 Spark 详情的 job 行。"
+      }
+    },
+    {
+      "src": "foundry/data-integration/cancel-individual-job-build-tracker.png",
+      "caption": {
+        "en": "The Actions menu on a running job offers Cancel job.",
+        "zh": "运行中 job 的 Actions 菜单提供 Cancel job。"
+      }
+    },
+    {
+      "src": "foundry/data-integration/live-logs-overview.png",
+      "caption": {
+        "en": "Live logs stream from a running job, colour-coded by level.",
+        "zh": "实时日志从运行中的 job 流式输出，并按级别着色。"
+      }
+    },
+    {
+      "src": "foundry/optimizing-pipelines/debugging-jobs.png",
+      "caption": {
+        "en": "The suggested workflow for debugging a failing transforms job.",
+        "zh": "排查失败 transforms job 的推荐流程。"
+      }
+    },
+    {
+      "src": "foundry/optimizing-pipelines/job-comparison-summary.png",
+      "caption": {
+        "en": "Job Comparison summary: what changed between this job and the last successful run.",
+        "zh": "Job Comparison 摘要：本次 job 与上一次成功运行之间的变化。"
+      }
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A dashboard shows yesterday's numbers. Nobody knows whether the sync failed, the transform failed, or the schedule never fired. Someone pings the data team; the data team opens five datasets one by one, guesses at the cause, reruns everything with a force build, and cancels a long job without saving its logs. The same failure comes back next week because nobody saw what changed.",
+      "zh": "仪表板显示的是昨天的数字。没人知道是同步失败、transform 失败，还是调度根本没触发。有人去问数据团队；数据团队逐个打开五个数据集，猜原因，用 force build 把一切重跑一遍，还在没保存日志的情况下取消了一个长时间运行的 job。下周同样的故障再次出现，因为没人看到底改了什么。"
+    },
+    "after": {
+      "en": "From the stale dataset you click straight into its last build. The Gantt chart shows which job failed and which were aborted because of it. Job Comparison shows that an input gained a column and the code did not change. You fix one transform, rerun on a branch, and merge. Mean time to diagnose drops from hours to minutes, and the next failure is caught by a health check.",
+      "zh": "从过期的数据集直接点进它最近一次 build。甘特图显示哪个 job 失败、哪些因此被中止。Job Comparison 显示某个输入多了一列，而代码没有变。你修好一个 transform，在分支上重跑，然后合并。平均诊断时间从几小时降到几分钟，下一次故障会被健康检查及时发现。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Open the build from the dataset or the app",
+        "zh": "从数据集或应用中打开 build"
+      },
+      "body": {
+        "en": "Most days you arrive from a dataset (its latest build) or a failure alert; you can also open Builds from the Data integration section of the launcher and filter. The build page shown here has **Build info** on the left (status, duration, estimated time, started by a build schedule, \"0 of 4 jobs succeeded\", the build ID to copy into a support issue) and **Build progress** on the right: a Gantt chart of jobs and, below, one row per output dataset with its job type, stages, **Logs** and **Spark details**.",
+        "zh": "大多数时候你是从某个数据集（它的最近一次 build）或失败告警进入的；也可以从启动器的 Data integration 分区打开 Builds 再筛选。这里展示的 build 页面左侧是 **Build info**（状态、时长、预估时间、由 build schedule 触发、“0 of 4 jobs succeeded”，以及可复制到支持工单里的 build ID），右侧是 **Build progress**：job 的甘特图，下方每个输出数据集一行，显示其 job 类型、阶段、**Logs** 和 **Spark details**。"
+      },
+      "image": "foundry/data-integration/builds.png",
+      "tip": {
+        "en": "Copy the build ID and dataset path first; you will need both for any issue you file.",
+        "zh": "先复制 build ID 和数据集路径；提交任何问题时都会用到。"
+      }
+    },
+    {
+      "title": {
+        "en": "Read the job states and find the first failure",
+        "zh": "读懂 job 状态，找到第一个失败点"
+      },
+      "body": {
+        "en": "Scan the job rows by status. The first `FAILED` job is your root cause; jobs marked `ABORTED` were usually stopped because they depended on it, so do not chase them. `WAITING` means a job is still waiting for its upstream jobs, and a queued build may be waiting behind another build that changes its inputs. Remember that completed jobs may already have written outputs even though the build as a whole failed.",
+        "zh": "按状态浏览 job 行。第一个 `FAILED` 的 job 才是根因；标为 `ABORTED` 的 job 通常是因为依赖它而被停止，不必追查。`WAITING` 表示 job 还在等上游 job，排队中的 build 可能在等另一个会改动其输入的 build。记住：即使整个 build 失败，已完成的 job 也可能已经写入了输出。"
+      }
+    },
+    {
+      "title": {
+        "en": "Cancel one job, not the whole build",
+        "zh": "只取消一个 job，而不是整个 build"
+      },
+      "body": {
+        "en": "If a single job runs away (for example a stream or a huge join) you can stop just that job: find it in **Build progress**, open its **Actions** menu and choose **Cancel job**, as in the screenshot. Other independent jobs keep running. Before cancelling a hanging job, download its driver log, because driver logs are lost when a build is cancelled.",
+        "zh": "如果单个 job 失控（例如一个流任务或一个巨大的 join），你可以只停掉它：在 **Build progress** 中找到它，打开 **Actions** 菜单并选择 **Cancel job**，如截图所示。其他独立的 job 会继续运行。在取消卡住的 job 之前，先下载它的 driver 日志，因为 build 被取消后 driver 日志会丢失。"
+      },
+      "image": "foundry/data-integration/cancel-individual-job-build-tracker.png"
+    },
+    {
+      "title": {
+        "en": "Watch live logs on long-running jobs",
+        "zh": "在长时间运行的 job 上查看实时日志"
+      },
+      "body": {
+        "en": "For long jobs, streams or compute modules, open the job's log viewer and select **View live**. After a delay of up to about ten seconds, logs stream in real time, colour-coded: info blue, warn orange, error and fatal red, debug and trace grey. Parameters can be shown as a JSON block, and you can **Pause** and resume the feed. The time range selector does not apply to live logs.",
+        "zh": "对于长时间运行的 job、流任务或 compute module，打开 job 的日志查看器并选择 **View live**。大约十秒的延迟后，日志会实时流入，并按颜色区分：info 蓝色、warn 橙色、error 和 fatal 红色、debug 和 trace 灰色。参数可以以 JSON 块显示，你还可以 **Pause** 并恢复日志流。时间范围选择器不适用于实时日志。"
+      },
+      "image": "foundry/data-integration/live-logs-overview.png"
+    },
+    {
+      "title": {
+        "en": "Follow the debugging workflow",
+        "zh": "按照排查流程走"
+      },
+      "body": {
+        "en": "Palantir documents a suggested decision flow for failing transforms jobs, shown here: compare with the last good job, rerun as a debug job with the module version of the previous successful build (**Actions > Rerun as Debug job**), check for out-of-memory errors, consider repository upgrades, and download the driver log (**Logs > _driver.log > Download**). Work through it in order instead of jumping to a force build.",
+        "zh": "Palantir 文档给出了排查失败 transforms job 的推荐决策流程，如图所示：与上一次成功的 job 对比；用上一次成功构建时的模块版本以调试模式重跑（**Actions > Rerun as Debug job**）；检查内存溢出（OOM）错误；考虑仓库升级；下载 driver 日志（**Logs > _driver.log > Download**）。按顺序逐步排查，而不是直接 force build。"
+      },
+      "image": "foundry/optimizing-pipelines/debugging-jobs.png"
+    },
+    {
+      "title": {
+        "en": "Compare the failing job with the last good run",
+        "zh": "把失败的 job 与上一次成功运行对比"
+      },
+      "body": {
+        "en": "Select **Compare** on any job row with output transactions. The **Comparison summary** shown here lists what changed; clicking a dataset opens the Dataset app's compare view, and clicking the repository opens it at the job's commit. The **Input changes** tab highlights metadata, schema and statistics changes in inputs, and **Code changes** shows code diffs for jobs from Code Repositories or Code Workbook. Usually one of the two tabs explains the failure.",
+        "zh": "在任何有输出事务的 job 行上选择 **Compare**。这里展示的 **Comparison summary** 列出了变化内容；点击数据集会打开 Dataset 应用的对比视图，点击仓库会打开该 job 对应提交时的仓库。**Input changes** 标签页突出显示输入数据的元数据、schema 和统计变化，**Code changes** 显示来自 Code Repositories 或 Code Workbook 的 job 的代码差异。通常这两个标签页之一就能解释失败原因。"
+      },
+      "image": "foundry/optimizing-pipelines/job-comparison-summary.png",
+      "tip": {
+        "en": "Practice advice: paste the Job Comparison findings into the issue or commit message so the next person sees why the fix was made.",
+        "zh": "实践建议：把 Job Comparison 的发现贴进问题单或提交说明里，让下一位接手的人知道为什么这样修。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "code-repositories",
+        "builds",
+        "data-lineage"
+      ],
+      "label": {
+        "en": "Commit, build, trace",
+        "zh": "提交、构建、追溯"
+      },
+      "why": {
+        "en": "A commit publishes a JobSpec, Builds runs and diagnoses it, and Data Lineage shows what else is affected.",
+        "zh": "提交会发布 JobSpec，Builds 运行并诊断它，Data Lineage 显示还有哪些内容受影响。"
+      }
+    },
+    {
+      "apps": [
+        "build-schedules",
+        "builds",
+        "data-health"
+      ],
+      "label": {
+        "en": "Schedule, run, alert",
+        "zh": "调度、运行、告警"
+      },
+      "why": {
+        "en": "Schedules start builds, Builds records every run, and Data Health alerts the owner when a run fails or is late.",
+        "zh": "调度启动 build，Builds 记录每次运行，Data Health 在运行失败或延迟时提醒负责人。"
+      }
+    },
+    {
+      "apps": [
+        "data-connection",
+        "pipeline-builder",
+        "builds",
+        "issues"
+      ],
+      "label": {
+        "en": "From sync failure to support ticket",
+        "zh": "从同步失败到支持工单"
+      },
+      "why": {
+        "en": "A sync or pipeline job fails, Builds gives the build ID and error, and Issues tracks the fix with that evidence attached.",
+        "zh": "同步或管道 job 失败，Builds 提供 build ID 和错误信息，Issues 附上这些证据追踪修复过程。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You need to know why a specific run failed or is slow",
+        "zh": "你需要知道某次具体运行为什么失败或变慢"
+      },
+      "then": "builds",
+      "why": {
+        "en": "Only Builds has job states, logs, Spark details and Job Comparison for that run.",
+        "zh": "只有 Builds 拥有该次运行的 job 状态、日志、Spark 详情和 Job Comparison。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to find, pause or audit schedules across projects",
+        "zh": "你需要跨项目查找、暂停或审计调度"
+      },
+      "then": "build-schedules",
+      "why": {
+        "en": "Build Schedules searches schedules by files, user and project; Builds only shows runs.",
+        "zh": "Build Schedules 可按文件、用户、项目搜索调度；Builds 只显示运行记录。"
+      }
+    },
+    {
+      "if": {
+        "en": "You want to be told automatically when a dataset is stale or a build fails",
+        "zh": "你希望在数据集过期或 build 失败时自动收到通知"
+      },
+      "then": "data-health",
+      "why": {
+        "en": "Health checks and monitors alert you; Builds is where you go after the alert.",
+        "zh": "健康检查和监控会提醒你；Builds 是收到提醒之后去的地方。"
+      }
+    },
+    {
+      "if": {
+        "en": "An automation or agent did not update an object as expected",
+        "zh": "某个自动化或智能体没有按预期更新对象"
+      },
+      "then": "autopilot",
+      "why": {
+        "en": "Ontology automations are traced in Autopilot and Automate history, not in dataset builds.",
+        "zh": "Ontology 自动化在 Autopilot 和 Automate 历史中追踪，而不是在数据集 build 中。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Every production dataset has an owner and a health check on build status and freshness, so failures reach a person without anyone watching Builds.",
+      "zh": "每个生产数据集都有负责人，并针对构建状态和新鲜度设置健康检查，这样即使没人盯着 Builds，故障也能通知到人。"
+    },
+    {
+      "en": "Schedules are project-scoped rather than user-scoped, so builds do not break when one person's permissions change.",
+      "zh": "调度采用项目范围（project-scoped）而非用户范围，这样某个人权限变化时 build 不会中断。"
+    },
+    {
+      "en": "Test logic changes with builds on a branch before merging to master; never debug by force-building production.",
+      "zh": "在合并到 master 之前，先在分支上用 build 测试逻辑改动；永远不要通过 force build 生产环境来调试。"
+    },
+    {
+      "en": "Know each pipeline's typical duration from Builds and alert when it is far exceeded (practice advice).",
+      "zh": "实践建议：从 Builds 了解每条管道的典型运行时长，严重超时就告警。"
+    },
+    {
+      "en": "Keep a runbook: where to find the build ID, how to save driver logs, who to page, and how to file an Issue with the evidence.",
+      "zh": "准备一份运行手册：去哪找 build ID、如何保存 driver 日志、找谁处理、如何附上证据提交 Issue。"
+    }
+  ],
+  "cards": [
+    {
+      "id": "builds-c1",
+      "front": {
+        "en": "What is the difference between a build, a job and a JobSpec?",
+        "zh": "build、job 和 JobSpec 有什么区别？"
+      },
+      "back": {
+        "en": "A build is a one-time run; it contains jobs, each computing one or more outputs; a JobSpec defines how to construct a job (inputs and logic).",
+        "zh": "build 是一次性的运行；它包含多个 job，每个 job 计算一个或多个输出；JobSpec 定义了如何构建一个 job（输入和逻辑）。"
+      }
+    },
+    {
+      "id": "builds-c2",
+      "front": {
+        "en": "Why did my build finish instantly without recomputing?",
+        "zh": "为什么我的 build 瞬间完成、没有重算？"
+      },
+      "back": {
+        "en": "The outputs were fresh: inputs and logic had not changed. Use a force build only if you are sure the output is wrong.",
+        "zh": "因为输出是新鲜的：输入和逻辑都没变。只有确定输出有误时才用 force build。"
+      }
+    },
+    {
+      "id": "builds-c3",
+      "front": {
+        "en": "What should you do before cancelling a hanging build?",
+        "zh": "取消卡住的 build 之前应该做什么？"
+      },
+      "back": {
+        "en": "Download the driver log (Logs > _driver.log > Download) or take a Spark executor snapshot, because driver logs are lost on cancel.",
+        "zh": "下载 driver 日志（Logs > _driver.log > Download）或抓取 Spark executor 快照，因为取消后 driver 日志会丢失。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A nightly build failed. Two jobs show FAILED and ABORTED. Which do you investigate first?",
+        "zh": "某个夜间 build 失败了，两个 job 分别显示 FAILED 和 ABORTED。你先排查哪个？"
+      },
+      "options": [
+        {
+          "en": "The ABORTED job, because it stopped last",
+          "zh": "ABORTED 的 job，因为它最后停止"
+        },
+        {
+          "en": "The FAILED job, because dependents are aborted when it fails",
+          "zh": "FAILED 的 job，因为它失败时依赖它的 job 会被中止"
+        },
+        {
+          "en": "Neither; run a force build first",
+          "zh": "都不查，先 force build"
+        },
+        {
+          "en": "Open Data Health and delete the health check",
+          "zh": "打开 Data Health 删除健康检查"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "When a job fails, directly dependent jobs are terminated, so ABORTED is usually a symptom and FAILED is the cause.",
+        "zh": "一个 job 失败时，直接依赖它的 job 会被终止，因此 ABORTED 通常是症状，FAILED 才是原因。"
+      }
+    },
+    {
+      "q": {
+        "en": "You want to see whether an input schema or the code changed since the last successful run. Where?",
+        "zh": "你想看自上次成功运行以来，输入 schema 还是代码发生了变化。去哪看？"
+      },
+      "options": [
+        {
+          "en": "Build Schedules run history",
+          "zh": "Build Schedules 的运行历史"
+        },
+        {
+          "en": "Ontology Manager health status",
+          "zh": "Ontology Manager 的健康状态"
+        },
+        {
+          "en": "Autopilot automation events",
+          "zh": "Autopilot 的 automation events"
+        },
+        {
+          "en": "Job Comparison in Builds",
+          "zh": "Builds 中的 Job Comparison"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Job Comparison has Input changes and Code changes tabs comparing the job with the previous successful run.",
+        "zh": "Job Comparison 有 Input changes 和 Code changes 两个标签页，把该 job 与上一次成功运行对比。"
+      }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/data-integration/builds/",
+  "sources": [
+    {
+      "title": "Builds",
+      "url": "https://www.palantir.com/docs/foundry/data-integration/builds/"
+    },
+    {
+      "title": "Application reference: Builds application",
+      "url": "https://www.palantir.com/docs/foundry/data-integration/application-reference/"
+    },
+    {
+      "title": "Debug a failing job",
+      "url": "https://www.palantir.com/docs/foundry/optimizing-pipelines/debug-job/"
+    },
+    {
+      "title": "Schedules",
+      "url": "https://www.palantir.com/docs/foundry/data-integration/schedules/"
+    },
+    {
+      "title": "Branching",
+      "url": "https://www.palantir.com/docs/foundry/data-integration/branching/"
+    }
+  ]
+}

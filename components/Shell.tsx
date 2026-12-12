@@ -23,6 +23,7 @@ export const NAV: NavGroup[] = [
   { group: { en: 'Learn', zh: '学习' }, ico: '📚', items: [
     { href: '/101/', ico: '🧱', label: { en: 'Palantir 101', zh: 'Palantir 入门 101' }, desc: { en: 'Step 1 · 12 lessons from "what is Palantir" to production', zh: '第 1 步 · 12 节课，从“Palantir 是什么”到上线' } },
     { href: '/playbook/', ico: '🏗️', label: { en: "Builder's Playbook", zh: '构建者手册' }, desc: { en: 'Step 2 · how Palantir builders think and ship production products', zh: '第 2 步 · Palantir 构建者如何思考并交付可上生产的产品' } },
+    { href: '/launcher/', ico: '🚀', label: { en: 'Launcher atlas', zh: '启动器图鉴' }, desc: { en: "Foundry's own app launcher, section by section, with real icons", zh: '按 Foundry 自带启动器的分区逐一讲解，配真实图标' } },
     { href: '/apps/', ico: '🧩', label: { en: 'App atlas', zh: '应用图鉴' }, desc: { en: 'Step 3 · every app as a chapter: what, how, with what, production', zh: '第 3 步 · 每个应用一章：是什么、怎么用、与谁搭配、如何上生产' } },
     { href: '/usecases/', ico: '🏭', label: { en: 'Use cases', zh: '用例' }, desc: { en: 'Step 4 · end-to-end stories with process maps', zh: '第 4 步 · 端到端案例与流程图' } },
     { href: '/compare/', ico: '⚖️', label: { en: 'Compare', zh: '对比' }, desc: { en: 'Palantir vs Databricks, UiPath, Snowflake, Fabric and more', zh: 'Palantir 与 Databricks、UiPath、Snowflake、Fabric 等对比' } },
@@ -31,9 +32,11 @@ export const NAV: NavGroup[] = [
   ] },
   { group: { en: 'Practice', zh: '练习' }, ico: '🎯', items: [
     { href: '/flashcards/', ico: '🃏', label: UI.cards, desc: { en: 'Spaced-repetition cards from lessons and apps', zh: '来自课程和应用的间隔重复卡片' } },
+    { href: '/solve/', ico: '🧭', label: { en: 'Which app do I use?', zh: '该用哪个应用？' }, desc: { en: 'Start from a need, get the app and the exact feature', zh: '从需求出发，得到应用和具体功能' } },
     { href: '/quiz/', ico: '✅', label: { en: 'App quiz', zh: '应用测验' }, desc: { en: 'Which app would you open? Scenario checks', zh: '该打开哪个应用？场景测验' } },
   ] },
   { group: { en: 'Reference', zh: '参考' }, ico: '📖', items: [
+    { href: '/field-guide/', ico: '🗂️', label: { en: 'Field guide', zh: '实战手册' }, desc: { en: 'Cheat cards for production: files, finding things, reverse-engineering, go-live', zh: '生产环境速查卡：文件、查找、逆向、上线' } },
     { href: '/cheatsheet/', ico: '🧠', label: { en: 'Cheat sheet', zh: '速记表' }, desc: { en: 'Every app on one page with its memory hook', zh: '一页看全所有应用及其记忆口诀' } },
     { href: '/map/', ico: '🕸️', label: UI.map, desc: { en: 'How every app connects', zh: '所有应用如何相互连接' } },
     { href: '/glossary/', ico: '📖', label: UI.glossary, desc: { en: 'Bilingual Palantir terms', zh: '双语 Palantir 术语' } },

@@ -15,6 +15,14 @@ const STEPS = [
   { href: '/compare/', ico: '⚖️', n: 5, t: { en: 'Compare', zh: '对比' }, d: { en: 'Where Palantir, Databricks, Snowflake, Microsoft Fabric, UiPath and others fit, and how they work together.', zh: 'Palantir、Databricks、Snowflake、Microsoft Fabric、UiPath 等各自的定位，以及如何协同。' } },
 ];
 
+// Tools for day-to-day work in a production enrollment.
+const REAL_WORK = [
+  { href: '/launcher/', ico: '🚀', t: { en: 'Launcher atlas', zh: '启动器图鉴' }, d: { en: 'The 66 apps exactly as your Foundry launcher shows them, with real icons and how to remember each one.', zh: '和你的 Foundry 启动器完全一致的 66 个应用，配真实图标和逐个记忆法。' } },
+  { href: '/solve/', ico: '🧭', t: { en: 'Which app do I use?', zh: '该用哪个应用？' }, d: { en: 'Start from a need and get the app, the exact feature, and when an alternative is better.', zh: '从需求出发，得到应用、具体功能，以及何时换用其他工具。' } },
+  { href: '/playbook/b11/', ico: '🛳️', t: { en: 'Rebuild the air carrier', zh: '重建 air carrier' }, d: { en: 'A real project rebuilt and extended on Foundry, requirement by requirement, with AI FDE.', zh: '在 Foundry 上逐条需求重建并扩展一个真实项目，并借助 AI FDE。' } },
+  { href: '/field-guide/', ico: '🗂️', t: { en: 'Field guide', zh: '实战手册' }, d: { en: 'Cheat cards for messy production: project layout, finding things, reverse-engineering a build, go-live.', zh: '复杂生产环境速查卡：项目布局、查找资源、逆向现有构建、上线。' } },
+];
+
 // The platform in four layers, bottom to top. Each layer links to its part of the atlas.
 const LAYERS = [
   { cat: 'aip', t: { en: 'AI: LLMs and agents that read and act on the Ontology', zh: 'AI：读取并操作本体的大模型与智能体' } },
@@ -72,6 +80,18 @@ export default function HomeClient({ lessons, apps, cats, cards, useCases }: { l
           ))}
         </div>
         <p className="tiny dim" style={{ marginTop: 10 }}><T v={{ en: `Also: ${useCases} use cases, an app connection map, a bilingual glossary, audio lessons, flashcards and an AI tutor.`, zh: `另有：${useCases} 个用例、应用关系图、双语术语表、音频课、抽认卡和 AI 导师。` }} /></p>
+      </section>
+
+      <section className="card pad-lg">
+        <div className="eyebrow">🛠️ <T v={{ en: 'For real work', zh: '实战工具' }} /></div>
+        <div className="grid g4" style={{ marginTop: 12 }}>
+          {REAL_WORK.map((st) => (
+            <Link key={st.href} href={st.href} className="tile" style={{ alignItems: 'flex-start', textAlign: 'left' }}>
+              <b>{st.ico} <T v={st.t} /></b>
+              <span className="small muted"><T v={st.d} /></span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="card pad-lg">

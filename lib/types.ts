@@ -36,7 +36,7 @@ export interface App {
 }
 export type Layer = 'foundation' | 'connect' | 'transform' | 'ontology' | 'logic' | 'apps' | 'analytics' | 'models' | 'ai' | 'devtools' | 'govern' | 'ship';
 // Light descriptor for lists, search and the app map.
-export interface AppMeta { id: string; name: string; zh: string; category: string; status: Status; level: number; audience: Audience[]; tagline: Bi; analogy: Bi; related: string[]; written: boolean; hook?: Bi; layer?: Layer }
+export interface AppMeta { id: string; name: string; zh: string; category: string; status: Status; level: number; audience: Audience[]; tagline: Bi; analogy: Bi; related: string[]; written: boolean; hook?: Bi; layer?: Layer; icon?: string }
 export interface Category { id: string; en: string; zh: string; color: string }
 
 export interface Lesson {
@@ -68,3 +68,12 @@ export interface UseCase {
 }
 
 export interface Term { id: string; term: Bi; def: Bi; apps: string[] }
+
+// ---- Launcher atlas, solution picker, field guide (content/launcher.json, solutions.json, fieldguide.json) ----
+export interface LauncherApp { launcher: string; name: string; app: string; desc: Bi; analogy: Bi; iconCue: Bi; useFor: Bi; spot: Bi }
+export interface LauncherSection { id: string; name: Bi; count: number; shots: string[]; analogy: Bi; job: Bi; depth: Bi; mnemonic: Bi; apps: LauncherApp[] }
+export interface LauncherData { intro: Bi; iconFamilies: { name: Bi; rule: Bi; apps: string[] }[]; sections: LauncherSection[] }
+export interface SolutionNeed { id: string; group: Bi; need: Bi; pick: string; feature: Bi; why: Bi; alt: { app: string; when: Bi }[]; example: Bi }
+export interface FieldCard { id: string; title: Bi; kind: 'table' | 'steps' | 'list'; intro: Bi; head?: [Bi, Bi]; rows: { a: Bi; b: Bi }[] }
+// Where an app sits in the real Foundry launcher, and its icon.
+export interface LauncherRef { section: string; sectionName: Bi; icon: string; name: string }

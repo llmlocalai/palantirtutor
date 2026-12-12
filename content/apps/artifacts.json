@@ -1,0 +1,711 @@
+{
+  "id": "artifacts",
+  "name": "Artifacts",
+  "zh": "Artifacts（制品库）",
+  "category": "devtools",
+  "status": "ga",
+  "level": 3,
+  "audience": [
+    "developer",
+    "data-engineer",
+    "data-scientist"
+  ],
+  "tagline": {
+    "en": "Foundry's private package registry: Artifact repositories hold the Conda packages, Docker images and Maven artifacts your code needs, so repositories and compute modules can consume them without reaching the public internet.",
+    "zh": "Foundry 的私有包仓库：Artifact 仓库（Artifact repository）存放代码所需的 Conda 包、Docker 镜像和 Maven 制品，让代码仓库和计算模块无需访问公网即可使用它们。"
+  },
+  "analogy": {
+    "en": "An Artifact repository is the company's internal parts warehouse. Engineers who build a part outside (a Conda package on a laptop, a Docker image from a CI pipeline) check it in at the loading dock with a temporary pass (a token); production lines inside the factory (Code Repositories, Compute Modules) then pick parts from the shelves by name and version. Bad batches can be recalled, short-lived parts can be given an expiry date, but nothing is thrown out by hand. The analogy stops at stock-keeping: the warehouse does not build or test the part for you.",
+    "zh": "Artifact 仓库就像公司内部的零件仓库。在外面造好零件的工程师（笔记本上的 Conda 包、CI 流水线产出的 Docker 镜像）拿着临时通行证（token）在装卸口入库；厂内的生产线（Code Repositories、Compute Modules）再按名称和版本从货架上取件。有问题的批次可以召回，短期零件可以设定过期日期，但不能手工扔掉。类比到库存管理为止：仓库不会替你制造或测试零件。"
+  },
+  "what": {
+    "en": "The **Artifacts** app (launcher description: \"Publish and consume libraries and artifacts in Foundry\") is where you work with **Artifact repositories**. An Artifact repository is a Foundry resource saved in a project (**New > Artifact Repository**) that stores **Conda**, **Docker** and **Maven** artifacts.\n\nThe docs say to use it for any Conda, Docker or Maven artifact that is *not* authored as a Foundry library and *not* reachable through an external URL. Typical contents:\n\n- a Conda package written on your machine that transforms in **Code Repositories** should import (it then appears in the **Library** search panel);\n- the Docker image behind a **Compute Module**;\n- Java or Maven artifacts shared across repositories.\n\nThe interface has three tabs: **Search** (find artifacts and see version history, size, creation date), **Publish** (generate a token and follow push instructions) and **Overview** (all artifacts with RID, creation date, parent folder). Users are developers, data scientists and platform engineers. In the launcher it sits in **Data integration** with a purple puzzle-piece icon.",
+    "zh": "**Artifacts** 应用（启动器描述：“Publish and consume libraries and artifacts in Foundry”，即在 Foundry 中发布和使用库与制品）用于处理 **Artifact 仓库**。Artifact 仓库是保存在项目中的 Foundry 资源（**New > Artifact Repository**），存放 **Conda**、**Docker** 和 **Maven** 制品。\n\n文档说明：凡是*不是*以 Foundry 库方式编写、且*无法*通过外部 URL 获取的 Conda、Docker 或 Maven 制品，都应上传到这里。典型内容：\n\n- 在本机编写、需要被 **Code Repositories** 中的 transforms 导入的 Conda 包（发布后会出现在 **Library** 搜索面板中）；\n- **Compute Module** 背后的 Docker 镜像；\n- 跨仓库共享的 Java 或 Maven 制品。\n\n界面有三个标签页：**Search**（查找制品，查看版本历史、大小、创建日期）、**Publish**（生成 token 并按推送说明操作）和 **Overview**（所有制品及其 RID、创建日期、父文件夹）。使用者是开发者、数据科学家和平台工程师。在启动器中，它位于 **Data integration** 分组，图标是紫色拼图块。"
+  },
+  "how": {
+    "en": "The life cycle of an artifact is publish, consume, retire.\n\n1. **Create the repository** inside a project: **New > Artifact Repository**. Its project controls who can see and use it.\n2. **Publish.** On the **Publish** tab, choose the artifact type (for example Conda or Docker), select **Generate token** (the field shows how long the token is valid), optionally add **Parameters** (for Docker: image name and tag), then run the commands in **Instructions** from your terminal or CI and supply the **Details** when prompted.\n3. **Consume.** In a Code Repository, the **Libraries** settings list backing repositories: add a **local** repository (another Foundry repo configured as a shared library) or an **external** one (an Artifact repository). Packages then appear in library search. A Compute Module selects the Artifact repository and the pushed image.\n4. **Track consumers.** For Conda artifacts only, open a version in **Search** and expand **Downloads** to see the **Consumers** section listing repositories that use it.\n5. **Retire.** Conda versions can be **recalled** (with a reason) and unrecalled; Docker images can carry an expiry annotation set at build time. Other artifacts cannot be deleted one by one; only deleting the whole repository removes them.",
+    "zh": "制品的生命周期是：发布、使用、退役。\n\n1. **在项目中创建仓库**：**New > Artifact Repository**。由所在项目控制谁能看到和使用它。\n2. **发布。** 在 **Publish** 标签页选择制品类型（如 Conda 或 Docker），点击 **Generate token**（字段下方会显示 token 的有效期），可选地添加 **Parameters**（Docker 需要镜像名称和标签），然后在终端或 CI 中运行 **Instructions** 里的命令，并在提示时填写 **Details**。\n3. **使用。** 在代码仓库中，**Libraries** 设置列出了 backing repositories（后备仓库）：添加 **本地** 仓库（被配置为共享库的另一个 Foundry 仓库）或 **外部** 仓库（Artifact 仓库）。之后包就会出现在库搜索中。Compute Module 则选择 Artifact 仓库以及推送的镜像。\n4. **追踪使用者。** 仅针对 Conda 制品：在 **Search** 中打开某个版本，展开 **Downloads**，即可在 **Consumers** 部分看到使用它的仓库。\n5. **退役。** Conda 版本可以 **召回（recall）**（需填写原因）并可撤销召回；Docker 镜像可以在构建时带上过期注解。其他制品无法逐个删除，只有删除整个仓库才能移除它们。"
+  },
+  "features": [
+    {
+      "en": "Stores Conda packages, Docker images and Maven artifacts as a project resource",
+      "zh": "以项目资源的形式存放 Conda 包、Docker 镜像和 Maven 制品"
+    },
+    {
+      "en": "Publish tab generates a time-limited token and exact push instructions per artifact type",
+      "zh": "Publish 标签页为每种制品类型生成有时限的 token 和精确的推送说明"
+    },
+    {
+      "en": "Search tab with version history, size and creation date",
+      "zh": "Search 标签页显示版本历史、大小和创建日期"
+    },
+    {
+      "en": "Consumer tracking for Conda versions: which repositories use this version",
+      "zh": "Conda 版本的使用者追踪：哪些仓库在使用该版本"
+    },
+    {
+      "en": "Recall and unrecall Conda versions to stop downstream builds from using them",
+      "zh": "召回或撤销召回 Conda 版本，阻止下游构建使用"
+    },
+    {
+      "en": "Docker image expiry via expires-after or delete-if-idle annotations (up to 365 days)",
+      "zh": "通过 expires-after 或 delete-if-idle 注解设置 Docker 镜像过期（最长 365 天）"
+    },
+    {
+      "en": "Consumed from Code Repositories library settings and by Compute Modules",
+      "zh": "可在 Code Repositories 的库设置中引用，也可供 Compute Modules 使用"
+    }
+  ],
+  "useWhen": {
+    "en": "Use Artifacts when code inside Foundry needs a package or image that was built outside Foundry: an internal Conda package your data scientists wrote, a Docker image for a compute module or model server, or a Maven artifact. It is also the place to answer \"who still uses version 1.2 of our package?\" for Conda artifacts, and to recall a broken version.",
+    "zh": "当 Foundry 内的代码需要一个在 Foundry 之外构建的包或镜像时，使用 Artifacts：数据科学家编写的内部 Conda 包、计算模块或模型服务所需的 Docker 镜像，或某个 Maven 制品。对于 Conda 制品，它也是回答“谁还在用我们包的 1.2 版本？”并召回有问题版本的地方。"
+  },
+  "notWhen": {
+    "en": "If the code is written in Foundry, share it as a library from Code Repositories (code-repositories) instead of uploading a built package. If a package is already available from a public or mirrored channel your enrollment allows, add that channel rather than copying it. For packaging a whole Foundry solution (pipelines, Ontology, apps) to install elsewhere, use Marketplace (marketplace) and DevOps (foundry-devops), not Artifacts. To run the image as a service, configure it in Compute Modules (compute-modules); Artifacts only stores it.",
+    "zh": "如果代码是在 Foundry 中编写的，请从 Code Repositories（code-repositories）把它作为库共享，而不是上传构建好的包。如果某个包已经能从你的环境所允许的公共或镜像渠道获取，就添加该渠道，而不是复制一份。要把整套 Foundry 方案（管道、Ontology、应用）打包到别处安装，请用 Marketplace（marketplace）和 DevOps（foundry-devops），而不是 Artifacts。要把镜像作为服务运行，请在 Compute Modules（compute-modules）中配置；Artifacts 只负责存放。"
+  },
+  "related": [
+    {
+      "id": "code-repositories",
+      "why": {
+        "en": "Consumes artifacts through the Libraries settings and library search.",
+        "zh": "通过 Libraries 设置和库搜索使用制品。"
+      }
+    },
+    {
+      "id": "compute-modules",
+      "why": {
+        "en": "Runs Docker images published to an Artifact repository.",
+        "zh": "运行发布到 Artifact 仓库中的 Docker 镜像。"
+      }
+    },
+    {
+      "id": "transforms",
+      "why": {
+        "en": "Python and Java transforms import the packages stored here.",
+        "zh": "Python 和 Java transforms 会导入存放在这里的包。"
+      }
+    },
+    {
+      "id": "projects-resources",
+      "why": {
+        "en": "The repository is a project resource; project permissions and Trash apply.",
+        "zh": "仓库是项目资源；适用项目权限和回收站规则。"
+      }
+    },
+    {
+      "id": "marketplace",
+      "why": {
+        "en": "The tool for packaging whole solutions, not single packages.",
+        "zh": "用于打包完整方案的工具，而非单个包。"
+      }
+    }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "Databricks has no built-in general artifact registry; teams install wheels from workspace files, Unity Catalog volumes or an external PyPI/Conda mirror, and keep container images in an external registry. Foundry's Artifact repository plays that role inside the platform, with project permissions and Conda consumer tracking.",
+      "zh": "Databricks 没有内置的通用制品仓库；团队通常从工作区文件、Unity Catalog volumes 或外部 PyPI/Conda 镜像安装 wheel 包，并把容器镜像放在外部镜像仓库。Foundry 的 Artifact 仓库在平台内部承担这一角色，并带有项目权限和 Conda 使用者追踪。"
+    },
+    "others": {
+      "en": "Similar to JFrog Artifactory, Sonatype Nexus, AWS CodeArtifact plus ECR, Azure Artifacts plus ACR, or GitHub Packages. The difference is scope: it serves Foundry code and compute modules, is permissioned like any project resource, and supports Conda, Docker and Maven rather than every package format.",
+      "zh": "类似 JFrog Artifactory、Sonatype Nexus、AWS CodeArtifact 加 ECR、Azure Artifacts 加 ACR，或 GitHub Packages。区别在于范围：它服务于 Foundry 代码和计算模块，像其他项目资源一样受权限控制，支持 Conda、Docker 和 Maven，而不是所有包格式。"
+    }
+  },
+  "example": {
+    "title": {
+      "en": "A shared PDF parser at Keystone Shipbuilding",
+      "zh": "Keystone Shipbuilding 的共享 PDF 解析器"
+    },
+    "story": {
+      "en": "At Keystone Shipbuilding, the data science team wrote a Conda package, `cost_tables`, that extracts tables from budget PDFs. Instead of copy-pasting it into six repositories, they created an **Artifact repository** in the shared tooling project, generated a token on the **Publish** tab and pushed version 1.0 from their CI. Each transform repository added the Artifact repository under **Libraries** and imported the package. When a bug in 1.1 misread negative numbers, the owner opened the version in **Search**, checked **Consumers** to see which four repositories were affected, published 1.1.1 and **recalled** 1.1 with a reason. Builds pinned to the broken version stopped compiling until upgraded, so no wrong totals reached the reports.",
+      "zh": "Keystone Shipbuilding 的数据科学团队写了一个 Conda 包 `cost_tables`，用于从预算 PDF 中提取表格。他们没有把它复制粘贴到六个仓库里，而是在共享工具项目中创建了一个 **Artifact 仓库**，在 **Publish** 标签页生成 token，并从 CI 推送了 1.0 版。每个 transform 仓库都在 **Libraries** 下添加这个 Artifact 仓库并导入该包。后来 1.1 版出现把负数读错的 bug，负责人在 **Search** 中打开该版本，查看 **Consumers**，确认受影响的四个仓库，发布 1.1.1 版，并填写原因 **召回** 了 1.1 版。锁定在问题版本上的构建在升级前无法编译，因此错误的合计数没有流入报告。"
+    }
+  },
+  "aip": {
+    "en": "The docs describe no AIP feature inside Artifacts itself. AI-related use is indirect: for example, a Docker image for a custom model server or an agent tool can be stored here and run through Compute Modules.",
+    "zh": "文档中未描述 Artifacts 本身的 AIP 功能。与 AI 相关的用法是间接的：例如，自定义模型服务或智能体工具所需的 Docker 镜像可以存放在这里，再通过 Compute Modules 运行。"
+  },
+  "pitfalls": [
+    {
+      "en": "Expecting to delete a bad artifact. You cannot delete artifacts manually: recall Conda versions, set expiry on Docker images, or delete the whole repository (a breaking change).",
+      "zh": "以为可以删除有问题的制品。制品不能手工删除：Conda 版本要召回，Docker 镜像要设置过期，否则只能删除整个仓库（属于破坏性变更）。"
+    },
+    {
+      "en": "Adding a Docker expiry annotation and then pushing with a separate docker push. Docker drops annotations when saving locally; build and push in one docker build --push command.",
+      "zh": "加了 Docker 过期注解后又单独用 docker push 推送。Docker 本地保存镜像时会丢弃注解；必须在同一条 docker build --push 命令中构建并推送。"
+    },
+    {
+      "en": "Uploading code that lives in Foundry. Share it as a library from its Code Repository so changes stay reviewed and versioned.",
+      "zh": "把本就在 Foundry 中的代码上传为制品。应从其代码仓库作为库共享，让改动保持评审和版本管理。"
+    },
+    {
+      "en": "Reordering or removing backing repositories in a Code Repository without checking: it can break builds that use those packages.",
+      "zh": "未经检查就在代码仓库中调整或移除后备仓库：可能导致使用这些包的构建失败。"
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Where Artifacts sits",
+      "zh": "Artifacts 在平台中的位置"
+    },
+    "caption": {
+      "en": "Packages built outside Foundry are published once and consumed by many.",
+      "zh": "在 Foundry 外构建的包只需发布一次，即可被多处使用。"
+    },
+    "nodes": [
+      {
+        "id": "dev",
+        "label": {
+          "en": "Laptop or CI pipeline",
+          "zh": "笔记本或 CI 流水线"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "external",
+        "note": {
+          "en": "Builds the package or image.",
+          "zh": "构建包或镜像。"
+        }
+      },
+      {
+        "id": "tok",
+        "label": {
+          "en": "Publish tab: token",
+          "zh": "Publish 标签页：token"
+        },
+        "x": 340,
+        "y": 140,
+        "kind": "user",
+        "note": {
+          "en": "Time-limited token and instructions.",
+          "zh": "有时限的 token 和说明。"
+        }
+      },
+      {
+        "id": "ar",
+        "label": {
+          "en": "Artifact repository",
+          "zh": "Artifact 仓库"
+        },
+        "x": 340,
+        "y": 300,
+        "kind": "app",
+        "app": "artifacts",
+        "note": {
+          "en": "Conda, Docker, Maven.",
+          "zh": "Conda、Docker、Maven。"
+        }
+      },
+      {
+        "id": "cr",
+        "label": {
+          "en": "Code Repositories",
+          "zh": "Code Repositories"
+        },
+        "x": 580,
+        "y": 180,
+        "kind": "app",
+        "app": "code-repositories",
+        "note": {
+          "en": "Libraries settings and imports.",
+          "zh": "Libraries 设置与导入。"
+        }
+      },
+      {
+        "id": "cm",
+        "label": {
+          "en": "Compute Modules",
+          "zh": "Compute Modules"
+        },
+        "x": 580,
+        "y": 420,
+        "kind": "app",
+        "app": "compute-modules",
+        "note": {
+          "en": "Runs the Docker image.",
+          "zh": "运行 Docker 镜像。"
+        }
+      },
+      {
+        "id": "out",
+        "label": {
+          "en": "Builds, functions, services",
+          "zh": "构建、函数、服务"
+        },
+        "x": 820,
+        "y": 300,
+        "kind": "data",
+        "note": {
+          "en": "Pinned versions in use.",
+          "zh": "使用锁定的版本。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "tok",
+        "to": "dev",
+        "label": {
+          "en": "credentials",
+          "zh": "凭证"
+        },
+        "dashed": true
+      },
+      {
+        "from": "dev",
+        "to": "ar",
+        "label": {
+          "en": "push",
+          "zh": "推送"
+        }
+      },
+      {
+        "from": "ar",
+        "to": "cr",
+        "label": {
+          "en": "library",
+          "zh": "库"
+        }
+      },
+      {
+        "from": "ar",
+        "to": "cm",
+        "label": {
+          "en": "image",
+          "zh": "镜像"
+        }
+      },
+      {
+        "from": "cr",
+        "to": "out",
+        "label": {
+          "en": "builds",
+          "zh": "构建"
+        }
+      },
+      {
+        "from": "cm",
+        "to": "out",
+        "label": {
+          "en": "serves",
+          "zh": "提供服务"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "tok",
+          "dev"
+        ],
+        "text": {
+          "en": "The publisher generates a token and runs the push instructions.",
+          "zh": "发布者生成 token 并执行推送说明。"
+        }
+      },
+      {
+        "nodes": [
+          "ar"
+        ],
+        "text": {
+          "en": "The artifact is stored, versioned and searchable in the project.",
+          "zh": "制品在项目中被存放、版本化，并可搜索。"
+        }
+      },
+      {
+        "nodes": [
+          "cr",
+          "cm"
+        ],
+        "text": {
+          "en": "Code Repositories import it as a library; Compute Modules run images.",
+          "zh": "Code Repositories 把它作为库导入；Compute Modules 运行镜像。"
+        }
+      },
+      {
+        "nodes": [
+          "out"
+        ],
+        "text": {
+          "en": "Recall or expiry retires versions without touching consumers by hand.",
+          "zh": "通过召回或过期让版本退役，无需手工修改使用方。"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "foundry/code-repositories/ar-create.png",
+      "caption": {
+        "en": "Creating an Artifact repository from New in a project.",
+        "zh": "在项目中通过 New 创建 Artifact 仓库。"
+      }
+    },
+    {
+      "src": "foundry/code-repositories/ar-publish-instructions.png",
+      "caption": {
+        "en": "Publish instructions generated for an artifact type.",
+        "zh": "为某种制品类型生成的发布说明。"
+      }
+    },
+    {
+      "src": "foundry/code-repositories/ar-ui-search.png",
+      "caption": {
+        "en": "The Search tab of an Artifact repository.",
+        "zh": "Artifact 仓库的 Search 标签页。"
+      }
+    },
+    {
+      "src": "foundry/code-repositories/repository-artifact-settings-tab.png",
+      "caption": {
+        "en": "Libraries settings in a Code Repository listing backing repositories.",
+        "zh": "代码仓库的 Libraries 设置，列出后备仓库。"
+      }
+    },
+    {
+      "src": "foundry/code-repositories/ar-recall-select.png",
+      "caption": {
+        "en": "Selecting a Conda version to recall.",
+        "zh": "选择要召回的 Conda 版本。"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "artifacts-c1",
+      "front": {
+        "en": "Which artifact formats does an Artifact repository hold?",
+        "zh": "Artifact 仓库可以存放哪些制品格式？"
+      },
+      "back": {
+        "en": "Conda, Docker and Maven.",
+        "zh": "Conda、Docker 和 Maven。"
+      }
+    },
+    {
+      "id": "artifacts-c2",
+      "front": {
+        "en": "How do you remove a bad artifact version?",
+        "zh": "如何移除有问题的制品版本？"
+      },
+      "back": {
+        "en": "Recall it (Conda), let it expire via annotations (Docker), or delete the whole repository. Manual deletion of single artifacts is not possible.",
+        "zh": "召回（Conda），通过注解让其过期（Docker），或删除整个仓库。无法手工删除单个制品。"
+      }
+    },
+    {
+      "id": "artifacts-c3",
+      "front": {
+        "en": "How does a Code Repository use a package from an Artifact repository?",
+        "zh": "代码仓库如何使用 Artifact 仓库中的包？"
+      },
+      "back": {
+        "en": "Add the Artifact repository as a backing (external) repository in the Libraries settings; the package then appears in library search.",
+        "zh": "在 Libraries 设置中把 Artifact 仓库添加为后备（外部）仓库；之后包就会出现在库搜索中。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "A data scientist built a Conda package on her laptop that several Python transforms must import. Where should it go?",
+        "zh": "一位数据科学家在笔记本上构建了一个 Conda 包，多个 Python transforms 都要导入它。应该放在哪里？"
+      },
+      "options": [
+        {
+          "en": "An Artifact repository, added to each Code Repository's Libraries settings",
+          "zh": "Artifact 仓库，并添加到各代码仓库的 Libraries 设置中"
+        },
+        {
+          "en": "A Marketplace product",
+          "zh": "Marketplace 产品"
+        },
+        {
+          "en": "A dataset holding the package file",
+          "zh": "存放包文件的数据集"
+        },
+        {
+          "en": "A Compute Module",
+          "zh": "Compute Module"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "Artifact repositories are for Conda, Docker and Maven artifacts not authored as Foundry libraries; consumers add them as backing repositories.",
+        "zh": "Artifact 仓库用于存放并非以 Foundry 库方式编写的 Conda、Docker 和 Maven 制品；使用方把它添加为后备仓库。"
+      }
+    },
+    {
+      "q": {
+        "en": "Version 2.3 of an internal Conda package has a bug. You want builds to stop using it. What do you do?",
+        "zh": "某内部 Conda 包的 2.3 版有 bug，你希望构建不再使用它。该怎么做？"
+      },
+      "options": [
+        {
+          "en": "Delete version 2.3 from the Search tab",
+          "zh": "在 Search 标签页删除 2.3 版"
+        },
+        {
+          "en": "Move the Artifact repository to Trash",
+          "zh": "把 Artifact 仓库移到回收站"
+        },
+        {
+          "en": "Add an expires-after annotation to version 2.3",
+          "zh": "给 2.3 版添加 expires-after 注解"
+        },
+        {
+          "en": "Publish a patch, then recall 2.3 with a reason",
+          "zh": "先发布补丁版本，再填写原因召回 2.3 版"
+        }
+      ],
+      "answer": 3,
+      "why": {
+        "en": "Recall stops downstream consumers compiling with that version; the docs recommend having a patch ready first. Single artifacts cannot be deleted, and expiry annotations apply to Docker images only.",
+        "zh": "召回会阻止下游使用方用该版本编译；文档建议先准备好补丁版本。单个制品不能删除，过期注解只适用于 Docker 镜像。"
+      }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/code-repositories/artifact-repositories-overview/",
+  "sources": [
+    {
+      "title": "Artifact repositories",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/artifact-repositories-overview/"
+    },
+    {
+      "title": "Artifact repositories navigation",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/artifact-repositories-nav/"
+    },
+    {
+      "title": "Create an Artifact repository",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/create-artifact-repository/"
+    },
+    {
+      "title": "Publish an Artifact",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/publish-artifact/"
+    },
+    {
+      "title": "Recall an Artifact",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/recall-artifact/"
+    },
+    {
+      "title": "Configure expiration for Docker images",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/docker-image-expiration/"
+    },
+    {
+      "title": "Delete an Artifact repository",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/delete-artifact-repository/"
+    },
+    {
+      "title": "Artifact settings in Code Repositories",
+      "url": "https://www.palantir.com/docs/foundry/code-repositories/artifact-settings/"
+    },
+    {
+      "title": "Compute Modules: get started",
+      "url": "https://www.palantir.com/docs/foundry/compute-modules/get-started/"
+    }
+  ],
+  "layer": "devtools",
+  "hook": {
+    "en": "Artifacts = the internal parts warehouse for code",
+    "zh": "Artifacts = 代码的内部零件仓库"
+  },
+  "remember": [
+    {
+      "en": "Artifact repositories hold Conda, Docker and Maven artifacts built outside Foundry.",
+      "zh": "Artifact 仓库存放在 Foundry 之外构建的 Conda、Docker 和 Maven 制品。"
+    },
+    {
+      "en": "Publish with a time-limited token; consume via Libraries settings or a Compute Module.",
+      "zh": "用有时限的 token 发布；通过 Libraries 设置或 Compute Module 使用。"
+    },
+    {
+      "en": "No manual deletes: recall Conda, expire Docker, or delete the whole repository.",
+      "zh": "不能手工删除：召回 Conda、让 Docker 过期，或删除整个仓库。"
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "A useful internal package exists only on one person's laptop. Every team pastes a copy into its repository, versions drift, and when a bug is found nobody knows which pipelines carry it. Container images for custom services sit in an outside registry that the platform cannot reach, so each deployment needs a special exception.",
+      "zh": "一个很有用的内部包只存在于某个人的笔记本上。每个团队都往自己的仓库里粘贴一份，版本各不相同；一旦发现 bug，没人知道哪些管道带着它。自定义服务的容器镜像放在平台无法访问的外部仓库里，每次部署都要特批。"
+    },
+    "after": {
+      "en": "The package is published once to an Artifact repository in a shared project, with a version history. Repositories add it as a library; compute modules pull their images from the same place. A bug means one patch release and one recall, and the Consumers list shows exactly which Conda consumers to notify.",
+      "zh": "包只需发布一次到共享项目中的 Artifact 仓库，并保留版本历史。各仓库把它添加为库；计算模块从同一位置拉取镜像。出现 bug 时只需发布一个补丁版本并召回一次，Consumers 列表会准确显示需要通知哪些 Conda 使用方。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Create the Artifact repository in the right project",
+        "zh": "在合适的项目中创建 Artifact 仓库"
+      },
+      "body": {
+        "en": "Go to the project that should own the artifacts, select **New** and choose **Artifact Repository** (shown). The project decides who can see and publish, and the repository lands in its file tree like any resource, so a shared \"tooling\" or \"libraries\" project is a sensible home.",
+        "zh": "进入应当拥有这些制品的项目，选择 **New** 并点 **Artifact Repository**（如图）。项目决定谁能查看和发布，仓库会像其他资源一样出现在项目文件树中，因此共享的“工具”或“库”项目是合适的位置。"
+      },
+      "image": "foundry/code-repositories/ar-create.png",
+      "tip": {
+        "en": "Practice advice: one repository per team or domain keeps permissions simple and makes recalls easy to reason about.",
+        "zh": "实践建议：每个团队或领域一个仓库，权限更简单，召回时也更容易判断影响。"
+      }
+    },
+    {
+      "title": {
+        "en": "Generate a token and publish",
+        "zh": "生成 token 并发布"
+      },
+      "body": {
+        "en": "Open the **Publish** tab, pick the artifact type, select **Generate token** and note how long it is valid. For some types you can add **Parameters** (for Docker, the image name and tag). The **Instructions** section (shown) lists the exact commands to run from your terminal or CI; supply the **Details** when prompted.",
+        "zh": "打开 **Publish** 标签页，选择制品类型，点击 **Generate token** 并留意其有效期。某些类型可以添加 **Parameters**（Docker 需要镜像名称和标签）。**Instructions** 部分（如图）列出了需要在终端或 CI 中运行的确切命令；提示时填写 **Details**。"
+      },
+      "image": "foundry/code-repositories/ar-publish-instructions.png",
+      "tip": {
+        "en": "Treat the token as a secret: keep it in your CI secret store, never in code.",
+        "zh": "把 token 当作密钥：存放在 CI 的密钥管理中，绝不写进代码。"
+      }
+    },
+    {
+      "title": {
+        "en": "Search and inspect versions",
+        "zh": "搜索并查看版本"
+      },
+      "body": {
+        "en": "The **Search** tab (shown) uses a format dropdown and a search bar. Selecting a result shows metadata such as version history, size and creation date. The **Overview** tab summarises every artifact with its RID, creation date and parent folder, which helps when you inherit a repository and need an inventory.",
+        "zh": "**Search** 标签页（如图）提供格式下拉框和搜索栏。选中结果后会显示版本历史、大小和创建日期等元数据。**Overview** 标签页汇总了所有制品及其 RID、创建日期和父文件夹，接手仓库需要盘点时很有用。"
+      },
+      "image": "foundry/code-repositories/ar-ui-search.png"
+    },
+    {
+      "title": {
+        "en": "Consume it from a Code Repository or Compute Module",
+        "zh": "在代码仓库或计算模块中使用"
+      },
+      "body": {
+        "en": "In a Code Repository, open the **Libraries** settings (shown) to see backing repositories, select **Add**, and choose a **local** repository (another Foundry repo shared as a library) or an **external** one such as your Artifact repository. Packages then appear in library search. Viewing needs `artifacts:view-repository`; managing needs `artifacts:manage-repository`. For a Compute Module, select the Artifact repository and the image you pushed.",
+        "zh": "在代码仓库中打开 **Libraries** 设置（如图）查看后备仓库，选择 **Add**，再选择 **本地** 仓库（作为库共享的另一个 Foundry 仓库）或 **外部** 仓库（例如你的 Artifact 仓库）。之后包就会出现在库搜索中。查看需要 `artifacts:view-repository` 权限，管理需要 `artifacts:manage-repository` 权限。对于 Compute Module，选择 Artifact 仓库和你推送的镜像即可。"
+      },
+      "image": "foundry/code-repositories/repository-artifact-settings-tab.png"
+    },
+    {
+      "title": {
+        "en": "Find consumers, then recall a bad version",
+        "zh": "找到使用方，再召回问题版本"
+      },
+      "body": {
+        "en": "For a Conda artifact, open the version in **Search**, select the arrow next to **Downloads**, and read the **Consumers** list. Publish a patch first, then select the bad version and choose **Recall** (shown), entering a reason; it is marked `Recalled` and downstream code cannot compile against it. **Unrecall** reverses this.",
+        "zh": "对于 Conda 制品，在 **Search** 中打开该版本，点击 **Downloads** 旁的箭头，查看 **Consumers** 列表。先发布补丁版本，再选中问题版本并选择 **Recall**（如图），填写原因；它会被标记为 `Recalled`，下游代码将无法基于它编译。**Unrecall** 可撤销召回。"
+      },
+      "image": "foundry/code-repositories/ar-recall-select.png"
+    },
+    {
+      "title": {
+        "en": "Give short-lived Docker images an expiry",
+        "zh": "为短期 Docker 镜像设置过期"
+      },
+      "body": {
+        "en": "Images for tests or dev branches should expire. Add `com.palantir.artifacts.expires-after` (time since last push) or `delete-if-idle` (time since last pull), with periods such as `30d` up to 365 days, using the `index:` prefix for image indexes, and build and push in one `docker build --push` command. Expired images are permanently deleted, along with their tags.",
+        "zh": "用于测试或开发分支的镜像应当设置过期。添加 `com.palantir.artifacts.expires-after`（自最后一次推送起计时）或 `delete-if-idle`（自最后一次拉取起计时），时长如 `30d`，最长 365 天；镜像索引需使用 `index:` 前缀，并在同一条 `docker build --push` 命令中构建和推送。过期镜像会连同其标签被永久删除。"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "artifacts",
+        "code-repositories",
+        "transforms"
+      ],
+      "label": {
+        "en": "Shared package in pipelines",
+        "zh": "管道中的共享包"
+      },
+      "why": {
+        "en": "A package published to an Artifact repository is added as a backing repository and imported by transforms.",
+        "zh": "发布到 Artifact 仓库的包被添加为后备仓库，并由 transforms 导入。"
+      }
+    },
+    {
+      "apps": [
+        "artifacts",
+        "compute-modules",
+        "functions"
+      ],
+      "label": {
+        "en": "Custom container as a service",
+        "zh": "自定义容器作为服务"
+      },
+      "why": {
+        "en": "A Docker image is pushed to an Artifact repository, run by a Compute Module, and called from functions.",
+        "zh": "Docker 镜像被推送到 Artifact 仓库，由 Compute Module 运行，再被函数调用。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "A Conda, Docker or Maven artifact built outside Foundry",
+        "zh": "在 Foundry 外构建的 Conda、Docker 或 Maven 制品"
+      },
+      "then": "artifacts",
+      "why": {
+        "en": "Artifact repositories store, version and permission it inside the platform.",
+        "zh": "Artifact 仓库在平台内存放它，并提供版本和权限管理。"
+      }
+    },
+    {
+      "if": {
+        "en": "Code written in Foundry that other repositories should reuse",
+        "zh": "在 Foundry 中编写、需要被其他仓库复用的代码"
+      },
+      "then": "code-repositories",
+      "why": {
+        "en": "Share it as a library so source, reviews and versions stay together.",
+        "zh": "作为库共享，让源码、评审和版本保持在一起。"
+      }
+    },
+    {
+      "if": {
+        "en": "Running a container as a queryable service",
+        "zh": "把容器作为可查询的服务运行"
+      },
+      "then": "compute-modules",
+      "why": {
+        "en": "Compute Modules deploy and run the image; Artifacts only stores it.",
+        "zh": "Compute Modules 负责部署和运行镜像；Artifacts 只负责存放。"
+      }
+    },
+    {
+      "if": {
+        "en": "Shipping a whole solution to another project or enrollment",
+        "zh": "把整套方案交付到另一个项目或环境"
+      },
+      "then": "marketplace",
+      "why": {
+        "en": "Marketplace products package pipelines, Ontology and apps together.",
+        "zh": "Marketplace 产品把管道、Ontology 和应用打包在一起。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Repository lives in a shared project with clear owners and least-privilege publish access.",
+      "zh": "仓库位于有明确负责人的共享项目中，发布权限遵循最小权限原则。"
+    },
+    {
+      "en": "Publish tokens kept in a CI secret store and regenerated as they expire.",
+      "zh": "发布 token 保存在 CI 密钥管理中，并在过期时重新生成。"
+    },
+    {
+      "en": "Consumers pin versions; a patch is ready before any recall.",
+      "zh": "使用方锁定版本；召回之前先准备好补丁版本。"
+    },
+    {
+      "en": "Test and dev-branch Docker images carry expiry annotations, verified after push.",
+      "zh": "测试和开发分支的 Docker 镜像带有过期注解，并在推送后核实。"
+    },
+    {
+      "en": "Never delete or trash a repository with live consumers: it is a breaking change for all of them.",
+      "zh": "绝不删除或移入回收站仍有使用方的仓库：这对所有使用方都是破坏性变更。"
+    }
+  ]
+}

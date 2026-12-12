@@ -1,0 +1,737 @@
+{
+  "id": "autopilot",
+  "name": "Autopilot",
+  "zh": "Autopilot（自动化工作流控制中心）",
+  "category": "aip",
+  "status": "ga",
+  "level": 2,
+  "audience": [
+    "app-builder",
+    "developer",
+    "admin",
+    "business"
+  ],
+  "layer": "ai",
+  "hook": {
+    "en": "Autopilot = the control tower for your agents",
+    "zh": "Autopilot = 智能体的塔台"
+  },
+  "remember": [
+    {
+      "en": "Autopilot does not build automations; it shows, monitors and debugs the ones built in Automate and elsewhere.",
+      "zh": "Autopilot 不负责构建自动化；它展示、监控和调试在 Automate 等处构建的自动化。"
+    },
+    {
+      "en": "States are Kanban columns, objects are cards, automations and Workshop apps are graph nodes.",
+      "zh": "状态是看板列，对象是卡片，自动化和 Workshop 应用是图中的节点。"
+    },
+    {
+      "en": "It only sees what you enable: project-scoped automations, edit history and trace logs.",
+      "zh": "它只能看到你开启的内容：项目范围的自动化、编辑历史和追踪日志。"
+    }
+  ],
+  "tagline": {
+    "en": "The control center for managing Ontology automation workflows at scale: orchestrate, debug and monitor agentic state machines as a Kanban board, a dependency graph and an event log.",
+    "zh": "大规模管理 Ontology 自动化工作流的控制中心：以看板、依赖图和事件日志的形式编排、调试和监控智能体状态机。"
+  },
+  "analogy": {
+    "en": "Think of an airport control tower. The aircraft (objects such as cases or campaigns) move from gate to runway to sky (states); pilots and ground crew (automations, agents and people in Workshop) move them. The tower does not fly the planes, but it sees every one on a radar board, knows who moved which plane and when, flags the one that is stuck, and can order a go-around (a retry). The analogy stops at authority: Autopilot can retry automations and edit their conditions, but the logic of each agent still lives in Automate, AIP Logic or the agent tools.",
+    "zh": "想象一座机场塔台。飞机（案件、营销活动等对象）从登机口到跑道再到空中（状态）；飞行员和地勤（自动化、智能体和在 Workshop 中操作的人）推动它们前进。塔台不开飞机，但它在雷达屏上看见每一架，知道谁在什么时候移动了哪架飞机，标出卡住的那架，还能下令复飞（重试）。这个比喻在权限上失效：Autopilot 可以重试自动化、修改其条件，但每个智能体的逻辑仍然在 Automate、AIP Logic 或智能体工具中。"
+  },
+  "what": {
+    "en": "**Autopilot** is, in the docs' words, your control center for managing Ontology automation workflows at scale, letting teams visualize, monitor and optimize complex systems and troubleshoot in real time. The launcher describes it as orchestrating, debugging and monitoring your agentic state machines.\n\nIt has two main tabs:\n- **Workbench**: a **Kanban board** (each column a state, each card one object in that state) and a **dependency graph** (automations, agents, actions, functions, logic functions, Workshop applications and their relationships), side by side if you like.\n- **Automation events**: execution logs grouped by batch, with outcome, triggering objects, per-object trace logs, errors and timing.\n\nAround these sit an **object timeline** (every change to one object, attributed to an agent or human, with token usage, runtime and agentic coverage) and a **Telemetry Navigation Agent** that explains a trace in natural language.\n\nWho uses it: builders of agentic workflows checking that the system behaves, operations leads watching queues, and support engineers investigating why an object did not move. It sits in the Ontology section of the launcher, next to Automate.",
+    "zh": "用文档的话说，**Autopilot** 是大规模管理 Ontology 自动化工作流的控制中心，帮助团队可视化、监控和优化复杂系统，并实时排查问题。启动器对它的描述是：编排、调试和监控你的智能体状态机。\n\n它有两个主要标签页：\n- **Workbench**：**看板**（每列是一个状态，每张卡片是处于该状态的一个对象）和**依赖图**（自动化、智能体、动作、函数、逻辑函数、Workshop 应用以及它们之间的关系），也可以并排显示。\n- **Automation events**：按批次分组的执行日志，含结果、触发对象、逐对象的追踪日志、错误和耗时。\n\n围绕它们还有**对象时间线（object timeline）**（某个对象的每一次变更，归属到具体的智能体或人，附带 token 用量、运行时长和智能体覆盖率），以及一个用自然语言解释追踪记录的 **Telemetry Navigation Agent**。\n\n谁在用：构建智能体工作流、需要确认系统行为正确的构建者；盯着队列的运营负责人；调查某个对象为什么没往前走的支持工程师。它位于启动器的 Ontology 分区，紧挨着 Automate。"
+  },
+  "how": {
+    "en": "Autopilot reads what already exists (object types, automations, actions, edit history, traces) and arranges it as a state machine.\n\n1. **Create a workbench**: open Autopilot and select object types (optionally importing related automations) or select automations directly; or from an automation's overview choose **Actions > Open in Autopilot**.\n2. **Follow the alerts** at the top: add related automations not yet included, enable **project-scoped mode** on automations, enable **edit history** on object types, ask your enrollment administrator to enable **trace logs**, and configure card properties and object views in Ontology Manager.\n3. **Shape the states**: Autopilot infers states (Kanban columns) from automation conditions and effects; in the **States** sidebar you add, reorder, rename, configure (definition, display, upstream/downstream transitions, preview) or delete them.\n4. **Watch the system**: the Kanban shows how many objects sit in each state; the graph shows dependencies, which transitions are human (Workshop nodes) versus automated, live indicators of running automations, and an object's historical path.\n5. **Debug**: filter **Automation events** to failures, open the trace, compare with successes, ask the Telemetry agent, then **retry** the automation on one object or all objects in a state.\n6. **Optimize** with the object timeline: find steps that consume the most tokens or waiting time.\n\nAutopilot relies on historical executions to infer relationships, so automations that have never run, or scheduled ones, cannot be linked automatically.",
+    "zh": "Autopilot 读取已经存在的内容（对象类型、自动化、动作、编辑历史、追踪记录），把它们组织成一个状态机。\n\n1. **创建 workbench**：打开 Autopilot，选择对象类型（可同时导入相关自动化）或直接选择自动化；也可以在某个自动化的概览页选择 **Actions > Open in Autopilot**。\n2. **按顶部提示操作**：添加尚未纳入的相关自动化；为自动化开启**项目范围模式（project-scoped mode）**；为对象类型开启**编辑历史（edit history）**；请环境管理员开启**追踪日志（trace logs）**；在 Ontology Manager 中配置卡片属性和对象视图。\n3. **整理状态**：Autopilot 根据自动化的条件和效果推断出状态（看板列）；在 **States** 侧栏中可以添加、重排、重命名、配置（定义、显示、上下游流转、预览）或删除状态。\n4. **观察系统**：看板显示每个状态中有多少对象；依赖图显示依赖关系、哪些流转由人完成（Workshop 节点）、哪些是自动的、正在运行的自动化的实时指示，以及某个对象的历史路径。\n5. **调试**：在 **Automation events** 中筛选失败事件，打开追踪记录，与成功事件对比，询问 Telemetry agent，然后对单个对象或某状态下的所有对象**重试**自动化。\n6. **优化**：用对象时间线找出消耗 token 或等待时间最多的步骤。\n\nAutopilot 依靠历史执行记录推断关系，因此从未运行过的自动化或定时自动化无法被自动关联。"
+  },
+  "features": [
+    {
+      "en": "Kanban board of states with live counts, configurable card properties and bulk retry per state.",
+      "zh": "状态看板：实时计数、可配置的卡片属性、按状态批量重试。"
+    },
+    {
+      "en": "Dependency graph of automations, agents, actions, functions and Workshop nodes, with liveness indicators.",
+      "zh": "依赖图：自动化、智能体、动作、函数和 Workshop 节点，并带实时运行指示。"
+    },
+    {
+      "en": "Automation events filtered by time, outcome, retries and automation, with per-object trace logs.",
+      "zh": "Automation events：可按时间、结果、重试、自动化筛选，并提供逐对象追踪日志。"
+    },
+    {
+      "en": "Object timeline with attribution, token usage, runtime, waiting time and agentic coverage.",
+      "zh": "对象时间线：变更归属、token 用量、运行时长、等待时间和智能体覆盖率。"
+    },
+    {
+      "en": "Telemetry Navigation Agent that summarizes a trace and answers questions about it.",
+      "zh": "Telemetry Navigation Agent：总结追踪记录并回答相关问题。"
+    },
+    {
+      "en": "Resource activity panel showing the Ontology writes made by an automation, Workshop app or AIP chatbot.",
+      "zh": "Resource activity 面板：显示某个自动化、Workshop 应用或 AIP chatbot 对 Ontology 的写入。"
+    },
+    {
+      "en": "Embeddable in Workshop via an iframe, with Kanban, graph or split view and a read-only mode.",
+      "zh": "可通过 iframe 嵌入 Workshop，支持看板、图或分屏视图以及只读模式。"
+    }
+  ],
+  "useWhen": {
+    "en": "Use Autopilot once a workflow has more than a couple of automations or agents moving objects through states: triage pipelines, review loops where an AI drafts and another AI or a human approves, case lifecycles. Open it to see where objects pile up, which automation failed on which object, which steps are still manual, and how many tokens and minutes each object costs.",
+    "zh": "当一个工作流中有不止一两个自动化或智能体在推动对象经过各个状态时，就该用 Autopilot：分诊流水线、由 AI 起草再由另一个 AI 或人审批的评审循环、案件生命周期。打开它可以看到对象在哪里堆积、哪个自动化在哪个对象上失败、哪些步骤仍是人工的，以及每个对象消耗了多少 token 和时间。"
+  },
+  "notWhen": {
+    "en": "To create or edit an automation's trigger and effects, use Automate (automate); to write the agent's reasoning, use AIP Logic (aip-logic) or AIP Chatbot Studio (agent-studio); to design the overall process with people and steps, consider Machinery (machinery). For dataset pipeline failures use Builds (builds). For business users who only need a work queue to act on, build a Workshop (workshop) inbox; you can embed a read-only Autopilot view in it if they need the picture. For LLM call-level telemetry across AIP, see AIP Observability (aip-observability).",
+    "zh": "要创建或编辑自动化的触发条件和效果，用 Automate（automate）；要编写智能体的推理逻辑，用 AIP Logic（aip-logic）或 AIP Chatbot Studio（agent-studio）；要设计包含人员和步骤的整体流程，可考虑 Machinery（machinery）。数据集管道失败用 Builds（builds）。对只需要一个工作队列来处理任务的业务用户，构建一个 Workshop（workshop）收件箱即可；如果他们需要全局视图，可以在里面嵌入只读的 Autopilot 视图。若要查看整个 AIP 中 LLM 调用级别的遥测，请看 AIP Observability（aip-observability）。"
+  },
+  "related": [
+    {
+      "id": "automate",
+      "why": {
+        "en": "Builds the automations Autopilot visualizes; \"Open in Autopilot\" starts a workbench.",
+        "zh": "构建 Autopilot 所展示的自动化；“Open in Autopilot” 可直接创建 workbench。"
+      }
+    },
+    {
+      "id": "aip-logic",
+      "why": {
+        "en": "Logic functions run by automations appear as nodes on the graph.",
+        "zh": "自动化运行的逻辑函数会作为节点出现在图中。"
+      }
+    },
+    {
+      "id": "workshop",
+      "why": {
+        "en": "Human steps appear as Workshop nodes; Autopilot can be embedded back into Workshop.",
+        "zh": "人工步骤以 Workshop 节点出现；Autopilot 也可以反向嵌入 Workshop。"
+      }
+    },
+    {
+      "id": "ontology-manager",
+      "why": {
+        "en": "Supplies prominent properties, conditional formatting, object views and edit history settings.",
+        "zh": "提供显著属性、条件格式、对象视图和编辑历史设置。"
+      }
+    },
+    {
+      "id": "object-explorer",
+      "why": {
+        "en": "Opens the same object timeline from an object view when edit history is on.",
+        "zh": "在开启编辑历史时，可从对象视图打开同一条对象时间线。"
+      }
+    },
+    {
+      "id": "aip-observability",
+      "why": {
+        "en": "Broader AIP telemetry when you need more than one workflow's view.",
+        "zh": "当你需要超出单个工作流的视角时，提供更广泛的 AIP 遥测。"
+      }
+    }
+  ],
+  "equivalents": {
+    "databricks": {
+      "en": "No single Databricks equivalent. The nearest pieces are the Workflows run view plus MLflow tracing for agent calls; neither shows business objects moving through states, nor attributes each object edit to an agent or human.",
+      "zh": "Databricks 没有单一的对应产品。最接近的组合是 Workflows 的运行视图加上用于智能体调用的 MLflow tracing；但两者都不展示业务对象在各状态间的流转，也不会把每次对象编辑归属到具体的智能体或人。"
+    },
+    "others": {
+      "en": "Comparable to UiPath Orchestrator and Maestro, Camunda Operate, or ServiceNow workflow and Process Mining views: queues, instance states, retries and logs. The difference is that Autopilot's states are defined over Ontology objects and their edit history, and it shows agents, automations and human Workshop actions on one graph.",
+      "zh": "可与 UiPath Orchestrator 和 Maestro、Camunda Operate，或 ServiceNow 的工作流与流程挖掘视图类比：队列、实例状态、重试和日志。区别在于 Autopilot 的状态定义在 Ontology 对象及其编辑历史之上，并在同一张图中展示智能体、自动化和人在 Workshop 中的操作。"
+    }
+  },
+  "example": {
+    "title": {
+      "en": "Watching four agents work the gap register",
+      "zh": "盯住四个智能体处理缺口登记簿"
+    },
+    "story": {
+      "en": "In the air carrier rebuild, every gap, variance and proposal is a `WorkItem` object. Automations run four specialist agents (Obligation Reconciler, Account Analyst, Gap Investigator, Brief Composer) that move items from **New** to **Investigating** to **Proposed**; only the owning role decides in a Workshop app, moving items to **Promoted** or **Held**. Lena, the workflow owner, opens an automation and chooses **Open in Autopilot**. The Kanban shows 212 items stuck in **Investigating**. Automation events, filtered to failures, show the Gap Investigator timing out on items with very long source tables. The object timeline shows most tokens spent re-reading the same pages. She fixes the logic, then uses **Execute automation for all objects** on that column. The graph confirms the human decision step is still the only path to **Promoted**.",
+      "zh": "在航母项目的重建中，每个缺口、差异和提案都是一个 `WorkItem` 对象。自动化运行四个专业智能体（Obligation Reconciler、Account Analyst、Gap Investigator、Brief Composer），把条目从 **New** 推进到 **Investigating** 再到 **Proposed**；只有负责的角色能在 Workshop 应用中做决定，把条目推到 **Promoted** 或 **Held**。工作流负责人 Lena 打开一个自动化，选择 **Open in Autopilot**。看板显示有 212 个条目卡在 **Investigating**。把 Automation events 筛选到失败事件后发现，Gap Investigator 在源表格特别长的条目上超时。对象时间线显示大部分 token 花在了反复阅读同样的页面上。她修好逻辑，然后对该列使用 **Execute automation for all objects**。依赖图确认人工决策步骤仍是通往 **Promoted** 的唯一路径。"
+    }
+  },
+  "aip": {
+    "en": "Autopilot is built for agentic workflows: its graph shows automations that run agents and logic functions, its object timeline reports token usage, cost and agentic coverage, and the Telemetry Navigation Agent uses a language model to explain an execution trace. The docs warn to verify the agent's explanation against the underlying trace and logs before changing production; the agent needs telemetry data for the execution and an available model.",
+    "zh": "Autopilot 专为智能体工作流打造：它的依赖图显示运行智能体和逻辑函数的自动化，对象时间线报告 token 用量、成本和智能体覆盖率，Telemetry Navigation Agent 借助语言模型解释执行追踪。文档提醒：在修改生产环境之前，要对照底层追踪和日志核实该智能体的解释；该智能体需要该次执行的遥测数据以及可用的模型。"
+  },
+  "pitfalls": [
+    {
+      "en": "Expecting a complete graph on day one. Relationships are inferred from past executions; automations that never ran or are scheduled will not link until you add them.",
+      "zh": "指望第一天就看到完整的图。关系是从历史执行中推断的；从未运行过的或定时的自动化在你手动添加前不会被关联。"
+    },
+    {
+      "en": "Leaving automations user-scoped. Other users may not see their events or dependencies; enable project-scoped mode for team visibility.",
+      "zh": "让自动化保持用户范围。其他用户可能看不到它们的事件或依赖；为团队可见性开启项目范围模式。"
+    },
+    {
+      "en": "Forgetting edit history. Without it, object history and the Resource activity panel stay empty for that object type.",
+      "zh": "忘记开启编辑历史。没有它，该对象类型的对象历史和 Resource activity 面板都会是空的。"
+    },
+    {
+      "en": "Treating bulk retry as a fix. Retrying all objects in a state before fixing the logic just repeats the failure and burns tokens.",
+      "zh": "把批量重试当作修复手段。在修好逻辑之前重试某状态下的所有对象，只会重复失败、白白消耗 token。"
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "Where Autopilot sits",
+      "zh": "Autopilot 在平台中的位置"
+    },
+    "caption": {
+      "en": "Automations, agents and people move objects; Autopilot watches the whole state machine.",
+      "zh": "自动化、智能体和人推动对象；Autopilot 监视整个状态机。"
+    },
+    "nodes": [
+      {
+        "id": "obj",
+        "label": {
+          "en": "Objects with a status",
+          "zh": "带状态的对象"
+        },
+        "x": 120,
+        "y": 300,
+        "kind": "data",
+        "app": "ontology-manager",
+        "note": {
+          "en": "Edit history enabled.",
+          "zh": "已开启编辑历史。"
+        }
+      },
+      {
+        "id": "auto",
+        "label": {
+          "en": "Automations",
+          "zh": "自动化"
+        },
+        "x": 360,
+        "y": 150,
+        "kind": "app",
+        "app": "automate",
+        "note": {
+          "en": "Conditions and effects.",
+          "zh": "条件与效果。"
+        }
+      },
+      {
+        "id": "agent",
+        "label": {
+          "en": "Agents and logic",
+          "zh": "智能体与逻辑"
+        },
+        "x": 600,
+        "y": 150,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "Propose, draft, classify.",
+          "zh": "提议、起草、分类。"
+        }
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop decisions",
+          "zh": "Workshop 中的决策"
+        },
+        "x": 360,
+        "y": 450,
+        "kind": "user",
+        "app": "workshop",
+        "note": {
+          "en": "Human actions.",
+          "zh": "人工动作。"
+        }
+      },
+      {
+        "id": "ap",
+        "label": {
+          "en": "Autopilot workbench",
+          "zh": "Autopilot workbench"
+        },
+        "x": 600,
+        "y": 400,
+        "kind": "app",
+        "app": "autopilot",
+        "note": {
+          "en": "Kanban, graph, events, timeline.",
+          "zh": "看板、依赖图、事件、时间线。"
+        }
+      },
+      {
+        "id": "owner",
+        "label": {
+          "en": "Workflow owner",
+          "zh": "工作流负责人"
+        },
+        "x": 850,
+        "y": 400,
+        "kind": "user",
+        "note": {
+          "en": "Debugs, retries, optimizes.",
+          "zh": "调试、重试、优化。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "obj",
+        "to": "auto",
+        "label": {
+          "en": "triggers",
+          "zh": "触发"
+        }
+      },
+      {
+        "from": "auto",
+        "to": "agent",
+        "label": {
+          "en": "runs",
+          "zh": "运行"
+        }
+      },
+      {
+        "from": "agent",
+        "to": "obj",
+        "label": {
+          "en": "actions edit",
+          "zh": "通过动作编辑"
+        },
+        "dashed": true
+      },
+      {
+        "from": "ws",
+        "to": "obj",
+        "label": {
+          "en": "actions edit",
+          "zh": "通过动作编辑"
+        }
+      },
+      {
+        "from": "obj",
+        "to": "ap",
+        "label": {
+          "en": "history",
+          "zh": "历史"
+        }
+      },
+      {
+        "from": "ap",
+        "to": "owner"
+      },
+      {
+        "from": "owner",
+        "to": "auto",
+        "label": {
+          "en": "retry, edit conditions",
+          "zh": "重试、修改条件"
+        },
+        "dashed": true
+      }
+    ],
+    "steps": [
+      {
+        "nodes": [
+          "obj",
+          "auto",
+          "agent"
+        ],
+        "text": {
+          "en": "An object change triggers an automation, which runs an agent or logic function.",
+          "zh": "对象变更触发自动化，自动化再运行智能体或逻辑函数。"
+        }
+      },
+      {
+        "nodes": [
+          "ws"
+        ],
+        "text": {
+          "en": "People make the decisions that are theirs in Workshop.",
+          "zh": "属于人的决策由人在 Workshop 中做出。"
+        }
+      },
+      {
+        "nodes": [
+          "ap",
+          "owner"
+        ],
+        "text": {
+          "en": "Autopilot shows states, paths, failures and costs so the owner can fix and retry.",
+          "zh": "Autopilot 显示状态、路径、失败和成本，负责人据此修复并重试。"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "foundry/autopilot/autopilot_overview_ia.png",
+      "caption": {
+        "en": "The Kanban board: each column is a state, each card one object, with counts and the automation at the column foot.",
+        "zh": "看板：每列是一个状态，每张卡片是一个对象，带计数，列底部显示相关自动化。"
+      }
+    },
+    {
+      "src": "foundry/autopilot/autopilot_state_configuration_sidepanel_ia.png",
+      "caption": {
+        "en": "Configuring a state: definition, display, upstream and downstream transitions, preview.",
+        "zh": "配置状态：定义、显示、上下游流转、预览。"
+      }
+    },
+    {
+      "src": "foundry/autopilot/autopilot_graph_view_ia.png",
+      "caption": {
+        "en": "The dependency graph of automations, agents, actions and Workshop nodes.",
+        "zh": "自动化、智能体、动作和 Workshop 节点的依赖图。"
+      }
+    },
+    {
+      "src": "foundry/autopilot/autopilot_automation_debugging_ia.png",
+      "caption": {
+        "en": "An automation event drilled into per-object trace logs and errors.",
+        "zh": "深入到逐对象追踪日志和错误的自动化事件。"
+      }
+    },
+    {
+      "src": "foundry/autopilot/aip_autopilot_object_timeline.png",
+      "caption": {
+        "en": "The object timeline: executions as bars, edits as diamonds, with token and runtime metrics.",
+        "zh": "对象时间线：执行显示为条形，编辑显示为菱形，附带 token 和运行时长指标。"
+      }
+    }
+  ],
+  "problem": {
+    "before": {
+      "en": "Five automations and three agents push cases through a review loop. When a case stalls, the team opens each automation's history one by one, guesses which ran last, and asks around whether a person or an agent changed the status. Nobody can say how many cases sit in each stage, which steps are still manual, or what one case cost in tokens.",
+      "zh": "五个自动化和三个智能体推动案件经过一个评审循环。某个案件卡住时，团队要逐个打开每个自动化的历史，猜哪个最后运行过，再四处打听状态是人改的还是智能体改的。没人说得清每个阶段有多少案件、哪些步骤仍是人工的，或者一个案件花了多少 token。"
+    },
+    "after": {
+      "en": "One workbench shows the whole state machine: counts per state, which automation acts at each step, and which transitions are human. A stalled case is found with Ctrl+F, its history shows exactly who or what edited it, the failed event shows the error and trace, and a retry is one click. The object timeline shows where time and tokens go, so optimization targets the right step.",
+      "zh": "一个 workbench 就能显示整个状态机：每个状态的数量、每一步由哪个自动化负责、哪些流转由人完成。用 Ctrl+F 就能找到卡住的案件，它的历史准确显示是谁或什么编辑了它，失败事件显示错误和追踪，重试只需点一下。对象时间线显示时间和 token 花在哪里，优化就能对准正确的步骤。"
+    }
+  },
+  "walkthrough": [
+    {
+      "title": {
+        "en": "Create a workbench from objects or an automation",
+        "zh": "从对象或自动化创建 workbench"
+      },
+      "body": {
+        "en": "Open Autopilot from the Ontology section and pick the object types your workflow moves (optionally with their automations), or start from an automation with **Actions > Open in Autopilot**. Autopilot generates a first workbench and lists alerts at the top: related automations to add, project-scoped mode to enable, edit history to switch on, trace logs to request from your enrollment administrator. Work through them before trusting the picture.",
+        "zh": "从 Ontology 分区打开 Autopilot，选择你的工作流所推动的对象类型（可连同其自动化一起），或从某个自动化出发，选择 **Actions > Open in Autopilot**。Autopilot 会生成初始 workbench，并在顶部列出提示：需要添加的相关自动化、需要开启的项目范围模式、需要打开的编辑历史、需要向环境管理员申请的追踪日志。在信任这张图之前，先把这些提示逐一处理完。"
+      },
+      "tip": {
+        "en": "Make sure each automation has run at least once; Autopilot learns relationships from past executions.",
+        "zh": "确保每个自动化至少运行过一次；Autopilot 从历史执行中学习关系。"
+      }
+    },
+    {
+      "title": {
+        "en": "Read the Kanban board",
+        "zh": "读懂看板"
+      },
+      "body": {
+        "en": "The board shown here is the state machine: columns such as **Ready to Ship**, **Rejected**, **Approved without draft** and **Email drafted**, each with an object count (164,542 campaigns in one column) and cards showing prominent properties such as AI review count and state. The automation acting on each column appears at its foot. Use **Ctrl+F** to find any object by title or RID, and right-click a card to filter to its linked objects.",
+        "zh": "这里展示的看板就是状态机：例如 **Ready to Ship**、**Rejected**、**Approved without draft**、**Email drafted** 等列，每列都有对象计数（某一列有 164,542 个营销活动），卡片显示 AI 评审次数和状态等显著属性。作用于每列的自动化显示在列底部。用 **Ctrl+F** 可按标题或 RID 查找任意对象，右键卡片可筛选出与它关联的对象。"
+      },
+      "image": "foundry/autopilot/autopilot_overview_ia.png"
+    },
+    {
+      "title": {
+        "en": "Define and tune the states",
+        "zh": "定义并调整状态"
+      },
+      "body": {
+        "en": "States are inferred from automation conditions and effects, but you own them. Select a state in the **States** sidebar or the cog on a column to open the panel shown: **Definition** (which object types and entry and exit conditions), **Display** (name, colour, icon, card properties, or custom properties per state), **Upstream** and **Downstream** (the last 100 transitions, split into manual and automated), and **Preview**.",
+        "zh": "状态是根据自动化的条件和效果推断出来的，但由你掌控。在 **States** 侧栏中选择一个状态，或点击列上的齿轮图标，打开如图所示的面板：**Definition**（包含哪些对象类型、进入和退出条件）、**Display**（名称、颜色、图标、卡片属性，或为每个状态自定义属性）、**Upstream** 和 **Downstream**（最近 100 次流转，分为人工和自动），以及 **Preview**。"
+      },
+      "image": "foundry/autopilot/autopilot_state_configuration_sidepanel_ia.png",
+      "tip": {
+        "en": "The manual versus automated split per state is a quick measure of how automated each step really is.",
+        "zh": "每个状态的人工与自动流转比例，是衡量各步骤实际自动化程度的快速指标。"
+      }
+    },
+    {
+      "title": {
+        "en": "Trace dependencies on the graph",
+        "zh": "在依赖图上追踪依赖关系"
+      },
+      "body": {
+        "en": "Switch to the graph (or split view). As shown, nodes are automations (including those that run agents) and Workshop applications; edges show execution flow. Running automations are highlighted and active edges animate. Select an object to draw its historical path, select a node to open the **Resource activity** panel with the Ontology writes it made, and use **Expand all nodes** to see fallback effects.",
+        "zh": "切换到依赖图（或分屏视图）。如图所示，节点是自动化（包括运行智能体的自动化）和 Workshop 应用；边表示执行流向。正在运行的自动化会高亮，活动的边会显示动画。选择一个对象可以画出它的历史路径；选择一个节点会打开 **Resource activity** 面板，显示它对 Ontology 的写入；用 **Expand all nodes** 可以看到回退（fallback）效果。"
+      },
+      "image": "foundry/autopilot/autopilot_graph_view_ia.png"
+    },
+    {
+      "title": {
+        "en": "Debug failures in Automation events",
+        "zh": "在 Automation events 中调试失败"
+      },
+      "body": {
+        "en": "Open **Automation events** and filter by time range, outcome (success, failure, fallback, no edits), retries or automation. Select a failed event to reach the view shown: per-object trace logs step by step, links to related resources, error messages and stack traces, and timing. Compare with a successful event of the same automation, open the **Agent** panel to ask the Telemetry agent \"why did this fail?\", and verify its answer in the trace.",
+        "zh": "打开 **Automation events**，按时间范围、结果（成功、失败、回退、无编辑）、重试或自动化筛选。选择一个失败事件，进入如图所示的视图：逐步的逐对象追踪日志、相关资源链接、错误信息和堆栈、耗时。把它与同一自动化的成功事件对比，打开 **Agent** 面板向 Telemetry agent 提问“为什么失败？”，并在追踪记录中核实它的回答。"
+      },
+      "image": "foundry/autopilot/autopilot_automation_debugging_ia.png"
+    },
+    {
+      "title": {
+        "en": "Retry, then optimize with the object timeline",
+        "zh": "先重试，再用对象时间线优化"
+      },
+      "body": {
+        "en": "After fixing the logic, retry the automation on one card, or filter to the target set and use the column menu's **Execute automation for all objects**. Then open the object timeline shown here: each row is an agent or human, bars are executions, diamonds are edits. Summary metrics show total tokens, runtime, waiting time for humans and agentic coverage, so you can see which step to refine or which manual wait to automate.",
+        "zh": "修好逻辑之后，在单张卡片上重试自动化，或筛选出目标集合后使用列菜单中的 **Execute automation for all objects**。然后打开这里展示的对象时间线：每一行是一个智能体或人，条形是执行，菱形是编辑。摘要指标显示总 token、运行时长、等待人工的时间和智能体覆盖率，让你看清该改进哪一步，或该把哪段人工等待自动化。"
+      },
+      "image": "foundry/autopilot/aip_autopilot_object_timeline.png"
+    }
+  ],
+  "pairs": [
+    {
+      "apps": [
+        "ontology-manager",
+        "automate",
+        "aip-logic",
+        "autopilot"
+      ],
+      "label": {
+        "en": "Build then operate an agentic loop",
+        "zh": "先构建再运营智能体循环"
+      },
+      "why": {
+        "en": "Object types and actions define the states, Automate and AIP Logic move objects, and Autopilot shows and debugs the loop.",
+        "zh": "对象类型和动作定义状态，Automate 和 AIP Logic 推动对象，Autopilot 展示并调试整个循环。"
+      }
+    },
+    {
+      "apps": [
+        "autopilot",
+        "workshop"
+      ],
+      "label": {
+        "en": "Human in the loop, visible",
+        "zh": "让“人在回路中”可见"
+      },
+      "why": {
+        "en": "Workshop decisions appear as graph nodes, and an embedded read-only Autopilot view gives operators the picture.",
+        "zh": "Workshop 中的决策作为节点出现在图中，嵌入的只读 Autopilot 视图让操作员掌握全局。"
+      }
+    },
+    {
+      "apps": [
+        "automate",
+        "autopilot",
+        "issues"
+      ],
+      "label": {
+        "en": "Failure to fix",
+        "zh": "从失败到修复"
+      },
+      "why": {
+        "en": "Automate runs, Autopilot pinpoints the failing step with a trace, and Issues tracks the fix if another team owns it.",
+        "zh": "Automate 运行，Autopilot 通过追踪定位失败步骤；如果由别的团队负责，就用 Issues 跟踪修复。"
+      }
+    }
+  ],
+  "decide": [
+    {
+      "if": {
+        "en": "You need to see and debug a whole multi-automation, multi-agent workflow",
+        "zh": "你需要查看和调试一个包含多个自动化、多个智能体的完整工作流"
+      },
+      "then": "autopilot",
+      "why": {
+        "en": "Only Autopilot shows states, dependencies, attribution and costs together.",
+        "zh": "只有 Autopilot 能把状态、依赖、归属和成本放在一起展示。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to create or change a trigger and its effect",
+        "zh": "你需要创建或修改触发条件及其效果"
+      },
+      "then": "automate",
+      "why": {
+        "en": "Automations are authored in Automate; Autopilot only edits conditions and retries.",
+        "zh": "自动化在 Automate 中编写；Autopilot 只能修改条件和重试。"
+      }
+    },
+    {
+      "if": {
+        "en": "You need to design the process and its human steps before building",
+        "zh": "你需要在构建之前设计流程及其人工步骤"
+      },
+      "then": "machinery",
+      "why": {
+        "en": "Machinery models processes; Autopilot observes the automations that implement them.",
+        "zh": "Machinery 对流程建模；Autopilot 观察实现这些流程的自动化。"
+      }
+    },
+    {
+      "if": {
+        "en": "A dataset pipeline failed",
+        "zh": "某条数据集管道失败了"
+      },
+      "then": "builds",
+      "why": {
+        "en": "Dataset jobs and Spark logs live in Builds, not Autopilot.",
+        "zh": "数据集 job 和 Spark 日志在 Builds 中，而不在 Autopilot 中。"
+      }
+    }
+  ],
+  "production": [
+    {
+      "en": "Enable project-scoped mode on every automation in the workflow so the whole team can see events and dependencies.",
+      "zh": "为工作流中的每个自动化开启项目范围模式，让整个团队都能看到事件和依赖。"
+    },
+    {
+      "en": "Enable edit history on every object type in the state machine; without it there is no attribution or resource activity.",
+      "zh": "为状态机中的每个对象类型开启编辑历史；没有它就没有归属信息和资源活动。"
+    },
+    {
+      "en": "Ask your enrollment administrator to enable trace logs, and add logging in TypeScript or Python functions for finer detail.",
+      "zh": "请环境管理员开启追踪日志，并在 TypeScript 或 Python 函数中加入日志以获得更细的信息。"
+    },
+    {
+      "en": "Review failure-rate and event-time trends in Automation events weekly (practice advice), before users notice a backlog.",
+      "zh": "实践建议：每周查看 Automation events 中的失败率和事件耗时趋势，赶在用户发现积压之前。"
+    },
+    {
+      "en": "Embed Autopilot in Workshop with readonly=true for operators so they cannot trigger automations by accident.",
+      "zh": "为操作员在 Workshop 中嵌入 Autopilot 时加上 readonly=true，防止他们误触发自动化。"
+    },
+    {
+      "en": "Very large workflows can strain the browser; split workbenches by sub-process if performance suffers.",
+      "zh": "超大型工作流可能拖慢浏览器；如果性能受影响，就按子流程拆分 workbench。"
+    }
+  ],
+  "cards": [
+    {
+      "id": "autopilot-c1",
+      "front": {
+        "en": "What are the two main tabs of Autopilot?",
+        "zh": "Autopilot 的两个主要标签页是什么？"
+      },
+      "back": {
+        "en": "Workbench (Kanban board and dependency graph) and Automation events (execution logs and traces).",
+        "zh": "Workbench（看板和依赖图）以及 Automation events（执行日志和追踪）。"
+      }
+    },
+    {
+      "id": "autopilot-c2",
+      "front": {
+        "en": "Why might an automation be missing from the graph?",
+        "zh": "为什么某个自动化可能不在依赖图中？"
+      },
+      "back": {
+        "en": "It has never run, is scheduled, or is user-scoped and owned by someone else; Autopilot infers links from past executions.",
+        "zh": "它从未运行过、是定时的，或者是别人拥有的用户范围自动化；Autopilot 从历史执行中推断关联。"
+      }
+    },
+    {
+      "id": "autopilot-c3",
+      "front": {
+        "en": "What does agentic coverage mean on the object timeline?",
+        "zh": "对象时间线上的“智能体覆盖率”是什么意思？"
+      },
+      "back": {
+        "en": "How much of the object's history was driven by agents versus humans.",
+        "zh": "该对象的历史中有多少是由智能体推动的，又有多少是由人推动的。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "Objects are not moving and you want to know which automation failed on which object. Where do you look first?",
+        "zh": "对象停滞不前，你想知道哪个自动化在哪个对象上失败了。先看哪里？"
+      },
+      "options": [
+        {
+          "en": "Builds, filtered to failed jobs",
+          "zh": "Builds，筛选失败的 job"
+        },
+        {
+          "en": "Data Lineage coloured by build time",
+          "zh": "Data Lineage，按构建时间着色"
+        },
+        {
+          "en": "Autopilot Automation events, filtered to failures",
+          "zh": "Autopilot 的 Automation events，筛选失败事件"
+        },
+        {
+          "en": "Value Types Manager",
+          "zh": "Value Types Manager"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Automation events list each execution with outcome and triggering objects, and drill into per-object traces.",
+        "zh": "Automation events 列出每次执行的结果和触发对象，并可深入到逐对象追踪。"
+      }
+    },
+    {
+      "q": {
+        "en": "The Resource activity panel shows nothing for an automation that clearly edits objects. Why?",
+        "zh": "某个自动化明明在编辑对象，Resource activity 面板却什么都不显示。为什么？"
+      },
+      "options": [
+        {
+          "en": "Edit history is not enabled on that object type",
+          "zh": "该对象类型没有开启编辑历史"
+        },
+        {
+          "en": "The automation is written in AIP Logic",
+          "zh": "该自动化是用 AIP Logic 编写的"
+        },
+        {
+          "en": "Workshop is not embedded",
+          "zh": "没有嵌入 Workshop"
+        },
+        {
+          "en": "The workbench is in split view",
+          "zh": "workbench 处于分屏视图"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "The panel requires edit history on the relevant object types; otherwise their activity does not appear.",
+        "zh": "该面板要求相关对象类型开启编辑历史，否则其活动不会显示。"
+      }
+    }
+  ],
+  "docs": "https://www.palantir.com/docs/foundry/autopilot/overview/",
+  "sources": [
+    {
+      "title": "Autopilot overview",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/overview/"
+    },
+    {
+      "title": "Getting started",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/getting-started/"
+    },
+    {
+      "title": "Workbench",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/workbench/"
+    },
+    {
+      "title": "Kanban board view",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/workbench-kanban/"
+    },
+    {
+      "title": "Dependency graph view",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/workbench-graph/"
+    },
+    {
+      "title": "Automation events",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/automation-events/"
+    },
+    {
+      "title": "Object timeline",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/object-timeline/"
+    },
+    {
+      "title": "Telemetry Navigation Agent",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/telemetry-agent/"
+    },
+    {
+      "title": "Integrations",
+      "url": "https://www.palantir.com/docs/foundry/autopilot/integrations/"
+    }
+  ]
+}

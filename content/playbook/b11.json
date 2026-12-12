@@ -1,0 +1,2164 @@
+{
+  "id": "b11",
+  "order": 11,
+  "title": {
+    "en": "Capstone 2: rebuild and extend the air carrier on Foundry",
+    "zh": "综合项目二：在 Foundry 上重建并扩展 air carrier"
+  },
+  "summary": {
+    "en": "Take the owner's CVN-79 air carrier build from Databricks to Foundry requirement by requirement: raw PDFs to media sets and Document Intelligence, lossless cells and tie-outs, a CCDV-P knowledge base with hybrid search and a golden fact table, a deterministic gate with owning-role actions, four proposing agents, a Workshop front center, MCP access, evals as the probe, and release as a reusable product. Then extend it with scenarios, processes and maps.",
+    "zh": "按需求逐项把项目负责人的 CVN-79 air carrier 构建从 Databricks 迁到 Foundry：原始 PDF 进入媒体集和 Document Intelligence，无损单元格与勾稽，按 CCDV-P 方法构建、带混合检索和黄金事实表的知识库，带责任角色动作的确定性闸门，只提议的四个智能体，Workshop 前台中心，MCP 访问，以评估充当探针，并作为可复用产品发布。然后用情景、流程和地图来扩展它。"
+  },
+  "minutes": 60,
+  "objectives": [
+    {
+      "en": "Map each requirement of the Databricks build to a Foundry app and a specific feature, and say which parts are documented, practice or beta.",
+      "zh": "把 Databricks 构建的每项需求映射到一个 Foundry 应用和具体功能，并说明哪些部分是文档记载、实践做法或 beta。"
+    },
+    {
+      "en": "Build a knowledge base the CCDV-P way in Foundry: structural chunks, contextual prefixes, hybrid keyword and semantic search with RRF, reranking, and a golden fact table.",
+      "zh": "在 Foundry 中按 CCDV-P 方法构建知识库：结构化分块、上下文前缀、用 RRF 合并的关键词与语义混合检索、重排，以及黄金事实表。"
+    },
+    {
+      "en": "Keep arithmetic, tie-outs and the gate in code, and decisions in actions whose submission criteria check the owning role.",
+      "zh": "把算术、勾稽和闸门留在代码中，把决定放在由提交条件检查责任角色的动作里。"
+    },
+    {
+      "en": "Design four specialist agents that cite passages, compute only from facts and write proposals rather than edits.",
+      "zh": "设计四个专家智能体：引用段落、只用事实计算、写提议而不是直接编辑。"
+    },
+    {
+      "en": "Watch the build with Data Health, monitoring views and AIP Evals golden sets, and diagnose wrong answers by stage.",
+      "zh": "用 Data Health、监控视图和 AIP Evals 黄金集监看构建，并分阶段诊断错误回答。"
+    },
+    {
+      "en": "Plan the build week by week, release it with Global Branching and package it for the next program through DevOps and Marketplace.",
+      "zh": "逐周规划构建，用 Global Branching 发布，并通过 DevOps 和 Marketplace 打包给下一个项目使用。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-map",
+      "heading": {
+        "en": "The original build, and the map from Databricks to Foundry",
+        "zh": "原始构建，以及从 Databricks 到 Foundry 的映射"
+      },
+      "body": {
+        "en": "Chapter 8 built a fictional product. This capstone rebuilds a real one: the owner's **air carrier** project (CVN-79, the aircraft carrier USS John F. Kennedy), first built on Databricks for a government hackathon, now rebuilt and extended on Foundry.\n\n**What the original does.** Four published costs for one ship ($11,341.4M, $11,398.0M, $12,936M and $13,409.970M) do not agree. The build parses **34 public PDFs (7,804 pages)** into pages, tables and cells; searches them with **BM25 and exact numeric tokens** (\"13,409.970\", \"13409.97\" and \"$13,409.97\" become one token); loads budget exhibits and USAspending/FPDS contract records; reconciles four ledgers in exact decimals (**7,743 of 7,746 tie-outs pass**, the 3 left within rounding); keeps provenance to document, page, table and cell; routes every claim through a **deterministic gate** (promote, human review, gap, or hold as a lead; no model in it); keeps a **work register** of gaps, variances and proposals; runs **four specialist agents** that propose while only the **owning role** decides; exposes everything through **MCP servers**; serves a **front center** web app whose \"Ask the evidence\" page is an MCP host; and checks itself with a **probe** every 15 minutes and outside **evals**.\n\n**The rule that survives the move.** \"Models design, plan, explain and draft. Code computes, reconciles, cites and gates every figure.\" Every Foundry choice below keeps that split.\n\n**The map, requirement by requirement** (each row gets its own section):\n\n| Requirement | Databricks original | Foundry rebuild |\n|---|---|---|\n| Raw PDFs in | Unity Catalog volume, pdfplumber | Media set; AIP Document Intelligence; Python transforms |\n| Pages, tables, cells | Custom extractor | Text Extraction board, media set transforms API, cell table in a Python transform |\n| Chunks and search | Hybrid chunking, BM25 | Chunk string, contextual prefix, Text to embeddings, vector property, keyword plus KNN merged by RRF in a function |\n| Golden facts and tie-outs | Decimal checks, gate.yaml | Fact object type, Python transforms with data expectations, function-backed actions with submission criteria |\n| Work register and roles | UC tables, current_user() | Gap, Variance, Proposal, Decision objects; group-based submission criteria; markings |\n| Agents | Four specialists | AIP Logic, AIP Chatbot Studio or Agent Builder, Automate |\n| Front center | FastAPI app | Workshop (or an OSDK React app via Developer Console) |\n| MCP | Four servers and a creator | Ontology MCP for consumers, Palantir MCP for builders |\n| Probe and evals | 15-minute probe | Data Health, monitoring views, AIP Evals |\n| Release | GitHub deploy | Global Branching, DevOps products, Marketplace |\n\nThe screenshot is the owner's own launcher, Data integration section: most of the first half of this chapter happens in those apps. Read chapters 9 (AI FDE) and 10 (the Ontology for knowledge products) first if you can; this chapter assumes their object model.",
+        "zh": "第 8 章构建的是一个虚构产品。这个综合项目重建一个真实的产品：项目负责人自己的 **air carrier（航母）** 项目（CVN-79，即航空母舰 USS John F. Kennedy）。它最初为一次政府黑客松在 Databricks 上构建，现在要在 Foundry 上重建并扩展。\n\n**原始构建做了什么。** 同一艘舰有四个公开成本（$11,341.4M、$11,398.0M、$12,936M 和 $13,409.970M），彼此对不上。这个构建把 **34 份公开 PDF（7,804 页）** 解析成页、表格和单元格；用 **BM25 加精确数字词元**检索（\"13,409.970\"、\"13409.97\" 和 \"$13,409.97\" 归一为同一个词元）；加载预算附表和 USAspending/FPDS 合同记录；用精确小数对四本账做勾稽（**7,746 项勾稽中 7,743 项通过**，剩下 3 项在舍入范围内）；溯源到文档、页、表和单元格；让每个论断都经过一个**确定性闸门**（提升、人工复核、缺口、或作为线索保留；其中没有模型）；维护一个包含缺口、差异和提议的**工作登记簿**；运行**四个专家智能体**，它们只提议，只有**责任角色**才能决定；通过 **MCP 服务器**对外开放一切；提供一个**前台中心** Web 应用，其中“Ask the evidence”页面是一个 MCP 宿主；并用每 15 分钟一次的**探针**和外部**评估**检查自己。\n\n**迁移后依然成立的规则。** “模型负责设计、规划、解释和起草；代码负责计算、勾稽、引用和把关每一个数字。”下面每一个 Foundry 选择都保持这种分工。\n\n**逐项需求的映射**（每一行都有自己的小节）：\n\n| 需求 | Databricks 原版 | Foundry 重建 |\n|---|---|---|\n| 原始 PDF 进入 | Unity Catalog volume、pdfplumber | 媒体集；AIP Document Intelligence；Python 转换 |\n| 页、表、单元格 | 自定义抽取器 | Text Extraction 板、媒体集转换 API、在 Python 转换中生成单元格表 |\n| 分块与检索 | 混合分块、BM25 | Chunk string、上下文前缀、Text to embeddings、向量属性、在函数中用 RRF 合并关键词与 KNN |\n| 黄金事实与勾稽 | Decimal 校验、gate.yaml | Fact 对象类型、带数据期望的 Python 转换、带提交条件的函数驱动动作 |\n| 工作登记簿与角色 | UC 表、current_user() | Gap、Variance、Proposal、Decision 对象；基于用户组的提交条件；标记 |\n| 智能体 | 四个专家 | AIP Logic、AIP Chatbot Studio 或 Agent Builder、Automate |\n| 前台中心 | FastAPI 应用 | Workshop（或通过 Developer Console 的 OSDK React 应用） |\n| MCP | 四个服务器加一个生成器 | 面向使用者的 Ontology MCP，面向构建者的 Palantir MCP |\n| 探针与评估 | 15 分钟探针 | Data Health、监控视图、AIP Evals |\n| 发布 | 从 GitHub 部署 | Global Branching、DevOps 产品、Marketplace |\n\n截图是项目负责人自己的启动器中的 Data integration 分区：本章前半部分的工作大多在这些应用里完成。如果可以，请先读第 9 章（AI FDE）和第 10 章（面向知识产品的 Ontology）；本章沿用它们的对象模型。"
+      },
+      "image": "foundry-launcher/data-integration-1.png",
+      "caption": {
+        "en": "The owner's launcher, Data integration section: Builds, Code Repositories, Data Connection, Data Health, Data Lineage and Pipeline Builder carry the ingest half of the rebuild.",
+        "zh": "项目负责人启动器中的 Data integration 分区：Builds、Code Repositories、Data Connection、Data Health、Data Lineage 和 Pipeline Builder 承担重建中的数据接入部分。"
+      }
+    },
+    {
+      "id": "s-ingest",
+      "heading": {
+        "en": "Requirement 1: raw PDFs in, with the extraction strategy chosen by evidence",
+        "zh": "需求 1：原始 PDF 进入平台，用证据选择抽取策略"
+      },
+      "body": {
+        "en": "**Databricks original.** The 34 PDFs sat in a Unity Catalog volume; pdfplumber found ruled tables (budget exhibits are ruled) and retried number-heavy pages with a text strategy. Each document's id was the first 16 hex characters of the SHA-256 of its bytes, so the same file always had the same id.\n\n**Foundry rebuild.**\n\n1. **Land the files as a media set.** The documented path for PDFs is to import them as a media set (a collection of media files with a common schema) and work on them in Pipeline Builder or Python transforms. Put the media set in a datasource project (chapter 12 covers project layout), and upload new budget books into it as they are published. If the source is a website or file share, a Data Connection source can sync files in on a schedule.\n2. **Choose the extraction strategy with AIP Document Intelligence.** Open the media set in Document Intelligence and run its strategies side by side: **Raw text** (reads PDF metadata; only for electronically generated PDFs, which budget books are), **OCR**, **Layout-aware OCR** (keeps layout with bounding boxes), and **generative VLM** strategies, optionally with **preprocessing** (OCR output passed to the VLM). Results come back as Markdown mapped to bounding boxes on the page, with quality, time and token metrics. The optional **Evaluate results** step uses a VLM as judge; the docs say this currently needs Anthropic Claude 4 Sonnet to be available in your enrollment.\n3. **Deploy the winner.** From the **Deployment** tab, **Create transform repository** generates a Python transforms repository already configured with the strategy, model and prompt, with optional chunking and embedding. The docs recommend verifying the generated code before you build. Per-page Python functions are the other deployment path, for orchestration with Automate.\n\n**Practice advice:** run the strategies on the hard pages, not the easy ones: a P-5c exhibit that spans continuation pages, a page with a \"Resource Summary\" block (the original found those had no unit), and a page where a number prints with a stray space (\"5 .2\"). For budget books, raw text plus a table step usually beats a VLM on exact digits, and costs no tokens; keep the VLM for scanned GAO or SAR pages. Keep the content-hash id: compute it in the transform so a re-uploaded file does not become a new document.\n\n**What to check.** Page count per document equals the PDF's own (7,804 in total); every document has a hash id; the extraction output for ten sampled exhibit pages matches the printed figures digit for digit.",
+        "zh": "**Databricks 原版。** 34 份 PDF 放在 Unity Catalog volume 中；pdfplumber 找出有框线的表格（预算附表都有框线），对数字密集的页面再用文本策略重试一次。每份文档的 id 是其字节 SHA-256 的前 16 个十六进制字符，所以同一个文件永远得到同一个 id。\n\n**Foundry 重建。**\n\n1. **把文件落为媒体集。** 文档记载的 PDF 路径是：把它们导入为媒体集（一组具有共同模式的媒体文件），再在 Pipeline Builder 或 Python 转换中处理。把媒体集放在一个数据源项目里（项目布局见第 12 章），新预算书发布后就上传进去。如果来源是网站或文件共享，可以用 Data Connection 数据源按计划同步文件。\n2. **用 AIP Document Intelligence 选择抽取策略。** 在 Document Intelligence 中打开媒体集，并排运行各种策略：**Raw text**（读取 PDF 元数据；只适用于电子生成的 PDF，预算书正是如此）、**OCR**、**Layout-aware OCR**（用边界框保留版面），以及**生成式 VLM** 策略，可选**预处理**（把 OCR 输出一并交给 VLM）。结果以 Markdown 返回，并映射到页面上的边界框，同时给出质量、耗时和 token 指标。可选的 **Evaluate results** 步骤用 VLM 作为评审；文档说明目前需要你的平台实例中提供 Anthropic Claude 4 Sonnet。\n3. **部署胜出的策略。** 在 **Deployment** 标签页中，**Create transform repository** 会生成一个已经配置好策略、模型和提示词的 Python 转换仓库，可选启用分块和嵌入。文档建议在构建前先核对生成的代码。另一种部署路径是逐页的 Python 函数，可用 Automate 编排。\n\n**实践建议：** 用难的页面来比较策略，而不是简单的页面：跨续页的 P-5c 附表、带 “Resource Summary” 区块的页面（原版发现这类页面没有单位），以及数字中夹着多余空格的页面（\"5 .2\"）。对预算书而言，raw text 加一个表格步骤在精确数字上通常胜过 VLM，而且不消耗 token；VLM 留给扫描版的 GAO 或 SAR 页面。保留内容哈希 id：在转换中计算它，这样重新上传的文件不会变成一份新文档。\n\n**检查什么。** 每份文档的页数等于 PDF 本身的页数（合计 7,804）；每份文档都有哈希 id；抽样十个附表页面，抽取结果与印刷数字逐位一致。"
+      },
+      "image": "foundry/document-intelligence/workflow.png",
+      "caption": {
+        "en": "The AIP Document Intelligence loop from the docs: upload a media set, select a configuration, execute, preview, evaluate, repeat, then deploy.",
+        "zh": "文档中的 AIP Document Intelligence 循环：上传媒体集、选择配置、执行、预览、评估、反复迭代，然后部署。"
+      }
+    },
+    {
+      "id": "s-parse",
+      "heading": {
+        "en": "Requirement 2: pages, tables and cells, losslessly",
+        "zh": "需求 2：无损地得到页、表格和单元格"
+      },
+      "body": {
+        "en": "**Databricks original.** Two stores: a page text store, and a **lossless cell store** where every cell keeps its row label, its column header chain and its resolved unit. The in-app agent was told never to read figures from chunks: search only locates the page, and figures come from the cell store.\n\n**Foundry rebuild.** Build three datasets in a transform project, each one a future object type (chapter 10 designs them):\n\n- **document_page:** one row per page with document id, page number, extracted text and a **media reference** to the page. In Pipeline Builder this is the documented no-code path: add the media set, use **Get Media References**, then the **Text Extraction** board (screenshot). In Python transforms, the media set transforms API offers extract_raw_text, ocr, convert_document_to_images (page images for a vision model later), slice_document, get_pdf_page_dimensions and **extract_table_of_contents**, which gives you the chapter structure for free.\n- **exhibit_table:** one row per table: page, exhibit number (P-5c, P-40), title block, legends, **scale** (\"$ in millions\"), and fiscal-year columns.\n- **exhibit_cell:** one row per cell: table id, row label, column header chain, raw printed string, value as an exact **decimal**, places printed, resolved unit.\n\n**Where the cells come from.** No documented Foundry feature turns a PDF table directly into a cell table. Two practical routes: parse the Markdown tables produced by Layout-aware OCR or the VLM strategy, or port the original pdfplumber grid code into a Python transform (whether pdfplumber is installable depends on the package channels your enrollment allows; check before you plan on it). Either way, the parsing is code, tested with unit tests on known pages.\n\n**Practice advice:**\n\n- Store numbers as strings plus a decimal type, never floats. The original's whole value rests on exact decimals.\n- Carry the **unit at the table level** and resolve it onto each cell. The CCDV-P course's warning case is a figure read correctly from the wrong page in thousands instead of millions.\n- Keep the **printed string** next to the parsed value; a reviewer must be able to see \"5 .2\" became 5.2.\n- Make every row traceable: document id, page, table id, cell id are primary keys, not afterthoughts.\n\n**What to check.** Re-run the original's tie-out code on the new cell dataset (next sections): if 7,743 of 7,746 checks still pass, the parse is at least as good as the original.",
+        "zh": "**Databricks 原版。** 两个存储：一个页面文本存储，一个**无损单元格存储**，每个单元格都保留其行标签、列标题链和解析后的单位。应用内智能体被要求绝不从分块中读取数字：检索只负责定位页面，数字一律来自单元格存储。\n\n**Foundry 重建。** 在一个转换项目中构建三个数据集，每个将来都是一个对象类型（第 10 章设计它们）：\n\n- **document_page：** 每页一行，包含文档 id、页码、抽取文本和指向该页的**媒体引用**。在 Pipeline Builder 中这是文档记载的无代码路径：加入媒体集，使用 **Get Media References**，再用 **Text Extraction** 板（见截图）。在 Python 转换中，媒体集转换 API 提供 extract_raw_text、ocr、convert_document_to_images（生成页面图像，供之后的视觉模型使用）、slice_document、get_pdf_page_dimensions 和 **extract_table_of_contents**，后者能直接给出章节结构。\n- **exhibit_table：** 每个表格一行：页、附表编号（P-5c、P-40）、标题区、图例、**计量单位**（“$ in millions”）和各财年列。\n- **exhibit_cell：** 每个单元格一行：表 id、行标签、列标题链、原始印刷字符串、精确**小数**值、印刷小数位数、解析后的单位。\n\n**单元格从哪里来。** 没有文档记载的 Foundry 功能能把 PDF 表格直接变成单元格表。两条可行路线：解析 Layout-aware OCR 或 VLM 策略输出的 Markdown 表格，或者把原版的 pdfplumber 网格代码移植到 Python 转换中（能否安装 pdfplumber 取决于你的平台实例允许的软件包渠道；规划前先确认）。无论哪条路线，解析都是代码，并用已知页面的单元测试来检验。\n\n**实践建议：**\n\n- 数字以字符串加小数类型存储，绝不用浮点数。原版的全部价值都建立在精确小数上。\n- 在**表格层面记录单位**，再解析到每个单元格。CCDV-P 课程的警示案例正是：一个数字从错误的页面上被正确读出，但单位是千而不是百万。\n- 在解析值旁边保留**印刷字符串**；复核人必须能看到 \"5 .2\" 被解析成了 5.2。\n- 让每一行都可追溯：文档 id、页、表 id、单元格 id 是主键，不是事后补充。\n\n**检查什么。** 在新的单元格数据集上重跑原版的勾稽代码（见后续小节）：如果 7,746 项检查中仍有 7,743 项通过，说明解析至少和原版一样好。"
+      },
+      "image": "foundry/ontology/text-extraction.png",
+      "caption": {
+        "en": "The Text Extraction board in Pipeline Builder, the documented no-code step that turns media references into page text.",
+        "zh": "Pipeline Builder 中的 Text Extraction 板，是把媒体引用转成页面文本的、文档记载的无代码步骤。"
+      }
+    },
+    {
+      "id": "s-kb-ccdvp",
+      "heading": {
+        "en": "The knowledge base the CCDV-P way, built in Foundry",
+        "zh": "按 CCDV-P 方法构建知识库，在 Foundry 中实现"
+      },
+      "body": {
+        "en": "The owner's CCDV-P course teaches one method for knowledge-grounded answers. This section maps each step to a Foundry app and feature. Items marked **documented** are in the Palantir docs; items marked **practice** are built from documented parts.\n\n| CCDV-P step | What it means | Foundry app and feature |\n|---|---|---|\n| 1. Chunk on structure | Split on chapter, paragraph and table boundaries so a rule stays with its conditions; tables whole | **Pipeline Builder, Chunk string** board (chunk size, overlap, ordered separators: documented); tables kept whole and chapters from extract_table_of_contents in a **Python transform** (practice) |\n| 2. Contextual retrieval | Prefix each chunk with where it came from before embedding | A concat expression in Pipeline Builder: \"PB2027 SCN book, Exhibit P-5c, CVN-79, page 95:\" plus the chunk (practice) |\n| 3. Embed | Vectors for meaning | **Text to embeddings** expression; one model for chunks and queries; stored as a **vector property** on the Chunk object type (documented) |\n| 4. BM25 for exact codes and numbers | Lexical match on contract numbers, line items, figures | Ontology keyword search ordered by relevance (documented as \"ranked keyword-based search\"); plus a normalized **number-token property** so \"13,409.970\" and \"$13,409.97\" match (practice) |\n| 5. Hybrid merge | Run both, merge lists | **Reciprocal rank fusion** in a function (documented pattern in \"Ontology-augmented generation\") |\n| 6. Rerank the top candidates | Score the top 50 carefully, keep about 6 | An LLM scoring step inside the search function or an AIP Logic block (practice; no dedicated reranker is documented) |\n| 7. Golden fact table | Each figure with source page, version, units, validation status | **Fact object type** backed by the cell dataset, with lifecycle and promote action (section 6) |\n| 8. Cite passages, compute from facts | Agents explain with chunks, calculate only with facts | AIP Logic tools: search function for citations, Fact query and a deterministic function for arithmetic; a number check before release (practice) |\n| 9. Golden sets and regression evals | Known questions, known answers, run on every change | **AIP Evals** suites with object-set-backed test cases, exact match evaluator (documented) |\n| 10. Diagnose by stage | Was the right passage retrieved? If yes, the failure is generation | Log retrieved and cited chunk ids on each answer; separate retrieval and groundedness evaluators; **AIP Observability** traces (practice on documented parts) |\n\n**Why each step earns its place in this corpus.** Budget books are full of exact strings: SCN line 2001, contract N00024-15-C-2114, $13,409.970M. Embeddings blur those; that is why the original had no embeddings at all (\"a number is matched better by its digits than by its meaning\"). The rebuild keeps lexical search first-class and adds semantic search for paraphrased questions (\"how much did the ship's cost grow?\"), then lets the reranker pick. The Ontology docs say the same thing in their own words: if a tool fails to answer, first check whether the relevant context was retrieved.\n\n**Practice advice:** build steps 1 to 5 and 9 in week 2, before any agent exists. A golden set of 50 questions with the page that answers each one lets you measure retrieval recall on its own, so later you never rebuild the index to fix a prompt problem, or the reverse.",
+        "zh": "项目负责人的 CCDV-P 课程讲授一套基于知识落地依据作答的方法。本节把每一步映射到 Foundry 的应用和功能。标为**文档记载**的条目出自 Palantir 文档；标为**实践**的条目是用文档记载的部件搭建的。\n\n| CCDV-P 步骤 | 含义 | Foundry 应用与功能 |\n|---|---|---|\n| 1. 按结构分块 | 按章、段落和表格边界切分，让规则与其条件在一起；表格保持完整 | **Pipeline Builder 的 Chunk string** 板（块大小、重叠、有优先级的分隔符：文档记载）；在 **Python 转换**中保持表格完整，并用 extract_table_of_contents 得到章节（实践） |\n| 2. 上下文检索 | 嵌入前给每个分块加上来源前缀 | 在 Pipeline Builder 中用拼接表达式：“PB2027 SCN book, Exhibit P-5c, CVN-79, page 95:”加分块正文（实践） |\n| 3. 嵌入 | 表达含义的向量 | **Text to embeddings** 表达式；分块和查询用同一个模型；作为 Chunk 对象类型上的**向量属性**存储（文档记载） |\n| 4. 用 BM25 匹配精确代码和数字 | 对合同号、明细项、数字做词法匹配 | 按相关性排序的 Ontology 关键词搜索（文档称为“ranked keyword-based search”）；再加一个归一化的**数字词元属性**，让 \"13,409.970\" 与 \"$13,409.97\" 能匹配（实践） |\n| 5. 混合合并 | 两路都跑，合并结果列表 | 在函数中做**倒数排名融合（RRF）**（“Ontology-augmented generation”中文档记载的模式） |\n| 6. 对前几名重排 | 仔细给前 50 个打分，保留约 6 个 | 在检索函数或 AIP Logic 块中加一个 LLM 打分步骤（实践；文档没有记载专门的重排器） |\n| 7. 黄金事实表 | 每个数字带来源页、版本、单位和验证状态 | 由单元格数据集支撑的 **Fact 对象类型**，带生命周期和提升动作（第 6 节） |\n| 8. 引用段落，用事实计算 | 智能体用分块解释，只用事实计算 | AIP Logic 工具：检索函数用于引用，Fact 查询和确定性函数用于算术；发布前做数字核对（实践） |\n| 9. 黄金集与回归评估 | 已知问题、已知答案，每次变更都跑 | **AIP Evals** 评估套件，使用对象集支撑的测试用例和 exact match 评估器（文档记载） |\n| 10. 分阶段诊断 | 正确的段落被检索到了吗？如果是，失败出在生成 | 在每个回答上记录检索到的和被引用的分块 id；检索与落地依据分开评估；**AIP 可观测性**追踪（在文档记载部件上的实践） |\n\n**每一步为什么在这个语料里站得住。** 预算书里满是精确字符串：SCN 第 2001 行、合同 N00024-15-C-2114、$13,409.970M。嵌入会模糊这些；这正是原版完全不用嵌入的原因（“数字靠它的数位匹配，比靠它的含义匹配更好”）。重建版保持词法检索的一等地位，再为换了说法的问题（“这艘舰的成本涨了多少？”）加上语义检索，然后让重排器挑选。Ontology 文档也用自己的话说了同样的事：如果工具答不上来，先检查相关上下文是否被检索到。\n\n**实践建议：** 在第 2 周、任何智能体出现之前，就把第 1 到 5 步和第 9 步搭好。一个 50 道题的黄金集，每题都标出能回答它的页面，就能单独度量检索召回率；以后你就不会为了修一个提示词问题去重建索引，也不会反过来。"
+      },
+      "image": "foundry/ontology/chunk-string-board.png",
+      "caption": {
+        "en": "The Chunk string board in Pipeline Builder: chunk size, overlap and an ordered list of separators, the documented base for structural chunking.",
+        "zh": "Pipeline Builder 中的 Chunk string 板：块大小、重叠和一个有优先级的分隔符列表，是按结构分块的文档记载基础。"
+      }
+    },
+    {
+      "id": "s-search",
+      "heading": {
+        "en": "Requirement 3: hybrid search and context retrieval, step by step",
+        "zh": "需求 3：混合检索与上下文检索，逐步实现"
+      },
+      "body": {
+        "en": "**Databricks original.** One BM25 index over chunks (prose in windows of about 1,400 characters overlapping by 250; every table one chunk with its title block, legends and unit), with numbers normalized to tokens like \"#13409.97\". Search located pages; figures came from the cell store.\n\n**Foundry rebuild, in five moves.**\n\n1. **Chunks become objects.** A Chunk object type with chunk id, document, page, kind (table or prose), contextual text, a number-token string, an embedding **vector property**, and a media reference to the page, linked to Page and Document. The docs' chunking example builds exactly this shape (explode the array with position, build chunk id from object id plus position).\n2. **Two retrievers in one function.** In TypeScript v2, nearestNeighbors accepts the query text and embeds it for you; relevance ordering uses $orderBy \"relevance\"; up to 500 neighbors. The keyword side is an object search ordered by relevance over the contextual text and number-token properties. Check the **analyzer** on those properties in Ontology Manager: the standard analyzer splits on whitespace and punctuation and lowercases, so test how it tokenizes \"N00024-15-C-2114\" and \"13,409.970\" before trusting it; the normalized token property removes the doubt.\n3. **Merge with RRF.** Score each chunk as the sum of 1/(k + rank) over both lists. This is the documented hybrid pattern.\n4. **Rerank.** Pass the top 30 to 50 to an LLM step that scores each against the question and keep about 6. Optional query augmentation (an LLM step that adds synonyms for keyword search) and **HyDE** (embed a hypothetical answer instead of the question) are both documented.\n5. **Hand context to the reader.** In **AIP Chatbot Studio**, retrieval context runs on every message: **Ontology context** (K most relevant objects by vector property), **document context** (relevant chunks mode is beta), or **function-backed context**, which runs your own retrieval; the docs say function-backed context is written in TypeScript v1 against the AipAgentsContextRetrieval interface. Citations appear as sources under the answer (screenshot).\n\n```\nhybrid(q) = rerank( rrf( keyword(q, top 50), knn(q, top 50) ), keep 6 )\n```\n\n**In the front end.** Workshop shows the hits in an object list with the **PDF Viewer** widget beside them, the docs' recommendation for source-of-truth cross-checking. The no-code alternative, a KNN object set filter on the vector property, cannot sort by relevance, so use the function.\n\n**Practice advice:** search returns chunk ids and pages; it never returns a figure to quote. Tables are found by search and read from cells, exactly as in the original.",
+        "zh": "**Databricks 原版。** 在分块上建一个 BM25 索引（正文按约 1,400 字符的窗口切分，重叠 250；每个表格是一个分块，带标题区、图例和单位），数字归一为 \"#13409.97\" 这样的词元。检索负责定位页面；数字来自单元格存储。\n\n**Foundry 重建，分五步。**\n\n1. **分块成为对象。** 建一个 Chunk 对象类型，包含分块 id、文档、页、类型（表格或正文）、上下文文本、数字词元字符串、一个嵌入**向量属性**，以及指向该页的媒体引用，并链接到 Page 和 Document。文档的分块示例构建的正是这种形状（带位置展开数组，用对象 id 加位置生成分块 id）。\n2. **一个函数里两个检索器。** 在 TypeScript v2 中，nearestNeighbors 接受查询文本并替你完成嵌入；用 $orderBy \"relevance\" 按相关性排序；最多 500 个近邻。关键词一侧是在上下文文本和数字词元属性上按相关性排序的对象搜索。在 Ontology Manager 中检查这些属性的**分析器**：标准分析器按空白和标点切分并转小写，所以在信任它之前，先测试它如何切分 \"N00024-15-C-2114\" 和 \"13,409.970\"；归一化的词元属性可以消除这个疑问。\n3. **用 RRF 合并。** 每个分块的得分是它在两个列表中 1/(k + 排名) 之和。这是文档记载的混合模式。\n4. **重排。** 把前 30 到 50 个交给一个 LLM 步骤，逐个对照问题打分，保留约 6 个。可选的查询增强（用 LLM 为关键词检索补充同义词）和 **HyDE**（嵌入一个假设的答案而不是问题本身）都有文档记载。\n5. **把上下文交给阅读者。** 在 **AIP Chatbot Studio** 中，检索上下文会在每条消息上运行：**Ontology 上下文**（按向量属性取 K 个最相关对象）、**文档上下文**（relevant chunks 模式为 beta），或者运行你自己检索逻辑的**函数驱动上下文**；文档说明函数驱动上下文用 TypeScript v1 编写，实现 AipAgentsContextRetrieval 接口。引用以来源列表的形式出现在回答下方（见截图）。\n\n```\nhybrid(q) = rerank( rrf( keyword(q, top 50), knn(q, top 50) ), keep 6 )\n```\n\n**在前端。** Workshop 用对象列表展示命中结果，旁边放 **PDF Viewer** 组件，这是文档推荐的、对照原始来源核验的方式。无代码的替代方案是在向量属性上用 KNN 对象集过滤，但它不能按相关性排序，所以请用函数。\n\n**实践建议：** 检索返回的是分块 id 和页码；它绝不返回可供引用的数字。表格由检索找到、从单元格读取，与原版完全一致。"
+      },
+      "image": "foundry/chatbot-studio/citations-ontology-context-example.png",
+      "caption": {
+        "en": "AIP Chatbot Studio with Ontology context: the reasoning panel shows the retrieved objects and the answer lists its sources, the pattern for citing chunks.",
+        "zh": "带 Ontology 上下文的 AIP Chatbot Studio：推理面板展示检索到的对象，回答列出其来源，这就是引用分块的模式。"
+      }
+    },
+    {
+      "id": "s-facts",
+      "heading": {
+        "en": "Requirement 4: the golden fact table and the tie-outs",
+        "zh": "需求 4：黄金事实表与勾稽"
+      },
+      "body": {
+        "en": "**Databricks original.** Tie-outs are arithmetic a table promises about itself: a subtotal equals its rows, a total equals its subtotals, and a P-5c nets from Total Ship Estimate to Net P-1 Funding across continuation pages, to one unit in the last printed place. Four ledgers (budget exhibits, obligations, File C account records, USAspending/FPDS contract actions) are reconciled to each other. Result: **7,743 of 7,746** checks pass; $13,409.970M closes to 0.000 on two axes (cost category and funding stream).\n\n**Foundry rebuild.**\n\n- **Tie-outs in a Python transform.** Port the tie-out module as it is: Decimal arithmetic, rounding bounds per printed place, the same regexes for TOTAL, SUBTOTAL, LESS and NET rows. Output a **tieout_check** dataset (table id, rule, printed, computed, difference, status: pass, within_rounding_bound, fail). Code Repositories gives you tests and checks on every commit.\n- **Data expectations and unit tests.** Data expectations are assertions on a dataset that can block a build when violated. Use them for the invariants that must never break: every cell has a unit, no fact without a page, the subject total for CVN-79 equals 13409.970. For Pipeline Builder logic, **unit tests** (screenshot) pin known inputs to expected outputs.\n- **The golden fact table as an object type.** A **Fact** object holds one verified figure: value as decimal, unit, scale, fiscal year, document, page, table and cell ids, budget **version** (PB2026, PB2027), status (candidate, verified, promoted, superseded), superseded_by, tie-out status, gate route, owner role, last decision. The CCDV-P rule applies literally: keep every version and mark restated figures superseded rather than overwriting.\n- **Facts are born from cells, promoted by people.** A transform proposes candidate facts from tied-out cells; a person promotes them through an action (next section). Agents read Fact objects, never chunks, when they need a number.\n- **The number check.** Before a brief is released, a deterministic function compares every dollar figure in the draft with a promoted Fact (units normalized). A draft with an unmatched number cannot be published.\n\n**Practice advice:** keep \"what the report published\" and \"what the system of record says now\" apart. The CCDV-P rule is that the system of record wins for a current balance and the report wins for what was published. The four CVN-79 figures are all correct for their own purpose; the Fact object needs a **figure kind** property (dated estimate, statutory cap, adjusted baseline, current request) so nobody quotes the wrong one.\n\n**What to check.** The Fact count by status, the three within-rounding failures visible with their pages (PB2008 p.122, PB2007 p.66), and a Data Health check that fails if the pass count drops.",
+        "zh": "**Databricks 原版。** 勾稽是一张表对自己做出的算术承诺：小计等于其各行之和，总计等于各小计之和，P-5c 跨续页从 Total Ship Estimate 轧差到 Net P-1 Funding，精确到印刷末位的一个单位。四本账（预算附表、义务、File C 账户记录、USAspending/FPDS 合同行为）彼此勾稽。结果：**7,746 项检查中 7,743 项通过**；$13,409.970M 在两个维度（成本类别和资金来源）上都轧差到 0.000。\n\n**Foundry 重建。**\n\n- **在 Python 转换中做勾稽。** 原样移植勾稽模块：Decimal 算术、按印刷位数的舍入界限、识别 TOTAL、SUBTOTAL、LESS 和 NET 行的同一组正则表达式。输出一个 **tieout_check** 数据集（表 id、规则、印刷值、计算值、差额、状态：pass、within_rounding_bound、fail）。Code Repositories 让每次提交都跑测试和检查。\n- **数据期望与单元测试。** 数据期望是对数据集的断言，违反时可以阻断构建。把它们用于绝不能被破坏的不变量：每个单元格都有单位、没有缺少页码的事实、CVN-79 的标的总额等于 13409.970。对于 Pipeline Builder 中的逻辑，**单元测试**（见截图）把已知输入固定到预期输出上。\n- **黄金事实表作为对象类型。** 一个 **Fact** 对象保存一个经过验证的数字：小数值、单位、计量单位、财年、文档、页、表和单元格 id、预算**版本**（PB2026、PB2027）、状态（candidate、verified、promoted、superseded）、superseded_by、勾稽状态、闸门路由、责任角色、最近一次决定。CCDV-P 规则在这里逐字适用：保留每一个版本，被重述的数字标记为已被取代，而不是覆盖。\n- **事实从单元格中诞生，由人来提升。** 一个转换从已勾稽的单元格中提出候选事实；由人通过动作来提升它们（见下一节）。智能体需要数字时读 Fact 对象，绝不读分块。\n- **数字核对。** 简报发布前，一个确定性函数把草稿中的每个金额与已提升的 Fact 比对（单位归一后）。含有无法匹配的数字的草稿不能发布。\n\n**实践建议：** 把“报告发布了什么”和“记录系统现在怎么说”分开。CCDV-P 的规则是：当前余额以记录系统为准，已发布内容以报告为准。CVN-79 的四个数字各自对其用途都是正确的；Fact 对象需要一个**数字类别**属性（时点估计、法定上限、调整后基线、当前申请），以免有人引用错的那一个。\n\n**检查什么。** 按状态统计的 Fact 数量、三项舍入范围内的失败连同页码清晰可见（PB2008 第 122 页、PB2007 第 66 页），以及一个在通过数下降时就失败的 Data Health 检查。"
+      },
+      "image": "foundry/pipeline-builder/unit-test-side-bar.png",
+      "caption": {
+        "en": "The Unit tests side panel in Pipeline Builder: pin known pages to expected outputs so a parsing change cannot silently break a tie-out.",
+        "zh": "Pipeline Builder 中的 Unit tests 侧边栏：把已知页面固定到预期输出，这样解析逻辑的改动就无法悄悄破坏勾稽。"
+      }
+    },
+    {
+      "id": "s-gate",
+      "heading": {
+        "en": "Requirement 5: the deterministic gate, the work register and the owning role",
+        "zh": "需求 5：确定性闸门、工作登记簿与责任角色"
+      },
+      "body": {
+        "en": "**Databricks original.** gate.yaml routes every claim in order; the first match decides: R-1 any policy violation to human review; R9 a hull with no subject total to gap; R8 a claim over 100 percent of its subject to review; R0 unknown to gap; R1 a PREMISE, METHOD or KEY flag to review; R2/R3 interpretation, material or below floor; R4 to R7 by materiality (1 percent of the subject total) and verification. A residual above $1.0M opens a gap. The decision runs inside Unity Catalog under the user's own token, checking current_user() and group membership against a **dated role map**. In the demo a PMS 379 user is refused a lead owned by the Office of Financial Operations.\n\n**Foundry rebuild.**\n\n- **The gate stays code.** Put the routes in a small configuration dataset and evaluate them in a Python transform (batch) and a function (on demand) that return the route and the reason. No model touches it. Foundry Rules is a fit for analyst-maintained flag rules (for example, \"variance above the floor opens a Variance object\"), because its rules are point-and-click conditions over datasets and objects with a proposal review flow; keep the ordered routing in code where it is versioned and tested.\n- **The work register becomes objects.** Gap (G14: when construction in progress is relieved), Variance (E-17: the $13,529M baseline), Proposal, Decision, Run, and Lead, linked to Facts, Documents and an owning Office. The 59 open questions are 59 Gap objects with the office that can close each.\n- **Decisions are actions with submission criteria.** Apply Proposal, Promote Fact, Open Gap, Hold as Lead are action types. Submission criteria check the **current user's group IDs** against the proposal's owner group (the docs allow comparing groups to a group ID from a parameter), and parameter conditions such as \"route equals promote_if_tied_out and tie-out status equals pass\". Use a function-backed action when the rule needs the dated role map: the function reads RoleAssignment objects with effective dates and refuses outside them. The docs warn against NOT conditions on group membership, because scoped tokens may lack the attribute.\n- **Security.** Project roles and markings decide who sees what; object security policies can restrict rows. Every action writes an edit history; the Decision object is your audit row.\n\n**What about the Approvals app?** Approvals routes requests for platform changes (group membership, project access, marking access) to eligible reviewers. It is not the place for business decisions on Facts; keep those in actions on the Ontology. Use Approvals for granting someone the owning role.\n\n**Practice advice:** reproduce the PMS 379 refusal as a test case on day one of this week: the same user must be refused one proposal and allowed the other, by the platform, not by the page.",
+        "zh": "**Databricks 原版。** gate.yaml 按顺序为每个论断选路由，第一个匹配的规则做决定：R-1 任何政策违规转人工复核；R9 没有标的总额的舰体转缺口；R8 超过自身标的 100% 的论断转复核；R0 未知转缺口；R1 带 PREMISE、METHOD 或 KEY 标志的转复核；R2/R3 处理解释性论断，按重大或低于阈值区分；R4 到 R7 按重要性（标的总额的 1%）和验证状态区分。超过 $1.0M 的残差会开一个缺口。决定在 Unity Catalog 内以用户自己的 token 运行，对照一份**带日期的角色表**检查 current_user() 和用户组成员关系。演示中，一个 PMS 379 用户被拒绝处理 Office of Financial Operations 所负责的线索。\n\n**Foundry 重建。**\n\n- **闸门仍然是代码。** 把路由规则放在一个小的配置数据集里，用一个 Python 转换（批量）和一个函数（按需）来求值，返回路由和理由。任何模型都不碰它。Foundry Rules 适合分析师维护的标记规则（例如“差异超过阈值就开一个 Variance 对象”），因为它的规则是对数据集和对象的点选式条件，并带提案审阅流程；有序的路由逻辑则留在代码里，有版本、有测试。\n- **工作登记簿变成对象。** Gap（G14：在建工程何时转出）、Variance（E-17：$13,529M 基线）、Proposal、Decision、Run 和 Lead，链接到 Fact、Document 和一个责任 Office。59 个未决问题就是 59 个 Gap 对象，每个都标明能关闭它的部门。\n- **决定是带提交条件的动作。** Apply Proposal、Promote Fact、Open Gap、Hold as Lead 都是动作类型。提交条件把**当前用户的用户组 ID**与提议的责任用户组比对（文档允许把用户组与参数提供的用户组 ID 比较），再加上参数条件，例如“路由等于 promote_if_tied_out 且勾稽状态等于 pass”。当规则需要带日期的角色表时，用函数驱动的动作：函数读取带生效日期的 RoleAssignment 对象，在有效期之外就拒绝。文档提醒不要对用户组成员关系使用 NOT 条件，因为作用域受限的 token 可能缺少该属性。\n- **安全。** 项目角色和标记决定谁能看到什么；对象安全策略可以限制行级访问。每个动作都会写入编辑历史；Decision 对象就是你的审计行。\n\n**那 Approvals 应用呢？** Approvals 把平台变更请求（用户组成员、项目访问、标记访问）转给有资格的审阅人。它不是对 Fact 做业务决定的地方；那些决定留在 Ontology 上的动作里。用 Approvals 来授予某人责任角色。\n\n**实践建议：** 在这一周的第一天就把 PMS 379 被拒的情形做成测试用例：同一个用户必须被拒绝一个提议、被允许另一个，由平台来判定，而不是由页面。"
+      },
+      "image": "foundry/action-types/submission_criteria_overview.png",
+      "caption": {
+        "en": "Submission criteria on an action type: conditions on the current user and on parameters, combined with operators. This is where the owning-role rule lives.",
+        "zh": "动作类型上的提交条件：针对当前用户和参数的条件，用运算符组合。责任角色规则就放在这里。"
+      }
+    },
+    {
+      "id": "s-agents",
+      "heading": {
+        "en": "Requirement 6: four specialist agents that propose",
+        "zh": "需求 6：只负责提议的四个专家智能体"
+      },
+      "body": {
+        "en": "**Databricks original.** Four specialists, each started from a page and each answering one question: **Obligation Reconciler** (does this contract's cost tie to its recorded obligations?), **Account Analyst** (why does this File C period not tie to the transactions?), **Gap Investigator** (which office can close this gap, and what do we ask for?), **Brief Composer** (can we stand behind the number at the brief?). Each run streams steps labelled **code** or **model**; the model never does arithmetic (927 contract actions summed in Decimal, 11 of 11 checks in the live run); the output is a **proposal**, decided by the owning role.\n\n**Foundry rebuild.**\n\n| Specialist | Build it in | Tools it gets |\n|---|---|---|\n| Obligation Reconciler | **AIP Logic** function | A deterministic reconciliation function (code), Fact and ContractAction queries, a Create Proposal action |\n| Account Analyst | **AIP Logic** function | Residual explanation function, File C period objects, Create Proposal |\n| Gap Investigator | **AIP Chatbot Studio** (or **Agent Builder**, beta) | Hybrid search function for citations, Gap and Office object queries, Draft Request action with user confirmation |\n| Brief Composer | **AIP Logic**, called from Workshop | Promoted Facts only, the number-check function, Create Brief Draft action |\n\n**How the pieces fit.** AIP Logic chains blocks (Use LLM, tools, conditionals, loops) into a function with typed inputs and outputs, a debugger and run history, and unit tests. In Chatbot Studio the tool types are Action (run automatically or after user confirmation), Object query, Function (including published AIP Logic), Update application variable, Command and Request clarification. Agent Builder adds inputs, pre-computed variables and a Debug tab, and publishes the agent as a Compass resource that can be embedded in Workshop or run in Automate; it is beta and may not be on your enrollment.\n\n**Proposals, not edits.** Give agents the **Create Proposal** action and nothing that changes a Fact. The owning role applies the proposal through the action from the previous section. **Automate** starts runs on a schedule or on an object change (a new Variance above the floor starts the Reconciler) and can notify the owner.\n\n**Practice advice:** keep the original's step labels. Name each Logic block \"code: sum obligations\" or \"model: explain residual\" so a reviewer reading run history sees at once which numbers a model could have touched (none). Give every agent the explicit \"not enough evidence\" path the CCDV-P method requires, and route its output to \"hold as lead\" when it takes it.",
+        "zh": "**Databricks 原版。** 四个专家，各自从一个页面启动，各自回答一个问题：**Obligation Reconciler**（这份合同的成本能与已记录的义务勾稽吗？）、**Account Analyst**（为什么这个 File C 期间与交易对不上？）、**Gap Investigator**（哪个部门能关闭这个缺口，我们要向它要什么？）、**Brief Composer**（简报上的这个数字我们站得住吗？）。每次运行都流式展示步骤，并标明是**代码**还是**模型**；模型从不做算术（927 个合同行为用 Decimal 求和，现场运行中 11 项检查全部通过）；输出是一个**提议**，由责任角色决定。\n\n**Foundry 重建。**\n\n| 专家 | 构建位置 | 给它的工具 |\n|---|---|---|\n| Obligation Reconciler | **AIP Logic** 函数 | 确定性勾稽函数（代码）、Fact 与 ContractAction 查询、Create Proposal 动作 |\n| Account Analyst | **AIP Logic** 函数 | 残差解释函数、File C 期间对象、Create Proposal |\n| Gap Investigator | **AIP Chatbot Studio**（或 **Agent Builder**，beta） | 用于引用的混合检索函数、Gap 与 Office 对象查询、需用户确认的 Draft Request 动作 |\n| Brief Composer | **AIP Logic**，从 Workshop 调用 | 只用已提升的 Fact、数字核对函数、Create Brief Draft 动作 |\n\n**各部分如何配合。** AIP Logic 把块（Use LLM、工具、条件、循环）串成一个带类型化输入输出的函数，有调试器、运行历史和单元测试。在 Chatbot Studio 中，工具类型包括 Action（自动运行或经用户确认后运行）、Object query、Function（包括已发布的 AIP Logic）、Update application variable、Command 和 Request clarification。Agent Builder 增加了输入、预计算变量和 Debug 标签页，并把智能体发布为一个 Compass 资源，可以嵌入 Workshop 或在 Automate 中运行；它处于 beta 阶段，你的平台实例上可能没有。\n\n**是提议，不是编辑。** 只给智能体 **Create Proposal** 动作，不给任何能修改 Fact 的东西。责任角色通过上一节的动作来应用提议。**Automate** 按计划或在对象变化时启动运行（一个超过阈值的新 Variance 会启动 Reconciler），并可以通知责任人。\n\n**实践建议：** 保留原版的步骤标签。把每个 Logic 块命名为“code: sum obligations”或“model: explain residual”，这样复核人在运行历史中一眼就能看出哪些数字可能被模型碰过（一个都没有）。给每个智能体 CCDV-P 方法要求的明确“证据不足”出口，当它走这个出口时，把输出路由为“作为线索保留”。"
+      },
+      "image": "foundry/logic/logic-overview.png",
+      "caption": {
+        "en": "AIP Logic: inputs, a chain of blocks and a typed output, with the run panel on the side. Each specialist is one Logic function with deterministic tools.",
+        "zh": "AIP Logic：输入、一串块和一个类型化输出，旁边是运行面板。每个专家就是一个配有确定性工具的 Logic 函数。"
+      }
+    },
+    {
+      "id": "s-front",
+      "heading": {
+        "en": "Requirement 7: the front center people actually use",
+        "zh": "需求 7：人们真正使用的前台中心"
+      },
+      "body": {
+        "en": "**Databricks original.** A FastAPI app with 22 pages in menus: The stack, Impact, Brief, The ship, Cost (/position, /cost, /baseline, /execution), Audit (/gaps, /variances, /asset, /industrial), Dive deeper (/ask, /work, /mission, /runs, /explore, /sources, /method, /rules, /coverage) and Answer a question (/insight), where field experts answer open questions and each answer enters as a named lead.\n\n**Foundry rebuild, default path: Workshop.** One Workshop module per menu, tied together in a **Carbon workspace** so users see one product with a left menu.\n\n| Original page | Workshop build |\n|---|---|\n| /position (which figure to quote) | Object table of the four Fact objects with figure kind, source page and status; PDF Viewer on selection |\n| /gaps, /variances | Inbox pattern (screenshot): filter list plus object table of Gap or Variance, detail panel, Apply and Hold buttons bound to actions |\n| /ask (Ask the evidence) | AIP Chatbot widget backed by the Gap Investigator or a search agent; citations open the page |\n| /work (work queue) | Proposals awaiting my role, filtered by the current user's groups |\n| /runs | Run objects with their steps, labelled code or model |\n| /insight | A form-like action \"Answer a question\" that creates a Lead with its author |\n| /cost, /execution | Charts on Fact and ContractAction objects; Quiver for time series of budget revisions |\n\n**Alternative path: an OSDK React app.** If the owner wants the original's exact look, register an application in **Developer Console**, generate an Ontology SDK for the needed object types and actions, and build the React front end against it. Developer Console manages the application's permissions and scopes; whether you can host the site inside Foundry depends on your enrollment. The OSDK app calls the same actions, so the owning-role rule still holds.\n\n**Practice advice:** start with Workshop for the decision pages (/gaps, /work, /position): actions, object security and the inbox pattern come for free, and the people who decide are inside Foundry anyway. Keep a custom OSDK app for the public-facing story pages only if Workshop cannot carry the design.",
+        "zh": "**Databricks 原版。** 一个 FastAPI 应用，菜单下有 22 个页面：The stack、Impact、Brief、The ship、Cost（/position、/cost、/baseline、/execution）、Audit（/gaps、/variances、/asset、/industrial）、Dive deeper（/ask、/work、/mission、/runs、/explore、/sources、/method、/rules、/coverage）以及 Answer a question（/insight），一线专家在那里回答未决问题，每个回答以署名线索的形式进入系统。\n\n**Foundry 重建，默认路径：Workshop。** 每个菜单一个 Workshop 模块，用一个 **Carbon 工作空间**串起来，让用户看到一个带左侧菜单的完整产品。\n\n| 原页面 | Workshop 实现 |\n|---|---|\n| /position（该引用哪个数字） | 四个 Fact 对象的对象表，带数字类别、来源页和状态；选中后显示 PDF Viewer |\n| /gaps、/variances | 收件箱模式（见截图）：过滤列表加 Gap 或 Variance 的对象表、详情面板、绑定到动作的 Apply 和 Hold 按钮 |\n| /ask（Ask the evidence） | 由 Gap Investigator 或检索智能体支撑的 AIP Chatbot 组件；点击引用即打开对应页面 |\n| /work（工作队列） | 等待我的角色处理的提议，按当前用户的用户组过滤 |\n| /runs | Run 对象及其步骤，标明 code 或 model |\n| /insight | 一个类似表单的动作“Answer a question”，创建一条带作者的 Lead |\n| /cost、/execution | 基于 Fact 和 ContractAction 对象的图表；用 Quiver 展示预算修订的时间序列 |\n\n**备选路径：OSDK React 应用。** 如果项目负责人想要原版完全一样的外观，就在 **Developer Console** 中注册一个应用，为所需的对象类型和动作生成 Ontology SDK，再基于它构建 React 前端。Developer Console 管理该应用的权限和作用域；能否在 Foundry 内托管这个网站取决于你的平台实例。OSDK 应用调用的是同样的动作，所以责任角色规则依然成立。\n\n**实践建议：** 决策页面（/gaps、/work、/position）先用 Workshop：动作、对象安全和收件箱模式都是现成的，而做决定的人本来就在 Foundry 里。只有当 Workshop 承载不了设计时，才为面向外部讲故事的页面保留一个定制的 OSDK 应用。"
+      },
+      "image": "foundry/workshop/example-applications-example-inbox.png",
+      "caption": {
+        "en": "The Workshop inbox example from the docs: the pattern for the gap register and the work queue, with a list, a detail panel and action buttons.",
+        "zh": "文档中的 Workshop 收件箱示例：缺口登记簿和工作队列所用的模式，包括列表、详情面板和动作按钮。"
+      }
+    },
+    {
+      "id": "s-mcp",
+      "heading": {
+        "en": "Requirement 8: MCP access, inside and outside Foundry",
+        "zh": "需求 8：MCP 访问，Foundry 内外"
+      },
+      "body": {
+        "en": "**Databricks original.** Four deployed MCP servers (docs 11 tools, analyst 12, ops 7, hub 16) plus **MCP A Creator**, which turns a question and a table into a tested, governed MCP server. \"Ask the evidence\" is an MCP host: one question fans out to docs, ops and hub servers, and the answer names every call. Servers read as their own service principal; decisions run under the user's token; writes are labelled readOnlyHint false.\n\n**Foundry rebuild: two different MCPs, for two different people.**\n\n- **Ontology MCP (consumers).** An MCP server that lets external agents read objects, execute actions and query Ontology data, with access decided by the authenticated user's permissions and the application's restrictions. It is configured through a **Developer Console** application, so you choose which object types and actions are exposed. This replaces the docs, ops and hub servers for outside clients: an analyst's Claude or Copilot asks for Facts, Gaps and the gate route and can submit a Create Proposal action, and the owning-role submission criteria still apply because the action runs as that user. The docs' own warning applies: enabling it for LLMs hosted outside AIP makes your data available to an external client, so check your organization's policy first (in Advana, this is a governance decision, not a builder's).\n- **Palantir MCP (builders).** For AI IDEs and agents that build: 70+ tools to explore projects and modify Ontology **types** (object, link and action types), run preview_transform and fix Python transforms iteratively, and update a Developer Console application. It cannot write Ontology data. This is the closest thing to MCP A Creator: instead of generating a new server per question, you use Palantir MCP (or AI FDE, chapter 9) to add an object type, a function and an action, and Ontology MCP exposes them.\n- **Inside Foundry, you rarely need an MCP host.** The front center's fan-out becomes one agent whose tools are your functions and object queries; the run log shows every call, as the original's answer did.\n\n**Practice advice:** keep the original's discipline on the new surface: expose read tools broadly, writes narrowly (only Create Proposal and Answer a question), and every write leaves a row. Re-run the original's hostile-argument idea as an AIP Evals suite against your functions: malformed ids, injected instructions in a document, a user outside the role.",
+        "zh": "**Databricks 原版。** 四个已部署的 MCP 服务器（docs 11 个工具、analyst 12 个、ops 7 个、hub 16 个），外加 **MCP A Creator**，它把一个问题和一张表变成一个经过测试、受治理的 MCP 服务器。“Ask the evidence”是一个 MCP 宿主：一个问题扇出到 docs、ops 和 hub 服务器，回答会列出每一次调用。服务器以各自的服务主体读取数据；决定以用户的 token 运行；写操作标记为 readOnlyHint false。\n\n**Foundry 重建：两种不同的 MCP，面向两类不同的人。**\n\n- **Ontology MCP（使用者）。** 一个让外部智能体读取对象、执行动作和查询 Ontology 数据的 MCP 服务器，访问范围由已认证用户的权限和应用限制决定。它通过一个 **Developer Console** 应用来配置，所以由你选择暴露哪些对象类型和动作。对外部客户端来说，它取代了 docs、ops 和 hub 服务器：分析师的 Claude 或 Copilot 可以查询 Fact、Gap 和闸门路由，并可以提交 Create Proposal 动作；由于动作以该用户身份运行，责任角色提交条件依然生效。文档自身的警告同样适用：为托管在 AIP 之外的 LLM 启用它，就等于把你的数据开放给外部客户端，所以先检查组织政策（在 Advana 中，这是治理决定，不是构建者的决定）。\n- **Palantir MCP（构建者）。** 面向进行构建的 AI IDE 和智能体：70 多个工具，用于浏览项目、修改 Ontology **类型**（对象、链接和动作类型），运行 preview_transform 并迭代修复 Python 转换，以及更新 Developer Console 应用。它不能写 Ontology 数据。这最接近 MCP A Creator：不再为每个问题生成一个新服务器，而是用 Palantir MCP（或第 9 章的 AI FDE）增加一个对象类型、一个函数和一个动作，再由 Ontology MCP 把它们暴露出去。\n- **在 Foundry 内部，你很少需要 MCP 宿主。** 前台中心的扇出变成一个智能体，它的工具就是你的函数和对象查询；运行日志展示每一次调用，与原版的回答一样。\n\n**实践建议：** 在新的接口上保持原版的纪律：读工具广泛开放，写操作严格收窄（只有 Create Proposal 和 Answer a question），每次写入都留下一行记录。把原版的恶意参数测试思路改造成针对你的函数的 AIP Evals 套件：格式错误的 id、文档中被注入的指令、角色之外的用户。"
+      },
+      "image": "foundry/ontology-mcp/mcp-sample-architecture.png",
+      "caption": {
+        "en": "The Ontology MCP sample architecture from the docs: external agents reach Ontology objects, logic and actions through OMCP; builder agents use Palantir MCP (PMCP).",
+        "zh": "文档中的 Ontology MCP 示例架构：外部智能体通过 OMCP 访问 Ontology 的对象、逻辑和动作；构建类智能体使用 Palantir MCP（PMCP）。"
+      }
+    },
+    {
+      "id": "s-probe",
+      "heading": {
+        "en": "Requirement 9: the probe and the evals, as golden sets",
+        "zh": "需求 9：探针与评估，以黄金集的方式"
+      },
+      "body": {
+        "en": "**Databricks original.** A probe app called every MCP server every 15 minutes with known answers: **99.90% of 6,193 checks**, **1,234 of 1,234 known answers right**. Outside evals: five sealed rounds of real-model questions; on an external evaluator's 30 questions Claude scored 25 (83.3%) with tools and 1 of 10 without; a blind reviewer would rely on 9 of 10 answers versus 0 of 10.\n\n**Foundry rebuild: three layers of watching.**\n\n1. **Pipelines: Data Health.** Health checks on the datasets that matter: job status on the tie-out and Fact datasets, **time since last updated** and **data freshness** on the cell store, and a custom check that the tie-out pass count has not dropped. Group them in **monitoring views** so one page shows the build's health, and send failures to the owner.\n2. **Answers: AIP Evals as the probe.** An evaluation suite has test cases, a target function, evaluation functions and metrics. Make the probe's known answers into test cases (\"PB2027 Total Ship Estimate for CVN-79\" expects 13409.970; \"Can CVN-79 be briefed at $13,529M?\" expects route human_review). Built-in evaluators include **exact match**, **regex match** and **keyword checker**; write a custom evaluation function for decimal equality. **Object-set-backed test cases** (screenshot) let the golden set live as objects, so analysts add a case by creating a GoldenQuestion object.\n3. **Runs: AIP Observability and run history.** Logic run history and Workflow Lineage traces show each tool call. Store retrieved and cited chunk ids on each answer object so you can sort every wrong answer into retrieval or generation, the CCDV-P diagnosis.\n\n**The CCDV-P golden-set rules, applied.**\n\n- Four layers, as in the course's CVN-79 suite: a golden set (questions with the answering page and figure), a behavioral layer of code checks (every figure in a brief matches a promoted Fact; no apply without the owning role), a retrieval layer (labelled relevant chunks, recall at 6), and an incident layer that grows each time something breaks.\n- Run the suite on every change that can alter behavior: prompt, model, tool, chunking, embedding model, index.\n- Compare with the current production version, not only a fixed threshold; a category that drops is a regression even if the total passes.\n- Keep eval cases out of prompts and out of the indexed corpus, or the score means nothing (contamination).\n\n**Practice advice:** the original's probe ran on a timer; in Foundry, run the eval suite on a schedule with Automate and also before every release proposal (section 12), so a change cannot merge with a failing known answer.",
+        "zh": "**Databricks 原版。** 一个探针应用每 15 分钟用已知答案调用每个 MCP 服务器：**6,193 次检查中 99.90% 通过**，**1,234 个已知答案全部正确**。外部评估：五轮密封的真实模型问答；在一位外部评估者出的 30 道题上，Claude 用工具时答对 25 道（83.3%），不用工具时 10 道只对 1 道；一位盲审者会采信其中 10 个回答中的 9 个，而对照组为 0 个。\n\n**Foundry 重建：三层监看。**\n\n1. **管道：Data Health。** 在关键数据集上设置健康检查：勾稽和 Fact 数据集上的作业状态检查，单元格存储上的 **time since last updated**（距上次更新时间）和 **data freshness**（数据新鲜度），以及一个确认勾稽通过数没有下降的自定义检查。把它们归入**监控视图**，让一个页面展示整个构建的健康状况，并把失败通知发给责任人。\n2. **回答：把 AIP Evals 当作探针。** 一个评估套件包含测试用例、目标函数、评估函数和指标。把探针的已知答案做成测试用例（“PB2027 CVN-79 的 Total Ship Estimate”期望 13409.970；“CVN-79 能按 $13,529M 做简报吗？”期望路由为 human_review）。内置评估器包括 **exact match**、**regex match** 和 **keyword checker**；为小数相等写一个自定义评估函数。**对象集支撑的测试用例**（见截图）让黄金集以对象的形式存在，分析师创建一个 GoldenQuestion 对象就能新增一道用例。\n3. **运行：AIP 可观测性与运行历史。** Logic 运行历史和 Workflow Lineage 追踪展示每一次工具调用。在每个回答对象上保存检索到的和被引用的分块 id，这样就能把每个错误回答归入检索或生成，即 CCDV-P 的分阶段诊断。\n\n**应用 CCDV-P 的黄金集规则。**\n\n- 四层，与课程中的 CVN-79 套件一致：黄金集（问题及其答案所在页面和数字）、由代码检查组成的行为层（简报中的每个数字都匹配一个已提升的 Fact；没有责任角色就不能应用）、检索层（标注好的相关分块，前 6 名召回率），以及每次出问题都会增长的事故层。\n- 每一次可能改变行为的变更都要跑套件：提示词、模型、工具、分块、嵌入模型、索引。\n- 与当前生产版本比较，而不只是看一个固定阈值；某个类别下降就是回归，即使总分通过。\n- 让评估用例远离提示词和被索引的语料，否则分数毫无意义（污染）。\n\n**实践建议：** 原版的探针按定时器运行；在 Foundry 中，用 Automate 按计划运行评估套件，并在每次发布提案之前也运行一次（见第 12 节），这样已知答案失败的变更就无法合并。"
+      },
+      "image": "foundry/aip-evals/aip-evals-create-suite-object-set-backed-test-cases.png",
+      "caption": {
+        "en": "AIP Evals with object-set-backed test cases: the golden set lives as objects, so new known answers are added without editing the suite.",
+        "zh": "使用对象集支撑测试用例的 AIP Evals：黄金集以对象形式存在，新增已知答案无需修改套件。"
+      }
+    },
+    {
+      "id": "s-release",
+      "heading": {
+        "en": "Requirement 10: release, and reuse for the next program",
+        "zh": "需求 10：发布，并复用到下一个项目"
+      },
+      "body": {
+        "en": "**Databricks original.** Seven apps deploy from GitHub with one command; CI on two Python versions with pip-audit, bandit, mypy and a coverage floor; a release candidate with changelog and SBOM. The plug-and-play promise: \"a new program supplies data, not software\" (CVN-80, the rest of the Ford class, the F-35 with lots in place of hulls, the 59 programs with a PB2027 MSAR).\n\n**Foundry rebuild.**\n\n- **Global Branching** lets you change datasets, transforms, the Ontology, functions and Workshop together on one branch, test there, and merge through a **proposal** with reviews and checks (screenshot). Use it for every change to the gate, the chunking, the embedding model or an action's criteria; attach the eval suite result to the proposal.\n- **Code Repositories** keep CI-style checks on transforms and functions: tests run on every commit, and branch protection requires them to pass.\n- **DevOps products** package the build (media set schema, transforms, Ontology types, actions, functions, Workshop modules, Logic functions, eval suites) as a product with inputs; **Marketplace** installs it into a new project with those inputs mapped. This is the Foundry form of plug and play: install the \"Program cost evidence\" product for CVN-80, map its media set and contract datasets, set its subject total, and the gate, register and agents come with it.\n- **Environments.** Keep development, test and production separate as the DevOps release management docs describe, and promote by product version.\n\n**Practice advice:** decide early what is a product **input** and what is inside. For this build the inputs are: the document media set, the contract action dataset, the subject totals table, the role map (groups), and the program name. Everything else, including the gate routes, ships inside and is versioned. The original's line \"change the documents, the identifiers and the role map\" is your input list.\n\n**What to check.** A dry-run install into a scratch project with CVN-80's documents passes the same eval suite (with CVN-80's known answers) before any analyst sees it.",
+        "zh": "**Databricks 原版。** 七个应用用一条命令从 GitHub 部署；CI 在两个 Python 版本上运行 pip-audit、bandit、mypy，并设覆盖率下限；发布候选版附带变更日志和 SBOM。即插即用的承诺是：“新项目提供的是数据，不是软件”（CVN-80、Ford 级的其余舰艇、以批次代替舰体的 F-35、有 PB2027 MSAR 的 59 个项目）。\n\n**Foundry 重建。**\n\n- **Global Branching** 让你在一个分支上同时修改数据集、转换、Ontology、函数和 Workshop，在分支上测试，再通过带审阅和检查的**提案**合并（见截图）。闸门、分块、嵌入模型或动作条件的每一次变更都用它；把评估套件的结果附到提案上。\n- **Code Repositories** 为转换和函数保留类似 CI 的检查：每次提交都跑测试，分支保护要求测试通过。\n- **DevOps 产品**把整个构建（媒体集模式、转换、Ontology 类型、动作、函数、Workshop 模块、Logic 函数、评估套件）打包成一个带输入的产品；**Marketplace** 把它安装到一个新项目中并映射这些输入。这就是 Foundry 形式的即插即用：为 CVN-80 安装“Program cost evidence”产品，映射它的媒体集和合同数据集，设定它的标的总额，闸门、登记簿和智能体就随之而来。\n- **环境。** 按 DevOps 发布管理文档所述，把开发、测试和生产分开，按产品版本推进。\n\n**实践建议：** 尽早决定什么是产品**输入**、什么在产品内部。对这个构建而言，输入是：文档媒体集、合同行为数据集、标的总额表、角色表（用户组）和项目名称。其他一切，包括闸门路由，都打包在内部并有版本。原版那句“换掉文档、标识符和角色表”就是你的输入清单。\n\n**检查什么。** 先用 CVN-80 的文档在一个临时项目中试装，通过同一个评估套件（使用 CVN-80 的已知答案），然后才让任何分析师看到它。"
+      },
+      "image": "foundry/global-branching/proposal-overview.png",
+      "caption": {
+        "en": "A Global Branching proposal: changes across resources are reviewed and checked together before they merge into production.",
+        "zh": "Global Branching 提案：跨资源的变更在合并到生产之前一起被审阅和检查。"
+      }
+    },
+    {
+      "id": "s-extend",
+      "heading": {
+        "en": "Beyond the original: what Foundry adds",
+        "zh": "超越原版：Foundry 能增加什么"
+      },
+      "body": {
+        "en": "The rebuild is not the end. These extensions use apps the original had no equivalent for. Each is optional; pick by the question an analyst actually asks.\n\n- **What-if scenarios (Vertex and Ontology scenarios).** The original's cost model gives an estimate-at-complete bracket ($13,356M to $13,965M, mid $13,761M). In Foundry, model the drivers as functions and run **scenarios** that evaluate actions and modeled inputs without touching production data: \"if the work limit date slips six months, what is the EAC against the $12,936M baseline?\" The docs mark Vertex's legacy model workflows as sunset; new model integrations use function-backed actions in scenarios. Submission criteria can allow planners to run an action inside a scenario that they could not run for real (the execution context condition).\n- **Time series of budget revisions (Quiver).** Each budget book restates the ship's estimate. A Quiver analysis of Total Ship Estimate by budget year shows the growth path that the original's /baseline page drew by hand.\n- **The gap lifecycle as a process (Machinery).** Gaps move through open, requested, answered as lead, tied to source, closed. Machinery models processes as states and transitions over objects and helps monitor bottlenecks and orchestrate AIP steps; it would show where the 59 open questions stall (the screenshot is the docs' process graph).\n- **The industrial base on a map (Map).** The /industrial page lists who builds what. With supplier locations as geo properties, Map shows shipyard and supplier exposure.\n- **Notifications and Automate.** When a Variance opens above the floor, notify the owning office; when a Gap gets an answer, notify the investigator; weekly, send the brief readiness summary.\n- **Analysts' own work (Fusion, Notepad, Contour, AIP Analyst).** Fusion for spreadsheet-style reconciliations that write back, Notepad for the weekly brief with embedded live charts, Contour for ad hoc analysis of contract actions, AIP Analyst for question-driven analysis over the Ontology.\n- **Other programs.** Install the Marketplace product for CVN-80 and CVN-81 and compare their gates side by side.\n\n**Practice advice:** add one extension per month after go-live, each tied to a question from the work register. Scenario and process work pays off only after the Facts are trusted.",
+        "zh": "重建不是终点。下面这些扩展用到的应用在原版中没有对应物。每一项都是可选的；按分析师真正会问的问题来挑选。\n\n- **假设情景（Vertex 与 Ontology 情景）。** 原版的成本模型给出一个完工估算区间（$13,356M 到 $13,965M，中值 $13,761M）。在 Foundry 中，把驱动因素建成函数，运行**情景**，在不触碰生产数据的前提下评估动作和模型化输入：“如果工作截止日期推迟六个月，相对于 $12,936M 基线，完工估算是多少？”文档把 Vertex 的旧版模型工作流标为日落阶段；新的模型集成在情景中使用函数驱动的动作。提交条件可以允许规划人员在情景中运行一个他们在真实环境中无权运行的动作（执行上下文条件）。\n- **预算修订的时间序列（Quiver）。** 每一本预算书都会重述这艘舰的估算。在 Quiver 中按预算年度分析 Total Ship Estimate，就能展示原版 /baseline 页面手工绘制的增长路径。\n- **把缺口生命周期当作流程（Machinery）。** 缺口依次经过：开启、已发出请求、以线索形式得到回答、已勾稽到来源、关闭。Machinery 把流程建模为对象上的状态与转换，帮助监控瓶颈并编排 AIP 步骤；它能显示 59 个未决问题卡在哪里（截图是文档中的流程图）。\n- **地图上的工业基础（Map）。** /industrial 页面列出了谁造什么。把供应商位置作为地理属性，Map 就能展示船厂和供应商的风险敞口。\n- **通知与 Automate。** 当一个超过阈值的 Variance 开启时，通知责任部门；当一个 Gap 得到回答时，通知调查人；每周发送简报就绪情况汇总。\n- **分析师自己的工作（Fusion、Notepad、Contour、AIP Analyst）。** Fusion 用于可回写的电子表格式勾稽，Notepad 用于嵌入实时图表的周报，Contour 用于对合同行为做临时分析，AIP Analyst 用于在 Ontology 上进行问题驱动的分析。\n- **其他项目。** 为 CVN-80 和 CVN-81 安装 Marketplace 产品，并排比较它们的闸门结果。\n\n**实践建议：** 上线后每月增加一项扩展，每一项都对应工作登记簿中的一个问题。只有在 Fact 可信之后，情景和流程方面的工作才会有回报。"
+      },
+      "image": "foundry/machinery/process-graph-example.png",
+      "caption": {
+        "en": "A Machinery process graph from the docs: states and transitions over objects, the shape the gap lifecycle would take.",
+        "zh": "文档中的 Machinery 流程图：对象上的状态与转换，缺口生命周期就会呈现这种形状。"
+      }
+    },
+    {
+      "id": "s-plan",
+      "heading": {
+        "en": "The week-by-week build plan and the bill of materials",
+        "zh": "逐周构建计划与物料清单"
+      },
+      "body": {
+        "en": "**The plan** (thin end-to-end slices, as in chapter 8; each week ends with something the owner can check):\n\n| Week | Goal | Exit check |\n|---|---|---|\n| 1 | Media set, extraction strategy chosen, page dataset | 7,804 pages; 10 exhibit pages match digit for digit |\n| 2 | Cells, tie-outs, chunks, embeddings, hybrid search function, 50-question golden set | 7,743 of 7,746 tie-outs; retrieval recall at 6 measured |\n| 3 | Ontology: Document, Page, Chunk, Table, Cell, Fact, Gap, Variance, Proposal, Decision, Office | Facts carry page, version, unit, status |\n| 4 | Gate code, actions with submission criteria, role groups, markings | PMS 379 refused one proposal and allowed the other |\n| 5 | Workshop front center (/position, /gaps, /work, /ask) in Carbon | An analyst closes one gap without leaving Foundry |\n| 6 | Four agents in AIP Logic and Chatbot Studio; Automate triggers | Reconciler run: every figure from code, output is a proposal |\n| 7 | AIP Evals suites, Data Health, monitoring views, number check | Known answers 100%; the brief cannot publish with an unmatched figure |\n| 8 | Ontology MCP exposure (if approved), DevOps product, CVN-80 dry run | CVN-80 install passes its own known answers |\n\n**The bill of materials** (app, feature, what it does in this build):\n\n| App | Feature | What it does here |\n|---|---|---|\n| Data Connection | File source sync | Brings new budget books and contract extracts in |\n| (media set) | PDF media set | Holds the 34 PDFs and page media references |\n| AIP Document Intelligence | Strategy comparison, deploy to Python transforms | Picks the extraction strategy by evidence |\n| Python transforms (Code Repositories) | Media set API, Decimal tie-outs, data expectations | Pages, cells, tie-outs, candidate facts |\n| Pipeline Builder | Text Extraction, Chunk string, Text to embeddings, unit tests | Chunks with context prefix and vectors |\n| Ontology Manager | Object types, links, vector and searchable properties, analyzers | The knowledge base and work register |\n| Functions | Hybrid search with RRF and rerank, gate, number check | Retrieval and deterministic rules |\n| Action types | Submission criteria, function-backed actions | Promote, apply, open gap, hold as lead |\n| Markings, object permissioning | Markings, object security policies | Who sees which facts |\n| AIP Logic | Blocks, tools, run history | Reconciler, Account Analyst, Brief Composer |\n| AIP Chatbot Studio / Agent Builder | Retrieval context, tools, citations | Gap Investigator, Ask the evidence |\n| Automate | Schedule and object-change conditions | Starts runs, evals and notifications |\n| Workshop, Carbon | Inbox pattern, PDF Viewer, AIP Chatbot widget | The front center |\n| Developer Console | Application, OSDK, scopes | Optional React app; Ontology MCP |\n| Ontology MCP / Palantir MCP | Consumer and builder MCP | Outside agents; AI-assisted building |\n| AIP Evals | Suites, object-set-backed cases, evaluators | The probe and golden sets |\n| Data Health, monitoring views | Freshness, job status, custom checks | Pipeline watch |\n| AIP Observability | Traces and logs | Retrieval versus generation diagnosis |\n| Global Branching, DevOps, Marketplace | Proposals, products, installs | Release and reuse |\n\nThe screenshot shows Workflow Lineage with monitoring status, the one view where the whole bill of materials appears as a connected graph.",
+        "zh": "**计划**（与第 8 章一样采用端到端薄切片；每周结束时都有项目负责人能核验的东西）：\n\n| 周 | 目标 | 退出检查 |\n|---|---|---|\n| 1 | 媒体集、选定抽取策略、页面数据集 | 7,804 页；10 个附表页逐位一致 |\n| 2 | 单元格、勾稽、分块、嵌入、混合检索函数、50 题黄金集 | 7,746 项勾稽中 7,743 项通过；测得前 6 名检索召回率 |\n| 3 | Ontology：Document、Page、Chunk、Table、Cell、Fact、Gap、Variance、Proposal、Decision、Office | Fact 带有页码、版本、单位、状态 |\n| 4 | 闸门代码、带提交条件的动作、角色用户组、标记 | PMS 379 被拒绝一个提议、被允许另一个 |\n| 5 | 在 Carbon 中搭好 Workshop 前台中心（/position、/gaps、/work、/ask） | 分析师不离开 Foundry 就关闭一个缺口 |\n| 6 | AIP Logic 和 Chatbot Studio 中的四个智能体；Automate 触发器 | Reconciler 运行：每个数字都来自代码，输出是提议 |\n| 7 | AIP Evals 套件、Data Health、监控视图、数字核对 | 已知答案 100% 正确；含无法匹配数字的简报无法发布 |\n| 8 | Ontology MCP 开放（如获批准）、DevOps 产品、CVN-80 试运行 | CVN-80 安装通过它自己的已知答案 |\n\n**物料清单**（应用、功能、在本构建中的作用）：\n\n| 应用 | 功能 | 在这里的作用 |\n|---|---|---|\n| Data Connection | 文件源同步 | 引入新的预算书和合同摘录 |\n| （媒体集） | PDF 媒体集 | 存放 34 份 PDF 和页面媒体引用 |\n| AIP Document Intelligence | 策略比较、部署到 Python 转换 | 用证据选择抽取策略 |\n| Python 转换（Code Repositories） | 媒体集 API、Decimal 勾稽、数据期望 | 页面、单元格、勾稽、候选事实 |\n| Pipeline Builder | Text Extraction、Chunk string、Text to embeddings、单元测试 | 带上下文前缀和向量的分块 |\n| Ontology Manager | 对象类型、链接、向量与可搜索属性、分析器 | 知识库与工作登记簿 |\n| Functions | 带 RRF 和重排的混合检索、闸门、数字核对 | 检索与确定性规则 |\n| 动作类型 | 提交条件、函数驱动的动作 | 提升、应用、开缺口、作为线索保留 |\n| 标记、对象权限 | 标记、对象安全策略 | 谁能看到哪些事实 |\n| AIP Logic | 块、工具、运行历史 | Reconciler、Account Analyst、Brief Composer |\n| AIP Chatbot Studio / Agent Builder | 检索上下文、工具、引用 | Gap Investigator、Ask the evidence |\n| Automate | 定时与对象变化条件 | 启动运行、评估和通知 |\n| Workshop、Carbon | 收件箱模式、PDF Viewer、AIP Chatbot 组件 | 前台中心 |\n| Developer Console | 应用、OSDK、作用域 | 可选的 React 应用；Ontology MCP |\n| Ontology MCP / Palantir MCP | 面向使用者和构建者的 MCP | 外部智能体；AI 辅助构建 |\n| AIP Evals | 套件、对象集支撑的用例、评估器 | 探针与黄金集 |\n| Data Health、监控视图 | 新鲜度、作业状态、自定义检查 | 管道监看 |\n| AIP 可观测性 | 追踪与日志 | 检索与生成的分阶段诊断 |\n| Global Branching、DevOps、Marketplace | 提案、产品、安装 | 发布与复用 |\n\n截图展示的是带监控状态的 Workflow Lineage，在这个视图中整份物料清单以一张相连的图呈现。"
+      },
+      "image": "foundry/monitoring-views/workflow-lineage-monitoring-status.png",
+      "caption": {
+        "en": "Workflow Lineage with monitoring status: the actions, functions, Logic functions and apps of one workflow in a single graph, coloured by monitor health.",
+        "zh": "带监控状态的 Workflow Lineage：一个工作流中的动作、函数、Logic 函数和应用在同一张图中，按监控健康状况着色。"
+      }
+    }
+  ],
+  "keyPoints": [
+    {
+      "en": "The rule that survives the move: models plan, explain and draft; code computes, reconciles, cites and gates every figure.",
+      "zh": "迁移后依然成立的规则：模型负责规划、解释和起草；代码负责计算、勾稽、引用和把关每一个数字。"
+    },
+    {
+      "en": "PDFs land as a media set; AIP Document Intelligence picks the extraction strategy by evidence and deploys it to a Python transforms repository.",
+      "zh": "PDF 落为媒体集；AIP Document Intelligence 用证据选择抽取策略，并部署到 Python 转换仓库。"
+    },
+    {
+      "en": "Search finds pages; figures come from cells and Fact objects, never from chunks.",
+      "zh": "检索负责找到页面；数字来自单元格和 Fact 对象，绝不来自分块。"
+    },
+    {
+      "en": "Hybrid search in Foundry is a function: keyword search ordered by relevance plus KNN on a vector property, merged by reciprocal rank fusion, then reranked.",
+      "zh": "Foundry 中的混合检索是一个函数：按相关性排序的关键词搜索加上向量属性上的 KNN，用倒数排名融合合并，然后重排。"
+    },
+    {
+      "en": "The golden fact table is an object type with source page, version, unit and status; facts are proposed by code and promoted by people through actions.",
+      "zh": "黄金事实表是一个带来源页、版本、单位和状态的对象类型；事实由代码提出，由人通过动作提升。"
+    },
+    {
+      "en": "The owning-role check lives in submission criteria on group IDs (or a function-backed action for a dated role map), not in the page.",
+      "zh": "责任角色检查放在基于用户组 ID 的提交条件里（带日期的角色表则用函数驱动的动作），而不是放在页面里。"
+    },
+    {
+      "en": "Ontology MCP serves outside agents with the user's own permissions; Palantir MCP serves builders and cannot write Ontology data.",
+      "zh": "Ontology MCP 以用户自己的权限服务外部智能体；Palantir MCP 服务构建者，不能写 Ontology 数据。"
+    },
+    {
+      "en": "AIP Evals with object-set-backed test cases is the probe; diagnose every wrong answer as retrieval or generation before fixing anything.",
+      "zh": "使用对象集支撑测试用例的 AIP Evals 就是探针；修任何东西之前，先把每个错误回答归为检索问题或生成问题。"
+    }
+  ],
+  "traps": [
+    {
+      "en": "Letting an agent read a dollar figure from a retrieved chunk. A chunk can be from the wrong year or in thousands; serve numbers from promoted Facts and check every figure in a draft.",
+      "zh": "让智能体从检索到的分块里读取金额。分块可能来自错误的年份或以千为单位；数字应由已提升的 Fact 提供，并核对草稿中的每个数字。"
+    },
+    {
+      "en": "Dropping keyword search because semantic search \"understands\" questions. Embeddings blur contract numbers and line items; keep lexical search first-class and merge.",
+      "zh": "因为语义检索“理解”问题就放弃关键词检索。嵌入会模糊合同号和明细项；要保持词法检索的一等地位并做合并。"
+    },
+    {
+      "en": "Using the Approvals app for fact promotion. Approvals routes platform change requests; business decisions belong in actions with submission criteria.",
+      "zh": "用 Approvals 应用来提升事实。Approvals 处理平台变更请求；业务决定属于带提交条件的动作。"
+    },
+    {
+      "en": "Rebuilding the embedding index when traces show the right chunk was retrieved, or rewriting the prompt when it was not. Find the stage first.",
+      "zh": "追踪显示正确分块已被检索到时去重建嵌入索引，或者没被检索到时去改提示词。先找出出问题的阶段。"
+    },
+    {
+      "en": "Planning on beta features (Agent Builder, relevant chunks mode, Python nearest_neighbors) without checking they are enabled in your enrollment.",
+      "zh": "在没有确认平台实例已启用的情况下，就把 beta 功能（Agent Builder、relevant chunks 模式、Python nearest_neighbors）写进计划。"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": {
+        "en": "Each requirement: original, Foundry feature, and how sure we are",
+        "zh": "每项需求：原版、Foundry 功能，以及把握程度"
+      },
+      "columns": [
+        {
+          "en": "Requirement",
+          "zh": "需求"
+        },
+        {
+          "en": "Databricks original",
+          "zh": "Databricks 原版"
+        },
+        {
+          "en": "Foundry app and feature",
+          "zh": "Foundry 应用与功能"
+        },
+        {
+          "en": "Status",
+          "zh": "状态"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "PDF ingest",
+              "zh": "PDF 接入"
+            },
+            {
+              "en": "UC volume, pdfplumber",
+              "zh": "UC volume、pdfplumber"
+            },
+            {
+              "en": "Media set; AIP Document Intelligence; Python transforms",
+              "zh": "媒体集；AIP Document Intelligence；Python 转换"
+            },
+            {
+              "en": "Documented; DI evaluation needs Claude 4 Sonnet in the enrollment",
+              "zh": "文档记载；DI 评估需平台实例提供 Claude 4 Sonnet"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Table cells",
+              "zh": "表格单元格"
+            },
+            {
+              "en": "Custom grid extractor",
+              "zh": "自定义网格抽取器"
+            },
+            {
+              "en": "Python transform parsing DI Markdown or ported pdfplumber code",
+              "zh": "在 Python 转换中解析 DI 的 Markdown 或移植 pdfplumber 代码"
+            },
+            {
+              "en": "Practice; package availability to confirm",
+              "zh": "实践；需确认软件包可用"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Structural chunks",
+              "zh": "结构化分块"
+            },
+            {
+              "en": "Tables whole, prose windows",
+              "zh": "表格整块、正文窗口"
+            },
+            {
+              "en": "Chunk string board; Python transform",
+              "zh": "Chunk string 板；Python 转换"
+            },
+            {
+              "en": "Documented board, practice strategy",
+              "zh": "板为文档记载，策略为实践"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Semantic search",
+              "zh": "语义检索"
+            },
+            {
+              "en": "None (by design)",
+              "zh": "无（有意不用）"
+            },
+            {
+              "en": "Text to embeddings, vector property, KNN",
+              "zh": "Text to embeddings、向量属性、KNN"
+            },
+            {
+              "en": "Documented",
+              "zh": "文档记载"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Keyword and hybrid",
+              "zh": "关键词与混合"
+            },
+            {
+              "en": "BM25 with numeric tokens",
+              "zh": "带数字词元的 BM25"
+            },
+            {
+              "en": "Relevance-ordered keyword search plus KNN, RRF in a function",
+              "zh": "按相关性排序的关键词搜索加 KNN，在函数中做 RRF"
+            },
+            {
+              "en": "Documented pattern; scoring formula not documented",
+              "zh": "模式为文档记载；打分公式未记载"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Rerank",
+              "zh": "重排"
+            },
+            {
+              "en": "None",
+              "zh": "无"
+            },
+            {
+              "en": "LLM scoring step in a function or AIP Logic",
+              "zh": "在函数或 AIP Logic 中的 LLM 打分步骤"
+            },
+            {
+              "en": "Practice",
+              "zh": "实践"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Golden facts and tie-outs",
+              "zh": "黄金事实与勾稽"
+            },
+            {
+              "en": "Decimal checks",
+              "zh": "Decimal 校验"
+            },
+            {
+              "en": "Python transforms, data expectations, Fact object type",
+              "zh": "Python 转换、数据期望、Fact 对象类型"
+            },
+            {
+              "en": "Documented parts",
+              "zh": "部件为文档记载"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Gate and roles",
+              "zh": "闸门与角色"
+            },
+            {
+              "en": "gate.yaml, current_user()",
+              "zh": "gate.yaml、current_user()"
+            },
+            {
+              "en": "Gate function, action submission criteria on groups, markings",
+              "zh": "闸门函数、基于用户组的动作提交条件、标记"
+            },
+            {
+              "en": "Documented parts",
+              "zh": "部件为文档记载"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Agents",
+              "zh": "智能体"
+            },
+            {
+              "en": "Four specialists",
+              "zh": "四个专家"
+            },
+            {
+              "en": "AIP Logic, AIP Chatbot Studio, Agent Builder, Automate",
+              "zh": "AIP Logic、AIP Chatbot Studio、Agent Builder、Automate"
+            },
+            {
+              "en": "Agent Builder is beta",
+              "zh": "Agent Builder 为 beta"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Front center",
+              "zh": "前台中心"
+            },
+            {
+              "en": "FastAPI, 22 pages",
+              "zh": "FastAPI，22 个页面"
+            },
+            {
+              "en": "Workshop in Carbon, or OSDK React app via Developer Console",
+              "zh": "Carbon 中的 Workshop，或通过 Developer Console 的 OSDK React 应用"
+            },
+            {
+              "en": "Documented; in-Foundry hosting depends on enrollment",
+              "zh": "文档记载；Foundry 内托管取决于平台实例"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "MCP",
+              "zh": "MCP"
+            },
+            {
+              "en": "Four servers and a creator",
+              "zh": "四个服务器加一个生成器"
+            },
+            {
+              "en": "Ontology MCP, Palantir MCP",
+              "zh": "Ontology MCP、Palantir MCP"
+            },
+            {
+              "en": "Documented; enabling is a governance decision",
+              "zh": "文档记载；是否启用是治理决定"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Probe and evals",
+              "zh": "探针与评估"
+            },
+            {
+              "en": "15-minute probe, sealed rounds",
+              "zh": "15 分钟探针、密封轮次"
+            },
+            {
+              "en": "AIP Evals, Data Health, monitoring views, AIP Observability",
+              "zh": "AIP Evals、Data Health、监控视图、AIP 可观测性"
+            },
+            {
+              "en": "Documented",
+              "zh": "文档记载"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Release and reuse",
+              "zh": "发布与复用"
+            },
+            {
+              "en": "GitHub deploy, CI",
+              "zh": "GitHub 部署、CI"
+            },
+            {
+              "en": "Global Branching, DevOps products, Marketplace",
+              "zh": "Global Branching、DevOps 产品、Marketplace"
+            },
+            {
+              "en": "Documented",
+              "zh": "文档记载"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Diagnose a wrong answer by stage (CCDV-P)",
+        "zh": "按阶段诊断错误回答（CCDV-P）"
+      },
+      "columns": [
+        {
+          "en": "Question",
+          "zh": "问题"
+        },
+        {
+          "en": "If yes",
+          "zh": "如果是"
+        },
+        {
+          "en": "Fix in Foundry",
+          "zh": "在 Foundry 中的修复"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "en": "Was the answering chunk missing from the retrieved set?",
+              "zh": "能回答问题的分块不在检索结果里吗？"
+            },
+            {
+              "en": "Retrieval failure",
+              "zh": "检索失败"
+            },
+            {
+              "en": "Number-token property, contextual prefix, chunk boundaries, RRF weights, rerank, metadata filters (version, fiscal year)",
+              "zh": "数字词元属性、上下文前缀、分块边界、RRF 权重、重排、元数据过滤（版本、财年）"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Was it retrieved but the answer wrong or uncited?",
+              "zh": "被检索到了，但回答错误或没有引用？"
+            },
+            {
+              "en": "Generation failure",
+              "zh": "生成失败"
+            },
+            {
+              "en": "Require a citation per claim, fewer and better chunks, a not-enough-evidence path in the Logic prompt",
+              "zh": "每个论断都要求引用、给更少更好的分块、在 Logic 提示词中提供证据不足出口"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Was a number wrong although the passage was right?",
+              "zh": "段落正确但数字错了？"
+            },
+            {
+              "en": "Wrong store",
+              "zh": "用错了存储"
+            },
+            {
+              "en": "Serve the figure from a promoted Fact; run the number check before release",
+              "zh": "由已提升的 Fact 提供数字；发布前运行数字核对"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "en": "Does the suite pass while users complain?",
+              "zh": "套件通过但用户在抱怨？"
+            },
+            {
+              "en": "Stale golden set",
+              "zh": "黄金集过时"
+            },
+            {
+              "en": "Add labelled cases from recent failures as GoldenQuestion objects",
+              "zh": "把近期失败整理成标注用例，作为 GoldenQuestion 对象加入"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "title": {
+      "en": "The air carrier rebuilt on Foundry",
+      "zh": "在 Foundry 上重建的 air carrier"
+    },
+    "caption": {
+      "en": "PDFs and contract records become pages, cells, chunks and facts; a hybrid search function and the gate serve agents and the Workshop front center; the owning role decides through actions; evals watch it all; Ontology MCP opens it to outside agents.",
+      "zh": "PDF 和合同记录变成页面、单元格、分块和事实；混合检索函数和闸门服务于智能体与 Workshop 前台中心；责任角色通过动作做决定；评估监看一切；Ontology MCP 把它开放给外部智能体。"
+    },
+    "nodes": [
+      {
+        "id": "src",
+        "label": {
+          "en": "PDFs, USAspending, FPDS",
+          "zh": "PDF、USAspending、FPDS"
+        },
+        "x": 120,
+        "y": 100,
+        "kind": "external",
+        "app": "data-connection"
+      },
+      {
+        "id": "ing",
+        "label": {
+          "en": "Media set + DI + Python",
+          "zh": "媒体集 + DI + Python"
+        },
+        "x": 120,
+        "y": 280,
+        "kind": "app",
+        "app": "document-intelligence",
+        "note": {
+          "en": "Pages, tables, cells, tie-outs",
+          "zh": "页、表、单元格、勾稽"
+        }
+      },
+      {
+        "id": "pb",
+        "label": {
+          "en": "Chunk, prefix, embed",
+          "zh": "分块、加前缀、嵌入"
+        },
+        "x": 120,
+        "y": 460,
+        "kind": "app",
+        "app": "pipeline-builder"
+      },
+      {
+        "id": "ont",
+        "label": {
+          "en": "Ontology: chunks, facts, work",
+          "zh": "Ontology：分块、事实、登记簿"
+        },
+        "x": 360,
+        "y": 280,
+        "kind": "data",
+        "app": "ontology-manager"
+      },
+      {
+        "id": "srch",
+        "label": {
+          "en": "Hybrid search + rerank",
+          "zh": "混合检索 + 重排"
+        },
+        "x": 360,
+        "y": 460,
+        "kind": "app",
+        "app": "functions",
+        "note": {
+          "en": "Keyword + KNN, RRF",
+          "zh": "关键词 + KNN，RRF"
+        }
+      },
+      {
+        "id": "gate",
+        "label": {
+          "en": "Gate + owning-role actions",
+          "zh": "闸门 + 责任角色动作"
+        },
+        "x": 360,
+        "y": 100,
+        "kind": "decision",
+        "app": "action-types"
+      },
+      {
+        "id": "ev",
+        "label": {
+          "en": "Evals + Data Health probe",
+          "zh": "评估 + Data Health 探针"
+        },
+        "x": 600,
+        "y": 100,
+        "kind": "app",
+        "app": "aip-evals"
+      },
+      {
+        "id": "ws",
+        "label": {
+          "en": "Workshop front center",
+          "zh": "Workshop 前台中心"
+        },
+        "x": 600,
+        "y": 280,
+        "kind": "app",
+        "app": "workshop"
+      },
+      {
+        "id": "ag",
+        "label": {
+          "en": "Four specialist agents",
+          "zh": "四个专家智能体"
+        },
+        "x": 600,
+        "y": 460,
+        "kind": "ai",
+        "app": "aip-logic",
+        "note": {
+          "en": "Propose, never decide",
+          "zh": "只提议，不决定"
+        }
+      },
+      {
+        "id": "user",
+        "label": {
+          "en": "Owning role decides",
+          "zh": "责任角色做决定"
+        },
+        "x": 840,
+        "y": 280,
+        "kind": "user"
+      },
+      {
+        "id": "mcp",
+        "label": {
+          "en": "Ontology MCP clients",
+          "zh": "Ontology MCP 客户端"
+        },
+        "x": 840,
+        "y": 460,
+        "kind": "external",
+        "app": "ontology-mcp"
+      }
+    ],
+    "edges": [
+      {
+        "from": "src",
+        "to": "ing",
+        "label": {
+          "en": "files, records",
+          "zh": "文件、记录"
+        }
+      },
+      {
+        "from": "ing",
+        "to": "pb",
+        "label": {
+          "en": "page text",
+          "zh": "页面文本"
+        }
+      },
+      {
+        "from": "ing",
+        "to": "ont",
+        "label": {
+          "en": "cells, facts",
+          "zh": "单元格、事实"
+        }
+      },
+      {
+        "from": "pb",
+        "to": "ont",
+        "label": {
+          "en": "chunk objects",
+          "zh": "分块对象"
+        }
+      },
+      {
+        "from": "ont",
+        "to": "srch",
+        "label": {
+          "en": "keyword + vectors",
+          "zh": "关键词 + 向量"
+        }
+      },
+      {
+        "from": "srch",
+        "to": "ag",
+        "label": {
+          "en": "cited chunks",
+          "zh": "可引用分块"
+        }
+      },
+      {
+        "from": "ont",
+        "to": "gate",
+        "label": {
+          "en": "claims",
+          "zh": "论断"
+        }
+      },
+      {
+        "from": "ag",
+        "to": "ont",
+        "label": {
+          "en": "proposals",
+          "zh": "提议"
+        },
+        "dashed": true
+      },
+      {
+        "from": "ont",
+        "to": "ws",
+        "label": {
+          "en": "object sets",
+          "zh": "对象集"
+        }
+      },
+      {
+        "from": "ws",
+        "to": "user",
+        "label": {
+          "en": "queue, sources",
+          "zh": "队列、来源"
+        }
+      },
+      {
+        "from": "user",
+        "to": "gate",
+        "label": {
+          "en": "apply action",
+          "zh": "应用动作"
+        },
+        "dashed": true
+      },
+      {
+        "from": "ev",
+        "to": "srch",
+        "label": {
+          "en": "known answers",
+          "zh": "已知答案"
+        },
+        "dashed": true
+      },
+      {
+        "from": "mcp",
+        "to": "ont",
+        "label": {
+          "en": "read, propose",
+          "zh": "读取、提议"
+        },
+        "dashed": true
+      }
+    ],
+    "groups": [],
+    "steps": [
+      {
+        "nodes": [
+          "src",
+          "ing"
+        ],
+        "text": {
+          "en": "Weeks 1-2: PDFs land as a media set; Document Intelligence and Python transforms produce pages, cells and tie-outs.",
+          "zh": "第 1-2 周：PDF 落为媒体集；Document Intelligence 和 Python 转换生成页面、单元格和勾稽。"
+        }
+      },
+      {
+        "nodes": [
+          "pb",
+          "srch"
+        ],
+        "text": {
+          "en": "Week 2: structural chunks with context prefixes are embedded; one function runs keyword and KNN search, merges by RRF and reranks.",
+          "zh": "第 2 周：带上下文前缀的结构化分块被嵌入；一个函数运行关键词和 KNN 检索，用 RRF 合并并重排。"
+        }
+      },
+      {
+        "nodes": [
+          "ont",
+          "gate"
+        ],
+        "text": {
+          "en": "Weeks 3-4: Facts, Gaps, Variances and Proposals become objects; the gate is code and decisions are actions with submission criteria.",
+          "zh": "第 3-4 周：Fact、Gap、Variance 和 Proposal 成为对象；闸门是代码，决定是带提交条件的动作。"
+        }
+      },
+      {
+        "nodes": [
+          "ws",
+          "user"
+        ],
+        "text": {
+          "en": "Week 5: the Workshop front center shows queues with the source page beside each figure.",
+          "zh": "第 5 周：Workshop 前台中心展示队列，每个数字旁边都有来源页。"
+        }
+      },
+      {
+        "nodes": [
+          "ag"
+        ],
+        "text": {
+          "en": "Week 6: four agents cite chunks, compute from facts and write proposals.",
+          "zh": "第 6 周：四个智能体引用分块、用事实计算、写提议。"
+        }
+      },
+      {
+        "nodes": [
+          "ev",
+          "mcp"
+        ],
+        "text": {
+          "en": "Weeks 7-8: evals and Data Health watch the build; Ontology MCP opens it to outside agents if approved.",
+          "zh": "第 7-8 周：评估和 Data Health 监看构建；如获批准，Ontology MCP 把它开放给外部智能体。"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "title": {
+        "en": "The CCDV-P knowledge base, step by step in Foundry",
+        "zh": "CCDV-P 知识库在 Foundry 中的逐步实现"
+      },
+      "caption": {
+        "en": "Passages go to the index, numbers to the fact table; the answer cites chunks and computes from facts, and a code check compares every figure before release.",
+        "zh": "段落进入索引，数字进入事实表；回答引用分块、用事实计算，发布前由代码核对每个数字。"
+      },
+      "nodes": [
+        {
+          "id": "pg",
+          "label": {
+            "en": "Pages and tables",
+            "zh": "页面与表格"
+          },
+          "x": 120,
+          "y": 120,
+          "kind": "data",
+          "app": "transforms"
+        },
+        {
+          "id": "ck",
+          "label": {
+            "en": "Structural chunks + prefix",
+            "zh": "结构化分块 + 前缀"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "app",
+          "app": "pipeline-builder"
+        },
+        {
+          "id": "emb",
+          "label": {
+            "en": "Vector + number tokens",
+            "zh": "向量 + 数字词元"
+          },
+          "x": 120,
+          "y": 480,
+          "kind": "data",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "hy",
+          "label": {
+            "en": "Keyword + KNN, RRF",
+            "zh": "关键词 + KNN，RRF"
+          },
+          "x": 360,
+          "y": 480,
+          "kind": "app",
+          "app": "functions"
+        },
+        {
+          "id": "rr",
+          "label": {
+            "en": "Rerank top 50 to 6",
+            "zh": "前 50 重排到 6"
+          },
+          "x": 360,
+          "y": 300,
+          "kind": "ai",
+          "app": "aip-logic"
+        },
+        {
+          "id": "fact",
+          "label": {
+            "en": "Golden fact table",
+            "zh": "黄金事实表"
+          },
+          "x": 360,
+          "y": 120,
+          "kind": "data",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "ans",
+          "label": {
+            "en": "Cite chunks, compute facts",
+            "zh": "回答：引用分块，用事实计算"
+          },
+          "x": 620,
+          "y": 300,
+          "kind": "ai",
+          "app": "agent-studio"
+        },
+        {
+          "id": "chk",
+          "label": {
+            "en": "Number check",
+            "zh": "数字核对"
+          },
+          "x": 860,
+          "y": 300,
+          "kind": "decision",
+          "app": "functions"
+        },
+        {
+          "id": "gs",
+          "label": {
+            "en": "Golden set evals",
+            "zh": "黄金集评估"
+          },
+          "x": 620,
+          "y": 480,
+          "kind": "app",
+          "app": "aip-evals"
+        }
+      ],
+      "edges": [
+        {
+          "from": "pg",
+          "to": "ck",
+          "label": {
+            "en": "split on structure",
+            "zh": "按结构切分"
+          }
+        },
+        {
+          "from": "ck",
+          "to": "emb",
+          "label": {
+            "en": "embed",
+            "zh": "嵌入"
+          }
+        },
+        {
+          "from": "emb",
+          "to": "hy",
+          "label": {
+            "en": "two retrievers",
+            "zh": "两路检索"
+          }
+        },
+        {
+          "from": "hy",
+          "to": "rr",
+          "label": {
+            "en": "candidates",
+            "zh": "候选"
+          }
+        },
+        {
+          "from": "rr",
+          "to": "ans",
+          "label": {
+            "en": "top chunks",
+            "zh": "最佳分块"
+          }
+        },
+        {
+          "from": "pg",
+          "to": "fact",
+          "label": {
+            "en": "tied-out cells",
+            "zh": "已勾稽单元格"
+          }
+        },
+        {
+          "from": "fact",
+          "to": "ans",
+          "label": {
+            "en": "figures",
+            "zh": "数字"
+          }
+        },
+        {
+          "from": "ans",
+          "to": "chk",
+          "label": {
+            "en": "draft",
+            "zh": "草稿"
+          }
+        },
+        {
+          "from": "gs",
+          "to": "hy",
+          "label": {
+            "en": "recall",
+            "zh": "召回率"
+          },
+          "dashed": true
+        },
+        {
+          "from": "gs",
+          "to": "ans",
+          "label": {
+            "en": "groundedness",
+            "zh": "落地依据"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "pg",
+            "ck"
+          ],
+          "text": {
+            "en": "Chunk on chapters, paragraphs and tables, and prefix each chunk with its source.",
+            "zh": "按章、段落和表格分块，并给每个分块加上来源前缀。"
+          }
+        },
+        {
+          "nodes": [
+            "emb",
+            "hy"
+          ],
+          "text": {
+            "en": "Embed for meaning, keep number tokens for exact codes, and merge both lists with RRF.",
+            "zh": "为含义做嵌入，为精确代码保留数字词元，再用 RRF 合并两个列表。"
+          }
+        },
+        {
+          "nodes": [
+            "rr"
+          ],
+          "text": {
+            "en": "Rerank the top candidates so the model reads the best few.",
+            "zh": "对前几名候选重排，让模型只读最好的几个。"
+          }
+        },
+        {
+          "nodes": [
+            "fact",
+            "ans"
+          ],
+          "text": {
+            "en": "The answer cites passages and computes only from facts.",
+            "zh": "回答引用段落，只用事实计算。"
+          }
+        },
+        {
+          "nodes": [
+            "chk",
+            "gs"
+          ],
+          "text": {
+            "en": "A number check gates release; golden sets measure retrieval and groundedness separately.",
+            "zh": "数字核对把关发布；黄金集分别度量检索和落地依据。"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "From claim to decision: gate, proposal, owning role",
+        "zh": "从论断到决定：闸门、提议、责任角色"
+      },
+      "caption": {
+        "en": "The gate routes in code; agents propose; only the owning role applies, checked by the platform.",
+        "zh": "闸门在代码中选路由；智能体提议；只有责任角色能应用，由平台检查。"
+      },
+      "nodes": [
+        {
+          "id": "cl",
+          "label": {
+            "en": "Claim or candidate fact",
+            "zh": "论断或候选事实"
+          },
+          "x": 120,
+          "y": 300,
+          "kind": "data",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "g",
+          "label": {
+            "en": "Gate function (no model)",
+            "zh": "闸门函数（无模型）"
+          },
+          "x": 340,
+          "y": 300,
+          "kind": "decision",
+          "app": "functions"
+        },
+        {
+          "id": "pr",
+          "label": {
+            "en": "Promote if tied out",
+            "zh": "已勾稽则提升"
+          },
+          "x": 580,
+          "y": 100,
+          "kind": "app",
+          "app": "action-types"
+        },
+        {
+          "id": "hr",
+          "label": {
+            "en": "Human review queue",
+            "zh": "人工复核队列"
+          },
+          "x": 580,
+          "y": 240,
+          "kind": "app",
+          "app": "workshop"
+        },
+        {
+          "id": "gp",
+          "label": {
+            "en": "Open a Gap",
+            "zh": "开一个 Gap"
+          },
+          "x": 580,
+          "y": 380,
+          "kind": "app",
+          "app": "action-types"
+        },
+        {
+          "id": "ld",
+          "label": {
+            "en": "Hold as a lead",
+            "zh": "作为线索保留"
+          },
+          "x": 580,
+          "y": 520,
+          "kind": "data",
+          "app": "ontology-manager"
+        },
+        {
+          "id": "ow",
+          "label": {
+            "en": "Owning role applies",
+            "zh": "责任角色应用"
+          },
+          "x": 840,
+          "y": 240,
+          "kind": "user",
+          "app": "action-types",
+          "note": {
+            "en": "Submission criteria on groups",
+            "zh": "基于用户组的提交条件"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "cl",
+          "to": "g",
+          "label": {
+            "en": "route",
+            "zh": "选路由"
+          }
+        },
+        {
+          "from": "g",
+          "to": "pr",
+          "label": {
+            "en": "R5, R6",
+            "zh": "R5、R6"
+          }
+        },
+        {
+          "from": "g",
+          "to": "hr",
+          "label": {
+            "en": "R-1, R1, R2, R4, R8",
+            "zh": "R-1、R1、R2、R4、R8"
+          }
+        },
+        {
+          "from": "g",
+          "to": "gp",
+          "label": {
+            "en": "R0, R9",
+            "zh": "R0、R9"
+          }
+        },
+        {
+          "from": "g",
+          "to": "ld",
+          "label": {
+            "en": "R3, R7",
+            "zh": "R3、R7"
+          }
+        },
+        {
+          "from": "hr",
+          "to": "ow",
+          "label": {
+            "en": "proposal",
+            "zh": "提议"
+          }
+        },
+        {
+          "from": "ow",
+          "to": "pr",
+          "label": {
+            "en": "apply",
+            "zh": "应用"
+          },
+          "dashed": true
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "nodes": [
+            "cl",
+            "g"
+          ],
+          "text": {
+            "en": "Every claim goes through the ordered routes; the first match decides.",
+            "zh": "每个论断都按顺序经过路由，第一个匹配的规则做决定。"
+          }
+        },
+        {
+          "nodes": [
+            "pr",
+            "gp",
+            "ld"
+          ],
+          "text": {
+            "en": "Tied-out material facts are promoted; unknowns open gaps; small unverified claims stay leads.",
+            "zh": "已勾稽的重大事实被提升；未知项开缺口；未经验证的小额论断保留为线索。"
+          }
+        },
+        {
+          "nodes": [
+            "hr",
+            "ow"
+          ],
+          "text": {
+            "en": "Flagged or material interpretations go to review, where only the owning role can apply the proposal.",
+            "zh": "带标志或重大的解释性论断进入复核，只有责任角色能应用其提议。"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "title": {
+      "en": "The weekly brief question, end to end in the rebuilt system",
+      "zh": "周报中的一个问题，在重建后的系统中端到端走一遍"
+    },
+    "context": {
+      "en": "A budget analyst in PMS 379 asks the front center: \"Can CVN-79 be briefed at $13,529M?\" The original answered this through an MCP host with 18 tool calls. Follow the same question through the Foundry rebuild.",
+      "zh": "PMS 379 的一位预算分析师在前台中心提问：“CVN-79 能按 $13,529M 做简报吗？”原版通过一个 MCP 宿主、18 次工具调用回答了这个问题。现在让同一个问题走一遍 Foundry 重建版。"
+    },
+    "walkthrough": [
+      {
+        "en": "**Search.** The Ask agent in Workshop calls the hybrid search function. The number token for 13529 matches the FY2027 MSAR page that reports a December 2025 increase; semantic search adds a CRS passage on the baseline; RRF and the reranker keep six chunks.",
+        "zh": "**检索。** Workshop 中的 Ask 智能体调用混合检索函数。13529 的数字词元匹配到 FY2027 MSAR 中报告 2025 年 12 月上调的那一页；语义检索补充了一段关于基线的 CRS 文字；RRF 和重排器保留了六个分块。"
+      },
+      {
+        "en": "**Facts.** The agent asks for Fact objects, not chunk text: $13,409.970M (current request, promoted, PB2027 P-5c page 95) and $12,936M (adjusted baseline in force). $13,529M exists only as a Variance, E-17, in human review.",
+        "zh": "**事实。** 智能体查询的是 Fact 对象，而不是分块文本：$13,409.970M（当前申请，已提升，PB2027 P-5c 第 95 页）和 $12,936M（现行调整后基线）。$13,529M 只作为一个 Variance（E-17）存在，处于人工复核中。"
+      },
+      {
+        "en": "**Gate.** The gate function routes the claim: the figure is material and carries an INTERPRETATION flag (the same baseline also appears for CVN-80), so the route is human review, not promote.",
+        "zh": "**闸门。** 闸门函数为该论断选路由：这个数字是重大的，并带有 INTERPRETATION 标志（同一基线也出现在 CVN-80 上），所以路由是人工复核，而不是提升。"
+      },
+      {
+        "en": "**Answer.** The reply says the figure is a lead to verify, cites the MSAR page and the P-5c page, quotes only promoted Facts, and the number check confirms every figure matches.",
+        "zh": "**回答。** 回复说明该数字是待核实的线索，引用 MSAR 页和 P-5c 页，只引用已提升的 Fact，数字核对确认每个数字都匹配。"
+      },
+      {
+        "en": "**Decision.** The analyst opens a proposal to resolve E-17. The Apply action refuses them: the variance is owned by the Office of Financial Operations, and submission criteria check that group. The proposal waits in that office's queue.",
+        "zh": "**决定。** 分析师发起一个解决 E-17 的提议。Apply 动作拒绝了他：这个差异由 Office of Financial Operations 负责，提交条件检查的正是该用户组。提议在该部门的队列中等待。"
+      },
+      {
+        "en": "**Watch.** This question is already a GoldenQuestion object expecting \"human_review\"; the nightly AIP Evals run confirms the route still holds after this week's chunking change.",
+        "zh": "**监看。** 这个问题已经是一个期望结果为 “human_review” 的 GoldenQuestion 对象；每晚的 AIP Evals 运行确认，本周修改分块之后这个路由依然成立。"
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "b11-c1",
+      "front": {
+        "en": "Where do the 34 PDFs land in Foundry?",
+        "zh": "34 份 PDF 在 Foundry 中落在哪里？"
+      },
+      "back": {
+        "en": "A media set, then AIP Document Intelligence and Python transforms or Pipeline Builder process it.",
+        "zh": "媒体集，然后由 AIP Document Intelligence 和 Python 转换或 Pipeline Builder 处理。"
+      }
+    },
+    {
+      "id": "b11-c2",
+      "front": {
+        "en": "What does AIP Document Intelligence deploy?",
+        "zh": "AIP Document Intelligence 部署出什么？"
+      },
+      "back": {
+        "en": "A Python transforms repository preconfigured with the chosen strategy, model and prompt (or per-page Python functions).",
+        "zh": "一个预先配置了所选策略、模型和提示词的 Python 转换仓库（或逐页的 Python 函数）。"
+      }
+    },
+    {
+      "id": "b11-c3",
+      "front": {
+        "en": "Which board splits text into chunks?",
+        "zh": "哪个板把文本切成分块？"
+      },
+      "back": {
+        "en": "Chunk string in Pipeline Builder: chunk size, overlap and ordered separators.",
+        "zh": "Pipeline Builder 中的 Chunk string：块大小、重叠和有优先级的分隔符。"
+      }
+    },
+    {
+      "id": "b11-c4",
+      "front": {
+        "en": "How is hybrid search built in Foundry?",
+        "zh": "Foundry 中如何构建混合检索？"
+      },
+      "back": {
+        "en": "A function that runs relevance-ordered keyword search and KNN on a vector property, merged by reciprocal rank fusion.",
+        "zh": "一个函数：运行按相关性排序的关键词搜索和向量属性上的 KNN，用倒数排名融合合并。"
+      }
+    },
+    {
+      "id": "b11-c5",
+      "front": {
+        "en": "What is contextual retrieval?",
+        "zh": "什么是上下文检索？"
+      },
+      "back": {
+        "en": "Prefixing each chunk with where it came from (book, exhibit, page) before embedding.",
+        "zh": "在嵌入前给每个分块加上来源前缀（预算书、附表、页码）。"
+      }
+    },
+    {
+      "id": "b11-c6",
+      "front": {
+        "en": "Where do agents get numbers?",
+        "zh": "智能体从哪里取得数字？"
+      },
+      "back": {
+        "en": "From promoted Fact objects; chunks are only for citations.",
+        "zh": "从已提升的 Fact 对象；分块只用于引用。"
+      }
+    },
+    {
+      "id": "b11-c7",
+      "front": {
+        "en": "Where does the owning-role check live?",
+        "zh": "责任角色检查放在哪里？"
+      },
+      "back": {
+        "en": "In action submission criteria on the current user's group IDs, or a function-backed action for a dated role map.",
+        "zh": "放在针对当前用户用户组 ID 的动作提交条件里，带日期的角色表则用函数驱动的动作。"
+      }
+    },
+    {
+      "id": "b11-c8",
+      "front": {
+        "en": "Ontology MCP or Palantir MCP for an analyst's outside agent?",
+        "zh": "分析师的外部智能体该用 Ontology MCP 还是 Palantir MCP？"
+      },
+      "back": {
+        "en": "Ontology MCP: it reads objects and runs actions with the user's permissions.",
+        "zh": "Ontology MCP：它以用户的权限读取对象、运行动作。"
+      }
+    },
+    {
+      "id": "b11-c9",
+      "front": {
+        "en": "What replaces the 15-minute probe?",
+        "zh": "用什么取代 15 分钟探针？"
+      },
+      "back": {
+        "en": "AIP Evals suites with known answers, run on a schedule, plus Data Health checks and monitoring views.",
+        "zh": "带已知答案、按计划运行的 AIP Evals 套件，加上 Data Health 检查和监控视图。"
+      }
+    },
+    {
+      "id": "b11-c10",
+      "front": {
+        "en": "What makes the build reusable for CVN-80?",
+        "zh": "是什么让这个构建可以复用到 CVN-80？"
+      },
+      "back": {
+        "en": "A DevOps product installed through Marketplace, with documents, contracts, subject totals and role groups as inputs.",
+        "zh": "一个通过 Marketplace 安装的 DevOps 产品，以文档、合同、标的总额和角色用户组为输入。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "q": {
+        "en": "An agent quotes $1.84B for hull procurement from a retrieved page; finance says it is off by a year and a factor of a thousand. What is the right fix?",
+        "zh": "智能体从检索到的页面上引用船体采购 $1.84B；财务说它差了一年、差了一千倍。正确的修复是什么？"
+      },
+      "options": [
+        {
+          "en": "Switch to a better embedding model",
+          "zh": "换一个更好的嵌入模型"
+        },
+        {
+          "en": "Serve figures from promoted Fact objects and run a number check on drafts",
+          "zh": "由已提升的 Fact 对象提供数字，并对草稿做数字核对"
+        },
+        {
+          "en": "Tell the model to be careful with units",
+          "zh": "告诉模型注意单位"
+        },
+        {
+          "en": "Increase K in the KNN search",
+          "zh": "增大 KNN 检索中的 K"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "The page was read correctly; it was the wrong store. Numbers come from the fact table with version and unit, and a deterministic check backs the instruction.",
+        "zh": "页面被正确读取了；错在用错了存储。数字应来自带版本和单位的事实表，并由确定性检查为指令兜底。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which Foundry pattern merges keyword and semantic results, as documented?",
+        "zh": "文档记载的哪种 Foundry 模式用于合并关键词与语义结果？"
+      },
+      "options": [
+        {
+          "en": "A KNN object set filter in Workshop",
+          "zh": "Workshop 中的 KNN 对象集过滤"
+        },
+        {
+          "en": "Reciprocal rank fusion in a function",
+          "zh": "在函数中做倒数排名融合"
+        },
+        {
+          "en": "Foundry Rules",
+          "zh": "Foundry Rules"
+        },
+        {
+          "en": "The Approvals inbox",
+          "zh": "Approvals 收件箱"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "The Ontology-augmented generation docs describe hybrid search by combining the two lists with RRF. The KNN filter cannot even sort by relevance.",
+        "zh": "Ontology-augmented generation 文档描述的混合检索就是用 RRF 合并两个列表。KNN 过滤甚至不能按相关性排序。"
+      }
+    },
+    {
+      "q": {
+        "en": "A PMS 379 user must not apply a proposal owned by Financial Operations. Where is that enforced?",
+        "zh": "PMS 379 用户不得应用由 Financial Operations 负责的提议。这在哪里强制执行？"
+      },
+      "options": [
+        {
+          "en": "A hidden button in Workshop",
+          "zh": "Workshop 中隐藏一个按钮"
+        },
+        {
+          "en": "The agent's prompt",
+          "zh": "智能体的提示词"
+        },
+        {
+          "en": "Submission criteria on the action, comparing the user's groups with the owner group",
+          "zh": "动作上的提交条件，把用户的用户组与责任用户组比对"
+        },
+        {
+          "en": "The Approvals app",
+          "zh": "Approvals 应用"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "Submission criteria run on every submission from any surface, including Ontology MCP; a hidden button or a prompt is not a control.",
+        "zh": "提交条件会对来自任何界面（包括 Ontology MCP）的每次提交生效；隐藏按钮或提示词都不是控制措施。"
+      }
+    },
+    {
+      "q": {
+        "en": "Traces show the right chunk was in the retrieved set, but the answer cited another one. What do you change first?",
+        "zh": "追踪显示正确分块就在检索结果中，但回答引用了另一个。你首先改什么？"
+      },
+      "options": [
+        {
+          "en": "Rebuild the embedding index",
+          "zh": "重建嵌入索引"
+        },
+        {
+          "en": "The generation step: citation rules, fewer chunks, a not-enough-evidence path",
+          "zh": "生成步骤：引用规则、更少的分块、证据不足出口"
+        },
+        {
+          "en": "The chunk size",
+          "zh": "分块大小"
+        },
+        {
+          "en": "The media set",
+          "zh": "媒体集"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Retrieval worked; the failure is in generation. Rebuilding the index is the most expensive wrong guess.",
+        "zh": "检索正常；失败出在生成。重建索引是代价最高的错误猜测。"
+      }
+    },
+    {
+      "q": {
+        "en": "Which tool lets a builder's AI IDE add an object type and fix a Python transform, but not write object data?",
+        "zh": "哪个工具能让构建者的 AI IDE 增加对象类型并修复 Python 转换，却不能写对象数据？"
+      },
+      "options": [
+        {
+          "en": "Ontology MCP",
+          "zh": "Ontology MCP"
+        },
+        {
+          "en": "Palantir MCP",
+          "zh": "Palantir MCP"
+        },
+        {
+          "en": "AIP Chatbot Studio",
+          "zh": "AIP Chatbot Studio"
+        },
+        {
+          "en": "Marketplace",
+          "zh": "Marketplace"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Palantir MCP is for builders and modifies types; Ontology MCP is for consumers and can write data through actions.",
+        "zh": "Palantir MCP 面向构建者，修改的是类型；Ontology MCP 面向使用者，可以通过动作写数据。"
+      }
+    }
+  ],
+  "match": [
+    {
+      "term": {
+        "en": "Media set",
+        "zh": "媒体集"
+      },
+      "def": {
+        "en": "Where the raw PDFs live",
+        "zh": "原始 PDF 存放的地方"
+      }
+    },
+    {
+      "term": {
+        "en": "Chunk string",
+        "zh": "Chunk string"
+      },
+      "def": {
+        "en": "Splits text by size, overlap and separators",
+        "zh": "按大小、重叠和分隔符切分文本"
+      }
+    },
+    {
+      "term": {
+        "en": "Reciprocal rank fusion",
+        "zh": "倒数排名融合"
+      },
+      "def": {
+        "en": "Merges keyword and KNN result lists",
+        "zh": "合并关键词与 KNN 结果列表"
+      }
+    },
+    {
+      "term": {
+        "en": "Fact object type",
+        "zh": "Fact 对象类型"
+      },
+      "def": {
+        "en": "Verified figure with page, version, unit, status",
+        "zh": "带页码、版本、单位和状态的已验证数字"
+      }
+    },
+    {
+      "term": {
+        "en": "Submission criteria",
+        "zh": "提交条件"
+      },
+      "def": {
+        "en": "Owning-role check on an action",
+        "zh": "动作上的责任角色检查"
+      }
+    },
+    {
+      "term": {
+        "en": "Ontology MCP",
+        "zh": "Ontology MCP"
+      },
+      "def": {
+        "en": "Outside agents read objects and run actions",
+        "zh": "外部智能体读取对象、运行动作"
+      }
+    },
+    {
+      "term": {
+        "en": "AIP Evals",
+        "zh": "AIP Evals"
+      },
+      "def": {
+        "en": "Known answers run as the probe",
+        "zh": "作为探针运行的已知答案"
+      }
+    },
+    {
+      "term": {
+        "en": "Marketplace product",
+        "zh": "Marketplace 产品"
+      },
+      "def": {
+        "en": "The build installed for the next program",
+        "zh": "为下一个项目安装的构建"
+      }
+    }
+  ],
+  "podcast": [
+    {
+      "speaker": "A",
+      "en": "Last capstone we built a railway product from scratch. This one is a real build, right?",
+      "zh": "上一个综合项目我们从零构建了一个铁路产品。这一次是一个真实的构建，对吧？"
+    },
+    {
+      "speaker": "B",
+      "en": "Yes. The owner's air carrier project. It reconciles what the aircraft carrier CVN seventy-nine costs, from thirty-four public PDFs, on Databricks. We rebuild it on Foundry.",
+      "zh": "对。项目负责人的 air carrier 项目。它基于三十四份公开 PDF，在 Databricks 上勾稽 CVN 七十九号航母到底花了多少钱。我们要在 Foundry 上重建它。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why rebuild something that works?",
+      "zh": "为什么要重建一个已经能用的东西？"
+    },
+    {
+      "speaker": "B",
+      "en": "Because on Foundry the decisions, the people and the security model are already there. And because the owner wants to extend it: scenarios, processes, maps.",
+      "zh": "因为在 Foundry 上，决定、人员和安全模型都已经在那里了。也因为项目负责人想扩展它：情景、流程、地图。"
+    },
+    {
+      "speaker": "A",
+      "en": "Where do the PDFs go first?",
+      "zh": "PDF 首先放到哪里？"
+    },
+    {
+      "speaker": "B",
+      "en": "Into a media set. Then you open it in AIP Document Intelligence and compare strategies: raw text, O C R, layout-aware O C R, or a vision model. You pick by evidence and deploy the winner to a Python transforms repository with one click.",
+      "zh": "放进一个媒体集。然后在 AIP Document Intelligence 里打开它，比较各种策略：原始文本、O C R、版面感知 O C R，或者视觉模型。用证据来挑，再一键把胜出的策略部署到一个 Python 转换仓库。"
+    },
+    {
+      "speaker": "A",
+      "en": "And tables? The whole project is about numbers in tables.",
+      "zh": "那表格呢？整个项目就是关于表格里的数字。"
+    },
+    {
+      "speaker": "B",
+      "en": "Right, and there is no documented button that turns a P D F table into cells. So the cells are code: parse the markdown tables, or port the original grid code into a Python transform. Every cell keeps its row label, column headers, unit and the exact printed string.",
+      "zh": "没错，而且没有文档记载的按钮能把 P D F 表格直接变成单元格。所以单元格是代码：解析 markdown 表格，或者把原版的网格代码移植到 Python 转换里。每个单元格都保留行标签、列标题、单位和精确的印刷字符串。"
+    },
+    {
+      "speaker": "A",
+      "en": "Now the knowledge base. The owner has a method for that, from the CCDV-P course.",
+      "zh": "接下来是知识库。项目负责人在 CCDV-P 课程里有一套方法。"
+    },
+    {
+      "speaker": "B",
+      "en": "Ten steps. Chunk on structure, so a rule stays with its conditions and a table stays whole. Add context to each chunk, like which budget book and which page, before embedding it.",
+      "zh": "十个步骤。按结构分块，让规则和它的条件在一起，让表格保持完整。在嵌入之前，给每个分块加上上下文，比如是哪本预算书、哪一页。"
+    },
+    {
+      "speaker": "A",
+      "en": "Then embeddings.",
+      "zh": "然后是嵌入。"
+    },
+    {
+      "speaker": "B",
+      "en": "Then embeddings with Text to embeddings in Pipeline Builder, stored as a vector property. But here is the catch: embeddings blur exact strings. A contract number or a dollar figure is matched better by its digits than by its meaning.",
+      "zh": "然后用 Pipeline Builder 里的 Text to embeddings 做嵌入，存成向量属性。但关键在这里：嵌入会模糊精确字符串。合同号或者金额，靠数位匹配比靠含义匹配好得多。"
+    },
+    {
+      "speaker": "A",
+      "en": "So keep keyword search too.",
+      "zh": "所以关键词检索也要保留。"
+    },
+    {
+      "speaker": "B",
+      "en": "Exactly. Keyword search ordered by relevance, plus a normalized number-token property, plus nearest neighbor search, merged with reciprocal rank fusion. That pattern is in the Palantir docs. Then rerank the top fifty down to about six.",
+      "zh": "正是。按相关性排序的关键词检索，加一个归一化的数字词元属性，再加最近邻检索，用倒数排名融合合并。这个模式在 Palantir 文档里有。然后把前五十个重排到六个左右。"
+    },
+    {
+      "speaker": "A",
+      "en": "Is there a reranker button?",
+      "zh": "有重排按钮吗？"
+    },
+    {
+      "speaker": "B",
+      "en": "Not one I can point to in the docs. You build it as a model scoring step in the search function or in AIP Logic. That is practice, and the chapter labels it that way.",
+      "zh": "我在文档里找不到。你要在检索函数里或者 AIP Logic 里，把它做成一个模型打分步骤。这属于实践做法，本章也是这样标注的。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the golden fact table?",
+      "zh": "那黄金事实表呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "That is the heart of it. Every verified figure is a Fact object with its page, budget version, unit and status. Code proposes candidate facts from tied-out cells. A person promotes them through an action. Agents cite chunks but compute only from facts.",
+      "zh": "那是核心。每个经过验证的数字都是一个 Fact 对象，带有页码、预算版本、单位和状态。代码从已勾稽的单元格里提出候选事实，由人通过动作来提升。智能体引用分块，但只用事实来计算。"
+    },
+    {
+      "speaker": "A",
+      "en": "What about the gate, promote, review, gap or lead?",
+      "zh": "那闸门呢？提升、复核、缺口还是线索？"
+    },
+    {
+      "speaker": "B",
+      "en": "Still code, still no model. A function evaluates the ordered routes. The decisions are action types, and the submission criteria check the current user's groups against the owner group.",
+      "zh": "仍然是代码，仍然没有模型。一个函数按顺序评估路由。决定是动作类型，提交条件把当前用户的用户组和责任用户组进行比对。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why not the Approvals app? It sounds like approvals.",
+      "zh": "为什么不用 Approvals 应用？听起来就是审批。"
+    },
+    {
+      "speaker": "B",
+      "en": "Approvals routes platform changes, like access to a project or a marking. Business decisions on facts belong in actions. Use Approvals to grant someone the owning role.",
+      "zh": "Approvals 处理的是平台变更，比如项目或标记的访问权限。对事实的业务决定属于动作。可以用 Approvals 来授予某人责任角色。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the four agents?",
+      "zh": "那四个智能体呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Three are AIP Logic functions, the reconciler, the account analyst and the brief composer, with deterministic tools for the arithmetic. The gap investigator is a chatbot in AIP Chatbot Studio, or Agent Builder if your enrollment has the beta. All of them only create proposals.",
+      "zh": "其中三个是 AIP Logic 函数：勾稽员、账户分析员和简报撰写员，算术用确定性工具完成。缺口调查员是 AIP Chatbot Studio 里的聊天机器人，如果你的平台实例开通了 beta，也可以用 Agent Builder。它们都只创建提议。"
+    },
+    {
+      "speaker": "A",
+      "en": "The original had a whole web app. Twenty-two pages.",
+      "zh": "原版有一整个 Web 应用，二十二个页面。"
+    },
+    {
+      "speaker": "B",
+      "en": "Workshop modules in a Carbon workspace. The gap register and the work queue use the inbox pattern. Ask the evidence becomes the chatbot widget, with the P D F viewer beside the answer.",
+      "zh": "用 Carbon 工作空间里的 Workshop 模块。缺口登记簿和工作队列用收件箱模式。Ask the evidence 变成聊天机器人组件，回答旁边放着 P D F 查看器。"
+    },
+    {
+      "speaker": "A",
+      "en": "And the MCP servers?",
+      "zh": "那 MCP 服务器呢？"
+    },
+    {
+      "speaker": "B",
+      "en": "Two different things. Ontology MCP lets an outside agent read objects and run actions as the signed-in user. Palantir MCP is for builders: it changes types and fixes transforms but cannot write data. Turning on Ontology MCP for outside models is a governance decision.",
+      "zh": "这是两样东西。Ontology MCP 让外部智能体以登录用户的身份读取对象、运行动作。Palantir MCP 面向构建者：它能修改类型、修复转换，但不能写数据。为外部模型开启 Ontology MCP 是一个治理决定。"
+    },
+    {
+      "speaker": "A",
+      "en": "How do we know it keeps working?",
+      "zh": "我们怎么知道它一直在正常工作？"
+    },
+    {
+      "speaker": "B",
+      "en": "The probe becomes AIP Evals. The known answers are test cases, even stored as objects, so analysts can add one. Data Health watches freshness and the tie-out count. And every answer records which chunks were retrieved and which were cited.",
+      "zh": "探针变成 AIP Evals。已知答案就是测试用例，甚至可以存成对象，分析师可以自己加一道。Data Health 监看新鲜度和勾稽通过数。每个回答还会记录检索到了哪些分块、引用了哪些分块。"
+    },
+    {
+      "speaker": "A",
+      "en": "Why both?",
+      "zh": "为什么两样都记？"
+    },
+    {
+      "speaker": "B",
+      "en": "So you can tell retrieval failures from generation failures. If the right chunk was never retrieved, fix retrieval. If it was retrieved and ignored, fix the prompt. Never rebuild the index to fix a prompt problem.",
+      "zh": "这样你才能区分检索失败和生成失败。如果正确的分块根本没被检索到，就修检索。如果检索到了却被忽略，就修提示词。绝不要为了修提示词问题去重建索引。"
+    },
+    {
+      "speaker": "A",
+      "en": "Last thing. The owner wants this for other ships.",
+      "zh": "最后一件事。项目负责人想把它用到其他舰艇上。"
+    },
+    {
+      "speaker": "B",
+      "en": "Package it as a DevOps product. The inputs are the documents, the contract records, the subject totals and the role groups. Install it from Marketplace for CVN eighty, run its own known answers, and you have the same governed stack in a day.",
+      "zh": "把它打包成一个 DevOps 产品。输入是文档、合同记录、标的总额和角色用户组。从 Marketplace 为 CVN 八十号安装它，跑它自己的已知答案，一天之内你就有了同样受治理的整套系统。"
+    },
+    {
+      "speaker": "A",
+      "en": "Data, not software. Same promise as the original.",
+      "zh": "提供数据，而不是软件。和原版一样的承诺。"
+    },
+    {
+      "speaker": "B",
+      "en": "Same promise, and now the people who decide are in the same place as the evidence.",
+      "zh": "一样的承诺，而且现在做决定的人和证据在同一个地方。"
+    }
+  ],
+  "apps": [
+    "data-connection",
+    "document-intelligence",
+    "transforms",
+    "code-repositories",
+    "pipeline-builder",
+    "data-health",
+    "ontology-manager",
+    "functions",
+    "action-types",
+    "foundry-rules",
+    "approvals",
+    "markings",
+    "object-permissioning",
+    "aip-logic",
+    "agent-studio",
+    "agent-builder",
+    "automate",
+    "workshop",
+    "carbon",
+    "developer-console",
+    "osdk-react",
+    "ontology-mcp",
+    "palantir-mcp",
+    "ai-fde",
+    "aip-evals",
+    "aip-observability",
+    "monitoring-views",
+    "workflow-builder",
+    "global-branching",
+    "foundry-devops",
+    "marketplace",
+    "vertex",
+    "quiver",
+    "machinery",
+    "map",
+    "notifications",
+    "fusion",
+    "notepad",
+    "aip-analyst"
+  ],
+  "sources": [
+    {
+      "title": "Media sets (unstructured data)",
+      "url": "https://www.palantir.com/docs/foundry/data-integration/media-sets/"
+    },
+    {
+      "title": "AIP Document Intelligence overview",
+      "url": "https://www.palantir.com/docs/foundry/document-intelligence/overview/"
+    },
+    {
+      "title": "AIP Document Intelligence core concepts",
+      "url": "https://www.palantir.com/docs/foundry/document-intelligence/core-concepts/"
+    },
+    {
+      "title": "Media set transforms API",
+      "url": "https://www.palantir.com/docs/foundry/transforms-python/media-set-transforms-api/"
+    },
+    {
+      "title": "Document processing (extraction and chunking)",
+      "url": "https://www.palantir.com/docs/foundry/ontology/document-processing/"
+    },
+    {
+      "title": "Choose multimodal and embedding models",
+      "url": "https://www.palantir.com/docs/foundry/ontology/aip-multimodal-and-embedding-models/"
+    },
+    {
+      "title": "Ontology-augmented generation (HyDE, ranked keyword search, hybrid search with RRF)",
+      "url": "https://www.palantir.com/docs/foundry/ontology/ontology-augmented-generation/"
+    },
+    {
+      "title": "Use Palantir-provided models to create a semantic search workflow",
+      "url": "https://www.palantir.com/docs/foundry/ontology/using-palantir-provided-models-to-create-a-semantic-search-workflow/"
+    },
+    {
+      "title": "Understanding text search (analyzers)",
+      "url": "https://www.palantir.com/docs/foundry/object-explorer/understanding-text-search/"
+    },
+    {
+      "title": "AIP features in Pipeline Builder (Text to embeddings)",
+      "url": "https://www.palantir.com/docs/foundry/pipeline-builder/pipeline-builder-aip/"
+    },
+    {
+      "title": "Unit testing in Pipeline Builder",
+      "url": "https://www.palantir.com/docs/foundry/pipeline-builder/dataexpectations-unit-tests/"
+    },
+    {
+      "title": "Health check types",
+      "url": "https://www.palantir.com/docs/foundry/health-checks/check-types/"
+    },
+    {
+      "title": "Submission criteria",
+      "url": "https://www.palantir.com/docs/foundry/action-types/submission-criteria/"
+    },
+    {
+      "title": "Foundry Rules overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-rules/overview/"
+    },
+    {
+      "title": "Approvals overview",
+      "url": "https://www.palantir.com/docs/foundry/approvals/overview/"
+    },
+    {
+      "title": "AIP Logic getting started",
+      "url": "https://www.palantir.com/docs/foundry/logic/getting-started/"
+    },
+    {
+      "title": "AIP Chatbot Studio retrieval context",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/retrieval-context/"
+    },
+    {
+      "title": "AIP Chatbot Studio tools",
+      "url": "https://www.palantir.com/docs/foundry/chatbot-studio/tools/"
+    },
+    {
+      "title": "Agent Builder overview (beta)",
+      "url": "https://www.palantir.com/docs/foundry/agent-builder/overview/"
+    },
+    {
+      "title": "Ontology MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/ontology-mcp/overview/"
+    },
+    {
+      "title": "Palantir MCP overview",
+      "url": "https://www.palantir.com/docs/foundry/palantir-mcp/overview/"
+    },
+    {
+      "title": "Developer Console overview",
+      "url": "https://www.palantir.com/docs/foundry/developer-console/overview/"
+    },
+    {
+      "title": "AIP Evals overview",
+      "url": "https://www.palantir.com/docs/foundry/aip-evals/overview/"
+    },
+    {
+      "title": "Monitoring views overview",
+      "url": "https://www.palantir.com/docs/foundry/monitoring-views/overview/"
+    },
+    {
+      "title": "Global Branching overview",
+      "url": "https://www.palantir.com/docs/foundry/global-branching/overview/"
+    },
+    {
+      "title": "Foundry DevOps overview",
+      "url": "https://www.palantir.com/docs/foundry/foundry-devops/overview/"
+    },
+    {
+      "title": "Marketplace overview",
+      "url": "https://www.palantir.com/docs/foundry/marketplace/overview/"
+    },
+    {
+      "title": "Vertex scenarios",
+      "url": "https://www.palantir.com/docs/foundry/vertex/scenarios-overview/"
+    },
+    {
+      "title": "Machinery overview",
+      "url": "https://www.palantir.com/docs/foundry/machinery/overview/"
+    }
+  ]
+}

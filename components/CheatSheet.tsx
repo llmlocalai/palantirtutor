@@ -25,7 +25,7 @@ export default function CheatSheet({ apps }: { apps: AppMeta[] }) {
             <p className="small muted" style={{ margin: '2px 0 8px' }}><T v={l.job} /></p>
             {list.map((a) => (
               <Link key={a.id} href={`/apps/${a.id}/`} className="cs-row">
-                <span className="cs-name">{a.name}{a.status === 'legacy' && <span className="chip warn tiny" style={{ marginLeft: 6 }}>legacy</span>}</span>
+                <span className="cs-name" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>{a.icon ? <img src={a.icon} alt="" className="app-icon sm" /> : <span style={{ width: 36, flex: 'none' }} />}{a.name}{a.status === 'legacy' && <span className="chip warn tiny" style={{ marginLeft: 6 }}>legacy</span>}</span>
                 <span>
                   {a.hook && <span className="cs-hook"><T v={a.hook} /></span>}
                   <span className="small muted" style={{ display: 'block' }}><T v={a.tagline} /></span>
