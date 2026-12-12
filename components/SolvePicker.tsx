@@ -31,7 +31,7 @@ export default function SolvePicker({ needs, names, icons }: { needs: SolutionNe
       </div>
       <section className="card">
         {list.map((n) => (
-          <div key={n.id} className="need">
+          <div key={n.id} id={n.id} className="need">
             <div className="tiny muted"><T v={n.group} /></div>
             <div style={{ fontWeight: 800, fontSize: '1.05rem' }}><T v={n.need} /></div>
             <div className="need-pick"><span className="small">→</span><AppTag id={n.pick} /><span className="small"><b><T v={n.feature} /></b></span></div>

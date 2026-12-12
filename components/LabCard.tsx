@@ -1,6 +1,7 @@
 'use client';
 // A hands-on lab: brief, steps, acceptance checklist and an evidence note, all persisted.
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import type { Lab } from '@/lib/types';
 import { useGame } from '@/lib/store';
 import { useHydrated } from '@/lib/useHydrated';
@@ -15,6 +16,10 @@ export default function LabCard({ lab, names }: { lab: Lab; names: Record<string
   const done = h ? prog?.done ?? [] : [];
   const evidence = h ? prog?.evidence ?? '' : '';
   const complete = done.length >= lab.accept.length && evidence.trim().length > 0;
+  // Controlled draft that follows the stored note (it may arrive later from sync) unless the learner is editing it.
+  const [draft, setDraft] = useState(evidence);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { if (!editing) setDraft(evidence); }, [evidence, editing]);
   const toggle = (i: number) => {
     const next = done.includes(i) ? done.filter((x) => x !== i) : [...done, i];
     const nowComplete = next.length >= lab.accept.length && evidence.trim().length > 0;
@@ -22,6 +27,7 @@ export default function LabCard({ lab, names }: { lab: Lab; names: Record<string
     if (nowComplete && !prog?.at) addXp(60, 'Lab complete · 实验完成');
   };
   const saveEvidence = (v: string) => {
+    if (v === evidence) return;
     const nowComplete = done.length >= lab.accept.length && v.trim().length > 0;
     setLab(lab.id, { evidence: v, at: nowComplete ? prog?.at ?? Date.now() : prog?.at });
     if (nowComplete && !prog?.at) addXp(60, 'Lab complete · 实验完成');
@@ -47,9 +53,9 @@ export default function LabCard({ lab, names }: { lab: Lab; names: Record<string
       </div>
       <label className="small" style={{ display: 'block', marginTop: 8 }}>
         <b><T v={{ en: 'Evidence', zh: '证据' }} /></b> · <span className="muted"><T v={lab.evidence} /></span>
-        <textarea className="input" rows={2} style={{ width: '100%', marginTop: 4 }} defaultValue={evidence} key={h ? 'h' : 's'}
+        <textarea className="input" rows={2} style={{ width: '100%', marginTop: 4 }} value={draft} onChange={(e) => setDraft(e.target.value)} onFocus={() => setEditing(true)}
           placeholder={pick({ en: 'Paste a resource path, RID or a one-line result', zh: '粘贴资源路径、RID 或一行结果' }, lang)}
-          onBlur={(e) => saveEvidence(e.target.value)} />
+          onBlur={(e) => { setEditing(false); saveEvidence(e.target.value); }} />
       </label>
     </section>
   );

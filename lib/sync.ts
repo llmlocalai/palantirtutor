@@ -18,13 +18,20 @@ export function setSyncId(id: string) { localStorage.setItem(ID_KEY, id); localS
 const localAt = () => Number(localStorage.getItem(AT_KEY) || '0');
 const persisted = () => { const { toasts, ...rest } = useGame.getState() as unknown as Record<string, unknown>; void toasts; return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== 'function')); };
 
+// Set when the server answers 503 (no database on this deployment): progress stays in this browser and the client
+// stops calling the sync endpoints for the rest of the page's life.
+let disabled = false;
+const unavailable = (r: Response) => { if (r.status === 503) { disabled = true; setStatus('error'); return true; } return false; };
+export const syncDisabled = () => disabled;
+
 let pushing = false; let dirty = false;
 export async function pushState(keepalive = false) {
+  if (disabled) return;
   if (pushing) { dirty = true; return; }
   pushing = true; setStatus('saving');
   try {
     const r = await fetch(`/api/state/?id=${syncId()}`, { method: 'PUT', keepalive, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state: persisted(), updatedAt: localAt() || Date.now() }) });
-    setStatus(r.ok ? 'saved' : 'error');
+    if (!unavailable(r)) setStatus(r.ok ? 'saved' : 'error');
   } catch { setStatus('offline'); }
   pushing = false;
   if (dirty) { dirty = false; pushState(); }
@@ -35,11 +42,13 @@ export async function pushState(keepalive = false) {
 let failN = 0; let retryAt = 0;
 const failed = () => { failN++; retryAt = Date.now() + Math.min(30_000 * 2 ** failN, 1_800_000); };
 export async function flushEvents(keepalive = false) {
+  if (disabled) return;
   const q = readQueue(); if (!q.length) return;
   if (!keepalive && Date.now() < retryAt) return;
   const batch = q.slice(0, 400);
   try {
     const r = await fetch(`/api/events/?id=${syncId()}`, { method: 'POST', keepalive, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events: batch }) });
+    if (unavailable(r)) return;
     if (r.ok) { failN = 0; retryAt = 0; const ids = new Set(batch.map((e) => e.id)); writeQueue(readQueue().filter((e) => !ids.has(e.id))); }
     else failed();
   } catch { failed(); setStatus('offline'); }
@@ -59,6 +68,7 @@ export async function pullState() {
     const acct = me.user ? String(me.user.gid) : null;
     const switched = !!acct && localStorage.getItem(ACCT_KEY) !== acct;
     const r = await fetch(`/api/state/?id=${syncId()}`, { cache: 'no-store' });
+    if (unavailable(r)) return;
     if (!r.ok) { setStatus('error'); return; }
     const j = await r.json() as { state: Record<string, unknown> | null; updatedAt: number };
     if (acct) localStorage.setItem(ACCT_KEY, acct); else localStorage.removeItem(ACCT_KEY);

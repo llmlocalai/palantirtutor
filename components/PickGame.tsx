@@ -1,7 +1,7 @@
 'use client';
 // "Pick the app" run: ten requests, a budget of build days, and every wrong pick costs days.
 // Distractors are the documented alternatives, so feedback explains exactly when they would be right.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SolutionNeed } from '@/lib/types';
 import { useGame } from '@/lib/store';
 import { T } from '@/lib/i18n';
@@ -11,6 +11,8 @@ const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0
 
 export default function PickGame({ needs, names, icons }: { needs: SolutionNeed[]; names: Record<string, string>; icons: Record<string, string> }) {
   const cappedXp = useGame((s) => s.cappedXp);
+  const recordGame = useGame((s) => s.recordGame);
+  const scored = useRef(-1);
   const [seed, setSeed] = useState(1);
   const [i, setI] = useState(0);
   const [days, setDays] = useState(BUDGET);
@@ -27,15 +29,23 @@ export default function PickGame({ needs, names, icons }: { needs: SolutionNeed[
       return { n, opts: [...opts].slice(0, 4).sort(() => r() - 0.5) };
     });
   }, [seed, needs]);
-  if (!needs.length) return null;
   const done = i >= run.length || days <= 0;
+  // Record the run and award its XP once, as soon as it ends, whether or not a new run is started.
+  useEffect(() => {
+    if (!done || scored.current === seed) return;
+    scored.current = seed;
+    const ok = log.filter((l) => l.ok).length;
+    recordGame('pick', ok * 10 + Math.max(0, days));
+    cappedXp('pick', ok * 3, 90, 'Pick-the-app run · 选应用');
+  }, [done, seed, log, days, recordGame, cappedXp]);
+  if (!needs.length) return null;
   if (done) {
     const ok = log.filter((l) => l.ok).length;
     return (
       <section className="card pad-lg">
         <h2><T v={{ en: 'Run complete', zh: '本轮结束' }} /></h2>
         <p><T v={{ en: `${ok} of ${log.length} first-pick right, ${Math.max(0, days)} build days left.`, zh: `首次选对 ${ok}/${log.length}，剩余 ${Math.max(0, days)} 个构建日。` }} /></p>
-        <button className="btn primary" onClick={() => { cappedXp('pick', ok * 3, 90, 'Pick-the-app run · 选应用'); setSeed(seed + 1); setI(0); setDays(BUDGET); setWrong([]); setSolved(false); setLog([]); }}><T v={{ en: 'New run', zh: '再来一轮' }} /></button>
+        <button className="btn primary" onClick={() => { setSeed(seed + 1); setI(0); setDays(BUDGET); setWrong([]); setSolved(false); setLog([]); }}><T v={{ en: 'New run', zh: '再来一轮' }} /></button>
       </section>
     );
   }

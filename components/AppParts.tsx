@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { App, Shot } from '@/lib/types';
 import { LAYERS } from '@/lib/layers';
 import { useGame } from '@/lib/store';
+import { useHydrated } from '@/lib/useHydrated';
 import { T, useLang, pick } from '@/lib/i18n';
 import { shot } from '@/lib/media';
 import { BiRich } from './ui';
@@ -134,7 +135,9 @@ export function Decide({ a, names }: { a: App; names: Record<string, string> }) 
 
 export function Production({ a }: { a: App }) {
   const key = `prod:${a.id}`;
-  const ticks = useGame((s) => s.ticks[key]) ?? [];
+  const h = useHydrated();
+  const stored = useGame((s) => s.ticks[key]);
+  const ticks = h && stored ? stored : [];
   const setTicks = useGame((s) => s.setTicks);
   const done: Record<number, boolean> = Object.fromEntries(ticks.map((i) => [i, true]));
   const toggle = (i: number) => setTicks(key, done[i] ? ticks.filter((x) => x !== i) : [...ticks, i]);

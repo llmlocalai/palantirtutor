@@ -20,10 +20,11 @@ export function tokens(s: string): string[] {
 function build() {
   if (docs) return docs;
   const d: Doc[] = [];
-  for (const l of lessons()) {
-    for (const s of l.sections) d.push({ id: `${l.id}#${s.id}`, kind: 'section', task: l.id, title: s.heading, text: s.body, link: `/101/${l.id}/#${s.id}` });
-    l.keyPoints.forEach((k, i) => d.push({ id: `${l.id}#kp${i}`, kind: 'keypoint', task: l.id, title: { en: `Key point · ${l.title.en}`, zh: `要点 · ${l.title.zh}` }, text: k, link: `/101/${l.id}/?tab=compare` }));
-    l.traps.forEach((k, i) => d.push({ id: `${l.id}#trap${i}`, kind: 'trap', task: l.id, title: { en: `Common confusion · ${l.title.en}`, zh: `常见困惑 · ${l.title.zh}` }, text: k, link: `/101/${l.id}/?tab=compare` }));
+  // 101 lessons and Builder's Playbook chapters share one shape; only the route differs.
+  for (const [l, base] of [...lessons().map((x) => [x, '101'] as const), ...lessons('playbook').map((x) => [x, 'playbook'] as const)]) {
+    for (const s of l.sections) d.push({ id: `${l.id}#${s.id}`, kind: 'section', task: l.id, title: s.heading, text: s.body, link: `/${base}/${l.id}/#${s.id}` });
+    l.keyPoints.forEach((k, i) => d.push({ id: `${l.id}#kp${i}`, kind: 'keypoint', task: l.id, title: { en: `Key point · ${l.title.en}`, zh: `要点 · ${l.title.zh}` }, text: k, link: `/${base}/${l.id}/?tab=compare` }));
+    l.traps.forEach((k, i) => d.push({ id: `${l.id}#trap${i}`, kind: 'trap', task: l.id, title: { en: `Common confusion · ${l.title.en}`, zh: `常见困惑 · ${l.title.zh}` }, text: k, link: `/${base}/${l.id}/?tab=compare` }));
   }
   for (const a of apps()) {
     const j = (f: (x: { en: string; zh: string }) => string) => [a.tagline, a.analogy, a.what, a.how, a.useWhen, a.notWhen, a.equivalents?.databricks].filter(Boolean).map((x) => f(x!)).join(' ');

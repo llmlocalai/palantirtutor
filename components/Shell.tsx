@@ -4,6 +4,7 @@
 // The top bar measures itself and steps down to a more compact layout whenever its contents would not fit,
 // so it never overflows at any window width, zoom level or language.
 import Link from 'next/link';
+import SiteSearch from './SiteSearch';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGame, levelOf } from '@/lib/store';
@@ -86,6 +87,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
             ))}
+            <DrawerTheme />
           </nav>
         </>
       )}
@@ -130,10 +132,16 @@ function Crumbs({ path }: { path: string }) {
   );
 }
 
-function NavLinkItem({ it, path, onPick }: { it: NavItem; path: string; onPick?: () => void }) {
+// Theme switch inside the menu drawer, for phones where the top bar has no room for it.
+function DrawerTheme() {
+  const theme = useGame((s) => s.theme); const set = useGame((s) => s.set); const h = useHydrated();
+  return <button className="btn sm drawer-theme" onClick={() => set({ theme: theme === 'dark' ? 'light' : 'dark' })}>{h && theme === 'light' ? '🌙' : '☀️'} <T v={{ en: 'Light / dark', zh: '浅色 / 深色' }} /></button>;
+}
+
+function NavLinkItem({ it, path, onPick, menu }: { it: NavItem; path: string; onPick?: () => void; menu?: boolean }) {
   const on = isActive(path, it.href) || sectionOf(path)?.item.href === it.href;
   return (
-    <Link href={it.href} className={`menu-item ${on ? 'active' : ''}`} aria-current={on ? 'page' : undefined} onClick={onPick} role="menuitem">
+    <Link href={it.href} className={`menu-item ${on ? 'active' : ''}`} aria-current={on ? 'page' : undefined} onClick={onPick} role={menu ? "menuitem" : undefined}>
       <span className="ico" aria-hidden>{it.ico}</span>
       <span className="menu-text"><b><T v={it.label} /></b><small><T v={it.desc} /></small></span>
     </Link>
@@ -147,7 +155,13 @@ function NavMenus({ path }: { path: string }) {
   useEffect(() => setOpen(null), [path]);
   useEffect(() => {
     const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(null); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Return focus to the menu's button when Escape closes a menu that had focus.
+      const btn = ref.current?.querySelector<HTMLElement>('.dd.open .dd-btn');
+      if (btn && ref.current?.contains(document.activeElement)) btn.focus();
+      setOpen(null);
+    };
     document.addEventListener('mousedown', onDown); document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
   }, []);
@@ -157,7 +171,8 @@ function NavMenus({ path }: { path: string }) {
   };
   const sec = sectionOf(path);
   return (
-    <div className="topnav" ref={ref} role="menubar" aria-label="Main navigation">
+    <div className="topnav" ref={ref} role="menubar" aria-label="Main navigation"
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(null); }}>
       {NAV.map((g, i) => {
         const active = path === '/' ? i === 0 : sec?.group === g;
         return (
@@ -168,14 +183,14 @@ function NavMenus({ path }: { path: string }) {
               <T v={g.group} /><span className="caret" aria-hidden>▾</span>
             </button>
             {open === i && (
-              <div className={`dd-menu ${i >= NAV.length - 1 ? 'right' : ''}`} role="menu"
+              <div className={`dd-menu ${i >= NAV.length - 1 ? 'right' : ''} ${g.items.length > 5 ? 'cols' : ''}`} role="menu"
                 onKeyDown={(e) => {
                   const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('.menu-item'));
                   const k = items.indexOf(document.activeElement as HTMLElement);
                   if (e.key === 'ArrowDown') { e.preventDefault(); items[(k + 1) % items.length]?.focus(); }
                   if (e.key === 'ArrowUp') { e.preventDefault(); items[(k - 1 + items.length) % items.length]?.focus(); }
                 }}>
-                {g.items.map((it) => <NavLinkItem key={it.href} it={it} path={path} onPick={() => setOpen(null)} />)}
+                {g.items.map((it) => <NavLinkItem key={it.href} it={it} path={path} menu onPick={() => setOpen(null)} />)}
               </div>
             )}
           </div>
@@ -187,7 +202,7 @@ function NavMenus({ path }: { path: string }) {
 
 // Steps the top bar down (fit 0 → 4) until nothing overflows: 1 drops the level name and bar, 2 drops the brand
 // subtitle and XP label, 3 folds the menus into the ☰ button, 4 drops the brand name. Re-measured on resize and language change.
-const MAX_FIT = 4;
+const MAX_FIT = 5;
 function useFit(ref: React.RefObject<HTMLElement | null>, deps: unknown[]) {
   useLayoutEffect(() => {
     const el = ref.current; if (!el) return;
@@ -220,6 +235,7 @@ function TopBar({ path, drawer, onMenu }: { path: string; drawer: boolean; onMen
       </Link>
       <NavMenus path={path} />
       <div className="spacer" />
+      <SiteSearch />
       <Link href="/progress/" className="hud" title={`${lv.en} · ${lv.zh} · ${h ? xp : 0} XP · 🔥 ${h ? streak : 0}`} aria-label="Your progress">
         <b>Lv {lv.level}</b>
         <span className="hud-name">{L === 'zh' ? lv.zh : lv.en}</span>
@@ -233,7 +249,7 @@ function TopBar({ path, drawer, onMenu }: { path: string; drawer: boolean; onMen
           <button key={k} className={h && lang === k ? 'on' : ''} onClick={() => set({ lang: k })} aria-pressed={h && lang === k} title={k === 'both' ? 'English + 中文' : undefined}>{k === 'en' ? 'EN' : k === 'zh' ? '中文' : 'EN+中'}</button>
         ))}
       </div>
-      <button className="btn ghost sm icon-btn" onClick={() => set({ theme: theme === 'dark' ? 'light' : 'dark' })} aria-label="Toggle theme" title="Theme · 主题">{h && theme === 'light' ? '🌙' : '☀️'}</button>
+      <button className="btn ghost sm icon-btn theme-btn" onClick={() => set({ theme: theme === 'dark' ? 'light' : 'dark' })} aria-label="Toggle theme" title="Theme · 主题">{h && theme === 'light' ? '🌙' : '☀️'}</button>
       {me?.user ? (
         <Link href="/progress/" title={`Signed in as ${me.user.login}`} className="acct"><img className="avatar" src={me.user.avatar} alt={me.user.login} /></Link>
       ) : me?.configured ? (

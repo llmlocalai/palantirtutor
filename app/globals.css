@@ -74,6 +74,11 @@ code { font-family: var(--mono); font-size: .88em; background: var(--surface-2);
 .dd-btn .caret { font-size: .7rem; opacity: .7; transition: transform .2s; }
 .dd.open .caret { transform: rotate(180deg); }
 .dd-menu { position: absolute; top: calc(100% + 8px); left: -6px; min-width: 290px; padding: 8px; border-radius: 16px; background: var(--surface-solid); border: 1px solid var(--border-strong); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; animation: pop .16s ease both; transform-origin: top left; }
+/* long menus: two columns, never taller than the window, scroll inside if they still are */
+.dd-menu { max-height: calc(100vh - var(--top-h) - 16px); overflow-y: auto; overscroll-behavior: contain; }
+.dd-menu.cols { display: grid; grid-template-columns: repeat(2, minmax(250px, 300px)); align-content: start; }
+.dd-menu.cols.right { right: -6px; }
+@media (max-width: 1240px) { .dd-menu.cols { grid-template-columns: repeat(2, minmax(220px, 260px)); } }
 .dd-menu::before { content: ""; position: absolute; top: -10px; left: 0; right: 0; height: 10px; }
 .menu-item { display: flex; align-items: center; gap: 12px; padding: 9px 11px; border-radius: 11px; color: var(--text-2); transition: background .12s, color .12s; outline-offset: -2px; }
 .menu-item:hover, .menu-item:focus-visible { background: var(--surface-2); color: var(--text); }
@@ -426,11 +431,14 @@ a.chip.academy-chip.related { opacity: .85; }
 :root[data-theme="light"] .hud-streak { color: #c2410c; } :root[data-theme="light"] .hud-xp { color: #b45309; }
 .icon-btn { padding: 6px 9px; }
 .dd-menu.right { left: auto; right: -6px; transform-origin: top right; }
-.topbar:is([data-fit="1"], [data-fit="2"], [data-fit="3"], [data-fit="4"]) :is(.hud-name, .hud-bar) { display: none; }
-.topbar:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) :is(.brand small, .hud-xpl, .hud-sep) { display: none; }
-.topbar:is([data-fit="3"], [data-fit="4"]) .topnav { display: none; }
-.topbar:is([data-fit="3"], [data-fit="4"]) .menu-toggle { display: inline-flex; }
-.topbar[data-fit="4"] :is(.brand-name, .hud-streak, .acct) { display: none; }
+.topbar:is([data-fit="1"], [data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) :is(.hud-name, .hud-bar) { display: none; }
+.topbar:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) :is(.brand small, .hud-xpl, .hud-sep) { display: none; }
+.topbar:is([data-fit="3"], [data-fit="4"], [data-fit="5"]) .topnav { display: none; }
+.topbar:is([data-fit="3"], [data-fit="4"], [data-fit="5"]) .menu-toggle { display: inline-flex; }
+.topbar:is([data-fit="4"], [data-fit="5"]) :is(.brand-name, .hud-streak, .acct) { display: none; }
+/* last step for small phones: the theme toggle moves into the menu drawer, the language switch tightens */
+.topbar[data-fit="5"] .theme-btn { display: none; }
+.topbar[data-fit="5"] .seg button { padding-left: 7px; padding-right: 7px; }
 @media (max-width: 1100px) { .hud-name, .hud-bar { display: none; } }
 @media (max-width: 760px) { .hud-sep, .hud-xpl { display: none; } .hud { padding: 4px 9px; gap: 6px; } }
 
@@ -616,3 +624,48 @@ ul.feat li { break-inside: avoid; margin-bottom: 6px; }
 .rule-box { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2, rgba(127,127,127,.1)); }
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
 .pick-grid .quiz-opt { display: flex; gap: 10px; align-items: center; }
+
+/* progress rows: label, bar, meta; stack on phones */
+.prog-top { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 16px; }
+.prog-row { display: grid; grid-template-columns: minmax(160px, 320px) minmax(80px, 1fr) auto auto; align-items: center; gap: 10px; color: inherit; }
+.prog-row:hover .prog-label { color: var(--text); }
+.prog-label { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .prog-top { grid-template-columns: 1fr; }
+  .prog-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .prog-row .prog-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.listen-grid { grid-template-columns: minmax(240px,1fr) minmax(0,2fr); gap: 16px; }
+@media (max-width: 760px) { .listen-grid { grid-template-columns: 1fr; } .listen-grid > .card:first-child { max-height: 40vh !important; } }
+.lightbox-close { position: fixed; top: 14px; right: 14px; z-index: 101; }
+
+/* Lesson tabs: always wrap (no hidden horizontal scroll), compact on phones, and in EN+中 the Chinese label sits
+   under the English one so a tab never grows to two labels' width. */
+.tabs { flex-wrap: wrap; overflow-x: visible; }
+.tab .zh-inline { display: block; font-size: .74em; font-weight: 600; line-height: 1.2; }
+.tab .bi-sep { display: none; }
+@media (max-width: 760px) {
+  .tabs { position: static; gap: 2px; }
+  .tab { padding: 6px 9px; font-size: .8rem; flex: 1 1 auto; text-align: center; }
+}
+
+/* site-wide search */
+.search-wrap { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.62); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: flex-start; padding: 10vh 12px 12px; }
+.search-box { background: var(--surface-solid, var(--bg-2)); box-shadow: var(--shadow); width: min(680px, 100%); display: flex; flex-direction: column; gap: 10px; max-height: 78vh; }
+.search-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.search-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.search-list li.on { background: var(--surface-2); }
+.search-kind { flex: 0 0 92px; color: var(--text-3); padding-top: 2px; }
+.search-text { display: flex; flex-direction: column; min-width: 0; }
+.search-text .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) { .search-kind { flex-basis: 64px; } .search-wrap { padding-top: 64px; } }
+
+/* EN+中 on phones: long bilingual chips and card text wrap instead of running off the screen */
+@media (max-width: 760px) {
+  .card { overflow-wrap: anywhere; }
+  .chip { white-space: normal; height: auto; }
+  .card .row { flex-wrap: wrap; }
+}
+.drawer-theme { display: none; }
+@media (max-width: 480px) { .drawer-theme { display: inline-flex; } }

@@ -8,7 +8,7 @@ import { useGame } from '@/lib/store';
 import { useHydrated } from '@/lib/useHydrated';
 import { T } from '@/lib/i18n';
 
-export interface ReviewCheck extends Check { id: string; src: string; href: string }
+export interface ReviewCheck extends Check { id: string; src: Bi; href: string }
 
 function Item({ c }: { c: ReviewCheck }) {
   const setCheck = useGame((s) => s.setCheck);
@@ -16,7 +16,7 @@ function Item({ c }: { c: ReviewCheck }) {
   const [key, idx] = c.id.split('#');
   return (
     <div className="card">
-      <div className="tiny muted"><Link href={c.href}>{c.src}</Link></div>
+      <div className="tiny muted"><Link href={c.href}><T v={c.src} /></Link></div>
       <p style={{ fontWeight: 700 }}><T v={c.q} /></p>
       <div className="col" style={{ gap: 6 }}>
         {c.options.map((o: Bi, oi: number) => {
@@ -25,6 +25,7 @@ function Item({ c }: { c: ReviewCheck }) {
         })}
       </div>
       {pick !== null && <p className="small" style={{ marginTop: 8 }}>{pick === c.answer ? '✅ ' : '❌ '}<T v={c.why} /></p>}
+      {pick !== null && pick !== c.answer && <button className="btn sm" onClick={() => setPick(null)}>↺ <T v={{ en: 'Try again', zh: '再试一次' }} /></button>}
     </div>
   );
 }

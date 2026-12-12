@@ -16,7 +16,7 @@ export function pick(v: Bi | undefined, lang: Lang) { if (!v) return ''; return 
 export function T({ v, className }: { v: Bi | undefined; className?: string }) {
   const lang = useLang();
   if (!v) return null;
-  if (lang === 'both') return <span className={className}>{v.en}<span className="zh-inline" lang="zh-CN"> · {v.zh}</span></span>;
+  if (lang === 'both') return <span className={className}>{v.en}<span className="zh-inline" lang="zh-CN"><span className="bi-sep"> · </span>{v.zh}</span></span>;
   return <span className={className} lang={lang === 'zh' ? 'zh-CN' : 'en'}>{lang === 'zh' ? v.zh : v.en}</span>;
 }
 

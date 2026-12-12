@@ -13,7 +13,7 @@ export type Theme = 'dark' | 'light' | 'system';
 export interface LessonProg { read: string[]; checks: Record<string, boolean>; match?: number; podcast?: boolean; visitedAt?: number }
 export interface DayLog { date: string; cards: number; sections: number; checks: number; seconds: number }
 export interface LabProg { done: number[]; evidence: string; at?: number }
-export interface GameProg { best: number; plays: number; solved: boolean }
+export interface GameProg { best: number; plays: number; solved: boolean; missDay?: string }
 export interface Toast { id: number; text: string; kind: 'xp' | 'level' | 'info' }
 
 interface State {
@@ -38,6 +38,7 @@ interface State {
   clearMiss: (id: string) => void;
   setLab: (id: string, patch: Partial<LabProg>) => void;
   finishGame: (id: string, score: number, solved: boolean) => void;
+  recordGame: (id: string, score: number) => void;
   setTicks: (key: string, ticks: number[]) => void;
   cappedXp: (bucket: string, n: number, cap: number, why?: string) => void;
   ensureCards: (ids: string[]) => void;
@@ -124,7 +125,8 @@ export const useGame = create<State>()(
           const first = !(check in p.checks);
           const id = `${key}#${check}`;
           const misses = { ...get().misses };
-          if (ok) delete misses[id]; else misses[id] = Date.now();
+          // A check already answered right stays out of the miss queue even if a later retry is wrong.
+          if (ok) delete misses[id]; else if (!p.checks[check]) misses[id] = Date.now();
           set({
             lessons: { ...get().lessons, [key]: { ...p, checks: { ...p.checks, [check]: ok || !!p.checks[check] } } },
             first: first ? { ...get().first, [id]: ok } : get().first, misses,
@@ -150,10 +152,17 @@ export const useGame = create<State>()(
         },
         finishGame: (id, score, solved) => {
           const g = get().games[id] ?? { best: 0, plays: 0, solved: false };
-          const firstSolve = solved && !g.solved;
-          set({ games: { ...get().games, [id]: { best: Math.max(g.best, score), plays: g.plays + 1, solved: g.solved || solved } } });
+          // A fix picked the same day the answer was revealed by a miss does not count as solved; come back another day.
+          const counts = solved && !(g.missDay === today() && !g.solved);
+          const firstSolve = counts && !g.solved;
+          set({ games: { ...get().games, [id]: { best: Math.max(g.best, counts ? score : 0), plays: g.plays + 1, solved: g.solved || counts, missDay: solved ? g.missDay : today() } } });
           track('game', id, { score, solved });
           if (firstSolve) get().addXp(25, 'Incident resolved · 事件解决');
+        },
+        recordGame: (id, score) => {
+          const g = get().games[id] ?? { best: 0, plays: 0, solved: false };
+          set({ games: { ...get().games, [id]: { ...g, best: Math.max(g.best, score), plays: g.plays + 1 } } });
+          track('game', id, { score });
         },
         setTicks: (key, ticks) => set({ ticks: { ...get().ticks, [key]: ticks } }),
         cappedXp: (bucket, n, cap, why) => {
@@ -182,7 +191,7 @@ export const useGame = create<State>()(
           return ids.filter((id) => { const c = srs[id]; return !c || new Date(c.due).getTime() <= now; });
         },
         dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
-        reset: () => set(initial()),
+        reset: () => { const { lang, theme, sfx, speed } = get(); set({ ...initial(), lang, theme, sfx, speed }); },
       };
     },
     {
@@ -190,7 +199,13 @@ export const useGame = create<State>()(
       version: 2,
       migrate: (old, v) => {
         const o = (old ?? {}) as Record<string, unknown>;
-        if (v < 2) return { ...o, first: {}, misses: {}, labs: {}, games: {}, ticks: {}, xpCaps: {} } as unknown as State;
+        if (v < 2) {
+          // v1 already stored answered checks; carry them into first-try so mastery can still be earned.
+          const first: Record<string, boolean> = {};
+          const lessons = (o.lessons ?? {}) as Record<string, { checks?: Record<string, boolean> }>;
+          for (const [key, lp] of Object.entries(lessons)) for (const [c, ok] of Object.entries(lp?.checks ?? {})) first[`${key}#${c}`] = !!ok;
+          return { ...o, first, misses: {}, labs: {}, games: {}, ticks: {}, xpCaps: {} } as unknown as State;
+        }
         return o as unknown as State;
       },
       partialize: (s) => { const { toasts, ...rest } = s; void toasts; return rest as unknown as State; },

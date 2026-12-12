@@ -33,7 +33,8 @@ function parse(raw: unknown): Body | null {
   if (!messages.length || messages[messages.length - 1].role !== 'user') return null;
   const pickOf = <T extends string>(v: unknown, opts: readonly T[], d: T) => (opts.includes(v as T) ? (v as T) : d);
   const task = typeof b.task === 'string' && /^[a-z0-9-]{2,40}$/.test(b.task) ? b.task : undefined;
-  const weak: string[] = [];
+  // Up to five lesson, chapter or app ids where the learner missed checks (sent by the client from its miss queue).
+  const weak = Array.isArray(b.weak) ? b.weak.filter((w): w is string => typeof w === 'string' && /^(app:)?[a-z0-9-]{2,40}$/.test(w)).slice(0, 5) : [];
   return { messages, mode: pickOf(b.mode, ['socratic', 'explain', 'quiz'] as const, 'socratic'), depth: pickOf(b.depth, ['quick', 'standard', 'deep'] as const, 'standard'), lang: pickOf(b.lang, ['en', 'zh', 'both'] as const, 'en'), task, weak };
 }
 
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
   const headers = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Tutor-Mode': canUseAI ? 'ai' : 'offline', 'X-Tutor-Sources': docs.map((d) => encodeURIComponent(`${d.id}|${d.link}`)).join(',') };
   if (!canUseAI) return new Response(offline(body, docs), { headers: { ...headers, 'X-Tutor-Reason': hasKey ? 'signin' : 'nokey' } });
 
-  const cur = body.task ? (lesson(body.task)?.title.en ?? app(body.task)?.name ?? null) : null;
+  const cur = body.task ? (lesson(body.task)?.title.en ?? lesson(body.task, 'playbook')?.title.en ?? app(body.task)?.name ?? null) : null;
   const weak = body.weak?.length ? `Learner's weakest tasks from practice data: ${body.weak.join(', ')}. Where relevant, connect the answer to these.` : '';
   const framing = `MODE: ${body.mode} · DEPTH: ${body.depth} · LANGUAGE: ${body.lang}${cur ? ` · CURRENT PAGE: ${body.task} ${cur}` : ''}\n${weak}\n\nCOURSE CONTEXT:\n${contextBlock(docs) || '(no matching course content)'}`;
   const messages: Anthropic.Beta.BetaMessageParam[] = body.messages.map((m, i) =>

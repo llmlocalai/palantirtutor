@@ -2,8 +2,9 @@
 // One app page, written as a book chapter: hook and memory card, analogy, the problem it solves, what it is,
 // an illustrated step-by-step walkthrough, how it works, where it fits, what it combines with, how to choose,
 // a story, the production checklist, pitfalls, comparisons and practice.
+import Lightbox from './Lightbox';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import type { App, AppMeta, Category, LauncherRef } from '@/lib/types';
 import { useGame } from '@/lib/store';
 import { T, useLang, pick } from '@/lib/i18n';
@@ -28,6 +29,7 @@ const label = (k: string) => SECTIONS.find(([x]) => x === k)![1];
 export default function AppClient({ app: a, meta, cat, names, prev, next, launch }: { app: App; meta: AppMeta[]; cat?: Category; names: Record<string, string>; prev?: AppMeta; next?: AppMeta; launch?: LauncherRef }) {
   const lang = useLang(); const seeApp = useGame((s) => s.seeApp);
   const [zoom, setZoom] = useState<string | null>(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
   useEffect(() => { const t = setTimeout(() => seeApp(a.id), 4000); return () => clearTimeout(t); }, [a.id, seeApp]);
   const color = cat?.color ?? 'var(--brand)';
   const used = new Set((a.walkthrough ?? []).map((w) => w.image));
@@ -116,7 +118,7 @@ export default function AppClient({ app: a, meta, cat, names, prev, next, launch
           <Link className="btn block" href={`/tutor/?task=${a.id}`}>🤖 <T v={{ en: `Ask the tutor about ${a.name}`, zh: `就 ${a.name} 请教导师` }} /></Link>
         </aside>
       </div>
-      {zoom && <div className="lightbox" onClick={() => setZoom(null)} role="dialog" aria-label="Screenshot"><img src={shot(zoom)} alt="" /></div>}
+      {zoom && <Lightbox src={shot(zoom)} alt={`${a.name} screenshot`} onClose={closeZoom} />}
     </div>
   );
 }

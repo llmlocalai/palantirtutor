@@ -18,6 +18,9 @@ export default function AudioLesson({ id, lines, onComplete }: { id: string; lin
   const ui = useLang();
   const speed = useGame((s) => s.speed); const set = useGame((s) => s.set);
   const [mode, setMode] = useState<Mode>(ui);
+  // The UI language is only known after hydration; follow it until the listener picks a narration language.
+  const chose = useRef(false);
+  useEffect(() => { if (!chose.current) setMode(ui); }, [ui]);
   const [cur, setCur] = useState(0);
   const [playing, setPlaying] = useState(false);
   const curRef = useRef(0); const boxRef = useRef<HTMLDivElement>(null);
@@ -52,8 +55,9 @@ export default function AudioLesson({ id, lines, onComplete }: { id: string; lin
   }, [cur]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const t = e.target as HTMLElement | null;
+      // Keyboard shortcuts only when no other control has focus, so Space and arrows still work on buttons and links.
+      if (t && t !== document.body) return;
       if (e.key === ' ' || e.key === 'k') { e.preventDefault(); if (playing) pause(); else run(curRef.current); }
       if (e.key === 'ArrowRight' || e.key === 'l') jump(curRef.current + 1);
       if (e.key === 'ArrowLeft' || e.key === 'j') jump(curRef.current - 1);
@@ -77,7 +81,7 @@ export default function AudioLesson({ id, lines, onComplete }: { id: string; lin
           </div>
           <div className="row">
             <div className="seg" role="group" aria-label="Narration language">
-              {(['en', 'zh', 'both'] as Mode[]).map((m) => <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>{m === 'en' ? 'EN' : m === 'zh' ? '中文' : 'EN→中'}</button>)}
+              {(['en', 'zh', 'both'] as Mode[]).map((m) => <button key={m} className={mode === m ? 'on' : ''} onClick={() => { chose.current = true; setMode(m); }}>{m === 'en' ? 'EN' : m === 'zh' ? '中文' : 'EN→中'}</button>)}
             </div>
             <select value={speed} onChange={(e) => set({ speed: Number(e.target.value) })} aria-label="Playback speed" style={{ padding: '6px 10px' }}>
               {[0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2].map((v) => <option key={v} value={v}>{v}×</option>)}

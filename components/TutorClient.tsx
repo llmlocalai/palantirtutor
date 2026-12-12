@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { T, pick, useLang } from '@/lib/i18n';
 import { track } from '@/lib/events';
+import { useGame } from '@/lib/store';
 import { Rich } from './ui';
 
 type Msg = { role: 'user' | 'assistant'; content: string; sources?: { id: string; link: string }[]; offline?: string };
@@ -25,14 +26,16 @@ const STARTERS = [
   { en: 'We already have Databricks. What would Palantir add, and what would overlap?', zh: '我们已经有 Databricks 了。Palantir 能额外带来什么？哪些会重叠？' },
 ];
 
-export default function TutorClient({ topics }: { topics: { id: string; label: string }[] }) {
+export default function TutorClient({ topics }: { topics: { id: string; label: { en: string; zh: string } }[] }) {
   const lang = useLang(); const L = lang === 'zh' ? 'zh' : 'en';
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState(''); const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<Mode>('socratic'); const [depth, setDepth] = useState<Depth>('standard');
   const [task, setTask] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
-  const weak: string[] = [];
+  // Weak areas: the lessons, chapters and apps behind the checks still in the miss queue, most recent first.
+  const misses = useGame((s) => s.misses);
+  const weak = [...new Set(Object.entries(misses ?? {}).sort((a, b) => b[1] - a[1]).map(([k]) => k.split('#')[0]))].slice(0, 5);
 
   useEffect(() => {
     try { const saved = sessionStorage.getItem(STORE); if (saved) setMsgs(JSON.parse(saved)); } catch { /* ignore */ }
@@ -55,7 +58,7 @@ export default function TutorClient({ topics }: { topics: { id: string; label: s
       const reader = r.body.getReader(); const dec = new TextDecoder(); let acc = '';
       for (;;) { const { done, value } = await reader.read(); if (done) break; acc += dec.decode(value, { stream: true }); setMsgs([...next, { role: 'assistant', content: acc, sources, offline }]); }
     } catch (e) {
-      setMsgs([...next, { role: 'assistant', content: `⚠️ ${e instanceof Error ? e.message : 'Request failed'}` }]);
+      setMsgs([...next, { role: 'assistant', content: `⚠️ ${L === 'zh' ? '导师暂时无法回答：' : 'The tutor could not answer: '}${e instanceof Error ? e.message : 'Request failed'}` }]);
     } finally { setBusy(false); }
   }
 
@@ -93,7 +96,7 @@ export default function TutorClient({ topics }: { topics: { id: string; label: s
           <b className="small"><T v={{ en: 'Focus on', zh: '聚焦主题' }} /></b>
           <select value={task} onChange={(e) => setTask(e.target.value)} aria-label="Focus topic">
             <option value="">{L === 'zh' ? '任意' : 'Any'}</option>
-            {topics.map((t) => <option key={t.id} value={t.id}>{t.label.slice(0, 70)}</option>)}
+            {topics.map((t) => <option key={t.id} value={t.id}>{pick(t.label, lang).slice(0, 70)}</option>)}
           </select>
           {msgs.length > 0 && <button className="btn sm ghost" onClick={() => setMsgs([])}>🧹 <T v={{ en: 'New conversation', zh: '新对话' }} /></button>}
         </div>

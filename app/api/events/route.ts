@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const id = await resolveSyncId(req);
   if (!validId(id)) return NextResponse.json({ error: 'bad id' }, { status: 400 });
   const body = await req.json().catch(() => null) as { events?: Ev[] } | null;
-  const events = (body?.events ?? []).filter(okEv).slice(0, 400);
+  const events = (Array.isArray(body?.events) ? body.events : []).filter(okEv).slice(0, 400);
   if (!events.length) return NextResponse.json({ ok: true, stored: 0 });
   await ensureSchema();
   const q = sql();

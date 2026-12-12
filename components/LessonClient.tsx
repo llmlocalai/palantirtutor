@@ -53,7 +53,7 @@ export default function LessonClient({ lesson, names, all, track = TRACK_101 }: 
         <div className="row tiny">
           <Link href={track.base} className="chip dchip">{track.icon} <T v={track.name} /></Link>
           <span className="chip"><T v={{ en: `${track.unit.en} ${lesson.order} of ${all.length}`, zh: `第 ${lesson.order} 章，共 ${all.length} 章` }} /></span>
-          <span className="chip">⏱ {lesson.minutes} min</span>
+          <span className="chip">⏱ <T v={{ en: `${lesson.minutes} min`, zh: `${lesson.minutes} 分钟` }} /></span>
           <span className="chip">{lesson.sections.length} <T v={{ en: 'sections', zh: '个小节' }} /></span>
         </div>
         <h1 style={{ margin: '6px 0 0' }}><T v={lesson.title} /></h1>
@@ -62,7 +62,14 @@ export default function LessonClient({ lesson, names, all, track = TRACK_101 }: 
 
       <div className="lesson-layout">
         <div className="col" style={{ gap: 16, minWidth: 0 }}>
-          <div className="tabs" role="tablist">
+          <div className="tabs" role="tablist" aria-label="Lesson sections"
+            onKeyDown={(e) => {
+              // Arrow keys move between tabs, as screen-reader users expect from a tablist.
+              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+              const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+              const k = tabs.indexOf(document.activeElement as HTMLButtonElement); if (k < 0) return;
+              const n = tabs[(k + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); n.click();
+            }}>
             {TABS.filter((t) => t.id !== 'audio' || lesson.podcast.length).map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={`tab ${tab === t.id ? 'on' : ''}`} onClick={() => { setTab(t.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{t.ico} <T v={t.label} /></button>)}
           </div>
 
@@ -132,7 +139,7 @@ export default function LessonClient({ lesson, names, all, track = TRACK_101 }: 
           {tab === 'audio' && <div className="card pad-lg"><AudioLesson id={lesson.id} lines={lesson.podcast} onComplete={() => { if (!prog?.podcast) s.addXp(20, 'Episode finished · 收听完成'); s.setLesson(lesson.id, { podcast: true }); }} /></div>}
           {tab === 'cards' && <div className="card pad-lg"><Flashcards cards={lesson.flashcards} /></div>}
           {tab === 'check' && <Checks checks={lesson.checks} progKey={lesson.id} />}
-          {tab === 'match' && <div className="card pad-lg"><MatchGame pairs={lesson.match} onFinish={(sc) => s.setLesson(lesson.id, { match: Math.max(sc, prog?.match ?? 0) })} /></div>}
+          {tab === 'match' && <div className="card pad-lg"><MatchGame pairs={lesson.match} onFinish={(sc) => s.setLesson(lesson.id, { match: Math.max(1, sc, prog?.match ?? 0) })} /></div>}
 
           <div className="row between" style={{ marginTop: 6 }}>
             {prev ? <Link className="btn" href={`${track.base}${prev.id}/`}>← <T v={prev.title} /></Link> : <span />}

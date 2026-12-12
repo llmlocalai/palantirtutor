@@ -1,10 +1,12 @@
 'use client';
 // Home: what Palantir is in one picture, the learning path, and where to continue.
 import Link from 'next/link';
-import type { AppMeta, Category, LessonMeta } from '@/lib/types';
+import type { Act, AppMeta, Category, LessonMeta, QuestIndex } from '@/lib/types';
+import { nextStep } from '@/lib/mastery';
+import { useProgress } from './questUi';
 import { useGame, levelOf } from '@/lib/store';
 import { useHydrated } from '@/lib/useHydrated';
-import { T } from '@/lib/i18n';
+import { T, pick, useLang } from '@/lib/i18n';
 import { Ring } from './ui';
 
 const STEPS = [
@@ -31,8 +33,12 @@ const LAYERS = [
   { cat: 'data', t: { en: 'Data: connections, pipelines, datasets, lineage', zh: '数据：连接、管道、数据集、血缘' } },
 ];
 
-export default function HomeClient({ lessons, apps, cats, cards, useCases }: { lessons: LessonMeta[]; apps: AppMeta[]; cats: Category[]; cards: string[]; useCases: number }) {
+export default function HomeClient({ lessons, apps, cats, cards, useCases, acts, ix }: { lessons: LessonMeta[]; apps: AppMeta[]; cats: Category[]; cards: string[]; useCases: number; acts: Act[]; ix: QuestIndex }) {
   const h = useHydrated();
+  const lang = useLang();
+  const p = useProgress();
+  // The quest planner decides where to continue, so Playbook chapters, labs and bosses count too.
+  const step = h ? nextStep(p, acts, ix, (b) => pick(b, lang)) : null;
   const s = useGame();
   const lv = levelOf(h ? s.xp : 0);
   const read = h ? lessons.filter((l) => (s.lessons[l.id]?.read.length ?? 0) >= l.sections && l.sections > 0).length : 0;
@@ -53,7 +59,9 @@ export default function HomeClient({ lessons, apps, cats, cards, useCases }: { l
               <T v={{ en: `Palantir is less a database and more an operating system for decisions: it turns scattered data into a live model of your organization (the Ontology), then lets people and AI act on it. This tutor explains all ${apps.length} apps with analogies, process maps and comparisons with tools you already know, in English and 中文.`, zh: `Palantir 与其说是数据库，不如说是“决策的操作系统”：它把分散的数据变成组织的实时模型（本体），再让人和 AI 在其上采取行动。本教程用类比、流程图和你熟悉的工具对比，讲解全部 ${apps.length} 个应用，提供中英文版本。` }} />
             </p>
             <div className="row" style={{ marginTop: 16 }}>
-              {next && <Link className="btn primary lg" href={`/101/${next.id}/`}>▶ <T v={{ en: `Lesson ${next.order}: ${next.title.en}`, zh: `第 ${next.order} 课：${next.title.zh}` }} /></Link>}
+              {step && step.kind !== 'unit' ? <Link className="btn primary lg" href={step.href}>▶ <T v={{ en: 'Continue: ', zh: '继续：' }} /><T v={step.act.name} />{step.title ? ` · ${step.title}` : ''}</Link>
+                : step ? <Link className="btn primary lg" href={step.href}>▶ <T v={{ en: 'Continue: ', zh: '继续：' }} />{step.title}</Link>
+                : next && <Link className="btn primary lg" href={`/101/${next.id}/`}>▶ <T v={{ en: `Lesson ${next.order}: ${next.title.en}`, zh: `第 ${next.order} 课：${next.title.zh}` }} /></Link>}
               <Link className="btn lg" href="/apps/">🧩 <T v={{ en: 'Browse the apps', zh: '浏览应用' }} /></Link>
               <Link className="btn lg" href="/tutor/">🤖 <T v={{ en: 'Ask the tutor', zh: '请教导师' }} /></Link>
             </div>

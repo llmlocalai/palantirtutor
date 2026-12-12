@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { Act, Incident, IncidentData } from '@/lib/types';
-import { useGame } from '@/lib/store';
+import { useGame, today } from '@/lib/store';
 import { useHydrated } from '@/lib/useHydrated';
 import { T } from '@/lib/i18n';
 
@@ -14,8 +14,12 @@ const order = <X,>(xs: X[], seed: string) => {
   return xs.map((x, i) => ({ x, k: ((h ^ (i * 2654435761)) >>> 0) % 1000 })).sort((a, b) => a.k - b.k).map((o) => o.x);
 };
 
-function Play({ inc, rules, onExit }: { inc: Incident; rules: IncidentData['rules']; onExit: () => void }) {
+function Play({ inc, rules, names, onExit }: { inc: Incident; rules: IncidentData['rules']; names: Record<string, string>; onExit: () => void }) {
   const finishGame = useGame((s) => s.finishGame);
+  const prev = useGame((s) => s.games[inc.id]);
+  // Snapshot at mount: a miss earlier today means a right answer now is practice, not a solve.
+  const [practice] = useState(() => !!prev && prev.missDay === today() && !prev.solved);
+  const [missedNow, setMissedNow] = useState(false);
   const [seen, setSeen] = useState<string[]>([]);
   const [choice, setChoice] = useState<string | null>(null);
   const spent = inc.evidence.filter((e) => seen.includes(e.id)).reduce((n, e) => n + e.cost, 0);
@@ -28,6 +32,7 @@ function Play({ inc, rules, onExit }: { inc: Incident; rules: IncidentData['rule
     if (choice) return;
     setChoice(id);
     const ok = !!inc.options.find((o) => o.id === id)?.ok;
+    if (!ok) setMissedNow(true);
     finishGame(inc.id, ok ? Math.max(40, Math.round((100 * left) / inc.budget)) : 0, ok);
   };
   return (
@@ -67,6 +72,7 @@ function Play({ inc, rules, onExit }: { inc: Incident; rules: IncidentData['rule
           <div className={`callout ${picked.ok ? 'ok' : 'bad'}`} style={{ marginTop: 12 }}>
             <b>{picked.ok ? <T v={{ en: '✅ Resolved', zh: '✅ 已解决' }} /> : <T v={{ en: '❌ Not fixed', zh: '❌ 没有修好' }} />}</b>
             <p className="small"><T v={picked.why} /></p>
+            {picked.ok && (practice || missedNow) && <p className="small muted"><T v={{ en: 'Practice run: the answer was revealed earlier today, so this does not count as solved yet. Come back tomorrow and solve it cold to lock it in.', zh: '练习局：今天早些时候已看过答案，所以这次还不算解决。明天回来凭记忆再解一次，才算真正拿下。' }} /></p>}
             {!picked.ok && <p className="small"><b><T v={{ en: 'The fix: ', zh: '正确做法：' }} /></b><T v={right.t} /> · <T v={right.why} /></p>}
             {rule(right.rule) && (
               <div className="small rule-box">
@@ -77,7 +83,7 @@ function Play({ inc, rules, onExit }: { inc: Incident; rules: IncidentData['rule
             )}
             <p className="small"><b>💡</b> <T v={inc.takeaway} /></p>
             <div className="row" style={{ gap: 6 }}>
-              {inc.apps.map((a) => <Link key={a} href={`/apps/${a}/`} className="chip">{a}</Link>)}
+              {inc.apps.map((a) => <Link key={a} href={`/apps/${a}/`} className="chip">{names[a] ?? a}</Link>)}
             </div>
             <div className="row" style={{ marginTop: 10, gap: 8 }}>
               <button className="btn primary sm" onClick={onExit}><T v={{ en: 'Next incident', zh: '下一个事件' }} /></button>
@@ -90,7 +96,7 @@ function Play({ inc, rules, onExit }: { inc: Incident; rules: IncidentData['rule
   );
 }
 
-export default function OnCall({ data, acts }: { data: IncidentData; acts: Pick<Act, 'id' | 'n' | 'name'>[] }) {
+export default function OnCall({ data, acts, names = {} }: { data: IncidentData; acts: Pick<Act, 'id' | 'n' | 'name'>[]; names?: Record<string, string> }) {
   const h = useHydrated();
   const games = useGame((s) => s.games);
   const [act, setAct] = useState('');
@@ -99,7 +105,7 @@ export default function OnCall({ data, acts }: { data: IncidentData; acts: Pick<
   if (!data.incidents.length) return <p className="muted"><T v={{ en: 'Incidents are being written.', zh: '事件正在编写中。' }} /></p>;
   const list = data.incidents.filter((i) => !act || i.act === act);
   const inc = data.incidents.find((i) => i.id === cur);
-  if (inc) return <Play key={inc.id} inc={inc} rules={data.rules} onExit={() => { const k = list.findIndex((i) => i.id === inc.id); setCur(list[(k + 1) % list.length]?.id ?? null); }} />;
+  if (inc) return <Play key={inc.id} inc={inc} rules={data.rules} names={names} onExit={() => { const k = list.findIndex((i) => i.id === inc.id); setCur(list[(k + 1) % list.length]?.id ?? null); }} />;
   const solved = (id: string) => h && games?.[id]?.solved;
   return (
     <div className="col" style={{ gap: 12 }}>
@@ -111,7 +117,7 @@ export default function OnCall({ data, acts }: { data: IncidentData; acts: Pick<
         {list.map((i) => (
           <button key={i.id} className="tile" style={{ textAlign: 'left', alignItems: 'flex-start' }} onClick={() => setCur(i.id)}>
             <span className="row" style={{ justifyContent: 'space-between', width: '100%' }}>
-              <span className="tiny muted">{acts.find((a) => a.id === i.act)?.n !== undefined && <>Act {acts.find((a) => a.id === i.act)!.n} · </>}⏱ {i.budget} min</span>
+              <span className="tiny muted">{acts.find((a) => a.id === i.act)?.n !== undefined && <><T v={{ en: `Act ${acts.find((a) => a.id === i.act)!.n}`, zh: `第 ${acts.find((a) => a.id === i.act)!.n} 篇` }} /> · </>}⏱ {i.budget} min</span>
               {solved(i.id) && <span className="chip on">✓ {games[i.id].best}</span>}
             </span>
             <b><T v={i.title} /></b>
